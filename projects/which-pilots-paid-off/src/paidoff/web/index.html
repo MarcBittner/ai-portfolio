@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which AI pilots paid off?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <h1>Twelve AI pilots, money for three: which ones paid off?</h1>
+  <p id="intro">A pilot here is a three-month trial at four of our twelve sites. Tick three ideas.
+    See what their trials support, in dollars a year. A made-up equipment maker; every figure is invented.</p>
+  <div id="result" hidden aria-live="polite">
+    <p id="sentence"></p>
+    <p id="swap"></p>
+    <div id="notes"></div>
+    <p><a id="board" class="button" href="/board">The one page for the board</a></p>
+    <p class="key"><span class="k pale"></span> promised by the sponsor <span class="k dark"></span> supported by
+      the pilot, with its range. All figures are made up.</p>
+  </div>
+  <p id="limit" class="hint" hidden>Three are ticked. Untick one to tick another.</p>
+  <ul id="chosen" class="ideas"></ul>
+  <p id="go"><button id="show" disabled>Show what the pilots proved</button></p>
+  <ul id="others" class="ideas"></ul>
+  <footer>
+    <details id="how">
+      <summary>How this is worked out, and its limits</summary>
+      <p>For each idea: the change at the 4 sites with the pilot, less the change at the 8 sites without it
+        (comparison sites), 12 weeks before (the baseline) against 12 weeks with it. One figure per site.
+        This only holds if both groups would have moved alike. No test can prove that. Where they already moved
+        apart before, no figure is given.</p>
+      <p>Money counts only where what people did changed. Hours count as money only where finance named the post,
+        overtime or contract that ends.</p>
+      <p>Whoever picks the best three of twelve also picks luck. So the twelve results are corrected together, and
+        a noisy pilot is pulled further to the middle. On made-up pilots whose truth was known, this made the figure
+        told to the board honest. It did not pick better ideas.</p>
+      <p>Scale: one of the three with the highest corrected value. Stop: among the best three in fewer than 1 in 10
+        of 4,000 simulated runs. Measure longer: anything between, or cannot tell. The limit of 1 in 10 is this
+        tool's own choice, fixed before the run, and no standard sets it.</p>
+      <p>No idea here reads a patient's picture or sample, decides on a patient or is part of a device. Such uses
+        follow other rules and are not in this list.</p>
+    </details>
+    <p><button id="reset" class="plain">Reset sample data</button> <button id="tour" class="plain">Show me around
+      (4 steps)</button></p>
+  </footer>
+</main>
+<aside id="guide" hidden><p id="guide-text"></p><button id="guide-next">Next</button></aside>
+<script src="/app.js"></script>
+</body>
+</html>

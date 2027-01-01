@@ -1,0 +1,3457 @@
+idea,site,group,week,period,value
+forecast,site 1,with,1,before,33.31
+forecast,site 1,with,2,before,35.22
+forecast,site 1,with,3,before,34.58
+forecast,site 1,with,4,before,33.86
+forecast,site 1,with,5,before,34.31
+forecast,site 1,with,6,before,34.73
+forecast,site 1,with,7,before,34.12
+forecast,site 1,with,8,before,33.54
+forecast,site 1,with,9,before,32.69
+forecast,site 1,with,10,before,34.04
+forecast,site 1,with,11,before,33.84
+forecast,site 1,with,12,before,36.06
+forecast,site 1,with,13,with pilot,31.18
+forecast,site 1,with,14,with pilot,29.42
+forecast,site 1,with,15,with pilot,29.55
+forecast,site 1,with,16,with pilot,29.74
+forecast,site 1,with,17,with pilot,30.80
+forecast,site 1,with,18,with pilot,26.48
+forecast,site 1,with,19,with pilot,30.85
+forecast,site 1,with,20,with pilot,28.84
+forecast,site 1,with,21,with pilot,30.68
+forecast,site 1,with,22,with pilot,28.52
+forecast,site 1,with,23,with pilot,30.64
+forecast,site 1,with,24,with pilot,29.16
+forecast,site 2,with,1,before,32.90
+forecast,site 2,with,2,before,30.47
+forecast,site 2,with,3,before,30.50
+forecast,site 2,with,4,before,32.06
+forecast,site 2,with,5,before,31.06
+forecast,site 2,with,6,before,31.59
+forecast,site 2,with,7,before,29.73
+forecast,site 2,with,8,before,30.20
+forecast,site 2,with,9,before,33.15
+forecast,site 2,with,10,before,31.54
+forecast,site 2,with,11,before,32.15
+forecast,site 2,with,12,before,30.98
+forecast,site 2,with,13,with pilot,25.35
+forecast,site 2,with,14,with pilot,26.38
+forecast,site 2,with,15,with pilot,25.72
+forecast,site 2,with,16,with pilot,25.96
+forecast,site 2,with,17,with pilot,27.75
+forecast,site 2,with,18,with pilot,25.55
+forecast,site 2,with,19,with pilot,28.28
+forecast,site 2,with,20,with pilot,27.29
+forecast,site 2,with,21,with pilot,27.01
+forecast,site 2,with,22,with pilot,25.55
+forecast,site 2,with,23,with pilot,26.36
+forecast,site 2,with,24,with pilot,26.35
+forecast,site 3,with,1,before,30.95
+forecast,site 3,with,2,before,30.78
+forecast,site 3,with,3,before,27.68
+forecast,site 3,with,4,before,29.76
+forecast,site 3,with,5,before,27.98
+forecast,site 3,with,6,before,32.63
+forecast,site 3,with,7,before,27.23
+forecast,site 3,with,8,before,28.76
+forecast,site 3,with,9,before,30.86
+forecast,site 3,with,10,before,28.80
+forecast,site 3,with,11,before,29.97
+forecast,site 3,with,12,before,29.28
+forecast,site 3,with,13,with pilot,26.00
+forecast,site 3,with,14,with pilot,23.31
+forecast,site 3,with,15,with pilot,24.14
+forecast,site 3,with,16,with pilot,24.45
+forecast,site 3,with,17,with pilot,23.51
+forecast,site 3,with,18,with pilot,25.28
+forecast,site 3,with,19,with pilot,26.40
+forecast,site 3,with,20,with pilot,25.59
+forecast,site 3,with,21,with pilot,24.33
+forecast,site 3,with,22,with pilot,23.83
+forecast,site 3,with,23,with pilot,24.14
+forecast,site 3,with,24,with pilot,24.49
+forecast,site 4,with,1,before,36.01
+forecast,site 4,with,2,before,36.43
+forecast,site 4,with,3,before,38.04
+forecast,site 4,with,4,before,37.89
+forecast,site 4,with,5,before,36.12
+forecast,site 4,with,6,before,36.56
+forecast,site 4,with,7,before,37.45
+forecast,site 4,with,8,before,35.51
+forecast,site 4,with,9,before,36.88
+forecast,site 4,with,10,before,34.97
+forecast,site 4,with,11,before,35.85
+forecast,site 4,with,12,before,35.84
+forecast,site 4,with,13,with pilot,32.47
+forecast,site 4,with,14,with pilot,31.28
+forecast,site 4,with,15,with pilot,31.50
+forecast,site 4,with,16,with pilot,32.84
+forecast,site 4,with,17,with pilot,30.40
+forecast,site 4,with,18,with pilot,30.79
+forecast,site 4,with,19,with pilot,30.71
+forecast,site 4,with,20,with pilot,31.41
+forecast,site 4,with,21,with pilot,31.81
+forecast,site 4,with,22,with pilot,30.20
+forecast,site 4,with,23,with pilot,32.75
+forecast,site 4,with,24,with pilot,31.78
+forecast,site 5,without,1,before,35.43
+forecast,site 5,without,2,before,35.02
+forecast,site 5,without,3,before,35.34
+forecast,site 5,without,4,before,34.54
+forecast,site 5,without,5,before,33.95
+forecast,site 5,without,6,before,36.12
+forecast,site 5,without,7,before,35.88
+forecast,site 5,without,8,before,35.01
+forecast,site 5,without,9,before,34.82
+forecast,site 5,without,10,before,33.86
+forecast,site 5,without,11,before,34.59
+forecast,site 5,without,12,before,34.91
+forecast,site 5,without,13,with pilot,34.47
+forecast,site 5,without,14,with pilot,33.84
+forecast,site 5,without,15,with pilot,34.95
+forecast,site 5,without,16,with pilot,34.45
+forecast,site 5,without,17,with pilot,35.39
+forecast,site 5,without,18,with pilot,35.07
+forecast,site 5,without,19,with pilot,34.65
+forecast,site 5,without,20,with pilot,34.14
+forecast,site 5,without,21,with pilot,35.22
+forecast,site 5,without,22,with pilot,35.29
+forecast,site 5,without,23,with pilot,32.96
+forecast,site 5,without,24,with pilot,35.99
+forecast,site 6,without,1,before,32.16
+forecast,site 6,without,2,before,30.83
+forecast,site 6,without,3,before,30.60
+forecast,site 6,without,4,before,32.65
+forecast,site 6,without,5,before,30.19
+forecast,site 6,without,6,before,31.83
+forecast,site 6,without,7,before,33.30
+forecast,site 6,without,8,before,32.14
+forecast,site 6,without,9,before,32.08
+forecast,site 6,without,10,before,31.32
+forecast,site 6,without,11,before,32.13
+forecast,site 6,without,12,before,30.83
+forecast,site 6,without,13,with pilot,33.79
+forecast,site 6,without,14,with pilot,32.61
+forecast,site 6,without,15,with pilot,31.33
+forecast,site 6,without,16,with pilot,34.46
+forecast,site 6,without,17,with pilot,32.73
+forecast,site 6,without,18,with pilot,32.68
+forecast,site 6,without,19,with pilot,32.39
+forecast,site 6,without,20,with pilot,32.59
+forecast,site 6,without,21,with pilot,32.53
+forecast,site 6,without,22,with pilot,33.15
+forecast,site 6,without,23,with pilot,32.24
+forecast,site 6,without,24,with pilot,33.23
+forecast,site 7,without,1,before,32.98
+forecast,site 7,without,2,before,33.76
+forecast,site 7,without,3,before,34.96
+forecast,site 7,without,4,before,35.15
+forecast,site 7,without,5,before,33.03
+forecast,site 7,without,6,before,34.93
+forecast,site 7,without,7,before,34.65
+forecast,site 7,without,8,before,33.40
+forecast,site 7,without,9,before,33.73
+forecast,site 7,without,10,before,34.29
+forecast,site 7,without,11,before,33.75
+forecast,site 7,without,12,before,35.42
+forecast,site 7,without,13,with pilot,33.91
+forecast,site 7,without,14,with pilot,33.77
+forecast,site 7,without,15,with pilot,34.47
+forecast,site 7,without,16,with pilot,31.93
+forecast,site 7,without,17,with pilot,33.57
+forecast,site 7,without,18,with pilot,34.80
+forecast,site 7,without,19,with pilot,32.63
+forecast,site 7,without,20,with pilot,34.77
+forecast,site 7,without,21,with pilot,36.04
+forecast,site 7,without,22,with pilot,32.33
+forecast,site 7,without,23,with pilot,32.55
+forecast,site 7,without,24,with pilot,32.43
+forecast,site 8,without,1,before,31.62
+forecast,site 8,without,2,before,31.29
+forecast,site 8,without,3,before,31.34
+forecast,site 8,without,4,before,29.72
+forecast,site 8,without,5,before,31.51
+forecast,site 8,without,6,before,31.61
+forecast,site 8,without,7,before,29.54
+forecast,site 8,without,8,before,32.60
+forecast,site 8,without,9,before,32.02
+forecast,site 8,without,10,before,30.88
+forecast,site 8,without,11,before,32.58
+forecast,site 8,without,12,before,30.36
+forecast,site 8,without,13,with pilot,33.58
+forecast,site 8,without,14,with pilot,31.16
+forecast,site 8,without,15,with pilot,30.97
+forecast,site 8,without,16,with pilot,31.60
+forecast,site 8,without,17,with pilot,28.61
+forecast,site 8,without,18,with pilot,30.29
+forecast,site 8,without,19,with pilot,31.65
+forecast,site 8,without,20,with pilot,31.24
+forecast,site 8,without,21,with pilot,31.85
+forecast,site 8,without,22,with pilot,29.83
+forecast,site 8,without,23,with pilot,30.26
+forecast,site 8,without,24,with pilot,32.36
+forecast,site 9,without,1,before,36.23
+forecast,site 9,without,2,before,35.80
+forecast,site 9,without,3,before,34.98
+forecast,site 9,without,4,before,35.48
+forecast,site 9,without,5,before,34.37
+forecast,site 9,without,6,before,34.28
+forecast,site 9,without,7,before,33.10
+forecast,site 9,without,8,before,36.39
+forecast,site 9,without,9,before,36.02
+forecast,site 9,without,10,before,34.23
+forecast,site 9,without,11,before,35.44
+forecast,site 9,without,12,before,34.26
+forecast,site 9,without,13,with pilot,34.34
+forecast,site 9,without,14,with pilot,36.11
+forecast,site 9,without,15,with pilot,35.34
+forecast,site 9,without,16,with pilot,34.74
+forecast,site 9,without,17,with pilot,34.73
+forecast,site 9,without,18,with pilot,35.07
+forecast,site 9,without,19,with pilot,36.50
+forecast,site 9,without,20,with pilot,35.64
+forecast,site 9,without,21,with pilot,34.64
+forecast,site 9,without,22,with pilot,36.83
+forecast,site 9,without,23,with pilot,34.54
+forecast,site 9,without,24,with pilot,35.68
+forecast,site 10,without,1,before,34.39
+forecast,site 10,without,2,before,32.93
+forecast,site 10,without,3,before,32.79
+forecast,site 10,without,4,before,32.73
+forecast,site 10,without,5,before,33.38
+forecast,site 10,without,6,before,33.28
+forecast,site 10,without,7,before,34.93
+forecast,site 10,without,8,before,32.19
+forecast,site 10,without,9,before,33.13
+forecast,site 10,without,10,before,32.51
+forecast,site 10,without,11,before,32.56
+forecast,site 10,without,12,before,34.13
+forecast,site 10,without,13,with pilot,32.61
+forecast,site 10,without,14,with pilot,33.49
+forecast,site 10,without,15,with pilot,32.21
+forecast,site 10,without,16,with pilot,35.81
+forecast,site 10,without,17,with pilot,34.02
+forecast,site 10,without,18,with pilot,34.65
+forecast,site 10,without,19,with pilot,35.18
+forecast,site 10,without,20,with pilot,34.12
+forecast,site 10,without,21,with pilot,34.57
+forecast,site 10,without,22,with pilot,34.65
+forecast,site 10,without,23,with pilot,33.43
+forecast,site 10,without,24,with pilot,33.21
+forecast,site 11,without,1,before,32.73
+forecast,site 11,without,2,before,33.34
+forecast,site 11,without,3,before,33.17
+forecast,site 11,without,4,before,33.12
+forecast,site 11,without,5,before,32.82
+forecast,site 11,without,6,before,34.90
+forecast,site 11,without,7,before,32.26
+forecast,site 11,without,8,before,33.25
+forecast,site 11,without,9,before,35.36
+forecast,site 11,without,10,before,34.96
+forecast,site 11,without,11,before,30.84
+forecast,site 11,without,12,before,32.86
+forecast,site 11,without,13,with pilot,34.49
+forecast,site 11,without,14,with pilot,33.76
+forecast,site 11,without,15,with pilot,32.47
+forecast,site 11,without,16,with pilot,32.60
+forecast,site 11,without,17,with pilot,30.50
+forecast,site 11,without,18,with pilot,32.79
+forecast,site 11,without,19,with pilot,32.00
+forecast,site 11,without,20,with pilot,32.73
+forecast,site 11,without,21,with pilot,33.82
+forecast,site 11,without,22,with pilot,32.36
+forecast,site 11,without,23,with pilot,31.86
+forecast,site 11,without,24,with pilot,34.93
+forecast,site 12,without,1,before,35.21
+forecast,site 12,without,2,before,36.89
+forecast,site 12,without,3,before,37.09
+forecast,site 12,without,4,before,35.70
+forecast,site 12,without,5,before,33.86
+forecast,site 12,without,6,before,37.35
+forecast,site 12,without,7,before,36.73
+forecast,site 12,without,8,before,33.26
+forecast,site 12,without,9,before,36.05
+forecast,site 12,without,10,before,34.38
+forecast,site 12,without,11,before,34.12
+forecast,site 12,without,12,before,36.00
+forecast,site 12,without,13,with pilot,34.83
+forecast,site 12,without,14,with pilot,34.04
+forecast,site 12,without,15,with pilot,35.89
+forecast,site 12,without,16,with pilot,34.93
+forecast,site 12,without,17,with pilot,37.13
+forecast,site 12,without,18,with pilot,37.30
+forecast,site 12,without,19,with pilot,36.14
+forecast,site 12,without,20,with pilot,34.73
+forecast,site 12,without,21,with pilot,34.39
+forecast,site 12,without,22,with pilot,37.33
+forecast,site 12,without,23,with pilot,36.15
+forecast,site 12,without,24,with pilot,34.79
+visits,site 1,with,1,before,66.11
+visits,site 1,with,2,before,64.14
+visits,site 1,with,3,before,67.30
+visits,site 1,with,4,before,67.28
+visits,site 1,with,5,before,62.67
+visits,site 1,with,6,before,63.47
+visits,site 1,with,7,before,61.12
+visits,site 1,with,8,before,68.77
+visits,site 1,with,9,before,69.14
+visits,site 1,with,10,before,66.27
+visits,site 1,with,11,before,69.73
+visits,site 1,with,12,before,65.77
+visits,site 1,with,13,with pilot,63.09
+visits,site 1,with,14,with pilot,55.87
+visits,site 1,with,15,with pilot,62.14
+visits,site 1,with,16,with pilot,61.07
+visits,site 1,with,17,with pilot,57.57
+visits,site 1,with,18,with pilot,57.81
+visits,site 1,with,19,with pilot,58.80
+visits,site 1,with,20,with pilot,60.28
+visits,site 1,with,21,with pilot,63.73
+visits,site 1,with,22,with pilot,58.26
+visits,site 1,with,23,with pilot,58.30
+visits,site 1,with,24,with pilot,57.34
+visits,site 2,with,1,before,60.06
+visits,site 2,with,2,before,60.15
+visits,site 2,with,3,before,62.70
+visits,site 2,with,4,before,60.90
+visits,site 2,with,5,before,63.61
+visits,site 2,with,6,before,55.79
+visits,site 2,with,7,before,60.58
+visits,site 2,with,8,before,62.40
+visits,site 2,with,9,before,58.40
+visits,site 2,with,10,before,64.55
+visits,site 2,with,11,before,55.92
+visits,site 2,with,12,before,56.92
+visits,site 2,with,13,with pilot,56.67
+visits,site 2,with,14,with pilot,53.99
+visits,site 2,with,15,with pilot,52.43
+visits,site 2,with,16,with pilot,51.18
+visits,site 2,with,17,with pilot,58.20
+visits,site 2,with,18,with pilot,49.97
+visits,site 2,with,19,with pilot,52.17
+visits,site 2,with,20,with pilot,53.21
+visits,site 2,with,21,with pilot,53.24
+visits,site 2,with,22,with pilot,53.89
+visits,site 2,with,23,with pilot,52.86
+visits,site 2,with,24,with pilot,51.12
+visits,site 3,with,1,before,67.10
+visits,site 3,with,2,before,65.95
+visits,site 3,with,3,before,63.76
+visits,site 3,with,4,before,60.98
+visits,site 3,with,5,before,62.64
+visits,site 3,with,6,before,62.65
+visits,site 3,with,7,before,61.55
+visits,site 3,with,8,before,61.69
+visits,site 3,with,9,before,65.75
+visits,site 3,with,10,before,58.92
+visits,site 3,with,11,before,61.94
+visits,site 3,with,12,before,60.79
+visits,site 3,with,13,with pilot,59.70
+visits,site 3,with,14,with pilot,55.35
+visits,site 3,with,15,with pilot,57.79
+visits,site 3,with,16,with pilot,60.18
+visits,site 3,with,17,with pilot,61.92
+visits,site 3,with,18,with pilot,59.05
+visits,site 3,with,19,with pilot,51.42
+visits,site 3,with,20,with pilot,58.06
+visits,site 3,with,21,with pilot,51.17
+visits,site 3,with,22,with pilot,57.40
+visits,site 3,with,23,with pilot,59.28
+visits,site 3,with,24,with pilot,53.38
+visits,site 4,with,1,before,55.97
+visits,site 4,with,2,before,57.43
+visits,site 4,with,3,before,60.81
+visits,site 4,with,4,before,55.53
+visits,site 4,with,5,before,58.84
+visits,site 4,with,6,before,53.20
+visits,site 4,with,7,before,58.23
+visits,site 4,with,8,before,56.49
+visits,site 4,with,9,before,52.96
+visits,site 4,with,10,before,57.57
+visits,site 4,with,11,before,58.32
+visits,site 4,with,12,before,57.59
+visits,site 4,with,13,with pilot,50.24
+visits,site 4,with,14,with pilot,53.06
+visits,site 4,with,15,with pilot,48.47
+visits,site 4,with,16,with pilot,52.97
+visits,site 4,with,17,with pilot,51.32
+visits,site 4,with,18,with pilot,49.37
+visits,site 4,with,19,with pilot,54.21
+visits,site 4,with,20,with pilot,50.95
+visits,site 4,with,21,with pilot,52.05
+visits,site 4,with,22,with pilot,49.09
+visits,site 4,with,23,with pilot,48.70
+visits,site 4,with,24,with pilot,54.95
+visits,site 5,without,1,before,65.73
+visits,site 5,without,2,before,73.83
+visits,site 5,without,3,before,68.14
+visits,site 5,without,4,before,66.76
+visits,site 5,without,5,before,64.77
+visits,site 5,without,6,before,64.86
+visits,site 5,without,7,before,67.64
+visits,site 5,without,8,before,65.47
+visits,site 5,without,9,before,66.97
+visits,site 5,without,10,before,64.67
+visits,site 5,without,11,before,67.77
+visits,site 5,without,12,before,64.09
+visits,site 5,without,13,with pilot,58.33
+visits,site 5,without,14,with pilot,58.05
+visits,site 5,without,15,with pilot,58.33
+visits,site 5,without,16,with pilot,58.67
+visits,site 5,without,17,with pilot,61.92
+visits,site 5,without,18,with pilot,63.87
+visits,site 5,without,19,with pilot,54.96
+visits,site 5,without,20,with pilot,61.57
+visits,site 5,without,21,with pilot,64.23
+visits,site 5,without,22,with pilot,57.37
+visits,site 5,without,23,with pilot,64.70
+visits,site 5,without,24,with pilot,61.23
+visits,site 6,without,1,before,67.56
+visits,site 6,without,2,before,63.14
+visits,site 6,without,3,before,65.63
+visits,site 6,without,4,before,65.31
+visits,site 6,without,5,before,60.44
+visits,site 6,without,6,before,66.07
+visits,site 6,without,7,before,62.75
+visits,site 6,without,8,before,63.82
+visits,site 6,without,9,before,61.81
+visits,site 6,without,10,before,62.94
+visits,site 6,without,11,before,59.05
+visits,site 6,without,12,before,69.47
+visits,site 6,without,13,with pilot,57.95
+visits,site 6,without,14,with pilot,57.40
+visits,site 6,without,15,with pilot,58.37
+visits,site 6,without,16,with pilot,60.70
+visits,site 6,without,17,with pilot,56.43
+visits,site 6,without,18,with pilot,62.64
+visits,site 6,without,19,with pilot,52.66
+visits,site 6,without,20,with pilot,58.80
+visits,site 6,without,21,with pilot,56.22
+visits,site 6,without,22,with pilot,53.32
+visits,site 6,without,23,with pilot,56.14
+visits,site 6,without,24,with pilot,56.40
+visits,site 7,without,1,before,62.01
+visits,site 7,without,2,before,63.56
+visits,site 7,without,3,before,63.39
+visits,site 7,without,4,before,59.55
+visits,site 7,without,5,before,61.37
+visits,site 7,without,6,before,59.88
+visits,site 7,without,7,before,69.08
+visits,site 7,without,8,before,57.88
+visits,site 7,without,9,before,63.96
+visits,site 7,without,10,before,59.29
+visits,site 7,without,11,before,63.51
+visits,site 7,without,12,before,66.56
+visits,site 7,without,13,with pilot,56.57
+visits,site 7,without,14,with pilot,59.48
+visits,site 7,without,15,with pilot,59.88
+visits,site 7,without,16,with pilot,58.03
+visits,site 7,without,17,with pilot,59.61
+visits,site 7,without,18,with pilot,56.41
+visits,site 7,without,19,with pilot,53.02
+visits,site 7,without,20,with pilot,57.13
+visits,site 7,without,21,with pilot,56.37
+visits,site 7,without,22,with pilot,60.03
+visits,site 7,without,23,with pilot,59.86
+visits,site 7,without,24,with pilot,53.86
+visits,site 8,without,1,before,63.11
+visits,site 8,without,2,before,64.44
+visits,site 8,without,3,before,62.73
+visits,site 8,without,4,before,69.88
+visits,site 8,without,5,before,62.90
+visits,site 8,without,6,before,64.90
+visits,site 8,without,7,before,62.02
+visits,site 8,without,8,before,63.50
+visits,site 8,without,9,before,64.81
+visits,site 8,without,10,before,65.60
+visits,site 8,without,11,before,64.24
+visits,site 8,without,12,before,64.86
+visits,site 8,without,13,with pilot,57.00
+visits,site 8,without,14,with pilot,57.73
+visits,site 8,without,15,with pilot,59.66
+visits,site 8,without,16,with pilot,60.78
+visits,site 8,without,17,with pilot,59.79
+visits,site 8,without,18,with pilot,58.83
+visits,site 8,without,19,with pilot,55.79
+visits,site 8,without,20,with pilot,59.38
+visits,site 8,without,21,with pilot,60.62
+visits,site 8,without,22,with pilot,56.74
+visits,site 8,without,23,with pilot,54.96
+visits,site 8,without,24,with pilot,54.94
+visits,site 9,without,1,before,62.09
+visits,site 9,without,2,before,66.72
+visits,site 9,without,3,before,65.02
+visits,site 9,without,4,before,66.85
+visits,site 9,without,5,before,63.32
+visits,site 9,without,6,before,66.06
+visits,site 9,without,7,before,65.44
+visits,site 9,without,8,before,63.65
+visits,site 9,without,9,before,69.16
+visits,site 9,without,10,before,68.59
+visits,site 9,without,11,before,66.33
+visits,site 9,without,12,before,65.74
+visits,site 9,without,13,with pilot,59.60
+visits,site 9,without,14,with pilot,57.92
+visits,site 9,without,15,with pilot,60.27
+visits,site 9,without,16,with pilot,58.06
+visits,site 9,without,17,with pilot,57.89
+visits,site 9,without,18,with pilot,64.18
+visits,site 9,without,19,with pilot,61.91
+visits,site 9,without,20,with pilot,56.56
+visits,site 9,without,21,with pilot,58.43
+visits,site 9,without,22,with pilot,59.33
+visits,site 9,without,23,with pilot,56.86
+visits,site 9,without,24,with pilot,61.98
+visits,site 10,without,1,before,68.00
+visits,site 10,without,2,before,68.40
+visits,site 10,without,3,before,71.92
+visits,site 10,without,4,before,68.26
+visits,site 10,without,5,before,65.62
+visits,site 10,without,6,before,67.67
+visits,site 10,without,7,before,67.62
+visits,site 10,without,8,before,67.31
+visits,site 10,without,9,before,64.81
+visits,site 10,without,10,before,68.54
+visits,site 10,without,11,before,66.62
+visits,site 10,without,12,before,63.44
+visits,site 10,without,13,with pilot,63.39
+visits,site 10,without,14,with pilot,63.25
+visits,site 10,without,15,with pilot,60.54
+visits,site 10,without,16,with pilot,63.98
+visits,site 10,without,17,with pilot,63.42
+visits,site 10,without,18,with pilot,59.63
+visits,site 10,without,19,with pilot,58.16
+visits,site 10,without,20,with pilot,63.42
+visits,site 10,without,21,with pilot,58.42
+visits,site 10,without,22,with pilot,65.66
+visits,site 10,without,23,with pilot,58.79
+visits,site 10,without,24,with pilot,62.09
+visits,site 11,without,1,before,64.51
+visits,site 11,without,2,before,61.78
+visits,site 11,without,3,before,64.23
+visits,site 11,without,4,before,62.80
+visits,site 11,without,5,before,64.90
+visits,site 11,without,6,before,62.79
+visits,site 11,without,7,before,62.97
+visits,site 11,without,8,before,60.19
+visits,site 11,without,9,before,65.78
+visits,site 11,without,10,before,65.34
+visits,site 11,without,11,before,61.38
+visits,site 11,without,12,before,63.97
+visits,site 11,without,13,with pilot,62.24
+visits,site 11,without,14,with pilot,59.21
+visits,site 11,without,15,with pilot,54.83
+visits,site 11,without,16,with pilot,61.17
+visits,site 11,without,17,with pilot,56.98
+visits,site 11,without,18,with pilot,52.23
+visits,site 11,without,19,with pilot,59.43
+visits,site 11,without,20,with pilot,56.17
+visits,site 11,without,21,with pilot,54.72
+visits,site 11,without,22,with pilot,57.51
+visits,site 11,without,23,with pilot,55.08
+visits,site 11,without,24,with pilot,51.52
+visits,site 12,without,1,before,57.15
+visits,site 12,without,2,before,55.40
+visits,site 12,without,3,before,60.39
+visits,site 12,without,4,before,59.75
+visits,site 12,without,5,before,60.89
+visits,site 12,without,6,before,62.19
+visits,site 12,without,7,before,56.34
+visits,site 12,without,8,before,61.26
+visits,site 12,without,9,before,63.75
+visits,site 12,without,10,before,56.75
+visits,site 12,without,11,before,62.06
+visits,site 12,without,12,before,59.63
+visits,site 12,without,13,with pilot,56.95
+visits,site 12,without,14,with pilot,52.84
+visits,site 12,without,15,with pilot,51.51
+visits,site 12,without,16,with pilot,55.96
+visits,site 12,without,17,with pilot,54.30
+visits,site 12,without,18,with pilot,55.16
+visits,site 12,without,19,with pilot,56.44
+visits,site 12,without,20,with pilot,57.65
+visits,site 12,without,21,with pilot,55.71
+visits,site 12,without,22,with pilot,54.11
+visits,site 12,without,23,with pilot,55.86
+visits,site 12,without,24,with pilot,54.56
+tender,site 1,with,1,before,32.96
+tender,site 1,with,2,before,37.28
+tender,site 1,with,3,before,31.25
+tender,site 1,with,4,before,37.73
+tender,site 1,with,5,before,27.57
+tender,site 1,with,6,before,32.71
+tender,site 1,with,7,before,30.99
+tender,site 1,with,8,before,36.91
+tender,site 1,with,9,before,36.99
+tender,site 1,with,10,before,35.88
+tender,site 1,with,11,before,40.42
+tender,site 1,with,12,before,34.13
+tender,site 1,with,13,with pilot,32.11
+tender,site 1,with,14,with pilot,25.51
+tender,site 1,with,15,with pilot,28.15
+tender,site 1,with,16,with pilot,22.59
+tender,site 1,with,17,with pilot,28.15
+tender,site 1,with,18,with pilot,17.15
+tender,site 1,with,19,with pilot,31.48
+tender,site 1,with,20,with pilot,23.75
+tender,site 1,with,21,with pilot,21.74
+tender,site 1,with,22,with pilot,33.10
+tender,site 1,with,23,with pilot,27.49
+tender,site 1,with,24,with pilot,26.72
+tender,site 2,with,1,before,43.10
+tender,site 2,with,2,before,42.99
+tender,site 2,with,3,before,42.69
+tender,site 2,with,4,before,40.79
+tender,site 2,with,5,before,37.19
+tender,site 2,with,6,before,41.14
+tender,site 2,with,7,before,40.89
+tender,site 2,with,8,before,43.85
+tender,site 2,with,9,before,27.29
+tender,site 2,with,10,before,42.96
+tender,site 2,with,11,before,35.01
+tender,site 2,with,12,before,31.58
+tender,site 2,with,13,with pilot,28.26
+tender,site 2,with,14,with pilot,20.47
+tender,site 2,with,15,with pilot,30.18
+tender,site 2,with,16,with pilot,25.95
+tender,site 2,with,17,with pilot,32.44
+tender,site 2,with,18,with pilot,35.46
+tender,site 2,with,19,with pilot,31.91
+tender,site 2,with,20,with pilot,20.54
+tender,site 2,with,21,with pilot,25.20
+tender,site 2,with,22,with pilot,26.82
+tender,site 2,with,23,with pilot,24.13
+tender,site 2,with,24,with pilot,24.82
+tender,site 3,with,1,before,34.99
+tender,site 3,with,2,before,43.69
+tender,site 3,with,3,before,37.71
+tender,site 3,with,4,before,38.87
+tender,site 3,with,5,before,36.93
+tender,site 3,with,6,before,43.75
+tender,site 3,with,7,before,36.94
+tender,site 3,with,8,before,35.81
+tender,site 3,with,9,before,42.27
+tender,site 3,with,10,before,37.72
+tender,site 3,with,11,before,39.50
+tender,site 3,with,12,before,41.47
+tender,site 3,with,13,with pilot,28.96
+tender,site 3,with,14,with pilot,32.77
+tender,site 3,with,15,with pilot,31.46
+tender,site 3,with,16,with pilot,29.87
+tender,site 3,with,17,with pilot,31.57
+tender,site 3,with,18,with pilot,36.58
+tender,site 3,with,19,with pilot,31.17
+tender,site 3,with,20,with pilot,29.98
+tender,site 3,with,21,with pilot,33.55
+tender,site 3,with,22,with pilot,32.05
+tender,site 3,with,23,with pilot,33.00
+tender,site 3,with,24,with pilot,29.48
+tender,site 4,with,1,before,40.40
+tender,site 4,with,2,before,45.29
+tender,site 4,with,3,before,36.19
+tender,site 4,with,4,before,45.52
+tender,site 4,with,5,before,42.70
+tender,site 4,with,6,before,31.82
+tender,site 4,with,7,before,43.33
+tender,site 4,with,8,before,37.54
+tender,site 4,with,9,before,41.62
+tender,site 4,with,10,before,34.16
+tender,site 4,with,11,before,40.65
+tender,site 4,with,12,before,31.00
+tender,site 4,with,13,with pilot,23.94
+tender,site 4,with,14,with pilot,28.67
+tender,site 4,with,15,with pilot,30.54
+tender,site 4,with,16,with pilot,27.29
+tender,site 4,with,17,with pilot,31.44
+tender,site 4,with,18,with pilot,26.76
+tender,site 4,with,19,with pilot,24.39
+tender,site 4,with,20,with pilot,29.91
+tender,site 4,with,21,with pilot,27.12
+tender,site 4,with,22,with pilot,28.44
+tender,site 4,with,23,with pilot,26.07
+tender,site 4,with,24,with pilot,26.48
+tender,site 5,without,1,before,41.01
+tender,site 5,without,2,before,44.29
+tender,site 5,without,3,before,38.64
+tender,site 5,without,4,before,31.25
+tender,site 5,without,5,before,38.14
+tender,site 5,without,6,before,43.27
+tender,site 5,without,7,before,31.54
+tender,site 5,without,8,before,43.09
+tender,site 5,without,9,before,39.50
+tender,site 5,without,10,before,36.80
+tender,site 5,without,11,before,42.40
+tender,site 5,without,12,before,37.07
+tender,site 5,without,13,with pilot,44.88
+tender,site 5,without,14,with pilot,41.81
+tender,site 5,without,15,with pilot,38.51
+tender,site 5,without,16,with pilot,32.62
+tender,site 5,without,17,with pilot,42.98
+tender,site 5,without,18,with pilot,36.89
+tender,site 5,without,19,with pilot,32.09
+tender,site 5,without,20,with pilot,34.48
+tender,site 5,without,21,with pilot,34.64
+tender,site 5,without,22,with pilot,42.44
+tender,site 5,without,23,with pilot,30.31
+tender,site 5,without,24,with pilot,37.36
+tender,site 6,without,1,before,21.01
+tender,site 6,without,2,before,39.75
+tender,site 6,without,3,before,34.32
+tender,site 6,without,4,before,42.32
+tender,site 6,without,5,before,26.68
+tender,site 6,without,6,before,40.13
+tender,site 6,without,7,before,39.97
+tender,site 6,without,8,before,37.54
+tender,site 6,without,9,before,25.88
+tender,site 6,without,10,before,33.12
+tender,site 6,without,11,before,36.13
+tender,site 6,without,12,before,33.66
+tender,site 6,without,13,with pilot,32.68
+tender,site 6,without,14,with pilot,47.28
+tender,site 6,without,15,with pilot,35.75
+tender,site 6,without,16,with pilot,40.08
+tender,site 6,without,17,with pilot,27.63
+tender,site 6,without,18,with pilot,28.39
+tender,site 6,without,19,with pilot,38.87
+tender,site 6,without,20,with pilot,30.17
+tender,site 6,without,21,with pilot,30.21
+tender,site 6,without,22,with pilot,31.50
+tender,site 6,without,23,with pilot,34.01
+tender,site 6,without,24,with pilot,34.14
+tender,site 7,without,1,before,42.80
+tender,site 7,without,2,before,41.36
+tender,site 7,without,3,before,39.47
+tender,site 7,without,4,before,39.38
+tender,site 7,without,5,before,36.01
+tender,site 7,without,6,before,36.06
+tender,site 7,without,7,before,45.38
+tender,site 7,without,8,before,42.04
+tender,site 7,without,9,before,43.96
+tender,site 7,without,10,before,39.61
+tender,site 7,without,11,before,40.95
+tender,site 7,without,12,before,44.40
+tender,site 7,without,13,with pilot,31.28
+tender,site 7,without,14,with pilot,35.18
+tender,site 7,without,15,with pilot,34.01
+tender,site 7,without,16,with pilot,36.97
+tender,site 7,without,17,with pilot,37.68
+tender,site 7,without,18,with pilot,43.12
+tender,site 7,without,19,with pilot,39.05
+tender,site 7,without,20,with pilot,32.38
+tender,site 7,without,21,with pilot,26.66
+tender,site 7,without,22,with pilot,24.61
+tender,site 7,without,23,with pilot,37.06
+tender,site 7,without,24,with pilot,34.28
+tender,site 8,without,1,before,35.11
+tender,site 8,without,2,before,39.09
+tender,site 8,without,3,before,37.67
+tender,site 8,without,4,before,42.42
+tender,site 8,without,5,before,43.08
+tender,site 8,without,6,before,41.13
+tender,site 8,without,7,before,39.47
+tender,site 8,without,8,before,36.02
+tender,site 8,without,9,before,37.43
+tender,site 8,without,10,before,42.40
+tender,site 8,without,11,before,40.17
+tender,site 8,without,12,before,47.13
+tender,site 8,without,13,with pilot,45.26
+tender,site 8,without,14,with pilot,40.61
+tender,site 8,without,15,with pilot,43.20
+tender,site 8,without,16,with pilot,30.55
+tender,site 8,without,17,with pilot,37.10
+tender,site 8,without,18,with pilot,44.83
+tender,site 8,without,19,with pilot,41.45
+tender,site 8,without,20,with pilot,41.53
+tender,site 8,without,21,with pilot,38.07
+tender,site 8,without,22,with pilot,43.71
+tender,site 8,without,23,with pilot,40.81
+tender,site 8,without,24,with pilot,35.90
+tender,site 9,without,1,before,36.48
+tender,site 9,without,2,before,31.38
+tender,site 9,without,3,before,34.65
+tender,site 9,without,4,before,38.37
+tender,site 9,without,5,before,44.78
+tender,site 9,without,6,before,48.21
+tender,site 9,without,7,before,38.69
+tender,site 9,without,8,before,35.53
+tender,site 9,without,9,before,29.93
+tender,site 9,without,10,before,39.32
+tender,site 9,without,11,before,29.90
+tender,site 9,without,12,before,28.33
+tender,site 9,without,13,with pilot,36.31
+tender,site 9,without,14,with pilot,37.14
+tender,site 9,without,15,with pilot,50.71
+tender,site 9,without,16,with pilot,42.16
+tender,site 9,without,17,with pilot,43.01
+tender,site 9,without,18,with pilot,38.54
+tender,site 9,without,19,with pilot,45.99
+tender,site 9,without,20,with pilot,46.65
+tender,site 9,without,21,with pilot,50.16
+tender,site 9,without,22,with pilot,41.62
+tender,site 9,without,23,with pilot,43.93
+tender,site 9,without,24,with pilot,48.63
+tender,site 10,without,1,before,43.78
+tender,site 10,without,2,before,34.34
+tender,site 10,without,3,before,33.61
+tender,site 10,without,4,before,35.78
+tender,site 10,without,5,before,48.23
+tender,site 10,without,6,before,40.56
+tender,site 10,without,7,before,42.86
+tender,site 10,without,8,before,37.81
+tender,site 10,without,9,before,36.29
+tender,site 10,without,10,before,42.10
+tender,site 10,without,11,before,39.10
+tender,site 10,without,12,before,42.92
+tender,site 10,without,13,with pilot,41.03
+tender,site 10,without,14,with pilot,41.11
+tender,site 10,without,15,with pilot,32.67
+tender,site 10,without,16,with pilot,38.29
+tender,site 10,without,17,with pilot,31.40
+tender,site 10,without,18,with pilot,39.76
+tender,site 10,without,19,with pilot,40.81
+tender,site 10,without,20,with pilot,42.36
+tender,site 10,without,21,with pilot,32.41
+tender,site 10,without,22,with pilot,38.67
+tender,site 10,without,23,with pilot,39.94
+tender,site 10,without,24,with pilot,36.91
+tender,site 11,without,1,before,33.28
+tender,site 11,without,2,before,33.22
+tender,site 11,without,3,before,31.74
+tender,site 11,without,4,before,41.34
+tender,site 11,without,5,before,40.27
+tender,site 11,without,6,before,39.84
+tender,site 11,without,7,before,40.08
+tender,site 11,without,8,before,46.93
+tender,site 11,without,9,before,38.92
+tender,site 11,without,10,before,36.98
+tender,site 11,without,11,before,43.93
+tender,site 11,without,12,before,32.65
+tender,site 11,without,13,with pilot,34.82
+tender,site 11,without,14,with pilot,28.30
+tender,site 11,without,15,with pilot,30.92
+tender,site 11,without,16,with pilot,33.48
+tender,site 11,without,17,with pilot,21.08
+tender,site 11,without,18,with pilot,28.13
+tender,site 11,without,19,with pilot,33.21
+tender,site 11,without,20,with pilot,34.48
+tender,site 11,without,21,with pilot,33.51
+tender,site 11,without,22,with pilot,32.61
+tender,site 11,without,23,with pilot,29.77
+tender,site 11,without,24,with pilot,22.91
+tender,site 12,without,1,before,40.31
+tender,site 12,without,2,before,41.66
+tender,site 12,without,3,before,38.01
+tender,site 12,without,4,before,40.06
+tender,site 12,without,5,before,40.54
+tender,site 12,without,6,before,33.59
+tender,site 12,without,7,before,39.31
+tender,site 12,without,8,before,37.30
+tender,site 12,without,9,before,31.93
+tender,site 12,without,10,before,31.46
+tender,site 12,without,11,before,34.70
+tender,site 12,without,12,before,45.35
+tender,site 12,without,13,with pilot,28.71
+tender,site 12,without,14,with pilot,31.67
+tender,site 12,without,15,with pilot,34.44
+tender,site 12,without,16,with pilot,35.28
+tender,site 12,without,17,with pilot,31.65
+tender,site 12,without,18,with pilot,36.34
+tender,site 12,without,19,with pilot,33.87
+tender,site 12,without,20,with pilot,21.88
+tender,site 12,without,21,with pilot,35.58
+tender,site 12,without,22,with pilot,25.56
+tender,site 12,without,23,with pilot,21.91
+tender,site 12,without,24,with pilot,27.97
+orders,site 1,with,1,before,11.28
+orders,site 1,with,2,before,10.73
+orders,site 1,with,3,before,10.57
+orders,site 1,with,4,before,10.94
+orders,site 1,with,5,before,11.52
+orders,site 1,with,6,before,10.88
+orders,site 1,with,7,before,10.97
+orders,site 1,with,8,before,11.43
+orders,site 1,with,9,before,11.55
+orders,site 1,with,10,before,11.53
+orders,site 1,with,11,before,11.91
+orders,site 1,with,12,before,11.48
+orders,site 1,with,13,with pilot,5.85
+orders,site 1,with,14,with pilot,5.82
+orders,site 1,with,15,with pilot,5.05
+orders,site 1,with,16,with pilot,4.95
+orders,site 1,with,17,with pilot,6.61
+orders,site 1,with,18,with pilot,6.02
+orders,site 1,with,19,with pilot,4.77
+orders,site 1,with,20,with pilot,5.58
+orders,site 1,with,21,with pilot,5.81
+orders,site 1,with,22,with pilot,5.84
+orders,site 1,with,23,with pilot,5.14
+orders,site 1,with,24,with pilot,5.58
+orders,site 2,with,1,before,11.61
+orders,site 2,with,2,before,11.26
+orders,site 2,with,3,before,11.93
+orders,site 2,with,4,before,11.06
+orders,site 2,with,5,before,12.45
+orders,site 2,with,6,before,12.49
+orders,site 2,with,7,before,11.73
+orders,site 2,with,8,before,12.19
+orders,site 2,with,9,before,12.23
+orders,site 2,with,10,before,11.64
+orders,site 2,with,11,before,12.37
+orders,site 2,with,12,before,11.26
+orders,site 2,with,13,with pilot,6.26
+orders,site 2,with,14,with pilot,5.59
+orders,site 2,with,15,with pilot,6.00
+orders,site 2,with,16,with pilot,5.62
+orders,site 2,with,17,with pilot,5.21
+orders,site 2,with,18,with pilot,6.27
+orders,site 2,with,19,with pilot,6.19
+orders,site 2,with,20,with pilot,5.91
+orders,site 2,with,21,with pilot,6.46
+orders,site 2,with,22,with pilot,5.45
+orders,site 2,with,23,with pilot,5.97
+orders,site 2,with,24,with pilot,6.64
+orders,site 3,with,1,before,11.83
+orders,site 3,with,2,before,12.15
+orders,site 3,with,3,before,12.37
+orders,site 3,with,4,before,11.65
+orders,site 3,with,5,before,12.18
+orders,site 3,with,6,before,11.98
+orders,site 3,with,7,before,12.22
+orders,site 3,with,8,before,12.32
+orders,site 3,with,9,before,10.32
+orders,site 3,with,10,before,11.41
+orders,site 3,with,11,before,12.00
+orders,site 3,with,12,before,11.53
+orders,site 3,with,13,with pilot,5.63
+orders,site 3,with,14,with pilot,6.52
+orders,site 3,with,15,with pilot,5.82
+orders,site 3,with,16,with pilot,5.98
+orders,site 3,with,17,with pilot,6.82
+orders,site 3,with,18,with pilot,6.12
+orders,site 3,with,19,with pilot,5.70
+orders,site 3,with,20,with pilot,6.28
+orders,site 3,with,21,with pilot,6.45
+orders,site 3,with,22,with pilot,6.62
+orders,site 3,with,23,with pilot,5.31
+orders,site 3,with,24,with pilot,6.22
+orders,site 4,with,1,before,12.04
+orders,site 4,with,2,before,11.94
+orders,site 4,with,3,before,11.14
+orders,site 4,with,4,before,11.05
+orders,site 4,with,5,before,12.58
+orders,site 4,with,6,before,11.16
+orders,site 4,with,7,before,11.75
+orders,site 4,with,8,before,11.56
+orders,site 4,with,9,before,11.60
+orders,site 4,with,10,before,11.94
+orders,site 4,with,11,before,12.15
+orders,site 4,with,12,before,12.37
+orders,site 4,with,13,with pilot,6.92
+orders,site 4,with,14,with pilot,7.10
+orders,site 4,with,15,with pilot,6.50
+orders,site 4,with,16,with pilot,6.43
+orders,site 4,with,17,with pilot,6.62
+orders,site 4,with,18,with pilot,5.47
+orders,site 4,with,19,with pilot,6.10
+orders,site 4,with,20,with pilot,5.87
+orders,site 4,with,21,with pilot,7.46
+orders,site 4,with,22,with pilot,6.31
+orders,site 4,with,23,with pilot,6.65
+orders,site 4,with,24,with pilot,6.27
+orders,site 5,without,1,before,11.49
+orders,site 5,without,2,before,10.85
+orders,site 5,without,3,before,10.26
+orders,site 5,without,4,before,10.83
+orders,site 5,without,5,before,10.62
+orders,site 5,without,6,before,10.84
+orders,site 5,without,7,before,10.84
+orders,site 5,without,8,before,10.79
+orders,site 5,without,9,before,11.13
+orders,site 5,without,10,before,10.96
+orders,site 5,without,11,before,10.51
+orders,site 5,without,12,before,10.95
+orders,site 5,without,13,with pilot,10.59
+orders,site 5,without,14,with pilot,9.66
+orders,site 5,without,15,with pilot,11.14
+orders,site 5,without,16,with pilot,10.36
+orders,site 5,without,17,with pilot,10.77
+orders,site 5,without,18,with pilot,10.54
+orders,site 5,without,19,with pilot,10.59
+orders,site 5,without,20,with pilot,10.53
+orders,site 5,without,21,with pilot,10.48
+orders,site 5,without,22,with pilot,10.83
+orders,site 5,without,23,with pilot,10.87
+orders,site 5,without,24,with pilot,10.89
+orders,site 6,without,1,before,11.25
+orders,site 6,without,2,before,11.47
+orders,site 6,without,3,before,12.16
+orders,site 6,without,4,before,11.48
+orders,site 6,without,5,before,11.75
+orders,site 6,without,6,before,11.88
+orders,site 6,without,7,before,11.74
+orders,site 6,without,8,before,11.57
+orders,site 6,without,9,before,11.57
+orders,site 6,without,10,before,10.69
+orders,site 6,without,11,before,11.33
+orders,site 6,without,12,before,11.35
+orders,site 6,without,13,with pilot,10.51
+orders,site 6,without,14,with pilot,12.23
+orders,site 6,without,15,with pilot,11.00
+orders,site 6,without,16,with pilot,10.74
+orders,site 6,without,17,with pilot,10.86
+orders,site 6,without,18,with pilot,10.70
+orders,site 6,without,19,with pilot,10.97
+orders,site 6,without,20,with pilot,11.36
+orders,site 6,without,21,with pilot,11.47
+orders,site 6,without,22,with pilot,10.99
+orders,site 6,without,23,with pilot,10.94
+orders,site 6,without,24,with pilot,10.82
+orders,site 7,without,1,before,11.61
+orders,site 7,without,2,before,10.50
+orders,site 7,without,3,before,10.72
+orders,site 7,without,4,before,11.54
+orders,site 7,without,5,before,10.28
+orders,site 7,without,6,before,10.82
+orders,site 7,without,7,before,11.17
+orders,site 7,without,8,before,11.08
+orders,site 7,without,9,before,10.72
+orders,site 7,without,10,before,10.89
+orders,site 7,without,11,before,10.39
+orders,site 7,without,12,before,11.06
+orders,site 7,without,13,with pilot,10.49
+orders,site 7,without,14,with pilot,10.17
+orders,site 7,without,15,with pilot,9.21
+orders,site 7,without,16,with pilot,10.88
+orders,site 7,without,17,with pilot,10.34
+orders,site 7,without,18,with pilot,9.92
+orders,site 7,without,19,with pilot,10.60
+orders,site 7,without,20,with pilot,10.75
+orders,site 7,without,21,with pilot,11.23
+orders,site 7,without,22,with pilot,10.70
+orders,site 7,without,23,with pilot,10.90
+orders,site 7,without,24,with pilot,10.53
+orders,site 8,without,1,before,11.50
+orders,site 8,without,2,before,11.79
+orders,site 8,without,3,before,10.81
+orders,site 8,without,4,before,12.17
+orders,site 8,without,5,before,11.42
+orders,site 8,without,6,before,11.51
+orders,site 8,without,7,before,11.94
+orders,site 8,without,8,before,11.73
+orders,site 8,without,9,before,11.09
+orders,site 8,without,10,before,10.93
+orders,site 8,without,11,before,11.36
+orders,site 8,without,12,before,11.41
+orders,site 8,without,13,with pilot,11.65
+orders,site 8,without,14,with pilot,11.94
+orders,site 8,without,15,with pilot,11.78
+orders,site 8,without,16,with pilot,11.76
+orders,site 8,without,17,with pilot,12.38
+orders,site 8,without,18,with pilot,12.34
+orders,site 8,without,19,with pilot,12.98
+orders,site 8,without,20,with pilot,12.60
+orders,site 8,without,21,with pilot,10.99
+orders,site 8,without,22,with pilot,12.36
+orders,site 8,without,23,with pilot,11.82
+orders,site 8,without,24,with pilot,12.38
+orders,site 9,without,1,before,12.17
+orders,site 9,without,2,before,11.91
+orders,site 9,without,3,before,12.97
+orders,site 9,without,4,before,12.84
+orders,site 9,without,5,before,12.25
+orders,site 9,without,6,before,12.38
+orders,site 9,without,7,before,12.57
+orders,site 9,without,8,before,12.35
+orders,site 9,without,9,before,11.87
+orders,site 9,without,10,before,12.08
+orders,site 9,without,11,before,11.16
+orders,site 9,without,12,before,11.76
+orders,site 9,without,13,with pilot,11.47
+orders,site 9,without,14,with pilot,12.07
+orders,site 9,without,15,with pilot,12.60
+orders,site 9,without,16,with pilot,12.00
+orders,site 9,without,17,with pilot,12.15
+orders,site 9,without,18,with pilot,10.85
+orders,site 9,without,19,with pilot,12.15
+orders,site 9,without,20,with pilot,11.92
+orders,site 9,without,21,with pilot,11.75
+orders,site 9,without,22,with pilot,12.36
+orders,site 9,without,23,with pilot,11.74
+orders,site 9,without,24,with pilot,12.33
+orders,site 10,without,1,before,12.26
+orders,site 10,without,2,before,10.65
+orders,site 10,without,3,before,11.52
+orders,site 10,without,4,before,11.61
+orders,site 10,without,5,before,10.91
+orders,site 10,without,6,before,11.08
+orders,site 10,without,7,before,11.07
+orders,site 10,without,8,before,11.04
+orders,site 10,without,9,before,10.49
+orders,site 10,without,10,before,11.04
+orders,site 10,without,11,before,12.15
+orders,site 10,without,12,before,11.74
+orders,site 10,without,13,with pilot,10.86
+orders,site 10,without,14,with pilot,11.38
+orders,site 10,without,15,with pilot,10.94
+orders,site 10,without,16,with pilot,11.40
+orders,site 10,without,17,with pilot,10.77
+orders,site 10,without,18,with pilot,10.79
+orders,site 10,without,19,with pilot,11.74
+orders,site 10,without,20,with pilot,11.09
+orders,site 10,without,21,with pilot,11.30
+orders,site 10,without,22,with pilot,11.12
+orders,site 10,without,23,with pilot,11.58
+orders,site 10,without,24,with pilot,10.32
+orders,site 11,without,1,before,11.14
+orders,site 11,without,2,before,12.37
+orders,site 11,without,3,before,12.05
+orders,site 11,without,4,before,11.58
+orders,site 11,without,5,before,11.53
+orders,site 11,without,6,before,11.23
+orders,site 11,without,7,before,11.31
+orders,site 11,without,8,before,11.99
+orders,site 11,without,9,before,12.02
+orders,site 11,without,10,before,11.02
+orders,site 11,without,11,before,11.27
+orders,site 11,without,12,before,11.65
+orders,site 11,without,13,with pilot,12.05
+orders,site 11,without,14,with pilot,10.94
+orders,site 11,without,15,with pilot,11.41
+orders,site 11,without,16,with pilot,11.28
+orders,site 11,without,17,with pilot,11.99
+orders,site 11,without,18,with pilot,11.79
+orders,site 11,without,19,with pilot,12.20
+orders,site 11,without,20,with pilot,11.23
+orders,site 11,without,21,with pilot,10.89
+orders,site 11,without,22,with pilot,12.34
+orders,site 11,without,23,with pilot,12.24
+orders,site 11,without,24,with pilot,12.08
+orders,site 12,without,1,before,10.77
+orders,site 12,without,2,before,10.32
+orders,site 12,without,3,before,10.52
+orders,site 12,without,4,before,10.19
+orders,site 12,without,5,before,11.14
+orders,site 12,without,6,before,10.47
+orders,site 12,without,7,before,10.03
+orders,site 12,without,8,before,10.89
+orders,site 12,without,9,before,10.74
+orders,site 12,without,10,before,10.07
+orders,site 12,without,11,before,10.62
+orders,site 12,without,12,before,11.44
+orders,site 12,without,13,with pilot,9.97
+orders,site 12,without,14,with pilot,9.77
+orders,site 12,without,15,with pilot,10.74
+orders,site 12,without,16,with pilot,10.19
+orders,site 12,without,17,with pilot,10.58
+orders,site 12,without,18,with pilot,10.11
+orders,site 12,without,19,with pilot,10.15
+orders,site 12,without,20,with pilot,9.85
+orders,site 12,without,21,with pilot,10.65
+orders,site 12,without,22,with pilot,10.28
+orders,site 12,without,23,with pilot,9.55
+orders,site 12,without,24,with pilot,10.99
+repair,site 1,with,1,before,26.00
+repair,site 1,with,2,before,24.69
+repair,site 1,with,3,before,22.65
+repair,site 1,with,4,before,23.54
+repair,site 1,with,5,before,24.70
+repair,site 1,with,6,before,24.93
+repair,site 1,with,7,before,22.98
+repair,site 1,with,8,before,25.07
+repair,site 1,with,9,before,23.16
+repair,site 1,with,10,before,24.28
+repair,site 1,with,11,before,21.14
+repair,site 1,with,12,before,20.99
+repair,site 1,with,13,with pilot,12.88
+repair,site 1,with,14,with pilot,15.98
+repair,site 1,with,15,with pilot,15.27
+repair,site 1,with,16,with pilot,14.48
+repair,site 1,with,17,with pilot,16.05
+repair,site 1,with,18,with pilot,14.33
+repair,site 1,with,19,with pilot,16.92
+repair,site 1,with,20,with pilot,13.86
+repair,site 1,with,21,with pilot,14.92
+repair,site 1,with,22,with pilot,14.75
+repair,site 1,with,23,with pilot,15.35
+repair,site 1,with,24,with pilot,16.38
+repair,site 2,with,1,before,25.74
+repair,site 2,with,2,before,23.44
+repair,site 2,with,3,before,24.06
+repair,site 2,with,4,before,21.13
+repair,site 2,with,5,before,24.13
+repair,site 2,with,6,before,24.84
+repair,site 2,with,7,before,23.34
+repair,site 2,with,8,before,23.86
+repair,site 2,with,9,before,22.94
+repair,site 2,with,10,before,22.21
+repair,site 2,with,11,before,20.75
+repair,site 2,with,12,before,24.19
+repair,site 2,with,13,with pilot,14.03
+repair,site 2,with,14,with pilot,15.91
+repair,site 2,with,15,with pilot,17.13
+repair,site 2,with,16,with pilot,15.41
+repair,site 2,with,17,with pilot,17.10
+repair,site 2,with,18,with pilot,16.74
+repair,site 2,with,19,with pilot,16.09
+repair,site 2,with,20,with pilot,18.04
+repair,site 2,with,21,with pilot,15.11
+repair,site 2,with,22,with pilot,17.83
+repair,site 2,with,23,with pilot,12.69
+repair,site 2,with,24,with pilot,16.33
+repair,site 3,with,1,before,28.09
+repair,site 3,with,2,before,26.57
+repair,site 3,with,3,before,25.69
+repair,site 3,with,4,before,22.65
+repair,site 3,with,5,before,24.81
+repair,site 3,with,6,before,24.61
+repair,site 3,with,7,before,21.35
+repair,site 3,with,8,before,21.34
+repair,site 3,with,9,before,21.21
+repair,site 3,with,10,before,20.95
+repair,site 3,with,11,before,19.67
+repair,site 3,with,12,before,20.60
+repair,site 3,with,13,with pilot,15.83
+repair,site 3,with,14,with pilot,17.58
+repair,site 3,with,15,with pilot,17.50
+repair,site 3,with,16,with pilot,17.05
+repair,site 3,with,17,with pilot,13.92
+repair,site 3,with,18,with pilot,15.21
+repair,site 3,with,19,with pilot,14.23
+repair,site 3,with,20,with pilot,15.86
+repair,site 3,with,21,with pilot,17.01
+repair,site 3,with,22,with pilot,15.32
+repair,site 3,with,23,with pilot,15.44
+repair,site 3,with,24,with pilot,17.26
+repair,site 4,with,1,before,25.33
+repair,site 4,with,2,before,24.34
+repair,site 4,with,3,before,24.96
+repair,site 4,with,4,before,23.75
+repair,site 4,with,5,before,23.69
+repair,site 4,with,6,before,24.45
+repair,site 4,with,7,before,24.10
+repair,site 4,with,8,before,24.24
+repair,site 4,with,9,before,22.26
+repair,site 4,with,10,before,24.07
+repair,site 4,with,11,before,22.91
+repair,site 4,with,12,before,21.77
+repair,site 4,with,13,with pilot,16.96
+repair,site 4,with,14,with pilot,14.54
+repair,site 4,with,15,with pilot,16.24
+repair,site 4,with,16,with pilot,17.52
+repair,site 4,with,17,with pilot,16.78
+repair,site 4,with,18,with pilot,15.66
+repair,site 4,with,19,with pilot,14.48
+repair,site 4,with,20,with pilot,15.36
+repair,site 4,with,21,with pilot,14.09
+repair,site 4,with,22,with pilot,16.03
+repair,site 4,with,23,with pilot,15.76
+repair,site 4,with,24,with pilot,15.04
+repair,site 5,without,1,before,24.81
+repair,site 5,without,2,before,25.26
+repair,site 5,without,3,before,24.94
+repair,site 5,without,4,before,25.03
+repair,site 5,without,5,before,27.68
+repair,site 5,without,6,before,26.88
+repair,site 5,without,7,before,26.41
+repair,site 5,without,8,before,24.66
+repair,site 5,without,9,before,23.37
+repair,site 5,without,10,before,25.74
+repair,site 5,without,11,before,23.94
+repair,site 5,without,12,before,27.90
+repair,site 5,without,13,with pilot,27.77
+repair,site 5,without,14,with pilot,26.65
+repair,site 5,without,15,with pilot,26.72
+repair,site 5,without,16,with pilot,27.73
+repair,site 5,without,17,with pilot,26.03
+repair,site 5,without,18,with pilot,26.90
+repair,site 5,without,19,with pilot,25.38
+repair,site 5,without,20,with pilot,26.80
+repair,site 5,without,21,with pilot,28.48
+repair,site 5,without,22,with pilot,27.85
+repair,site 5,without,23,with pilot,26.90
+repair,site 5,without,24,with pilot,27.51
+repair,site 6,without,1,before,25.18
+repair,site 6,without,2,before,25.87
+repair,site 6,without,3,before,25.87
+repair,site 6,without,4,before,26.77
+repair,site 6,without,5,before,28.11
+repair,site 6,without,6,before,24.66
+repair,site 6,without,7,before,25.74
+repair,site 6,without,8,before,24.63
+repair,site 6,without,9,before,26.37
+repair,site 6,without,10,before,27.11
+repair,site 6,without,11,before,25.27
+repair,site 6,without,12,before,28.30
+repair,site 6,without,13,with pilot,25.09
+repair,site 6,without,14,with pilot,24.60
+repair,site 6,without,15,with pilot,26.33
+repair,site 6,without,16,with pilot,24.53
+repair,site 6,without,17,with pilot,24.11
+repair,site 6,without,18,with pilot,24.51
+repair,site 6,without,19,with pilot,27.20
+repair,site 6,without,20,with pilot,25.19
+repair,site 6,without,21,with pilot,25.01
+repair,site 6,without,22,with pilot,26.11
+repair,site 6,without,23,with pilot,22.53
+repair,site 6,without,24,with pilot,27.77
+repair,site 7,without,1,before,26.76
+repair,site 7,without,2,before,25.95
+repair,site 7,without,3,before,24.72
+repair,site 7,without,4,before,26.30
+repair,site 7,without,5,before,27.88
+repair,site 7,without,6,before,25.67
+repair,site 7,without,7,before,26.69
+repair,site 7,without,8,before,25.53
+repair,site 7,without,9,before,28.55
+repair,site 7,without,10,before,24.53
+repair,site 7,without,11,before,24.98
+repair,site 7,without,12,before,27.72
+repair,site 7,without,13,with pilot,23.64
+repair,site 7,without,14,with pilot,25.05
+repair,site 7,without,15,with pilot,26.63
+repair,site 7,without,16,with pilot,26.87
+repair,site 7,without,17,with pilot,26.97
+repair,site 7,without,18,with pilot,26.92
+repair,site 7,without,19,with pilot,26.09
+repair,site 7,without,20,with pilot,28.74
+repair,site 7,without,21,with pilot,28.62
+repair,site 7,without,22,with pilot,30.49
+repair,site 7,without,23,with pilot,29.01
+repair,site 7,without,24,with pilot,27.56
+repair,site 8,without,1,before,25.09
+repair,site 8,without,2,before,27.25
+repair,site 8,without,3,before,26.74
+repair,site 8,without,4,before,26.08
+repair,site 8,without,5,before,28.95
+repair,site 8,without,6,before,28.05
+repair,site 8,without,7,before,28.82
+repair,site 8,without,8,before,25.50
+repair,site 8,without,9,before,28.20
+repair,site 8,without,10,before,26.82
+repair,site 8,without,11,before,25.16
+repair,site 8,without,12,before,28.27
+repair,site 8,without,13,with pilot,25.73
+repair,site 8,without,14,with pilot,24.45
+repair,site 8,without,15,with pilot,26.42
+repair,site 8,without,16,with pilot,26.46
+repair,site 8,without,17,with pilot,25.56
+repair,site 8,without,18,with pilot,25.46
+repair,site 8,without,19,with pilot,25.72
+repair,site 8,without,20,with pilot,27.31
+repair,site 8,without,21,with pilot,25.41
+repair,site 8,without,22,with pilot,26.09
+repair,site 8,without,23,with pilot,25.83
+repair,site 8,without,24,with pilot,23.40
+repair,site 9,without,1,before,22.36
+repair,site 9,without,2,before,26.50
+repair,site 9,without,3,before,25.52
+repair,site 9,without,4,before,24.26
+repair,site 9,without,5,before,24.03
+repair,site 9,without,6,before,25.27
+repair,site 9,without,7,before,23.68
+repair,site 9,without,8,before,23.32
+repair,site 9,without,9,before,25.61
+repair,site 9,without,10,before,26.32
+repair,site 9,without,11,before,25.44
+repair,site 9,without,12,before,24.27
+repair,site 9,without,13,with pilot,23.78
+repair,site 9,without,14,with pilot,24.34
+repair,site 9,without,15,with pilot,25.93
+repair,site 9,without,16,with pilot,23.98
+repair,site 9,without,17,with pilot,24.51
+repair,site 9,without,18,with pilot,26.27
+repair,site 9,without,19,with pilot,25.05
+repair,site 9,without,20,with pilot,22.93
+repair,site 9,without,21,with pilot,24.61
+repair,site 9,without,22,with pilot,23.96
+repair,site 9,without,23,with pilot,25.65
+repair,site 9,without,24,with pilot,26.47
+repair,site 10,without,1,before,26.98
+repair,site 10,without,2,before,25.50
+repair,site 10,without,3,before,23.38
+repair,site 10,without,4,before,24.63
+repair,site 10,without,5,before,26.50
+repair,site 10,without,6,before,24.66
+repair,site 10,without,7,before,24.94
+repair,site 10,without,8,before,26.27
+repair,site 10,without,9,before,26.51
+repair,site 10,without,10,before,27.30
+repair,site 10,without,11,before,26.13
+repair,site 10,without,12,before,26.61
+repair,site 10,without,13,with pilot,24.13
+repair,site 10,without,14,with pilot,24.34
+repair,site 10,without,15,with pilot,24.82
+repair,site 10,without,16,with pilot,23.80
+repair,site 10,without,17,with pilot,26.11
+repair,site 10,without,18,with pilot,28.02
+repair,site 10,without,19,with pilot,26.30
+repair,site 10,without,20,with pilot,22.53
+repair,site 10,without,21,with pilot,24.92
+repair,site 10,without,22,with pilot,25.91
+repair,site 10,without,23,with pilot,23.62
+repair,site 10,without,24,with pilot,26.24
+repair,site 11,without,1,before,24.70
+repair,site 11,without,2,before,26.47
+repair,site 11,without,3,before,28.21
+repair,site 11,without,4,before,26.96
+repair,site 11,without,5,before,25.58
+repair,site 11,without,6,before,26.08
+repair,site 11,without,7,before,25.80
+repair,site 11,without,8,before,25.79
+repair,site 11,without,9,before,28.64
+repair,site 11,without,10,before,27.74
+repair,site 11,without,11,before,26.31
+repair,site 11,without,12,before,26.35
+repair,site 11,without,13,with pilot,25.52
+repair,site 11,without,14,with pilot,23.71
+repair,site 11,without,15,with pilot,24.32
+repair,site 11,without,16,with pilot,29.02
+repair,site 11,without,17,with pilot,26.23
+repair,site 11,without,18,with pilot,26.16
+repair,site 11,without,19,with pilot,25.85
+repair,site 11,without,20,with pilot,26.43
+repair,site 11,without,21,with pilot,25.28
+repair,site 11,without,22,with pilot,26.71
+repair,site 11,without,23,with pilot,26.69
+repair,site 11,without,24,with pilot,22.14
+repair,site 12,without,1,before,29.34
+repair,site 12,without,2,before,29.43
+repair,site 12,without,3,before,28.28
+repair,site 12,without,4,before,28.96
+repair,site 12,without,5,before,30.57
+repair,site 12,without,6,before,28.16
+repair,site 12,without,7,before,29.24
+repair,site 12,without,8,before,27.75
+repair,site 12,without,9,before,28.82
+repair,site 12,without,10,before,27.46
+repair,site 12,without,11,before,30.71
+repair,site 12,without,12,before,30.42
+repair,site 12,without,13,with pilot,29.75
+repair,site 12,without,14,with pilot,28.80
+repair,site 12,without,15,with pilot,33.00
+repair,site 12,without,16,with pilot,32.07
+repair,site 12,without,17,with pilot,30.61
+repair,site 12,without,18,with pilot,28.58
+repair,site 12,without,19,with pilot,30.18
+repair,site 12,without,20,with pilot,29.14
+repair,site 12,without,21,with pilot,27.60
+repair,site 12,without,22,with pilot,29.25
+repair,site 12,without,23,with pilot,28.01
+repair,site 12,without,24,with pilot,29.83
+calls,site 1,with,1,before,14.26
+calls,site 1,with,2,before,15.03
+calls,site 1,with,3,before,14.92
+calls,site 1,with,4,before,15.25
+calls,site 1,with,5,before,14.52
+calls,site 1,with,6,before,14.40
+calls,site 1,with,7,before,14.08
+calls,site 1,with,8,before,15.31
+calls,site 1,with,9,before,15.13
+calls,site 1,with,10,before,15.66
+calls,site 1,with,11,before,15.59
+calls,site 1,with,12,before,14.47
+calls,site 1,with,13,with pilot,8.94
+calls,site 1,with,14,with pilot,8.94
+calls,site 1,with,15,with pilot,9.24
+calls,site 1,with,16,with pilot,9.66
+calls,site 1,with,17,with pilot,10.24
+calls,site 1,with,18,with pilot,9.53
+calls,site 1,with,19,with pilot,8.45
+calls,site 1,with,20,with pilot,9.20
+calls,site 1,with,21,with pilot,8.93
+calls,site 1,with,22,with pilot,7.97
+calls,site 1,with,23,with pilot,8.26
+calls,site 1,with,24,with pilot,9.57
+calls,site 2,with,1,before,15.43
+calls,site 2,with,2,before,15.69
+calls,site 2,with,3,before,15.85
+calls,site 2,with,4,before,15.97
+calls,site 2,with,5,before,15.67
+calls,site 2,with,6,before,15.51
+calls,site 2,with,7,before,15.78
+calls,site 2,with,8,before,15.41
+calls,site 2,with,9,before,16.26
+calls,site 2,with,10,before,14.72
+calls,site 2,with,11,before,15.39
+calls,site 2,with,12,before,14.39
+calls,site 2,with,13,with pilot,9.78
+calls,site 2,with,14,with pilot,9.05
+calls,site 2,with,15,with pilot,8.61
+calls,site 2,with,16,with pilot,10.33
+calls,site 2,with,17,with pilot,9.98
+calls,site 2,with,18,with pilot,9.51
+calls,site 2,with,19,with pilot,9.88
+calls,site 2,with,20,with pilot,9.05
+calls,site 2,with,21,with pilot,9.32
+calls,site 2,with,22,with pilot,9.65
+calls,site 2,with,23,with pilot,11.32
+calls,site 2,with,24,with pilot,9.87
+calls,site 3,with,1,before,15.93
+calls,site 3,with,2,before,13.74
+calls,site 3,with,3,before,14.19
+calls,site 3,with,4,before,16.09
+calls,site 3,with,5,before,14.77
+calls,site 3,with,6,before,14.75
+calls,site 3,with,7,before,15.04
+calls,site 3,with,8,before,15.43
+calls,site 3,with,9,before,15.11
+calls,site 3,with,10,before,16.65
+calls,site 3,with,11,before,15.75
+calls,site 3,with,12,before,15.83
+calls,site 3,with,13,with pilot,8.45
+calls,site 3,with,14,with pilot,8.60
+calls,site 3,with,15,with pilot,10.04
+calls,site 3,with,16,with pilot,9.51
+calls,site 3,with,17,with pilot,10.85
+calls,site 3,with,18,with pilot,11.45
+calls,site 3,with,19,with pilot,8.98
+calls,site 3,with,20,with pilot,8.44
+calls,site 3,with,21,with pilot,9.88
+calls,site 3,with,22,with pilot,10.28
+calls,site 3,with,23,with pilot,10.67
+calls,site 3,with,24,with pilot,7.91
+calls,site 4,with,1,before,14.32
+calls,site 4,with,2,before,14.73
+calls,site 4,with,3,before,14.84
+calls,site 4,with,4,before,15.52
+calls,site 4,with,5,before,14.88
+calls,site 4,with,6,before,15.01
+calls,site 4,with,7,before,14.66
+calls,site 4,with,8,before,13.86
+calls,site 4,with,9,before,14.45
+calls,site 4,with,10,before,13.73
+calls,site 4,with,11,before,13.74
+calls,site 4,with,12,before,15.06
+calls,site 4,with,13,with pilot,9.14
+calls,site 4,with,14,with pilot,6.55
+calls,site 4,with,15,with pilot,8.43
+calls,site 4,with,16,with pilot,7.74
+calls,site 4,with,17,with pilot,7.00
+calls,site 4,with,18,with pilot,7.59
+calls,site 4,with,19,with pilot,8.62
+calls,site 4,with,20,with pilot,8.25
+calls,site 4,with,21,with pilot,7.93
+calls,site 4,with,22,with pilot,7.01
+calls,site 4,with,23,with pilot,9.34
+calls,site 4,with,24,with pilot,8.39
+calls,site 5,without,1,before,13.42
+calls,site 5,without,2,before,12.70
+calls,site 5,without,3,before,14.34
+calls,site 5,without,4,before,12.31
+calls,site 5,without,5,before,14.15
+calls,site 5,without,6,before,12.65
+calls,site 5,without,7,before,13.73
+calls,site 5,without,8,before,13.06
+calls,site 5,without,9,before,15.13
+calls,site 5,without,10,before,15.02
+calls,site 5,without,11,before,13.11
+calls,site 5,without,12,before,13.60
+calls,site 5,without,13,with pilot,14.47
+calls,site 5,without,14,with pilot,13.18
+calls,site 5,without,15,with pilot,14.57
+calls,site 5,without,16,with pilot,14.87
+calls,site 5,without,17,with pilot,13.28
+calls,site 5,without,18,with pilot,13.26
+calls,site 5,without,19,with pilot,13.15
+calls,site 5,without,20,with pilot,12.84
+calls,site 5,without,21,with pilot,12.66
+calls,site 5,without,22,with pilot,14.61
+calls,site 5,without,23,with pilot,14.41
+calls,site 5,without,24,with pilot,11.87
+calls,site 6,without,1,before,14.13
+calls,site 6,without,2,before,13.48
+calls,site 6,without,3,before,14.12
+calls,site 6,without,4,before,13.52
+calls,site 6,without,5,before,12.31
+calls,site 6,without,6,before,14.25
+calls,site 6,without,7,before,14.46
+calls,site 6,without,8,before,12.53
+calls,site 6,without,9,before,14.03
+calls,site 6,without,10,before,13.57
+calls,site 6,without,11,before,12.22
+calls,site 6,without,12,before,13.26
+calls,site 6,without,13,with pilot,13.89
+calls,site 6,without,14,with pilot,13.72
+calls,site 6,without,15,with pilot,14.82
+calls,site 6,without,16,with pilot,12.97
+calls,site 6,without,17,with pilot,12.36
+calls,site 6,without,18,with pilot,12.54
+calls,site 6,without,19,with pilot,13.25
+calls,site 6,without,20,with pilot,14.85
+calls,site 6,without,21,with pilot,12.71
+calls,site 6,without,22,with pilot,13.74
+calls,site 6,without,23,with pilot,14.19
+calls,site 6,without,24,with pilot,13.63
+calls,site 7,without,1,before,13.49
+calls,site 7,without,2,before,13.55
+calls,site 7,without,3,before,13.29
+calls,site 7,without,4,before,13.34
+calls,site 7,without,5,before,13.72
+calls,site 7,without,6,before,13.76
+calls,site 7,without,7,before,12.81
+calls,site 7,without,8,before,13.49
+calls,site 7,without,9,before,12.00
+calls,site 7,without,10,before,14.49
+calls,site 7,without,11,before,13.87
+calls,site 7,without,12,before,13.69
+calls,site 7,without,13,with pilot,12.75
+calls,site 7,without,14,with pilot,14.34
+calls,site 7,without,15,with pilot,13.86
+calls,site 7,without,16,with pilot,12.91
+calls,site 7,without,17,with pilot,14.63
+calls,site 7,without,18,with pilot,12.56
+calls,site 7,without,19,with pilot,13.45
+calls,site 7,without,20,with pilot,12.77
+calls,site 7,without,21,with pilot,12.83
+calls,site 7,without,22,with pilot,13.79
+calls,site 7,without,23,with pilot,13.65
+calls,site 7,without,24,with pilot,13.79
+calls,site 8,without,1,before,13.99
+calls,site 8,without,2,before,14.38
+calls,site 8,without,3,before,14.85
+calls,site 8,without,4,before,14.56
+calls,site 8,without,5,before,14.74
+calls,site 8,without,6,before,15.73
+calls,site 8,without,7,before,14.14
+calls,site 8,without,8,before,14.50
+calls,site 8,without,9,before,15.28
+calls,site 8,without,10,before,14.48
+calls,site 8,without,11,before,14.94
+calls,site 8,without,12,before,15.17
+calls,site 8,without,13,with pilot,15.37
+calls,site 8,without,14,with pilot,14.75
+calls,site 8,without,15,with pilot,14.14
+calls,site 8,without,16,with pilot,14.88
+calls,site 8,without,17,with pilot,14.68
+calls,site 8,without,18,with pilot,13.71
+calls,site 8,without,19,with pilot,15.09
+calls,site 8,without,20,with pilot,15.55
+calls,site 8,without,21,with pilot,14.30
+calls,site 8,without,22,with pilot,15.01
+calls,site 8,without,23,with pilot,13.82
+calls,site 8,without,24,with pilot,14.49
+calls,site 9,without,1,before,12.51
+calls,site 9,without,2,before,13.95
+calls,site 9,without,3,before,12.54
+calls,site 9,without,4,before,13.48
+calls,site 9,without,5,before,15.09
+calls,site 9,without,6,before,13.73
+calls,site 9,without,7,before,12.77
+calls,site 9,without,8,before,11.31
+calls,site 9,without,9,before,12.32
+calls,site 9,without,10,before,13.97
+calls,site 9,without,11,before,11.64
+calls,site 9,without,12,before,12.73
+calls,site 9,without,13,with pilot,12.95
+calls,site 9,without,14,with pilot,13.39
+calls,site 9,without,15,with pilot,12.79
+calls,site 9,without,16,with pilot,12.79
+calls,site 9,without,17,with pilot,13.26
+calls,site 9,without,18,with pilot,13.96
+calls,site 9,without,19,with pilot,13.16
+calls,site 9,without,20,with pilot,11.64
+calls,site 9,without,21,with pilot,11.12
+calls,site 9,without,22,with pilot,13.13
+calls,site 9,without,23,with pilot,13.11
+calls,site 9,without,24,with pilot,13.56
+calls,site 10,without,1,before,13.47
+calls,site 10,without,2,before,14.11
+calls,site 10,without,3,before,15.32
+calls,site 10,without,4,before,15.15
+calls,site 10,without,5,before,14.47
+calls,site 10,without,6,before,15.02
+calls,site 10,without,7,before,13.76
+calls,site 10,without,8,before,14.04
+calls,site 10,without,9,before,14.04
+calls,site 10,without,10,before,14.05
+calls,site 10,without,11,before,13.37
+calls,site 10,without,12,before,14.79
+calls,site 10,without,13,with pilot,12.71
+calls,site 10,without,14,with pilot,13.16
+calls,site 10,without,15,with pilot,13.09
+calls,site 10,without,16,with pilot,13.60
+calls,site 10,without,17,with pilot,14.78
+calls,site 10,without,18,with pilot,13.59
+calls,site 10,without,19,with pilot,13.75
+calls,site 10,without,20,with pilot,12.05
+calls,site 10,without,21,with pilot,12.58
+calls,site 10,without,22,with pilot,13.72
+calls,site 10,without,23,with pilot,12.43
+calls,site 10,without,24,with pilot,14.09
+calls,site 11,without,1,before,14.32
+calls,site 11,without,2,before,12.18
+calls,site 11,without,3,before,13.70
+calls,site 11,without,4,before,13.74
+calls,site 11,without,5,before,14.54
+calls,site 11,without,6,before,13.99
+calls,site 11,without,7,before,13.44
+calls,site 11,without,8,before,13.23
+calls,site 11,without,9,before,14.73
+calls,site 11,without,10,before,14.18
+calls,site 11,without,11,before,14.90
+calls,site 11,without,12,before,13.80
+calls,site 11,without,13,with pilot,13.49
+calls,site 11,without,14,with pilot,12.61
+calls,site 11,without,15,with pilot,13.46
+calls,site 11,without,16,with pilot,14.22
+calls,site 11,without,17,with pilot,14.25
+calls,site 11,without,18,with pilot,14.80
+calls,site 11,without,19,with pilot,14.44
+calls,site 11,without,20,with pilot,14.38
+calls,site 11,without,21,with pilot,12.65
+calls,site 11,without,22,with pilot,14.14
+calls,site 11,without,23,with pilot,13.95
+calls,site 11,without,24,with pilot,13.95
+calls,site 12,without,1,before,15.43
+calls,site 12,without,2,before,15.13
+calls,site 12,without,3,before,15.55
+calls,site 12,without,4,before,13.81
+calls,site 12,without,5,before,14.37
+calls,site 12,without,6,before,15.45
+calls,site 12,without,7,before,14.51
+calls,site 12,without,8,before,14.70
+calls,site 12,without,9,before,14.45
+calls,site 12,without,10,before,14.91
+calls,site 12,without,11,before,14.72
+calls,site 12,without,12,before,15.89
+calls,site 12,without,13,with pilot,13.50
+calls,site 12,without,14,with pilot,14.60
+calls,site 12,without,15,with pilot,13.94
+calls,site 12,without,16,with pilot,13.85
+calls,site 12,without,17,with pilot,14.39
+calls,site 12,without,18,with pilot,13.84
+calls,site 12,without,19,with pilot,14.74
+calls,site 12,without,20,with pilot,13.80
+calls,site 12,without,21,with pilot,15.68
+calls,site 12,without,22,with pilot,15.61
+calls,site 12,without,23,with pilot,14.10
+calls,site 12,without,24,with pilot,14.37
+complaints,site 1,with,1,before,3.63
+complaints,site 1,with,2,before,3.32
+complaints,site 1,with,3,before,3.50
+complaints,site 1,with,4,before,3.75
+complaints,site 1,with,5,before,2.97
+complaints,site 1,with,6,before,3.65
+complaints,site 1,with,7,before,3.42
+complaints,site 1,with,8,before,3.29
+complaints,site 1,with,9,before,3.40
+complaints,site 1,with,10,before,3.54
+complaints,site 1,with,11,before,3.91
+complaints,site 1,with,12,before,3.90
+complaints,site 1,with,13,with pilot,2.46
+complaints,site 1,with,14,with pilot,1.77
+complaints,site 1,with,15,with pilot,1.94
+complaints,site 1,with,16,with pilot,1.97
+complaints,site 1,with,17,with pilot,1.77
+complaints,site 1,with,18,with pilot,1.72
+complaints,site 1,with,19,with pilot,2.08
+complaints,site 1,with,20,with pilot,1.54
+complaints,site 1,with,21,with pilot,1.74
+complaints,site 1,with,22,with pilot,1.64
+complaints,site 1,with,23,with pilot,1.48
+complaints,site 1,with,24,with pilot,2.08
+complaints,site 2,with,1,before,3.58
+complaints,site 2,with,2,before,3.19
+complaints,site 2,with,3,before,2.90
+complaints,site 2,with,4,before,2.96
+complaints,site 2,with,5,before,3.84
+complaints,site 2,with,6,before,3.19
+complaints,site 2,with,7,before,3.29
+complaints,site 2,with,8,before,3.09
+complaints,site 2,with,9,before,3.00
+complaints,site 2,with,10,before,3.81
+complaints,site 2,with,11,before,3.11
+complaints,site 2,with,12,before,3.18
+complaints,site 2,with,13,with pilot,2.25
+complaints,site 2,with,14,with pilot,2.55
+complaints,site 2,with,15,with pilot,2.01
+complaints,site 2,with,16,with pilot,1.98
+complaints,site 2,with,17,with pilot,1.96
+complaints,site 2,with,18,with pilot,2.66
+complaints,site 2,with,19,with pilot,2.26
+complaints,site 2,with,20,with pilot,2.43
+complaints,site 2,with,21,with pilot,2.25
+complaints,site 2,with,22,with pilot,2.30
+complaints,site 2,with,23,with pilot,2.60
+complaints,site 2,with,24,with pilot,2.32
+complaints,site 3,with,1,before,3.53
+complaints,site 3,with,2,before,3.28
+complaints,site 3,with,3,before,2.71
+complaints,site 3,with,4,before,3.32
+complaints,site 3,with,5,before,3.41
+complaints,site 3,with,6,before,3.14
+complaints,site 3,with,7,before,3.02
+complaints,site 3,with,8,before,3.33
+complaints,site 3,with,9,before,2.88
+complaints,site 3,with,10,before,3.33
+complaints,site 3,with,11,before,3.49
+complaints,site 3,with,12,before,3.38
+complaints,site 3,with,13,with pilot,2.22
+complaints,site 3,with,14,with pilot,1.81
+complaints,site 3,with,15,with pilot,1.66
+complaints,site 3,with,16,with pilot,1.63
+complaints,site 3,with,17,with pilot,1.50
+complaints,site 3,with,18,with pilot,1.69
+complaints,site 3,with,19,with pilot,1.97
+complaints,site 3,with,20,with pilot,1.82
+complaints,site 3,with,21,with pilot,2.00
+complaints,site 3,with,22,with pilot,2.13
+complaints,site 3,with,23,with pilot,1.72
+complaints,site 3,with,24,with pilot,2.09
+complaints,site 4,with,1,before,3.06
+complaints,site 4,with,2,before,3.42
+complaints,site 4,with,3,before,3.20
+complaints,site 4,with,4,before,3.02
+complaints,site 4,with,5,before,3.29
+complaints,site 4,with,6,before,3.28
+complaints,site 4,with,7,before,3.32
+complaints,site 4,with,8,before,2.85
+complaints,site 4,with,9,before,3.15
+complaints,site 4,with,10,before,3.29
+complaints,site 4,with,11,before,3.27
+complaints,site 4,with,12,before,3.45
+complaints,site 4,with,13,with pilot,1.90
+complaints,site 4,with,14,with pilot,1.33
+complaints,site 4,with,15,with pilot,1.66
+complaints,site 4,with,16,with pilot,1.73
+complaints,site 4,with,17,with pilot,1.80
+complaints,site 4,with,18,with pilot,1.93
+complaints,site 4,with,19,with pilot,2.13
+complaints,site 4,with,20,with pilot,1.79
+complaints,site 4,with,21,with pilot,1.86
+complaints,site 4,with,22,with pilot,1.95
+complaints,site 4,with,23,with pilot,1.07
+complaints,site 4,with,24,with pilot,1.89
+complaints,site 5,without,1,before,3.18
+complaints,site 5,without,2,before,3.07
+complaints,site 5,without,3,before,3.15
+complaints,site 5,without,4,before,3.12
+complaints,site 5,without,5,before,3.04
+complaints,site 5,without,6,before,2.96
+complaints,site 5,without,7,before,3.33
+complaints,site 5,without,8,before,2.98
+complaints,site 5,without,9,before,3.09
+complaints,site 5,without,10,before,3.16
+complaints,site 5,without,11,before,3.25
+complaints,site 5,without,12,before,3.21
+complaints,site 5,without,13,with pilot,3.02
+complaints,site 5,without,14,with pilot,2.89
+complaints,site 5,without,15,with pilot,2.65
+complaints,site 5,without,16,with pilot,3.17
+complaints,site 5,without,17,with pilot,2.48
+complaints,site 5,without,18,with pilot,3.26
+complaints,site 5,without,19,with pilot,2.93
+complaints,site 5,without,20,with pilot,2.68
+complaints,site 5,without,21,with pilot,2.70
+complaints,site 5,without,22,with pilot,2.86
+complaints,site 5,without,23,with pilot,2.87
+complaints,site 5,without,24,with pilot,2.85
+complaints,site 6,without,1,before,3.50
+complaints,site 6,without,2,before,2.99
+complaints,site 6,without,3,before,3.16
+complaints,site 6,without,4,before,2.82
+complaints,site 6,without,5,before,3.04
+complaints,site 6,without,6,before,3.24
+complaints,site 6,without,7,before,3.59
+complaints,site 6,without,8,before,2.92
+complaints,site 6,without,9,before,3.44
+complaints,site 6,without,10,before,3.13
+complaints,site 6,without,11,before,2.66
+complaints,site 6,without,12,before,2.95
+complaints,site 6,without,13,with pilot,3.59
+complaints,site 6,without,14,with pilot,3.73
+complaints,site 6,without,15,with pilot,3.93
+complaints,site 6,without,16,with pilot,3.92
+complaints,site 6,without,17,with pilot,3.85
+complaints,site 6,without,18,with pilot,3.40
+complaints,site 6,without,19,with pilot,3.47
+complaints,site 6,without,20,with pilot,3.76
+complaints,site 6,without,21,with pilot,3.79
+complaints,site 6,without,22,with pilot,4.29
+complaints,site 6,without,23,with pilot,3.60
+complaints,site 6,without,24,with pilot,3.35
+complaints,site 7,without,1,before,3.28
+complaints,site 7,without,2,before,3.19
+complaints,site 7,without,3,before,3.26
+complaints,site 7,without,4,before,3.51
+complaints,site 7,without,5,before,3.53
+complaints,site 7,without,6,before,3.32
+complaints,site 7,without,7,before,3.16
+complaints,site 7,without,8,before,3.35
+complaints,site 7,without,9,before,3.45
+complaints,site 7,without,10,before,3.33
+complaints,site 7,without,11,before,3.54
+complaints,site 7,without,12,before,3.14
+complaints,site 7,without,13,with pilot,2.51
+complaints,site 7,without,14,with pilot,2.06
+complaints,site 7,without,15,with pilot,2.11
+complaints,site 7,without,16,with pilot,2.50
+complaints,site 7,without,17,with pilot,2.87
+complaints,site 7,without,18,with pilot,2.40
+complaints,site 7,without,19,with pilot,2.55
+complaints,site 7,without,20,with pilot,2.45
+complaints,site 7,without,21,with pilot,2.21
+complaints,site 7,without,22,with pilot,2.30
+complaints,site 7,without,23,with pilot,2.37
+complaints,site 7,without,24,with pilot,2.05
+complaints,site 8,without,1,before,2.83
+complaints,site 8,without,2,before,3.28
+complaints,site 8,without,3,before,2.96
+complaints,site 8,without,4,before,2.93
+complaints,site 8,without,5,before,2.73
+complaints,site 8,without,6,before,3.14
+complaints,site 8,without,7,before,2.99
+complaints,site 8,without,8,before,2.86
+complaints,site 8,without,9,before,3.06
+complaints,site 8,without,10,before,2.67
+complaints,site 8,without,11,before,3.12
+complaints,site 8,without,12,before,3.03
+complaints,site 8,without,13,with pilot,3.26
+complaints,site 8,without,14,with pilot,3.43
+complaints,site 8,without,15,with pilot,3.09
+complaints,site 8,without,16,with pilot,2.87
+complaints,site 8,without,17,with pilot,3.27
+complaints,site 8,without,18,with pilot,3.48
+complaints,site 8,without,19,with pilot,3.39
+complaints,site 8,without,20,with pilot,3.12
+complaints,site 8,without,21,with pilot,3.16
+complaints,site 8,without,22,with pilot,3.00
+complaints,site 8,without,23,with pilot,2.76
+complaints,site 8,without,24,with pilot,3.00
+complaints,site 9,without,1,before,3.01
+complaints,site 9,without,2,before,2.90
+complaints,site 9,without,3,before,3.35
+complaints,site 9,without,4,before,2.42
+complaints,site 9,without,5,before,2.60
+complaints,site 9,without,6,before,3.02
+complaints,site 9,without,7,before,3.08
+complaints,site 9,without,8,before,3.09
+complaints,site 9,without,9,before,2.92
+complaints,site 9,without,10,before,3.22
+complaints,site 9,without,11,before,2.83
+complaints,site 9,without,12,before,3.17
+complaints,site 9,without,13,with pilot,2.81
+complaints,site 9,without,14,with pilot,2.66
+complaints,site 9,without,15,with pilot,2.65
+complaints,site 9,without,16,with pilot,2.05
+complaints,site 9,without,17,with pilot,2.49
+complaints,site 9,without,18,with pilot,2.48
+complaints,site 9,without,19,with pilot,2.88
+complaints,site 9,without,20,with pilot,1.94
+complaints,site 9,without,21,with pilot,2.62
+complaints,site 9,without,22,with pilot,2.91
+complaints,site 9,without,23,with pilot,2.22
+complaints,site 9,without,24,with pilot,2.43
+complaints,site 10,without,1,before,2.80
+complaints,site 10,without,2,before,3.06
+complaints,site 10,without,3,before,2.59
+complaints,site 10,without,4,before,2.91
+complaints,site 10,without,5,before,3.08
+complaints,site 10,without,6,before,2.22
+complaints,site 10,without,7,before,2.66
+complaints,site 10,without,8,before,2.95
+complaints,site 10,without,9,before,2.56
+complaints,site 10,without,10,before,3.07
+complaints,site 10,without,11,before,2.69
+complaints,site 10,without,12,before,3.04
+complaints,site 10,without,13,with pilot,3.12
+complaints,site 10,without,14,with pilot,2.64
+complaints,site 10,without,15,with pilot,3.14
+complaints,site 10,without,16,with pilot,3.20
+complaints,site 10,without,17,with pilot,3.23
+complaints,site 10,without,18,with pilot,3.11
+complaints,site 10,without,19,with pilot,3.01
+complaints,site 10,without,20,with pilot,3.30
+complaints,site 10,without,21,with pilot,3.84
+complaints,site 10,without,22,with pilot,3.17
+complaints,site 10,without,23,with pilot,2.95
+complaints,site 10,without,24,with pilot,2.89
+complaints,site 11,without,1,before,2.91
+complaints,site 11,without,2,before,3.95
+complaints,site 11,without,3,before,2.94
+complaints,site 11,without,4,before,3.04
+complaints,site 11,without,5,before,3.21
+complaints,site 11,without,6,before,3.26
+complaints,site 11,without,7,before,3.15
+complaints,site 11,without,8,before,3.79
+complaints,site 11,without,9,before,3.27
+complaints,site 11,without,10,before,2.78
+complaints,site 11,without,11,before,3.01
+complaints,site 11,without,12,before,2.99
+complaints,site 11,without,13,with pilot,2.95
+complaints,site 11,without,14,with pilot,2.86
+complaints,site 11,without,15,with pilot,2.89
+complaints,site 11,without,16,with pilot,3.00
+complaints,site 11,without,17,with pilot,2.44
+complaints,site 11,without,18,with pilot,2.78
+complaints,site 11,without,19,with pilot,3.17
+complaints,site 11,without,20,with pilot,3.29
+complaints,site 11,without,21,with pilot,2.82
+complaints,site 11,without,22,with pilot,2.77
+complaints,site 11,without,23,with pilot,3.25
+complaints,site 11,without,24,with pilot,2.88
+complaints,site 12,without,1,before,2.91
+complaints,site 12,without,2,before,2.70
+complaints,site 12,without,3,before,3.12
+complaints,site 12,without,4,before,2.69
+complaints,site 12,without,5,before,2.42
+complaints,site 12,without,6,before,3.05
+complaints,site 12,without,7,before,3.13
+complaints,site 12,without,8,before,2.83
+complaints,site 12,without,9,before,2.94
+complaints,site 12,without,10,before,2.80
+complaints,site 12,without,11,before,2.80
+complaints,site 12,without,12,before,3.27
+complaints,site 12,without,13,with pilot,3.29
+complaints,site 12,without,14,with pilot,2.96
+complaints,site 12,without,15,with pilot,2.99
+complaints,site 12,without,16,with pilot,2.90
+complaints,site 12,without,17,with pilot,2.65
+complaints,site 12,without,18,with pilot,3.20
+complaints,site 12,without,19,with pilot,3.27
+complaints,site 12,without,20,with pilot,2.64
+complaints,site 12,without,21,with pilot,3.17
+complaints,site 12,without,22,with pilot,3.20
+complaints,site 12,without,23,with pilot,3.44
+complaints,site 12,without,24,with pilot,2.50
+manuals,site 1,with,1,before,50.32
+manuals,site 1,with,2,before,46.64
+manuals,site 1,with,3,before,47.48
+manuals,site 1,with,4,before,47.86
+manuals,site 1,with,5,before,45.03
+manuals,site 1,with,6,before,44.46
+manuals,site 1,with,7,before,50.10
+manuals,site 1,with,8,before,46.10
+manuals,site 1,with,9,before,45.35
+manuals,site 1,with,10,before,51.88
+manuals,site 1,with,11,before,50.03
+manuals,site 1,with,12,before,47.64
+manuals,site 1,with,13,with pilot,28.42
+manuals,site 1,with,14,with pilot,29.18
+manuals,site 1,with,15,with pilot,27.56
+manuals,site 1,with,16,with pilot,31.24
+manuals,site 1,with,17,with pilot,30.36
+manuals,site 1,with,18,with pilot,28.83
+manuals,site 1,with,19,with pilot,28.52
+manuals,site 1,with,20,with pilot,31.42
+manuals,site 1,with,21,with pilot,32.80
+manuals,site 1,with,22,with pilot,32.70
+manuals,site 1,with,23,with pilot,31.47
+manuals,site 1,with,24,with pilot,28.28
+manuals,site 2,with,1,before,45.09
+manuals,site 2,with,2,before,45.38
+manuals,site 2,with,3,before,48.14
+manuals,site 2,with,4,before,46.92
+manuals,site 2,with,5,before,47.87
+manuals,site 2,with,6,before,48.97
+manuals,site 2,with,7,before,48.79
+manuals,site 2,with,8,before,44.76
+manuals,site 2,with,9,before,47.06
+manuals,site 2,with,10,before,46.39
+manuals,site 2,with,11,before,46.37
+manuals,site 2,with,12,before,49.45
+manuals,site 2,with,13,with pilot,28.86
+manuals,site 2,with,14,with pilot,25.30
+manuals,site 2,with,15,with pilot,33.29
+manuals,site 2,with,16,with pilot,30.13
+manuals,site 2,with,17,with pilot,27.62
+manuals,site 2,with,18,with pilot,25.93
+manuals,site 2,with,19,with pilot,30.19
+manuals,site 2,with,20,with pilot,24.96
+manuals,site 2,with,21,with pilot,27.80
+manuals,site 2,with,22,with pilot,28.37
+manuals,site 2,with,23,with pilot,29.46
+manuals,site 2,with,24,with pilot,30.13
+manuals,site 3,with,1,before,51.97
+manuals,site 3,with,2,before,48.25
+manuals,site 3,with,3,before,49.31
+manuals,site 3,with,4,before,48.77
+manuals,site 3,with,5,before,49.64
+manuals,site 3,with,6,before,44.37
+manuals,site 3,with,7,before,51.42
+manuals,site 3,with,8,before,51.55
+manuals,site 3,with,9,before,48.91
+manuals,site 3,with,10,before,48.63
+manuals,site 3,with,11,before,48.52
+manuals,site 3,with,12,before,50.52
+manuals,site 3,with,13,with pilot,30.40
+manuals,site 3,with,14,with pilot,37.23
+manuals,site 3,with,15,with pilot,33.10
+manuals,site 3,with,16,with pilot,36.08
+manuals,site 3,with,17,with pilot,34.78
+manuals,site 3,with,18,with pilot,33.07
+manuals,site 3,with,19,with pilot,32.37
+manuals,site 3,with,20,with pilot,33.81
+manuals,site 3,with,21,with pilot,34.49
+manuals,site 3,with,22,with pilot,32.60
+manuals,site 3,with,23,with pilot,32.86
+manuals,site 3,with,24,with pilot,37.74
+manuals,site 4,with,1,before,49.45
+manuals,site 4,with,2,before,47.03
+manuals,site 4,with,3,before,48.40
+manuals,site 4,with,4,before,49.31
+manuals,site 4,with,5,before,44.83
+manuals,site 4,with,6,before,47.33
+manuals,site 4,with,7,before,49.73
+manuals,site 4,with,8,before,47.90
+manuals,site 4,with,9,before,42.53
+manuals,site 4,with,10,before,50.68
+manuals,site 4,with,11,before,47.54
+manuals,site 4,with,12,before,49.37
+manuals,site 4,with,13,with pilot,28.95
+manuals,site 4,with,14,with pilot,29.22
+manuals,site 4,with,15,with pilot,28.56
+manuals,site 4,with,16,with pilot,31.48
+manuals,site 4,with,17,with pilot,25.91
+manuals,site 4,with,18,with pilot,30.92
+manuals,site 4,with,19,with pilot,29.95
+manuals,site 4,with,20,with pilot,27.56
+manuals,site 4,with,21,with pilot,31.88
+manuals,site 4,with,22,with pilot,31.45
+manuals,site 4,with,23,with pilot,29.37
+manuals,site 4,with,24,with pilot,30.21
+manuals,site 5,without,1,before,49.25
+manuals,site 5,without,2,before,48.59
+manuals,site 5,without,3,before,47.54
+manuals,site 5,without,4,before,46.38
+manuals,site 5,without,5,before,46.61
+manuals,site 5,without,6,before,51.21
+manuals,site 5,without,7,before,51.35
+manuals,site 5,without,8,before,44.55
+manuals,site 5,without,9,before,47.68
+manuals,site 5,without,10,before,53.06
+manuals,site 5,without,11,before,42.61
+manuals,site 5,without,12,before,43.89
+manuals,site 5,without,13,with pilot,43.42
+manuals,site 5,without,14,with pilot,50.32
+manuals,site 5,without,15,with pilot,49.04
+manuals,site 5,without,16,with pilot,49.91
+manuals,site 5,without,17,with pilot,47.42
+manuals,site 5,without,18,with pilot,47.88
+manuals,site 5,without,19,with pilot,49.53
+manuals,site 5,without,20,with pilot,50.07
+manuals,site 5,without,21,with pilot,50.40
+manuals,site 5,without,22,with pilot,50.26
+manuals,site 5,without,23,with pilot,47.74
+manuals,site 5,without,24,with pilot,45.89
+manuals,site 6,without,1,before,46.47
+manuals,site 6,without,2,before,49.69
+manuals,site 6,without,3,before,44.31
+manuals,site 6,without,4,before,44.90
+manuals,site 6,without,5,before,47.62
+manuals,site 6,without,6,before,46.09
+manuals,site 6,without,7,before,47.81
+manuals,site 6,without,8,before,46.43
+manuals,site 6,without,9,before,44.35
+manuals,site 6,without,10,before,42.93
+manuals,site 6,without,11,before,43.02
+manuals,site 6,without,12,before,39.54
+manuals,site 6,without,13,with pilot,44.72
+manuals,site 6,without,14,with pilot,46.90
+manuals,site 6,without,15,with pilot,44.05
+manuals,site 6,without,16,with pilot,49.27
+manuals,site 6,without,17,with pilot,46.90
+manuals,site 6,without,18,with pilot,41.51
+manuals,site 6,without,19,with pilot,47.78
+manuals,site 6,without,20,with pilot,51.61
+manuals,site 6,without,21,with pilot,46.42
+manuals,site 6,without,22,with pilot,44.56
+manuals,site 6,without,23,with pilot,46.05
+manuals,site 6,without,24,with pilot,47.89
+manuals,site 7,without,1,before,48.46
+manuals,site 7,without,2,before,51.74
+manuals,site 7,without,3,before,51.92
+manuals,site 7,without,4,before,49.76
+manuals,site 7,without,5,before,46.54
+manuals,site 7,without,6,before,49.71
+manuals,site 7,without,7,before,51.06
+manuals,site 7,without,8,before,51.55
+manuals,site 7,without,9,before,49.53
+manuals,site 7,without,10,before,46.48
+manuals,site 7,without,11,before,52.66
+manuals,site 7,without,12,before,55.29
+manuals,site 7,without,13,with pilot,50.79
+manuals,site 7,without,14,with pilot,53.82
+manuals,site 7,without,15,with pilot,50.28
+manuals,site 7,without,16,with pilot,51.08
+manuals,site 7,without,17,with pilot,49.55
+manuals,site 7,without,18,with pilot,53.55
+manuals,site 7,without,19,with pilot,48.40
+manuals,site 7,without,20,with pilot,52.45
+manuals,site 7,without,21,with pilot,52.96
+manuals,site 7,without,22,with pilot,50.56
+manuals,site 7,without,23,with pilot,50.46
+manuals,site 7,without,24,with pilot,51.89
+manuals,site 8,without,1,before,50.73
+manuals,site 8,without,2,before,48.91
+manuals,site 8,without,3,before,53.55
+manuals,site 8,without,4,before,52.63
+manuals,site 8,without,5,before,51.54
+manuals,site 8,without,6,before,49.76
+manuals,site 8,without,7,before,50.08
+manuals,site 8,without,8,before,49.29
+manuals,site 8,without,9,before,51.52
+manuals,site 8,without,10,before,46.33
+manuals,site 8,without,11,before,45.01
+manuals,site 8,without,12,before,50.72
+manuals,site 8,without,13,with pilot,49.33
+manuals,site 8,without,14,with pilot,50.66
+manuals,site 8,without,15,with pilot,46.83
+manuals,site 8,without,16,with pilot,45.25
+manuals,site 8,without,17,with pilot,49.08
+manuals,site 8,without,18,with pilot,42.73
+manuals,site 8,without,19,with pilot,48.01
+manuals,site 8,without,20,with pilot,47.62
+manuals,site 8,without,21,with pilot,50.13
+manuals,site 8,without,22,with pilot,45.70
+manuals,site 8,without,23,with pilot,44.82
+manuals,site 8,without,24,with pilot,47.35
+manuals,site 9,without,1,before,49.44
+manuals,site 9,without,2,before,47.64
+manuals,site 9,without,3,before,47.73
+manuals,site 9,without,4,before,52.60
+manuals,site 9,without,5,before,47.72
+manuals,site 9,without,6,before,49.60
+manuals,site 9,without,7,before,45.15
+manuals,site 9,without,8,before,51.91
+manuals,site 9,without,9,before,52.14
+manuals,site 9,without,10,before,51.91
+manuals,site 9,without,11,before,54.78
+manuals,site 9,without,12,before,51.59
+manuals,site 9,without,13,with pilot,50.79
+manuals,site 9,without,14,with pilot,53.18
+manuals,site 9,without,15,with pilot,48.63
+manuals,site 9,without,16,with pilot,51.83
+manuals,site 9,without,17,with pilot,49.79
+manuals,site 9,without,18,with pilot,47.86
+manuals,site 9,without,19,with pilot,47.89
+manuals,site 9,without,20,with pilot,44.92
+manuals,site 9,without,21,with pilot,47.83
+manuals,site 9,without,22,with pilot,52.61
+manuals,site 9,without,23,with pilot,53.02
+manuals,site 9,without,24,with pilot,44.24
+manuals,site 10,without,1,before,44.12
+manuals,site 10,without,2,before,44.11
+manuals,site 10,without,3,before,47.56
+manuals,site 10,without,4,before,48.94
+manuals,site 10,without,5,before,48.60
+manuals,site 10,without,6,before,42.81
+manuals,site 10,without,7,before,46.97
+manuals,site 10,without,8,before,39.28
+manuals,site 10,without,9,before,47.74
+manuals,site 10,without,10,before,47.42
+manuals,site 10,without,11,before,43.85
+manuals,site 10,without,12,before,41.02
+manuals,site 10,without,13,with pilot,42.95
+manuals,site 10,without,14,with pilot,46.91
+manuals,site 10,without,15,with pilot,44.43
+manuals,site 10,without,16,with pilot,50.66
+manuals,site 10,without,17,with pilot,45.53
+manuals,site 10,without,18,with pilot,47.80
+manuals,site 10,without,19,with pilot,44.89
+manuals,site 10,without,20,with pilot,49.45
+manuals,site 10,without,21,with pilot,42.26
+manuals,site 10,without,22,with pilot,46.76
+manuals,site 10,without,23,with pilot,47.33
+manuals,site 10,without,24,with pilot,44.64
+manuals,site 11,without,1,before,45.21
+manuals,site 11,without,2,before,41.20
+manuals,site 11,without,3,before,46.65
+manuals,site 11,without,4,before,43.75
+manuals,site 11,without,5,before,43.84
+manuals,site 11,without,6,before,44.81
+manuals,site 11,without,7,before,48.50
+manuals,site 11,without,8,before,41.96
+manuals,site 11,without,9,before,42.97
+manuals,site 11,without,10,before,48.02
+manuals,site 11,without,11,before,41.74
+manuals,site 11,without,12,before,44.90
+manuals,site 11,without,13,with pilot,44.32
+manuals,site 11,without,14,with pilot,46.33
+manuals,site 11,without,15,with pilot,43.32
+manuals,site 11,without,16,with pilot,45.49
+manuals,site 11,without,17,with pilot,41.96
+manuals,site 11,without,18,with pilot,41.15
+manuals,site 11,without,19,with pilot,45.37
+manuals,site 11,without,20,with pilot,44.71
+manuals,site 11,without,21,with pilot,44.51
+manuals,site 11,without,22,with pilot,44.53
+manuals,site 11,without,23,with pilot,42.22
+manuals,site 11,without,24,with pilot,40.72
+manuals,site 12,without,1,before,49.13
+manuals,site 12,without,2,before,44.86
+manuals,site 12,without,3,before,47.49
+manuals,site 12,without,4,before,44.99
+manuals,site 12,without,5,before,49.94
+manuals,site 12,without,6,before,52.76
+manuals,site 12,without,7,before,46.68
+manuals,site 12,without,8,before,48.94
+manuals,site 12,without,9,before,47.39
+manuals,site 12,without,10,before,46.20
+manuals,site 12,without,11,before,44.73
+manuals,site 12,without,12,before,50.27
+manuals,site 12,without,13,with pilot,51.11
+manuals,site 12,without,14,with pilot,50.46
+manuals,site 12,without,15,with pilot,52.97
+manuals,site 12,without,16,with pilot,51.69
+manuals,site 12,without,17,with pilot,49.98
+manuals,site 12,without,18,with pilot,50.63
+manuals,site 12,without,19,with pilot,53.43
+manuals,site 12,without,20,with pilot,50.85
+manuals,site 12,without,21,with pilot,52.32
+manuals,site 12,without,22,with pilot,53.02
+manuals,site 12,without,23,with pilot,51.97
+manuals,site 12,without,24,with pilot,44.48
+invoices,site 1,with,1,before,5.87
+invoices,site 1,with,2,before,6.54
+invoices,site 1,with,3,before,6.30
+invoices,site 1,with,4,before,6.48
+invoices,site 1,with,5,before,6.56
+invoices,site 1,with,6,before,6.11
+invoices,site 1,with,7,before,6.61
+invoices,site 1,with,8,before,5.95
+invoices,site 1,with,9,before,6.52
+invoices,site 1,with,10,before,6.61
+invoices,site 1,with,11,before,5.76
+invoices,site 1,with,12,before,6.28
+invoices,site 1,with,13,with pilot,3.56
+invoices,site 1,with,14,with pilot,3.68
+invoices,site 1,with,15,with pilot,3.49
+invoices,site 1,with,16,with pilot,3.06
+invoices,site 1,with,17,with pilot,3.50
+invoices,site 1,with,18,with pilot,3.04
+invoices,site 1,with,19,with pilot,3.79
+invoices,site 1,with,20,with pilot,3.96
+invoices,site 1,with,21,with pilot,3.31
+invoices,site 1,with,22,with pilot,3.50
+invoices,site 1,with,23,with pilot,2.75
+invoices,site 1,with,24,with pilot,3.23
+invoices,site 2,with,1,before,6.38
+invoices,site 2,with,2,before,5.45
+invoices,site 2,with,3,before,5.34
+invoices,site 2,with,4,before,6.35
+invoices,site 2,with,5,before,6.31
+invoices,site 2,with,6,before,6.15
+invoices,site 2,with,7,before,5.67
+invoices,site 2,with,8,before,6.05
+invoices,site 2,with,9,before,6.04
+invoices,site 2,with,10,before,6.11
+invoices,site 2,with,11,before,6.06
+invoices,site 2,with,12,before,6.04
+invoices,site 2,with,13,with pilot,3.93
+invoices,site 2,with,14,with pilot,3.84
+invoices,site 2,with,15,with pilot,4.15
+invoices,site 2,with,16,with pilot,3.28
+invoices,site 2,with,17,with pilot,3.67
+invoices,site 2,with,18,with pilot,3.96
+invoices,site 2,with,19,with pilot,4.10
+invoices,site 2,with,20,with pilot,3.67
+invoices,site 2,with,21,with pilot,3.94
+invoices,site 2,with,22,with pilot,3.39
+invoices,site 2,with,23,with pilot,3.44
+invoices,site 2,with,24,with pilot,3.47
+invoices,site 3,with,1,before,5.32
+invoices,site 3,with,2,before,4.54
+invoices,site 3,with,3,before,5.11
+invoices,site 3,with,4,before,5.69
+invoices,site 3,with,5,before,5.09
+invoices,site 3,with,6,before,5.51
+invoices,site 3,with,7,before,5.15
+invoices,site 3,with,8,before,4.89
+invoices,site 3,with,9,before,5.06
+invoices,site 3,with,10,before,5.51
+invoices,site 3,with,11,before,5.30
+invoices,site 3,with,12,before,5.12
+invoices,site 3,with,13,with pilot,2.24
+invoices,site 3,with,14,with pilot,2.52
+invoices,site 3,with,15,with pilot,2.77
+invoices,site 3,with,16,with pilot,3.08
+invoices,site 3,with,17,with pilot,2.51
+invoices,site 3,with,18,with pilot,2.11
+invoices,site 3,with,19,with pilot,2.81
+invoices,site 3,with,20,with pilot,2.59
+invoices,site 3,with,21,with pilot,2.60
+invoices,site 3,with,22,with pilot,2.63
+invoices,site 3,with,23,with pilot,3.02
+invoices,site 3,with,24,with pilot,3.18
+invoices,site 4,with,1,before,5.44
+invoices,site 4,with,2,before,5.96
+invoices,site 4,with,3,before,6.04
+invoices,site 4,with,4,before,5.96
+invoices,site 4,with,5,before,5.87
+invoices,site 4,with,6,before,5.89
+invoices,site 4,with,7,before,6.50
+invoices,site 4,with,8,before,6.28
+invoices,site 4,with,9,before,6.22
+invoices,site 4,with,10,before,5.81
+invoices,site 4,with,11,before,5.93
+invoices,site 4,with,12,before,6.22
+invoices,site 4,with,13,with pilot,3.12
+invoices,site 4,with,14,with pilot,3.30
+invoices,site 4,with,15,with pilot,2.98
+invoices,site 4,with,16,with pilot,2.65
+invoices,site 4,with,17,with pilot,3.68
+invoices,site 4,with,18,with pilot,3.84
+invoices,site 4,with,19,with pilot,3.48
+invoices,site 4,with,20,with pilot,2.87
+invoices,site 4,with,21,with pilot,3.16
+invoices,site 4,with,22,with pilot,3.44
+invoices,site 4,with,23,with pilot,3.23
+invoices,site 4,with,24,with pilot,3.26
+invoices,site 5,without,1,before,6.62
+invoices,site 5,without,2,before,6.08
+invoices,site 5,without,3,before,5.90
+invoices,site 5,without,4,before,6.53
+invoices,site 5,without,5,before,6.12
+invoices,site 5,without,6,before,7.14
+invoices,site 5,without,7,before,5.95
+invoices,site 5,without,8,before,6.64
+invoices,site 5,without,9,before,6.30
+invoices,site 5,without,10,before,6.11
+invoices,site 5,without,11,before,6.24
+invoices,site 5,without,12,before,6.77
+invoices,site 5,without,13,with pilot,5.82
+invoices,site 5,without,14,with pilot,6.13
+invoices,site 5,without,15,with pilot,6.30
+invoices,site 5,without,16,with pilot,6.22
+invoices,site 5,without,17,with pilot,6.30
+invoices,site 5,without,18,with pilot,6.61
+invoices,site 5,without,19,with pilot,5.89
+invoices,site 5,without,20,with pilot,6.40
+invoices,site 5,without,21,with pilot,6.60
+invoices,site 5,without,22,with pilot,6.29
+invoices,site 5,without,23,with pilot,6.05
+invoices,site 5,without,24,with pilot,6.45
+invoices,site 6,without,1,before,6.00
+invoices,site 6,without,2,before,5.85
+invoices,site 6,without,3,before,5.46
+invoices,site 6,without,4,before,6.09
+invoices,site 6,without,5,before,6.25
+invoices,site 6,without,6,before,5.30
+invoices,site 6,without,7,before,5.90
+invoices,site 6,without,8,before,5.57
+invoices,site 6,without,9,before,5.92
+invoices,site 6,without,10,before,5.50
+invoices,site 6,without,11,before,5.34
+invoices,site 6,without,12,before,6.09
+invoices,site 6,without,13,with pilot,5.69
+invoices,site 6,without,14,with pilot,5.56
+invoices,site 6,without,15,with pilot,5.50
+invoices,site 6,without,16,with pilot,5.56
+invoices,site 6,without,17,with pilot,5.71
+invoices,site 6,without,18,with pilot,5.87
+invoices,site 6,without,19,with pilot,5.36
+invoices,site 6,without,20,with pilot,5.65
+invoices,site 6,without,21,with pilot,5.54
+invoices,site 6,without,22,with pilot,5.55
+invoices,site 6,without,23,with pilot,6.47
+invoices,site 6,without,24,with pilot,5.67
+invoices,site 7,without,1,before,5.97
+invoices,site 7,without,2,before,6.15
+invoices,site 7,without,3,before,6.15
+invoices,site 7,without,4,before,5.45
+invoices,site 7,without,5,before,5.77
+invoices,site 7,without,6,before,5.22
+invoices,site 7,without,7,before,5.80
+invoices,site 7,without,8,before,6.28
+invoices,site 7,without,9,before,6.31
+invoices,site 7,without,10,before,6.04
+invoices,site 7,without,11,before,5.77
+invoices,site 7,without,12,before,5.88
+invoices,site 7,without,13,with pilot,5.50
+invoices,site 7,without,14,with pilot,5.84
+invoices,site 7,without,15,with pilot,6.21
+invoices,site 7,without,16,with pilot,5.79
+invoices,site 7,without,17,with pilot,5.39
+invoices,site 7,without,18,with pilot,6.19
+invoices,site 7,without,19,with pilot,6.23
+invoices,site 7,without,20,with pilot,6.53
+invoices,site 7,without,21,with pilot,6.36
+invoices,site 7,without,22,with pilot,6.36
+invoices,site 7,without,23,with pilot,6.10
+invoices,site 7,without,24,with pilot,6.03
+invoices,site 8,without,1,before,5.71
+invoices,site 8,without,2,before,6.21
+invoices,site 8,without,3,before,5.61
+invoices,site 8,without,4,before,6.40
+invoices,site 8,without,5,before,5.71
+invoices,site 8,without,6,before,5.26
+invoices,site 8,without,7,before,5.62
+invoices,site 8,without,8,before,5.23
+invoices,site 8,without,9,before,5.84
+invoices,site 8,without,10,before,6.03
+invoices,site 8,without,11,before,5.95
+invoices,site 8,without,12,before,6.28
+invoices,site 8,without,13,with pilot,6.17
+invoices,site 8,without,14,with pilot,5.97
+invoices,site 8,without,15,with pilot,6.12
+invoices,site 8,without,16,with pilot,5.67
+invoices,site 8,without,17,with pilot,6.16
+invoices,site 8,without,18,with pilot,5.63
+invoices,site 8,without,19,with pilot,5.93
+invoices,site 8,without,20,with pilot,5.57
+invoices,site 8,without,21,with pilot,5.83
+invoices,site 8,without,22,with pilot,5.88
+invoices,site 8,without,23,with pilot,5.73
+invoices,site 8,without,24,with pilot,5.54
+invoices,site 9,without,1,before,6.30
+invoices,site 9,without,2,before,6.06
+invoices,site 9,without,3,before,6.34
+invoices,site 9,without,4,before,5.84
+invoices,site 9,without,5,before,6.07
+invoices,site 9,without,6,before,6.30
+invoices,site 9,without,7,before,6.68
+invoices,site 9,without,8,before,5.60
+invoices,site 9,without,9,before,6.14
+invoices,site 9,without,10,before,6.31
+invoices,site 9,without,11,before,6.26
+invoices,site 9,without,12,before,5.55
+invoices,site 9,without,13,with pilot,6.34
+invoices,site 9,without,14,with pilot,6.15
+invoices,site 9,without,15,with pilot,6.02
+invoices,site 9,without,16,with pilot,6.08
+invoices,site 9,without,17,with pilot,6.47
+invoices,site 9,without,18,with pilot,6.17
+invoices,site 9,without,19,with pilot,5.96
+invoices,site 9,without,20,with pilot,5.03
+invoices,site 9,without,21,with pilot,6.28
+invoices,site 9,without,22,with pilot,7.16
+invoices,site 9,without,23,with pilot,6.34
+invoices,site 9,without,24,with pilot,6.48
+invoices,site 10,without,1,before,6.02
+invoices,site 10,without,2,before,6.01
+invoices,site 10,without,3,before,5.18
+invoices,site 10,without,4,before,5.89
+invoices,site 10,without,5,before,6.12
+invoices,site 10,without,6,before,5.77
+invoices,site 10,without,7,before,5.92
+invoices,site 10,without,8,before,5.61
+invoices,site 10,without,9,before,6.39
+invoices,site 10,without,10,before,6.59
+invoices,site 10,without,11,before,5.27
+invoices,site 10,without,12,before,5.83
+invoices,site 10,without,13,with pilot,5.78
+invoices,site 10,without,14,with pilot,6.02
+invoices,site 10,without,15,with pilot,5.74
+invoices,site 10,without,16,with pilot,6.67
+invoices,site 10,without,17,with pilot,7.13
+invoices,site 10,without,18,with pilot,6.20
+invoices,site 10,without,19,with pilot,4.86
+invoices,site 10,without,20,with pilot,6.03
+invoices,site 10,without,21,with pilot,5.57
+invoices,site 10,without,22,with pilot,6.25
+invoices,site 10,without,23,with pilot,5.72
+invoices,site 10,without,24,with pilot,5.51
+invoices,site 11,without,1,before,5.71
+invoices,site 11,without,2,before,6.64
+invoices,site 11,without,3,before,5.81
+invoices,site 11,without,4,before,5.98
+invoices,site 11,without,5,before,5.73
+invoices,site 11,without,6,before,6.06
+invoices,site 11,without,7,before,5.55
+invoices,site 11,without,8,before,6.33
+invoices,site 11,without,9,before,5.91
+invoices,site 11,without,10,before,6.52
+invoices,site 11,without,11,before,5.77
+invoices,site 11,without,12,before,5.85
+invoices,site 11,without,13,with pilot,5.37
+invoices,site 11,without,14,with pilot,6.66
+invoices,site 11,without,15,with pilot,6.17
+invoices,site 11,without,16,with pilot,6.35
+invoices,site 11,without,17,with pilot,6.14
+invoices,site 11,without,18,with pilot,6.36
+invoices,site 11,without,19,with pilot,5.85
+invoices,site 11,without,20,with pilot,6.17
+invoices,site 11,without,21,with pilot,6.10
+invoices,site 11,without,22,with pilot,5.53
+invoices,site 11,without,23,with pilot,5.85
+invoices,site 11,without,24,with pilot,6.13
+invoices,site 12,without,1,before,5.58
+invoices,site 12,without,2,before,6.23
+invoices,site 12,without,3,before,6.64
+invoices,site 12,without,4,before,5.64
+invoices,site 12,without,5,before,6.38
+invoices,site 12,without,6,before,5.52
+invoices,site 12,without,7,before,6.64
+invoices,site 12,without,8,before,5.98
+invoices,site 12,without,9,before,6.22
+invoices,site 12,without,10,before,6.35
+invoices,site 12,without,11,before,6.62
+invoices,site 12,without,12,before,6.94
+invoices,site 12,without,13,with pilot,6.40
+invoices,site 12,without,14,with pilot,5.97
+invoices,site 12,without,15,with pilot,5.83
+invoices,site 12,without,16,with pilot,5.86
+invoices,site 12,without,17,with pilot,6.06
+invoices,site 12,without,18,with pilot,5.88
+invoices,site 12,without,19,with pilot,6.33
+invoices,site 12,without,20,with pilot,5.79
+invoices,site 12,without,21,with pilot,6.16
+invoices,site 12,without,22,with pilot,6.05
+invoices,site 12,without,23,with pilot,5.87
+invoices,site 12,without,24,with pilot,6.26
+scrap,site 1,with,1,before,45.12
+scrap,site 1,with,2,before,41.89
+scrap,site 1,with,3,before,43.60
+scrap,site 1,with,4,before,45.71
+scrap,site 1,with,5,before,47.30
+scrap,site 1,with,6,before,44.12
+scrap,site 1,with,7,before,47.58
+scrap,site 1,with,8,before,43.66
+scrap,site 1,with,9,before,44.47
+scrap,site 1,with,10,before,44.29
+scrap,site 1,with,11,before,41.41
+scrap,site 1,with,12,before,47.46
+scrap,site 1,with,13,with pilot,38.71
+scrap,site 1,with,14,with pilot,33.86
+scrap,site 1,with,15,with pilot,37.12
+scrap,site 1,with,16,with pilot,34.80
+scrap,site 1,with,17,with pilot,35.96
+scrap,site 1,with,18,with pilot,37.76
+scrap,site 1,with,19,with pilot,36.46
+scrap,site 1,with,20,with pilot,36.41
+scrap,site 1,with,21,with pilot,38.85
+scrap,site 1,with,22,with pilot,34.29
+scrap,site 1,with,23,with pilot,29.01
+scrap,site 1,with,24,with pilot,37.44
+scrap,site 2,with,1,before,47.84
+scrap,site 2,with,2,before,53.53
+scrap,site 2,with,3,before,50.30
+scrap,site 2,with,4,before,46.53
+scrap,site 2,with,5,before,47.24
+scrap,site 2,with,6,before,40.67
+scrap,site 2,with,7,before,43.72
+scrap,site 2,with,8,before,41.83
+scrap,site 2,with,9,before,42.71
+scrap,site 2,with,10,before,42.34
+scrap,site 2,with,11,before,42.01
+scrap,site 2,with,12,before,43.93
+scrap,site 2,with,13,with pilot,37.91
+scrap,site 2,with,14,with pilot,35.68
+scrap,site 2,with,15,with pilot,40.96
+scrap,site 2,with,16,with pilot,35.38
+scrap,site 2,with,17,with pilot,39.40
+scrap,site 2,with,18,with pilot,40.83
+scrap,site 2,with,19,with pilot,39.15
+scrap,site 2,with,20,with pilot,40.90
+scrap,site 2,with,21,with pilot,38.41
+scrap,site 2,with,22,with pilot,35.71
+scrap,site 2,with,23,with pilot,37.81
+scrap,site 2,with,24,with pilot,34.81
+scrap,site 3,with,1,before,42.34
+scrap,site 3,with,2,before,41.30
+scrap,site 3,with,3,before,38.29
+scrap,site 3,with,4,before,36.29
+scrap,site 3,with,5,before,42.08
+scrap,site 3,with,6,before,40.71
+scrap,site 3,with,7,before,47.03
+scrap,site 3,with,8,before,42.59
+scrap,site 3,with,9,before,39.88
+scrap,site 3,with,10,before,40.51
+scrap,site 3,with,11,before,43.27
+scrap,site 3,with,12,before,40.37
+scrap,site 3,with,13,with pilot,31.89
+scrap,site 3,with,14,with pilot,33.34
+scrap,site 3,with,15,with pilot,31.42
+scrap,site 3,with,16,with pilot,34.16
+scrap,site 3,with,17,with pilot,33.56
+scrap,site 3,with,18,with pilot,34.95
+scrap,site 3,with,19,with pilot,35.06
+scrap,site 3,with,20,with pilot,33.33
+scrap,site 3,with,21,with pilot,28.98
+scrap,site 3,with,22,with pilot,32.89
+scrap,site 3,with,23,with pilot,29.65
+scrap,site 3,with,24,with pilot,33.16
+scrap,site 4,with,1,before,39.51
+scrap,site 4,with,2,before,42.31
+scrap,site 4,with,3,before,41.66
+scrap,site 4,with,4,before,42.36
+scrap,site 4,with,5,before,44.83
+scrap,site 4,with,6,before,44.58
+scrap,site 4,with,7,before,46.27
+scrap,site 4,with,8,before,44.68
+scrap,site 4,with,9,before,38.54
+scrap,site 4,with,10,before,44.40
+scrap,site 4,with,11,before,45.29
+scrap,site 4,with,12,before,42.81
+scrap,site 4,with,13,with pilot,39.07
+scrap,site 4,with,14,with pilot,36.70
+scrap,site 4,with,15,with pilot,37.61
+scrap,site 4,with,16,with pilot,34.46
+scrap,site 4,with,17,with pilot,35.63
+scrap,site 4,with,18,with pilot,35.03
+scrap,site 4,with,19,with pilot,32.39
+scrap,site 4,with,20,with pilot,34.28
+scrap,site 4,with,21,with pilot,34.41
+scrap,site 4,with,22,with pilot,37.75
+scrap,site 4,with,23,with pilot,33.71
+scrap,site 4,with,24,with pilot,34.22
+scrap,site 5,without,1,before,42.30
+scrap,site 5,without,2,before,42.20
+scrap,site 5,without,3,before,40.87
+scrap,site 5,without,4,before,43.14
+scrap,site 5,without,5,before,40.92
+scrap,site 5,without,6,before,42.44
+scrap,site 5,without,7,before,38.14
+scrap,site 5,without,8,before,42.85
+scrap,site 5,without,9,before,38.21
+scrap,site 5,without,10,before,36.71
+scrap,site 5,without,11,before,34.77
+scrap,site 5,without,12,before,42.50
+scrap,site 5,without,13,with pilot,45.59
+scrap,site 5,without,14,with pilot,39.53
+scrap,site 5,without,15,with pilot,42.78
+scrap,site 5,without,16,with pilot,40.38
+scrap,site 5,without,17,with pilot,40.53
+scrap,site 5,without,18,with pilot,46.92
+scrap,site 5,without,19,with pilot,39.12
+scrap,site 5,without,20,with pilot,41.91
+scrap,site 5,without,21,with pilot,42.96
+scrap,site 5,without,22,with pilot,42.35
+scrap,site 5,without,23,with pilot,40.08
+scrap,site 5,without,24,with pilot,43.92
+scrap,site 6,without,1,before,40.71
+scrap,site 6,without,2,before,35.59
+scrap,site 6,without,3,before,40.30
+scrap,site 6,without,4,before,42.46
+scrap,site 6,without,5,before,41.68
+scrap,site 6,without,6,before,36.19
+scrap,site 6,without,7,before,39.38
+scrap,site 6,without,8,before,44.80
+scrap,site 6,without,9,before,41.86
+scrap,site 6,without,10,before,38.94
+scrap,site 6,without,11,before,34.93
+scrap,site 6,without,12,before,46.64
+scrap,site 6,without,13,with pilot,43.34
+scrap,site 6,without,14,with pilot,43.30
+scrap,site 6,without,15,with pilot,43.33
+scrap,site 6,without,16,with pilot,42.28
+scrap,site 6,without,17,with pilot,46.50
+scrap,site 6,without,18,with pilot,41.45
+scrap,site 6,without,19,with pilot,37.17
+scrap,site 6,without,20,with pilot,34.64
+scrap,site 6,without,21,with pilot,37.88
+scrap,site 6,without,22,with pilot,37.18
+scrap,site 6,without,23,with pilot,40.75
+scrap,site 6,without,24,with pilot,39.44
+scrap,site 7,without,1,before,41.49
+scrap,site 7,without,2,before,41.25
+scrap,site 7,without,3,before,37.93
+scrap,site 7,without,4,before,44.64
+scrap,site 7,without,5,before,39.47
+scrap,site 7,without,6,before,41.59
+scrap,site 7,without,7,before,43.27
+scrap,site 7,without,8,before,42.35
+scrap,site 7,without,9,before,39.78
+scrap,site 7,without,10,before,42.14
+scrap,site 7,without,11,before,44.07
+scrap,site 7,without,12,before,41.11
+scrap,site 7,without,13,with pilot,46.44
+scrap,site 7,without,14,with pilot,41.03
+scrap,site 7,without,15,with pilot,39.59
+scrap,site 7,without,16,with pilot,45.42
+scrap,site 7,without,17,with pilot,39.10
+scrap,site 7,without,18,with pilot,42.12
+scrap,site 7,without,19,with pilot,46.93
+scrap,site 7,without,20,with pilot,48.57
+scrap,site 7,without,21,with pilot,42.05
+scrap,site 7,without,22,with pilot,48.37
+scrap,site 7,without,23,with pilot,40.71
+scrap,site 7,without,24,with pilot,41.45
+scrap,site 8,without,1,before,40.11
+scrap,site 8,without,2,before,42.80
+scrap,site 8,without,3,before,41.58
+scrap,site 8,without,4,before,35.82
+scrap,site 8,without,5,before,42.57
+scrap,site 8,without,6,before,35.78
+scrap,site 8,without,7,before,41.17
+scrap,site 8,without,8,before,37.42
+scrap,site 8,without,9,before,37.33
+scrap,site 8,without,10,before,34.18
+scrap,site 8,without,11,before,40.03
+scrap,site 8,without,12,before,38.75
+scrap,site 8,without,13,with pilot,34.51
+scrap,site 8,without,14,with pilot,39.85
+scrap,site 8,without,15,with pilot,35.92
+scrap,site 8,without,16,with pilot,37.54
+scrap,site 8,without,17,with pilot,39.32
+scrap,site 8,without,18,with pilot,37.72
+scrap,site 8,without,19,with pilot,32.07
+scrap,site 8,without,20,with pilot,38.66
+scrap,site 8,without,21,with pilot,38.74
+scrap,site 8,without,22,with pilot,35.45
+scrap,site 8,without,23,with pilot,40.88
+scrap,site 8,without,24,with pilot,38.05
+scrap,site 9,without,1,before,40.85
+scrap,site 9,without,2,before,37.11
+scrap,site 9,without,3,before,38.26
+scrap,site 9,without,4,before,40.09
+scrap,site 9,without,5,before,41.37
+scrap,site 9,without,6,before,32.82
+scrap,site 9,without,7,before,39.41
+scrap,site 9,without,8,before,45.32
+scrap,site 9,without,9,before,38.50
+scrap,site 9,without,10,before,37.75
+scrap,site 9,without,11,before,36.47
+scrap,site 9,without,12,before,42.11
+scrap,site 9,without,13,with pilot,38.03
+scrap,site 9,without,14,with pilot,40.83
+scrap,site 9,without,15,with pilot,36.50
+scrap,site 9,without,16,with pilot,35.06
+scrap,site 9,without,17,with pilot,34.94
+scrap,site 9,without,18,with pilot,34.51
+scrap,site 9,without,19,with pilot,43.89
+scrap,site 9,without,20,with pilot,37.62
+scrap,site 9,without,21,with pilot,35.67
+scrap,site 9,without,22,with pilot,41.21
+scrap,site 9,without,23,with pilot,32.60
+scrap,site 9,without,24,with pilot,36.27
+scrap,site 10,without,1,before,44.32
+scrap,site 10,without,2,before,44.67
+scrap,site 10,without,3,before,41.34
+scrap,site 10,without,4,before,39.66
+scrap,site 10,without,5,before,41.34
+scrap,site 10,without,6,before,40.78
+scrap,site 10,without,7,before,39.39
+scrap,site 10,without,8,before,36.17
+scrap,site 10,without,9,before,40.47
+scrap,site 10,without,10,before,45.59
+scrap,site 10,without,11,before,41.23
+scrap,site 10,without,12,before,42.14
+scrap,site 10,without,13,with pilot,40.02
+scrap,site 10,without,14,with pilot,43.63
+scrap,site 10,without,15,with pilot,39.62
+scrap,site 10,without,16,with pilot,42.02
+scrap,site 10,without,17,with pilot,41.64
+scrap,site 10,without,18,with pilot,39.60
+scrap,site 10,without,19,with pilot,41.78
+scrap,site 10,without,20,with pilot,42.36
+scrap,site 10,without,21,with pilot,42.05
+scrap,site 10,without,22,with pilot,40.79
+scrap,site 10,without,23,with pilot,39.35
+scrap,site 10,without,24,with pilot,37.23
+scrap,site 11,without,1,before,43.44
+scrap,site 11,without,2,before,41.53
+scrap,site 11,without,3,before,40.33
+scrap,site 11,without,4,before,41.63
+scrap,site 11,without,5,before,41.36
+scrap,site 11,without,6,before,42.25
+scrap,site 11,without,7,before,40.11
+scrap,site 11,without,8,before,45.89
+scrap,site 11,without,9,before,41.80
+scrap,site 11,without,10,before,39.19
+scrap,site 11,without,11,before,45.41
+scrap,site 11,without,12,before,42.25
+scrap,site 11,without,13,with pilot,40.98
+scrap,site 11,without,14,with pilot,45.13
+scrap,site 11,without,15,with pilot,46.13
+scrap,site 11,without,16,with pilot,43.23
+scrap,site 11,without,17,with pilot,45.79
+scrap,site 11,without,18,with pilot,44.89
+scrap,site 11,without,19,with pilot,44.41
+scrap,site 11,without,20,with pilot,48.65
+scrap,site 11,without,21,with pilot,41.69
+scrap,site 11,without,22,with pilot,48.72
+scrap,site 11,without,23,with pilot,44.42
+scrap,site 11,without,24,with pilot,45.36
+scrap,site 12,without,1,before,43.80
+scrap,site 12,without,2,before,45.93
+scrap,site 12,without,3,before,42.65
+scrap,site 12,without,4,before,43.06
+scrap,site 12,without,5,before,42.27
+scrap,site 12,without,6,before,44.34
+scrap,site 12,without,7,before,40.31
+scrap,site 12,without,8,before,43.69
+scrap,site 12,without,9,before,36.27
+scrap,site 12,without,10,before,45.38
+scrap,site 12,without,11,before,41.49
+scrap,site 12,without,12,before,39.37
+scrap,site 12,without,13,with pilot,39.17
+scrap,site 12,without,14,with pilot,46.70
+scrap,site 12,without,15,with pilot,40.23
+scrap,site 12,without,16,with pilot,37.87
+scrap,site 12,without,17,with pilot,37.04
+scrap,site 12,without,18,with pilot,36.32
+scrap,site 12,without,19,with pilot,36.97
+scrap,site 12,without,20,with pilot,45.00
+scrap,site 12,without,21,with pilot,42.09
+scrap,site 12,without,22,with pilot,40.42
+scrap,site 12,without,23,with pilot,39.85
+scrap,site 12,without,24,with pilot,40.15
+records,site 1,with,1,before,35.40
+records,site 1,with,2,before,35.56
+records,site 1,with,3,before,34.09
+records,site 1,with,4,before,38.31
+records,site 1,with,5,before,37.81
+records,site 1,with,6,before,37.79
+records,site 1,with,7,before,33.74
+records,site 1,with,8,before,35.55
+records,site 1,with,9,before,36.91
+records,site 1,with,10,before,35.85
+records,site 1,with,11,before,30.94
+records,site 1,with,12,before,34.33
+records,site 1,with,13,with pilot,26.78
+records,site 1,with,14,with pilot,26.10
+records,site 1,with,15,with pilot,24.87
+records,site 1,with,16,with pilot,28.70
+records,site 1,with,17,with pilot,24.80
+records,site 1,with,18,with pilot,23.80
+records,site 1,with,19,with pilot,31.03
+records,site 1,with,20,with pilot,27.34
+records,site 1,with,21,with pilot,23.97
+records,site 1,with,22,with pilot,24.92
+records,site 1,with,23,with pilot,25.25
+records,site 1,with,24,with pilot,29.26
+records,site 2,with,1,before,34.72
+records,site 2,with,2,before,34.42
+records,site 2,with,3,before,35.82
+records,site 2,with,4,before,39.94
+records,site 2,with,5,before,36.54
+records,site 2,with,6,before,36.91
+records,site 2,with,7,before,37.26
+records,site 2,with,8,before,35.24
+records,site 2,with,9,before,34.97
+records,site 2,with,10,before,37.03
+records,site 2,with,11,before,34.74
+records,site 2,with,12,before,36.75
+records,site 2,with,13,with pilot,27.63
+records,site 2,with,14,with pilot,24.05
+records,site 2,with,15,with pilot,28.74
+records,site 2,with,16,with pilot,26.90
+records,site 2,with,17,with pilot,28.58
+records,site 2,with,18,with pilot,27.02
+records,site 2,with,19,with pilot,26.55
+records,site 2,with,20,with pilot,26.21
+records,site 2,with,21,with pilot,34.16
+records,site 2,with,22,with pilot,27.27
+records,site 2,with,23,with pilot,26.64
+records,site 2,with,24,with pilot,23.87
+records,site 3,with,1,before,39.99
+records,site 3,with,2,before,37.66
+records,site 3,with,3,before,38.19
+records,site 3,with,4,before,36.69
+records,site 3,with,5,before,38.97
+records,site 3,with,6,before,38.70
+records,site 3,with,7,before,41.67
+records,site 3,with,8,before,37.31
+records,site 3,with,9,before,39.50
+records,site 3,with,10,before,38.15
+records,site 3,with,11,before,38.26
+records,site 3,with,12,before,37.62
+records,site 3,with,13,with pilot,23.95
+records,site 3,with,14,with pilot,28.00
+records,site 3,with,15,with pilot,26.20
+records,site 3,with,16,with pilot,25.06
+records,site 3,with,17,with pilot,25.72
+records,site 3,with,18,with pilot,21.79
+records,site 3,with,19,with pilot,27.08
+records,site 3,with,20,with pilot,27.16
+records,site 3,with,21,with pilot,27.56
+records,site 3,with,22,with pilot,27.14
+records,site 3,with,23,with pilot,24.67
+records,site 3,with,24,with pilot,28.00
+records,site 4,with,1,before,33.49
+records,site 4,with,2,before,32.94
+records,site 4,with,3,before,31.37
+records,site 4,with,4,before,33.36
+records,site 4,with,5,before,31.43
+records,site 4,with,6,before,32.12
+records,site 4,with,7,before,32.75
+records,site 4,with,8,before,31.14
+records,site 4,with,9,before,31.45
+records,site 4,with,10,before,34.26
+records,site 4,with,11,before,30.17
+records,site 4,with,12,before,37.12
+records,site 4,with,13,with pilot,21.34
+records,site 4,with,14,with pilot,21.63
+records,site 4,with,15,with pilot,19.25
+records,site 4,with,16,with pilot,24.29
+records,site 4,with,17,with pilot,23.63
+records,site 4,with,18,with pilot,20.38
+records,site 4,with,19,with pilot,22.72
+records,site 4,with,20,with pilot,21.10
+records,site 4,with,21,with pilot,22.35
+records,site 4,with,22,with pilot,23.89
+records,site 4,with,23,with pilot,20.50
+records,site 4,with,24,with pilot,21.60
+records,site 5,without,1,before,32.26
+records,site 5,without,2,before,36.71
+records,site 5,without,3,before,34.41
+records,site 5,without,4,before,35.76
+records,site 5,without,5,before,36.69
+records,site 5,without,6,before,35.82
+records,site 5,without,7,before,36.80
+records,site 5,without,8,before,38.32
+records,site 5,without,9,before,32.79
+records,site 5,without,10,before,38.62
+records,site 5,without,11,before,32.06
+records,site 5,without,12,before,39.27
+records,site 5,without,13,with pilot,36.33
+records,site 5,without,14,with pilot,37.52
+records,site 5,without,15,with pilot,36.24
+records,site 5,without,16,with pilot,38.63
+records,site 5,without,17,with pilot,36.77
+records,site 5,without,18,with pilot,40.86
+records,site 5,without,19,with pilot,37.92
+records,site 5,without,20,with pilot,40.23
+records,site 5,without,21,with pilot,37.70
+records,site 5,without,22,with pilot,38.37
+records,site 5,without,23,with pilot,36.97
+records,site 5,without,24,with pilot,40.03
+records,site 6,without,1,before,36.76
+records,site 6,without,2,before,31.62
+records,site 6,without,3,before,37.19
+records,site 6,without,4,before,34.77
+records,site 6,without,5,before,32.88
+records,site 6,without,6,before,35.70
+records,site 6,without,7,before,34.33
+records,site 6,without,8,before,36.12
+records,site 6,without,9,before,37.32
+records,site 6,without,10,before,34.99
+records,site 6,without,11,before,32.78
+records,site 6,without,12,before,29.99
+records,site 6,without,13,with pilot,36.99
+records,site 6,without,14,with pilot,33.79
+records,site 6,without,15,with pilot,35.86
+records,site 6,without,16,with pilot,37.75
+records,site 6,without,17,with pilot,35.05
+records,site 6,without,18,with pilot,38.37
+records,site 6,without,19,with pilot,30.63
+records,site 6,without,20,with pilot,38.74
+records,site 6,without,21,with pilot,37.45
+records,site 6,without,22,with pilot,36.95
+records,site 6,without,23,with pilot,39.90
+records,site 6,without,24,with pilot,34.62
+records,site 7,without,1,before,35.59
+records,site 7,without,2,before,34.86
+records,site 7,without,3,before,32.43
+records,site 7,without,4,before,36.02
+records,site 7,without,5,before,34.82
+records,site 7,without,6,before,32.54
+records,site 7,without,7,before,38.07
+records,site 7,without,8,before,34.76
+records,site 7,without,9,before,34.21
+records,site 7,without,10,before,35.26
+records,site 7,without,11,before,37.11
+records,site 7,without,12,before,36.72
+records,site 7,without,13,with pilot,32.35
+records,site 7,without,14,with pilot,32.87
+records,site 7,without,15,with pilot,30.15
+records,site 7,without,16,with pilot,32.55
+records,site 7,without,17,with pilot,34.55
+records,site 7,without,18,with pilot,32.28
+records,site 7,without,19,with pilot,32.57
+records,site 7,without,20,with pilot,37.16
+records,site 7,without,21,with pilot,35.40
+records,site 7,without,22,with pilot,35.10
+records,site 7,without,23,with pilot,32.32
+records,site 7,without,24,with pilot,35.67
+records,site 8,without,1,before,32.11
+records,site 8,without,2,before,34.23
+records,site 8,without,3,before,33.11
+records,site 8,without,4,before,28.81
+records,site 8,without,5,before,32.94
+records,site 8,without,6,before,31.68
+records,site 8,without,7,before,36.81
+records,site 8,without,8,before,34.27
+records,site 8,without,9,before,34.27
+records,site 8,without,10,before,32.98
+records,site 8,without,11,before,31.97
+records,site 8,without,12,before,30.18
+records,site 8,without,13,with pilot,29.66
+records,site 8,without,14,with pilot,30.68
+records,site 8,without,15,with pilot,32.18
+records,site 8,without,16,with pilot,33.86
+records,site 8,without,17,with pilot,31.04
+records,site 8,without,18,with pilot,29.02
+records,site 8,without,19,with pilot,32.62
+records,site 8,without,20,with pilot,30.15
+records,site 8,without,21,with pilot,33.89
+records,site 8,without,22,with pilot,34.04
+records,site 8,without,23,with pilot,31.16
+records,site 8,without,24,with pilot,29.29
+records,site 9,without,1,before,30.24
+records,site 9,without,2,before,32.91
+records,site 9,without,3,before,29.16
+records,site 9,without,4,before,30.62
+records,site 9,without,5,before,27.32
+records,site 9,without,6,before,29.04
+records,site 9,without,7,before,33.00
+records,site 9,without,8,before,29.31
+records,site 9,without,9,before,30.83
+records,site 9,without,10,before,27.28
+records,site 9,without,11,before,27.99
+records,site 9,without,12,before,29.95
+records,site 9,without,13,with pilot,28.23
+records,site 9,without,14,with pilot,28.79
+records,site 9,without,15,with pilot,28.93
+records,site 9,without,16,with pilot,32.15
+records,site 9,without,17,with pilot,28.63
+records,site 9,without,18,with pilot,29.25
+records,site 9,without,19,with pilot,26.78
+records,site 9,without,20,with pilot,29.69
+records,site 9,without,21,with pilot,27.28
+records,site 9,without,22,with pilot,29.23
+records,site 9,without,23,with pilot,31.68
+records,site 9,without,24,with pilot,31.80
+records,site 10,without,1,before,35.28
+records,site 10,without,2,before,35.30
+records,site 10,without,3,before,34.55
+records,site 10,without,4,before,32.71
+records,site 10,without,5,before,36.60
+records,site 10,without,6,before,37.42
+records,site 10,without,7,before,33.99
+records,site 10,without,8,before,36.68
+records,site 10,without,9,before,39.35
+records,site 10,without,10,before,33.64
+records,site 10,without,11,before,33.33
+records,site 10,without,12,before,32.57
+records,site 10,without,13,with pilot,34.95
+records,site 10,without,14,with pilot,32.39
+records,site 10,without,15,with pilot,33.62
+records,site 10,without,16,with pilot,34.14
+records,site 10,without,17,with pilot,36.38
+records,site 10,without,18,with pilot,31.57
+records,site 10,without,19,with pilot,35.55
+records,site 10,without,20,with pilot,35.97
+records,site 10,without,21,with pilot,34.48
+records,site 10,without,22,with pilot,35.47
+records,site 10,without,23,with pilot,36.92
+records,site 10,without,24,with pilot,33.71
+records,site 11,without,1,before,30.31
+records,site 11,without,2,before,31.42
+records,site 11,without,3,before,31.41
+records,site 11,without,4,before,31.78
+records,site 11,without,5,before,32.24
+records,site 11,without,6,before,32.10
+records,site 11,without,7,before,32.07
+records,site 11,without,8,before,28.04
+records,site 11,without,9,before,30.01
+records,site 11,without,10,before,30.54
+records,site 11,without,11,before,31.42
+records,site 11,without,12,before,31.12
+records,site 11,without,13,with pilot,29.46
+records,site 11,without,14,with pilot,31.26
+records,site 11,without,15,with pilot,30.79
+records,site 11,without,16,with pilot,32.63
+records,site 11,without,17,with pilot,31.22
+records,site 11,without,18,with pilot,28.41
+records,site 11,without,19,with pilot,32.62
+records,site 11,without,20,with pilot,31.20
+records,site 11,without,21,with pilot,32.62
+records,site 11,without,22,with pilot,32.05
+records,site 11,without,23,with pilot,32.30
+records,site 11,without,24,with pilot,31.38
+records,site 12,without,1,before,44.13
+records,site 12,without,2,before,38.56
+records,site 12,without,3,before,35.84
+records,site 12,without,4,before,36.43
+records,site 12,without,5,before,34.02
+records,site 12,without,6,before,39.02
+records,site 12,without,7,before,38.86
+records,site 12,without,8,before,38.12
+records,site 12,without,9,before,38.45
+records,site 12,without,10,before,35.43
+records,site 12,without,11,before,37.07
+records,site 12,without,12,before,34.04
+records,site 12,without,13,with pilot,34.45
+records,site 12,without,14,with pilot,35.14
+records,site 12,without,15,with pilot,37.19
+records,site 12,without,16,with pilot,35.71
+records,site 12,without,17,with pilot,35.76
+records,site 12,without,18,with pilot,35.05
+records,site 12,without,19,with pilot,37.69
+records,site 12,without,20,with pilot,35.90
+records,site 12,without,21,with pilot,37.54
+records,site 12,without,22,with pilot,34.15
+records,site 12,without,23,with pilot,32.24
+records,site 12,without,24,with pilot,36.96
+training,site 1,with,1,before,45.13
+training,site 1,with,2,before,36.38
+training,site 1,with,3,before,40.30
+training,site 1,with,4,before,40.86
+training,site 1,with,5,before,35.69
+training,site 1,with,6,before,42.45
+training,site 1,with,7,before,48.94
+training,site 1,with,8,before,41.18
+training,site 1,with,9,before,39.50
+training,site 1,with,10,before,38.24
+training,site 1,with,11,before,38.18
+training,site 1,with,12,before,45.18
+training,site 1,with,13,with pilot,42.45
+training,site 1,with,14,with pilot,39.72
+training,site 1,with,15,with pilot,37.78
+training,site 1,with,16,with pilot,37.96
+training,site 1,with,17,with pilot,38.16
+training,site 1,with,18,with pilot,34.25
+training,site 1,with,19,with pilot,36.35
+training,site 1,with,20,with pilot,32.82
+training,site 1,with,21,with pilot,41.05
+training,site 1,with,22,with pilot,38.26
+training,site 1,with,23,with pilot,38.21
+training,site 1,with,24,with pilot,33.94
+training,site 2,with,1,before,42.27
+training,site 2,with,2,before,40.16
+training,site 2,with,3,before,38.48
+training,site 2,with,4,before,36.95
+training,site 2,with,5,before,39.17
+training,site 2,with,6,before,42.32
+training,site 2,with,7,before,40.94
+training,site 2,with,8,before,37.86
+training,site 2,with,9,before,37.20
+training,site 2,with,10,before,37.72
+training,site 2,with,11,before,37.96
+training,site 2,with,12,before,35.60
+training,site 2,with,13,with pilot,28.99
+training,site 2,with,14,with pilot,36.67
+training,site 2,with,15,with pilot,29.69
+training,site 2,with,16,with pilot,38.44
+training,site 2,with,17,with pilot,37.47
+training,site 2,with,18,with pilot,32.63
+training,site 2,with,19,with pilot,33.91
+training,site 2,with,20,with pilot,36.47
+training,site 2,with,21,with pilot,34.13
+training,site 2,with,22,with pilot,31.44
+training,site 2,with,23,with pilot,36.35
+training,site 2,with,24,with pilot,40.73
+training,site 3,with,1,before,40.90
+training,site 3,with,2,before,39.28
+training,site 3,with,3,before,41.54
+training,site 3,with,4,before,42.31
+training,site 3,with,5,before,38.40
+training,site 3,with,6,before,40.06
+training,site 3,with,7,before,34.20
+training,site 3,with,8,before,43.78
+training,site 3,with,9,before,41.99
+training,site 3,with,10,before,44.63
+training,site 3,with,11,before,44.89
+training,site 3,with,12,before,39.67
+training,site 3,with,13,with pilot,38.07
+training,site 3,with,14,with pilot,34.45
+training,site 3,with,15,with pilot,34.61
+training,site 3,with,16,with pilot,36.42
+training,site 3,with,17,with pilot,38.78
+training,site 3,with,18,with pilot,42.98
+training,site 3,with,19,with pilot,34.81
+training,site 3,with,20,with pilot,42.53
+training,site 3,with,21,with pilot,36.02
+training,site 3,with,22,with pilot,42.22
+training,site 3,with,23,with pilot,43.09
+training,site 3,with,24,with pilot,39.84
+training,site 4,with,1,before,40.43
+training,site 4,with,2,before,39.55
+training,site 4,with,3,before,39.36
+training,site 4,with,4,before,43.34
+training,site 4,with,5,before,41.31
+training,site 4,with,6,before,44.53
+training,site 4,with,7,before,42.19
+training,site 4,with,8,before,41.31
+training,site 4,with,9,before,43.50
+training,site 4,with,10,before,42.45
+training,site 4,with,11,before,41.00
+training,site 4,with,12,before,45.37
+training,site 4,with,13,with pilot,35.74
+training,site 4,with,14,with pilot,37.92
+training,site 4,with,15,with pilot,39.61
+training,site 4,with,16,with pilot,39.46
+training,site 4,with,17,with pilot,44.48
+training,site 4,with,18,with pilot,41.31
+training,site 4,with,19,with pilot,36.91
+training,site 4,with,20,with pilot,39.57
+training,site 4,with,21,with pilot,35.77
+training,site 4,with,22,with pilot,40.59
+training,site 4,with,23,with pilot,36.63
+training,site 4,with,24,with pilot,36.52
+training,site 5,without,1,before,40.31
+training,site 5,without,2,before,40.08
+training,site 5,without,3,before,41.37
+training,site 5,without,4,before,36.31
+training,site 5,without,5,before,36.29
+training,site 5,without,6,before,42.97
+training,site 5,without,7,before,43.57
+training,site 5,without,8,before,41.92
+training,site 5,without,9,before,43.31
+training,site 5,without,10,before,39.85
+training,site 5,without,11,before,38.69
+training,site 5,without,12,before,35.15
+training,site 5,without,13,with pilot,38.13
+training,site 5,without,14,with pilot,38.53
+training,site 5,without,15,with pilot,34.51
+training,site 5,without,16,with pilot,36.58
+training,site 5,without,17,with pilot,40.38
+training,site 5,without,18,with pilot,44.72
+training,site 5,without,19,with pilot,30.85
+training,site 5,without,20,with pilot,37.17
+training,site 5,without,21,with pilot,41.07
+training,site 5,without,22,with pilot,36.11
+training,site 5,without,23,with pilot,38.09
+training,site 5,without,24,with pilot,31.82
+training,site 6,without,1,before,43.58
+training,site 6,without,2,before,40.49
+training,site 6,without,3,before,44.45
+training,site 6,without,4,before,40.17
+training,site 6,without,5,before,43.76
+training,site 6,without,6,before,39.96
+training,site 6,without,7,before,45.41
+training,site 6,without,8,before,37.23
+training,site 6,without,9,before,41.42
+training,site 6,without,10,before,38.83
+training,site 6,without,11,before,43.76
+training,site 6,without,12,before,42.21
+training,site 6,without,13,with pilot,46.17
+training,site 6,without,14,with pilot,41.33
+training,site 6,without,15,with pilot,43.10
+training,site 6,without,16,with pilot,50.56
+training,site 6,without,17,with pilot,39.44
+training,site 6,without,18,with pilot,40.52
+training,site 6,without,19,with pilot,44.93
+training,site 6,without,20,with pilot,43.76
+training,site 6,without,21,with pilot,42.82
+training,site 6,without,22,with pilot,44.79
+training,site 6,without,23,with pilot,43.84
+training,site 6,without,24,with pilot,42.34
+training,site 7,without,1,before,38.85
+training,site 7,without,2,before,46.74
+training,site 7,without,3,before,44.93
+training,site 7,without,4,before,38.14
+training,site 7,without,5,before,40.25
+training,site 7,without,6,before,44.56
+training,site 7,without,7,before,46.08
+training,site 7,without,8,before,43.34
+training,site 7,without,9,before,43.27
+training,site 7,without,10,before,38.82
+training,site 7,without,11,before,41.91
+training,site 7,without,12,before,42.79
+training,site 7,without,13,with pilot,42.27
+training,site 7,without,14,with pilot,42.75
+training,site 7,without,15,with pilot,41.45
+training,site 7,without,16,with pilot,40.82
+training,site 7,without,17,with pilot,36.54
+training,site 7,without,18,with pilot,42.58
+training,site 7,without,19,with pilot,37.53
+training,site 7,without,20,with pilot,41.93
+training,site 7,without,21,with pilot,43.94
+training,site 7,without,22,with pilot,36.67
+training,site 7,without,23,with pilot,39.20
+training,site 7,without,24,with pilot,45.65
+training,site 8,without,1,before,44.82
+training,site 8,without,2,before,42.42
+training,site 8,without,3,before,45.52
+training,site 8,without,4,before,40.37
+training,site 8,without,5,before,41.73
+training,site 8,without,6,before,38.46
+training,site 8,without,7,before,33.39
+training,site 8,without,8,before,42.82
+training,site 8,without,9,before,41.90
+training,site 8,without,10,before,36.63
+training,site 8,without,11,before,46.53
+training,site 8,without,12,before,39.25
+training,site 8,without,13,with pilot,47.17
+training,site 8,without,14,with pilot,51.41
+training,site 8,without,15,with pilot,43.25
+training,site 8,without,16,with pilot,43.59
+training,site 8,without,17,with pilot,48.48
+training,site 8,without,18,with pilot,48.03
+training,site 8,without,19,with pilot,49.88
+training,site 8,without,20,with pilot,48.95
+training,site 8,without,21,with pilot,42.99
+training,site 8,without,22,with pilot,48.13
+training,site 8,without,23,with pilot,49.67
+training,site 8,without,24,with pilot,44.95
+training,site 9,without,1,before,43.93
+training,site 9,without,2,before,40.16
+training,site 9,without,3,before,39.72
+training,site 9,without,4,before,38.42
+training,site 9,without,5,before,37.52
+training,site 9,without,6,before,38.07
+training,site 9,without,7,before,43.01
+training,site 9,without,8,before,39.97
+training,site 9,without,9,before,42.22
+training,site 9,without,10,before,44.15
+training,site 9,without,11,before,41.05
+training,site 9,without,12,before,35.45
+training,site 9,without,13,with pilot,44.50
+training,site 9,without,14,with pilot,37.03
+training,site 9,without,15,with pilot,37.96
+training,site 9,without,16,with pilot,38.31
+training,site 9,without,17,with pilot,46.74
+training,site 9,without,18,with pilot,41.81
+training,site 9,without,19,with pilot,34.96
+training,site 9,without,20,with pilot,40.53
+training,site 9,without,21,with pilot,38.74
+training,site 9,without,22,with pilot,46.53
+training,site 9,without,23,with pilot,41.43
+training,site 9,without,24,with pilot,38.05
+training,site 10,without,1,before,33.75
+training,site 10,without,2,before,42.57
+training,site 10,without,3,before,38.34
+training,site 10,without,4,before,37.77
+training,site 10,without,5,before,38.36
+training,site 10,without,6,before,42.04
+training,site 10,without,7,before,35.88
+training,site 10,without,8,before,34.54
+training,site 10,without,9,before,40.78
+training,site 10,without,10,before,40.67
+training,site 10,without,11,before,42.62
+training,site 10,without,12,before,34.62
+training,site 10,without,13,with pilot,34.81
+training,site 10,without,14,with pilot,36.04
+training,site 10,without,15,with pilot,32.57
+training,site 10,without,16,with pilot,33.40
+training,site 10,without,17,with pilot,35.58
+training,site 10,without,18,with pilot,38.67
+training,site 10,without,19,with pilot,32.27
+training,site 10,without,20,with pilot,35.90
+training,site 10,without,21,with pilot,36.37
+training,site 10,without,22,with pilot,38.74
+training,site 10,without,23,with pilot,36.41
+training,site 10,without,24,with pilot,36.19
+training,site 11,without,1,before,43.18
+training,site 11,without,2,before,41.24
+training,site 11,without,3,before,35.90
+training,site 11,without,4,before,47.24
+training,site 11,without,5,before,42.75
+training,site 11,without,6,before,36.42
+training,site 11,without,7,before,39.52
+training,site 11,without,8,before,43.04
+training,site 11,without,9,before,45.48
+training,site 11,without,10,before,44.39
+training,site 11,without,11,before,44.58
+training,site 11,without,12,before,47.15
+training,site 11,without,13,with pilot,42.96
+training,site 11,without,14,with pilot,39.84
+training,site 11,without,15,with pilot,42.48
+training,site 11,without,16,with pilot,38.83
+training,site 11,without,17,with pilot,51.20
+training,site 11,without,18,with pilot,41.19
+training,site 11,without,19,with pilot,42.11
+training,site 11,without,20,with pilot,40.26
+training,site 11,without,21,with pilot,42.58
+training,site 11,without,22,with pilot,44.47
+training,site 11,without,23,with pilot,40.00
+training,site 11,without,24,with pilot,41.46
+training,site 12,without,1,before,45.94
+training,site 12,without,2,before,46.12
+training,site 12,without,3,before,43.70
+training,site 12,without,4,before,40.11
+training,site 12,without,5,before,46.12
+training,site 12,without,6,before,36.42
+training,site 12,without,7,before,36.54
+training,site 12,without,8,before,42.29
+training,site 12,without,9,before,44.11
+training,site 12,without,10,before,44.74
+training,site 12,without,11,before,37.96
+training,site 12,without,12,before,43.26
+training,site 12,without,13,with pilot,47.27
+training,site 12,without,14,with pilot,43.38
+training,site 12,without,15,with pilot,44.02
+training,site 12,without,16,with pilot,45.70
+training,site 12,without,17,with pilot,52.80
+training,site 12,without,18,with pilot,40.00
+training,site 12,without,19,with pilot,44.55
+training,site 12,without,20,with pilot,42.10
+training,site 12,without,21,with pilot,42.31
+training,site 12,without,22,with pilot,46.48
+training,site 12,without,23,with pilot,40.26
+training,site 12,without,24,with pilot,43.13
