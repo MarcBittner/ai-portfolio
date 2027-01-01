@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LDAP to tokens: who gains or loses rights?</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<main>
+  <section id="intro">
+    <p class="eyebrow">Made-up insurance claims program</p>
+    <h1>Moving sign-in to tokens: who gains or loses rights?</h1>
+    <p>The program checks passwords and groups in a company directory (LDAP). The plan is to use tokens, which are signed digital passes, instead.</p>
+    <dl class="io">
+      <div><dt>In</dt><dd>its source code, and how groups are written into tokens</dd></div>
+      <div><dt>Out</dt><dd>what the change touches, and who can now do more or less</dd></div>
+    </dl>
+    <label for="upgrade">Change to make</label>
+    <select id="upgrade">
+      <option value="ldap">Sign-in: LDAP to tokens</option>
+      <option value="driver">Newer database driver</option>
+    </select>
+    <label for="mapping">Groups written into each token</label>
+    <select id="mapping">
+      <option value="listed">Only the groups each person is listed in</option>
+      <option value="reached">Listed groups and the groups reached through them</option>
+      <option value="merged">Reached groups, with the 10K and 50K approval groups merged</option>
+    </select>
+    <button id="run" type="button">Run before and after</button>
+    <p id="why-not" class="small" hidden></p>
+    <p class="small">Every account tries every action on both versions. No Okta account is used: a small token issuer inside the program stands in for it.</p>
+    <p class="links"><button type="button" class="link" id="tour-start">Take the tour</button><button type="button" class="link" id="reset">Reset sample data</button></p>
+  </section>
+
+  <section id="result" aria-live="polite" hidden></section>
+
+  <section id="map-box">
+    <h2>What the change touches</h2>
+    <p class="small" id="map-note">Reading the code.</p>
+    <div class="scroll"><table id="map"></table></div>
+    <div id="not-read"></div>
+  </section>
+
+  <section id="pieces-box">
+    <h2>The work, in order</h2>
+    <p class="small">High risk: books money, guards every request, or was missing from the handed-over list. Medium: changes other records. Low: changes nothing by itself.</p>
+    <ol id="pieces"></ol>
+    <p class="small" id="note-source"></p>
+  </section>
+</main>
+
+<footer>
+  <p>The program, its directory, accounts and claim are made up. Agent skills used for this job:
+    <button type="button" class="link" data-file="skills/reverse-engineering.md">reverse engineering</button>,
+    <button type="button" class="link" data-file="skills/dependency-analysis.md">dependency analysis</button>,
+    <button type="button" class="link" data-file="skills/change.md">change</button>,
+    <button type="button" class="link" data-file="skills/verification.md">verification</button>.
+  </p>
+</footer>
+
+<dialog id="source" aria-labelledby="source-name">
+  <header><strong id="source-name"></strong><button type="button" id="source-close">Close</button></header>
+  <div class="scroll"><ol id="source-lines"></ol></div>
+</dialog>
+
+<div id="tour" role="dialog" aria-label="Tour" hidden>
+  <p class="small" id="tour-count"></p>
+  <p id="tour-text"></p>
+  <button type="button" id="tour-next">Next</button>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>
