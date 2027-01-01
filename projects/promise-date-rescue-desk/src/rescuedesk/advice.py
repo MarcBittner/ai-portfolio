@@ -265,6 +265,48 @@ def _handovers(plan: Plan, draws, promise_id: str) -> list[dict]:
     return out
 
 
+def _busy_with(plan: Plan, typical, promise_id: str, person: str, monday: date) -> str | None:
+    """The first item of the promise that this person builds or reviews in that week of the usual run."""
+    first = to_index(plan.today, monday)
+    log = engine.simulate(plan, typical, keep_log=True).log
+    for i in plan.items:
+        if i.id in closure(plan, promise_id):
+            for kind, who in (("build", i.owner), ("review", i.reviewer)):
+                if who == person and any(first <= d < first + 5 for d, _ in log.get((kind, i.id), [])):
+                    return i.title
+    return None
+
+
+def why(plan: Plan, typical, promise_id: str, m: dict) -> str | None:
+    """Why the recommended change helps, read from the plan itself."""
+    kind = m["kind"]
+    if kind == "support":
+        was = next(s.person for s in plan.support if s.monday.isoformat() == m["monday"])
+        weeks = [(was, date.fromisoformat(m["monday"]))]
+        back = words.exchange_week(plan, m)
+        if back:
+            weeks.append((m["to"], back.monday))
+        new = _apply_one(plan, m)
+        parts = [f'in the week of {words.day(d, "en")} {who} is free for "{title}"' for who, d in weeks
+                 if (title := _busy_with(new, typical, promise_id, who, d))]
+        return "Then " + ", and ".join(parts) + "." if parts else None
+    if kind in ("owner", "reviewer"):
+        i = plan.item(m["item"])
+        was = i.owner if kind == "owner" else i.reviewer
+        need = {p["name"]: p["need"] for p in _people(plan, typical)}
+        return f"{was} has {need[was]:g} days of work on the list, {m['to']} has {need[m['to']]:g}."
+    if kind == "workaround":
+        h = plan.handover(m["handover"])
+        usual = to_date(plan.today, int(typical.arrival[h.id][0]))
+        return f"By its record, {h.team} usually delivers this by {words.day(usual, 'en')}. The workaround can start now."
+    if kind == "cut":
+        i = plan.item(m["item"])
+        return f"{i.owner} gets {words.amount(i.cut.days, 'en')} back for the next item."
+    if kind == "first":
+        return "Work for other promises sits above it on the same people's lists today."
+    return None
+
+
 def _date(plan: Plan, index: int) -> str | None:
     return to_date(plan.today, index).isoformat() if index < HORIZON else None
 
@@ -317,6 +359,7 @@ def review(plan: Plan, promise_id: str | None) -> dict:
     options = []
     for m in candidates(plan, promise_id):
         options.append(_option(plan, draws, now, safe, promise_id, [m]))
+    tried = len(options)
     options = [o for o in options if o["gain"] >= LEAST_GAIN or (o["gain"] >= 0 and o["days_earlier"] >= 1)]
     best, last = None, None
     if not me["holds"]:
@@ -334,8 +377,9 @@ def review(plan: Plan, promise_id: str | None) -> dict:
         "promise": promise_id, "chance": me["chance"], "holds": me["holds"], "safe_date": me["safe_date"],
         "promises": promises, "causes": [c for c in causes(plan, draws, promise_id, me["chance"])
                                          if c["gain"] >= LEAST_GAIN or c["kind"] == "handover"],
-        "handovers": _handovers(plan, draws, promise_id), "options": options[:OFFERED], "tried": len(options),
-        "recommended": best, "decide_by": to_date(plan.today, last).isoformat() if last is not None else None,
+        "handovers": _handovers(plan, draws, promise_id), "options": options[:OFFERED], "tried": tried,
+        "recommended": best, "why": [w for m in (best["moves"] if best else []) if (w := why(plan, typical, promise_id, m))],
+        "decide_by": to_date(plan.today, last).isoformat() if last is not None else None,
         "people": _people(plan, typical), "board": _board(plan, typical),
         "basis": {"runs": draws.runs, "finished": len(plan.history), "source": source,
                   "middle": round(float(np.median(past)), 2), "worst": round(max(past), 2)},

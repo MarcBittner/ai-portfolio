@@ -172,6 +172,12 @@ def test_the_sample_shows_the_rule_the_conflict_the_failure_and_the_recovery(sam
     assert all(q["holds"] for q in advice.review(advice.apply(p, r["recommended"]["moves"]), "exposure")["promises"])
 
 
+def test_the_recommended_change_says_what_it_frees(sample):
+    # In the usual run Ines builds the live count in the week of 25 January. By 15 February the work is through.
+    why = advice.review(sample, None)["why"]
+    assert why == ['Then in the week of Monday 25 January Ines is free for "Open instalments per merchant, live".']
+
+
 def test_the_note_says_the_same_in_both_languages(sample):
     note = advice.review(sample, None)["note"]
     assert "Wednesday 17 February is at risk" in note["en"] and "mercredi 17 février est menacée" in note["fr"]
