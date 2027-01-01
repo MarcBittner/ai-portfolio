@@ -1,0 +1,7 @@
+birthcheck:
+  target: run
+  outputs:
+    run:
+      type: duckdb
+      path: "{{ env_var('BIRTHCHECK_DB') }}"
+      threads: 1

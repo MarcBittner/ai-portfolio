@@ -1,0 +1,14 @@
+name: birthcheck
+version: "1.0"
+config-version: 2
+profile: birthcheck
+model-paths: ["models"]
+vars:
+  # From when a mother counts as a member: signup, first_talk or third_talk. One value for all plans.
+  member_from: first_talk
+  as_of: "2027-01-01"
+models:
+  birthcheck:
+    +materialized: table
+flags:
+  send_anonymous_usage_stats: false

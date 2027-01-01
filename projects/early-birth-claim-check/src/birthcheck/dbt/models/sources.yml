@@ -1,0 +1,11 @@
+version: 2
+sources:
+  - name: raw
+    schema: main
+    tables:
+      - {name: raw_coverage}
+      - {name: raw_dating}
+      - {name: raw_endings}
+      - {name: raw_claims}
+      - {name: raw_signups}
+      - {name: raw_talks}
