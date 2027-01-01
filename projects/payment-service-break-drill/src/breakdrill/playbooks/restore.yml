@@ -5,7 +5,7 @@
     - name: Stop all writes to the damaged database
       ansible.builtin.shell: |
         set -e
-        db='mariadb -S {{ state }}/{{ old }}/db.sock'
+        db='mariadb -u root -S {{ state }}/{{ old }}/db.sock'
         if [ "$($db -N -e 'SELECT @@read_only')" = 1 ]; then echo 'already read-only'; exit 0; fi
         $db -e 'SET GLOBAL read_only=1'
         echo 'set read-only'
@@ -19,8 +19,8 @@
     - name: Stop the replica, it copied the deletion
       ansible.builtin.shell: |
         set -e
-        if ! mariadb -S {{ state }}/{{ replica }}/db.sock -e 'SELECT 1' >/dev/null 2>&1; then echo 'already stopped'; exit 0; fi
-        mariadb-admin -S {{ state }}/{{ replica }}/db.sock shutdown
+        if ! mariadb -u root -S {{ state }}/{{ replica }}/db.sock -e 'SELECT 1' >/dev/null 2>&1; then echo 'already stopped'; exit 0; fi
+        mariadb-admin -u root -S {{ state }}/{{ replica }}/db.sock shutdown
         echo stopped
       register: stop
       changed_when: stop.stdout == 'stopped'
@@ -29,18 +29,18 @@
       ansible.builtin.shell: |
         set -e
         dir={{ state }}/{{ new }}
-        if mariadb -S $dir/db.sock -e 'SELECT 1' >/dev/null 2>&1; then echo 'already running'; exit 0; fi
+        if mariadb -u root -S $dir/db.sock -e 'SELECT 1' >/dev/null 2>&1; then echo 'already running'; exit 0; fi
         sh {{ package }}/playbooks/db-start.sh $dir {{ mariadbd }}
-        for _ in $(seq 1 200); do mariadb -S $dir/db.sock -e 'SELECT 1' >/dev/null 2>&1 && break; sleep 0.1; done
-        mariadb -S $dir/db.sock -e 'SELECT 1' >/dev/null && echo started
+        for _ in $(seq 1 200); do mariadb -u root -S $dir/db.sock -e 'SELECT 1' >/dev/null 2>&1 && break; sleep 0.1; done
+        mariadb -u root -S $dir/db.sock -e 'SELECT 1' >/dev/null && echo started
       register: start
       changed_when: start.stdout == 'started'
 
     - name: Load the backup
       ansible.builtin.shell: |
         set -e
-        mariadb -S {{ state }}/{{ new }}/db.sock shop < {{ state }}/backup/base.sql
-        mariadb -S {{ state }}/{{ new }}/db.sock -N -e "SELECT CONCAT(COUNT(*), ' payments in the backup') FROM shop.payments"
+        mariadb -u root -S {{ state }}/{{ new }}/db.sock shop < {{ state }}/backup/base.sql
+        mariadb -u root -S {{ state }}/{{ new }}/db.sock -N -e "SELECT CONCAT(COUNT(*), ' payments in the backup') FROM shop.payments"
         touch {{ state }}/{{ new }}/backup.loaded
       args:
         creates: "{{ state }}/{{ new }}/backup.loaded"
@@ -54,7 +54,7 @@
 
     - name: Check the payments table is back
       ansible.builtin.command: >
-        mariadb -S {{ state }}/{{ new }}/db.sock -N -e
+        mariadb -u root -S {{ state }}/{{ new }}/db.sock -N -e
         "SELECT CONCAT(COUNT(*), ' payments, ', COUNT(DISTINCT idem_key), ' different keys') FROM shop.payments"
       changed_when: false
 

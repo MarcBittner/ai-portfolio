@@ -86,7 +86,7 @@ def replay(backup, sock):
     if stop is None:
         sys.exit("The deletion is not in the copy of the binary log.")
     changes = decode(files, f"--start-position={start}", f"--stop-position={stop}")
-    subprocess.run(["mariadb", "-S", sock], input=changes, check=True, capture_output=True, text=True)
+    subprocess.run(["mariadb", "-u", "root", "-S", sock], input=changes, check=True, capture_output=True, text=True)
     Path(sock).with_name("log.replayed").touch()
     print(f"Replayed {name} from position {start} (the backup) to position {stop} (just before the deletion).")
 
@@ -94,7 +94,7 @@ def replay(backup, sock):
 def behind(monitor, sock, logs):
     """Fails when the primary had stopped waiting for the replica before it was lost."""
     seen = json.loads(Path(monitor).read_text())
-    query = ["mariadb", "-S", sock, "-N", "-e", "SELECT @@gtid_current_pos"]
+    query = ["mariadb", "-u", "root", "-S", sock, "-N", "-e", "SELECT @@gtid_current_pos"]
     position = subprocess.run(query, check=True, capture_output=True, text=True).stdout.strip()
     have = int(position.rsplit("-", 1)[-1] or 0)
     files = binary_log(logs)

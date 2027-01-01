@@ -65,7 +65,7 @@ server_audit_logging=ON
 server_audit_events=QUERY_DDL
 server_audit_file_path={dir}/audit.log
 performance_schema=OFF
-innodb_buffer_pool_size=8M
+innodb_buffer_pool_size=6M
 innodb_log_file_size=8M
 innodb_log_buffer_size=1M
 innodb_flush_log_at_trx_commit=2
@@ -80,6 +80,10 @@ table_open_cache=64
 table_definition_cache=400
 host_cache_size=0
 thread_stack=256K
+sort_buffer_size=256K
+join_buffer_size=128K
+myisam_sort_buffer_size=1M
+aria_sort_buffer_size=1M
 """
 
 SEED_SQL = """\

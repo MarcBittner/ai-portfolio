@@ -211,7 +211,7 @@ class Service:
                "ANSIBLE_LOCAL_TEMP": str(home / "local"), "ANSIBLE_REMOTE_TEMP": str(home / "remote"),
                "ANSIBLE_PIPELINING": "true", "ANSIBLE_FORKS": "1", "ANSIBLE_LOCALHOST_WARNING": "false",
                "ANSIBLE_INVENTORY_UNPARSED_WARNING": "false", "ANSIBLE_DEPRECATION_WARNINGS": "false",
-               "MALLOC_ARENA_MAX": "2"}
+               "MALLOC_ARENA_MAX": "1"}
         ansible = shutil.which("ansible-playbook") or str(Path(sys.executable).with_name("ansible-playbook"))
         command = [ansible, "-i", "localhost,", "-c", "local", "-e", json.dumps(self._variables(name)),
                    str(PACKAGE / "playbooks" / f"{name}.yml")]
@@ -407,7 +407,7 @@ class Service:
                        "through the rows, and nobody restored the file to find out.", status="weak")
             return
         path.write_text(dump)
-        replica = ["mariadb", "-S", str(cluster.sock("db-b"))]
+        replica = ["mariadb", "-u", "root", "-S", str(cluster.sock("db-b"))]
         fresh = "SET sql_log_bin=0; DROP DATABASE IF EXISTS restore_test; CREATE DATABASE restore_test"
         subprocess.run([*replica, "-e", fresh], check=True, capture_output=True, timeout=30)
         subprocess.run([*replica, "--init-command=SET sql_log_bin=0", "restore_test"], input=dump, text=True,
