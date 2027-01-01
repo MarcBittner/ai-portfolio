@@ -48,7 +48,7 @@ def _early_shape() -> np.ndarray:
     """Weekly chance of birth in weeks 20 to 36 for a mother with no extra risk."""
     shape = np.zeros(WEEKS)
     for w in range(20, 37):
-        shape[w] = 0.0009 * np.exp(0.17 * max(0, w - 24))
+        shape[w] = 0.0015 * np.exp(0.17 * max(0, w - 24))
     return shape
 
 
