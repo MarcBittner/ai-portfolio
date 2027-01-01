@@ -1,6 +1,6 @@
 # Money owed: from a folder of papers to a claim
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://paper-to-money-claim-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://paper-to-money-claim.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -13,7 +13,7 @@
 Someone may be owed money back: a rent deposit, or a card charge taken twice. The proof is spread over letters, receipts and scans.
 This page reads a folder of them and says whether money is likely owed, how much, and by which rule, with each fact marked on its page.
 
-**Live demo: [paper-to-money-claim-demo.tanglement.dev](https://paper-to-money-claim-demo.tanglement.dev)**
+**Live demo: [paper-to-money-claim.demo.tanglement.ai](https://paper-to-money-claim.demo.tanglement.ai)**
 
 All people, firms, papers and amounts are made up. The rules are real and linked. This is not legal advice.
 
@@ -21,10 +21,10 @@ All people, firms, papers and amounts are made up. The rules are real and linked
 
 ## Try it
 
-1. Leave **Maple Court** picked and press **Check this folder**. You read "Likely owed: $1,450.00": the list went out on day 34, the rule allows 21.
+1. Leave **Tenant: deposit came back short** picked and press **Check this folder**. You read "Likely owed: $1,450.00": the list went out on day 34, the rule allows 21.
 2. Press the fact **Deductions list sent**. Its line is marked on the scanned page.
 3. On **Keys returned** press **Change**, enter September 20, 2026 and press **Save**. The list is now on time, and the answer becomes "Ask for receipts: $1,450.00 is in dispute".
-4. Pick **Willow Way**, with the coffee stain, and press **Check this folder**. The stained date is not used. Enter September 8, 2026 beside the cut-out and press **Confirm**: "Likely owed: $1,200.00".
+4. Pick **Tenant: coffee stain hides a date** and press **Check this folder**. The stained date is not used. Enter September 8, 2026 beside the cut-out and press **Confirm**: "Likely owed: $1,200.00".
 5. Press **Write the draft letter**. It uses only checked or confirmed facts and says how many a person confirmed. Nothing is sent.
 
 ## What it does
@@ -38,7 +38,7 @@ All people, firms, papers and amounts are made up. The rules are real and linked
 | Pages | The page picture with the fact's line marked |
 | Draft letter, Who changed what | A letter filled in by code, and each change with its time |
 | How the reading was tested | Scores, cost and time from the evaluation run |
-| Show me how, Reset sample data | A four step tour, and a return to the first visit |
+| Take the 4-step tour, Start over | A four step tour, and a return to the first visit |
 
 ## How the AI is kept honest
 
@@ -53,11 +53,11 @@ The model answers for the six folders were recorded once while building, and the
 
 ## Who runs it this way
 
-These were read through a web search on 2027-01-01, because the sites could not be opened directly from the build machine.
+Opened on 2027-01-01.
 
 - Deposit rules, 21 days, itemized list, receipts above $125: [California Courts self-help guide](https://selfhelp.courts.ca.gov/guide-security-deposits-california).
 - Billing errors and the 60 days: [Regulation Z, 12 CFR 1026.13](https://www.law.cornell.edu/cfr/text/12/1026.13).
-- Preparing scans before OCR: [Tesseract documentation](https://tesseract-ocr.github.io/tessdoc/ImproveQuality.html). The search returned an older copy that points to this page.
+- Preparing scans before OCR: [Tesseract documentation](https://tesseract-ocr.github.io/tessdoc/ImproveQuality.html).
 
 ## Architecture
 

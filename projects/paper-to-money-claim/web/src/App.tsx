@@ -106,13 +106,15 @@ export default function App() {
   return (
     <main>
       <header>
-        <h1>Does somebody owe this person money?</h1>
+        <h1>Is a tenant or cardholder owed money back?</h1>
         <p className="lede">
-          <b>In:</b> a folder of letters, receipts or card statements, all made up. <b>Out:</b> whether money is
-          likely owed, how much, which rule says so, and where each fact stands on the page.
+          <b>In:</b> three made-up papers (letters, receipts, statements) about a rent deposit (California law) or a card
+          charge taken twice (US federal rule).{" "}
+          <b>Out:</b> whether money is likely owed to that person, how much, by which rule, with each fact marked on a
+          picture of its paper.
         </p>
         <form onSubmit={(e) => { e.preventDefault(); check(picked); }}>
-          <label htmlFor="folder">Folder of papers</label>
+          <label htmlFor="folder">Sample folder of papers</label>
           <select id="folder" value={picked} onChange={(e) => setPicked(e.target.value)}>
             {folders.map((f) => <option key={f.id} value={f.id}>{f.title}</option>)}
           </select>
@@ -120,9 +122,9 @@ export default function App() {
         </form>
         <p className="small">
           This is not legal advice.{" "}
-          <button className="link" onClick={() => setStep(0)}>Show me how (4 steps)</button>
+          <button className="link" onClick={() => setStep(0)}>Take the 4-step tour</button>
         </p>
-        <button className="quiet" onClick={reset} disabled={busy}>Reset sample data</button>
+        {view && <button className="quiet" onClick={reset} disabled={busy}>Start over</button>}
       </header>
 
       {error && <p className="error" role="alert">{error}</p>}

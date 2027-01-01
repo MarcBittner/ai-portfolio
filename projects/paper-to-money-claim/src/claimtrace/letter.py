@@ -27,7 +27,7 @@ def draft(names: dict, facts: dict[str, Fact], claim: Claim) -> str:
         body = (f"Your statement sent {fact('statement_sent')} charges {fact('charge_first')} twice for one purchase. "
                 f"My written notice reached you on {fact('notice_received')}, day {claim.days} of the "
                 f"{claim.limit} that Regulation Z, 12 CFR 1026.13, allows.\n\n"
-                f"Please credit {money(claim.amount)} with any charges on it. I understand that you acknowledge "
+                f"Please credit {money(claim.amount)} and any interest or fees charged on it. I understand that you acknowledge "
                 "a notice within 30 days and resolve it within two billing cycles, at most 90 days, and that I "
                 "need not pay the disputed amount meanwhile.")
     elif claim.status == "owed":

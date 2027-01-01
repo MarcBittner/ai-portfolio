@@ -164,7 +164,7 @@ def set_fact(case_id: str, name: str, body: NewValue, x_visitor: str | None = He
     if value != fact.value:
         action = "confirmed" if fact.value is None else "changed"
         if not app.state.store.add(visitor, case_id, name, fact.value, value, action):
-            raise HTTPException(409, "Too many changes in this folder. Press Reset sample data.")
+            raise HTTPException(409, "Too many changes in this folder. Press Start over.")
     return _view(case, visitor)
 
 

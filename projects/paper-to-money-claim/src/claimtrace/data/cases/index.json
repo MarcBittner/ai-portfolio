@@ -2,7 +2,7 @@
  {
   "id": "maple-court",
   "kind": "deposit",
-  "title": "Maple Court: deposit came back short",
+  "title": "Tenant: deposit came back short",
   "names": {
    "tenant": "Robin Sample",
    "landlord": "Example Rentals",
@@ -26,7 +26,7 @@
  {
   "id": "card-double",
   "kind": "card",
-  "title": "Card statement with two identical charges",
+  "title": "Cardholder: charged twice",
   "names": {
    "tenant": "Jordan Sample",
    "issuer": "Sample Bank Card Services",
@@ -50,7 +50,7 @@
  {
   "id": "birch-lane",
   "kind": "deposit",
-  "title": "Birch Lane: a cleaning charge after move-out",
+  "title": "Tenant: cleaning fee after moving out",
   "names": {
    "tenant": "Casey Sample",
    "landlord": "Placeholder Property Care",
@@ -74,7 +74,7 @@
  {
   "id": "card-late",
   "kind": "card",
-  "title": "Card dispute sent in the spring",
+  "title": "Cardholder: complained months later",
   "names": {
    "tenant": "Avery Sample",
    "issuer": "Demo Credit Union Card",
@@ -98,7 +98,7 @@
  {
   "id": "coffee-stain",
   "kind": "deposit",
-  "title": "Willow Way: a letter with a coffee stain",
+  "title": "Tenant: coffee stain hides a date",
   "names": {
    "tenant": "Morgan Sample",
    "landlord": "Example Rentals",
@@ -122,7 +122,7 @@
  {
   "id": "aspen-row",
   "kind": "deposit",
-  "title": "Aspen Row: a list on the last day",
+  "title": "Tenant: costs listed on the last day",
   "names": {
    "tenant": "Riley Sample",
    "landlord": "Placeholder Property Care",
