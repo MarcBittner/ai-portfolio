@@ -73,7 +73,7 @@
 
   <section id="counts">
     <h2>The same program over 120 messages</h2>
-    <p>Each message has its right form and right way written down beforehand. The 40 held-back ones were run once, at the end. Misses are left in.</p>
+    <p>Each message has its right form and right way written down beforehand. The 40 held-back ones were written separately and first run after the code was finished. Misses are left in.</p>
     <div class="box"><table id="table"></table></div>
     <div id="wrong"></div>
   </section>
@@ -148,7 +148,7 @@ async function run() {
 }
 const ROWS = [
   ["Finished alone", "alone", "alone_wrong", "wrong"], ["One question to the member", "question", "question_wrong", "wrong"],
-  ["To a person", "person", "person_without_need", "without need"], ["Not a dispute", "no_dispute", "no_dispute_wrong", "wrong"],
+  ["To a person", "person", "person_without_need", "without need"], ["Sent to a person, but the form is wrong", "person_wrong", "person", "of"], ["Not a dispute", "no_dispute", "no_dispute_wrong", "wrong"],
   ["Private numbers that reached the AI", "leaked", "private", "of"], ["Harmless numbers hidden by mistake", "hidden_harmless", "harmless", "of"]];
 function drawCounts(data) {
   const table = $("table");

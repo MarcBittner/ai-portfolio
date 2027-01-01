@@ -273,6 +273,6 @@ def _fields(case, account, charge, problem, card, hers, ask, she):
         else field("Why it is wrong", "Not said", "asked", "missing"),
         field("Still has the card?", CARD_STATUS[card], said("card") or mine) if card != "not said"
         else field("Still has the card?", "Not said",
-                   "asked; the case does not wait" if ask == "card" else "nothing in the message says",
+                   "asked; the case does not wait" if ask == "card" else "no words in the message say",
                    "missing"),
     ]
