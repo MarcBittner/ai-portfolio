@@ -19,7 +19,7 @@ All companies, teams, payments and dates are made up.
 ## Try it
 
 1. Press **Yes, change the record**. Quillfen Freight's industry becomes Logistics, the log gets one line, and both agents read the new value.
-2. Press **Run the import now**. The missed payments arrive. Then press **Yes, change the record** again to put Quillfen Freight on the mailing.
+2. Press **Fetch the missing payments**. The missed payments arrive. Then press **Yes, change the record** again to put Quillfen Freight on the mailing.
 3. In the **Log**, press **Undo** on the industry line. The page first shows that Quillfen Freight is on the mailing because of it. Press **Undo all 2**, or **Undo only this one** to keep the mailing entry, marked.
 4. Under **One meaning of "customer"**, set the period to **6 months**. Both agents answer 5 of 8, and waiting changes that no longer hold are marked.
 5. Press **Reset sample data** to start over.

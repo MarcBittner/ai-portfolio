@@ -72,7 +72,7 @@ function renderTour() {
     1: "Tour 1 of 4: press “Yes, change the record”.",
     2: state.payments.imported
       ? "Tour 2 of 4: now say yes to putting Quillfen Freight on the mailing."
-      : "Tour 2 of 4: this change needs payments. Press “Run the import now”, then say yes.",
+      : "Tour 2 of 4: this change needs payments. Press “Fetch the missing payments”, then say yes.",
     3: "Tour 3 of 4: in the Log, press “Undo” on the industry change and see what was built on it.",
     4: "Tour 4 of 4: that is the whole idea. Approval, a log, and an undo that shows what it touches.",
   }[step];
@@ -97,7 +97,7 @@ function renderCard() {
   const reason = el("select", { "aria-label": "Reason for no" },
     ...Object.entries(state.reasons).map(([key, text]) => el("option", { value: key }, text)));
   card.replaceChildren(
-    el("h3", {}, `${change.agent} asks: ${change.company}`),
+    el("h3", {}, `${change.agent} (an AI helper) asks: ${change.company}`),
     el("div", { class: "diff" }, `${change.field}:`, el("span", { class: "was" }, change.before), "→",
       el("span", { class: "new" }, change.after)),
     el("p", {}, change.why),
@@ -131,13 +131,13 @@ function renderPayments() {
   $("payments").replaceChildren(p.imported
     ? el("p", { class: "small" }, `Payments last came in ${p.last_ran}.`)
     : el("div", { class: "warn" },
-      el("p", {}, `The nightly payment import has not run since ${p.last_ran} (${p.missed_nights} nights). Changes that need payments wait.`),
-      el("button", { class: "quiet", onclick: () => act("import", {}) }, "Run the import now")));
+      el("p", {}, `Sample day ${state.today}: the nightly job that brings in your customers’ payments has not run for ${p.missed_nights} nights. Edits that depend on who has paid wait for it${shown() && !shown().blockers.some((b) => b.includes("needs payments")) ? "; the one above does not" : ""}.`),
+      el("button", { class: "quiet", onclick: () => act("import", {}) }, "Fetch the missing payments")));
 }
 
 function renderQueue() {
-  $("queue-title").textContent = `Waiting changes (${state.waiting.length})`;
-  const words = { ready: "ready", waits: "waits", gone: "no longer holds" };
+  $("queue-title").textContent = `All waiting changes (${state.waiting.length})`;
+  const words = { ready: "can say yes", waits: "has to wait", gone: "no longer holds" };
   const current = shown();
   $("queue").replaceChildren(...state.waiting.map((c) => el("li", {},
     el("span", {}, c.title),
