@@ -95,8 +95,9 @@ def report(case: dict, result: dict) -> list:
         row = next(r for r in result["own"] if r["name"] == origin)
         chain = " calls ".join(SERVICES[n]["title"] for n in result["path"])
         out.append([f"It starts in {SERVICES[origin]['title']}, owned by the {SERVICES[origin]['owner']}: ",
-                    fig("origin", f"{row['own_bad']:,}"), " requests failed or were slow there by its own doing. "
-                    "A week before at this hour the share was ", f"{100 * row['share_before']:.1f}",
+                    fig("origin", f"{row['own_bad']:,}"),
+                    (" requests failed or were slow there by its own doing. "
+                     "A week before at this hour the share was "), f"{100 * row['share_before']:.1f}",
                     " of 100; now it is ", fig("origin", f"{100 * row['share']:.1f}"), " of 100."])
         if len(result["path"]) > 1:
             out.append(["Advisors feel it through this chain: " + chain + "."])
@@ -121,8 +122,8 @@ def figures(data, result: dict) -> dict:
                      f"{sum(b for _, b in part):>7,} not good")
     state = state_of(result, head)
     budget = [f"allowed to fail in 30 days: {state['allowed']:,.0f}", f"failed so far: {state['bad_30d']:,}",
-              f"left: {max(state['left'], 0):,.0f}", f"failing now, per hour (last 15 minutes): "
-              f"{state['bad_per_hour']:,}", ""] + daily
+              f"left: {max(state['left'], 0):,.0f}",
+              f"failing now, per hour (last 15 minutes): {state['bad_per_hour']:,}", ""] + daily
 
     def lines(records):
         return [line(data.start_minute, r) for r in records]
@@ -133,8 +134,8 @@ def figures(data, result: dict) -> dict:
                        lines([r for r in data.records if r.service == "portal"])),
         "origin": ("Requests bad by the service's own doing", lines(result["own_bad"])),
         "quiet": ("Requests that failed or were too slow", lines(quiet)),
-        "budget": (f"The allowance for {SERVICES[head]['title']}. Older days are kept as totals, not lines; "
-                   "the last half hour is counted from the records", budget),
+        "budget": ((f"The allowance for {SERVICES[head]['title']}. Older days are kept as totals, not lines; "
+                    "the last half hour is counted from the records"), budget),
         "chain": ("One request, followed down the chain", lines(result["example"])),
     }
 
