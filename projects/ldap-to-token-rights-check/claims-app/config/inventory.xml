@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The list of parts the team was handed before the work started. -->
+<inventory>
+  <part package="claims.web" name="Claim screens"/>
+  <part package="claims.common" name="Shared library"/>
+  <part package="claims.feed" name="Partner estimate feed"/>
+</inventory>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Web requests the claims program answers, and the method that handles each one. -->
+<routes>
+  <route method="GET"  path="/claims/{id}"          handler="claims.web.ClaimHandler#view"      action="View a claim"/>
+  <route method="POST" path="/claims"               handler="claims.web.ClaimHandler#open"      action="Open a claim"/>
+  <route method="POST" path="/claims/{id}/reserve"  handler="claims.web.ReserveHandler#set"     action="Set the reserve"/>
+  <route method="POST" path="/claims/{id}/payments" handler="claims.web.PaymentHandler#approve" action="Approve a payment" amounts="each limit"/>
+  <route method="POST" path="/claims/{id}/close"    handler="claims.web.ClaimHandler#close"     action="Close a claim"/>
+  <route method="GET"  path="/reports/payments"     handler="claims.web.ReportHandler#payments" action="Read payment report"/>
+  <route method="POST" path="/feed/estimates"       handler="claims.feed.EstimateHandler#receive" action="Send a repair estimate" feed="repair estimates"/>
+</routes>
