@@ -17,11 +17,11 @@ calls: deque[float] = deque()
 SYSTEM = (
     "You edit a short note from the lead researcher of a school trial to the funder. You get JSON with opening, claims "
     "and plan. Return the same JSON with the same ids and statuses, each text reworded in plain, warm, direct English. "
-    "Keep each number, and add no number, fact or promise. Keep the words 'cannot claim' where the status is lost, "
+    "Keep each number, and add no number, fact or promise. Keep the words 'cannot keep' where the status is lost, "
     "'limits' where it is limits and 'stands' where it is stands. Return only the JSON."
 )
-# The model's text must carry its status in words, so a reader cannot take a lost claim for a kept one.
-MUST_SAY = {"lost": "cannot claim", "limits": "limits", "stands": "stands"}
+# The model's text must carry its status in words, so a reader cannot take a lost promise for a kept one.
+MUST_SAY = {"lost": "cannot keep", "limits": "limits", "stands": "stands"}
 COUNT_WORDS = (
     r"\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozen|twenty|thirty|forty|fifty|hundred|thousand|"
     r"half|third|quarter|twice|double|doubled|triple|most|majority)\b"

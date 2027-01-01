@@ -11,7 +11,7 @@ FACTS = {
     "opening": "Week 14 of 32. 4 of 22 tool schools are out of the analysis. The chance is 52%; the plan was 81%.",
     "claims": [
         {"id": "main", "status": "limits", "text": "This stands with limits. Part of it may come from which schools stayed."},
-        {"id": "learners", "status": "lost", "text": "We cannot claim this. Describe how English learners used the tool."},
+        {"id": "learners", "status": "lost", "text": "We cannot keep this promise. Describe how English learners used the tool."},
         {"id": "version", "status": "stands", "text": "This stands. The result belongs to the named version: 95% of minutes."},
         {"id": "contrast", "status": "limits", "text": "This stands with limits. 21% of students already use a chatbot."},
     ],
@@ -49,7 +49,7 @@ def test_a_faithful_rewording_passes():
     (reply(opening=FACTS["opening"].replace(" The chance is 52%; the plan was 81%.", "")), "left out"),
     (reply(contrast={"text": "This stands with limits. Students already use a chatbot."}), "left out"),
     (reply(main={"text": "This stands with limits. Twice as many schools stayed."}), "twice"),
-    (reply(learners={"text": "English learners used the tool and did well."}), "cannot claim"),
+    (reply(learners={"text": "English learners used the tool and did well."}), "cannot keep"),
     (reply(main={"text": "The tool raises scores."}), "limits"),
     (reply(version={"text": "This stands and proves that the named version works: 95% of minutes."}), "proves"),
     (reply(plan="What we propose, for $57,000 of $60,000: test students in 2 schools. " + "More words. " * 60), "long"),

@@ -61,9 +61,12 @@ export function parseTrial(text: string): { rows: Student[]; errors: string[] } 
     const known = schools.get(school);
     if (!known) schools.set(school, { tool: group === "tool", district, status });
     else {
+      const before = errors.length;
       if (known.tool !== (group === "tool")) fail(`${at}: school ${school.slice(0, 40)} is in both groups.`);
       if (known.district !== district) fail(`${at}: school ${school.slice(0, 40)} is in two districts.`);
       if (known.status !== status) fail(`${at}: school ${school.slice(0, 40)} has more than one status.`);
+      // One message a school is enough: the later lines follow the corrected one.
+      if (errors.length > before) schools.set(school, { tool: group === "tool", district, status });
     }
     rows.push({
       school, district, tool: group === "tool", student, schoolStatus: status as SchoolStatus, enrolled: flag("still_enrolled"),

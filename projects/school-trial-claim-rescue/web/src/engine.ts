@@ -105,8 +105,9 @@ function gap(tool: School[], comparison: School[]): number {
     return { n, mean, ss: total(list, (s) => s.squares) - n * mean * mean };
   };
   const t = side(tool), c = side(comparison), df = t.n + c.n - 2;
-  const g = ((t.mean - c.mean) / Math.sqrt((t.ss + c.ss) / df)) * (1 - 3 / (4 * df - 1));
-  return Number.isFinite(g) ? g : Infinity;
+  if (!t.n || !c.n) return Infinity;
+  const spread = Math.sqrt(Math.max(0, t.ss + c.ss) / df);
+  return spread > 1e-9 ? ((t.mean - c.mean) / spread) * (1 - 3 / (4 * df - 1)) : Math.abs(t.mean - c.mean) < 1e-9 ? 0 : Infinity;
 }
 
 /** Splits tool schools at random inside each district; the fixed seed lets anyone repeat the draw. */
@@ -127,6 +128,8 @@ export function drawHalves(schools: { id: string; district: string }[], seed = 2
 
 const worst = (...s: Status[]): Status => (s.includes("lost") ? "lost" : s.includes("limits") ? "limits" : "stands");
 const byPower = (p: number): Status => (p >= POWER_FULL ? "stands" : p >= POWER_FLOOR ? "limits" : "lost");
+/** A gap in standard deviations; without a second group or any spread there is none to give. */
+export const sd = (v: number) => (Number.isFinite(v) ? `${v.toFixed(2)} SD` : "too far");
 export const pct = (v: number) => `${Math.round(100 * v)}%`;
 
 export interface Result {
@@ -206,12 +209,13 @@ export function evaluate(rows: Student[], s: Settings, plan: Plan): Result {
   const cap: Status = { full: "stands", limited: "limits", fails: "lost" }[rating] as Status;
   const evidence =
     rating === "full" ? "" :
-    rating === "fails" ? `The groups can no longer be compared: their fall scores are ${Math.abs(baselineGap).toFixed(2)} SD apart, past the ${MAX_GAP} limit. ` :
+    !tool.length || !comparison.length ? "One group has no school left. " :
+    rating === "fails" ? `The groups can no longer be compared: their fall scores are ${sd(Math.abs(baselineGap))} apart, past the ${MAX_GAP} limit. ` :
     assignmentBroken ? "Schools were left out for what they did after assignment, so chance no longer decides who is compared. " :
     `Too many ${lost.low ? "students" : "schools"} are lost for a clean comparison. `;
-  const lostSay = "Say nothing about cause. Report use, cost and what teachers told you.";
+  const lostSay = "We can report use, cost and what teachers told us, but not what the tool caused.";
   const powerSay = "A result that is not significant will not show that the tool failed.";
-  const coachSay = coached.size ? ` Teachers in ${coached.size} tool schools had extra coaching.` : "";
+  const coachSay = coached.size ? ` Teachers in ${coached.size} tool schools get extra coaching.` : "";
 
   const mainStatus = worst(cap, byPower(mainPower));
   const claims: Claim[] = [
@@ -231,8 +235,8 @@ export function evaluate(rows: Student[], s: Settings, plan: Plan): Result {
     why: `${evidence}The file has ${learnerCount.toLocaleString("en-US")} English learners still in the study. The chance of finding the expected effect among them is ${pct(learnerPower)}.`,
     say:
       learnerStatus === "stands" ? "The effect for English learners is tested in its own right." :
-      learnerStatus === "limits" ? "Report the English learner result as exploratory, with its margin of error." :
-      rating === "fails" ? lostSay : "Describe how English learners used the tool. Do not say whether it worked for them.",
+      learnerStatus === "limits" ? "We will report the English learner result as exploratory, with its margin of error." :
+      rating === "fails" ? lostSay : "We can describe how English learners used the tool, not whether it worked for them.",
   });
   const versionOwn: Status = worst(
     namedShare >= VERSION_FULL ? "stands" : namedShare >= VERSION_FLOOR ? "limits" : "lost",
@@ -246,7 +250,7 @@ export function evaluate(rows: Student[], s: Settings, plan: Plan): Result {
     say:
       versionStatus === "stands" ? "The result belongs to the version named in the proposal." :
       versionStatus === "limits" ? `The result belongs mostly to the version named in the proposal: ${pct(namedShare)} of minutes.` :
-      rating === "fails" ? lostSay : "The result belongs to the tool as schools got it, vendor updates included. Give the date of each update.",
+      rating === "fails" ? lostSay : "The result belongs to the tool as schools got it, vendor updates included. We will give the date of each update.",
   });
   const contrastStatus = worst(cap, chatbotShare <= CHATBOT_FULL ? "stands" : chatbotShare <= CHATBOT_FLOOR ? "limits" : "lost");
   claims.push({

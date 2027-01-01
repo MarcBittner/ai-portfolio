@@ -158,3 +158,14 @@ test("a school whose data agreement ended cannot be won back", () => {
   expect(r.schools.lostTool).toBe(1);
   expect(r.cost).toBe(0);
 });
+
+test("leaving out every comparison school leaves no trial, in words and not in odd numbers", () => {
+  const r = evaluate(trial((s) => { if (!s.tool) s.chatbot = true; }), DEFAULTS, { ...NO_REPAIR, chatbotSchools: "drop" });
+  expect(r.rating).toBe("fails");
+  expect(r.power).toBe(0);
+  for (const c of r.claims) expect(c.why + c.say).not.toMatch(/NaN|Infinity/);
+});
+
+test("equal fall scores give a gap of zero", () => {
+  expect(evaluate(trial((s) => { s.pretest = 50; }), DEFAULTS, NO_REPAIR).baselineGap).toBe(0);
+});

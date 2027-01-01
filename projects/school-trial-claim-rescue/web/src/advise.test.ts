@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { bestPlan } from "./advise";
 import { parseTrial, toCsv } from "./csv";
-import { DEFAULTS, evaluate, NO_REPAIR } from "./engine";
+import { DEFAULTS, evaluate, NO_REPAIR, type Student } from "./engine";
 import { noteFor } from "./note";
 import { sampleTrial } from "./sample";
 
@@ -60,7 +60,28 @@ test("the sample is the same on each call", () => expect(sampleTrial()).toEqual(
 
 test("the note carries each claim with its status", () => {
   const r = evaluate(rows, DEFAULTS, NO_REPAIR);
-  const n = noteFor(r, [], DEFAULTS);
+  const n = noteFor(r, r, [], DEFAULTS);
   expect(n.claims.map((c) => c.id)).toEqual(r.claims.map((c) => c.id));
   expect(n.claims.map((c) => c.status)).toEqual(r.claims.map((c) => c.status));
+});
+
+test("the note opens with today and keeps the repaired trial apart from it", () => {
+  const now = evaluate(rows, DEFAULTS, NO_REPAIR), b = bestPlan(rows, DEFAULTS);
+  const n = noteFor(now, b.result, ["Test students in 2 schools."], DEFAULTS);
+  expect(n.opening).toContain("4 of 22 tool schools and 1 of 22 comparison schools have left");
+  expect(n.opening).toMatch(/expected effect is 52%; the proposal planned 81%\. If the steps below succeed, that chance becomes 81%/);
+});
+
+test("a large file with many lost schools is answered quickly and asks for no more schools than needed", () => {
+  const big: Student[] = [];
+  for (let j = 0; j < 400; j++)
+    for (let i = 0; i < 20; i++)
+      big.push({
+        school: `S${j}`, district: `D${j % 8 < 4 ? 1 : 2}`, tool: j % 2 === 0, student: `${i}`, schoolStatus: j % 2 === 0 && j % 10 < 4 ? "left" : "in",
+        enrolled: true, learner: i < 5, pretest: (i % 5) + (j % 3), minutesNamed: 400, minutesUpdated: 400, chatbot: false,
+      });
+  const start = performance.now(), s = { ...DEFAULTS, budget: 1e6 }, b = bestPlan(big, s);
+  expect(performance.now() - start).toBeLessThan(5000);
+  expect(b.result.rating).toBe("full");
+  expect(evaluate(big, s, { ...b.plan, winBackTool: b.plan.winBackTool - 1 }).rating).not.toBe("full");
 });

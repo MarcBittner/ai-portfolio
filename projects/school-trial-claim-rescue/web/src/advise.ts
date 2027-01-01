@@ -25,14 +25,16 @@ function changes(from: Result, to: Result, verb: string): string {
     return (verb === "rises" ? VALUE[d.status] > VALUE[c.status] : VALUE[d.status] < VALUE[c.status])
       ? [`${CLAIM_NAME[c.id]} ${verb} from “${STATUS_NAME[c.status]}” to “${STATUS_NAME[d.status]}”`] : [];
   });
-  return moved.join(", ") || `the evidence rating ${verb}`;
+  if (!moved.length && RATING[to.rating] !== RATING[from.rating]) return `the evidence rating ${verb}`;
+  return moved.join(", ") || "no claim changes";
 }
 
 /** Tries each repair plan that leaves no school out. Leaving schools out is never advised: it picks schools by what they did. */
 export function bestPlan(rows: Student[], s: Settings): Advice {
   const open = openings(rows, s);
   const tries: { plan: Plan; result: Result }[] = [];
-  const steps = (n: number) => Array.from({ length: n + 1 }, (_, i) => i);
+  // Up to 12 lost schools each count is tried; above that an even spread, and the pick is then trimmed one by one.
+  const steps = (n: number) => [...new Set(Array.from({ length: Math.min(n, 12) + 1 }, (_, i, k = Math.min(n, 12)) => (k ? Math.round((i * n) / k) : 0)))];
   for (const winBackTool of steps(open.leftTool))
     for (const winBackComparison of steps(open.leftComparison))
       for (const lowUse of open.lowUse.length ? (["leave", "coach"] as const) : (["leave"] as const))
@@ -45,7 +47,13 @@ export function bestPlan(rows: Student[], s: Settings): Advice {
     const d = better(b.result, a.result);
     return d > 0 || (d === 0 && b.result.cost < a.result.cost) ? b : a;
   });
-  const { plan, result } = pick(tries.filter((t) => t.result.cost <= s.budget));
+  let { plan, result } = pick(tries.filter((t) => t.result.cost <= s.budget));
+  for (const key of ["winBackTool", "winBackComparison"] as const)
+    while (plan[key] > 0) {
+      const fewer = { ...plan, [key]: plan[key] - 1 }, r = evaluate(rows, s, fewer);
+      if (better(r, result) < 0) break;
+      [plan, result] = [fewer, r];
+    }
 
   const items: Item[] = [];
   const add = (key: string, label: string, cost: number, without: Partial<Plan>, lead: string) =>
@@ -67,7 +75,7 @@ export function bestPlan(rows: Student[], s: Settings): Advice {
 
 export function planLines(plan: Plan, r: Result, rows: Student[], s: Settings): string[] {
   const open = openings(rows, s), out: string[] = [];
-  const back = Math.round(r.costs.winBack / (s.costWinBack || 1)) || Math.min(plan.winBackTool, open.leftTool) + Math.min(plan.winBackComparison, open.leftComparison);
+  const back = Math.min(plan.winBackTool, open.leftTool) + Math.min(plan.winBackComparison, open.leftComparison);
   if (back) out.push(`Test students in ${many(back, "school")} that left the study (${money(r.costs.winBack)}).`);
   if (plan.records) out.push(`Get earlier state test scores from ${many(open.districts, "district")} (${money(r.costs.records)}).`);
   if (plan.lowUse === "coach" && open.lowUse.length) out.push(`Coach teachers in ${many(open.lowUse.length, "low-use school")} (${money(r.costs.coach)}).`);
