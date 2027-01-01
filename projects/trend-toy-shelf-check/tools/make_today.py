@@ -33,7 +33,7 @@ def flat(a):
 # people this year, people a year ago, search / word, units a store a week, sample posts
 TRENDS = [
     ("moss", "Moss gardens in jars", "growing a small moss garden inside a glass jar",
-     ["mossjar", "mossgarden"], "moss jar", "terrarium supplies", "sewn", "Rosa", "Design",
+     ["mossjar", "mossgarden"], "moss jar", "terrarium supplies", "moulded", "Rosa", "Design",
      ramp(45, 290, 2), flat(22), ramp(0.3, 1.5), ramp(6.0, 9.8, 3),
      ["Week three of my moss jar and it has new green tips",
       "Collected moss from the back step and built a tiny forest in a jam jar",

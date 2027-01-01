@@ -1,8 +1,9 @@
 {
  "moss": {
   "does": {
-   "text": "People are growing moss gardens in glass jars, misting them and watching new green growth. They add details like bridges and pebble paths.",
+   "text": "People are growing little moss gardens in glass jars, misting them and adding paths or bridges.",
    "posts": [
+    "po00970",
     "po02641",
     "po04424",
     "po08144",
@@ -11,62 +12,62 @@
    ]
   },
   "toy": {
-   "text": "A jar garden kit with a mister, pebbles and snap-together bridges. Children build a miniature forest and care for their moss.",
+   "text": "Moulded snap-on bridges, stepping stones and tiny gnome doors that hook over a jar's rim and dangle into the moss scene.",
    "posts": [
-    "po00004",
-    "po00010",
+    "po08144",
     "po00038",
-    "po08144"
+    "po00010"
    ]
   }
  },
  "mend": {
   "does": {
-   "text": "People are repairing torn clothes with bright thread and patches. They want the mends to show and enjoy how they look.",
+   "text": "People are repairing torn clothes with bright patches and stitches that are meant to show.",
    "posts": [
     "po02569",
     "po05187",
+    "po08570",
     "po22144",
     "po00053",
     "po00164"
    ]
   },
   "toy": {
-   "text": "A patch design set with chunky fabric shapes and lacing cord. Children decorate a soft play jacket with bold mends of their own.",
+   "text": "A soft fabric creature with worn spots that children cover using bright tie-on patches, giving it a new look with every mend.",
    "posts": [
     "po00011",
-    "po25089",
     "po00164",
-    "po00053"
+    "po25089"
    ]
   }
  },
  "shadow": {
   "does": {
-   "text": "Families are telling bedtime stories with shadows on walls and ceilings. They cut out paper animals and shapes to act out the show.",
+   "text": "Families are telling bedtime stories by casting shadows of paper puppets onto walls and ceilings.",
    "posts": [
     "po07041",
     "po16404",
     "po19771",
     "po00032",
-    "po00071"
+    "po00042",
+    "po00117"
    ]
   },
   "toy": {
-   "text": "A bedtime theatre with a soft lamp and blank puppet cards on sticks. Children cut out characters and stage their own shadow tales.",
+   "text": "Card creatures with sliding tabs that sprout wings, tails or horns, so their shadows change as the bedtime story unfolds.",
    "posts": [
-    "po00042",
+    "po00117",
     "po00032",
-    "po00071",
-    "po00117"
+    "po07041"
    ]
   }
  },
  "marble": {
   "does": {
-   "text": "People are building marble tracks from cardboard, boxes and tubes. They tape them around the home and rework bends and jumps until marbles run well.",
+   "text": "People are building marble tracks from boxes and tubes, then reworking bends and jumps until the marbles run well.",
    "posts": [
     "po00644",
+    "po04720",
     "po05256",
     "po00036",
     "po00046",
@@ -74,39 +75,37 @@
    ]
   },
   "toy": {
-   "text": "A set of clip-on bends, funnels and jumps that join to cardboard tubes. Builders turn household boxes into their own marble run.",
+   "text": "Moulded hinged collars that grip cardboard tubes and tilt to any angle, each ringing a little flap as the marble passes.",
    "posts": [
-    "po16829",
     "po00046",
-    "po00036",
-    "po04720"
+    "po00644",
+    "po05256"
    ]
   }
  },
  "carve": {
   "does": {
-   "text": "People are carving pictures into soft blocks and erasers to make their own stamps. They print cards and gift tags with them.",
+   "text": "People are carving pictures into soft blocks and erasers, then printing them onto cards and gift tags.",
    "posts": [
     "po05794",
+    "po10594",
     "po17782",
     "po21007",
-    "po00027",
-    "po00033"
+    "po00027"
    ]
   },
   "toy": {
-   "text": "A stamp studio with soft blocks, a child-sized carving tool and an ink pad. A mirror guide helps pictures print the right way round.",
+   "text": "A card scene with blank windows and backwards-picture guides, so children can carve matching stamps and print the missing characters into the story.",
    "posts": [
-    "po05794",
     "po00009",
-    "po00027",
-    "po10594"
+    "po21007",
+    "po00027"
    ]
   }
  },
  "swap": {
   "does": {
-   "text": "Collectors are trading postage stamps, offering spares and looking for themes they like. Some posts show people filling family albums again.",
+   "text": "Collectors are trading old postage stamps with each other and filling albums with pictures they like.",
    "posts": [
     "po09632",
     "po25266",
@@ -116,38 +115,37 @@
    ]
   },
   "toy": {
-   "text": "A swapping album with illustrated play stamps in themes like boats, birds, trains and flowers. Friends trade spares to fill their pages.",
+   "text": "A fold-up card post office where players send picture requests in little envelopes and bargain to complete a scene with their stamps.",
    "posts": [
-    "po25266",
+    "po09632",
     "po00001",
-    "po00007",
-    "po00021"
+    "po00007"
    ]
   }
  },
  "sky": {
   "does": {
-   "text": "People are watching the moon, stars and planets from their windows. They draw or mark where things appear and use star charts.",
+   "text": "People are watching stars, planets and the moon from their windows, marking or drawing where they appear.",
    "posts": [
     "po09575",
     "po10319",
+    "po00065",
     "po00133",
     "po00176"
    ]
   },
   "toy": {
-   "text": "A window sky kit with clear cling sheets, wipeable pens and moon stickers. Children trace where the moon and bright stars appear.",
+   "text": "A see-through paper window frame with movable moon and star tokens that children slide along to follow what they spot outside.",
    "posts": [
     "po00176",
     "po00133",
-    "po09575",
-    "po00065"
+    "po09575"
    ]
   }
  },
  "sound": {
   "does": {
-   "text": "People are listening to and recording sounds around home and their street. They mark on drawn maps where the sounds come from.",
+   "text": "People are listening to and recording sounds around home, then placing them on drawn maps.",
    "posts": [
     "po06284",
     "po15945",
@@ -156,37 +154,36 @@
    ]
   },
   "toy": {
-   "text": "A sound map game with a handheld recorder and picture markers. Players capture noises, guess them and place them on a drawing of home.",
+   "text": "Moulded map pegs shaped like ears, with turning faces that show whether a sound was squeaky, rumbly, chirpy or mysterious.",
    "posts": [
-    "po15945",
-    "po00044",
-    "po00082",
-    "po00014"
+    "po06284",
+    "po00014",
+    "po00044"
    ]
   }
  },
  "lantern": {
   "does": {
-   "text": "People are folding paper lanterns and hanging them by windows and doors for dark evenings. Some bring them out again each winter.",
+   "text": "People are folding paper lanterns and hanging them by windows and doors for dark evenings.",
    "posts": [
     "po06020",
-    "po22715",
+    "po00012",
     "po00015",
     "po00017"
    ]
   },
   "toy": {
-   "text": "A fold-and-glow lantern kit with pre-creased paper to decorate and a little battery light. Children hang their creations at dusk.",
+   "text": "A folding lantern kit with swappable card shutters that open to reveal a street scene whose characters change as evening arrives.",
    "posts": [
     "po06020",
-    "po00015",
-    "po00017"
+    "po00012",
+    "po00015"
    ]
   }
  },
  "clicker": {
   "does": {
-   "text": "People are clicking tin frogs and referring to a frog click dance. Some mention pets that are not impressed.",
+   "text": "People are clicking tin frogs along to a frog dance.",
    "posts": [
     "po21213",
     "po00336",
@@ -194,18 +191,18 @@
    ]
   },
   "toy": {
-   "text": "A clicking frog rhythm game with picture cards showing dance moves. Players click the beat while friends copy the steps.",
+   "text": "A moulded wobbling toad whose clicking tongue flips a dial to call out silly dance moves for players to copy.",
    "posts": [
     "po00336",
-    "po01009",
-    "po21213"
+    "po01009"
    ]
   }
  },
  "birds": {
   "does": {
-   "text": "People are putting feeders at windows and watching the birds that visit. They name them, keep lists and wait for favourites.",
+   "text": "People are putting feeders at their windows, then watching, naming and listing the birds that visit.",
    "posts": [
+    "po01487",
     "po04145",
     "po04465",
     "po00025",
@@ -214,37 +211,37 @@
    ]
   },
   "toy": {
-   "text": "A window bird club kit with a suction feeder, a visitor logbook and name stickers. Children record and name their feathered guests.",
+   "text": "Moulded window clings shaped like perches, with spinning colour dials that children set to match the markings of visiting birds.",
    "posts": [
-    "po00076",
     "po04465",
-    "po00025"
+    "po00025",
+    "po00076"
    ]
   }
  },
  "knots": {
   "does": {
-   "text": "People are learning rope knots and timing or racing each other to tie them. Family members compete at the table.",
+   "text": "People are learning rope knots and racing or timing themselves as they tie them.",
    "posts": [
     "po19382",
     "po23256",
     "po00002",
+    "po00096",
     "po00147"
    ]
   },
   "toy": {
-   "text": "A knot race game with colourful ropes, challenge cards and a sand timer. Players draw a knot and rush to tie it.",
+   "text": "A card obstacle course with punched holes and knot challenge tiles, where players thread and tie their way towards a paper treasure.",
    "posts": [
     "po19382",
     "po00096",
-    "po23256",
-    "po00002"
+    "po00147"
    ]
   }
  },
  "pebble": {
   "does": {
-   "text": "People are painting stones and hiding them along paths, walls and park gates. Others enjoy finding and following them.",
+   "text": "People are painting pictures on stones and hiding them along paths and in parks for others to find.",
    "posts": [
     "po04150",
     "po21139",
@@ -254,18 +251,17 @@
    ]
   },
   "toy": {
-   "text": "A paint-and-hide trail kit with smooth stones, paint pens and clue cards. Children decorate creatures, hide them and invite friends to search.",
+   "text": "Soft stuffed fabric pebbles with secret pockets and blank faces to decorate, each holding a picture clue leading to the next hiding spot.",
    "posts": [
-    "po04150",
-    "po00019",
+    "po21139",
     "po00186",
-    "po21139"
+    "po00019"
    ]
   }
  },
  "spinner": {
   "does": {
-   "text": "People are making wind spinners from pots, paper, bottles and old folders. They set them turning on balconies.",
+   "text": "People are making wind spinners from pots, bottles, paper and old folders, then watching them turn.",
    "posts": [
     "po16716",
     "po18790",
@@ -275,12 +271,11 @@
    ]
   },
   "toy": {
-   "text": "A spinner workshop with swappable blades, hubs and a railing clip. Children test which shapes whirl best in the breeze.",
+   "text": "Moulded clip-on hubs that turn household scraps into blades and make a little bird bob its head as the wind spins them.",
    "posts": [
+    "po16716",
     "po00006",
-    "po00080",
-    "po18790",
-    "po00005"
+    "po00080"
    ]
   }
  }

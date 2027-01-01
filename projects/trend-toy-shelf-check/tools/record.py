@@ -5,6 +5,7 @@ Needs the `claude` command. Run from the project folder: python tools/record.py
 
 import json
 import subprocess
+import sys
 import tempfile
 
 from trendshelf import model, pipeline
@@ -34,7 +35,8 @@ def main():
     OUT.mkdir(exist_ok=True)
     trends = pipeline.read_trends()
     posts = pipeline.read_posts()
-    save("placement", model.placement_prompt(trends, pipeline.untagged(trends, posts)))
+    if "cards" not in sys.argv:
+        save("placement", model.placement_prompt(trends, pipeline.untagged(trends, posts)))
     samples = pipeline.samples(trends, posts, pipeline.placements(trends, posts))
     save("cards", model.card_prompt(trends, samples))
 

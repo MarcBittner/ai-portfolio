@@ -75,7 +75,7 @@ function card(c, n) {
   key.append(el("i"), "people posting", el("i", undefined, "buy"), "people buying a related item in stores (each against its own first weeks)");
   const facts = el("ul", undefined, "lines");
   facts.append(
-    line("Toy idea", c.toy.text),
+    line("Toy idea", c.toy.text, c.make),
     line("Cost to make and land", c.landed, "factory, tools, laboratory test, sea freight and import duty, for one piece"),
     line("Shop price", c.price),
     line("Stays with the maker", `${c.stays} a piece`),

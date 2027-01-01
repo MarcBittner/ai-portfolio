@@ -277,6 +277,7 @@ class Desk:
         return {
             "name": t["name"],
             "does": words["does"], "toy": words["toy"], "evidence": evidence,
+            "make": "to be made as " + model.MAKES[t["kind"]],
             "posts": list(dict.fromkeys(self.texts[i] for k in ("does", "toy")
                                         for i in words[k]["posts"])),
             "landed": money(cash["landed"]), "price": money(cash["price"]),
