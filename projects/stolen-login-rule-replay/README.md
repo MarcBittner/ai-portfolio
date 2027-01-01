@@ -6,7 +6,7 @@
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A thief used a colleague's login for 195 minutes. A security director now has to decide which one rule to sign, and whether the outside security partner kept its contract. This page replays the evening with one rule in force and shows the minute it would have ended, and who let the time pass.
+A thief used a colleague's login for 195 minutes. A security director has to pick one rule to sign and check the outside partner's contract. This page replays the evening and shows when each rule would have ended it.
 
 **Live demo: [stolen-login-rule-replay-demo.tanglement.dev](https://stolen-login-rule-replay-demo.tanglement.dev)**
 
@@ -22,7 +22,7 @@ The nonprofit, its people, the partner, the contract, the logs and all figures a
 4. Choose **A key that false pages cannot use**. The thief never gets in, and the later events turn grey.
 5. Press **Print this page for the month** to get the decision, the partner's three times and one question for the quarterly review.
 
-**Take the tour** walks through the same in four stops. **Reset sample data** returns to the first view.
+**Take the tour** has four stops. **Reset sample data** returns to the first view.
 
 ## What it does
 
@@ -33,11 +33,11 @@ The nonprofit, its people, the partner, the contract, the logs and all figures a
 | Three questions | Does the rule cover this, at which point does it act, was its signal there |
 | Partner | Three contract times, judged with the duty list and time zones of the day |
 | Practice incidents | 24 made-up incidents under the chosen rule |
-| Policy file | Each rule as a report-only access policy in Microsoft Graph format |
+| Policy file | Each rule as a report-only policy in Microsoft Graph format |
 
 ## Who runs it this way
 
-The rules follow public documentation. This is our own code reading it, not a vendor's service.
+Our own code follows this public documentation. No vendor service is used.
 
 - Token protection covers [desktop and phone programs](https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-token-protection); browsers only in a [preview for some Azure pages](https://learn.microsoft.com/en-us/entra/identity/conditional-access/deployment-guide-token-protection-web-apps).
 - A running session reacts to events with [up to 15 minutes delay](https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-continuous-access-evaluation); for [high user risk, SharePoint does not](https://learn.microsoft.com/en-us/security/zero-trust/zero-trust-continuous-access-evaluation-microsoft-365).
@@ -97,8 +97,8 @@ uvicorn loginrules.app:app --port 8080
 - **Data:** the logs use column names of the Microsoft sign-in log tables, joined by session id.
 - **Tests:** 96 verdicts and 8 trap hand-overs against hand-written answers, the evening's figures, and the failure cases.
 - **Assumptions:** files are in SharePoint, devices run Windows, and the contract times are our own example.
-- **Left out:** detection rules, live alerts, revoking, lock-out preview, several rules at once, credits, legal advice on telling clients.
+- **Left out:** detection, revoking, lock-out preview, several rules at once, legal advice.
 - **Policy files:** not loaded into a real tenant. The device-tying control is in the beta endpoint only, and the file says so.
-- **Main choice:** our own rule reading over calls to a real account, which this demo does not have.
-- **Ten times the size:** read logs and cases from their source systems and judge one session at a time.
-- **People's data:** here there is none. Real staff logs from the US, UK, Australia and Canada fall under each country's privacy law, including where they are stored.
+- **Main choice:** our own rule reading, not calls to a real account.
+- **Ten times the size:** read logs and cases from their systems, judging one session at a time.
+- **People's data:** none here. Real staff logs fall under each country's privacy law, including where they are stored.
