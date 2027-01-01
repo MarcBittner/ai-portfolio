@@ -1,0 +1,174 @@
+<header>
+  <div class="top">
+    <span class="brand">Fab model rollout desk</span>
+    <button type="button" (click)="reset()">Reset sample data</button>
+  </div>
+  <h1>Which fabs may switch on the new etch fault model?</h1>
+  <p class="lead">For the manager whose engineers and data scientists ship it. The notebook result looks perfect, but it comes from one
+    fab. This desk scores the recorded wafers of six fabs twice, in the notebook and in the product, and shows what your team’s days
+    before code freeze should buy. All fabs and wafers are invented.</p>
+</header>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }} <button type="button" (click)="load()">Try again</button></p>
+}
+
+@if (board(); as b) {
+  <main [attr.aria-busy]="busy()">
+    <section class="answer">
+      <div><b class="big">{{ onNow() }} of {{ b.fabs.length }}</b><span>fabs may switch alarms on <b>today</b></span></div>
+      <div><b class="big">{{ b.plan.on.length }} of {{ b.fabs.length }}</b><span>with the <b>recommended plan</b>, for
+        {{ days(b.plan.eng, 'engineer') }} and {{ days(b.plan.ds, 'data scientist') }}</span></div>
+      <div class="go">
+        @if (planTicked()) {
+          <p class="done">✓ The board below shows the recommended plan.</p>
+        } @else {
+          <button type="button" class="primary" [disabled]="busy()" (click)="replayPlan()">Replay the recommended plan</button>
+          <span class="hint">Scores the recorded wafers again as if this work were done.</span>
+        }
+      </div>
+    </section>
+
+    <div class="columns">
+      <section class="board">
+        <h2>{{ ticked().length ? 'The fabs with the ticked work done' : 'The fabs as they are today' }}</h2>
+        <p class="hint">Five checks for each fab. Any ✕ keeps alarms off. Press a fab to see why.</p>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Fab</th><th>Decision</th>
+              @for (c of b.fabs[0].after.checks; track c.id) { <th>{{ c.name }}</th> }
+              <th>Promised to customer</th><th>False alarms accepted, %</th></tr></thead>
+            <tbody>
+              @for (f of b.fabs; track f.id) {
+                <tr [class.chosen]="f.id === picked()">
+                  <th scope="row"><button type="button" class="link" (click)="look(f)">{{ f.name }}</button>
+                    <small>{{ f.hz }} reading{{ f.hz === 1 ? '' : 's' }}/s{{ f.lab ? ', lab fab' : '' }}</small></th>
+                  <td><span class="badge" [class]="f.after.decision">{{ f.after.label }}</span>
+                    @if (f.after.decision !== f.now.decision) { <small>today: {{ f.now.label }}</small> }</td>
+                  @for (c of f.after.checks; track c.id) {
+                    <td [class.no]="!c.ok" [title]="c.text"><span class="mark">{{ c.ok ? '✓' : '✕' }}</span> {{ c.short }}</td>
+                  }
+                  <td><label class="tick"><input type="checkbox" [checked]="f.promised" (change)="promise(f)" [attr.aria-label]="f.name + ' is promised to the customer'"></label></td>
+                  <td><input class="small" inputmode="decimal" [value]="f.max" (change)="limit($event, f)" [attr.aria-label]="'False alarms accepted at ' + f.name + ', percent'"></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (wrong()) { <p class="error" role="alert">{{ wrong() }}</p> }
+        <ul class="key-list">
+          <li><span class="badge on">Alarms on</span> The model raises alarms.</li>
+          <li><span class="badge silent">Silent run</span> It scores each wafer but raises no alarm. Today’s limits stay on.</li>
+          <li><span class="badge hold">Hold</span> It is not installed. Today’s limits stay on.</li>
+        </ul>
+        <p class="hint">The notebook result: {{ b.claim.caught }} of {{ b.claim.bad }} bad wafers caught, {{ b.claim.false }} false alarms on
+          {{ b.claim.good }} good wafers, all at {{ b.claim.fab }}. Each fab is judged on {{ b.counted.judged }} lots of
+          {{ b.counted.in_lot }} wafers. Its first {{ b.counted.setup }} lots only set up models and limits and are never counted.</p>
+      </section>
+
+      <section class="plan">
+        <h2>Work before code freeze</h2>
+        <div class="row">
+          <label>Engineer days <input class="small" inputmode="decimal" [value]="settings().eng"
+            (change)="number($event, 200, 'Engineer days', wrapEng, settings().eng)"></label>
+          <label>Data scientist days <input class="small" inputmode="decimal" [value]="settings().ds"
+            (change)="number($event, 200, 'Data scientist days', wrapDs, settings().ds)"></label>
+        </div>
+        <h3>Recommended: {{ b.plan.on.length }} of {{ b.fabs.length }} fabs</h3>
+        @if (b.plan.work.length) {
+          <ul>
+            @for (i of b.items; track i.id) { @if (i.planned) {
+              <li>{{ i.label }} <small>{{ i.eng }} eng, {{ i.ds }} data</small></li>
+            } }
+          </ul>
+        } @else { <p>No work on the list fits in these days.</p> }
+        @for (l of b.plan.left_out; track l.fab) {
+          <p class="left" [class.broken]="l.promised"><b>{{ l.name }} stays off{{ l.promised ? ', though promised' : '' }}.</b> {{ l.why }}</p>
+        }
+        @if (b.one_more; as m) { <p class="more">With <b>{{ m.days }}</b> more, {{ m.names.join(' and ') }} could switch on too.</p> }
+        <h3>Ticked work</h3>
+        @if (ticked().length) {
+          <ul class="ticked">
+            @for (i of ticked(); track i.id) {
+              <li><span>{{ i.label }} <small>{{ i.eng }} eng, {{ i.ds }} data</small></span>
+                <button type="button" [attr.aria-label]="'Remove: ' + i.label" (click)="untick(i.id)">Remove</button></li>
+            }
+          </ul>
+          <p [class.error]="b.over">Uses {{ b.used.eng }} of {{ days(settings().eng, 'engineer') }} and {{ b.used.ds }} of
+            {{ days(settings().ds, 'data scientist') }}.{{ b.over ? ' That is more than the team has.' : '' }}</p>
+        } @else { <p class="hint">Nothing yet. Replay the plan, or press a fab and pick its work.</p> }
+        <details>
+          <summary>Change the day estimates</summary>
+          <div class="scroll"><table>
+            <thead><tr><th>Work</th><th>Engineer</th><th>Data</th></tr></thead>
+            <tbody>@for (k of kinds; track k.id) {
+              <tr><td>{{ k.label }}</td>
+                <td><input class="small" inputmode="decimal" [value]="settings().costs[k.id][0]" (change)="cost($event, k.id, 0, 'Engineer days')" [attr.aria-label]="'Engineer days: ' + k.label"></td>
+                <td><input class="small" inputmode="decimal" [value]="settings().costs[k.id][1]" (change)="cost($event, k.id, 1, 'Data scientist days')" [attr.aria-label]="'Data scientist days: ' + k.label"></td></tr>
+            }</tbody>
+          </table></div>
+        </details>
+        <p class="hint">The plan puts promised fabs first, then the most fabs with alarms on, then silent runs, then the fewest days.</p>
+      </section>
+    </div>
+
+    @if (detail(); as d) {
+      <section id="inside">
+        <h2>Inside {{ d.name }} <span class="badge" [class]="d.decision">{{ d.label }}</span></h2>
+        <ul class="checks">
+          @for (c of d.checks; track c.id) { <li [class.no]="!c.ok"><b>{{ c.ok ? '✓' : '✕' }} {{ c.name }}.</b> {{ c.text }}</li> }
+        </ul>
+
+        <h3>What would open this fab</h3>
+        <p class="hint">Each line was replayed on the recorded wafers. Pick one to put it on the ticked work.</p>
+        <div class="scroll"><table class="options">
+          <thead><tr><th>Work</th><th>Result</th><th>Score</th><th>Step back</th><th>Caught</th><th>False alarms</th><th>Days</th><th></th></tr></thead>
+          <tbody>
+            @for (o of d.options; track o.label) {
+              <tr [class.chosen]="o.ticked"><td>{{ o.label }}</td><td><span class="badge" [class]="o.decision">{{ o.means }}</span></td>
+                <td>{{ o.cells['same'] }}</td><td>{{ o.cells['back'] }}</td><td>{{ o.cells['proof'] }}</td><td>{{ o.cells['false'] }}</td>
+                <td>{{ o.eng }} eng, {{ o.ds }} data</td>
+                <td>@if (o.ticked) { <span class="hint">shown above</span> } @else {
+                  <button type="button" [disabled]="busy()" [attr.aria-label]="'Use this: ' + o.label" (click)="use(o, d)">Use this</button> }</td></tr>
+            }
+          </tbody>
+        </table></div>
+
+        <div class="pair">
+          <figure>
+            <figcaption><h3>Wafer {{ d.wafer.label }}: {{ d.wafer.bad ? 'bad, ' + d.wafer.fault : 'good' }}</h3>
+              <p>Notebook score <b>{{ d.wafer.notebook }}</b>, {{ d.wafer.notebook > d.limit ? 'alarm' : 'no alarm' }}.
+                Product score <b>{{ d.wafer.product }}</b>, {{ d.wafer.product > d.limit ? 'alarm' : 'no alarm' }}. The limit is {{ d.limit }}.
+                @if (d.wafer.differ) { The product averages other readings than the notebook. }
+                @else { Both read the same part of the trace. }
+                @if (d.wafer.today) { Today’s limits {{ d.wafer.kept ? 'catch it, and they stay on.' : 'catch it.' }} }</p></figcaption>
+            <trace-chart [trace]="d.wafer" />
+          </figure>
+          <figure>
+            <figcaption><h3>Product score of every judged wafer</h3>
+              <p>Above the line the model raises an alarm. The scale is logarithmic.</p></figcaption>
+            <score-chart [scores]="d.scores" [limit]="d.limit" />
+          </figure>
+        </div>
+
+        <h3>The line that decides which readings count</h3>
+        <div class="pair">
+          <div><p class="hint">Notebook, NumPy</p><pre>{{ d.code.notebook }}</pre></div>
+          <div><p class="hint">Product, SQL</p><pre>{{ d.code.product }}</pre></div>
+        </div>
+
+        <h3>Note for the field engineer at {{ d.name }}</h3>
+        <button type="button" [disabled]="busy()" (click)="draft()">Write the note</button>
+        @if (note(); as n) {
+          <p class="source" [class.model]="n.by === 'model'">{{ n.line }}</p>
+          <pre class="note">{{ n.text }}</pre>
+          <button type="button" (click)="copy()">Copy the note</button> <span role="status">{{ copied() }}</span>
+        }
+      </section>
+    }
+
+    <section><own-scores /></section>
+  </main>
+} @else if (!error()) {
+  <p class="loading">Scoring the recorded wafers…</p>
+}
