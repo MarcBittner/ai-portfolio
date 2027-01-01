@@ -1,0 +1,355 @@
+{
+  "at": "2027-01-01 13:33 UTC",
+  "evidence": {
+    "before:create_volume": {
+      "worker": "gone",
+      "journal": {
+        "create_volume": "started",
+        "copy_data": "not started",
+        "start_new": "not started",
+        "stop_old": "not started",
+        "promote_new": "not started",
+        "switch_endpoint": "not started",
+        "retire_old": "not started"
+      },
+      "endpoint": "old",
+      "old": {
+        "volume": "present",
+        "server": "running",
+        "log_end": "0/A49A18"
+      },
+      "new": {
+        "volume": "absent",
+        "data": "none",
+        "server": "none",
+        "log_received": null,
+        "customer_rows": 0
+      }
+    },
+    "after:create_volume": {
+      "worker": "gone",
+      "journal": {
+        "create_volume": "started",
+        "copy_data": "not started",
+        "start_new": "not started",
+        "stop_old": "not started",
+        "promote_new": "not started",
+        "switch_endpoint": "not started",
+        "retire_old": "not started"
+      },
+      "endpoint": "old",
+      "old": {
+        "volume": "present",
+        "server": "running",
+        "log_end": "0/A49CD8"
+      },
+      "new": {
+        "volume": "present",
+        "data": "none",
+        "server": "none",
+        "log_received": null,
+        "customer_rows": 0
+      }
+    },
+    "before:copy_data": {
+      "worker": "gone",
+      "journal": {
+        "create_volume": "done",
+        "copy_data": "started",
+        "start_new": "not started",
+        "stop_old": "not started",
+        "promote_new": "not started",
+        "switch_endpoint": "not started",
+        "retire_old": "not started"
+      },
+      "endpoint": "old",
+      "old": {
+        "volume": "present",
+        "server": "running",
+        "log_end": "0/A49AC8"
+      },
+      "new": {
+        "volume": "present",
+        "data": "none",
+        "server": "none",
+        "log_received": null,
+        "customer_rows": 0
+      }
+    },
+    "after:copy_data": {
+      "worker": "gone",
+      "journal": {
+        "create_volume": "done",
+        "copy_data": "started",
+        "start_new": "not started",
+        "stop_old": "not started",
+        "promote_new": "not started",
+        "switch_endpoint": "not started",
+        "retire_old": "not started"
+      },
+      "endpoint": "old",
+      "old": {
+        "volume": "present",
+        "server": "running",
+        "log_end": "0/C014C8"
+      },
+      "new": {
+        "volume": "present",
+        "data": "complete",
+        "server": "none",
+        "log_received": "0/0",
+        "customer_rows": 0
+      }
+    },
+    "before:start_new": {
+      "worker": "gone",
+      "journal": {
+        "create_volume": "done",
+        "copy_data": "done",
+        "start_new": "started",
+        "stop_old": "not started",
+        "promote_new": "not started",
+        "switch_endpoint": "not started",
+        "retire_old": "not started"
+      },
+      "endpoint": "old",
+      "old": {
+        "volume": "present",
+        "server": "running",
+        "log_end": "0/C01418"
+      },
+      "new": {
+        "volume": "present",
+        "data": "complete",
+        "server": "none",
+        "log_received": "0/0",
+        "customer_rows": 0
+      }
+    },
+    "after:start_new": {
+      "worker": "gone",
+      "journal": {
+        "create_volume": "done",
+        "copy_data": "done",
+        "start_new": "started",
+        "stop_old": "not started",
+        "promote_new": "not started",
+        "switch_endpoint": "not started",
+        "retire_old": "not started"
+      },
+      "endpoint": "old",
+      "old": {
+        "volume": "present",
+        "server": "running",
+        "log_end": "0/C01BA8"
+      },
+      "new": {
+        "volume": "present",
+        "data": "complete",
+        "server": "standby",
+        "log_received": "0/C01C58",
+        "customer_rows": 0
+      }
+    },
+    "before:stop_old": {
+      "worker": "gone",
+      "journal": {
+        "create_volume": "done",
+        "copy_data": "done",
+        "start_new": "done",
+        "stop_old": "started",
+        "promote_new": "not started",
+        "switch_endpoint": "not started",
+        "retire_old": "not started"
+      },
+      "endpoint": "old",
+      "old": {
+        "volume": "present",
+        "server": "running",
+        "log_end": "0/C01C58"
+      },
+      "new": {
+        "volume": "present",
+        "data": "complete",
+        "server": "standby",
+        "log_received": "0/C01D08",
+        "customer_rows": 0
+      }
+    },
+    "after:stop_old": {
+      "worker": "gone",
+      "journal": {
+        "create_volume": "done",
+        "copy_data": "done",
+        "start_new": "done",
+        "stop_old": "started",
+        "promote_new": "not started",
+        "switch_endpoint": "not started",
+        "retire_old": "not started"
+      },
+      "endpoint": "old",
+      "old": {
+        "volume": "present",
+        "server": "stopped",
+        "log_end": "0/C00868"
+      },
+      "new": {
+        "volume": "present",
+        "data": "complete",
+        "server": "standby",
+        "log_received": "0/C008E0",
+        "customer_rows": 0
+      }
+    },
+    "before:promote_new": {
+      "worker": "gone",
+      "journal": {
+        "create_volume": "done",
+        "copy_data": "done",
+        "start_new": "done",
+        "stop_old": "done",
+        "promote_new": "started",
+        "switch_endpoint": "not started",
+        "retire_old": "not started"
+      },
+      "endpoint": "old",
+      "old": {
+        "volume": "present",
+        "server": "stopped",
+        "log_end": "0/C00868"
+      },
+      "new": {
+        "volume": "present",
+        "data": "complete",
+        "server": "standby",
+        "log_received": "0/C008E0",
+        "customer_rows": 0
+      }
+    },
+    "after:promote_new": {
+      "worker": "gone",
+      "journal": {
+        "create_volume": "done",
+        "copy_data": "done",
+        "start_new": "done",
+        "stop_old": "done",
+        "promote_new": "started",
+        "switch_endpoint": "not started",
+        "retire_old": "not started"
+      },
+      "endpoint": "old",
+      "old": {
+        "volume": "present",
+        "server": "stopped",
+        "log_end": "0/C007B8"
+      },
+      "new": {
+        "volume": "present",
+        "data": "complete",
+        "server": "primary",
+        "log_received": "0/C00830",
+        "customer_rows": 0
+      }
+    },
+    "before:switch_endpoint": {
+      "worker": "gone",
+      "journal": {
+        "create_volume": "done",
+        "copy_data": "done",
+        "start_new": "done",
+        "stop_old": "done",
+        "promote_new": "done",
+        "switch_endpoint": "started",
+        "retire_old": "not started"
+      },
+      "endpoint": "old",
+      "old": {
+        "volume": "present",
+        "server": "stopped",
+        "log_end": "0/C00868"
+      },
+      "new": {
+        "volume": "present",
+        "data": "complete",
+        "server": "primary",
+        "log_received": "0/C008E0",
+        "customer_rows": 0
+      }
+    },
+    "after:switch_endpoint": {
+      "worker": "gone",
+      "journal": {
+        "create_volume": "done",
+        "copy_data": "done",
+        "start_new": "done",
+        "stop_old": "done",
+        "promote_new": "done",
+        "switch_endpoint": "started",
+        "retire_old": "not started"
+      },
+      "endpoint": "new",
+      "old": {
+        "volume": "present",
+        "server": "stopped",
+        "log_end": "0/C00868"
+      },
+      "new": {
+        "volume": "present",
+        "data": "complete",
+        "server": "primary",
+        "log_received": "0/C008E0",
+        "customer_rows": 95
+      }
+    },
+    "before:retire_old": {
+      "worker": "gone",
+      "journal": {
+        "create_volume": "done",
+        "copy_data": "done",
+        "start_new": "done",
+        "stop_old": "done",
+        "promote_new": "done",
+        "switch_endpoint": "done",
+        "retire_old": "started"
+      },
+      "endpoint": "new",
+      "old": {
+        "volume": "present",
+        "server": "stopped",
+        "log_end": "0/C00868"
+      },
+      "new": {
+        "volume": "present",
+        "data": "complete",
+        "server": "primary",
+        "log_received": "0/C008E0",
+        "customer_rows": 95
+      }
+    },
+    "after:retire_old": {
+      "worker": "gone",
+      "journal": {
+        "create_volume": "done",
+        "copy_data": "done",
+        "start_new": "done",
+        "stop_old": "done",
+        "promote_new": "done",
+        "switch_endpoint": "done",
+        "retire_old": "started"
+      },
+      "endpoint": "new",
+      "old": {
+        "volume": "deleted",
+        "server": "stopped",
+        "log_end": null
+      },
+      "new": {
+        "volume": "present",
+        "data": "complete",
+        "server": "primary",
+        "log_received": "0/C008E0",
+        "customer_rows": 95
+      }
+    }
+  }
+}

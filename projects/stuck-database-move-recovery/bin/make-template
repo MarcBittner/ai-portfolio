@@ -1,0 +1,25 @@
+#!/bin/sh
+# Makes the customer's sample database once, at image build; every trial starts from a copy of it.
+set -e
+dir=$1
+bin=${PG_BIN:-/usr/lib/postgresql/15/bin}
+"$bin/initdb" -D "$dir" -U app --auth=trust --no-sync --no-locale -E UTF8 --wal-segsize=1 >/dev/null
+cat >>"$dir/postgresql.conf" <<'CONF'
+listen_addresses = ''
+shared_buffers = 4MB
+max_connections = 12
+max_wal_senders = 3
+max_worker_processes = 2
+min_wal_size = 2MB
+max_wal_size = 32MB
+wal_keep_size = 16MB
+wal_retrieve_retry_interval = 100ms
+autovacuum = off
+jit = off
+fsync = off
+CONF
+"$bin/pg_ctl" start -w -s -D "$dir" -l /tmp/template.log -o "-k /tmp"
+"$bin/psql" -q -h /tmp -U app -d postgres -c 'CREATE DATABASE customer'
+"$bin/psql" -q -h /tmp -U app -d customer -c 'CREATE TABLE claim_events (id bigint PRIMARY KEY, at timestamptz NOT NULL DEFAULT now())'
+"$bin/pg_ctl" stop -w -s -D "$dir" -m fast
+rm -f /tmp/template.log "$dir/postmaster.opts"

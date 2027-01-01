@@ -1,0 +1,13 @@
+source "https://rubygems.org"
+
+gem "pg", "~> 1.6"
+gem "puma", "~> 6.4"
+gem "rackup", "~> 2.2"
+gem "sinatra", "~> 4.1"
+gem "sqlite3", "~> 2.5"
+
+group :test do
+  gem "minitest", "~> 5.25"
+  gem "rack-test", "~> 2.1"
+  gem "rake", "~> 13.2"
+end

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stuck database move: retry, roll back or finish?</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="bar">
+  <span><b class="page-tag">PAGE</b> op-4187 · move customer database <b>claims-db</b> to a bigger volume</span>
+  <button id="reset" class="quiet">Reset sample data</button>
+</header>
+<main>
+  <section class="intro">
+    <h1>The database move stopped halfway. Retry it, roll it back, or finish it?</h1>
+    <p>For the platform engineer on call. The worker was killed in the middle of a seven-step move, and the journal cannot say how far it got. Each button below runs one way out on real PostgreSQL servers while a customer keeps writing, then counts the confirmed writes that are left. <b>Press Run the rollback first.</b></p>
+  </section>
+
+  <div class="two first">
+    <section class="panel" aria-labelledby="facts-title">
+      <div class="head"><h2 id="facts-title">What is known</h2><span id="customer" class="pill"></span></div>
+      <label class="field">When the worker was killed <select id="kill"></select></label>
+      <div class="scroll"><table id="facts"><thead><tr><th>Step</th><th>Journal says</th><th>Servers show</th></tr></thead><tbody></tbody></table></div>
+      <p id="budget" class="note"></p>
+      <div class="row">
+        <label class="field">Minutes until someone acts <input id="minutes" type="number" min="0" max="1440" value="12"></label>
+        <label class="field">Uptime promise, % <input id="promise" type="number" min="90" max="99.999" step="0.01" value="99.95"></label>
+      </div>
+      <p id="evidence-source" class="small"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="ways-title">
+      <h2 id="ways-title">Three ways out</h2>
+      <div id="ways"></div>
+      <p id="status" class="status" role="status"></p>
+    </section>
+  </div>
+
+  <section class="panel" id="result" hidden aria-labelledby="result-title">
+    <h2 id="result-title"></h2>
+    <dl id="figures" class="figures"></dl>
+    <p id="match" class="note"></p>
+    <details><summary>What was run, line by line</summary><div class="scroll"><table id="log" class="log"><thead><tr><th>ms after the kill</th><th>Command</th><th>Answer</th></tr></thead><tbody></tbody></table></div></details>
+    <div id="history-box" hidden>
+      <h3>Your runs</h3>
+      <div class="scroll"><table id="history"><thead><tr><th>Worker killed</th><th>Way out</th><th>End</th><th class="n">Confirmed</th><th class="n">Lost</th><th class="n">Longest outage</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="fix-title">
+    <h2 id="fix-title">The lasting fix: make the retry look before it acts</h2>
+    <p>The job queue retries without asking anyone. If each step checks the servers first, the retry ends the move and the page is not needed. Tick a check and the table shows what it changes.</p>
+    <p class="count" id="count"></p>
+    <div class="row">
+      <button id="tick">Tick the checks that are needed</button>
+      <button id="sweep">Kill the worker at all 14 moments</button>
+    </div>
+    <p id="sweep-status" class="status" role="status"></p>
+    <div class="scroll"><table id="fix"><thead><tr><th>Step</th><th>Check before acting</th><th>Retry after a kill just before</th><th>Retry after a kill just after</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="panel" aria-labelledby="follow-title">
+    <h2 id="follow-title">For the follow-up</h2>
+    <p>Both texts follow the kill moment and the checks chosen above.</p>
+    <div class="two">
+      <div><div class="head"><h3>Runbook entry</h3><button class="quiet" data-copy="runbook">Copy runbook</button></div><pre id="runbook" tabindex="0"></pre></div>
+      <div><div class="head"><h3>Regression test</h3><button class="quiet" data-copy="test">Copy test</button></div><pre id="test" tabindex="0"></pre></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="own-title">
+    <h2 id="own-title">Your own half-finished move</h2>
+    <p>Change a fact or paste your own. The rules read it again. Nothing is run and nothing is kept.</p>
+    <div class="two">
+      <div>
+        <label class="field">Start from <select id="example"></select></label>
+        <label class="field own-label" for="own">Facts as JSON</label>
+        <textarea id="own" spellcheck="false" rows="24"></textarea>
+        <button id="read">Read these facts</button>
+      </div>
+      <div id="own-answer" aria-live="polite"><p class="note">Pick an example or edit the facts, then press Read these facts.</p></div>
+    </div>
+  </section>
+  <p class="small foot">The customer and its data are invented. A volume here is a folder and the address is a symbolic link. No cloud account is used.</p>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
