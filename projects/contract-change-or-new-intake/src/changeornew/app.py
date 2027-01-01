@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .score import count
-from .world import BY_ID, CHANGE_QUESTION, CHOICES, ROOT, RULES, World, rules_with, run
+from .world import AGREEMENTS, BY_ID, CHANGE_QUESTION, CHOICES, ROOT, RULES, World, rules_with, run
 
 STATIC = Path(__file__).parent / "static"
 PREPARED = {
@@ -105,8 +105,9 @@ def view(world, done, confirmed):
 
 
 def checked(body):
-    if body.case not in PREPARED or body.rule not in CHOICES:
-        raise HTTPException(422, "That request or rule is not on the list.")
+    known = {"", *(row["company"] for row in AGREEMENTS)}
+    if body.case not in PREPARED or body.rule not in CHOICES or body.company not in known:
+        raise HTTPException(422, "That request, rule or company is not on the list.")
     return BY_ID[body.case]
 
 

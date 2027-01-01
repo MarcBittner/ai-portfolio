@@ -88,8 +88,6 @@ flowchart LR
 
 ## Run it
 
-Needs Python 3.11.
-
 ```bash
 cd projects/contract-change-or-new-intake
 python3.11 -m venv .venv && . .venv/bin/activate
@@ -98,7 +96,7 @@ ruff check src tests && pytest -q
 python -m changeornew
 ```
 
-Then open http://localhost:8080.
+Open http://localhost:8080.
 
 ## Technical details
 

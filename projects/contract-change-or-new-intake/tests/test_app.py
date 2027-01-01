@@ -38,6 +38,7 @@ def test_a_request_with_a_missing_answer_cannot_be_opened():
 def test_only_prepared_requests_and_known_rules():
     assert client.post("/api/read", json={"case": "9", "rule": CHOICES[0]}).status_code == 422
     assert client.post("/api/read", json={"case": "1", "rule": "x" * 500}).status_code == 422
+    assert client.post("/api/read", json={"case": "3", "rule": CHOICES[1], "company": "Nobody"}).status_code == 422
 
 
 def test_every_prepared_request_reads_without_empty_words():
