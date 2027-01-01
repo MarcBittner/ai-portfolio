@@ -20,5 +20,5 @@ with tempfile.TemporaryDirectory() as empty:
         run = subprocess.run(COMMAND, input=asked, capture_output=True, text=True, timeout=120, check=True, cwd=empty)
         reply = json.loads(run.stdout)
         recorded[path.stem] = {"sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-                               "model": next(iter(reply["modelUsage"])), "answer": json.loads(reply["result"])}
+                               "answer": json.loads(reply["result"])}
 (DATA / "readings.json").write_text(json.dumps(recorded, indent=1) + "\n")

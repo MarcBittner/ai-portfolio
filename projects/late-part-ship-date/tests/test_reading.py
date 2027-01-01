@@ -62,3 +62,17 @@ def test_a_live_answer_that_fails_the_checks_is_not_used(monkeypatch):
     monkeypatch.setattr(reading, "ask_gateway", lambda url, prompt: json.dumps(answer(price=1)))
     result = reading.read("mail-5", (TEXTS / "mail-5.txt").read_text())
     assert result["source"] == "recorded"
+
+
+def test_a_live_answer_that_leaves_out_an_offer_is_not_used(monkeypatch):
+    saved = reading.recorded()["mail-5"]["answer"]
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://gateway.invalid/v1")
+    monkeypatch.setattr(reading, "ask_gateway", lambda url, prompt: json.dumps({"offers": saved["offers"][:1]}))
+    assert reading.read("mail-5", (TEXTS / "mail-5.txt").read_text())["source"] == "recorded"
+
+
+def test_a_complete_live_answer_is_used_and_labelled(monkeypatch):
+    saved = reading.recorded()["mail-5"]["answer"]
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://gateway.invalid/v1")
+    monkeypatch.setattr(reading, "ask_gateway", lambda url, prompt: json.dumps(saved))
+    assert reading.read("mail-5", (TEXTS / "mail-5.txt").read_text())["source"] == "live"
