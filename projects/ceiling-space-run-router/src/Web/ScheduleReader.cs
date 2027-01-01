@@ -37,7 +37,7 @@ public static class ScheduleReader
         return Rows(first, second, rows, columns, slope, level.Width, level.Height);
     }
 
-    // After the page on improving quality: enlarge, make black and white, take the table lines away.
+    // The usual preparation for Tesseract: enlarge, make black and white, take the table lines away.
     private static Gray Prepared(Gray source, List<int> rows, List<int> columns, int times)
     {
         var image = source.Enlarge(times).BlackAndWhite();

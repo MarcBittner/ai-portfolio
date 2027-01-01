@@ -351,5 +351,13 @@ $("three").addEventListener("pointermove", e => {
 $("three").addEventListener("pointerup", () => drag = null);
 addEventListener("resize", draw);
 
+fetch("measurements.json").then(r => r.json()).then(m => {
+  const f = m.floors, o = m.ocr, link = el("a", "measurements taken while building", { href: "measurements.json" });
+  $("measured").replaceChildren(
+    `On ${f.floors.toLocaleString("en-US")} made-up random floors, all ${f.runsPerFloor} runs got through on ${f.search.allFit} with this search and on ${f.plain.allFit} routing one after another. `
+    + `On made-up test drawings, ${o.clean.right} of ${o.clean.fields} sizes were read right on clean ones; on smudged ones ${o.smudged.right} of ${o.smudged.fields} were right, `
+    + `${o.smudged.heldForAPerson} were left to a person and ${o.smudged.wrongButAccepted} wrong ${o.smudged.wrongButAccepted === 1 ? "size was" : "sizes were"} accepted. Source: `, link, ".");
+  $("measured").hidden = false;
+}).catch(() => {});
 showControls();
 route();
