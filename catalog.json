@@ -12403,5 +12403,140 @@
     "name": "bad-gauge-order-trace",
     "tag": "A plant finds that its test gauge was reading too low. This app finds the orders whose instruments need a second test, and which the customer already has.",
     "url": "https://bad-gauge-order-trace.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-day-one-gate",
+    "tag": "A new colleague needs an account, access and a laptop by Monday. An agent (software that acts by itself) does the setup.",
+    "url": "https://agent-day-one-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-attack-defense-picker",
+    "tag": "A director has 24 engineer-weeks and eleven possible defenses against AI attacks. This app says which to build, what that saves a year and what stays open.",
+    "url": "https://ai-attack-defense-picker.demo.tanglement.ai"
+  },
+  {
+    "name": "assistant-team-onboarding-check",
+    "tag": "A team asks a hospital's AI chat assistant for more. Rights add up, so a harmless switch can be too much for the few people who also hold another role.",
+    "url": "https://assistant-team-onboarding-check.demo.tanglement.ai"
+  },
+  {
+    "name": "checkout-refund-answer-check",
+    "tag": "A buyer at a ticket checkout asks, \"Do I get my money back if my son gets sick?\" A sentence can be true and still promise too much, because it leaves out the condition that decides the case.",
+    "url": "https://checkout-refund-answer-check.demo.tanglement.ai"
+  },
+  {
+    "name": "claim-helper-worst-case-review",
+    "tag": "A claims team wants an AI helper that reads dentists' notes. A note can hide an instruction.",
+    "url": "https://claim-helper-worst-case-review.demo.tanglement.ai"
+  },
+  {
+    "name": "contract-change-or-new-intake",
+    "tag": "A colleague asks the legal team for more work from a supplier: change the agreement, or write a new one?",
+    "url": "https://contract-change-or-new-intake.demo.tanglement.ai"
+  },
+  {
+    "name": "disputed-blood-pressure-reading",
+    "tag": "A clinic's own record says a patient's blood pressure was 128/82. A specialist's record of the same reading says 182/82.",
+    "url": "https://disputed-blood-pressure-reading.demo.tanglement.ai"
+  },
+  {
+    "name": "document-production-release-check",
+    "tag": "Documents sent to the other side of a dispute cannot be fully taken back, and someone has to say yes or no.",
+    "url": "https://document-production-release-check.demo.tanglement.ai"
+  },
+  {
+    "name": "early-birth-claim-check",
+    "tag": "Someone is about to tell three health plans that a pregnancy support program means fewer babies born too soon.",
+    "url": "https://early-birth-claim-check.demo.tanglement.ai"
+  },
+  {
+    "name": "earned-or-bought-post-sorter",
+    "tag": "Someone reporting on a brand's social media must say which posts worked. Views can be paid for, so a correct number can carry a wrong sentence.",
+    "url": "https://earned-or-bought-post-sorter.demo.tanglement.ai"
+  },
+  {
+    "name": "empty-shelf-or-weak-demand",
+    "tag": "A brand sold less last month, and someone has to say why. Did shoppers want it less, or could they not buy it because it was out of stock?",
+    "url": "https://empty-shelf-or-weak-demand.demo.tanglement.ai"
+  },
+  {
+    "name": "hot-joint-change-order",
+    "tag": "One power cabinet ran hot at a customer. The engineer who answers for shipped products has to know which others will, and what to change.",
+    "url": "https://hot-joint-change-order.demo.tanglement.ai"
+  },
+  {
+    "name": "infusion-savings-report-check",
+    "tag": "Did an employer save money when workers moved their drip medicines out of hospital departments?",
+    "url": "https://infusion-savings-report-check.demo.tanglement.ai"
+  },
+  {
+    "name": "lab-results-release-gate",
+    "tag": "A lab file can look right, label included, while every value is a thousand times off. Or the jump is real and is the best news of the year.",
+    "url": "https://lab-results-release-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "newsroom-agent-answer-check",
+    "tag": "A reporter built an AI helper that answers questions about the town. An editor has to say whether other newsrooms may use it.",
+    "url": "https://newsroom-agent-answer-check.demo.tanglement.ai"
+  },
+  {
+    "name": "one-definition-agent-answers",
+    "tag": "A training company's data lead wants an AI agent to say how many nurses finished their yearly course.",
+    "url": "https://one-definition-agent-answers.demo.tanglement.ai"
+  },
+  {
+    "name": "paying-member-count-repair",
+    "tag": "Three tools give three counts of paying members, and whoever heads data must explain why. This app walks from one count to another, person by person, and shows what each repair changes.",
+    "url": "https://paying-member-count-repair.demo.tanglement.ai"
+  },
+  {
+    "name": "release-scale-invoice-check",
+    "tag": "Billing code that is right at a small law firm can stop at a big one, and a hurried repair can send wrong invoices.",
+    "url": "https://release-scale-invoice-check.demo.tanglement.ai"
+  },
+  {
+    "name": "resumable-loss-run-table",
+    "tag": "Before a policy renewal, an insurance broker's account manager needs one table of a client's past claims.",
+    "url": "https://resumable-loss-run-table.demo.tanglement.ai"
+  },
+  {
+    "name": "signed-proposal-monday-setup",
+    "tag": "A client signs on Friday, and someone who runs operations has to set up billing, email and files by Monday.",
+    "url": "https://signed-proposal-monday-setup.demo.tanglement.ai"
+  },
+  {
+    "name": "slip-or-repeat-mail-check",
+    "tag": "A security manager is warned: a mail with client data went to a private address. Was it a first mistake, or the same thing again?",
+    "url": "https://slip-or-repeat-mail-check.demo.tanglement.ai"
+  },
+  {
+    "name": "slow-fault-who-is-next",
+    "tag": "Three big customers of a cloud service fail on different days, in different ways. The person who answers for them needs to know if it is one fault, and who fails next.",
+    "url": "https://slow-fault-who-is-next.demo.tanglement.ai"
+  },
+  {
+    "name": "stolen-login-rule-replay",
+    "tag": "A thief used a colleague's login for 195 minutes. A security director has to pick one rule to sign and check the outside partner's contract.",
+    "url": "https://stolen-login-rule-replay.demo.tanglement.ai"
+  },
+  {
+    "name": "study-helper-release-check",
+    "tag": "A technology chief has to tell a board whether an AI study helper is safe to release. This app answers one learner question with the quoted rule or a refusal, and tests the helper for the board.",
+    "url": "https://study-helper-release-check.demo.tanglement.ai"
+  },
+  {
+    "name": "supplier-agent-identity-check",
+    "tag": "A bakery's ordering program is about to send an order to a supplier's program. Is it really the supplier's?",
+    "url": "https://supplier-agent-identity-check.demo.tanglement.ai"
+  },
+  {
+    "name": "three-team-release-check",
+    "tag": "A manager has three teams that each want to put a new AI version to work today. A higher total score can hide that one kind of request now goes wrong.",
+    "url": "https://three-team-release-check.demo.tanglement.ai"
+  },
+  {
+    "name": "winning-test-group-check",
+    "tag": "A new app version can win on average and still lose users in one group. This page checks twelve groups and says for each: release, stop, or keep testing.",
+    "url": "https://winning-test-group-check.demo.tanglement.ai"
   }
 ]
