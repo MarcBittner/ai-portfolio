@@ -28,10 +28,10 @@ const nameOf = (key) => start.wordings.find((w) => w.key === key).name;
 function showAgreed() {
   const a = start.agreed;
   $("agreed").replaceChildren(
-    h("b", {}, `Agreed ${nice(a.date)}, before any draw:`),
-    ` at least ${a.found} of 100 mails that matter found (the range starting no lower than `
-    + `${a.found_low}); at most ${a.wrong} of 100 marked ones wrong; no legal advice in the draw `
-    + "left unmarked. This matter's agreement, no law.");
+    h("b", {}, `Limits set ${nice(a.date)}, before any check. To pass:`),
+    ` the AI finds at least ${a.found} of every 100 mails that matter (allowing for chance, `
+    + `no fewer than ${a.found_low}); at most ${a.wrong} of every 100 it picks do not matter; `
+    + "no legal advice among the mails read goes unmarked. Agreed for this case; no law sets them.");
 }
 
 function showInstruction() {
