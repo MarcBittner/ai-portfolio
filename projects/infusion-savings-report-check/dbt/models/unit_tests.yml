@@ -1,0 +1,504 @@
+{
+ "unit_tests": [
+  {
+   "name": "reversed_resent_and_doubled_bills",
+   "model": "live_claims",
+   "given": [
+    {
+     "input": "source('raw','as_of')",
+     "rows": [
+      {
+       "rep": "early",
+       "day": "2026-08-15"
+      },
+      {
+       "rep": "late",
+       "day": "2026-12-31"
+      }
+     ]
+    },
+    {
+     "input": "source('raw','claims')",
+     "rows": [
+      {
+       "claim_id": "K1",
+       "version": 1,
+       "kind": "original",
+       "member_id": 1,
+       "employer_id": 1,
+       "medicine": "A",
+       "infusion_day": "2026-07-01",
+       "received_day": "2026-07-10",
+       "pos": 11,
+       "units": 10,
+       "paid_cents": 500
+      },
+      {
+       "claim_id": "K1",
+       "version": 1,
+       "kind": "original",
+       "member_id": 1,
+       "employer_id": 1,
+       "medicine": "A",
+       "infusion_day": "2026-07-01",
+       "received_day": "2026-07-10",
+       "pos": 11,
+       "units": 10,
+       "paid_cents": 500
+      },
+      {
+       "claim_id": "K1",
+       "version": 2,
+       "kind": "reversal",
+       "member_id": 1,
+       "employer_id": 1,
+       "medicine": "A",
+       "infusion_day": "2026-07-01",
+       "received_day": "2026-09-01",
+       "pos": 11,
+       "units": 10,
+       "paid_cents": 500
+      },
+      {
+       "claim_id": "K1",
+       "version": 3,
+       "kind": "replacement",
+       "member_id": 1,
+       "employer_id": 1,
+       "medicine": "A",
+       "infusion_day": "2026-07-01",
+       "received_day": "2026-09-01",
+       "pos": 11,
+       "units": 12,
+       "paid_cents": 600
+      },
+      {
+       "claim_id": "K2",
+       "version": 1,
+       "kind": "original",
+       "member_id": 1,
+       "employer_id": 1,
+       "medicine": "A",
+       "infusion_day": "2026-07-29",
+       "received_day": "2026-08-01",
+       "pos": 11,
+       "units": 10,
+       "paid_cents": 500
+      },
+      {
+       "claim_id": "K3",
+       "version": 1,
+       "kind": "original",
+       "member_id": 1,
+       "employer_id": 1,
+       "medicine": "A",
+       "infusion_day": "2026-07-29",
+       "received_day": "2026-08-02",
+       "pos": 11,
+       "units": 10,
+       "paid_cents": 500
+      },
+      {
+       "claim_id": "K4",
+       "version": 1,
+       "kind": "original",
+       "member_id": 1,
+       "employer_id": 1,
+       "medicine": "A",
+       "infusion_day": "2026-08-26",
+       "received_day": "2026-09-10",
+       "pos": 11,
+       "units": 10,
+       "paid_cents": 500
+      },
+      {
+       "claim_id": "K4",
+       "version": 2,
+       "kind": "reversal",
+       "member_id": 1,
+       "employer_id": 1,
+       "medicine": "A",
+       "infusion_day": "2026-08-26",
+       "received_day": "2026-10-01",
+       "pos": 11,
+       "units": 10,
+       "paid_cents": 500
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "rows": [
+     {
+      "rep": "early",
+      "claim_id": "K1",
+      "paid_cents": 500
+     },
+     {
+      "rep": "early",
+      "claim_id": "K2",
+      "paid_cents": 500
+     },
+     {
+      "rep": "late",
+      "claim_id": "K1",
+      "paid_cents": 600
+     },
+     {
+      "rep": "late",
+      "claim_id": "K2",
+      "paid_cents": 500
+     }
+    ]
+   }
+  },
+  {
+   "name": "late_missing_and_double_place_bills",
+   "model": "infusion_answered",
+   "given": [
+    {
+     "input": "ref('infusion_due')",
+     "rows": [
+      {
+       "rep": "late",
+       "day": "2026-12-31",
+       "member_id": 1,
+       "employer_id": 1,
+       "medicine": "A",
+       "due_day": "2026-07-01",
+       "rhythm_days": 28
+      },
+      {
+       "rep": "late",
+       "day": "2026-12-31",
+       "member_id": 1,
+       "employer_id": 1,
+       "medicine": "A",
+       "due_day": "2026-07-29",
+       "rhythm_days": 28
+      },
+      {
+       "rep": "late",
+       "day": "2026-12-31",
+       "member_id": 1,
+       "employer_id": 1,
+       "medicine": "A",
+       "due_day": "2026-08-26",
+       "rhythm_days": 28
+      },
+      {
+       "rep": "late",
+       "day": "2026-12-31",
+       "member_id": 1,
+       "employer_id": 1,
+       "medicine": "A",
+       "due_day": "2026-09-23",
+       "rhythm_days": 28
+      }
+     ]
+    },
+    {
+     "input": "ref('live_claims')",
+     "rows": [
+      {
+       "rep": "late",
+       "claim_id": "11-2026-07-02",
+       "member_id": 1,
+       "medicine": "A",
+       "infusion_day": "2026-07-02",
+       "received_day": "2026-07-12",
+       "pos": 11,
+       "units": 10,
+       "paid_cents": 500,
+       "resent": false
+      },
+      {
+       "rep": "late",
+       "claim_id": "11-2026-07-29",
+       "member_id": 1,
+       "medicine": "A",
+       "infusion_day": "2026-07-29",
+       "received_day": "2026-08-05",
+       "pos": 11,
+       "units": 10,
+       "paid_cents": 500,
+       "resent": false
+      },
+      {
+       "rep": "late",
+       "claim_id": "22-2026-07-29",
+       "member_id": 1,
+       "medicine": "A",
+       "infusion_day": "2026-07-29",
+       "received_day": "2026-10-20",
+       "pos": 22,
+       "units": 10,
+       "paid_cents": 900,
+       "resent": false
+      },
+      {
+       "rep": "late",
+       "claim_id": "19-2026-08-27",
+       "member_id": 1,
+       "medicine": "A",
+       "infusion_day": "2026-08-27",
+       "received_day": "2026-11-01",
+       "pos": 19,
+       "units": 10,
+       "paid_cents": 900,
+       "resent": false
+      }
+     ]
+    },
+    {
+     "input": "source('raw','care_notes')",
+     "rows": []
+    }
+   ],
+   "expect": {
+    "rows": [
+     {
+      "due_day": "2026-07-01",
+      "status": "saved",
+      "n_cheap": 1,
+      "n_hosp": 0
+     },
+     {
+      "due_day": "2026-07-29",
+      "status": "not_saving",
+      "n_cheap": 1,
+      "n_hosp": 1
+     },
+     {
+      "due_day": "2026-08-26",
+      "status": "not_saving",
+      "n_cheap": 0,
+      "n_hosp": 1
+     },
+     {
+      "due_day": "2026-09-23",
+      "status": "open",
+      "n_cheap": 0,
+      "n_hosp": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "a_missed_infusion_is_not_a_saving",
+   "model": "infusion_answered",
+   "given": [
+    {
+     "input": "ref('infusion_due')",
+     "rows": [
+      {
+       "rep": "early",
+       "day": "2026-08-15",
+       "member_id": 1,
+       "employer_id": 1,
+       "medicine": "A",
+       "due_day": "2026-07-01",
+       "rhythm_days": 28
+      },
+      {
+       "rep": "late",
+       "day": "2026-12-31",
+       "member_id": 1,
+       "employer_id": 1,
+       "medicine": "A",
+       "due_day": "2026-07-01",
+       "rhythm_days": 28
+      }
+     ]
+    },
+    {
+     "input": "ref('live_claims')",
+     "rows": []
+    },
+    {
+     "input": "source('raw','care_notes')",
+     "rows": [
+      {
+       "member_id": 1,
+       "infusion_day": "2026-07-03",
+       "noted_day": "2026-09-01",
+       "note": "missed"
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "rows": [
+     {
+      "rep": "early",
+      "status": "open"
+     },
+     {
+      "rep": "late",
+      "status": "not_saving"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a_member_who_needs_the_hospital_has_no_due_rows",
+   "model": "infusion_due",
+   "given": [
+    {
+     "input": "source('raw','as_of')",
+     "rows": [
+      {
+       "rep": "late",
+       "day": "2026-12-31"
+      }
+     ]
+    },
+    {
+     "input": "source('raw','members')",
+     "rows": [
+      {
+       "member_id": 1,
+       "employer_id": 1,
+       "medicine": "A",
+       "rhythm_days": 28,
+       "move_day": "2026-09-01",
+       "needs_hospital": false
+      },
+      {
+       "member_id": 2,
+       "employer_id": 1,
+       "medicine": "A",
+       "rhythm_days": 28,
+       "move_day": "2026-09-01",
+       "needs_hospital": true
+      },
+      {
+       "member_id": 3,
+       "employer_id": 1,
+       "medicine": "A",
+       "rhythm_days": 28,
+       "move_day": null,
+       "needs_hospital": false
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "rows": [
+     {
+      "member_id": 1,
+      "due_day": "2026-09-01"
+     },
+     {
+      "member_id": 1,
+      "due_day": "2026-09-29"
+     }
+    ]
+   }
+  },
+  {
+   "name": "saving_is_same_units_at_own_price_carried_forward",
+   "model": "infusion_saving",
+   "given": [
+    {
+     "input": "ref('infusion_answered')",
+     "rows": [
+      {
+       "rep": "late",
+       "day": "2026-12-31",
+       "member_id": 1,
+       "employer_id": 1,
+       "medicine": "A",
+       "due_day": "2026-07-01",
+       "rhythm_days": 28,
+       "status": "saved",
+       "n_cheap": 1,
+       "n_hosp": 0,
+       "units_cheap": 12,
+       "paid_cheap_cents": 6000,
+       "paid_hosp_cents": 0
+      },
+      {
+       "rep": "late",
+       "day": "2026-12-31",
+       "member_id": 1,
+       "employer_id": 1,
+       "medicine": "A",
+       "due_day": "2026-07-29",
+       "rhythm_days": 28,
+       "status": "not_saving",
+       "n_cheap": 1,
+       "n_hosp": 1,
+       "units_cheap": 10,
+       "paid_cheap_cents": 5000,
+       "paid_hosp_cents": 9000
+      },
+      {
+       "rep": "late",
+       "day": "2026-12-31",
+       "member_id": 1,
+       "employer_id": 1,
+       "medicine": "A",
+       "due_day": "2026-08-26",
+       "rhythm_days": 28,
+       "status": "open",
+       "n_cheap": 0,
+       "n_hosp": 0,
+       "units_cheap": 0,
+       "paid_cheap_cents": 0,
+       "paid_hosp_cents": 0
+      }
+     ]
+    },
+    {
+     "input": "ref('member_base')",
+     "rows": [
+      {
+       "rep": "late",
+       "member_id": 1,
+       "base_cents": 1000,
+       "base_quarter": "2026-04-01",
+       "usual_units": 10
+      }
+     ]
+    },
+    {
+     "input": "ref('price_change')",
+     "rows": [
+      {
+       "rep": "late",
+       "employer_id": 1,
+       "medicine": "A",
+       "base_quarter": "2026-04-01",
+       "quarter": "2026-07-01",
+       "factor": 1.1,
+       "stayers": 4
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "rows": [
+     {
+      "due_day": "2026-07-01",
+      "factor": 1.1,
+      "expected_cents": 13200,
+      "saving_cents": 7200
+     },
+     {
+      "due_day": "2026-07-29",
+      "factor": 1.1,
+      "expected_cents": 11000,
+      "saving_cents": -5000
+     },
+     {
+      "due_day": "2026-08-26",
+      "factor": 1.1,
+      "expected_cents": 11000,
+      "saving_cents": 0
+     }
+    ]
+   }
+  }
+ ]
+}
