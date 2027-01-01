@@ -4,7 +4,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
-from .check import SERVICES, check
+from .check import SERVICES, Busy, check
 
 app = FastAPI(title="Beanstalk to EKS move check")
 PAGE = Path(__file__).parent / "web" / "index.html"
@@ -37,5 +37,7 @@ def run(choice: Choice):
         return check(choice.service, choice.fixes, choice.changes)
     except ValueError as error:
         raise HTTPException(422, str(error)) from None
+    except Busy as error:
+        raise HTTPException(409, str(error)) from None
     except RuntimeError as error:
         raise HTTPException(424, f"The two copies could not be run: {error}") from None

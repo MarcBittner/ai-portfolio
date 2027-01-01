@@ -73,6 +73,12 @@ def test_more_instances_and_a_bigger_upload_limit_reach_the_files():
     assert "nginx.org/client-max-body-size: 50M" in report["files"]["k8s/ingress.yaml"]
 
 
+def test_the_report_names_the_line_the_visitor_changed():
+    report = check("loan-docs", changes=["min-instances"])
+    assert [r["name"] for r in report["rows"] if r["id"] in report["edited"]] == ["MinSize"]
+    assert check("loan-docs")["edited"] == []
+
+
 @pytest.mark.parametrize("service", sorted(SERVICES))
 def test_a_broken_file_stops_the_check_and_names_the_line(service):
     report = check(service, changes=["bad-indent"])

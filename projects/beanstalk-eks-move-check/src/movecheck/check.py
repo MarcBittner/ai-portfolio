@@ -39,6 +39,11 @@ SERVICES = {
 }
 # One pair of copies at a time keeps the memory of a small host.
 _one_at_a_time = threading.Lock()
+WAIT = 40
+
+
+class Busy(Exception):
+    pass
 
 
 def _line(result):
@@ -73,6 +78,13 @@ def _prepare(service, fixes, changes):
         files = edits.apply(service, files, change)
     config = load(files)
     return files, config, translate(config, service, fixes)
+
+
+def _edited(service, config, rows):
+    """The table rows that read differently because of the visitor's change."""
+    before = {(s.group, s.name): s.value for s in load(SAMPLES / service).settings}
+    new = {(s.group, s.name) for s in config.settings if before.get((s.group, s.name)) != s.value}
+    return [row["id"] for row in rows if (row["group"], row["name"]) in new]
 
 
 def static_report(service, fixes=(), changes=()):
@@ -110,9 +122,13 @@ def check(service, fixes=(), changes=()):
             "verdict": "Not checked: one file cannot be read",
             "error": {"file": broken.file, "line": broken.line, "problem": broken.problem},
         }
-    with _one_at_a_time:
+    if not _one_at_a_time.acquire(timeout=WAIT):
+        raise Busy("Other visitors' checks are still running")
+    try:
         results = compare(beanstalk_side(config, service),
                           eks_side(result.files, secret_store(config, service)), service)
+    finally:
+        _one_at_a_time.release()
     problems = _problems(results)
     for r in results:
         r["line"] = _line(r) if r["differs"] else None
@@ -125,6 +141,7 @@ def check(service, fixes=(), changes=()):
         "service": service, "fixes": fixes, "changes": changes, "verdict": verdict, "breaks": count,
         "error": None, "problems": problems, "requests": results, "rows": result.rows,
         "files": result.files, "inputs": {n: config.masked(t) for n, t in files.items()},
+        "edited": _edited(service, config, result.rows) if changes else [],
         "kubeconform": kubeconform(result.files),
         "terraform_validated": was_validated(result.files["infra/main.tf"]),
     }

@@ -1,1 +1,250 @@
-<button>Check the move</button>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beanstalk to EKS move check</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17212b;--soft:#52606d;--line:#d5dde5;--bg:#f4f6f8;--card:#fff;--bad:#a61b1b;--badbg:#fdecec;
+  --good:#17663a;--goodbg:#e8f6ee;--warn:#7a4d00;--warnbg:#fdf2da;--blue:#1c4f9c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:14px 14px 220px}
+h1{font-size:clamp(21px,3.4vw,30px);line-height:1.15;margin:0 0 6px}
+h2{font-size:18px;margin:26px 0 8px}
+p{margin:0 0 8px}
+.soft{color:var(--soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:10px 0}
+label{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--soft);flex:1 1 150px;min-width:0}
+select{font:inherit;max-width:100%;width:100%;padding:7px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink)}
+button{font:inherit;cursor:pointer;border-radius:7px;border:1px solid var(--blue);background:#fff;color:var(--blue);padding:6px 11px}
+button.main{background:var(--blue);color:#fff;font-weight:600;padding:8px 18px}
+button:disabled{opacity:.55;cursor:wait}
+#verdict{font-size:20px;font-weight:700;margin:0 0 6px}
+.bad{color:var(--bad)}.good{color:var(--good)}
+.problem{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line)}
+.problem b{flex:1 1 280px;font-weight:600}
+.problem button{font-size:13px;padding:4px 9px}
+.box{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;vertical-align:top;padding:7px 9px;border-top:1px solid var(--line)}
+th{border-top:0;color:var(--soft);font-weight:600}
+#settings table{min-width:860px}#requests table{min-width:620px}
+code{font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+pre{font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;margin:8px 0 0;overflow-x:auto;max-height:420px}
+.chip{display:inline-block;border-radius:20px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.carried{background:var(--goodbg);color:var(--good)}.changed{background:#e8eefb;color:var(--blue)}
+.none{background:var(--badbg);color:var(--bad)}.person{background:var(--warnbg);color:var(--warn)}
+details{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:6px}
+summary{cursor:pointer;overflow-wrap:anywhere}
+#tour{position:fixed;left:10px;right:10px;bottom:10px;max-width:520px;margin:0 auto;background:var(--ink);color:#fff;border-radius:10px;padding:12px 14px;display:none;z-index:5}
+#tour button{margin-top:6px}
+.mark{outline:3px solid #e8a317;outline-offset:3px;border-radius:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>What stops working if this service moves to Kubernetes?</h1>
+<p>A lender's .NET service runs on Elastic Beanstalk (AWS runs the app for you) and is to move to EKS
+(AWS's Kubernetes). <b>In:</b> its settings files. <b>Out:</b> what would break, found by sending the same
+requests to two running copies, plus the new files.</p>
+<div class="controls">
+  <label>Made-up service<select id="service"></select></label>
+  <label>Change one setting<select id="change"></select></label>
+  <button class="main" id="again">Check again</button>
+</div>
+<section class="card" id="result" aria-live="polite">
+  <p id="verdict">Starting both copies…</p>
+  <p id="stale" class="soft" hidden>Your choice changed. Press Check again.</p>
+  <div id="problems"></div>
+  <div id="passed"></div>
+  <div id="edited"></div>
+</section>
+<p style="margin-top:10px"><button id="start">Take the tour</button> <button id="reset">Reset sample data</button></p>
+
+<div id="evidence">
+<h2>The same requests, sent to both copies</h2>
+<p class="soft">Each row is one request from this run. A difference is what counts as broken.</p>
+<div class="box" id="requests"></div>
+</div>
+
+<div id="inventory">
+<h2>Every setting, and where it went</h2>
+<p class="soft" id="counts"></p>
+<div class="box" id="settings"></div>
+</div>
+
+<div id="output">
+<h2>Files to commit</h2>
+<p class="soft" id="checked"></p>
+<div id="files"></div>
+<h2>The Beanstalk files that went in</h2>
+<p class="soft">Secret values are shown as ********.</p>
+<div id="inputs"></div>
+</div>
+
+<h2>What is run, and what is only read</h2>
+<div class="card">
+<p><b>Run:</b> the C# service twice, each behind a real nginx proxy. One copy is set up from the Beanstalk
+files, the other only from the new files. The health check is one request, judged as each side judges it.
+A nightly schedule is played by sending its request once. A time zone is set as a variable on both.</p>
+<p><b>Stand-ins:</b> the document store, scan queue, alert topic, database and secret store. No AWS account
+or cluster is used. The proxy upload limit and page header are reproduced in nginx, not in a cluster.</p>
+<p><b>Only read from the files:</b> instance size, scaling, rollout, network, certificate, logs and patching.</p>
+</div>
+</main>
+<div id="tour" role="dialog" aria-label="Tour"><div id="tourtext"></div><button id="tournext">Next</button></div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const start = () => ({service: "loan-docs", fixes: [], change: ""});
+let services = {}, state = start(), report = null;
+
+function options(select, entries, chosen) {
+  select.innerHTML = entries.map(([v, label]) =>
+    `<option value="${esc(v)}" ${v === chosen ? "selected" : ""}>${esc(label)}</option>`).join("");
+}
+function selects() {
+  options($("service"), Object.entries(services).map(([k, s]) => [k, s.title]), state.service);
+  options($("change"), [["", "No change"], ...Object.entries(services[state.service].changes)], state.change);
+}
+function busy(on) { document.querySelectorAll("button:not(#tournext),select").forEach(b => b.disabled = on); }
+
+async function run() {
+  busy(true);
+  $("stale").hidden = true;
+  $("verdict").className = "";
+  $("verdict").textContent = "Starting both copies and sending the requests…";
+  $("problems").innerHTML = $("passed").innerHTML = $("edited").innerHTML = "";
+  try {
+    const answer = await fetch("api/check", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({service: state.service, fixes: state.fixes,
+                            changes: state.change ? [state.change] : []})});
+    if (!answer.ok) throw new Error((await answer.json()).detail || answer.status);
+    report = await answer.json();
+    draw();
+  } catch (error) {
+    $("verdict").className = "bad";
+    $("verdict").textContent = "Not checked. " + error.message + ". Press Check again.";
+    ["requests", "settings", "files", "inputs"].forEach(id => $(id).innerHTML = "");
+    $("counts").textContent = $("checked").textContent = "";
+  }
+  busy(false);
+}
+
+function answerText(r, side) {
+  const a = r[side];
+  let text = `<b>${a.status}</b>`;
+  if ("healthy" in a) text += ` from <code>${esc(a.path)}</code>: ${a.healthy ? "healthy" : "not healthy"}`;
+  else if (a.status === 413) text += " too large";
+  if (a.body) text += "<br><code>" + esc(Object.entries(a.body)
+    .map(([k, v]) => `${k}: ${v === null ? "not set" : v}`).join(", ")) + "</code>";
+  if (r.sent.includes("/quote-page")) text += `<br><code>X-Frame-Options: ${esc(a.frame || "missing")}</code>`;
+  return text;
+}
+const size = bytes => !bytes ? "" : bytes >= 1048576 ? `, ${bytes / 1048576} MB` : `, ${bytes / 1024} KB`;
+const where = x => x ? `<code>${esc(x.file)}:${x.line}</code><br><code>${esc(x.text)}</code>` : "nothing";
+const CHIP = {"carried": "carried", "changed": "changed", "no counterpart": "none", "a person decides": "person"};
+
+function fileList(files) {
+  return Object.entries(files).map(([name, text]) =>
+    `<details><summary><code>${esc(name)}</code></summary><pre>${esc(text)}</pre></details>`).join("");
+}
+
+function draw() {
+  const r = report, spec = services[r.service];
+  $("verdict").textContent = r.verdict;
+  $("verdict").className = r.breaks === 0 ? "good" : "bad";
+  if (r.error) {
+    $("problems").innerHTML = `<div class="problem"><b>${esc(r.error.file)}, line ${r.error.line}: ` +
+      `${esc(r.error.problem)}</b><button data-undo-change>Undo the change</button></div>`;
+  } else {
+    $("problems").innerHTML = r.problems.map(p => `<div class="problem"><b>${esc(p.line)}</b>` +
+      (p.fix ? `<button data-fix="${p.fix}">Fix: ${esc(spec.fixes[p.fix])}</button>`
+             : `<button data-undo-change>Undo the change</button>`) + `</div>`).join("");
+  }
+  $("passed").innerHTML = r.fixes.map(f => {
+    const row = r.rows.find(x => x.fix === f);
+    return `<div class="problem"><span class="good">Fixed: ${esc(spec.fixes[f])}. ` +
+      `<code>${esc(row ? row.name : "")}</code> is now carried.</span>` +
+      `<button data-unfix="${f}">Undo</button></div>`;
+  }).join("");
+
+  $("edited").innerHTML = (r.edited || []).map(id => {
+    const x = r.rows.find(row => row.id === id);
+    return `<div class="problem"><span>Your change: <code>${esc(x.source.text)}</code> ` +
+      (x.became ? `became <code>${esc(x.became.text)}</code> in <code>${esc(x.became.file)}</code>`
+                : `has no line in the new files`) + ` (${x.status}).</span></div>`;
+  }).join("");
+
+  $("requests").innerHTML = !r.requests.length ? `<p style="padding:9px">No requests: nothing was run.</p>` :
+    "<table><tr><th>Request</th><th>Beanstalk copy</th><th>EKS copy</th><th>Result</th></tr>" +
+    r.requests.map(q => `<tr><td>${esc(q.title)}<br><code>${esc(q.sent)}</code>${size(q.bytes)}</td>` +
+      `<td>${answerText(q, "beanstalk")}</td><td>${answerText(q, "eks")}</td>` +
+      `<td><span class="chip ${q.differs ? "none" : "carried"}">${q.differs ? "differs" : "same"}</span></td></tr>`)
+    .join("") + "</table>";
+
+  const order = ["a person decides", "no counterpart", "changed", "carried"];
+  const rows = [...r.rows].sort((a, b) => (b.fix ? 1 : 0) - (a.fix ? 1 : 0) ||
+    order.indexOf(a.status) - order.indexOf(b.status));
+  $("counts").textContent = rows.length ? `${rows.length} entries: ` + [...order].reverse()
+    .map(s => `${rows.filter(x => x.status === s).length} ${s}`).join(", ") + "." : "";
+  $("settings").innerHTML = !rows.length ? `<p style="padding:9px">No table: a file could not be read.</p>` :
+    "<table><tr><th>Setting</th><th>Status</th><th>Came from</th><th>Became</th></tr>" +
+    rows.map(x => `<tr><td><b>${esc(x.name)}</b><br><span class="soft">${esc(x.group)}</span></td>` +
+      `<td><span class="chip ${CHIP[x.status]}">${x.status}</span><br><span class="soft">${esc(x.note)}</span></td>` +
+      `<td>${where(x.source)}${x.also.map(a => `<br><span class="soft">Also set here, not used:</span><br>${where(a)}`).join("")}</td>` +
+      `<td>${where(x.became)}</td></tr>`).join("") + "</table>";
+
+  const lines = [];
+  if (r.kubeconform && r.kubeconform.ran) lines.push(r.kubeconform.ok
+    ? `kubeconform checked ${r.kubeconform.valid} Kubernetes objects in this run against their schemas: all valid.`
+    : `kubeconform rejected ${r.kubeconform.invalid} objects: ${r.kubeconform.messages.join(" ")}`);
+  if (r.terraform_validated) lines.push("This exact Terraform module passed terraform validate when the app was built.");
+  if (r.files["azure-pipelines.yml"]) lines.push("The pipeline file has not been run.");
+  $("checked").textContent = r.error ? "No files: fix the broken one first." : lines.join(" ");
+  $("files").innerHTML = fileList(r.files);
+  $("inputs").innerHTML = fileList(r.inputs);
+}
+
+document.addEventListener("click", event => {
+  const b = event.target.closest("button");
+  if (!b) return;
+  if (b.dataset.fix) state.fixes.push(b.dataset.fix);
+  else if (b.dataset.unfix) state.fixes = state.fixes.filter(f => f !== b.dataset.unfix);
+  else if (b.hasAttribute("data-undo-change")) state.change = "";
+  else return;
+  selects(); run();
+});
+$("service").onchange = e => { state = {...start(), service: e.target.value}; selects(); $("stale").hidden = false; };
+$("change").onchange = e => { state.change = e.target.value; $("stale").hidden = false; };
+$("again").onclick = run;
+$("reset").onclick = () => { state = start(); closeTour(); selects(); window.scrollTo(0, 0); run(); };
+
+const TOUR = [
+  ["result", "1. Each red line is something a user of the service would see after the move."],
+  ["result", "2. Press a Fix button. Both copies run again, and that line goes away."],
+  ["change", "3. Choose a change here, such as the redirecting health check, then press Check again."],
+  ["inventory", "4. Every setting is listed with the line it came from and the line it became. The files to commit follow."],
+];
+let step = 0;
+function closeTour() { $("tour").style.display = "none"; document.querySelectorAll(".mark").forEach(x => x.classList.remove("mark")); }
+function showTour() {
+  closeTour();
+  if (step >= TOUR.length) return;
+  const [id, text] = TOUR[step];
+  $("tour").style.display = "block";
+  $("tourtext").textContent = text;
+  $("tournext").textContent = step === TOUR.length - 1 ? "Close" : "Next";
+  $(id).classList.add("mark");
+  $(id).scrollIntoView({block: "start", behavior: "smooth"});
+}
+$("start").onclick = () => { step = 0; showTour(); };
+$("tournext").onclick = () => { step += 1; showTour(); };
+
+fetch("api/services").then(r => r.json()).then(s => { services = s; selects(); run(); });
+</script>
+</body>
+</html>
