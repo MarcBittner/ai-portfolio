@@ -7,7 +7,7 @@ from typing import Any
 
 from .fixes import apply_fix, clean_value, libraries, monthly_saving, node_notes, suggest
 from .matcher import start_budget
-from .plan import BadPlan, Plan, PolicyChange, read_plan
+from .plan import AccessChange, BadPlan, Plan, PolicyChange, read_plan
 from .rules import PASS, REFUSED, UNKNOWN, judge
 from .schedule import timing
 from .transition import widen
@@ -56,10 +56,11 @@ def holds(entries: list[dict], who: str, groups: dict) -> bool | None:
 
 
 def runs_as(job: dict) -> str:
+    """Empty when the file does not say. The creator is no answer: a job can run as somebody else."""
     box = job.get("settings", {}).get("run_as") or job.get("run_as")
     if isinstance(box, dict) and (name := box.get("service_principal_name") or box.get("user_name")):
         return str(name)
-    return str(job.get("run_as_user_name") or job.get("creator_user_name") or "")
+    return str(job.get("run_as_user_name") or "")
 
 
 def compute(job: dict, clusters: list[dict]) -> list[tuple[str, str, dict | None]]:
@@ -187,22 +188,31 @@ class Unit:
                 if policy_id and change.policy_id == policy_id and change.action != "unchanged":
                     touched = True
                     out += _check_cluster(_after(change, self.moved, override or {}), key, kind, spec)
-            for a in self.plan.access:
-                if policy_id and a.policy_id == policy_id and not self._policy_goes(policy_id):
+            for a in self._access():
+                if policy_id and a.policy_id == policy_id:
                     touched = touched or a.before != a.after
                     out += self._check_access(a, key, who)
         return touched, out
 
-    def _policy_goes(self, policy_id: str) -> bool:
-        return any(p.policy_id == policy_id and p.action in ("delete", "replace") for p in self.plan.policies)
+    def _access(self) -> list[AccessChange]:
+        """The access changes that count: none for a policy that goes, the new list for one that moved blocks keep."""
+        goes = {p.policy_id for p in self.plan.policies if p.action in ("delete", "replace")}
+        kept = {p.policy_id for p in self.plan.policies if p.renamed_to} if self.moved else set()
+        out = [a.moved if a.policy_id in kept else a for a in self.plan.access if a.policy_id not in goes - kept]
+        return [a for a in out if a is not None]
 
-    def _check_access(self, a, key: str, who: str) -> list[dict]:
+    def _check_access(self, a: AccessChange, key: str, who: str) -> list[dict]:
+        if not who:
+            if not a.unknown and (self.keep_access or all(e in a.after for e in a.before)):
+                return []
+            why = "The plan changes who may use the policy, and the job list does not say who the job runs as."
+            return [_finding(key, "access_control", UNKNOWN, "access", why)]
         before = holds(a.before, who, self.ws.groups)
         after = None if a.unknown else holds(a.after + (a.before if self.keep_access else []), who, self.ws.groups)
         if after or (before is False and after is False):
             return []
         if after is None:
-            why = f"The files do not show whether {who or 'the run-as identity'} may still use the policy."
+            why = f"The files do not show whether {who} may still use the policy."
             return [_finding(key, "access_control", UNKNOWN, "access", why)]
         via = [e.get("group_name") or e.get("service_principal_name") or e.get("user_name") for e in a.before
                if holds([e], who, self.ws.groups)]  # fmt: skip
@@ -358,7 +368,7 @@ class Unit:
 
     def _kept(self) -> set[str]:
         out = set()
-        for a in self.plan.access:
+        for a in self._access():
             for e in a.before:
                 who = e.get("group_name") or e.get("service_principal_name") or e.get("user_name")
                 if who and e not in a.after and not holds(a.after, str(who), {}):

@@ -35,7 +35,7 @@ The workspaces, jobs and prices are invented. Terraform made the plans from the 
 
 - **A fix is tested against the old policy too.** A job can only change before the apply if both policies accept it. Otherwise the tool closes that route and says which live rule is in the way. The limit: it reads the old policy from the plan, so a later edit by hand is not seen.
 - **The override is as narrow as the blocked jobs.** It widens only the rules that stop a live job in that workspace, and is checked against the workspace's jobs again. The limit: a rule with no simple union becomes "any value" until you delete the override.
-- **What cannot be judged is not a pass.** A shared cluster outside the files, a policy family or an unknown rule type reads "Cannot tell" and holds the workspace until a person ticks it. The limit: the tick is trusted.
+- **What cannot be judged is not a pass.** A shared cluster outside the files, a policy family, an unknown rule type or a missing run-as identity reads "Cannot tell" and holds the workspace until a person ticks it. The limit: the tick is trusted.
 - **The sample repairs were planned again by Terraform.** The override, the moved blocks and the restored group went back into the code. The new plans in `tests/replanned` show no delete and no refused job. The limit: they were made from a state file, not from a workspace.
 
 ![A new node type that the live policy refuses, and the override that solves it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cluster-policy-rollout-check/docs/detail.png)
@@ -79,7 +79,7 @@ python -m policy_rollout --plans src/policy_rollout/sample/plans --inventory src
 python -m uvicorn policy_rollout.main:app --port 8080
 ```
 
-Then open http://localhost:8080. The command before it is the check for a pipeline. It exits with 1 while a workspace is held, as it is here. `infra/ci/gitlab-ci.yml` shows it in a merge request.
+Then open http://localhost:8080. The command before it is the pipeline check. It exits with 1 while a workspace is held, as it is here. `infra/ci/gitlab-ci.yml` shows it in a merge request.
 
 ## Technical details
 

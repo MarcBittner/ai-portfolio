@@ -40,10 +40,10 @@ def _job_line(j: dict) -> str:
 
 
 def _job_command(unit: dict, j: dict) -> str:
-    body = {"new_settings": j["fix"]["patch"]}
+    number = int(j["job_id"]) if j["job_id"].isascii() and j["job_id"].isdigit() else j["job_id"]
+    body = {"job_id": number, "new_settings": j["fix"]["patch"]}
     profile = unit["unit"].removesuffix("/cluster-policies").rsplit("/", 1)[-1]
-    number = j["job_id"] if j["job_id"].isdigit() else quote(j["job_id"])
-    return f"databricks jobs update {number} --profile {quote(profile)} --json {quote(json.dumps(body))}"
+    return f"databricks jobs update --profile {quote(profile)} --json {quote(json.dumps(body))}"
 
 
 def _live(unit: dict) -> list[dict]:

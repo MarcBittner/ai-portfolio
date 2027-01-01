@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from starlette.concurrency import run_in_threadpool
 
 from . import sample
@@ -171,6 +171,19 @@ def answer(body: Any) -> dict:
 @app.exception_handler(BadInput)
 async def bad_input(_: Request, e: BadInput) -> JSONResponse:
     return JSONResponse({"error": str(e)}, 422)
+
+
+@app.exception_handler(404)
+async def nothing_here(request: Request, _: Exception) -> Response:
+    if request.url.path.startswith("/api/"):
+        return JSONResponse({"error": "There is nothing at this address."}, 404)
+    page = (
+        '<!doctype html><html lang="en"><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width, initial-scale=1"><title>Nothing at this address</title>'
+        '<link rel="stylesheet" href="/style.css"><main><p class="wait">There is nothing at this address. '
+        '<a href="/">Open the cluster policy rollout check</a></p></main></html>'
+    )
+    return HTMLResponse(page, 404)
 
 
 @app.get("/health")

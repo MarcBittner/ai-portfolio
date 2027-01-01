@@ -164,3 +164,9 @@ def test_heavy_files_get_a_quick_answer(files):
     got = check(workspaces=[files])
     assert got.status_code in (200, 422)
     assert time.monotonic() - start < 15 and len(got.content) < 4_000_000
+
+
+def test_a_wrong_address_leads_back_to_the_page():
+    got = web.get("/nowhere")
+    assert got.status_code == 404 and '<a href="/">' in got.text and "detail" not in got.text
+    assert web.get("/api/nowhere").json() == {"error": "There is nothing at this address."}

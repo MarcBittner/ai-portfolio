@@ -2,6 +2,7 @@
 
 import copy
 import json
+import shlex
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -264,3 +265,46 @@ def test_a_cluster_inside_a_task_is_patched_in_its_task():
     assert patch["tasks"][0]["new_cluster"]["autoscale"] == {"min_workers": 4, "max_workers": 16}
     assert patch["tasks"][0]["notebook_task"] == settings["tasks"][0]["notebook_task"]
     assert spec["autoscale"]["max_workers"] == 32  # the visitor's own file is not changed
+
+
+def test_the_job_command_has_the_job_number_in_the_json_only():
+    """The Databricks CLI stops with an error when --json comes together with a job number as an argument."""
+    got, _ = run({RIVER: fix(2103, {"node_type_id": "r7gd.xlarge"}) | {"route": "override"}})
+    steps = release(got["units"], got["errors"])
+    code = next(i["code"] for s in steps for i in s["items"] if "daily-quality-report" in i["title"])
+    words = shlex.split(code)
+    assert words[:6] == ["databricks", "jobs", "update", "--profile", "river-gauges-prod", "--json"]
+    assert len(words) == 7
+    body = json.loads(words[6])
+    assert body["job_id"] == 2103
+    assert body["new_settings"]["job_clusters"][0]["new_cluster"]["node_type_id"] == "r7gd.xlarge"
+
+
+def test_moved_blocks_do_not_hide_a_group_that_the_same_plan_takes_away():
+    spaces = [w for w in sample.workspaces() if w.unit == AIR]
+    made = next(
+        r["change"] for r in spaces[0].plan["resource_changes"]
+        if r["type"] == "databricks_permissions" and r["change"]["actions"] == ["create"]
+    )  # fmt: skip
+    made["after"]["access_control"][0]["group_name"] = "finance-engineers"
+    spaces[0].groups["finance-engineers"] = []
+    _, units = run({AIR: {"moved": True}}, spaces)
+    assert units[AIR]["live_refused"] == 4 and units[AIR]["route"] == "hold"
+    assert units[AIR]["lost_access"] == ["job-runners"]
+    _, units = run({AIR: {"moved": True, "keep_access": True}}, spaces)
+    assert units[AIR]["live_refused"] == 0 and units[AIR]["route"] == "as_is"
+    made["after_unknown"]["access_control"] = [{"group_name": True}]
+    _, units = run({AIR: {"moved": True}}, spaces)
+    assert units[AIR]["counts"]["unknown"] == 4 and units[AIR]["route"] == "hold"
+
+
+def test_a_job_list_that_does_not_say_who_runs_the_job_is_not_a_pass():
+    """`databricks jobs list` names the creator, and a job can run as somebody else."""
+    spaces = [w for w in sample.workspaces() if w.unit in (FINANCE, RIVER)]
+    for space in spaces:
+        for j in space.jobs:
+            del j["run_as_user_name"]
+    _, units = run(spaces=spaces)
+    assert units[FINANCE]["counts"]["unknown"] == 3 and units[FINANCE]["route"] == "hold"
+    assert "who the job runs as" in units[FINANCE]["jobs"][0]["findings"][0]["reason"]
+    assert units[RIVER]["counts"]["unknown"] == 0  # its plan changes no access

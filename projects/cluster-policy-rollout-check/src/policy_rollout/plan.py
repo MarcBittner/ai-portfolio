@@ -34,6 +34,7 @@ class AccessChange:
     before: list[dict]
     after: list[dict]
     unknown: bool
+    moved: "AccessChange | None" = None  # what it becomes when moved blocks keep the policy
 
 
 @dataclass
@@ -80,6 +81,12 @@ def _entries(side: dict | None) -> list[dict]:
     return [r for r in rows if isinstance(r, dict)] if isinstance(rows, list) else []
 
 
+def _hidden(unknown: Any) -> bool:
+    """Is a part of the access list only known after the apply?"""
+    rows = unknown.get("access_control") if isinstance(unknown, dict) else None
+    return rows is True or isinstance(rows, list) and any(isinstance(r, dict) and any(r.values()) for r in rows)
+
+
 def read_plan(raw: Any) -> Plan:
     if not isinstance(raw, dict) or not isinstance(raw.get("resource_changes"), list):
         raise BadPlan("This is not plan JSON. Use `terraform show -json tfplan` or Terragrunt's --json-out-dir.")
@@ -119,10 +126,10 @@ def read_plan(raw: Any) -> Plan:
                 )
             )
         elif kind == PERMISSIONS and (before or {}).get("cluster_policy_id"):
-            hidden = isinstance(unknown, dict) and unknown.get("access_control") is True
-            access.append(AccessChange(address, before["cluster_policy_id"], _entries(before), _entries(after), hidden))
+            policy_id = before["cluster_policy_id"]
+            access.append(AccessChange(address, policy_id, _entries(before), _entries(after), _hidden(unknown)))
         elif kind == PERMISSIONS and action == "create":
-            granted.append(address)
+            granted.append(AccessChange(address, "", [], _entries(after), _hidden(unknown)))
         elif action != "unchanged":
             other.append({"address": address, "action": action})
     _pair_renames(policies, access, granted)
@@ -133,7 +140,7 @@ def _index(address: str) -> str:
     return address[address.find("[") :] if address.endswith("]") and "[" in address else ""
 
 
-def _pair_renames(policies: list[PolicyChange], access: list[AccessChange], granted: list[str]) -> None:
+def _pair_renames(policies: list[PolicyChange], access: list[AccessChange], granted: list[AccessChange]) -> None:
     """A delete and a create of the same policy name is one policy whose Terraform address changed."""
     created = [p for p in policies if p.action == "create"]
     for gone in (p for p in policies if p.action == "delete"):
@@ -144,4 +151,9 @@ def _pair_renames(policies: list[PolicyChange], access: list[AccessChange], gran
         gone.renamed_to, gone.after, gone.unknown = new, twins[0].after, twins[0].unknown
         gone.moves = [(gone.address, new)]
         for a in (a for a in access if a.policy_id == gone.policy_id):
-            gone.moves += [(a.address, g) for g in granted if _index(g) and _index(g) == _index(new)]
+            same = [g for g in granted if _index(g.address) and _index(g.address) == _index(new)]
+            gone.moves += [(a.address, g.address) for g in same]
+            if len(same) == 1:
+                a.moved = AccessChange(a.address, a.policy_id, a.before, same[0].after, same[0].unknown)
+            else:  # the new list cannot be told apart from others, or there is none
+                a.moved = AccessChange(a.address, a.policy_id, a.before, [], True)

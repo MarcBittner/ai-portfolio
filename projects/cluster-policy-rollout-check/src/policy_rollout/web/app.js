@@ -122,9 +122,16 @@ function draw() {
   const focus = document.activeElement?.id;
   const open = new Set([...main.querySelectorAll("details[open]")].map((d) => d.dataset.key));
   const view = location.hash === "#release" ? drawRelease() : drawWorkspaces();
-  main.replaceChildren(drawVerdict(), drawTabs(), view);
+  main.replaceChildren(drawStart(), drawVerdict(), drawTabs(), view);
   main.querySelectorAll("details").forEach((d) => { if (open.has(d.dataset.key)) d.open = true; });
   if (focus) document.getElementById(focus)?.focus({ preventScroll: true });
+}
+
+function drawStart() {
+  if (result.own) return h("p", { className: "start" }, h("b", {}, "This is your own plan. "), "It is checked for an apply right now, unless you change the time. Reset sample data brings the sample back.");
+  return h("p", { className: "start" }, h("b", {}, `Invented sample: one policy change, ${result.summary.workspaces} workspaces. `), result.summary.held
+    ? "Start here: open a workspace marked Held, see why its jobs are refused, and choose a route."
+    : "No workspace is held. Open the release plan.");
 }
 
 function drawVerdict() {
@@ -174,7 +181,7 @@ function drawWorkspaces() {
         : x.counts.unknown ? `${count(x.counts.unknown, "job")} to look at` : "no job refused"),
       h("span", { className: "pill " + (x.route === "hold" ? "held" : "ship") }, done(x))))),
     result.errors.map((e) => h("li", { className: "error" }, h("strong", {}, e.unit), " ", e.error)));
-  return h("div", { className: "split" }, result.own && h("p", { className: "note wide" }, h("b", {}, "This is your own plan. "), "It is checked for an apply right now, unless you change the time. Reset sample data brings the sample back."), h("section", { "aria-label": "Workspaces" }, h("h2", {}, "Workspaces"), list), u ? drawDetail(u) : h("p", {}, "No plan could be read."));
+  return h("div", { className: "split" }, h("section", { "aria-label": "Workspaces" }, h("h2", {}, "Workspaces"), list), u ? drawDetail(u) : h("p", {}, "No plan could be read."));
 }
 
 function drawDetail(u) {
@@ -238,7 +245,7 @@ function planEdit(u, d) {
     const text = u.rename.map((r) => `moved {\n  from = ${r.from}\n  to   = ${r.to}\n}`).join("\n");
     box.push(h("div", { className: "edit" },
       h("h3", {}, "The policy was renamed in the code"),
-      h("p", {}, "Terraform reads the new name as: delete the old policy, make a new one. The new policy gets a new id, and each job still asks for the old id. Two moved blocks tell Terraform that it is the same policy."),
+      h("p", {}, "Terraform reads the new name as: delete the old policy, make a new one. The new policy gets a new id, and each job still asks for the old id. A moved block tells Terraform that it is the same policy."),
       code(text), toggle(u, d, "moved", "Add the moved blocks", "Take the moved blocks out")));
   }
   if (u.lost_access.length) {
@@ -283,7 +290,7 @@ function jobCard(u, d, j) {
   const fix = j.fix;
   return h("article", { className: "job " + j.status },
     h("h4", {}, j.name, h("span", { className: "pill " + (j.status === "refused" ? "held" : j.status === "passes" ? "ship" : "") }, WORD[j.status])),
-    h("p", { className: "meta" }, `Job ${j.job_id}. ${time}. Runs as ${j.runs_as || "unknown"}. `, j.bundle ? "Managed by a bundle. " : "", j.paused ? "Paused." : ""),
+    h("p", { className: "meta" }, `Job ${j.job_id}. ${time}. ${j.runs_as ? `Runs as ${j.runs_as}.` : "The file does not say who it runs as."} `, j.bundle ? "Managed by a bundle. " : "", j.paused ? "Paused." : ""),
     j.paused && j.status === "refused" && h("p", {}, "Paused, so it does not block the release. It would be refused when somebody resumes it."),
     j.status === "already" && h("p", {}, "The live policy refuses this job too. The plan does not make it worse, so it does not block the release."),
     j.findings.map((f) => finding(u, d, j, f)),
@@ -368,6 +375,8 @@ function drawRelease() {
 /* -- the visitor's own files ------------------------------------------------------------------------------- */
 
 function openForm() {
+  asked++; // an answer that is still on its way must not draw over the form
+  main.removeAttribute("aria-busy");
   form = { unit: "", plan: "", jobs: "", groups: "", production: true, ...state.workspaces?.[0] };
   drawForm();
 }
@@ -390,11 +399,11 @@ function drawForm() {
     h("div", { className: "field" }, h("label", { htmlFor: "own-unit" }, "Terragrunt unit or workspace name"),
       h("input", { id: "own-unit", type: "text", maxLength: 200, value: form.unit, oninput: (e) => { form.unit = e.target.value; } })),
     area("plan", "Plan JSON", "From terraform show -json tfplan, or tfplan.json from terragrunt run --all --json-out-dir."),
-    area("jobs", "Job list", "From databricks jobs list --expand-tasks -o json"),
+    area("jobs", "Job list", "From databricks jobs list --expand-tasks -o json. That list leaves out who a job runs as. If the plan changes who may use the policy, add run_as_user_name from databricks jobs get."),
     area("groups", "Groups, if the plan changes who may use the policy", '{"group name": ["member", "member"]}'),
     h("p", { id: "form-error", className: "why", role: "alert" }),
     h("div", { className: "row start" }, h("button", { type: "submit", className: "primary", id: "run-own" }, "Check this plan"),
-      h("button", { type: "button", onclick: () => { form = null; if (result) draw(); else refresh(); } }, "Back"))));
+      h("button", { type: "button", onclick: () => { location.hash = "#workspaces"; } }, "Back"))));
   window.scrollTo(0, 0);
 }
 
@@ -417,18 +426,27 @@ async function submitForm(e) {
   order = [];
   $("#form-error").textContent = "Checking…";
   // The form stays as it is until the answer is good.
+  const send = $("#run-own");
+  send.disabled = true;
   const problem = await refresh("Your plan is checked.");
+  send.disabled = false;
   if (problem) { [state, order] = before; save(); return; }
-  if (problem === "") { form = null; window.scrollTo(0, 0); }
+  if (problem === "") { form = null; location.hash = "#workspaces"; window.scrollTo(0, 0); }
 }
 
-$("#own").addEventListener("click", openForm);
+$("#own").addEventListener("click", () => { if (location.hash !== "#own") location.hash = "#own"; });
 $("#reset").addEventListener("click", () => {
   state = fresh(); form = null; order = [];
-  if (location.hash === "#release") history.replaceState(null, "", "#workspaces");
+  if (location.hash) history.replaceState(null, "", "#workspaces");
   refresh("The sample is back as it was.").then(() => window.scrollTo(0, 0));
 });
-window.addEventListener("hashchange", () => { form = null; if (result) { draw(); window.scrollTo({ top: Math.min(window.scrollY, main.offsetTop) }); } });
+/** The form has an address of its own, so that Back leaves the form and not the site. */
+window.addEventListener("hashchange", () => {
+  if (location.hash === "#own") { openForm(); return; }
+  const left = form;
+  form = null;
+  if (result && !left) { draw(); window.scrollTo({ top: Math.min(window.scrollY, main.offsetTop) }); } else refresh();
+});
 
 try { state = { ...fresh(), ...JSON.parse(sessionStorage.getItem(KEY) || "{}") }; } catch { state = fresh(); }
-refresh();
+if (location.hash === "#own") openForm(); else refresh();
