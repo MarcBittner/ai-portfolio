@@ -29,6 +29,7 @@ class Case:
     true_error: np.ndarray  # % of range
     measured: np.ndarray
     limit: np.ndarray
+    gauge_was_off: np.ndarray  # for each instrument, on the day it was tested
 
 
 def make_case(kind: str, seed: int) -> Case:
@@ -58,6 +59,7 @@ def make_case(kind: str, seed: int) -> Case:
     return Case(
         kind, diff[:BASELINE_DAYS], diff[BASELINE_DAYS:], common[:BASELINE_DAYS], common[BASELINE_DAYS:],
         start, float(gauge_low.max()), test_day[passed], true_error[passed], measured[passed], limit[passed],
+        gauge_low[test_day[passed]] > 0,
     )
 
 
