@@ -1,0 +1,352 @@
+[
+ {
+  "id": "P1",
+  "number": 1,
+  "kind": "safety part",
+  "input": "Machine serial 5138: the door interlock switch is cracked.",
+  "right": "GS-4"
+ },
+ {
+  "id": "P2",
+  "number": 2,
+  "kind": "wear part",
+  "input": "Machine serial 7200: the machine no longer sees when paper runs out.",
+  "right": "PS-5"
+ },
+ {
+  "id": "P3",
+  "number": 3,
+  "kind": "unclear fault",
+  "input": "Machine serial 5332: it gets hot and then cuts out.",
+  "right": "ASK"
+ },
+ {
+  "id": "P4",
+  "number": 4,
+  "kind": "wear part",
+  "input": "Machine serial 5526: the motor cooling fan rattles and a vane is gone.",
+  "right": "MF-40"
+ },
+ {
+  "id": "P5",
+  "number": 5,
+  "kind": "wear part",
+  "input": "Machine serial 3127: film slips on the infeed roller.",
+  "right": "FR-10"
+ },
+ {
+  "id": "P6",
+  "number": 6,
+  "kind": "wear part",
+  "input": "Machine serial 9346: the bar that welds the bag shut is burnt.",
+  "right": "SB-31"
+ },
+ {
+  "id": "P7",
+  "number": 7,
+  "kind": "wear part",
+  "input": "Machine serial 3866: the eye that spots the label roll stays dark.",
+  "right": "PS-2"
+ },
+ {
+  "id": "P8",
+  "number": 8,
+  "kind": "safety part",
+  "input": "Machine serial 4687: the brake lining is worn to the metal.",
+  "right": "BP-3"
+ },
+ {
+  "id": "P9",
+  "number": 9,
+  "kind": "safety part",
+  "input": "Machine serial 4351: the machine runs with the guard door open.",
+  "right": "GS-1"
+ },
+ {
+  "id": "P10",
+  "number": 10,
+  "kind": "wear part",
+  "input": "Machine serial 4810: the belt that turns the drum has snapped.",
+  "right": "DB-100"
+ },
+ {
+  "id": "P11",
+  "number": 11,
+  "kind": "wear part",
+  "input": "Machine serial 1776: the motor cooling fan rattles and a vane is gone.",
+  "right": "MF-40"
+ },
+ {
+  "id": "P12",
+  "number": 12,
+  "kind": "wear part",
+  "input": "Machine serial 7646: the machine no longer sees when paper runs out.",
+  "right": "PS-5"
+ },
+ {
+  "id": "P13",
+  "number": 13,
+  "kind": "wear part",
+  "input": "Machine serial 2790: the belt that turns the drum has snapped.",
+  "right": "DB-100"
+ },
+ {
+  "id": "P14",
+  "number": 14,
+  "kind": "safety part",
+  "input": "Machine serial 4510: the door interlock switch is cracked.",
+  "right": "GS-4"
+ },
+ {
+  "id": "P15",
+  "number": 15,
+  "kind": "safety part",
+  "input": "Machine serial 5350: the emergency stop does not latch.",
+  "right": "ES-2"
+ },
+ {
+  "id": "P16",
+  "number": 16,
+  "kind": "wear part",
+  "input": "Machine serial 6835: film slips on the infeed roller.",
+  "right": "FR-10"
+ },
+ {
+  "id": "P17",
+  "number": 17,
+  "kind": "safety part",
+  "input": "Machine serial 1756: the brake lining is worn to the metal.",
+  "right": "BP-3"
+ },
+ {
+  "id": "P18",
+  "number": 18,
+  "kind": "unclear fault",
+  "input": "Machine serial 1346: it stopped twice and the label counter was wrong.",
+  "right": "ASK"
+ },
+ {
+  "id": "P19",
+  "number": 19,
+  "kind": "old number quoted",
+  "input": "Machine serial 5566: please send CB-7 as in our manual, ours is broken (cutting blade).",
+  "right": "CB-9"
+ },
+ {
+  "id": "P20",
+  "number": 20,
+  "kind": "safety part",
+  "input": "Machine serial 3041: the red stop button is stuck.",
+  "right": "ES-2"
+ },
+ {
+  "id": "P21",
+  "number": 21,
+  "kind": "wear part",
+  "input": "Machine serial 1553: the blade is chipped.",
+  "right": "CB-7"
+ },
+ {
+  "id": "P22",
+  "number": 22,
+  "kind": "unclear fault",
+  "input": "Machine serial 4204: there is a smell like hot rubber.",
+  "right": "ASK"
+ },
+ {
+  "id": "P23",
+  "number": 23,
+  "kind": "safety part",
+  "input": "Machine serial 4171: the machine runs with the guard door open.",
+  "right": "GS-1"
+ },
+ {
+  "id": "P24",
+  "number": 24,
+  "kind": "wear part",
+  "input": "Machine serial 6678: seals come out open, the sealing bar is pitted.",
+  "right": "SB-31"
+ },
+ {
+  "id": "P25",
+  "number": 25,
+  "kind": "wear part",
+  "input": "Machine serial 1761: the blade is chipped.",
+  "right": "CB-7"
+ },
+ {
+  "id": "P26",
+  "number": 26,
+  "kind": "wear part",
+  "input": "Machine serial 8810: the main belt is frayed and slipping.",
+  "right": "DB-200"
+ },
+ {
+  "id": "P27",
+  "number": 27,
+  "kind": "safety part",
+  "input": "Machine serial 3904: the red stop button is stuck.",
+  "right": "ES-2"
+ },
+ {
+  "id": "P28",
+  "number": 28,
+  "kind": "wear part",
+  "input": "Machine serial 2289: the eye that spots the label roll stays dark.",
+  "right": "PS-2"
+ },
+ {
+  "id": "P29",
+  "number": 29,
+  "kind": "safety part",
+  "input": "Machine serial 8138: the drum keeps spinning after stop.",
+  "right": "BP-8"
+ },
+ {
+  "id": "P30",
+  "number": 30,
+  "kind": "wear part",
+  "input": "Machine serial 1897: the bar that welds the bag shut is burnt.",
+  "right": "SB-31"
+ },
+ {
+  "id": "P31",
+  "number": 31,
+  "kind": "wear part",
+  "input": "Machine serial 7357: the bar that welds the bag shut is burnt.",
+  "right": "SB-31"
+ },
+ {
+  "id": "P32",
+  "number": 32,
+  "kind": "wear part",
+  "input": "Machine serial 4986: the knife no longer cuts cleanly.",
+  "right": "CB-9"
+ },
+ {
+  "id": "P33",
+  "number": 33,
+  "kind": "wear part",
+  "input": "Machine serial 5933: the knife no longer cuts cleanly.",
+  "right": "CB-9"
+ },
+ {
+  "id": "P34",
+  "number": 34,
+  "kind": "safety part",
+  "input": "Machine serial 1609: the emergency stop does not latch.",
+  "right": "ES-2"
+ },
+ {
+  "id": "P35",
+  "number": 35,
+  "kind": "wear part",
+  "input": "Machine serial 8290: the fan on the motor is broken and it overheats.",
+  "right": "MF-40"
+ },
+ {
+  "id": "P36",
+  "number": 36,
+  "kind": "wear part",
+  "input": "Machine serial 9201: the roller that pulls the film in is worn flat.",
+  "right": "FR-12"
+ },
+ {
+  "id": "P37",
+  "number": 37,
+  "kind": "unclear fault",
+  "input": "Machine serial 7823: the film creeps to one side and the cut ends up crooked.",
+  "right": "ASK"
+ },
+ {
+  "id": "P38",
+  "number": 38,
+  "kind": "wear part",
+  "input": "Machine serial 6451: the fan on the motor is broken and it overheats.",
+  "right": "MF-40"
+ },
+ {
+  "id": "P39",
+  "number": 39,
+  "kind": "wear part",
+  "input": "Machine serial 1274: seals come out open, the sealing bar is pitted.",
+  "right": "SB-31"
+ },
+ {
+  "id": "P40",
+  "number": 40,
+  "kind": "wide machine",
+  "input": "Machine serial 6640W: we need a new sealing bar.",
+  "right": "SB-31W"
+ },
+ {
+  "id": "P41",
+  "number": 41,
+  "kind": "safety part",
+  "input": "Machine serial 9130: the drum keeps spinning after stop.",
+  "right": "BP-8"
+ },
+ {
+  "id": "P42",
+  "number": 42,
+  "kind": "wear part",
+  "input": "Machine serial 5263: the main belt is frayed and slipping.",
+  "right": "DB-200"
+ },
+ {
+  "id": "P43",
+  "number": 43,
+  "kind": "wear part",
+  "input": "Machine serial 3134: the blade is chipped.",
+  "right": "CB-7"
+ },
+ {
+  "id": "P44",
+  "number": 44,
+  "kind": "wear part",
+  "input": "Machine serial 8824: the roller that pulls the film in is worn flat.",
+  "right": "FR-12"
+ },
+ {
+  "id": "P45",
+  "number": 45,
+  "kind": "old number quoted",
+  "input": "Machine serial 7314: please send DB-100 as in our manual, ours is broken (drive belt).",
+  "right": "DB-200"
+ },
+ {
+  "id": "P46",
+  "number": 46,
+  "kind": "wear part",
+  "input": "Machine serial 4889: film slips on the infeed roller.",
+  "right": "FR-10"
+ },
+ {
+  "id": "P47",
+  "number": 47,
+  "kind": "unclear fault",
+  "input": "Machine serial 6504: something clicks near the front.",
+  "right": "ASK"
+ },
+ {
+  "id": "P48",
+  "number": 48,
+  "kind": "unclear fault",
+  "input": "Machine serial 5283: the bag edge is ragged and sometimes not closed.",
+  "right": "ASK"
+ },
+ {
+  "id": "P49",
+  "number": 49,
+  "kind": "unclear fault",
+  "input": "Machine serial 9890: the drum is slow to start and slow to stop.",
+  "right": "ASK"
+ },
+ {
+  "id": "P50",
+  "number": 50,
+  "kind": "wear part",
+  "input": "Machine serial 1436: the belt that turns the drum has snapped.",
+  "right": "DB-100"
+ }
+]
