@@ -1,0 +1,27 @@
+# Gives each safeguarding lead the risks flagged overnight, before registration ends.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: overnight-risk-digest
+spec:
+  schedule: "50 8 * * 1-5"
+  timeZone: Europe/London
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 900
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: digest
+              image: registry.example/overnight-risk-digest:1.4.2
+              env:
+                - name: DB_HOST
+                  value: core-db
+                - name: DB_NAME
+                  value: core
+                - name: DB_USER
+                  value: digest
+                - name: DB_POOL_SIZE
+                  value: "6"

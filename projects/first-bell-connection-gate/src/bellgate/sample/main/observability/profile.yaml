@@ -1,0 +1,19 @@
+# What the manifests cannot say. Read from traces, the profiler and pg_stat_activity.
+day: 2027-01-11
+timezone: Europe/London
+database:
+  other_sessions: 9        # exporter, migrations, people
+  restart_seconds: 120     # last restart, from the first lost query to the first answer
+services:
+  filter-api:
+    cpu_ms_per_request: 4
+    db_ms_per_request: 20  # time one request holds a connection
+    ready_seconds: 45
+  classroom-api:
+    cpu_ms_per_request: 5
+    db_ms_per_request: 20
+    ready_seconds: 30
+  risk-alerts-worker:
+    session_features: [LISTEN]
+  overnight-risk-digest:
+    run_minutes: 10
