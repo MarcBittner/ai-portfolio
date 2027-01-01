@@ -72,7 +72,9 @@ def reason(i: Idea) -> str:
                 else "More sites alone would not settle it.")
         return "In the best three in {top} of 100 simulated runs. " + more
     if i.through == "changed" and i.log.share < SMALL_SHARE:
-        return "Accurate, but it changed {changed} of {suggested} plans. It would need about {needed}."
+        need = ("No share of changed plans would earn it a place." if figures(i.id)["needed"] == "no share"
+                else "To earn a place: about {needed}.")
+        return "Accurate, but it changed {changed} of {suggested} plans. " + need
     if i.info.get("named_hours") == 0:
         return "Saves {hours} hours a year, but no post, overtime or contract ends."
     if i.m.before_after > 0 and i.m.without >= 0.6 * i.m.before_after:
