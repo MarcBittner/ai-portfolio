@@ -19,7 +19,6 @@ export function App() {
   const [busy, setBusy] = useState("Starting PostgreSQL in your browser");
   const [problem, setProblem] = useState<Problem | null>(null);
   const [stage, setStage] = useState<Stage>("built");
-  const [written, setWritten] = useState<Repair | null>(null);
   const [draft, setDraft] = useState(saved.repair);
   const [ownOpen, setOwnOpen] = useState(false);
   const [ownSql, setOwnSql] = useState(untouched(saved) ? "" : saved.sql);
@@ -48,7 +47,7 @@ export function App() {
         setRun({ base: null, after: null, ms: 0, bundled: false });
         setProblem(o.problem);
         setBusy("");
-        return null;
+        return "prototype" as const;
       }
       base = o.result;
       ms += o.ms;
@@ -59,16 +58,17 @@ export function App() {
       }
     }
     let after: RunResult | null = null;
+    let failed = false;
     if (next.repair.trim()) {
       const o = await runInWorker({ ...input, agreement: base.agreement, repair: next.repair });
       if (mine !== turn.current) return null;
-      if ("problem" in o) setProblem(o.problem);
+      if ("problem" in o) { setProblem(o.problem); failed = true; }
       else { after = o.result; ms += o.ms; }
     }
     setRun({ base, after, ms, bundled: false });
     setStage(after ? "repaired" : "built");
     setBusy("");
-    return base;
+    return failed ? "repair" as const : "done" as const;
   }, []);
 
   useEffect(() => { void check(restore(), "Starting PostgreSQL in your browser"); }, [check]);
@@ -83,9 +83,8 @@ export function App() {
 
   const tryRepair = async (sql: string, source: RepairSource, detail: Repair | null) => {
     setDraft(sql);
-    setWritten(detail);
-    await check({ ...saved, repair: sql, repairSource: source, repairFor: JSON.stringify(run.base?.agreement) }, "Trying the repair on a copy", run.bundled ? null : run.base);
-    scroll(top);
+    const end = await check({ ...saved, written: detail, repair: sql, repairSource: source, repairFor: JSON.stringify(run.base?.agreement) }, "Trying the repair on a copy", run.bundled ? null : run.base);
+    if (end) scroll(end === "repair" ? repairAt : top);
   };
   const useQuick = () => run.base && void tryRepair(quickFix(run.base.schema), "quick", null);
   const useWritten = () => {
@@ -95,25 +94,26 @@ export function App() {
   };
   const dropRepair = () => {
     setDraft("");
-    setWritten(null);
-    void check({ ...saved, repair: "", repairSource: "none" }, "Going back to the prototype as built", run.bundled ? null : run.base);
+    void check({ ...saved, repair: "", repairSource: "none", written: null }, "Going back to the prototype as built", run.bundled ? null : run.base);
   };
   const changeAgreement = (a: Agreement) => void check({ ...saved, agreement: a }, "Trying the changed agreement");
   const reset = () => {
-    setDraft(""); setWritten(null); setOwnOpen(false); setOwnSql(""); setOwnGrant(true); setOpenFinding("");
+    setDraft(""); setOwnOpen(false); setOwnSql(""); setOwnGrant(true); setOpenFinding("");
     setRun({ base: FIRST, after: null, ms: 0, bundled: true });
     setStage("built");
     void check(SAMPLE, "Running the sample again");
     window.scrollTo({ top: 0 });
   };
   const checkOwn = () => {
-    setDraft(""); setWritten(null); setOpenFinding("");
+    setDraft(""); setOpenFinding("");
     void check({ ...SAMPLE, name: "Your prototype", sql: ownSql, agreement: null, autoGrant: ownGrant, live: saved.live }, "Building your database")
-      .then((ok) => { if (ok) scroll(top); });
+      .then((end) => { if (end) scroll(top); });
   };
   const openOwn = () => { setOwnOpen(true); scroll(ownAt); };
+  const { written } = saved;
   const isSample = saved.name === SAMPLE.name;
   const unkept = stage === "repaired" && saved.repairSource === "written" && !!run.after && run.after.report.findings.length > 0;
+  const clash = unkept && run.after!.report.findings.every((f) => f.clash);
   const stale = unkept && saved.repairFor !== JSON.stringify(run.base?.agreement);
   const note = shown && decision && agreement ? launchNote(saved.name, decision, shown.report, agreement, stage === "repaired" ? written : null) : "";
 
@@ -122,8 +122,9 @@ export function App() {
       <header>
         <h1>Can this prototype go live?</h1>
         <p>
-          A colleague built it with an AI coding tool on Supabase. Before educators use it, this page builds its database in your
+          For the engineer who has to say yes or no to a colleague's AI-built Supabase prototype. This page builds its database in your
           browser, tries to get in as a visitor, an educator and your own staff, and compares what they reach with what you agreed.
+          Each thing one person may or may not do is a promise.{isSample && !run.after ? " Start with \"Show the proof\"." : ""}
         </p>
         <div className="bar">
           <span className="what"><b>{saved.name}</b>{isSample ? " (sample, all invented)" : " (your SQL, kept in this tab)"}</span>
@@ -146,7 +147,7 @@ export function App() {
         </div>
       )}
 
-      {problem && problem.where !== "repair" && <Trouble p={problem} onFix={problem.where === "prototype" && !isSample ? openOwn : undefined} />}
+      {problem && problem.where !== "repair" && <Trouble p={problem} onFix={!isSample ? openOwn : undefined} />}
 
       {decision && count && shown && (
         <section className={`verdict ${decision.verdict}`} aria-live="polite">
@@ -160,7 +161,8 @@ export function App() {
           {stage === "repaired" && broke.map((f) => <p className="worst" key={f.id}>New: {f.title}.</p>)}
           {!(stage === "repaired" && broke.length) && shown.report.findings[0] && <p className="worst">{shown.report.findings[0].title}</p>}
           {stale && <p className="moved">The repair was written for the earlier agreement. Press "Write the repair" again.</p>}
-          {unkept && !stale && <p className="moved">The repair follows the agreement, but no set of rules can keep this part of it. "Show the proof" says why. Change the agreement below.</p>}
+          {clash && !stale && <p className="moved">The repair follows the agreement, but row rules cannot keep this part of it. "Show the proof" says why. Change the agreement below.</p>}
+          {unkept && !stale && !clash && <p className="moved">The written repair does not keep every promise. "Show the proof" says what is left. Correct the agreement, or edit the SQL.</p>}
           <div className="acts">
             {shown.report.findings[0] && (
               <button className="main" onClick={() => { setOpenFinding(shown.report.findings[0].id); scroll(findingsAt); }}>Show the proof</button>
@@ -181,8 +183,8 @@ export function App() {
         </section>
       )}
       <p className="status" role="status">
-        {busy ? <><span className="spin" aria-hidden="true" /> {busy}…{run.bundled && run.base ? " Until it is done you see the result of the run made when this page was built." : ""}</>
-          : shown ? `Checked just now in your browser in ${(run.ms / 1000).toFixed(1)} s: ${shown.report.requests} requests as ${shown.report.people.length} people, each undone again.` : ""}
+        {busy ? <><span className="spin" aria-hidden="true" /> {busy}…{run.bundled && run.base ? " Until it is done you see a stored result of the same sample." : ""}</>
+          : shown ? `Checked in your browser${run.ms ? ` in ${(run.ms / 1000).toFixed(1)} s` : ""}: ${shown.report.requests} requests as ${shown.report.people.length} people, each undone again.` : ""}
       </p>
 
       {shown && agreement && <>
@@ -198,6 +200,7 @@ export function App() {
         )}
         <section ref={findingsAt} className="anchor">
           <h2>What is wrong, worst first</h2>
+          {saved.autoGrant && <p className="fine">Assumed: the project gives new tables to the public key by itself, the Supabase default until 30 May 2026. {isSample ? "The sample is such a project." : "If yours does not, untick that under \"Check your own SQL\"."}</p>}
           <Findings report={shown.report} open={openFinding} onOpen={setOpenFinding}
             answered={saved.answered} onAnswer={(id, yes) => {
               const n = { ...saved, answered: yes ? [...saved.answered, id] : saved.answered.filter((x) => x !== id) };
@@ -206,7 +209,7 @@ export function App() {
         </section>
         <section>
           <h2>Who may do what</h2>
-          <AccessGrid result={shown} agreement={agreement} onChange={changeAgreement} busy={!!busy} />
+          <AccessGrid result={shown} agreement={agreement} onChange={changeAgreement} busy={!!busy} decision={decision?.headline ?? ""} onDecision={() => scroll(top)} />
         </section>
       </>}
 
@@ -262,7 +265,7 @@ export function App() {
           <textarea id="own" spellCheck={false} rows={12} value={ownSql} onChange={(e) => setOwnSql(e.target.value)} placeholder="create table ..." />
           <label className="tick">
             <input type="checkbox" checked={ownGrant} onChange={(e) => setOwnGrant(e.target.checked)} />
-            <span>The project gives new tables to the public key by itself (the default for projects made before 30 May 2026)</span>
+            <span>The project gives new tables to the public key by itself (the default for projects made before 30 May 2026; Supabase announced the end of it for older ones from 30 October 2026)</span>
           </label>
           <div className="acts">
             <button className="main" disabled={!!busy || !ownSql.trim()} onClick={checkOwn}>Check this SQL</button>
@@ -284,7 +287,8 @@ export function App() {
       <footer>
         <p>
           This checks tables and views in the schema "public". It does not look at files, Edge Functions, sign-up settings, keys in the page or hosting. Writes are tried on up to
-          6 rows a person may touch and 6 they may not, per table.
+          6 rows a person may touch and 6 they may not, per table. It tries two educators and one staff account: a rule that opens only for
+          certain values, such as one grade or one email domain, shows a leak only if the sample rows have them.
         </p>
       </footer>
     </main>

@@ -1,4 +1,5 @@
 import type { Report } from "../engine/types";
+import { readable } from "./order";
 
 interface Props { report: Report; open: string; onOpen: (id: string) => void; answered: string[]; onAnswer: (id: string, yes: boolean) => void }
 
@@ -24,8 +25,8 @@ export function Findings({ report, open, onOpen, answered, onAnswer }: Props) {
               {f.evidence.rows.length > 0 && (
                 <div className="wide">
                   <table>
-                    <thead><tr>{Object.keys(f.evidence.rows[0]).map((k) => <th key={k}>{k}</th>)}</tr></thead>
-                    <tbody>{f.evidence.rows.map((r, i) => <tr key={i}>{Object.values(r).map((v, j) => <td key={j}>{v ?? "-"}</td>)}</tr>)}</tbody>
+                    <thead><tr>{readable(f.evidence.rows).map((k) => <th key={k}>{k}</th>)}</tr></thead>
+                    <tbody>{f.evidence.rows.map((r, i) => <tr key={i}>{readable(f.evidence.rows).map((k) => <td key={k}>{r[k] ?? "-"}</td>)}</tr>)}</tbody>
                   </table>
                 </div>
               )}

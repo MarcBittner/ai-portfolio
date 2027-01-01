@@ -44,6 +44,14 @@ describe("the decision", () => {
     expect([draft.verdict, draft.headline]).toEqual(["go", "Ready to ship once this repair is in, as far as the database goes"]);
   });
 
+  it("does not ask for the repair again when the agreement contradicts itself", () => {
+    const r = report([{ ...finding("leak", "staff", true), clash: true }]);
+    const d = decide(r, SAMPLE_AGREEMENT, false, [], r);
+    expect(d.verdict).toBe("stop");
+    expect(d.next.join(" ")).toContain("change the agreement");
+    expect(d.next.join(" ")).not.toContain("Write the repair");
+  });
+
   it("counts what a repair closed, left open and broke", () => {
     const before = report([], [cell("a", "leak"), cell("b", "leak"), cell("c", "kept"), cell("d", "leak")]);
     const after = report([], [cell("a", "kept"), cell("b", "lockout"), cell("c", "lockout"), cell("d", "leak")]);

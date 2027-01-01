@@ -13,6 +13,9 @@ async function newUser(db: PGlite, email: string): Promise<string> {
   return rows[0].id;
 }
 
+/** Two colleagues usually have these in common. Invented rows share them, so a rule like "same school" shows what it opens. */
+const SHARED = /school|district|organi[sz]ation|^org|tenant|team|group|region|site/;
+
 /** A plausible value for a column nobody gave us. `n` keeps unique columns apart. */
 function sampleValue(c: Column, n: number): string | null {
   const said = c.checks.flatMap((k) => [...k.matchAll(/'((?:[^']|'')*)'/g)].map((m) => m[1]));
@@ -26,7 +29,7 @@ function sampleValue(c: Column, n: number): string | null {
   if (/^time/.test(t)) return "09:00";
   if (/^jsonb?$/.test(t)) return "{}";
   if (t.endsWith("[]")) return "{}";
-  if (/^(text|character|citext)/.test(t)) return /email/.test(c.name) ? `sample${n}@example.org` : `Sample ${n}`;
+  if (/^(text|character|citext)/.test(t)) return /email/.test(c.name) ? `sample${n}@example.org` : !c.unique && SHARED.test(c.name) ? `Sample ${c.name}` : `Sample ${n}`;
   return null;
 }
 

@@ -53,7 +53,9 @@ function judge(r: Report, a: Agreement, live: boolean, answered: string[], repai
     return { verdict: "today", headline: "Keep it up, repair it today", because: `The open tables are not marked as personal data, so this is a fault and not yet an incident. ${counts}`, next: ["Apply the repair today and run this check again.", "Look once more whether the open tables hold anything about a person. If they do, mark them: the advice changes."] };
   }
   if (leaks.length) {
-    return { verdict: "stop", headline: "Do not ship", because: counts, next: ["Agree with the product manager that the list below is right.", "Write the repair, try it here, then apply it to the project.", "Nobody has to be told: no real person is in it yet."] };
+    return { verdict: "stop", headline: "Do not ship", because: counts, next: repaired && r.findings.every((f) => f.clash)
+      ? [`Decide with the product manager who may read ${[...new Set(leaks.map((f) => f.table))].join(", ")}. If these people may, change the agreement. If not, change or drop the view.`, "Nobody has to be told: no real person is in it yet."]
+      : ["Agree with the product manager that the list below is right.", "Write the repair, try it here, then apply it to the project.", "Nobody has to be told: no real person is in it yet."] };
   }
   if (locks.length) {
     return live

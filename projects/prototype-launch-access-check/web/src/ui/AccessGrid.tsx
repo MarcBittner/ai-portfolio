@@ -9,9 +9,9 @@ const HEAD: Record<Role, [string, string]> = {
 };
 const STATUS = { kept: "", leak: "leak", lockout: "locked out", both: "leak and locked out", unproven: "not tried" } as const;
 
-interface Props { result: RunResult; agreement: Agreement; onChange: (a: Agreement) => void; busy: boolean }
+interface Props { result: RunResult; agreement: Agreement; onChange: (a: Agreement) => void; busy: boolean; decision: string; onDecision: () => void }
 
-export function AccessGrid({ result, agreement, onChange, busy }: Props) {
+export function AccessGrid({ result, agreement, onChange, busy, decision, onDecision }: Props) {
   const [picked, setPicked] = useState<{ table: string; role: Role; action: Cell["action"] } | null>(null);
   const { schema, report } = result;
   const tables = Object.keys(result.agreement.rules).filter((t) => agreement.rules[t]);
@@ -78,6 +78,7 @@ export function AccessGrid({ result, agreement, onChange, busy }: Props) {
                   </select>
                 </label>
                 <p className="fine">{outcome(cell)}</p>
+                <div className="now" role="status">{busy ? "Trying it..." : <><span>Decision now: <b>{decision}</b></span><button onClick={onDecision}>Go to the decision</button></>}</div>
                 <label>A row belongs to a person through:{" "}
                   <select disabled={busy} value={JSON.stringify(rule.link)} onChange={(e) => {
                     const link = JSON.parse(e.target.value) as Rule["link"];

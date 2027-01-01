@@ -1,4 +1,5 @@
 import type { RunResult } from "../engine/run";
+import type { Repair } from "../engine/repair";
 import { SAMPLE_AGREEMENT, SAMPLE_SQL } from "../engine/sample";
 import type { Agreement } from "../engine/types";
 
@@ -13,11 +14,13 @@ export interface Saved {
   repairSource: RepairSource;
   /** The agreement the repair was written from. */
   repairFor: string;
+  /** What the written repair changes, kept so that a reload still shows it. */
+  written: Repair | null;
   answered: string[];
 }
 
 export const SAMPLE: Saved = {
-  name: "Lesson planner pilot", sql: SAMPLE_SQL, agreement: SAMPLE_AGREEMENT, autoGrant: true, live: false, repair: "", repairSource: "none", repairFor: "", answered: [],
+  name: "Lesson planner pilot", sql: SAMPLE_SQL, agreement: SAMPLE_AGREEMENT, autoGrant: true, live: false, repair: "", repairSource: "none", repairFor: "", written: null, answered: [],
 };
 const KEY = "launch-access-check-1";
 

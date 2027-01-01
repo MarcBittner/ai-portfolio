@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { splitSql } from "../src/engine/split";
+import { readable } from "../src/ui/order";
 
 it("does not cut inside quotes, dollar quotes or comments, and keeps line numbers", () => {
   const sql = `\\restrict abc
@@ -18,4 +19,9 @@ it("survives text that never closes", () => {
   expect(splitSql("select 'abc").length).toBe(1);
   expect(splitSql("select $x$ abc").length).toBe(1);
   expect(splitSql("  ;; \n-- only a comment")).toEqual([]);
+});
+
+it("shows names before ids, so a phone shows what leaked", () => {
+  const id = "b0000000-0000-4000-8000-000000000001";
+  expect(readable([{ id, class_id: null, first_name: "Ines" }, { id, class_id: id, first_name: "Dao" }])).toEqual(["first_name", "id", "class_id"]);
 });

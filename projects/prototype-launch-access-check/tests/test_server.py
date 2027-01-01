@@ -48,3 +48,9 @@ def test_nothing_outside_the_built_page_is_served(client, path):
 @pytest.mark.parametrize("path", ["/", "/health", "/assets/a.wasm", "/anything"])
 def test_no_route_takes_data(client, method, path):
     assert client.request(method, path, content=b"create table a (id int)").status_code == 405
+
+
+def test_a_wrong_address_shows_the_way_back(client):
+    answer = client.get("/nope")
+    assert (answer.status_code, answer.headers["content-type"]) == (404, "text/html; charset=utf-8")
+    assert '<a href="/">' in answer.text and "nope" not in answer.text

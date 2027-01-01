@@ -213,9 +213,9 @@ export class Checker {
   private async openedBy(person: Person, r: Relation, action: Action, rows: Row[]): Promise<string> {
     const you = person.role === "visitor" ? "The public key reaches" : "Every account reaches";
     if (r.kind === "matview") return "A materialized view cannot have row rules. Whoever may read it reads all of it.";
-    if (r.kind === "view" && r.invoker) return `The view follows the rules of ${joinWords(r.reads)}, and those let this person read the rows. The agreement contradicts itself: allow it here too, or drop the view.`;
-    if (r.kind === "view") return "The view runs with its owner's rights, so the rules on the tables behind it do not apply to it. Supabase grants it to the public key like a table.";
-    if (!r.rls) return `Row level security was never switched on for this table. ${you} every row.`;
+    if (r.kind === "view" && r.invoker) return `The view follows the rules of ${joinWords(r.reads)}, and those let this person read the rows.`;
+    if (r.kind === "view") return "The view runs with its owner's rights, so the rules on the tables behind it do not apply to it. Only the grant on the view decides who gets in.";
+    if (!r.rls) return `Row level security is not switched on for this table. ${you} every row.`;
     const names: string[] = [];
     for (const p of this.rulesFor(r, person.role, action)) {
       const sql = action === "add" ? (p.check ?? p.using) : p.using;
@@ -300,8 +300,23 @@ export class Checker {
       }
       if (r.kind === "table") await this.special(r, rule, leaks.some((l) => l.action === "change"), base, extras, findings);
     }
+    this.settleViews(cells, findings);
     findings.sort((a, b) => b.weight - a.weight);
     return { cells, extras, findings };
+  }
+
+  /** A view that follows its tables leaks for one of two reasons: a table behind it leaks, or the agreement gives the table and not the view. */
+  private settleViews(cells: Cell[], findings: Finding[]) {
+    for (const f of findings.filter((x) => x.kind === "leak")) {
+      const view = this.schema.relations.find((r) => r.name === f.table)!;
+      if (view.kind !== "view" || !view.invoker) continue;
+      const open = view.reads.filter((t) => cells.some((c) => c.table === t && c.role === f.role && c.action === "read" && c.leaked));
+      if (open.length) f.why += ` They let too much through. Repair ${joinWords(open)} first.`;
+      else {
+        f.clash = true;
+        f.why += " The agreement contradicts itself: allow it here too, or change or drop the view.";
+      }
+    }
   }
 
   private statusOf(c: Cell, rule: Rule, odd: PgError | null): Status {

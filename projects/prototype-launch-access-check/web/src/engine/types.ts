@@ -101,6 +101,8 @@ export interface Finding {
   why: string;
   personal: boolean;
   weight: number;
+  /** The agreement asks for something row rules cannot give, so a new repair does not help. */
+  clash?: boolean;
   evidence: Evidence;
 }
 export interface Report {

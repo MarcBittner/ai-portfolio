@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, Response
 
 HEADERS = {
     # connect-src 'self' and a server without a writing route: pasted SQL has nowhere to go.
@@ -17,6 +17,11 @@ HEADERS = {
 }
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
          ".wasm": "application/wasm", ".json": "application/json"}
+
+NOT_FOUND = (
+    '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+    '<title>No such page</title><h1>There is no such page</h1><p><a href="/">Go to the launch check</a></p></html>'
+)
 
 
 def create_app(dist: Path | None = None) -> FastAPI:
@@ -43,7 +48,7 @@ def create_app(dist: Path | None = None) -> FastAPI:
     def page(path: str, request: Request) -> Response:
         file = files.get(path or "index.html")
         if file is None:
-            return JSONResponse({"detail": "There is no such page. Start at /."}, status_code=404)
+            return HTMLResponse(NOT_FOUND, status_code=404)
         fixed = path.startswith("assets/")
         out = {"Cache-Control": "public, max-age=31536000, immutable" if fixed else "no-cache", "Vary": "Accept-Encoding"}
         accepted = {e.split(";")[0].strip() for e in request.headers.get("accept-encoding", "").split(",")}

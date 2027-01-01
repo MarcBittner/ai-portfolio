@@ -59,6 +59,29 @@ describe("SQL somebody pastes", () => {
     expect(after.report.findings.map((f) => f.title)).toEqual(["Staff cannot read rows in notes that the agreement gives them"].slice(1));
   });
 
+  it("blames the table behind a view before it blames the agreement", async () => {
+    const sql = (using: string) => `${NOTES} create policy r on notes for select using (${using});
+      create view note_list with (security_invoker = true) as select id, user_id, body from notes;`;
+    const view = async (s: string, a: Agreement | null = null) => (await check(s, a)).report.findings.find((f) => f.table === "note_list")!;
+    const open = await view(sql("true"));
+    expect(open.clash).toBeUndefined();
+    expect(open.why).toMatch(/Repair notes first/);
+    // Everybody may read the table, nobody may read the view over it: only the agreement can settle that.
+    const { agreement } = await check(sql("true"));
+    agreement.rules.notes.scopes.visitor.read = "all";
+    const clash = await view(sql("true"), agreement);
+    expect(clash.clash).toBe(true);
+    expect(clash.why).toMatch(/contradicts itself/);
+  });
+
+  it("shows that a same-school rule opens one educator's row to another", async () => {
+    const r = await check(`create table members (id uuid primary key references auth.users, school text not null, full_name text);
+      alter table members enable row level security;
+      create function my_school() returns text language sql stable security definer as 'select school from public.members where id = auth.uid()';
+      create policy colleagues on members for select to authenticated using (school = my_school());`);
+    expect(r.report.cells.find((c) => c.role === "educator" && c.action === "read")!.status).toBe("leak");
+  });
+
   it("says when rules run in a circle", async () => {
     const r = await check(`create table members (user_id uuid references auth.users, club int, primary key (user_id, club));
       alter table members enable row level security;

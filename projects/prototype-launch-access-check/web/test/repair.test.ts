@@ -55,7 +55,7 @@ describe("the written repair", () => {
     const [conflict, ...rest] = await rewrite(changed);
     expect(rest).toEqual([]);
     expect(conflict.id).toBe("leak-staff-class_progress");
-    expect(conflict.why).toMatch(/contradicts itself/);
+    expect([conflict.clash, conflict.why]).toEqual([true, expect.stringMatching(/contradicts itself/)]);
     changed.rules.class_progress.scopes.staff.read = "all";
     expect(await rewrite(changed)).toEqual([]);
   });
