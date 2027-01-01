@@ -30,6 +30,7 @@ def test_three_of_four_and_the_step_that_grew():
     assert "first shipment later" in result["sentence"]
     grown = [s["name"] for s in result["steps"]["steps"] if s["grown"]]
     assert grown == ["Approved or aid granted"]
+    assert any("Approved or aid granted" in p["text"] for p in result["points"])
 
 
 def test_training_adds_money_but_does_not_free_the_held_group():

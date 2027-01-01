@@ -5,7 +5,7 @@ import io
 import math
 from datetime import date, timedelta
 
-from formstart.data import CHECK_START, CUT, GROUPS, MONDAY, PILOT_END, TODAY_START, Case
+from formstart.data import CHECK_START, CUT, GROUPS, MONDAY, PILOT_END, STEPS, TODAY_START, Case
 from formstart.km import curve
 from formstart.rule import (
     BACK_LIMIT,
@@ -133,6 +133,18 @@ def _more_cases(row, pilot):
             "arrive": day(arrive), "judge": day(arrive + timedelta(days=DAY))}
 
 
+def _sent_back_during(cases, step):
+    """Share of all cases that were sent back while in this step."""
+    before = STEPS[STEPS.index(step) - 1]
+    hit = 0
+    for c in cases:
+        start = 0.0 if before == "received" else getattr(c, before)
+        end = getattr(c, step)
+        if c.sent_back is not None and start is not None and start <= c.sent_back:
+            hit += end is None or c.sent_back < end
+    return hit / len(cases)
+
+
 def _step_row(row, today, pilot, done):
     group = row["group"]
     before = steps([c for c in today if c.group == group])
@@ -144,14 +156,18 @@ def _step_row(row, today, pilot, done):
              for (name, a), (_, b) in zip(before, after, strict=True)]
     if grown:
         a, b = dict(before)[grown], dict(after)[grown]
-        text = f"The step that grew: {STEP_NAMES[grown]}, from {a:.1f} to {b:.1f} days on average."
+        was = _sent_back_during([c for c in today if c.group == group], grown)
+        now = _sent_back_during(pilot_of(pilot, group, done), grown)
+        text = (f"The step that grew: {STEP_NAMES[grown]}, from {a:.1f} to {b:.1f} days on average. Cases sent "
+                f"back during it: {pct(was)} today, {pct(now)} in the pilot.")
     else:
         text = "No step grew by half a day or more."
     return {"title": f"Where the time went: {NAMES[group][0].lower()}", "steps": items, "text": text,
+            "grown": STEP_NAMES.get(grown, ""),
             "note": "Average days in each step, counting up to 30 days, open cases included."}
 
 
-def _open_points(rows, done, more):
+def _open_points(rows, done, more, step_row):
     points = []
     if done != "training":
         points.append(("Evening team finishes its training. Until then its cases go on as today.",
@@ -165,8 +181,10 @@ def _open_points(rows, done, more):
             points.append((f"Keep a person checking income papers in the pilot and count the {name} group again.",
                            "Operations manager", more["judge"] if more else "Fri, Feb 12"))
         elif r["answer"] == "hold":
-            points.append((f"Find the cause for the {name} group and fix it: a missing or unreadable page must be "
-                           "asked for on day one.", "Product manager", "Fri, Jan 15"))
+            where = (f"why the step \u201c{step_row['grown']}\u201d grew"
+                     if step_row and step_row["grown"] else "what went wrong")
+            points.append((f"Find out {where} for the {name} group, fix it and count the group again.",
+                           "Product manager", "Fri, Jan 15"))
         elif r["answer"] == "tell":
             points.append((f"Run the pilot longer for the {name} group.", "Operations manager", "Fri, Jan 29"))
     if any(r["answer"] == "start" for r in rows):
@@ -268,7 +286,7 @@ def report(today: list[Case], pilot: list[Case], done, counted):
     # The group that does not start comes first in the step view; a Hold before a Too few.
     waiting = sorted((r for r in rows if r["answer"] != "start"), key=lambda r: r["answer"] != "hold")
     step_row = _step_row(waiting[0], today, pilot, done) if waiting else None
-    points = _open_points(rows, done, more)
+    points = _open_points(rows, done, more, step_row)
 
     def cells(figures):
         return {
