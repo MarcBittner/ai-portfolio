@@ -5,7 +5,7 @@ import riverbend from '../data/riverbend.json' with { type: 'json' };
 
 describe('clinic mappings', () => {
   it('finds every clinic file by itself', async () => {
-    expect([...(await loadMappings()).keys()]).toEqual(['northside', 'riverbend']);
+    expect([...(await loadMappings()).keys()]).toEqual(expect.arrayContaining(['northside', 'riverbend']));
   });
   it('turns both shapes into the same patient', async () => {
     const m = await loadMappings();

@@ -20,7 +20,7 @@ const daysApart = (x: string, y: string) => Math.abs(Date.parse(x) - Date.parse(
 
 const FIELDS: [string, keyof PatientRecord][] = [
   ['First name', 'given'], ['Middle name', 'middle'], ['Last name', 'family'], ['Born', 'born'],
-  ['Phone', 'phone'], ['Street', 'street'], ['Member no.', 'member'],
+  ['Phone', 'phone'], ['Street', 'street'], ['Insurance no.', 'member'],
 ];
 
 function fieldsOf(a: PatientRecord, b: PatientRecord): Field[] {
@@ -46,16 +46,16 @@ export function compare(a: PatientRecord, b: PatientRecord, loosen?: LoosenId): 
   const [m, n] = [norm(a.middle), norm(b.middle)];
   if (m && n && m[0] !== n[0]) return result('not_same', 'middle-name', 'Middle initials differ, so these are two people.');
   if (sameGiven && a.born === b.born && both(a.member, b.member)) {
-    return result('same', 'member-number', 'Same member number, birth date and first name: one person, even if the last name changed.');
+    return result('same', 'member-number', 'Same insurance member number, birth date and first name: one person, even if the last name changed.');
   }
   if (sameFamily) {
     if (dayOff) return result('same', 'loose-birth-date', 'Loosened: same name, birth dates one day apart.');
     if (skipGiven && !sameGiven) return result('same', 'loose-first-name', 'Loosened: same last name, birth date and phone.');
     if (loosen === 'name-dob-street' && both(a.street, b.street)) return result('same', 'loose-street', 'Loosened: same name, birth date and street.');
-    return result('ask', 'name-and-birth-date', 'Same name and birth date, but no shared member number. Twins can look like this, so a person decides.');
+    return result('ask', 'name-and-birth-date', 'Same name and birth date, but no shared insurance number. Twins can look like this, so a person decides.');
   }
   if (both(a.phone, b.phone) || both(a.street, b.street)) {
-    return result('ask', 'last-name-changed', 'Last name differs, no shared member number, same phone or street. It may have changed, so a person decides.');
+    return result('ask', 'last-name-changed', 'Last name differs, no shared insurance number, same phone or street. It may have changed, so a person decides.');
   }
   return result('not_same', 'no-match', 'Too little agrees to call this one person.');
 }

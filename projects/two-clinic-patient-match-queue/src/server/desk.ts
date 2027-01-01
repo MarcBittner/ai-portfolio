@@ -71,13 +71,24 @@ export function openDesk(db: Db, queue: Queue<JobData>, mappings: Map<string, Ma
 
   async function start(ws?: string) {
     const id = await createEmpty(ws);
-    for (const m of morningRun) await deliver(id, m.from, m.raw);
+    await send(id);
     return id;
   }
 
+  // The visit itself stays, so a page polling during the reset is not told it has expired.
   async function reset(ws: string) {
-    await forget(ws);
-    await start(ws);
+    await touch(ws);
+    for (const job of await jobsOf(ws)) await job.remove().catch(() => {});
+    await transaction(db, async (tx) => {
+      await tx.query('select pg_advisory_xact_lock(hashtext($1))', [ws]);
+      for (const table of ['message', 'applied', 'record', 'visit', 'link', 'log']) await tx.query(`delete from ${table} where ws=$1`, [ws]);
+      await tx.query('update workspace set chart_down=false, round=0, resend=null where id=$1', [ws]);
+    });
+    await send(ws);
+  }
+
+  async function send(ws: string) {
+    for (const m of morningRun) await deliver(ws, m.from, m.raw);
   }
 
   async function touch(ws: string) {
@@ -187,7 +198,7 @@ export function openDesk(db: Db, queue: Queue<JobData>, mappings: Map<string, Ma
     if (!Number.isSafeInteger(linkId)) throw new Refused('Unknown merge.', 422);
     await transaction(db, async (tx) => {
       await tx.query('select pg_advisory_xact_lock(hashtext($1))', [ws]);
-      const l = (await tx.query('update link set undone=true where id=$1 and ws=$2 and not undone returning *', [linkId, ws])).rows[0];
+      const l = (await tx.query('update link l set undone=true where id=$1 and ws=$2 and not undone and not exists (select 1 from link n where n.ws=l.ws and n.source=l.source and n.local_id=l.local_id and n.id>l.id and not n.undone) returning *', [linkId, ws])).rows[0];
       if (!l) throw new Refused('This merge is already taken apart.');
       // A merge made on arrival had no earlier chart, so it gets a new one; a held record goes back to waiting.
       let person: number | null = l.prev_person === null ? null : Number(l.prev_person);
@@ -211,7 +222,8 @@ export function openDesk(db: Db, queue: Queue<JobData>, mappings: Map<string, Ma
     const records = (await db.query('select source, local_id, data, person, held_against, held_rule from record where ws=$1 order by seq', [ws])).rows;
     const visits = (await db.query('select source, visit_id, local_id, day, reason, message_id, waited from visit where ws=$1 order by day', [ws])).rows;
     const messages = (await db.query('select source, message_id, kind, subject, stopped_reason, deliveries from message where ws=$1 order by seq', [ws])).rows;
-    const links = (await db.query('select id, source, local_id, by_whom, rule from link where ws=$1 and not undone order by id', [ws])).rows;
+    // Only the latest merge of a record can be taken apart, so only that one is listed.
+    const links = (await db.query('select * from (select distinct on (source, local_id) id, source, local_id, by_whom, rule from link where ws=$1 and not undone order by source, local_id, id desc) l order by id', [ws])).rows;
     const jobs = await jobsOf(ws);
 
     const recordOf = new Map(records.map((r) => [`${r.source}/${r.local_id}`, r]));
@@ -250,7 +262,8 @@ export function openDesk(db: Db, queue: Queue<JobData>, mappings: Map<string, Ma
         link: Number(l.id), by: l.by_whom as string, rule: l.rule as string,
         name: chart[0] ? fullName(chart[0].data) : fullName(r.data),
         records: chart.map((x) => ({ clinic: clinic(x.source), name: fullName(x.data) })),
-        visits: chart.flatMap((x) => visitsOf(x).map((v) => ({ clinic: clinic(x.source), day: v.day as string, reason: v.reason as string }))),
+        visits: chart.flatMap((x) => visitsOf(x).map((v) => ({ clinic: clinic(x.source), day: v.day as string, reason: v.reason as string })))
+          .sort((a, b) => a.day.localeCompare(b.day)),
       };
     }).filter((m) => m.records.length > 1 || m.by === 'person');
 

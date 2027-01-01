@@ -44,7 +44,7 @@ describe('compare', () => {
   });
   it('marks every field same, different or missing', () => {
     const marks = Object.fromEntries(compare(a(), b({ phone: '555-0199', member: undefined })).fields.map((f) => [f.label, f.mark]));
-    expect(marks).toMatchObject({ 'First name': 'same', 'Born': 'same', 'Phone': 'different', 'Member no.': 'missing', 'Street': 'same' });
+    expect(marks).toMatchObject({ 'First name': 'same', 'Born': 'same', 'Phone': 'different', 'Insurance no.': 'missing', 'Street': 'same' });
   });
 });
 
