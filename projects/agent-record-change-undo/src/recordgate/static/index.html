@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approve an AI agent's change, and take it back</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>An AI agent wants to change a customer record</h1>
+    <p>Two AI helpers (“agents”) tidy a made-up company list. A record is what the list says about one company.</p>
+    <p class="inout"><b>In:</b> a suggested change, why, and where it comes from. <b>Out:</b> you say yes or no. A yes can be taken back.</p>
+  </header>
+  <p id="tour" class="tour" hidden></p>
+  <p id="error" class="error" role="alert" hidden></p>
+  <section id="result" class="result" aria-live="polite" hidden></section>
+  <section id="card" class="card" aria-live="polite"></section>
+  <section id="payments"></section>
+  <section>
+    <h2 id="queue-title">Waiting changes</h2>
+    <ul id="queue" class="rows"></ul>
+  </section>
+  <section>
+    <h2>Log</h2>
+    <ol id="log" class="rows"></ol>
+  </section>
+  <section>
+    <h2>One meaning of “customer”</h2>
+    <p>Both agents read the same small file. Change the period and watch both answers and the waiting changes.</p>
+    <label>A customer paid in the last <select id="months"></select></label>
+    <pre id="file"></pre>
+    <p><b>Question to both agents:</b> how many of the companies are customers?</p>
+    <div id="answers" class="answers"></div>
+  </section>
+  <section>
+    <h2>The company list</h2>
+    <p id="today" class="small"></p>
+    <div class="scroll"><table>
+      <thead><tr><th>Company</th><th>Industry</th><th>Owner team</th><th>Status</th><th>Mailing</th><th>Last paid</th><th>Customer</th></tr></thead>
+      <tbody id="companies"></tbody>
+    </table></div>
+  </section>
+  <footer>
+    <p>All companies, teams and payments are made up. No mail is sent.</p>
+    <p>The agents’ suggestions are recorded answers of a Claude model. They arrive through an MCP server (Model Context Protocol, a standard way to give an AI tools). It has no tool that changes a record.</p>
+    <button id="reset" class="quiet">Reset sample data</button>
+  </footer>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
