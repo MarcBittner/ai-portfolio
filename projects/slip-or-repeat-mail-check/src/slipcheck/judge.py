@@ -256,11 +256,11 @@ def history(prior, intent):
 
 def questions(m, person, prior):
     if m["left"] is None:
-        left, left_from = "The record does not say.", "Delivery log: no line with this message id."
+        left, left_from = "The record does not say.", "Delivery log: no line for this mail."
     else:
         line = m["delivery"][0]
         left = f"Yes, delivered at {clock(m['delivered_at'])}." if m["left"] else "No, it was stopped."
-        left_from = f"Delivery log: Status {line['Status']}, Received {line['Received']}, MessageId {m['id']}"
+        left_from = f"Delivery log, {clock(when(line['Received']))} Pacific: {line['Status']}, to {', '.join(m['to'])}"
     known = "Yes." if m["known"] else "No. It is on no client's contact list and no partner list."
     if m["private"]:
         known += " The staff list has it as the sender's private address."
@@ -268,20 +268,22 @@ def questions(m, person, prior):
                if m["client_data"] else "Not a client's.")
     talked = [p for p in prior if p["talked"]]
     if not person:
-        before, before_from = "Unknown: nobody is named.", f"Alert line: UserId '{m['acting']}' names no person."
+        before, before_from = "Unknown: nobody is named.", "Alert line: the field UserId names no person."
     elif talked:
         last = talked[-1]
-        before = f"Yes, on {day_name(date.fromisoformat(last['mail']['talk']['date']))}."
-        before_from = f"Case record: talk about MessageId {last['mail']['id']}"
+        held = day_name(date.fromisoformat(last["mail"]["talk"]["date"]))
+        before = f"Yes, on {held}."
+        before_from = f"Case record, {held}: talk about the mail of {day_name(last['mail']['day'])}."
     else:
-        before, before_from = "No talk on record.", "Case record: no talk points to an earlier mail of this account."
-    sha = (m["file_sha"] or "")[:16]
-    first = m["events"][0]
+        before, before_from = "No talk on record.", "Case record: no talk about an earlier mail of this account."
+    renamed = m["file"].get("name") != m["file_name"]
     return [
         {"q": "Did it leave?", "a": left, "from": left_from},
         {"q": "Is the recipient known to that client, or a partner?", "a": known,
-         "from": f"Alert line: To {', '.join(m['to'])} · Id {first['Id']}"},
-        {"q": "Whose data is in it?", "a": data_of, "from": f"File register: fingerprint {sha}… of {m['file_name']}"},
+         "from": f"Alert line, {clock(m['sent'])} Pacific: To {', '.join(m['to'])}"},
+        {"q": "Whose data is in it?", "a": data_of,
+         "from": f"File list: the fingerprint of {m['file_name']} is that of {m['file'].get('name')}." if renamed
+         else f"File list: {m['file_name']}, matched by its fingerprint."},
         {"q": "A talk about the same thing before?", "a": before, "from": before_from},
     ]
 
