@@ -1,0 +1,200 @@
+{
+  "SecurityGroups": [
+    {
+      "GroupId": "sg-edge",
+      "GroupName": "edge",
+      "Description": "Public load balancer",
+      "IpPermissions": [
+        {
+          "IpProtocol": "tcp",
+          "FromPort": 443,
+          "ToPort": 443,
+          "IpRanges": [
+            {
+              "CidrIp": "0.0.0.0/0"
+            }
+          ],
+          "Ipv6Ranges": [
+            {
+              "CidrIpv6": "::/0"
+            }
+          ],
+          "UserIdGroupPairs": [],
+          "PrefixListIds": []
+        }
+      ]
+    },
+    {
+      "GroupId": "sg-render",
+      "GroupName": "render",
+      "Description": "Document rendering, behind the load balancer",
+      "IpPermissions": [
+        {
+          "IpProtocol": "tcp",
+          "FromPort": 8443,
+          "ToPort": 8443,
+          "IpRanges": [],
+          "Ipv6Ranges": [],
+          "UserIdGroupPairs": [
+            {
+              "GroupId": "sg-edge",
+              "UserId": "111122223333"
+            }
+          ],
+          "PrefixListIds": []
+        }
+      ]
+    },
+    {
+      "GroupId": "sg-app",
+      "GroupName": "app",
+      "Description": "Application servers",
+      "IpPermissions": [
+        {
+          "IpProtocol": "tcp",
+          "FromPort": 8080,
+          "ToPort": 8080,
+          "IpRanges": [],
+          "Ipv6Ranges": [],
+          "UserIdGroupPairs": [
+            {
+              "GroupId": "sg-edge",
+              "UserId": "111122223333"
+            }
+          ],
+          "PrefixListIds": []
+        }
+      ]
+    },
+    {
+      "GroupId": "sg-build",
+      "GroupName": "build",
+      "Description": "Build server",
+      "IpPermissions": [
+        {
+          "IpProtocol": "tcp",
+          "FromPort": 8080,
+          "ToPort": 8080,
+          "IpRanges": [
+            {
+              "CidrIp": "0.0.0.0/0"
+            }
+          ],
+          "Ipv6Ranges": [
+            {
+              "CidrIpv6": "::/0"
+            }
+          ],
+          "UserIdGroupPairs": [],
+          "PrefixListIds": []
+        }
+      ]
+    },
+    {
+      "GroupId": "sg-docs",
+      "GroupName": "docs",
+      "Description": "Public help pages",
+      "IpPermissions": [
+        {
+          "IpProtocol": "tcp",
+          "FromPort": 443,
+          "ToPort": 443,
+          "IpRanges": [
+            {
+              "CidrIp": "0.0.0.0/0"
+            }
+          ],
+          "Ipv6Ranges": [],
+          "UserIdGroupPairs": [],
+          "PrefixListIds": []
+        }
+      ]
+    },
+    {
+      "GroupId": "sg-batch",
+      "GroupName": "batch",
+      "Description": "Nightly jobs, office network only",
+      "IpPermissions": [
+        {
+          "IpProtocol": "tcp",
+          "FromPort": 9200,
+          "ToPort": 9200,
+          "IpRanges": [
+            {
+              "CidrIp": "10.20.0.0/24"
+            }
+          ],
+          "Ipv6Ranges": [],
+          "UserIdGroupPairs": [],
+          "PrefixListIds": []
+        }
+      ]
+    },
+    {
+      "GroupId": "sg-mail",
+      "GroupName": "mail",
+      "Description": "Outgoing mail",
+      "IpPermissions": [
+        {
+          "IpProtocol": "tcp",
+          "FromPort": 8025,
+          "ToPort": 8025,
+          "IpRanges": [],
+          "Ipv6Ranges": [],
+          "UserIdGroupPairs": [
+            {
+              "GroupId": "sg-app",
+              "UserId": "111122223333"
+            }
+          ],
+          "PrefixListIds": []
+        }
+      ]
+    },
+    {
+      "GroupId": "sg-projects-db",
+      "GroupName": "projects-db",
+      "Description": "Project database",
+      "IpPermissions": [
+        {
+          "IpProtocol": "tcp",
+          "FromPort": 5432,
+          "ToPort": 5432,
+          "IpRanges": [],
+          "Ipv6Ranges": [],
+          "UserIdGroupPairs": [
+            {
+              "GroupId": "sg-app",
+              "UserId": "111122223333"
+            },
+            {
+              "GroupId": "sg-batch",
+              "UserId": "111122223333"
+            }
+          ],
+          "PrefixListIds": []
+        }
+      ]
+    },
+    {
+      "GroupId": "sg-reports-db",
+      "GroupName": "reports-db",
+      "Description": "Reporting database",
+      "IpPermissions": [
+        {
+          "IpProtocol": "tcp",
+          "FromPort": 5432,
+          "ToPort": 5432,
+          "IpRanges": [
+            {
+              "CidrIp": "0.0.0.0/0"
+            }
+          ],
+          "Ipv6Ranges": [],
+          "UserIdGroupPairs": [],
+          "PrefixListIds": []
+        }
+      ]
+    }
+  ]
+}

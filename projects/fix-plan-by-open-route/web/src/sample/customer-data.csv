@@ -1,0 +1,6 @@
+name,arn,customers
+Project database,arn:aws:rds:eu-west-1:111122223333:db:projects,Car makers:58;Medical devices:41;Aircraft:23;Machinery:96
+Export files,arn:aws:s3:::customer-exports,Car makers:58;Medical devices:41
+Support attachments,arn:aws:s3:::support-attachments,Machinery:96
+Reporting database,arn:aws:rds:eu-west-1:111122223333:db:reports,Car makers:58;Aircraft:23
+Nightly backups,arn:aws:s3:::nightly-backups,Car makers:58;Medical devices:41;Aircraft:23;Machinery:96

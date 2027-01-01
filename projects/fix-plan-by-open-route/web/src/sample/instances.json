@@ -1,0 +1,192 @@
+{
+  "Reservations": [
+    {
+      "OwnerId": "111122223333",
+      "Instances": [
+        {
+          "InstanceId": "i-0a11",
+          "PrivateIpAddress": "10.0.1.11",
+          "Placement": {
+            "AvailabilityZone": "eu-west-1a"
+          },
+          "State": {
+            "Name": "running"
+          },
+          "SecurityGroups": [
+            {
+              "GroupName": "render",
+              "GroupId": "sg-render"
+            }
+          ],
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "render-1"
+            }
+          ],
+          "IamInstanceProfile": {
+            "Arn": "arn:aws:iam::111122223333:instance-profile/render"
+          }
+        },
+        {
+          "InstanceId": "i-0a12",
+          "PrivateIpAddress": "10.0.1.12",
+          "Placement": {
+            "AvailabilityZone": "eu-west-1a"
+          },
+          "State": {
+            "Name": "running"
+          },
+          "SecurityGroups": [
+            {
+              "GroupName": "render",
+              "GroupId": "sg-render"
+            }
+          ],
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "render-2"
+            }
+          ],
+          "IamInstanceProfile": {
+            "Arn": "arn:aws:iam::111122223333:instance-profile/render"
+          }
+        },
+        {
+          "InstanceId": "i-0b21",
+          "PrivateIpAddress": "10.0.2.21",
+          "Placement": {
+            "AvailabilityZone": "eu-west-1a"
+          },
+          "State": {
+            "Name": "running"
+          },
+          "SecurityGroups": [
+            {
+              "GroupName": "app",
+              "GroupId": "sg-app"
+            }
+          ],
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "app-1"
+            }
+          ],
+          "IamInstanceProfile": {
+            "Arn": "arn:aws:iam::111122223333:instance-profile/app"
+          }
+        },
+        {
+          "InstanceId": "i-0c31",
+          "PrivateIpAddress": "10.0.3.31",
+          "Placement": {
+            "AvailabilityZone": "eu-west-1a"
+          },
+          "State": {
+            "Name": "running"
+          },
+          "SecurityGroups": [
+            {
+              "GroupName": "build",
+              "GroupId": "sg-build"
+            }
+          ],
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "build-1"
+            }
+          ],
+          "PublicIpAddress": "203.0.113.31",
+          "NetworkInterfaces": [
+            {
+              "Ipv6Addresses": [
+                {
+                  "Ipv6Address": "2001:db8:10::31"
+                }
+              ]
+            }
+          ],
+          "IamInstanceProfile": {
+            "Arn": "arn:aws:iam::111122223333:instance-profile/build"
+          }
+        },
+        {
+          "InstanceId": "i-0d41",
+          "PrivateIpAddress": "10.0.3.41",
+          "Placement": {
+            "AvailabilityZone": "eu-west-1a"
+          },
+          "State": {
+            "Name": "running"
+          },
+          "SecurityGroups": [
+            {
+              "GroupName": "docs",
+              "GroupId": "sg-docs"
+            }
+          ],
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "docs-1"
+            }
+          ],
+          "PublicIpAddress": "203.0.113.41",
+          "IamInstanceProfile": {
+            "Arn": "arn:aws:iam::111122223333:instance-profile/docs"
+          }
+        },
+        {
+          "InstanceId": "i-0e51",
+          "PrivateIpAddress": "10.0.4.51",
+          "Placement": {
+            "AvailabilityZone": "eu-west-1a"
+          },
+          "State": {
+            "Name": "running"
+          },
+          "SecurityGroups": [
+            {
+              "GroupName": "batch",
+              "GroupId": "sg-batch"
+            }
+          ],
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "batch-1"
+            }
+          ],
+          "IamInstanceProfile": {
+            "Arn": "arn:aws:iam::111122223333:instance-profile/batch"
+          }
+        },
+        {
+          "InstanceId": "i-0f61",
+          "PrivateIpAddress": "10.0.5.61",
+          "Placement": {
+            "AvailabilityZone": "eu-west-1a"
+          },
+          "State": {
+            "Name": "running"
+          },
+          "SecurityGroups": [
+            {
+              "GroupName": "mail",
+              "GroupId": "sg-mail"
+            }
+          ],
+          "Tags": [
+            {
+              "Key": "Name",
+              "Value": "mail-1"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
