@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Should the new sign-in reach more shops?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>The new sign-in reaches more shops tomorrow. Should it?</h1>
+    <p>One shop in ten has had a sign-in without a password for five working days: a passkey, where
+      your phone or computer proves who you are. The others kept the old one.</p>
+    <p>You get one answer (go, stop or not yet), figures group by group, and who should do the next step.</p>
+  </header>
+
+  <form class="control" onsubmit="return false">
+    <label for="next">Who gets it next?</label>
+    <select id="next">
+      <option value="all">Every shop</option>
+      <option value="not_shared">Every shop except shared-computer shops</option>
+      <option value="password_first">Every shop; shared computers: password first</option>
+    </select>
+    <button id="check" type="button" disabled>Check before tomorrow</button>
+    <p id="status" role="status">Loading the week of events…</p>
+    <p class="small">Shops, team, product and figures are made up.
+      <button id="start-tour" type="button" class="link">Take the tour</button>
+      <button id="reset" type="button" class="link">Reset sample data</button></p>
+  </form>
+
+  <section id="result" hidden aria-live="polite">
+    <h2 id="sentence" tabindex="-1"></h2>
+
+    <div class="box"><table>
+      <thead><tr><th>Two figures that belong together</th><th>Before</th><th>Now</th></tr></thead>
+      <tbody id="pair"></tbody>
+    </table></div>
+    <p id="speedline" class="strong"></p>
+    <p class="small">Days: typical (median) time from finished code to the shops, the three months before
+      last against the last three. Shops: old sign-in against new, same days, among the shops that get it next.</p>
+    <div id="extra"></div>
+
+    <h3 id="groups-title"></h3>
+    <div class="box"><table>
+      <thead><tr><th>Group</th><th>Shops on new</th><th>Old</th><th>New</th><th>Answer</th></tr></thead>
+      <tbody id="groups"></tbody>
+    </table></div>
+    <p class="small">Old and new: shops out of 100 that got in on the first try of the day on most days.
+      Not getting in means: started and never finished, finished only with the password, or finished more
+      than two minutes later. The browser does not say why, so neither does this page.</p>
+    <p class="small" id="rule"></p>
+
+    <p id="people" class="people"></p>
+  </section>
+
+  <section class="below">
+    <p id="countline">Loading the prepared releases…</p>
+    <button id="show-counts" type="button" class="link">Show the count</button>
+    <div id="counts" hidden></div>
+    <p class="small">What ran when you pressed the button: <a href="check.mjs">the check, one file</a>.
+      What it read: <a href="data/week.jsonl.gz">the week of events</a>,
+      <a href="data/filed.json">the groups and shops filed beforehand</a>,
+      <a href="data/record.json">the record of releases</a> and
+      <a href="data/choice.json">the manager's choices</a>.</p>
+  </section>
+</main>
+
+<div id="tour" class="tour" hidden role="dialog" aria-label="Tour">
+  <p id="tour-text"></p>
+  <button id="tour-next" type="button">Next</button>
+  <button id="tour-close" type="button" class="link">Leave the tour</button>
+</div>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>
