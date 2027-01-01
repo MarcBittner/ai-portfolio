@@ -56,5 +56,6 @@ summary { cursor:pointer; font-weight:600; }
   .line .when { display:block; font-size:.88rem; text-align:right; }
   .head { grid-template-columns:1fr auto; }
   .head .why { grid-column:1 / -1; order:4; }
+  .head .state { justify-self:start; text-align:left; }
 }
 @media (min-width:761px) { .line .when { display:none; } .axis { margin-left:220px; } }

@@ -195,7 +195,7 @@ async function showStop(index) {
   const target = step.target();
   if (target) {
     target.classList.add("mark");
-    target.scrollIntoView({ block: "start" });
+    target.scrollIntoView({ block: index === 2 ? "center" : "start" });
   }
 }
 

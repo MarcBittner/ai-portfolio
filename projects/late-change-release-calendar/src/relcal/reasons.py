@@ -58,11 +58,11 @@ def for_manager(cal, release, placements, weeks):
             return (f"Keeps its night: it had days to spare. It tests {span(placed.start, placed.end)}; "
                     + "; ".join(parts) + ".")
         return "Keeps its night: nothing in its way has changed."
-    for day, freeze in blocked_nights(cal, release, placements):
-        parts.append(f"{short(day)} is in {release.client}'s freeze {span(*freeze)}" if freeze
-                     else f"{short(day)} is a holiday")
     if placed.end:
         parts.append(f"tests {span(placed.start, placed.end)}")
+    for day, freeze in blocked_nights(cal, release, placements):
+        parts.append(f"{short(day)} is in {release.client}'s freeze (no going live) {span(*freeze)}" if freeze
+                     else f"{short(day)} is a holiday")
     text = "; ".join(parts) + f". Next night in its window: {short(placed.go)}."
     return text[0].upper() + text[1:]
 
