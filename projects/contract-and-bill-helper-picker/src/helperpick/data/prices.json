@@ -1,0 +1,13 @@
+{
+ "region": "East US 2",
+ "given_as_read_on": "2027-01-01",
+ "address": "https://prices.azure.com/api/retail/prices",
+ "meters": {
+  "search_hour": {"what": "Azure AI Search, Basic tier, one hour", "usd": 0.101},
+  "embedding_1k": {"what": "text-embedding-3-small, global, 1,000 tokens", "usd": 0.00002},
+  "model_in_1m": {"what": "GPT-5.4 mini, global, 1,000,000 tokens in", "usd": 0.75},
+  "model_out_1m": {"what": "GPT-5.4 mini, global, 1,000,000 tokens out", "usd": 4.50},
+  "sql_vcore_hour": {"what": "Azure SQL Database serverless, General Purpose, one vCore hour", "usd": 0.521758},
+  "sql_gb_month": {"what": "Azure SQL Database, one GB of storage for a month", "usd": 0.115}
+ }
+}

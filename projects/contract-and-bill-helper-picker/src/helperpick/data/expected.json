@@ -1,0 +1,382 @@
+{
+ "C1": {
+  "patterns": [
+   "\\b12\\s*(%|percent)"
+  ],
+  "say": "12 percent",
+  "places": [
+   "AM2-2"
+  ]
+ },
+ "C2": {
+  "patterns": [
+   "\\b8\\s*(%|percent)"
+  ],
+  "say": "8 percent",
+  "places": [
+   "RA-5"
+  ]
+ },
+ "C3": {
+  "patterns": [
+   "\\b15\\s*(%|percent)"
+  ],
+  "say": "15 percent",
+  "places": [
+   "AM3-3"
+  ]
+ },
+ "C4": {
+  "patterns": [
+   "^\\W*no\\b"
+  ],
+  "say": "No",
+  "places": [
+   "RA-8",
+   "AM2-4",
+   "PS-7"
+  ]
+ },
+ "C5": {
+  "patterns": [
+   "\\b60\\b"
+  ],
+  "say": "60 days",
+  "places": [
+   "RA-15"
+  ]
+ },
+ "C6": {
+  "patterns": [
+   "\\b45\\b"
+  ],
+  "say": "45 days",
+  "places": [
+   "AM2-5"
+  ]
+ },
+ "C7": {
+  "patterns": [
+   "\\b90\\s*days"
+  ],
+  "say": "90 days",
+  "places": [
+   "RA-4"
+  ]
+ },
+ "C8": {
+  "patterns": [
+   "\\b7\\s*(%|percent)"
+  ],
+  "say": "7 percent",
+  "places": [
+   "AM1-2"
+  ]
+ },
+ "C9": {
+  "patterns": [
+   "\\b(1|one)\\s*hour"
+  ],
+  "say": "Within 1 hour",
+  "places": [
+   "SP-4"
+  ]
+ },
+ "C10": {
+  "patterns": [
+   "\\b35\\s*days"
+  ],
+  "say": "35 days",
+  "places": [
+   "BK-3"
+  ]
+ },
+ "C11": {
+  "patterns": [
+   "\\b72\\b"
+  ],
+  "say": "72 hours",
+  "places": [
+   "DA-5"
+  ]
+ },
+ "C12": {
+  "patterns": [
+   "30(th)? sep(tember)?,? 2026|sep(tember)? 30(th)?,? 2026|2026-09-30"
+  ],
+  "say": "30 September 2026",
+  "places": [
+   "TL-2"
+  ]
+ },
+ "C13": {
+  "patterns": [
+   "\\b900(\\.00)?\\b"
+  ],
+  "say": "900 US dollars",
+  "places": [
+   "SP-2"
+  ]
+ },
+ "C14": {
+  "none": true,
+  "places": []
+ },
+ "C15": {
+  "none": true,
+  "places": []
+ },
+ "C16": {
+  "patterns": [
+   "\\b12\\s*(%|percent)"
+  ],
+  "say": "12 percent of the unused value",
+  "places": [
+   "AM1-6"
+  ]
+ },
+ "F1": {
+  "amount": 1023.0,
+  "patterns": [],
+  "places": [
+   "INV-05"
+  ]
+ },
+ "F2": {
+  "amount": 29935.02,
+  "patterns": [],
+  "places": [
+   "INV-03"
+  ]
+ },
+ "F3": {
+  "amount": 610.65,
+  "patterns": [],
+  "places": [
+   "INV-06"
+  ]
+ },
+ "F4": {
+  "amount": 18000,
+  "patterns": [],
+  "places": [
+   "INV-03"
+  ]
+ },
+ "F5": {
+  "amount": 950,
+  "patterns": [],
+  "places": [
+   "INV-11"
+  ]
+ },
+ "F6": {
+  "amount": 2290.8,
+  "patterns": [],
+  "places": [
+   "INV-08"
+  ]
+ },
+ "F7": {
+  "amount": 11498.33,
+  "patterns": [],
+  "places": [
+   "rows"
+  ]
+ },
+ "F8": {
+  "amount": 5719.66,
+  "patterns": [],
+  "places": [
+   "rows"
+  ]
+ },
+ "F9": {
+  "amount": 733.41,
+  "patterns": [],
+  "places": [
+   "rows"
+  ]
+ },
+ "F10": {
+  "amount": 39548.57,
+  "patterns": [],
+  "places": [
+   "rows"
+  ]
+ },
+ "F11": {
+  "amount": 440,
+  "patterns": [],
+  "places": [
+   "INV-05",
+   "INV-07"
+  ]
+ },
+ "F12": {
+  "amount": 5239,
+  "patterns": [],
+  "places": [
+   "rows"
+  ]
+ },
+ "F13": {
+  "amount": 18856.19,
+  "patterns": [],
+  "places": [
+   "INV-03",
+   "INV-02"
+  ]
+ },
+ "F14": {
+  "amount": 141047.72,
+  "patterns": [],
+  "places": [
+   "rows"
+  ]
+ },
+ "F15": {
+  "none": true,
+  "places": []
+ },
+ "F16": {
+  "none": true,
+  "places": []
+ },
+ "B1": {
+  "amount": 305.84,
+  "patterns": [
+   "^\\W*no\\b"
+  ],
+  "say": "No: we were billed 305.84 US dollars too much",
+  "places": [
+   "AM2-2",
+   "rows"
+  ]
+ },
+ "B2": {
+  "patterns": [
+   "^\\W*yes\\b"
+  ],
+  "places": [
+   "RA-5",
+   "INV-05"
+  ]
+ },
+ "B3": {
+  "patterns": [
+   "^\\W*yes\\b"
+  ],
+  "places": [
+   "AM2-2",
+   "INV-10"
+  ]
+ },
+ "B4": {
+  "patterns": [
+   "^\\W*no\\b"
+  ],
+  "places": [
+   "AM2-2",
+   "INV-08"
+  ]
+ },
+ "B5": {
+  "amount": 103.92,
+  "patterns": [],
+  "places": [
+   "AM2-2",
+   "INV-07"
+  ]
+ },
+ "B6": {
+  "patterns": [
+   "^\\W*yes\\b"
+  ],
+  "places": [
+   "AM1-2",
+   "INV-05"
+  ]
+ },
+ "B7": {
+  "patterns": [
+   "^\\W*yes\\b"
+  ],
+  "places": [
+   "RA-8",
+   "INV-06"
+  ]
+ },
+ "B8": {
+  "amount": 64,
+  "patterns": [
+   "^\\W*yes\\b"
+  ],
+  "places": [
+   "TL-2",
+   "INV-10"
+  ]
+ },
+ "B9": {
+  "amount": 50,
+  "patterns": [
+   "^\\W*no\\b"
+  ],
+  "places": [
+   "SP-2",
+   "INV-11"
+  ]
+ },
+ "B10": {
+  "patterns": [
+   "^\\W*yes\\b"
+  ],
+  "places": [
+   "RA-7",
+   "INV-04"
+  ]
+ },
+ "B11": {
+  "none": true,
+  "places": []
+ },
+ "B12": {
+  "none": true,
+  "places": []
+ },
+ "B13": {
+  "none": true,
+  "places": []
+ },
+ "B14": {
+  "amount": 18000,
+  "patterns": [
+   "^\\W*yes\\b"
+  ],
+  "places": [
+   "AM1-4",
+   "INV-03"
+  ]
+ },
+ "B15": {
+  "patterns": [
+   "^\\W*yes\\b"
+  ],
+  "places": [
+   "RA-6",
+   "INV-02"
+  ]
+ },
+ "B16": {
+  "patterns": [
+   "\\b(3|three)\\b"
+  ],
+  "say": "3 invoices",
+  "places": [
+   "AM2-2",
+   "INV-07",
+   "INV-08",
+   "INV-09"
+  ]
+ }
+}

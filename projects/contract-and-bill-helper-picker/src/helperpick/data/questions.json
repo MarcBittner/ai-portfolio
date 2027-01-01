@@ -1,0 +1,254 @@
+{
+ "menu": [
+  "B1",
+  "C1",
+  "C5",
+  "F1",
+  "F7",
+  "F8",
+  "B8",
+  "B11"
+ ],
+ "questions": [
+  {
+   "id": "C1",
+   "group": "contracts",
+   "text": "What discount on managed database services applies from July 2026?"
+  },
+  {
+   "id": "C2",
+   "group": "contracts",
+   "text": "What discount on managed database services applied in May 2026?"
+  },
+  {
+   "id": "C3",
+   "group": "contracts",
+   "text": "What will the managed database discount be from January 2027?"
+  },
+  {
+   "id": "C4",
+   "group": "contracts",
+   "text": "Does the database discount cover marketplace purchases?"
+  },
+  {
+   "id": "C5",
+   "group": "contracts",
+   "text": "How many days do we have to dispute an invoice?"
+  },
+  {
+   "id": "C6",
+   "group": "contracts",
+   "text": "How many days do we have to pay an invoice dated August 2026?"
+  },
+  {
+   "id": "C7",
+   "group": "contracts",
+   "text": "How much notice must we give to stop the agreement renewing by itself?"
+  },
+  {
+   "id": "C8",
+   "group": "contracts",
+   "text": "What storage discount applies from April 2026?"
+  },
+  {
+   "id": "C9",
+   "group": "contracts",
+   "text": "How fast must a critical problem be answered?"
+  },
+  {
+   "id": "C10",
+   "group": "contracts",
+   "text": "How long are daily backups kept?"
+  },
+  {
+   "id": "C11",
+   "group": "contracts",
+   "text": "Within how many hours must a security breach be reported to us?"
+  },
+  {
+   "id": "C12",
+   "group": "contracts",
+   "text": "On what date does the report hosting service end?"
+  },
+  {
+   "id": "C13",
+   "group": "contracts",
+   "text": "What is the monthly support fee under our plan?"
+  },
+  {
+   "id": "C14",
+   "group": "contracts",
+   "text": "How much uptime is promised for the managed database?"
+  },
+  {
+   "id": "C15",
+   "group": "contracts",
+   "text": "What fee do we pay to move our data to another provider when we leave?"
+  },
+  {
+   "id": "C16",
+   "group": "contracts",
+   "text": "What fee applies if we cancel the virtual machine commitment early?"
+  },
+  {
+   "id": "F1",
+   "group": "finance",
+   "text": "What was billed for storage on the May 2026 invoice?"
+  },
+  {
+   "id": "F2",
+   "group": "finance",
+   "text": "What was the total of the March 2026 invoice?"
+  },
+  {
+   "id": "F3",
+   "group": "finance",
+   "text": "How much tax was on the June 2026 invoice?"
+  },
+  {
+   "id": "F4",
+   "group": "finance",
+   "text": "What were we billed for the one-year virtual machine commitment?"
+  },
+  {
+   "id": "F5",
+   "group": "finance",
+   "text": "How much was billed for the support plan on the November 2026 invoice?"
+  },
+  {
+   "id": "F6",
+   "group": "finance",
+   "text": "What was billed for SQL Database on the August 2026 invoice, without marketplace purchases?"
+  },
+  {
+   "id": "F7",
+   "group": "finance",
+   "text": "How much were we billed for storage in the whole of 2026, corrections included?"
+  },
+  {
+   "id": "F8",
+   "group": "finance",
+   "text": "What did our virtual machine use in March 2026 cost, with the commitment spread over the months it covers?"
+  },
+  {
+   "id": "F9",
+   "group": "finance",
+   "text": "What did storage used in August 2026 cost, counting the correction made later?"
+  },
+  {
+   "id": "F10",
+   "group": "finance",
+   "text": "How much was billed to the account warehouse-prod in 2026, all lines on that account?"
+  },
+  {
+   "id": "F11",
+   "group": "finance",
+   "text": "How much did we get in credits in 2026?"
+  },
+  {
+   "id": "F12",
+   "group": "finance",
+   "text": "How much did we pay for marketplace purchases in 2026?"
+  },
+  {
+   "id": "F13",
+   "group": "finance",
+   "text": "How much higher was the March 2026 invoice than the February 2026 invoice?"
+  },
+  {
+   "id": "F14",
+   "group": "finance",
+   "text": "What was the total of all twelve invoices of 2026?"
+  },
+  {
+   "id": "F15",
+   "group": "finance",
+   "text": "How much did we pay for cloud services in 2025?"
+  },
+  {
+   "id": "F16",
+   "group": "finance",
+   "text": "How much will the January 2027 invoice be?"
+  },
+  {
+   "id": "B1",
+   "group": "both",
+   "text": "Since July, did we get the database discount we agreed to?"
+  },
+  {
+   "id": "B2",
+   "group": "both",
+   "text": "Did we get the database discount we agreed to on the May 2026 invoice?"
+  },
+  {
+   "id": "B3",
+   "group": "both",
+   "text": "Was the database discount on the October 2026 invoice the agreed one?"
+  },
+  {
+   "id": "B4",
+   "group": "both",
+   "text": "Was the database discount on the August 2026 invoice the agreed one?"
+  },
+  {
+   "id": "B5",
+   "group": "both",
+   "text": "How much too much were we billed for the database on the July 2026 invoice?"
+  },
+  {
+   "id": "B6",
+   "group": "both",
+   "text": "Did the May 2026 invoice give the storage discount we agreed to?"
+  },
+  {
+   "id": "B7",
+   "group": "both",
+   "text": "The June 2026 marketplace database add-on got no discount. Is that what the contract says should happen?"
+  },
+  {
+   "id": "B8",
+   "group": "both",
+   "text": "Were we charged for report hosting after it ended, and how much?"
+  },
+  {
+   "id": "B9",
+   "group": "both",
+   "text": "Was the support fee billed at the agreed amount in every month of 2026? If not, how much too much?"
+  },
+  {
+   "id": "B10",
+   "group": "both",
+   "text": "Did the April 2026 invoice give the virtual machine discount we agreed to?"
+  },
+  {
+   "id": "B11",
+   "group": "both",
+   "text": "Did we get the database uptime we were promised in 2026?"
+  },
+  {
+   "id": "B12",
+   "group": "both",
+   "text": "Was the database restore in June 2026 finished within the promised time?"
+  },
+  {
+   "id": "B13",
+   "group": "both",
+   "text": "Did the Reseller send us a written notice before the higher support charge in November 2026?"
+  },
+  {
+   "id": "B14",
+   "group": "both",
+   "text": "Was the virtual machine commitment billed only once, as agreed, and how much was it?"
+  },
+  {
+   "id": "B15",
+   "group": "both",
+   "text": "Did the February 2026 invoice give the storage discount we agreed to?"
+  },
+  {
+   "id": "B16",
+   "group": "both",
+   "text": "How many invoices of 2026 used a lower database discount than we had agreed?"
+  }
+ ]
+}
