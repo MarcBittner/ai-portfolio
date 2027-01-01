@@ -38,6 +38,34 @@ def test_at_a_quarter_of_the_load_the_groups_may_roll_together():
     assert set(client.post("/api/fix", json={"sample": "ami"}).json()["levers"]) == {"wait_isr", "serial", "fix_topics"}
 
 
+def test_a_broker_ended_at_the_limit_is_a_cost_and_is_named():
+    r = check(["wait_isr", "serial", "fix_topics"], sample="replace").json()
+    killed = {e["broker"] for e in r["events"] if e["kind"] == "kill"}
+    assert len(killed) == 3 and r["refused_partitions"] == 0
+    assert r["verdict"] == "cost"
+    text = " ".join(x["text"] for x in r["reasons"])
+    assert "no drain waits as long" not in text
+    assert all(str(b) in r["headline"] for b in killed)
+    assert r["events"][r["focus"]]["kind"] == "kill"
+
+
+def test_when_each_fix_has_a_cost_the_one_that_refuses_least_wins():
+    fix = client.post("/api/fix", json={"sample": "replace", "params": {"load_pct": 25}}).json()
+    assert fix["verdict"] == "cost"
+    assert check(fix["levers"], sample="replace", load_pct=25).json()["refused_mb"] == 0
+
+
+def test_brokers_that_never_catch_up_are_named_in_good_english():
+    assert check(catchup_mbps=20).json()["headline"] == "Brokers 0, 1, 2, 3, 4 and 5 never catch up, so the roll cannot finish."
+
+
+def test_an_unknown_address_leads_back_to_the_page():
+    r = client.get("/nope")
+    assert r.status_code == 404 and '<a href="/">' in r.text
+    for path in ("/api/nope", "/api/check"):
+        assert client.get(path).json()["errors"][0]["message"]
+
+
 def test_own_files_give_the_same_answer_as_the_sample():
     own = {n: (SAMPLES / f).read_text() for n, f in
            {"plan": "plan-ami.json", "cluster": "cluster.json", "topics": "topics.txt", "rates": "rates.json"}.items()}

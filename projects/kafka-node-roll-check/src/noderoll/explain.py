@@ -102,13 +102,15 @@ def _headline(verdict: str, rehearsal: Rehearsal, r: Result) -> str:
     if r.stuck:
         return f"{names(r.stuck).capitalize()} cannot come back after the drain."
     if r.never_in_sync:
-        return f"{names(r.never_in_sync).capitalize()} never catches up, so the roll cannot finish."
+        return f"{names(r.never_in_sync).capitalize()} {'never catches' if len(r.never_in_sync) == 1 else 'never catch'} up, so the roll cannot finish."
     fragile = {old.topic for old, new in topic_fixes(rehearsal.cluster) if old != new}
     hit = [o for o in r.topics.values() if o.refused_s]
     if r.failed and all(o.topic in fragile for o in hit):
         moved = len({e.broker for e in r.events if e.kind in ("evict", "kill")})
         return (f"EKS stops the update of {r.failed[0].group} after a {span(rehearsal.params.drain_timeout_s)} wait. "
                 f"{moved} of {len(rehearsal.cluster.moving)} brokers are on new nodes.")
+    if r.killed and not hit:
+        return f"Kafka keeps taking writes, but EKS ends {names(r.killed)} before the others are in sync."
     longest = span(max((o.longest_s for o in hit), default=0))
     if len(hit) == 1:
         return f"{hit[0].topic} refuses writes for up to {longest} at a stretch."
@@ -162,6 +164,12 @@ def _reasons(rehearsal: Rehearsal, r: Result) -> list[dict]:
                "below min.insync.replicas" + (f", and {offline:,} of them have no leader for a time." if offline else ".")
         deleted = any(g.action != "roll" for g in c.groups)
         add("clash", f"{_why_clash(rehearsal, r)} {fall}", *(("serial", "wait_isr") if deleted else ("wait_isr", "no_force", "serial")))
+    elif r.killed:
+        deleted = any(g.action != "roll" for g in c.groups)
+        wait = p.delete_timeout_s if deleted else p.drain_timeout_s
+        add("killed", f"{names(r.killed).capitalize()} waited longer than the {span(wait)} EKS gives this drain, and {'was' if len(r.killed) == 1 else 'were'} "
+                      "then stopped by force. Until the copies are back, one more fault can stop writes. A broker that is cut "
+                      "off also checks its log at the next start, which takes longer than entered.", "no_force")
     for o in hit:
         if o.topic in fragile:
             part = next(x for x in c.partitions if x.topic == o.topic)
@@ -272,7 +280,8 @@ def _focus(rehearsal: Rehearsal, r: Result) -> int:
     fragile = {old.topic for old, new in topic_fixes(rehearsal.cluster) if old != new}
     clash = [o.first_t for o in r.topics.values() if o.first_t is not None and o.topic not in fragile]
     other = [o.first_t for o in r.topics.values() if o.first_t is not None]
-    at = min(clash or [f.t for f in r.failed] or other, default=0)
+    kills = [e.t for e in r.events if e.kind == "kill"]
+    at = min(clash or [f.t for f in r.failed] or other or kills, default=0)
     last = [i for i, e in enumerate(r.events) if abs(e.t - at) < 1e-6]
     return next((i for i in last if r.events[i].kind in ("evict", "kill", "fail")), last[0] if last else 0)
 

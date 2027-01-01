@@ -144,6 +144,14 @@ def test_strimzi_pods_are_known_by_their_role():
     assert [b.id for b in load(cluster=edited("cluster", strimzi)).brokers] == [0, 1, 2, 3, 4, 5]
 
 
+def test_brokers_that_are_also_controllers_bring_the_quorum_note():
+    def combined(doc):
+        for pod in items(doc, "Pod"):
+            pod["metadata"]["labels"] |= {"strimzi.io/broker-role": "true", "strimzi.io/controller-role": "true"}
+    assert any("quorum" in n for n in load(cluster=edited("cluster", combined)).notes)
+    assert not any("quorum" in n for n in load().notes)
+
+
 @pytest.mark.parametrize("name,text,source,words", [
     ("plan", "", "plan", "empty"),
     ("plan", "{not json", "plan", "line 1"),

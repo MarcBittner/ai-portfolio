@@ -3,7 +3,7 @@ const LEVERS = {
   add_pdb: ["Add a disruption budget", "maxUnavailable: 1 over all broker pods."],
   no_force: ["Remove the force flag", "EKS then stops the update at its limit and does not kill the broker."],
   wait_isr: ["Wait for in-sync replicas", "A script keeps the disruption budget closed. It lets one broker go each time Kafka reports no lagging copy."],
-  serial: ["Roll one node group at a time", "One apply per group. The EKS limit of 15 minutes then starts after the wait, not during it."],
+  serial: ["Roll one node group at a time", "One apply per group. The EKS time limit then starts after the wait, not during it."],
   one_node: ["Take one node at a time in each group", "Sets max_unavailable to 1."],
   fix_topics: ["Repair fragile topics first", "Adds a copy, or lowers min.insync.replicas, until each partition can lose a broker."],
 };
@@ -171,10 +171,10 @@ function drawLevers() {
 }
 
 function drawTopics() {
-  const head = el("tr", {}, ...["Topic", "Partitions", "Copies", "Min in sync", "MB/s", "Refusing", "Longest refusal"]
+  const head = el("tr", {}, ...["Topic", "Partitions refusing", "Longest refusal", "Copies", "Min in sync", "MB/s"]
     .map((h, i) => el("th", {class: i ? "n" : null}, h)));
   const rows = result.topics.map((t) => el("tr", {class: t.hit ? "hit" : null}, el("td", {}, t.topic),
-    ...[num(t.partitions), t.copies, t.min_isr, num(t.mbps), t.hit ? num(t.hit) : "0", t.hit ? span(t.longest_s) : "none"]
+    ...[`${num(t.hit)} of ${num(t.partitions)}`, t.hit ? span(t.longest_s) : "none", t.copies, t.min_isr, num(t.mbps)]
       .map((v) => el("td", {class: "n"}, String(v)))));
   $("topics").replaceChildren(el("thead", {}, head), el("tbody", {}, ...rows));
 }

@@ -65,6 +65,11 @@ class Result:
     topics: dict[str, Outage] = field(default_factory=dict)
     refused_mb: float = 0
 
+    @property
+    def killed(self) -> list[int]:
+        """Brokers that EKS ended because the drain ran out of time."""
+        return sorted(e.broker for e in self.events if e.kind == "kill")
+
 
 def apply_levers(cluster: Cluster, levers: frozenset[str]) -> Cluster:
     """The cluster as it would be with the chosen safeguards in place."""
@@ -413,7 +418,7 @@ class Rehearsal:
             return "hold"
         longest = max((o.longest_s for o in r.topics.values()), default=0)
         if not longest:
-            return "go"
+            return "cost" if r.killed else "go"
         fits = self.budget_pct(r) + self.params.budget_used_pct <= 100
         return "cost" if longest <= self.params.delivery_timeout_s and fits else "hold"
 
@@ -473,13 +478,13 @@ def usable_levers(cluster: Cluster) -> list[str]:
 
 def smallest_fix(cluster: Cluster, params: Params) -> dict | None:
     """The shortest list of safeguards that clears every order tried, or the cheapest one with a cost."""
-    levers, fallback = usable_levers(cluster), None
+    levers, fallback, least = usable_levers(cluster), None, INF
     for size in range(len(levers) + 1):
         for combo in itertools.combinations(levers, size):
             trial = Rehearsal(cluster, params, frozenset(combo))
-            _, verdict, _ = trial.rehearse(until_hold=True)
+            worst, verdict, _ = trial.rehearse(until_hold=True)
             if verdict == "go":
                 return {"levers": list(combo), "verdict": "go"}
-            if verdict == "cost" and fallback is None:
-                fallback = {"levers": list(combo), "verdict": "cost"}
+            if verdict == "cost" and worst.refused_mb < least:
+                least, fallback = worst.refused_mb, {"levers": list(combo), "verdict": "cost"}
     return fallback

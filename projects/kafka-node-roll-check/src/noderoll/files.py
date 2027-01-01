@@ -34,9 +34,11 @@ def _workflow(cluster: Cluster, params: Params, levers: frozenset[str]) -> str:
     longest = max((end - roll.group_start[g] for g, end in roll.group_end.items()), default=0)
     minutes = min(360, 30 + math.ceil(1.5 * longest / 60))
     pdb = next((b.pdbs[0] for b in cluster.brokers if b.pdbs), NEW_PDB)
+    repair = "fix_topics" in levers and any(old != new for old, new in topic_fixes(cluster))
     lines = [
         "# Made by the Kafka node roll check. Set the variables KAFKA_BOOTSTRAP, ROLL_ROLE_ARN and AWS_REGION",
-        "# and the runner label before use.",
+        "# and the runner label before use. Put gate.sh, if you have it, beside your Terraform files.",
+        *(["# Run fix-topics.sh once, and wait until it ends, before you start this workflow."] if repair else []),
         "name: roll-brokers",
         "on: workflow_dispatch",
         "concurrency:",
@@ -71,9 +73,9 @@ def _workflow(cluster: Cluster, params: Params, levers: frozenset[str]) -> str:
         "      - run: terraform init -input=false",
     ]
     if gated:
-        lines.append("      - run: ./gate.sh wait")
+        lines.append("      - run: bash gate.sh wait")
     lines += [f"      - run: terraform plan -input=false{target} -out=one.tfplan",
-              f"      - run: {'./gate.sh hold -- ' if gated else ''}terraform apply -input=false one.tfplan"]
+              f"      - run: {'bash gate.sh hold -- ' if gated else ''}terraform apply -input=false one.tfplan"]
     return "\n".join(lines) + "\n"
 
 

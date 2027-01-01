@@ -22,7 +22,10 @@ def test_the_workflow_rolls_one_group_per_job_behind_the_gate():
     assert job["strategy"]["max-parallel"] == 1 and job["strategy"]["fail-fast"] is True
     assert job["strategy"]["matrix"]["target"] == [f'aws_eks_node_group.kafka["1{z}"]' for z in "abc"]
     runs = [s["run"] for s in job["steps"] if "run" in s]
-    assert runs.index("./gate.sh wait") < next(i for i, r in enumerate(runs) if r.startswith("./gate.sh hold -- terraform apply"))
+    assert runs.index("bash gate.sh wait") < next(i for i, r in enumerate(runs) if r.startswith("bash gate.sh hold -- terraform apply"))
+    # A browser saves gate.sh without its execute bit, so bash is called by name.
+    assert not any("./gate.sh" in r for r in runs)
+    assert "Run fix-topics.sh" in files[".github/workflows/roll-brokers.yml"]
     assert files["gate.sh"] == (SAMPLES.parent / "gate.sh").read_text()
 
 

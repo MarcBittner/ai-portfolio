@@ -224,6 +224,11 @@ def _role(pod: dict) -> str | None:
     return None
 
 
+def _controls(pod: dict, role: str | None) -> bool:
+    """Controllers vote in the KRaft quorum. One pod can be broker and controller at once."""
+    return role == "controller" or (pod["metadata"].get("labels") or {}).get("strimzi.io/controller-role") == "true"
+
+
 def _ready(pod: dict) -> bool:
     return any(c.get("type") == "Ready" and c.get("status") == "True"
                for c in (pod.get("status") or {}).get("conditions") or [])
@@ -319,7 +324,7 @@ def _join(plan: dict, cluster: list[dict], topics: dict, rates: dict[str, float]
                             tuple(sorted(plan["after"].get(g["name"], ()))), g["change"], size))
         if not size:
             notes.append(f"No node in the kubectl output belongs to {g['name']}.")
-    if any(r == "controller" and nodes.get(p["spec"].get("nodeName"), {}).get("eks.amazonaws.com/nodegroup") in moving
+    if any(_controls(p, r) and nodes.get(p["spec"].get("nodeName"), {}).get("eks.amazonaws.com/nodegroup") in moving
            for p, r in roles):
         notes.append("KRaft controllers also run on these nodes. Their quorum is not part of this check.")
     shared = set.intersection(*(set((p["metadata"].get("labels") or {}).items()) for p in brokers_pods))

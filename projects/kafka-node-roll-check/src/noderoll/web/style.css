@@ -58,7 +58,7 @@ select{min-height:42px;border-radius:7px;border:1px solid #8fa3aa;padding:.3rem 
 table{border-collapse:collapse;width:100%;font-size:.93rem}
 th{font-weight:600;color:var(--soft);text-align:left}
 th,td{border-bottom:1px solid var(--line);padding:.42rem .7rem .42rem 0;white-space:nowrap}
-#lab th{white-space:normal;min-width:110px}
+#topics th,#lab th{white-space:normal;vertical-align:bottom}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 tr.hit td:first-child{font-weight:650}
 #params{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem 1.1rem}
@@ -81,4 +81,5 @@ tr.hit td:first-child{font-weight:650}
 footer{max-width:1272px;margin:0 auto;padding:.4rem 1rem 2rem;color:var(--soft);font-size:.9rem}
 @media (max-width:900px){.answer{grid-template-columns:minmax(0,1fr);gap:0}#params{grid-template-columns:1fr 1fr}.fields{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:520px){h1{font-size:1.4rem}main{padding:.8rem .7rem}.card{padding:.85rem .8rem}.verdict h2{font-size:1.15rem}
-  #params{grid-template-columns:minmax(0,1fr)}.views{grid-template-columns:minmax(0,1fr)}.top label,.top select{width:100%}}
+  #params{grid-template-columns:minmax(0,1fr)}.views{grid-template-columns:minmax(0,1fr)}
+  #topics,#lab table{font-size:.8rem}#lab td:first-child{white-space:normal}th,td{padding-right:.5rem}.top label,.top select{width:100%}}

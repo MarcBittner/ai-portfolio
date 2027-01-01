@@ -6,9 +6,10 @@ from typing import Literal
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from starlette.exceptions import HTTPException
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from . import model
@@ -118,6 +119,15 @@ def bad_request(_: Request, e: RequestValidationError):
     found = [{"source": str(x["loc"][-1]) if x["loc"] else "request", "message": x["msg"].removeprefix("Value error, ")}
              for x in e.errors()]
     return _errors(422, found[:20])
+
+
+@app.exception_handler(HTTPException)
+def no_such_address(request: Request, e: HTTPException):
+    if request.url.path.startswith("/api/"):
+        return _errors(e.status_code, [{"source": "request", "message": "There is nothing to answer at this address."}])
+    return HTMLResponse('<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>Page not found</title>'
+                        '<link rel="stylesheet" href="/style.css"><main><h1>There is no page at this address</h1>'
+                        '<p><a href="/">Open the Kafka node roll check</a></p></main></html>', e.status_code)
 
 
 @lru_cache
