@@ -1,0 +1,716 @@
+{
+ "elements": [
+  {
+   "share": "urn:li:share:bg-la00",
+   "totalShareStatistics": {
+    "impressionCount": 4899,
+    "shareCount": 32,
+    "likeCount": 168
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la01",
+   "totalShareStatistics": {
+    "impressionCount": 2184,
+    "shareCount": 8,
+    "likeCount": 48
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la02",
+   "totalShareStatistics": {
+    "impressionCount": 2305,
+    "shareCount": 11,
+    "likeCount": 68
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la03",
+   "totalShareStatistics": {
+    "impressionCount": 1562,
+    "shareCount": 13,
+    "likeCount": 75
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la04",
+   "totalShareStatistics": {
+    "impressionCount": 2398,
+    "shareCount": 17,
+    "likeCount": 102
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la05",
+   "totalShareStatistics": {
+    "impressionCount": 1914,
+    "shareCount": 14,
+    "likeCount": 86
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la06",
+   "totalShareStatistics": {
+    "impressionCount": 2028,
+    "shareCount": 11,
+    "likeCount": 67
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la07",
+   "totalShareStatistics": {
+    "impressionCount": 2889,
+    "shareCount": 21,
+    "likeCount": 123
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la08",
+   "totalShareStatistics": {
+    "impressionCount": 2369,
+    "shareCount": 14,
+    "likeCount": 82
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la09",
+   "totalShareStatistics": {
+    "impressionCount": 3237,
+    "shareCount": 22,
+    "likeCount": 129
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la10",
+   "totalShareStatistics": {
+    "impressionCount": 2859,
+    "shareCount": 15,
+    "likeCount": 93
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la11",
+   "totalShareStatistics": {
+    "impressionCount": 1455,
+    "shareCount": 7,
+    "likeCount": 40
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la12",
+   "totalShareStatistics": {
+    "impressionCount": 3024,
+    "shareCount": 22,
+    "likeCount": 134
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la13",
+   "totalShareStatistics": {
+    "impressionCount": 2870,
+    "shareCount": 18,
+    "likeCount": 109
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la14",
+   "totalShareStatistics": {
+    "impressionCount": 3531,
+    "shareCount": 31,
+    "likeCount": 140
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la15",
+   "totalShareStatistics": {
+    "impressionCount": 2024,
+    "shareCount": 11,
+    "likeCount": 63
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la16",
+   "totalShareStatistics": {
+    "impressionCount": 3104,
+    "shareCount": 20,
+    "likeCount": 118
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la17",
+   "totalShareStatistics": {
+    "impressionCount": 2802,
+    "shareCount": 20,
+    "likeCount": 117
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la18",
+   "totalShareStatistics": {
+    "impressionCount": 1851,
+    "shareCount": 9,
+    "likeCount": 54
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la19",
+   "totalShareStatistics": {
+    "impressionCount": 1886,
+    "shareCount": 9,
+    "likeCount": 54
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la20",
+   "totalShareStatistics": {
+    "impressionCount": 2094,
+    "shareCount": 19,
+    "likeCount": 77
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la21",
+   "totalShareStatistics": {
+    "impressionCount": 2221,
+    "shareCount": 14,
+    "likeCount": 82
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la22",
+   "totalShareStatistics": {
+    "impressionCount": 2428,
+    "shareCount": 16,
+    "likeCount": 94
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la23",
+   "totalShareStatistics": {
+    "impressionCount": 1850,
+    "shareCount": 12,
+    "likeCount": 69
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la24",
+   "totalShareStatistics": {
+    "impressionCount": 1449,
+    "shareCount": 9,
+    "likeCount": 34
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la25",
+   "totalShareStatistics": {
+    "impressionCount": 2553,
+    "shareCount": 18,
+    "likeCount": 108
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la26",
+   "totalShareStatistics": {
+    "impressionCount": 2882,
+    "shareCount": 21,
+    "likeCount": 125
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la27",
+   "totalShareStatistics": {
+    "impressionCount": 1834,
+    "shareCount": 17,
+    "likeCount": 104
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la28",
+   "totalShareStatistics": {
+    "impressionCount": 1871,
+    "shareCount": 22,
+    "likeCount": 92
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la29",
+   "totalShareStatistics": {
+    "impressionCount": 1511,
+    "shareCount": 6,
+    "likeCount": 37
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la30",
+   "totalShareStatistics": {
+    "impressionCount": 2410,
+    "shareCount": 13,
+    "likeCount": 75
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la31",
+   "totalShareStatistics": {
+    "impressionCount": 2587,
+    "shareCount": 15,
+    "likeCount": 88
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la32",
+   "totalShareStatistics": {
+    "impressionCount": 2220,
+    "shareCount": 20,
+    "likeCount": 119
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la33",
+   "totalShareStatistics": {
+    "impressionCount": 3382,
+    "shareCount": 15,
+    "likeCount": 88
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la34",
+   "totalShareStatistics": {
+    "impressionCount": 2969,
+    "shareCount": 22,
+    "likeCount": 134
+   }
+  },
+  {
+   "share": "urn:li:share:bg-la35",
+   "totalShareStatistics": {
+    "impressionCount": 1889,
+    "shareCount": 10,
+    "likeCount": 57
+   }
+  },
+  {
+   "share": "urn:li:share:bg-lb00",
+   "totalShareStatistics": {
+    "impressionCount": 1843,
+    "shareCount": 9,
+    "likeCount": 53
+   }
+  },
+  {
+   "share": "urn:li:share:bg-lb01",
+   "totalShareStatistics": {
+    "impressionCount": 5290,
+    "shareCount": 32,
+    "likeCount": 194
+   }
+  },
+  {
+   "share": "urn:li:share:bg-lb02",
+   "totalShareStatistics": {
+    "impressionCount": 2300,
+    "shareCount": 9,
+    "likeCount": 54
+   }
+  },
+  {
+   "share": "urn:li:share:bg-lb03",
+   "totalShareStatistics": {
+    "impressionCount": 2462,
+    "shareCount": 12,
+    "likeCount": 70
+   }
+  },
+  {
+   "share": "urn:li:share:bg-lb04",
+   "totalShareStatistics": {
+    "impressionCount": 1953,
+    "shareCount": 18,
+    "likeCount": 74
+   }
+  },
+  {
+   "share": "urn:li:share:bg-lb05",
+   "totalShareStatistics": {
+    "impressionCount": 2028,
+    "shareCount": 11,
+    "likeCount": 68
+   }
+  },
+  {
+   "share": "urn:li:share:bg-lb06",
+   "totalShareStatistics": {
+    "impressionCount": 3075,
+    "shareCount": 20,
+    "likeCount": 122
+   }
+  },
+  {
+   "share": "urn:li:share:bg-lb07",
+   "totalShareStatistics": {
+    "impressionCount": 2455,
+    "shareCount": 15,
+    "likeCount": 90
+   }
+  },
+  {
+   "share": "urn:li:share:bg-lb08",
+   "totalShareStatistics": {
+    "impressionCount": 2952,
+    "shareCount": 34,
+    "likeCount": 206
+   }
+  },
+  {
+   "share": "urn:li:share:bg-lb09",
+   "totalShareStatistics": {
+    "impressionCount": 1824,
+    "shareCount": 8,
+    "likeCount": 45
+   }
+  },
+  {
+   "share": "urn:li:share:bg-lb10",
+   "totalShareStatistics": {
+    "impressionCount": 1845,
+    "shareCount": 10,
+    "likeCount": 59
+   }
+  },
+  {
+   "share": "urn:li:share:bg-lb11",
+   "totalShareStatistics": {
+    "impressionCount": 2894,
+    "shareCount": 15,
+    "likeCount": 89
+   }
+  },
+  {
+   "share": "urn:li:share:bg-lb12",
+   "totalShareStatistics": {
+    "impressionCount": 2338,
+    "shareCount": 17,
+    "likeCount": 102
+   }
+  },
+  {
+   "share": "urn:li:share:bg-lb13",
+   "totalShareStatistics": {
+    "impressionCount": 1915,
+    "shareCount": 13,
+    "likeCount": 78
+   }
+  },
+  {
+   "share": "urn:li:share:bg-lb14",
+   "totalShareStatistics": {
+    "impressionCount": 1675,
+    "shareCount": 6,
+    "likeCount": 37
+   }
+  },
+  {
+   "share": "urn:li:share:bg-lb15",
+   "totalShareStatistics": {
+    "impressionCount": 2901,
+    "shareCount": 21,
+    "likeCount": 128
+   }
+  },
+  {
+   "share": "urn:li:share:bg-lb16",
+   "totalShareStatistics": {
+    "impressionCount": 3036,
+    "shareCount": 17,
+    "likeCount": 103
+   }
+  },
+  {
+   "share": "urn:li:share:bg-lb17",
+   "totalShareStatistics": {
+    "impressionCount": 2190,
+    "shareCount": 18,
+    "likeCount": 107
+   }
+  },
+  {
+   "share": "urn:li:share:bg-lb18",
+   "totalShareStatistics": {
+    "impressionCount": 2021,
+    "shareCount": 26,
+    "likeCount": 156
+   }
+  },
+  {
+   "share": "urn:li:share:bg-lb19",
+   "totalShareStatistics": {
+    "impressionCount": 2072,
+    "shareCount": 14,
+    "likeCount": 82
+   }
+  },
+  {
+   "share": "urn:li:share:bg-lb20",
+   "totalShareStatistics": {
+    "impressionCount": 1983,
+    "shareCount": 16,
+    "likeCount": 95
+   }
+  },
+  {
+   "share": "urn:li:share:bg-lb21",
+   "totalShareStatistics": {
+    "impressionCount": 2087,
+    "shareCount": 8,
+    "likeCount": 50
+   }
+  },
+  {
+   "share": "urn:li:share:bg-lb22",
+   "totalShareStatistics": {
+    "impressionCount": 1734,
+    "shareCount": 9,
+    "likeCount": 52
+   }
+  },
+  {
+   "share": "urn:li:share:bg-lb23",
+   "totalShareStatistics": {
+    "impressionCount": 2544,
+    "shareCount": 17,
+    "likeCount": 105
+   }
+  },
+  {
+   "share": "urn:li:share:bg-lb24",
+   "totalShareStatistics": {
+    "impressionCount": 3172,
+    "shareCount": 21,
+    "likeCount": 127
+   }
+  },
+  {
+   "share": "urn:li:share:bg-lb25",
+   "totalShareStatistics": {
+    "impressionCount": 1625,
+    "shareCount": 9,
+    "likeCount": 55
+   }
+  },
+  {
+   "share": "urn:li:share:bg-lb26",
+   "totalShareStatistics": {
+    "impressionCount": 2478,
+    "shareCount": 21,
+    "likeCount": 125
+   }
+  },
+  {
+   "share": "urn:li:share:bg-lb27",
+   "totalShareStatistics": {
+    "impressionCount": 3765,
+    "shareCount": 24,
+    "likeCount": 141
+   }
+  },
+  {
+   "share": "urn:li:share:bg-lb28",
+   "totalShareStatistics": {
+    "impressionCount": 3130,
+    "shareCount": 23,
+    "likeCount": 138
+   }
+  },
+  {
+   "share": "urn:li:share:bg-lb29",
+   "totalShareStatistics": {
+    "impressionCount": 1816,
+    "shareCount": 12,
+    "likeCount": 73
+   }
+  },
+  {
+   "share": "urn:li:share:l01",
+   "totalShareStatistics": {
+    "impressionCount": 8800,
+    "shareCount": 132,
+    "likeCount": 792
+   }
+  },
+  {
+   "share": "urn:li:share:l02",
+   "totalShareStatistics": {
+    "impressionCount": 1980,
+    "shareCount": 12,
+    "likeCount": 71
+   }
+  },
+  {
+   "share": "urn:li:share:l03",
+   "totalShareStatistics": {
+    "impressionCount": 2200,
+    "shareCount": 31,
+    "likeCount": 71
+   }
+  },
+  {
+   "share": "urn:li:share:l04",
+   "totalShareStatistics": {
+    "impressionCount": 5720,
+    "shareCount": 67,
+    "likeCount": 288
+   }
+  },
+  {
+   "share": "urn:li:share:l05",
+   "totalShareStatistics": {
+    "impressionCount": 2640,
+    "shareCount": 49,
+    "likeCount": 295
+   }
+  },
+  {
+   "share": "urn:li:share:l06",
+   "totalShareStatistics": {
+    "impressionCount": 4730,
+    "shareCount": 31,
+    "likeCount": 187
+   }
+  },
+  {
+   "share": "urn:li:share:l07",
+   "totalShareStatistics": {
+    "impressionCount": 4070,
+    "shareCount": 22,
+    "likeCount": 132
+   }
+  },
+  {
+   "share": "urn:li:share:l08",
+   "totalShareStatistics": {
+    "impressionCount": 1320,
+    "shareCount": 17,
+    "likeCount": 33
+   }
+  },
+  {
+   "share": "urn:li:share:l09",
+   "totalShareStatistics": {
+    "impressionCount": 6336,
+    "shareCount": 65,
+    "likeCount": 365
+   }
+  },
+  {
+   "share": "urn:li:share:l10",
+   "totalShareStatistics": {
+    "impressionCount": 6820,
+    "shareCount": 77,
+    "likeCount": 368
+   }
+  },
+  {
+   "share": "urn:li:share:l11",
+   "totalShareStatistics": {
+    "impressionCount": 2200,
+    "shareCount": 23,
+    "likeCount": 63
+   }
+  },
+  {
+   "share": "urn:li:share:l12",
+   "totalShareStatistics": {
+    "impressionCount": 6160,
+    "shareCount": 45,
+    "likeCount": 222
+   }
+  },
+  {
+   "share": "urn:li:share:l14",
+   "totalShareStatistics": {
+    "impressionCount": 5940,
+    "shareCount": 36,
+    "likeCount": 214
+   }
+  },
+  {
+   "share": "urn:li:share:l15",
+   "totalShareStatistics": {
+    "impressionCount": 1540,
+    "shareCount": 9,
+    "likeCount": 55
+   }
+  },
+  {
+   "share": "urn:li:share:l16",
+   "totalShareStatistics": {
+    "impressionCount": 11440,
+    "shareCount": 124,
+    "likeCount": 741
+   }
+  },
+  {
+   "share": "urn:li:share:l17",
+   "totalShareStatistics": {
+    "impressionCount": 2860,
+    "shareCount": 41,
+    "likeCount": 247
+   }
+  },
+  {
+   "share": "urn:li:share:l18",
+   "totalShareStatistics": {
+    "impressionCount": 5280,
+    "shareCount": 26,
+    "likeCount": 133
+   }
+  },
+  {
+   "share": "urn:li:share:l19",
+   "totalShareStatistics": {
+    "impressionCount": 1760,
+    "shareCount": 5,
+    "likeCount": 32
+   }
+  },
+  {
+   "share": "urn:li:share:l20",
+   "totalShareStatistics": {
+    "impressionCount": 2420,
+    "shareCount": 24,
+    "likeCount": 105
+   }
+  },
+  {
+   "share": "urn:li:share:l21",
+   "totalShareStatistics": {
+    "impressionCount": 7700,
+    "shareCount": 55,
+    "likeCount": 333
+   }
+  },
+  {
+   "share": "urn:li:share:l22",
+   "totalShareStatistics": {
+    "impressionCount": 3300,
+    "shareCount": 61,
+    "likeCount": 238
+   }
+  },
+  {
+   "share": "urn:li:share:l23",
+   "totalShareStatistics": {
+    "impressionCount": 880,
+    "shareCount": 5,
+    "likeCount": 29
+   }
+  },
+  {
+   "share": "urn:li:share:l24",
+   "totalShareStatistics": {
+    "impressionCount": 2200,
+    "shareCount": 13,
+    "likeCount": 79
+   }
+  }
+ ]
+}

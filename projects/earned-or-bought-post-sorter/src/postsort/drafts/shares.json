@@ -1,0 +1,21 @@
+{
+ "sentences": [
+  {
+   "id": "s1",
+   "text": "People shared and saved {w05.title} on {w05.network} at {w05.times} times our normal, a real hit."
+  },
+  {
+   "id": "s2",
+   "text": "{w11.title} on {w11.network} was a hit on the same measure, at {w11.times} times our normal."
+  },
+  {
+   "id": "s3",
+   "text": "Our best performer was {w01.title}, with {w01.shown} views including the ad.",
+   "fix": "{w01.title} had {w01.shown} views, and {w01.bought} of them came from the ad."
+  },
+  {
+   "id": "s4",
+   "text": "For {w02.title}, {w02.bought} of its {w02.shown} views came from the ad."
+  }
+ ]
+}

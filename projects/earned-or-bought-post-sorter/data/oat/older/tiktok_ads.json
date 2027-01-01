@@ -1,0 +1,167 @@
+{
+ "code": 0,
+ "data": {
+  "list": [
+   {
+    "ad": {
+     "tiktok_item_id": "bg-ta15",
+     "creative_uses": "post",
+     "schedule_start_time": "2026-06-26 10:00:00"
+    },
+    "metrics": {
+     "video_play_actions": "388762"
+    }
+   },
+   {
+    "ad": {
+     "tiktok_item_id": "bg-tb29",
+     "creative_uses": "post",
+     "schedule_start_time": "2026-12-04 12:00:00"
+    },
+    "metrics": {
+     "video_play_actions": "242045"
+    }
+   },
+   {
+    "ad": {
+     "tiktok_item_id": "t03",
+     "creative_uses": "post",
+     "schedule_start_time": "2026-08-10 10:00:00"
+    },
+    "metrics": {
+     "video_play_actions": "540000"
+    }
+   },
+   {
+    "ad": {
+     "tiktok_item_id": "t04",
+     "creative_uses": "post",
+     "schedule_start_time": "2026-08-13 18:00:00"
+    },
+    "metrics": {
+     "video_play_actions": "450000"
+    }
+   },
+   {
+    "ad": {
+     "tiktok_item_id": "t05",
+     "creative_uses": "post",
+     "schedule_start_time": "2026-08-15 06:00:00"
+    },
+    "metrics": {
+     "video_play_actions": "720000"
+    }
+   },
+   {
+    "ad": {
+     "tiktok_item_id": "t10",
+     "creative_uses": "post",
+     "schedule_start_time": "2026-08-30 00:00:00"
+    },
+    "metrics": {
+     "video_play_actions": "72000"
+    }
+   },
+   {
+    "ad": {
+     "tiktok_item_id": "t11",
+     "creative_uses": "post",
+     "schedule_start_time": "2026-08-29 04:00:00"
+    },
+    "metrics": {
+     "video_play_actions": "540000"
+    }
+   },
+   {
+    "ad": {
+     "tiktok_item_id": "t12",
+     "creative_uses": "post",
+     "schedule_start_time": "2026-08-31 16:00:00"
+    },
+    "metrics": {
+     "video_play_actions": "900000"
+    }
+   },
+   {
+    "ad": {
+     "tiktok_item_id": "t13",
+     "creative_uses": "post",
+     "schedule_start_time": "2026-09-03 07:00:00"
+    },
+    "metrics": {
+     "video_play_actions": "360000"
+    }
+   },
+   {
+    "ad": {
+     "tiktok_item_id": "t14",
+     "creative_uses": "post",
+     "schedule_start_time": "2026-09-05 20:00:00"
+    },
+    "metrics": {
+     "video_play_actions": "540000"
+    }
+   },
+   {
+    "ad": {
+     "tiktok_item_id": "t15",
+     "creative_uses": "post",
+     "schedule_start_time": "2026-09-08 07:00:00"
+    },
+    "metrics": {
+     "video_play_actions": "1080000"
+    }
+   },
+   {
+    "ad": {
+     "tiktok_item_id": "t16",
+     "creative_uses": "post",
+     "schedule_start_time": "2026-09-12 17:00:00"
+    },
+    "metrics": {
+     "video_play_actions": "360000"
+    }
+   },
+   {
+    "ad": {
+     "tiktok_item_id": "t19",
+     "creative_uses": "post",
+     "schedule_start_time": "2026-09-19 10:00:00"
+    },
+    "metrics": {
+     "video_play_actions": "613080"
+    }
+   },
+   {
+    "ad": {
+     "tiktok_item_id": "t21",
+     "creative_uses": "copy",
+     "schedule_start_time": "2026-09-24 20:00:00"
+    },
+    "metrics": {
+     "video_play_actions": "360000"
+    }
+   },
+   {
+    "ad": {
+     "tiktok_item_id": "t22",
+     "creative_uses": "copy",
+     "schedule_start_time": "2026-09-27 08:00:00"
+    },
+    "metrics": {
+     "video_play_actions": "360000"
+    }
+   },
+   {
+    "ad": {
+     "tiktok_item_id": "t24",
+     "creative_uses": "post",
+     "schedule_start_time": "2026-10-04 20:00:00"
+    },
+    "metrics": {
+     "video_play_actions": "170000"
+    }
+   }
+  ]
+ }
+}

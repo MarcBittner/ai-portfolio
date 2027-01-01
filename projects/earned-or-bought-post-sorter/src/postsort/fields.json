@@ -1,0 +1,24 @@
+{
+ "definition": "put on a screen, and not by an ad",
+ "near": "A video that started to play and a post that was shown are near to each other but not equal. So a post is compared only with the normal of its own network, and the four networks are never ranked against each other or added up.",
+ "checked": "The quoted words were read on each maker’s page on 1 January 2027.",
+ "fields": [
+  {"network": "tiktok", "field": "view_count", "counted": "one number for the video", "ads": "Mixed: views from an ad that runs on the post are added to it. The bought part is known only from the ad account.", "not_said": "The video object does not say whether replays or ad views are in it.",
+   "sources": [
+    {"url": "https://developers.tiktok.com/doc/tiktok-api-v2-video-object", "quote": "Number of views of the video"},
+    {"url": "https://ads.tiktok.com/resources/help/article/spark-ads?lang=en", "quote": "all views, comments, shares, likes, and follows gained from boosting the video during the promotion are attributed to your organic posts"}]},
+  {"network": "tiktok", "field": "video_play_actions (ad account)", "counted": "times the ad's video started to play", "ads": "Ads only.", "not_said": "It counts differently from the post's own number, so the subtraction gives a range.",
+   "sources": [{"url": "https://ads.tiktok.com/help/article/video-play?lang=en", "quote": "replays are excluded"}]},
+  {"network": "instagram", "field": "views", "counted": "views without ads", "ads": "Not in it.", "not_said": "Figures can arrive late.",
+   "sources": [{"url": "https://developers.facebook.com/docs/instagram-platform/reference/instagram-media/insights", "quote": "report organic interaction metrics only"}, {"url": "https://developers.facebook.com/docs/instagram-platform/reference/instagram-media/insights", "quote": "can be delayed up to 48 hours"}]},
+  {"network": "instagram", "field": "total_views", "counted": "views with ads", "ads": "In it. Given only for accounts connected through Facebook Login.", "not_said": "Without that login the ad part is missing, not zero.",
+   "sources": [{"url": "https://developers.facebook.com/docs/instagram-platform/reference/instagram-media/insights", "quote": "views from promoted/boosted/ad media"}]},
+  {"network": "facebook", "field": "post_media_view, split by is_from_ads", "counted": "plays and displays", "ads": "In it, and stated apart by is_from_ads.", "not_said": "It is not the three second video view (post_video_views).",
+   "sources": [{"url": "https://developers.facebook.com/docs/graph-api/reference/insights", "quote": "The number of times your content was played or displayed. Content includes videos, posts, stories and ads"}]},
+  {"network": "linkedin", "field": "impressionCount", "counted": "times the post was shown", "ads": "Not in it. Ad figures come from a separate report.", "not_said": "LinkedIn's VIDEO_VIEW starts at 3 seconds and its ad videoViews at 2 seconds with half in view, so neither is used.",
+   "sources": [
+    {"url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/organizations/share-statistics", "quote": "returns organic statistics only. Sponsored activity is not counted in this endpoint"},
+    {"url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/video-analytics-api", "quote": "Video views with play-pause cycles for at least 3 seconds"},
+    {"url": "https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads-reporting/ads-reporting-schema", "quote": "A video ad playing for at least 2 continuous seconds 50% in-view, or a click on the CTA, whichever comes first"}]}
+ ]
+}

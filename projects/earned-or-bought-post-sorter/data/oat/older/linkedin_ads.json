@@ -1,0 +1,106 @@
+{
+ "elements": [
+  {
+   "share": "urn:li:share:bg-la00",
+   "creativeUses": "post",
+   "startAt": 1780444800000,
+   "impressions": 3230
+  },
+  {
+   "share": "urn:li:share:bg-la14",
+   "creativeUses": "post",
+   "startAt": 1782248400000,
+   "impressions": 5785
+  },
+  {
+   "share": "urn:li:share:bg-la20",
+   "creativeUses": "post",
+   "startAt": 1783116000000,
+   "impressions": 5036
+  },
+  {
+   "share": "urn:li:share:bg-la24",
+   "creativeUses": "post",
+   "startAt": 1783537200000,
+   "impressions": 4721
+  },
+  {
+   "share": "urn:li:share:bg-la28",
+   "creativeUses": "post",
+   "startAt": 1784268000000,
+   "impressions": 3907
+  },
+  {
+   "share": "urn:li:share:bg-lb04",
+   "creativeUses": "post",
+   "startAt": 1793224800000,
+   "impressions": 4419
+  },
+  {
+   "share": "urn:li:share:l03",
+   "creativeUses": "post",
+   "startAt": 1786356000000,
+   "impressions": 17600
+  },
+  {
+   "share": "urn:li:share:l04",
+   "creativeUses": "post",
+   "startAt": 1786651200000,
+   "impressions": 11000
+  },
+  {
+   "share": "urn:li:share:l08",
+   "creativeUses": "post",
+   "startAt": 1787421600000,
+   "impressions": 13200
+  },
+  {
+   "share": "urn:li:share:l09",
+   "creativeUses": "post",
+   "startAt": 1787832000000,
+   "impressions": 2200
+  },
+  {
+   "share": "urn:li:share:l10",
+   "creativeUses": "post",
+   "startAt": 1787760000000,
+   "impressions": 8800
+  },
+  {
+   "share": "urn:li:share:l11",
+   "creativeUses": "post",
+   "startAt": 1787983200000,
+   "impressions": 13200
+  },
+  {
+   "share": "urn:li:share:l12",
+   "creativeUses": "post",
+   "startAt": 1788206400000,
+   "impressions": 6600
+  },
+  {
+   "share": "urn:li:share:l15",
+   "creativeUses": "copy",
+   "startAt": 1788948000000,
+   "impressions": 6600
+  },
+  {
+   "share": "urn:li:share:l18",
+   "creativeUses": "post",
+   "startAt": 1789848000000,
+   "impressions": 4156
+  },
+  {
+   "share": "urn:li:share:l20",
+   "creativeUses": "post",
+   "startAt": 1790020800000,
+   "impressions": 4400
+  },
+  {
+   "share": "urn:li:share:l22",
+   "creativeUses": "post",
+   "startAt": 1790528400000,
+   "impressions": 8800
+  }
+ ]
+}

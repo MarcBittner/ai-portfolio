@@ -1,0 +1,37 @@
+{
+ "code": 0,
+ "data": {
+  "list": [
+   {
+    "ad": {
+     "tiktok_item_id": "w01",
+     "creative_uses": "post",
+     "schedule_start_time": "2026-12-23 20:00:00"
+    },
+    "metrics": {
+     "video_play_actions": "1080000"
+    }
+   },
+   {
+    "ad": {
+     "tiktok_item_id": "w02",
+     "creative_uses": "post",
+     "schedule_start_time": "2026-12-24 19:00:00"
+    },
+    "metrics": {
+     "video_play_actions": "558000"
+    }
+   },
+   {
+    "ad": {
+     "tiktok_item_id": "w04",
+     "creative_uses": "post",
+     "schedule_start_time": "2026-12-26 19:00:00"
+    },
+    "metrics": {
+     "video_play_actions": "312156"
+    }
+   }
+  ]
+ }
+}

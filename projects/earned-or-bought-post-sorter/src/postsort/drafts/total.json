@@ -1,0 +1,21 @@
+{
+ "sentences": [
+  {
+   "id": "s1",
+   "text": "We count total views, ads included, as you asked."
+  },
+  {
+   "id": "s2",
+   "text": "{w01.title} on {w01.network} went viral with {w01.shown} views, {w01.times} times our normal there.",
+   "fix": "{w01.title} on {w01.network} counts as a hit on total views, but {w01.bought} of its {w01.shown} views came from the ad."
+  },
+  {
+   "id": "s3",
+   "text": "{w11.title} on {w11.network} was also a hit at {w11.times} times our normal, with no ad."
+  },
+  {
+   "id": "s4",
+   "text": "We cannot yet judge {w04.title}, because the ad account and the post do not agree."
+  }
+ ]
+}
