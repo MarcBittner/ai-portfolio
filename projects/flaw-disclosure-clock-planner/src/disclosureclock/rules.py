@@ -9,15 +9,15 @@ import re
 REPORTS = {
     "only-us": {
         "title": "It affects only our app",
-        "detail": "A researcher writes that the address book import in our wallet app has a flaw.",
+        "detail": "A researcher writes: our app has a flaw where it imports an address book, a list of saved contacts.",
     },
     "shared": {
         "title": "It sits in a library others use",
-        "detail": "The same import uses a software library that two other projects also build on.",
+        "detail": "The flaw in our address book import is in a library, shared code that two other projects also use.",
     },
     "public": {
         "title": "It is already public",
-        "detail": "The researcher writes that someone posted about it online two hours ago.",
+        "detail": "Our address book import has a flaw, and someone posted about it online two hours ago.",
     },
 }
 
