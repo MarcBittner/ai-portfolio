@@ -119,7 +119,7 @@ def test_a_full_door_turns_away(client, monkeypatch):
 
 def test_health_page_and_load(client):
     assert client.get("/health").status_code == 200
-    assert "Run the live session" in client.get("/").text
+    assert "Run the five checks" in client.get("/").text
     assert client.post("/api/load", json={"level": 1000}).json()["arrived"] > 1000
     assert client.post("/api/load", json={"level": 7}).status_code == 422
 

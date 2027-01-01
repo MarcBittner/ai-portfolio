@@ -19,8 +19,8 @@ All people, agents, shops and payments are invented. There is no camera, voice o
 
 ## Try it
 
-1. Press **Run the live session**. Five checks arrive, then **Approved**. The signed yes works once and is refused four other ways.
-2. In **The request**, choose **A roof repair** and run it. The payment is **Held**, the person sees only ordinary waiting text, and the agent gets no reason.
+1. Press **Run the five checks**. Five checks arrive, then **Approved**. The signed yes works once and is refused four other ways.
+2. In **Pick a payment request**, choose **A roof repair** and run it. The payment is **Held**, the person sees only ordinary waiting text, and the agent gets no reason.
 3. Press **1,000**, **Run with this many**, then **2,000** and run again. Compare waits, cost, servers and people turned away. The verdicts do not change.
 4. Press **Change it in a copy**. Both proofs fail. **Reset sample data** clears your lines.
 

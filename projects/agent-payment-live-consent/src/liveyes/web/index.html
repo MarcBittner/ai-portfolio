@@ -10,26 +10,26 @@
 <main>
   <header>
     <h1>Did a real person say yes to exactly this?</h1>
-    <p>An AI agent (a program that acts for you) wants to spend your money. A live session checks the person it asks.</p>
-    <p class="inout"><b>In:</b> one payment request. <b>Out:</b> approved, refused or held (paused, not paid), with reasons and a line in a record.</p>
-    <p class="madeup">All people and payments are made up. The first three checks give made-up answers: no camera, voice or upload. The last two read what the person typed.</p>
+    <p>An AI agent (a program that acts for you) wants to spend a person's money. First, five quick checks: is that person really there, and do they mean yes?</p>
+    <p class="inout"><b>In:</b> one payment request. <b>Out:</b> approved, refused or held (paused, not paid), with the reasons.</p>
+    <p class="madeup">All made up; you type nothing. In real use the first three checks would watch a video call and the last two read the person's replies. Here there is no camera: the answers and their timing are ready-made.</p>
   </header>
 
   <div class="stage">
     <section class="ask" id="step-ask" aria-label="The request">
-      <label for="request">The request</label>
+      <label for="request">Pick a payment request</label>
       <select id="request"></select>
       <p id="sentence" class="sentence"></p>
-      <button id="run" class="primary" type="button">Run the live session</button>
+      <button id="run" class="primary" type="button">Run the five checks</button>
       <p id="run-note" class="note" role="status"></p>
-      <button id="tour-start" class="link" type="button">Show me in 4 steps</button>
+      <button id="tour-start" class="link" type="button">Guided tour</button>
     </section>
 
-    <section class="session" aria-label="The live session">
+    <section class="session" aria-label="The five checks">
       <ol id="checks"></ol>
       <div id="verdict" class="verdict waiting" aria-live="polite">
         <strong id="verdict-word">No verdict yet</strong>
-        <ul id="reasons"><li>Press the button to start. Each check shows the second it answered.</li></ul>
+        <ul id="reasons"><li>Press the button to start. Each check shows how many seconds it took.</li></ul>
         <p id="line-note" class="note"></p>
       </div>
     </section>
@@ -59,8 +59,8 @@
   </div>
 
   <section id="step-load">
-    <h2>Now many people at once</h2>
-    <p>Choose how many sessions are open at the same time. The same door and the same rule run on a simulated clock, so the answer comes at once. Each session holds its place about as long as a short conversation.</p>
+    <h2>What if many people are checked at once?</h2>
+    <p>Choose how many people are being checked at the same moment. Each check takes about as long as a short conversation. Time is simulated, with the same verdict rule, so the answer comes at once.</p>
     <div class="row" role="group" aria-label="Sessions at once" id="levels"></div>
     <button id="run-load" class="primary" type="button">Run with this many</button>
     <p id="load-note" class="note" role="status"></p>
@@ -76,7 +76,7 @@
 
   <section id="step-record">
     <h2>The record, and what an edit does to it</h2>
-    <p>Anyone who owns a file can edit it. This record makes every edit show: a hash tree (a fingerprint built over all lines, <a href="https://www.rfc-editor.org/rfc/rfc9162.html" target="_blank" rel="noopener">RFC 9162</a>) gives two proofs.</p>
+    <p>Lines 1 to 3 are made-up earlier payments; each run adds one. Anyone who owns a file can edit it. This record makes every edit show: a hash tree (a fingerprint built over all lines, <a href="https://www.rfc-editor.org/rfc/rfc9162.html" target="_blank" rel="noopener">RFC 9162</a>) gives two proofs.</p>
     <div class="scroll"><table id="record-table"></table></div>
     <p class="note">Fingerprint of the whole record: <code id="head"></code></p>
     <div class="row form">

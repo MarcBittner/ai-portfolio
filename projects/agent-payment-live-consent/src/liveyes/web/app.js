@@ -52,7 +52,7 @@ function showRequest() {
   emptyChecks();
   $("verdict").className = "verdict waiting";
   $("verdict-word").textContent = "No verdict yet";
-  $("reasons").replaceChildren(el("li", "Press the button to start. Each check shows the second it answered."));
+  $("reasons").replaceChildren(el("li", "Press the button to start. Each check shows how many seconds it took."));
   $("line-note").textContent = "";
   $("details").hidden = true;
 }
@@ -103,7 +103,7 @@ async function runSession() {
   const button = $("run");
   showRequest();
   button.disabled = true;
-  button.textContent = "Session running…";
+  button.textContent = "Checking…";
   $("request").disabled = true;
   $("run-note").textContent = "";
   try {
@@ -125,7 +125,7 @@ async function runSession() {
     $("run-note").textContent = err.message || "The connection was lost. Run it again.";
   } finally {
     button.disabled = false;
-    button.textContent = "Run the live session";
+    button.textContent = "Run the five checks";
     $("request").disabled = false;
   }
 }
@@ -234,8 +234,8 @@ async function tamper() {
 }
 
 const TOUR = [
-  ["step-ask", "1 of 4. Press Run the live session. Five checks arrive one by one, then a verdict with its reasons."],
-  ["step-ask", "2 of 4. Choose A roof repair and run it. Someone is beside this person: the money is held. Further down, their own screen shows only an ordinary wait."],
+  ["step-ask", "1 of 4. Press Run the five checks. Five checks arrive one by one, then a verdict with its reasons."],
+  ["step-ask", "2 of 4. Pick A roof repair and run it. Someone is beside this person: the money is held. Further down, their own screen shows only an ordinary wait."],
   ["step-load", "3 of 4. Press Run with this many, then pick 2,000 and run again. More are turned away at the door; the verdicts stay."],
   ["step-record", "4 of 4. Press Change it in a copy. Both proofs fail, so the edit shows."],
 ];

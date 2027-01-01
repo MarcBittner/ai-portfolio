@@ -4,7 +4,7 @@ CHECKS = [
     ("live", "A live person is there"),
     ("picture", "The picture is not faked"),
     ("identity", "It is the right person"),
-    ("pressure", "Nobody is pushing them"),
+    ("pressure", "Nobody is pressuring them"),
     ("consent", "They said yes to this amount and payee"),
 ]
 NAMES = [name for name, _ in CHECKS]
