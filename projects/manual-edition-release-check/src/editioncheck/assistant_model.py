@@ -3,9 +3,10 @@
 import json
 
 import mlflow
+from mlflow.pyfunc import PythonModel
+
 from editioncheck import writer
 from editioncheck.search import search
-from mlflow.pyfunc import PythonModel
 
 
 class Assistant(PythonModel):
@@ -29,7 +30,7 @@ class Assistant(PythonModel):
         if live:
             try:
                 return {**writer.gateway(question, found, visitor), "note": ""}
-            except Exception as e:  # any gateway trouble ends in the plain rule
+            except Exception as e:  # noqa: BLE001 - any gateway trouble ends in the plain rule
                 return {**writer.rule_based(question, found),
                         "note": f"The live model did not answer ({type(e).__name__}), so a plain rule did."}
         saved = writer.recorded(question, found)

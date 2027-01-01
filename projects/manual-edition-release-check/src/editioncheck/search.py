@@ -5,8 +5,8 @@ import re
 from collections import Counter
 
 TOP = 2
-_STOP = set("a an and are at be before by can do does for from has have how i if in is it its may me must my of on or "
-            "should the there this to what when where which with you".split())
+_STOP = set("""a an and are at be before by can do does for from has have how i if in is it its may me must my of on or
+should the there this to what when where which with you""".split())  # noqa: SIM905
 
 
 def words(text: str) -> list[str]:

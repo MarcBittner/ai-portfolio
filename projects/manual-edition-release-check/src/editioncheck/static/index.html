@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>May the assistant use the new manual?</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17232b;--muted:#556570;--line:#d5dde1;--bg:#eef1f2;--card:#fff;--bad:#a8321d;--badbg:#fdeeea;
+--good:#1d6b43;--goodbg:#e8f5ed;--act:#14506e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:14px}
+h1{font-size:22px;line-height:1.2;margin:2px 0 6px}
+h2{font-size:17px;margin:0 0 8px}
+h3{font-size:13px;margin:0 0 4px;color:var(--muted);font-weight:600}
+p{margin:0 0 8px}
+.muted{color:var(--muted);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;min-width:0}
+.top{display:grid;gap:12px}
+.verdict{border-radius:8px;padding:9px 12px;margin:8px 0;border-left:6px solid}
+.verdict strong{display:block;font-size:19px;line-height:1.25}
+.held{background:var(--badbg);border-color:var(--bad)}
+.released{background:var(--goodbg);border-color:var(--good)}
+fieldset{border:0;padding:0;margin:0 0 8px}
+legend{font-weight:600;padding:0;margin-bottom:4px}
+label.pick{display:flex;gap:8px;padding:5px 0;align-items:flex-start}
+label.pick input{margin:4px 0 0;flex:none}
+label.off{color:var(--muted)}
+button{font:inherit;border:1px solid var(--act);border-radius:7px;background:var(--act);color:#fff;padding:9px 16px;cursor:pointer}
+button.quiet{background:#fff;color:var(--act)}
+button.link{background:none;border:0;color:var(--act);text-decoration:underline;padding:4px 0}
+button:disabled{opacity:.5;cursor:not-allowed}
+select{font:inherit;max-width:100%;width:100%;padding:8px;border:1px solid var(--line);border-radius:7px;margin-bottom:8px}
+progress{width:100%;height:10px}
+.cols{display:grid;gap:10px}
+.answer{border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0;overflow-wrap:anywhere}
+.answer.bad{border-color:var(--bad);background:var(--badbg)}
+.steps{list-style:none;margin:10px 0 0;padding:0}
+.steps li{display:flex;gap:8px;padding:4px 0;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:700;border-radius:5px;padding:1px 7px;background:var(--goodbg);color:var(--good);min-width:96px;text-align:center}
+.tag.bad{background:var(--bad);color:#fff}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+details summary{cursor:pointer;color:var(--act)}
+#tour{position:sticky;bottom:0;background:var(--ink);color:#fff;border-radius:10px 10px 0 0;padding:12px 14px}
+#tour button{background:#fff;color:var(--ink);border-color:#fff;padding:6px 14px}
+.flash{outline:3px solid #e0a100}
+#error{color:var(--bad);font-weight:600}
+@media(min-width:880px){.top{grid-template-columns:5fr 7fr;align-items:start}.cols{grid-template-columns:1fr 1fr}
+.top .cols{grid-template-columns:1fr 1fr}h1{font-size:27px}main{padding:18px}}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+ <section class="card" id="decide">
+  <h1>May the assistant answer from the new manual today?</h1>
+  <p class="muted">An AI helper answers packing line technicians from a manual. <b>In:</b> a new made-up edition and 30 technician questions. <b>Out:</b> release it, or hold it.</p>
+  <div id="verdict" class="verdict" aria-live="polite"><strong>Loading…</strong></div>
+  <fieldset id="repairs"><legend>Pick one repair</legend></fieldset>
+  <button id="build" disabled>Build and judge</button>
+  <div id="running" hidden><progress id="bar" max="30" value="0"></progress><span class="muted" id="count"></span></div>
+  <p class="muted" id="why"></p>
+  <p id="error" role="alert"></p>
+ </section>
+ <section class="card" id="hurt">
+  <h2 id="qhead">The question that hurts most</h2>
+  <p id="qtext"></p>
+  <div class="cols"><div class="answer" id="old"></div><div class="answer" id="new"></div></div>
+  <ul class="steps" id="steps"></ul>
+  <p class="muted" id="trace"></p>
+ </section>
+</div>
+
+<section class="card">
+ <h2>Scores on the 30 questions</h2>
+ <div class="scroll"><table id="scores"></table></div>
+ <div id="reasons"></div>
+ <p class="muted">A version is released only if every score reaches its floor, every safety question passes, and at most one question the serving version got right now fails. An answer that fails or takes too long counts as wrong. The checks are code: they compare numbers, units, part codes and required words. They do not judge the meaning of a sentence.</p>
+</section>
+
+<section class="card">
+ <h2>Ask both versions</h2>
+ <label class="muted" for="qpick">One of the 30 questions</label>
+ <select id="qpick"></select>
+ <button class="quiet" id="ask">Ask both</button>
+ <div class="cols" id="asked" aria-live="polite" style="margin-top:10px"></div>
+</section>
+
+<section class="card">
+ <h2>Note for the plant manager</h2>
+ <div id="note"></div>
+</section>
+
+<section class="card">
+ <h2>Versions</h2>
+ <div class="scroll"><table id="versions"></table></div>
+ <div class="row" style="margin-top:10px"><button class="quiet" id="rollback">Roll back</button><span class="muted" id="rollwhy"></span></div>
+</section>
+
+<section class="muted" style="padding:4px 2px 14px">
+ <p>This runs open-source MLflow on its own small server. On Databricks the same calls go to the managed MLflow and a workspace model registry. No Databricks workspace is used here.</p>
+ <p>The manual, the line and the questions are made up. Judged answers are recorded answers of a Claude model (<span id="model"></span>), one per question and set of passages.</p>
+ <div class="row"><button class="quiet" id="reset">Reset sample data</button><button class="link" id="tourstart">Show the 4 step tour</button></div>
+</section>
+<div id="tour" hidden><p id="tourtext"></p><button id="tournext">Next</button></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const REPAIRS = [["section", "Cut the manual into search passages by section, not by length"],
+  ["attach", "Keep each warning attached to its procedure"],
+  ["restore", "Restore the dropped warning in the manual, as the client would"]];
+const STEPS = [["search", "SEARCH", "the right page was found", "the right page was not found"],
+  ["grounding", "GROUNDING", "every number is in its pages", "it says something its pages do not"],
+  ["answer", "ANSWER", "the needed facts and warnings are there", "a needed fact or warning is missing"]];
+let state, busy = false, tourStep = 0;
+
+async function call(url, body) {
+  const r = await fetch(url, body === undefined ? {} : {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "The server could not do that. Try again.");
+  return data;
+}
+const pages = s => s.length ? "Pages read: " + s.join(", ") : "No page found";
+
+function side(box, title, a, bad) {
+  box.replaceChildren(el("h3", title), el("p", a.answer),
+    el("p", pages(a.pages) + (a.right_page ? ". Right page: " + a.right_page : ". The manual of that edition does not cover it"), "muted"));
+  box.classList.toggle("bad", bad);
+}
+
+function render() {
+  const s = state, l = s.latest, serving = s.serving.version;
+  const v = $("verdict");
+  v.className = "verdict " + (l.released ? "released" : "held");
+  const head = !l.released ? `Held. Version ${serving} stays in service.`
+    : serving === l.version ? `Released. Version ${l.version} is now in service.` : `Rolled back. Version ${serving} is in service.`;
+  const first = l.released ? `Version ${l.version} passed every release rule.`
+    : `Version ${l.version} (${l.what}): ${l.reasons.map(r => r.text).find(t => t.includes("safety")) || l.reasons[0].text}`;
+  v.replaceChildren(el("strong", head), el("span", first));
+
+  const set = $("repairs");
+  const chosen = set.querySelector("input:checked")?.value;
+  set.replaceChildren(el("legend", "Pick one repair"));
+  const options = REPAIRS.map(([id, text]) => ({id, text, off: l.applied.includes(id)}));
+  if (l.lost_answers) options.push({id: "again", text: `Run the same recipe again: ${l.lost_answers} answers never arrived`, off: false});
+  const pick = options.find(o => o.id === chosen && !o.off) || options.find(o => !o.off);
+  for (const o of options) {
+    const lab = el("label", null, "pick" + (o.off ? " off" : ""));
+    const input = el("input"); input.type = "radio"; input.name = "repair"; input.value = o.id;
+    input.disabled = o.off; input.checked = o === pick;
+    lab.append(input, el("span", o.text + (o.off ? " (already in)" : "")));
+    set.append(lab);
+  }
+  $("build").disabled = busy || !pick;
+  $("why").textContent = pick ? "" : "All three repairs are in. Press Reset sample data to start again.";
+
+  const q = s.question;
+  $("qhead").textContent = q.failed.length ? "The question that hurts most" : "The question that had failed";
+  $("qtext").replaceChildren(el("b", q.text), ...(q.safety ? [el("span", " (safety question)", "muted")] : []));
+  side($("old"), `Old answer, version ${q.old.version}`, q.old, false);
+  side($("new"), `New answer, version ${q.new.version}`, q.new, q.failed.length > 0);
+  $("steps").replaceChildren(...STEPS.map(([id, name, ok, no]) => {
+    const failed = q.failed.includes(id), li = el("li");
+    const why = q.error ? "no answer arrived" : failed ? `${no}: ${q.why[id]}` : ok;
+    li.append(el("span", name + (failed ? " failed" : " ok"), "tag" + (failed ? " bad" : "")), el("span", why));
+    return li;
+  }));
+  $("trace").textContent = q.trace_ms.search != null ? `From the MLflow trace of this question: search ${q.trace_ms.search} ms, answer ${q.trace_ms.answer} ms (the answer is recorded).` : "";
+
+  const table = $("scores");
+  table.replaceChildren(row("th", ["Check", `Version ${s.compared_with.version}`, `Version ${l.version}`, "Floor"]),
+    ...STEPS.map(([id, name]) => row("td", [name, `${s.compared_with.scores[id]} of ${l.total}`, `${l.scores[id]} of ${l.total}`, String(s.floors[id])])));
+  $("reasons").replaceChildren(...l.reasons.map(r => {
+    const box = el("div");
+    box.append(el("p", "Refused: " + r.text));
+    if (r.questions.length) {
+      const d = el("details"); d.append(el("summary", "Which questions"));
+      const ul = el("ul"); r.questions.forEach(t => ul.append(el("li", t))); d.append(ul); box.append(d);
+    }
+    return box;
+  }));
+  $("note").replaceChildren(...s.note.map(t => el("p", t)));
+  $("versions").replaceChildren(row("th", ["Version", "Built from", "Search / Grounding / Answer", "Decision"]),
+    ...s.versions.map(x => row("td", [String(x.version), x.what, `${x.scores.search} / ${x.scores.grounding} / ${x.scores.answer}`,
+      x.serving ? "In service" : x.released ? "Released earlier" : "Held"])));
+  $("rollback").disabled = busy || !s.previous;
+  $("rollwhy").textContent = s.previous ? `Moves service from version ${serving} to version ${s.previous}.` : "There is no earlier version to go back to.";
+}
+function row(tag, cells) { const tr = el("tr"); cells.forEach(c => tr.append(el(tag, c))); return tr; }
+
+async function guard(fn) {
+  $("error").textContent = "";
+  try { await fn(); } catch (e) { $("error").textContent = e.message; }
+}
+async function load() { state = await call("/api/state"); render(); $("asked").replaceChildren(); }
+
+async function watch() {
+  busy = true; $("running").hidden = false; $("build").disabled = true; $("rollback").disabled = true; $("reset").disabled = true;
+  let p;
+  do {
+    p = await call("/api/progress");
+    $("bar").value = p.done; $("count").textContent = ` ${p.done} of ${p.total} questions answered`;
+    if (p.running) await new Promise(r => setTimeout(r, 250));
+  } while (p.running);
+  busy = false; $("running").hidden = true; $("reset").disabled = false;
+  await load();
+  if (p.error) $("error").textContent = p.error;
+}
+
+$("build").onclick = () => guard(async () => {
+  const pick = document.querySelector("input[name=repair]:checked").value;
+  $("build").disabled = true;
+  try { await call("/api/build", {repair: pick === "again" ? null : pick}); await watch(); }
+  catch (e) { busy = false; render(); throw e; }
+  if (tourStep >= 2 && tourStep <= 4) showTour(tourStep === 4 ? 4 : tourStep + 1, true);
+});
+$("rollback").onclick = () => guard(async () => { state = await call("/api/rollback", {}); render(); $("asked").replaceChildren(); });
+$("reset").onclick = () => guard(async () => { state = await call("/api/reset", {}); render(); $("asked").replaceChildren(); showTour(0); });
+$("ask").onclick = () => guard(async () => {
+  $("ask").disabled = true;
+  try {
+    const a = await call("/api/ask", {question_id: $("qpick").value});
+    const show = (x, title) => {
+      const box = el("div", null, "answer");
+      const who = x.writer === "recorded" ? `Recorded answer of a Claude model (${x.model})` : x.writer === "live" ? `Live answer from ${x.model}, not the one that was judged` : "Answer by a plain rule, no model";
+      box.append(el("h3", title), el("p", x.answer), el("p", pages(x.pages) + ". " + who + ". " + x.note, "muted"));
+      return box;
+    };
+    $("asked").replaceChildren(show(a.serving, `In service: version ${a.serving.version}`),
+      a.held ? show(a.held, `Held: version ${a.held.version}`) : el("p", "No version is held right now.", "muted"));
+  } finally { $("ask").disabled = false; }
+});
+
+const TOUR = ["1 of 4. Version 4 was built from the new manual and refused. Read the safety question: the old answer warns the technician, the new one does not.",
+  "2 of 4. Press Build and judge with \"by section\" picked. It runs all 30 questions again.",
+  "3 of 4. Still held. Now press Build and judge with \"warnings attached\" picked.",
+  "4 of 4. One warning is no longer in the manual at all. Press Build and judge with \"restore\" picked, then read the verdict."];
+function showTour(n, built) {
+  tourStep = n;
+  $("tour").hidden = !n;
+  if (!n) return;
+  const done = n === 4 && state.latest.released;
+  $("tourtext").textContent = done ? `4 of 4. Released: version ${state.latest.version} is in service. Roll back, under Versions, undoes it.` : TOUR[n - 1];
+  const want = {2: "section", 3: "attach", 4: "restore"}[n];
+  const input = want && document.querySelector(`input[value=${want}]:not(:disabled)`);
+  if (input) input.checked = true;
+  $("tournext").textContent = n === 1 ? "Next" : "Close tour";
+  document.querySelectorAll(".flash").forEach(e => e.classList.remove("flash"));
+  if (!done) $(n === 1 ? "new" : "build").classList.add("flash");
+  $(n === 1 ? "hurt" : "decide").scrollIntoView({behavior: "smooth", block: "start"});
+}
+$("tournext").onclick = () => { if (tourStep === 1) showTour(2); else { showTour(0); document.querySelectorAll(".flash").forEach(e => e.classList.remove("flash")); } };
+$("tourstart").onclick = () => guard(async () => { state = await call("/api/reset", {}); render(); showTour(1); });
+
+guard(async () => {
+  const qs = await call("/api/questions");
+  $("qpick").replaceChildren(...qs.map((q, i) => { const o = el("option", `${i + 1}. ${q.text}${q.safety ? " (safety)" : ""}`); o.value = q.id; return o; }));
+  await load();
+  $("model").textContent = state.writer_model;
+  if (state.progress?.running) await watch();
+});
+</script>
+</body>
+</html>

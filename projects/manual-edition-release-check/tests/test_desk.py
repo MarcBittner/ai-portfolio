@@ -5,6 +5,7 @@ import time
 
 import mlflow
 import pytest
+
 from editioncheck import desk as desk_module
 from editioncheck import writer
 from editioncheck.desk import Conflict, Desk
@@ -127,3 +128,12 @@ def test_a_live_model_that_fails_gives_the_rule_answer_and_says_so(seeded, monke
 
 def test_every_prompt_a_visitor_can_reach_has_a_recorded_answer(seeded):
     assert seeded.missing_recordings() == []
+
+
+def test_the_store_returns_to_its_first_state_before_it_grows_without_end(seeded, monkeypatch):
+    seeded.build("aa11", "section")
+    monkeypatch.setattr(desk_module, "MAX_BUILDS", seeded.builds)
+    s = seeded.build("bb12", "section")
+    assert s["latest"]["version"] == 5 and seeded.model_name("aa11") == desk_module.BASE
+    assert seeded.state("aa11")["latest"]["version"] == 4
+    assert seeded.ask("aa11", "q01")["serving"]["version"] == 3

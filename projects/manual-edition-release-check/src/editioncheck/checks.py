@@ -13,7 +13,7 @@ _UNITS = [
 ]
 _WORDS = {"zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7",
           "eight": "8", "nine": "9", "ten": "10", "twelve": "12"}
-_QUANTITY = re.compile(r"(\d+(?:,\d{3})*(?:\.\d+)?)[\s\-]*(" + "|".join(f"(?P<{n}>{p})" for n, p in _UNITS) + ")", re.I)
+_QUANTITY = re.compile(r"(\d+(?:,\d{3})*(?:\.\d+)?)[\s\-]*(" + "|".join(f"(?P<{n}>{p})" for n, p in _UNITS) + ")", re.IGNORECASE)
 _CODE = re.compile(r"\b[A-Z]{1,3}-?\d{1,3}\b")
 
 

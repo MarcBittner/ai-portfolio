@@ -10,7 +10,7 @@ WINDOW = 90  # words in a passage when cut by length
 
 
 def read_pages(edition: str) -> list[dict]:
-    parts = re.split(r"^=== page (\d+)\n", (FOLDER / EDITIONS[edition]).read_text(), flags=re.M)
+    parts = re.split(r"^=== page (\d+)\n", (FOLDER / EDITIONS[edition]).read_text(), flags=re.MULTILINE)
     return [{"page": int(n), "text": body.strip()} for n, body in zip(parts[1::2], parts[2::2], strict=True)]
 
 
@@ -41,7 +41,7 @@ def _lines(pages):
 
 def section_pages(pages: list[dict]) -> dict[str, int]:
     """Section title (without its number) to the page its heading is on."""
-    return {m[1]: p["page"] for p in pages for m in re.finditer(r"^## [\d.]+ (.+)$", p["text"], re.M)}
+    return {m[1]: p["page"] for p in pages for m in re.finditer(r"^## [\d.]+ (.+)$", p["text"], re.MULTILINE)}
 
 
 def passages(pages: list[dict], cut: str, keep_warnings: bool) -> list[dict]:

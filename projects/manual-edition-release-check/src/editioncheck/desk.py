@@ -3,8 +3,10 @@
 import json
 import os
 import shutil
+import sqlite3
 import threading
 import time
+from contextlib import closing
 from pathlib import Path
 
 import mlflow
@@ -20,12 +22,19 @@ BASE = "packing-line-assistant"
 EXPERIMENT = "packing-line-assistant"
 CHAMPION = "champion"
 BUILD_SECONDS = 18.0
+MAX_BUILDS = 150  # the shared store then returns to its first state, so it cannot fill the disk
 EDITIONS = ("1", "2", "2-corrected")  # the order is the Delta table version
 HELD_RECIPE = {"edition": "2", "cut": "length", "keep_warnings": False, "top": 2}
 SEED = [{"edition": "1", "cut": "length", "keep_warnings": False, "top": k} for k in (4, 3, 2)] + [HELD_RECIPE]
 REPAIRS = {"section": ("cut", "section"), "attach": ("keep_warnings", True), "restore": ("edition", "2-corrected")}
 QUESTIONS = json.loads((Path(__file__).parent / "questions.json").read_text())
 BY_ID = {q["id"]: q for q in QUESTIONS}
+
+
+def _copy_database(source: Path, target: Path) -> None:
+    """SQLite's own backup: safe while MLflow holds the target open."""
+    with closing(sqlite3.connect(source)) as a, closing(sqlite3.connect(target)) as b:
+        a.backup(b)
 
 
 class Conflict(Exception):
@@ -80,6 +89,7 @@ class Desk:
         if not self.client.get_experiment_by_name(EXPERIMENT):
             self.client.create_experiment(EXPERIMENT, artifact_location=(self.folder / "artifacts").as_uri())
         mlflow.set_experiment(EXPERIMENT)
+        self.builds = 0
         if not (self.folder / "seeded").exists():
             self._seed()
 
@@ -107,7 +117,25 @@ class Desk:
         self.client.create_registered_model(BASE)
         for recipe in SEED:
             self._run_build(BASE, "seed", recipe)
+        _copy_database(self.folder / "mlflow.db", self.folder / "first.db")
+        (self.folder / "first.txt").write_text("\n".join(self._artifact_folders()))
         (self.folder / "seeded").touch()
+
+    def _artifact_folders(self) -> list[str]:
+        root = self.folder / "artifacts"
+        return [str(p.relative_to(root)) for pattern in ("*", "models/*") for p in root.glob(pattern)
+                if p.name != "models"]
+
+    def _start_over(self) -> None:
+        """Every visitor goes back to the first visit. Called with the lock held."""
+        _copy_database(self.folder / "first.db", self.folder / "mlflow.db")
+        kept = set((self.folder / "first.txt").read_text().split("\n"))
+        for extra in set(self._artifact_folders()) - kept:
+            shutil.rmtree(self.folder / "artifacts" / extra, ignore_errors=True)
+        self._models.clear()
+        self._results.clear()
+        self.progress = {v: p for v, p in self.progress.items() if p["running"]}
+        self.builds = 0
 
     def _exists(self, name: str) -> bool:
         return bool(self.client.search_registered_models(filter_string=f"name = '{name}'"))
@@ -145,6 +173,8 @@ class Desk:
 
     def results(self, run_id: str) -> list[dict]:
         if run_id not in self._results:
+            if len(self._results) >= 40:
+                self._results.pop(next(iter(self._results)))
             self._results[run_id] = mlflow.artifacts.load_dict(f"runs:/{run_id}/results.json")["results"]
         return self._results[run_id]
 
@@ -191,7 +221,7 @@ class Desk:
                         got = model.predict({"question": question})
                         if time.monotonic() <= deadline:
                             out = {**got, "error": None}
-                    except Exception as e:
+                    except Exception as e:  # noqa: BLE001 - whatever went wrong, the answer is lost
                         out = {**out, "error": f"{type(e).__name__}: {e}"}
                 seen[question_id] = {**out, "trace_id": trace_id}
                 progress["done"] += 1
@@ -212,7 +242,7 @@ class Desk:
                 results.append({
                     "id": q["id"], "safety": q["safety"], "error": out["error"], **ok, "why": why,
                     "answer_text": out["answer"], "writer": out.get("writer"), "trace_id": out["trace_id"],
-                    "pages": sorted({p["page"] for p in out["passages"]}),
+                    "pages": _covered(out["passages"]),
                     "right_page": expectation(q, recipe["edition"], sections)["page"] or None})
             verdict = rules.judge(results, self.results(serving.run_id) if serving else None)
             mlflow.log_dict({"results": results}, "results.json")
@@ -255,6 +285,9 @@ class Desk:
     def build_claimed(self, visitor: str, recipe: dict) -> None:
         try:
             with self.lock:
+                if self.builds >= MAX_BUILDS:
+                    self._start_over()
+                self.builds += 1
                 self._run_build(self._own(visitor), visitor, recipe)
         except Exception as e:
             self.progress[visitor] = {"done": 0, "total": len(QUESTIONS), "running": False,
@@ -312,7 +345,7 @@ class Desk:
                            "note": "No recorded answer exists, so a plain rule answered."}
                 return {"version": int(version.version), "answer": out["answer"], "writer": out["writer"],
                         "model": out["model"], "note": out.get("note", ""),
-                        "pages": sorted({p["page"] for p in out["passages"]})}
+                        "pages": _covered(out["passages"])}
 
             return {"question": question["text"],
                     "serving": one(serving, f"models:/{name}@{CHAMPION}"),
@@ -363,6 +396,7 @@ class Desk:
                 "previous": int(history[-2]) if len(history) > 1 else None,
                 "note": self._note(latest, serving, verdict, recipe, new_results),
                 "progress": self.progress.get(visitor),
+                "writer_model": writer.recordings().get("model", ""),
             }
 
     def _card(self, new: list[dict], old: list[dict]) -> dict:
@@ -407,7 +441,7 @@ class Desk:
         new = f"Version {latest.version} answered {right} of {total} technician questions correctly"
         if verdict["released"]:
             lines = [f"{new}, including all {len(safety)} safety questions.",
-                     (f"It now answers technicians." if int(latest.version) == int(serving.version) else
+                     ("It now answers technicians." if int(latest.version) == int(serving.version) else
                       f"It passed, but version {serving.version} is serving after a roll back.")]
             if recipe["edition"] == "2-corrected":
                 lines.append("Your manual owner: confirm the restored warning in the printed edition too.")
@@ -427,6 +461,10 @@ class Desk:
         lines.append("Until then the old answers stay in use. Where the new edition changed a value, "
                      "technicians should check the printed new edition.")
         return lines
+
+
+def _covered(passages: list[dict]) -> list[int]:
+    return sorted({n for p in passages for n in p.get("pages", [p["page"]])})
 
 
 def _warnings(texts) -> list[str]:
