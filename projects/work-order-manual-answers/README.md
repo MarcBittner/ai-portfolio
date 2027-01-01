@@ -7,7 +7,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 ![Claude](https://img.shields.io/badge/model-Claude-D97757)
 
-A field crew has a work order, which is its job sheet. They need to know what the equipment manual says to do, and on which page. This app answers in short steps copied from the manual, and says so when the manual does not cover the job.
+A field crew with a work order (its job sheet) needs to know what the manual says to do, and on which page. This app answers in steps copied from the manual, or says it is not covered.
 
 **Live demo: [work-order-manual-answers-demo.tanglement.dev](https://work-order-manual-answers-demo.tanglement.dev)**
 
@@ -27,11 +27,10 @@ The work orders and manual pages are made up. Do not follow them on real equipme
 
 | Part | What it does |
 |---|---|
-| Question | One of six work orders, each with its question ready to send |
-| Answer | Steps with page numbers, what is missing, who answered and what it cost |
-| Pages | The pages used, with revision dates and the chosen sentences marked |
-| Change and limit | Take a page out or put a newer one in, and lower the day's spending limit |
-| 30 test questions | How many were answered with the right page, refused rightly or wrongly |
+| Question | Six work orders, each with a question ready |
+| Answer | Steps, pages, what is missing and the cost |
+| Pages | Revision dates, chosen sentences marked |
+| 30 test questions | Right, wrong and refused, counted |
 
 ## How the AI is kept honest
 
@@ -77,7 +76,7 @@ flowchart LR
 
 ## Run it
 
-Needs Python 3.11 or newer. No model or key is needed.
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/work-order-manual-answers
@@ -97,7 +96,7 @@ Then open http://localhost:8080.
 - **Live model:** set `LLM_GATEWAY_URL`. The largest possible cost is set aside first. `LLM_DAY_CAP_USD` (default 1) caps all visitors together. If the call fails, the recorded answer is shown.
 - **Test set:** 30 made-up questions written together with the pages: 22 answered with the right page, 8 refused rightly, none wrong.
 - **Assumption:** a crew wants the manual's own words, not a summary.
-- **Left out:** uploading manuals, chat, and any action on equipment.
+- **Left out:** uploads, chat, actions on equipment.
 - **Main choice:** the model only picks sentences. The option not taken, free written steps, cannot be checked word for word.
 - **At ten times the size:** search would need meaning as well as words, and the spending ledger would move to a shared database.
-- **People's data:** none is collected, so no duty about personal records arises from the sample data.
+- **People's data:** none is collected.
