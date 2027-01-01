@@ -11,12 +11,13 @@
   <h1>Truck 7 lost radio contact. Did every reading arrive once?</h1>
   <p class="lead">For whoever looks after a truck fleet's data. Eight made-up self-driving trucks each
     send a numbered <b>reading</b> (such as battery level) every 10 seconds to a real database (PostgreSQL), the fleet's record.</p>
-  <p class="io"><b>You</b> cut Truck 7's radio link with the blue button, then press it again to bring the link back. The clock is sped up: minutes pass in seconds.<br>
-    <b>Truck 7</b> keeps what it could not send, and resends until the database confirms it.<br>
-    <b>You get</b> the count: readings missing, and readings stored twice.</p>
+  <p class="io"><b>You</b> cut Truck 7's radio link with the blue button. A break of the length you choose plays out
+    in a few seconds. Press the button again to reconnect.<br>
+    <b>Truck 7</b> keeps what it could not send and sends it again.<br>
+    <b>You get,</b> under the button, each truck's readings missing and stored twice.</p>
 
   <fieldset id="minutes">
-    <legend>Out of range for</legend>
+    <legend>Length of the break</legend>
     <label><input type="radio" name="minutes" value="5"> 5 min</label>
     <label><input type="radio" name="minutes" value="20" checked> 20 min</label>
     <label><input type="radio" name="minutes" value="60"> 60 min</label>
@@ -24,7 +25,7 @@
   <p class="note" id="locked" hidden>To choose another length, bring the link back first.</p>
   <div class="row">
     <button id="go" type="button">Cut Truck 7's link</button>
-    <button id="tour-open" type="button" class="plain">Show me what to press (4 steps)</button>
+    <button id="tour-open" type="button" class="plain">Guided walk-through (4 steps)</button>
   </div>
 
   <section id="tour" hidden aria-live="polite">

@@ -28,11 +28,11 @@ The yard, the eight trucks and all readings are made up.
 
 | Part | What it does |
 |---|---|
-| Out of range for | A break of 5, 20 or 60 minutes of yard time |
+| Length of the break | A break of 5, 20 or 60 minutes of yard time |
 | Table | For each truck: readings made, stored, missing, stored twice, and the age of the newest one |
 | Answer box | Complete, or the missing numbers and the times they were taken |
 | Truck memory | Room for 720 or 60 readings not yet confirmed |
-| Show me what to press | Says what to press next |
+| Guided walk-through | Says what to press next |
 | Reset sample data | Deletes your run and shows the first screen |
 
 ## Who runs it this way
