@@ -14,6 +14,8 @@ def main():
     shutil.rmtree(state, ignore_errors=True)
     os.makedirs(state)
     service = Service(state)
+    # A container that cannot put its service back should be restarted, not left half alive.
+    service.give_up = lambda: os._exit(1)
     httpd = make_server(service, int(os.environ.get("PORT", "8080")))
 
     def start():

@@ -115,6 +115,7 @@ class Service:
         self.ready = False
         self.run_data = None
         self.closed = threading.Event()
+        self.give_up = lambda: None  # called when the service cannot be put back
         self.in_drill = False
         self._forget()
 
@@ -135,7 +136,11 @@ class Service:
         """Put the service back as new."""
         with self.traffic:
             self.ready = False
-            self.cluster.up()
+            try:
+                self.cluster.up()
+            except Exception:
+                self.give_up()
+                raise
             self._forget()
             self.ready = True
 
@@ -177,7 +182,7 @@ class Service:
     def parts(self):
         """Which parts of the service are alive right now, for the picture."""
         cluster = self.cluster
-        if not self.ready:
+        if not self.ready or not cluster.endpoint.exists():
             return None
         target = cluster.target()
         parts = {name: "up" if port_open(DB_PORTS[name]) else "down" for name in DB_PORTS}
@@ -267,7 +272,7 @@ class Service:
         try:
             self.in_drill = True
             self._drill(run)
-        except (RuntimeError, OSError, pymysql.Error, subprocess.SubprocessError) as error:
+        except Exception as error:  # noqa: BLE001 - whatever went wrong, say so and put the service back
             print(f"drill failed: {error}", file=sys.stderr, flush=True)
             run["error"] = "The drill itself stopped before it could finish. The service is being put back."
         finally:
