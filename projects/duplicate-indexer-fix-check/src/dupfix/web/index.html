@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duplicate indexer fix check</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Why are these servers short of memory and disk?</h1>
+    <p class="lead"><b>In:</b> six servers, each running an indexer (a program that copies a blockchain, a shared
+      record of payments, so apps can search it). <b>Out:</b> the cause, and whether one fix is safe for all six.</p>
+    <p class="small">Servers, networks and load are made up. Docker, which normally runs such programs, is not
+      running here; a start script follows its naming rule.</p>
+  </header>
+
+  <p id="banner" class="banner" hidden></p>
+  <p id="problem" class="banner bad" role="alert" hidden></p>
+
+  <section aria-label="The six servers">
+    <div class="scroll">
+      <table id="servers">
+        <thead><tr><th>Server</th><th>Memory available</th><th>Disk free</th><th>Programs running</th></tr></thead>
+        <tbody><tr><td colspan="4">Starting six servers…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="actions" id="find-box">
+      <button id="find" type="button" disabled>Find the cause on server 3</button>
+    </div>
+    <p id="tour" class="tour" hidden></p>
+  </section>
+
+  <section id="cause" hidden>
+    <h2>What was found on server 3</h2>
+    <h3>1. Memory</h3>
+    <div class="scroll"><table id="memory" class="figures"></table></div>
+    <p class="small">Free is memory nobody is using. Available adds the part of the cache (copies of files kept in
+      memory) that the system gives back when a program asks, so available says whether a server is in trouble.
+      What the programs hold is measured; the total, the system's own use and the cache are set by the demo. Sizes
+      are small: MB here, where a real server has GB.</p>
+    <h3>2. The largest programs</h3>
+    <div class="scroll"><table id="programs" class="figures"></table></div>
+    <h3>3. The largest folders <code>du -sk</code></h3>
+    <div class="scroll"><table id="folders" class="figures"></table></div>
+    <p id="sentence" class="sentence"></p>
+    <p id="why"></p>
+  </section>
+
+  <section id="try" hidden>
+    <h2>Is one fix safe on all six?</h2>
+    <fieldset>
+      <legend>How should the fix tell which copy is the extra one?</legend>
+      <label><input type="radio" name="rule" value="older" checked> The older one</label>
+      <label><input type="radio" name="rule" value="same-name"> Any second program with the same name</label>
+      <label><input type="radio" name="rule" value="idle-same-network"> Same network, and no app is asking it</label>
+    </fieldset>
+    <div class="actions"><button id="tryout" type="button">Try the fix without changing anything</button></div>
+    <p id="tryout-reason" class="reason"></p>
+    <p id="verdict" class="verdict" hidden></p>
+    <ul id="tryout-list" class="per-server"></ul>
+    <p id="tryout-command" class="small"></p>
+  </section>
+
+  <section id="fix" hidden>
+    <h2>Fix one server first, then the others</h2>
+    <p class="small">One server goes first; its memory and its answers to apps are checked. The others follow two
+      at a time, and one failed server stops the run.</p>
+    <div class="actions">
+      <button id="first" type="button">Fix server 3</button>
+      <button id="others" type="button">Fix the others</button>
+      <button id="break" type="button" class="second">Fix the others, but break off halfway</button>
+    </div>
+    <p id="fix-reason" class="reason"></p>
+    <div id="run" hidden>
+      <p id="run-head" class="verdict"></p>
+      <ul id="run-list" class="per-server"></ul>
+      <p id="match" class="verdict ok" hidden></p>
+      <details><summary>What Ansible printed</summary><pre id="output"></pre></details>
+    </div>
+    <p><a href="/playbook">Read the playbook that runs</a></p>
+  </section>
+
+  <section id="after" hidden>
+    <h2>Will it stay fixed?</h2>
+    <p class="small">Last time, the folder got a new name and was started. This does the same on server 3, once
+      with its fixed name in the file and once on a scratch copy without it.</p>
+    <div class="actions">
+      <button id="restart" type="button">Start it again as last time</button>
+      <button id="again" type="button" class="second">Run the fix once more</button>
+    </div>
+    <p id="after-reason" class="reason"></p>
+    <ul id="restart-list" class="per-server" hidden></ul>
+  </section>
+
+  <footer>
+    <button id="reset" type="button" class="second">Reset sample data</button>
+    <span id="working" aria-live="polite"></span>
+  </footer>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

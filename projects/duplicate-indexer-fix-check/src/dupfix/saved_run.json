@@ -1,0 +1,2865 @@
+{
+ "again": {
+  "blocked": {
+   "again": "",
+   "find": "",
+   "first": "Server 3 is already fixed.",
+   "others": "The others are already fixed.",
+   "restart": "",
+   "tryout": ""
+  },
+  "first_done": true,
+  "found": {
+   "cause": "Two copies of one indexer run on server 3, both on the main network, each with its own memory and its own data. Apps ask only the one started later.",
+   "folders": [
+    {
+     "kb": 1400,
+     "path": "volumes/chain-indexer_data"
+    },
+    {
+     "kb": 1400,
+     "path": "volumes/indexer_data"
+    },
+    {
+     "kb": 8,
+     "path": "chain-indexer"
+    },
+    {
+     "kb": 8,
+     "path": "logs"
+    }
+   ],
+   "memory": {
+    "available": 4.5,
+    "cache": 8,
+    "free": 0.5,
+    "low": true,
+    "total": 68,
+    "used": 59.5
+   },
+   "programs": [
+    {
+     "age_s": 1,
+     "asked": 2,
+     "mb": 13.2,
+     "pid": 13465,
+     "program": "indexer",
+     "project": "chain-indexer"
+    },
+    {
+     "age_s": 1,
+     "asked": 0,
+     "mb": 13.2,
+     "pid": 13464,
+     "program": "indexer",
+     "project": "indexer"
+    },
+    {
+     "age_s": 1,
+     "asked": null,
+     "mb": 12.1,
+     "pid": 13466,
+     "program": "log-shipper",
+     "project": "logs"
+    }
+   ],
+   "server": "server 3",
+   "why": "The folder with the Compose file (the list of what to start) was renamed from indexer to chain-indexer. Compose names a project after its folder, so the next start made a new project beside the old one, and nobody stopped the old one."
+  },
+  "job": {
+   "error": "",
+   "kind": "again",
+   "progress": {
+    "server 1": "choosing",
+    "server 2": "choosing",
+    "server 3": "choosing",
+    "server 4": "checking the answers",
+    "server 5": "choosing",
+    "server 6": "waiting"
+   },
+   "running": false,
+   "waiting": false
+  },
+  "match": {
+   "of": 6,
+   "same": 6
+  },
+  "mode": "live",
+  "others_done": true,
+  "restart": null,
+  "rows": [
+   {
+    "disk": {
+     "free": 4.6,
+     "low": false,
+     "size": 6.0,
+     "used": 1.4
+    },
+    "memory": {
+     "available": 32.8,
+     "cache": 10,
+     "free": 24.8,
+     "low": false,
+     "total": 64,
+     "used": 29.2
+    },
+    "note": "",
+    "programs": "1 indexer",
+    "server": "server 1",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 4.6,
+     "low": false,
+     "size": 6.0,
+     "used": 1.4
+    },
+    "memory": {
+     "available": 42.8,
+     "cache": 14,
+     "free": 32.8,
+     "low": false,
+     "total": 80,
+     "used": 33.2
+    },
+    "note": "",
+    "programs": "1 indexer",
+    "server": "server 2",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 1.7,
+     "low": false,
+     "size": 3.1,
+     "used": 1.4
+    },
+    "memory": {
+     "available": 16.7,
+     "cache": 8,
+     "free": 12.7,
+     "low": false,
+     "total": 68,
+     "used": 47.3
+    },
+    "note": "",
+    "programs": "1 indexer + 1 log program",
+    "server": "server 3",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 0.3,
+     "low": true,
+     "size": 3.1,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 16.8,
+     "cache": 8,
+     "free": 12.8,
+     "low": false,
+     "total": 58,
+     "used": 37.2
+    },
+    "note": "Folder kept: 14 records only there",
+    "programs": "1 indexer",
+    "server": "server 4",
+    "status": "kept"
+   },
+   {
+    "disk": {
+     "free": 3.2,
+     "low": false,
+     "size": 6.0,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 29.5,
+     "cache": 14,
+     "free": 19.5,
+     "low": false,
+     "total": 80,
+     "used": 46.5
+    },
+    "note": "",
+    "programs": "2 indexers (main, test)",
+    "server": "server 5",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 4.6,
+     "low": false,
+     "size": 6.0,
+     "used": 1.4
+    },
+    "memory": {
+     "available": 24.7,
+     "cache": 30,
+     "free": 0.7,
+     "low": false,
+     "total": 68,
+     "used": 37.3
+    },
+    "note": "",
+    "programs": "1 indexer + 1 log program",
+    "server": "server 6",
+    "status": "ok"
+   }
+  ],
+  "run": {
+   "broken": null,
+   "code": 0,
+   "command": "ansible-playbook -i inventory.yaml ansible/fix.yml -e rule=idle-same-network",
+   "kind": "again",
+   "output": "\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-3]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-3]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-3]\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-3]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-3]\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-3]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-3]\n\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-1]\nok: [server-2]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-1]\nok: [server-2]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-1]\nskipping: [server-2]\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-1]\nskipping: [server-2]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-1]\nskipping: [server-2]\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-1]\nskipping: [server-2]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-1]\nskipping: [server-2]\n\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-4]\nok: [server-5]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-4]\nok: [server-5]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-5]\nok: [server-4] => (item=indexer)\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-4]\nskipping: [server-5]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-5]\nok: [server-4] => (item=indexer)\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-5]\nskipping: [server-4] => (item=indexer) \nskipping: [server-4]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-5]\nok: [server-4]\n\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-6]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-6]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-6]\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-6]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-6]\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-6]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-6]\n\nPLAY RECAP *********************************************************************\nserver-1                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \nserver-2                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \nserver-3                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \nserver-4                   : ok=5    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   \nserver-5                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \nserver-6                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \n\n",
+   "seconds": 4.4,
+   "servers": [
+    {
+     "failed": "",
+     "lines": [
+      "Nothing changed."
+     ],
+     "recap": {
+      "changed": 0,
+      "failures": 0,
+      "ok": 2,
+      "unreachable": 0
+     },
+     "server": "server 3"
+    },
+    {
+     "failed": "",
+     "lines": [
+      "Nothing changed."
+     ],
+     "recap": {
+      "changed": 0,
+      "failures": 0,
+      "ok": 2,
+      "unreachable": 0
+     },
+     "server": "server 1"
+    },
+    {
+     "failed": "",
+     "lines": [
+      "Nothing changed."
+     ],
+     "recap": {
+      "changed": 0,
+      "failures": 0,
+      "ok": 2,
+      "unreachable": 0
+     },
+     "server": "server 2"
+    },
+    {
+     "failed": "",
+     "lines": [
+      "Kept its data folder: 14 records exist only there (blocks 1 to 14)."
+     ],
+     "recap": {
+      "changed": 0,
+      "failures": 0,
+      "ok": 5,
+      "unreachable": 0
+     },
+     "server": "server 4"
+    },
+    {
+     "failed": "",
+     "lines": [
+      "Nothing changed."
+     ],
+     "recap": {
+      "changed": 0,
+      "failures": 0,
+      "ok": 2,
+      "unreachable": 0
+     },
+     "server": "server 5"
+    },
+    {
+     "failed": "",
+     "lines": [
+      "Nothing changed."
+     ],
+     "recap": {
+      "changed": 0,
+      "failures": 0,
+      "ok": 2,
+      "unreachable": 0
+     },
+     "server": "server 6"
+    }
+   ]
+  },
+  "tryout": {
+   "command": "ansible-playbook -i inventory.yaml ansible/fix.yml -e rule=idle-same-network --check",
+   "rule": "idle-same-network",
+   "safe": true,
+   "seconds": 5.0,
+   "servers": [
+    {
+     "changes": false,
+     "dark": "",
+     "lines": [
+      "One copy."
+     ],
+     "server": "server 1"
+    },
+    {
+     "changes": true,
+     "dark": "",
+     "lines": [
+      "Would stop the indexer of project chain-indexer (newer, main network, no app asks it).",
+      "Would remove its data folder: all 3,000 records are also in the copy that stays.",
+      "Would write name: indexer into chain-indexer/compose.yaml."
+     ],
+     "server": "server 2"
+    },
+    {
+     "changes": true,
+     "dark": "",
+     "lines": [
+      "Would stop the indexer of project indexer (older, main network, no app asks it).",
+      "Would remove its data folder: all 3,000 records are also in the copy that stays.",
+      "Would write name: chain-indexer into chain-indexer/compose.yaml."
+     ],
+     "server": "server 3"
+    },
+    {
+     "changes": true,
+     "dark": "",
+     "lines": [
+      "Would stop the indexer of project indexer (older, main network, no app asks it).",
+      "Would keep its data folder: 14 records exist only there (blocks 1 to 14).",
+      "Would write name: chain-indexer into chain-indexer/compose.yaml."
+     ],
+     "server": "server 4"
+    },
+    {
+     "changes": false,
+     "dark": "",
+     "lines": [
+      "Two copies on 2 networks, and apps ask both. Both are meant to run."
+     ],
+     "server": "server 5"
+    },
+    {
+     "changes": false,
+     "dark": "",
+     "lines": [
+      "One copy. Only 0.7 MB free, but 24.7 MB available: no shortage."
+     ],
+     "server": "server 6"
+    }
+   ],
+   "verdict": "Safe on all six: no network that apps use would go dark.",
+   "when": "before anything was changed"
+  }
+ },
+ "broken": {
+  "blocked": {
+   "again": "Fix all six first.",
+   "find": "",
+   "first": "Server 3 is already fixed.",
+   "others": "",
+   "restart": "",
+   "tryout": ""
+  },
+  "first_done": true,
+  "found": {
+   "cause": "Two copies of one indexer run on server 3, both on the main network, each with its own memory and its own data. Apps ask only the one started later.",
+   "folders": [
+    {
+     "kb": 1400,
+     "path": "volumes/chain-indexer_data"
+    },
+    {
+     "kb": 1400,
+     "path": "volumes/indexer_data"
+    },
+    {
+     "kb": 8,
+     "path": "chain-indexer"
+    },
+    {
+     "kb": 8,
+     "path": "logs"
+    }
+   ],
+   "memory": {
+    "available": 4.5,
+    "cache": 8,
+    "free": 0.5,
+    "low": true,
+    "total": 68,
+    "used": 59.5
+   },
+   "programs": [
+    {
+     "age_s": 1,
+     "asked": 0,
+     "mb": 13.3,
+     "pid": 14745,
+     "program": "indexer",
+     "project": "indexer"
+    },
+    {
+     "age_s": 1,
+     "asked": 2,
+     "mb": 13.3,
+     "pid": 14746,
+     "program": "indexer",
+     "project": "chain-indexer"
+    },
+    {
+     "age_s": 1,
+     "asked": null,
+     "mb": 12.1,
+     "pid": 14747,
+     "program": "log-shipper",
+     "project": "logs"
+    }
+   ],
+   "server": "server 3",
+   "why": "The folder with the Compose file (the list of what to start) was renamed from indexer to chain-indexer. Compose names a project after its folder, so the next start made a new project beside the old one, and nobody stopped the old one."
+  },
+  "job": {
+   "error": "",
+   "kind": "others",
+   "progress": {
+    "server 1": "choosing",
+    "server 2": "writing the name",
+    "server 4": "writing the name"
+   },
+   "running": false,
+   "waiting": false
+  },
+  "match": null,
+  "mode": "live",
+  "others_done": false,
+  "restart": null,
+  "rows": [
+   {
+    "disk": {
+     "free": 4.6,
+     "low": false,
+     "size": 6.0,
+     "used": 1.4
+    },
+    "memory": {
+     "available": 32.7,
+     "cache": 10,
+     "free": 24.7,
+     "low": false,
+     "total": 64,
+     "used": 29.3
+    },
+    "note": "",
+    "programs": "1 indexer",
+    "server": "server 1",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 3.2,
+     "low": false,
+     "size": 6.0,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 42.8,
+     "cache": 14,
+     "free": 32.8,
+     "low": false,
+     "total": 80,
+     "used": 33.2
+    },
+    "note": "",
+    "programs": "1 indexer",
+    "server": "server 2",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 1.7,
+     "low": false,
+     "size": 3.1,
+     "used": 1.4
+    },
+    "memory": {
+     "available": 16.6,
+     "cache": 8,
+     "free": 12.6,
+     "low": false,
+     "total": 68,
+     "used": 47.4
+    },
+    "note": "",
+    "programs": "1 indexer + 1 log program",
+    "server": "server 3",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 0.3,
+     "low": true,
+     "size": 3.1,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 16.7,
+     "cache": 8,
+     "free": 12.7,
+     "low": false,
+     "total": 58,
+     "used": 37.3
+    },
+    "note": "",
+    "programs": "1 indexer",
+    "server": "server 4",
+    "status": "short"
+   },
+   {
+    "disk": {
+     "free": 3.2,
+     "low": false,
+     "size": 6.0,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 29.5,
+     "cache": 14,
+     "free": 19.5,
+     "low": false,
+     "total": 80,
+     "used": 46.5
+    },
+    "note": "",
+    "programs": "2 indexers (main, test)",
+    "server": "server 5",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 4.6,
+     "low": false,
+     "size": 6.0,
+     "used": 1.4
+    },
+    "memory": {
+     "available": 24.6,
+     "cache": 30,
+     "free": 0.6,
+     "low": false,
+     "total": 68,
+     "used": 37.4
+    },
+    "note": "",
+    "programs": "1 indexer + 1 log program",
+    "server": "server 6",
+    "status": "ok"
+   }
+  ],
+  "run": {
+   "broken": "server 2",
+   "code": -9,
+   "command": "ansible-playbook -i inventory.yaml ansible/fix.yml -e rule=idle-same-network",
+   "kind": "others",
+   "output": "\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-1]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-1]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-1]\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-1]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-1]\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-1]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-1]\n\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-4]\nok: [server-2]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-2]\nok: [server-4]\n\nTASK [Write a fixed project name into the Compose file] ************************\nchanged: [server-4] => (item=indexer)\nchanged: [server-2] => (item=chain-indexer)\n\nTASK [Stop the extra copy] *****************************************************\nchanged: [server-2] => (item=chain-indexer)\n",
+   "seconds": 1.8,
+   "servers": [
+    {
+     "failed": "",
+     "lines": [
+      "Nothing was changed here before the run broke off."
+     ],
+     "recap": null,
+     "server": "server 1"
+    },
+    {
+     "failed": "",
+     "lines": [
+      "Stopped the indexer of project chain-indexer (newer, main network, no app asks it).",
+      "Wrote name: indexer into chain-indexer/compose.yaml."
+     ],
+     "recap": null,
+     "server": "server 2"
+    },
+    {
+     "failed": "",
+     "lines": [
+      "Wrote name: chain-indexer into chain-indexer/compose.yaml."
+     ],
+     "recap": null,
+     "server": "server 4"
+    },
+    {
+     "failed": "",
+     "lines": [
+      "Not reached."
+     ],
+     "recap": null,
+     "server": "server 5"
+    },
+    {
+     "failed": "",
+     "lines": [
+      "Not reached."
+     ],
+     "recap": null,
+     "server": "server 6"
+    }
+   ]
+  },
+  "tryout": {
+   "command": "ansible-playbook -i inventory.yaml ansible/fix.yml -e rule=idle-same-network --check",
+   "rule": "idle-same-network",
+   "safe": true,
+   "seconds": 5.0,
+   "servers": [
+    {
+     "changes": false,
+     "dark": "",
+     "lines": [
+      "One copy."
+     ],
+     "server": "server 1"
+    },
+    {
+     "changes": true,
+     "dark": "",
+     "lines": [
+      "Would stop the indexer of project chain-indexer (newer, main network, no app asks it).",
+      "Would remove its data folder: all 3,000 records are also in the copy that stays.",
+      "Would write name: indexer into chain-indexer/compose.yaml."
+     ],
+     "server": "server 2"
+    },
+    {
+     "changes": true,
+     "dark": "",
+     "lines": [
+      "Would stop the indexer of project indexer (older, main network, no app asks it).",
+      "Would remove its data folder: all 3,000 records are also in the copy that stays.",
+      "Would write name: chain-indexer into chain-indexer/compose.yaml."
+     ],
+     "server": "server 3"
+    },
+    {
+     "changes": true,
+     "dark": "",
+     "lines": [
+      "Would stop the indexer of project indexer (older, main network, no app asks it).",
+      "Would keep its data folder: 14 records exist only there (blocks 1 to 14).",
+      "Would write name: chain-indexer into chain-indexer/compose.yaml."
+     ],
+     "server": "server 4"
+    },
+    {
+     "changes": false,
+     "dark": "",
+     "lines": [
+      "Two copies on 2 networks, and apps ask both. Both are meant to run."
+     ],
+     "server": "server 5"
+    },
+    {
+     "changes": false,
+     "dark": "",
+     "lines": [
+      "One copy. Only 0.6 MB free, but 24.6 MB available: no shortage."
+     ],
+     "server": "server 6"
+    }
+   ],
+   "verdict": "Safe on all six: no network that apps use would go dark.",
+   "when": "before anything was changed"
+  }
+ },
+ "first": {
+  "blocked": {
+   "again": "Fix all six first.",
+   "find": "",
+   "first": "Server 3 is already fixed.",
+   "others": "",
+   "restart": "",
+   "tryout": ""
+  },
+  "first_done": true,
+  "found": {
+   "cause": "Two copies of one indexer run on server 3, both on the main network, each with its own memory and its own data. Apps ask only the one started later.",
+   "folders": [
+    {
+     "kb": 1400,
+     "path": "volumes/chain-indexer_data"
+    },
+    {
+     "kb": 1400,
+     "path": "volumes/indexer_data"
+    },
+    {
+     "kb": 8,
+     "path": "chain-indexer"
+    },
+    {
+     "kb": 8,
+     "path": "logs"
+    }
+   ],
+   "memory": {
+    "available": 4.5,
+    "cache": 8,
+    "free": 0.5,
+    "low": true,
+    "total": 68,
+    "used": 59.5
+   },
+   "programs": [
+    {
+     "age_s": 1,
+     "asked": 2,
+     "mb": 13.2,
+     "pid": 13465,
+     "program": "indexer",
+     "project": "chain-indexer"
+    },
+    {
+     "age_s": 1,
+     "asked": 0,
+     "mb": 13.2,
+     "pid": 13464,
+     "program": "indexer",
+     "project": "indexer"
+    },
+    {
+     "age_s": 1,
+     "asked": null,
+     "mb": 12.1,
+     "pid": 13466,
+     "program": "log-shipper",
+     "project": "logs"
+    }
+   ],
+   "server": "server 3",
+   "why": "The folder with the Compose file (the list of what to start) was renamed from indexer to chain-indexer. Compose names a project after its folder, so the next start made a new project beside the old one, and nobody stopped the old one."
+  },
+  "job": {
+   "error": "",
+   "kind": "first",
+   "progress": {
+    "server 3": "removing the data folder"
+   },
+   "running": false,
+   "waiting": false
+  },
+  "match": null,
+  "mode": "live",
+  "others_done": false,
+  "restart": null,
+  "rows": [
+   {
+    "disk": {
+     "free": 4.6,
+     "low": false,
+     "size": 6.0,
+     "used": 1.4
+    },
+    "memory": {
+     "available": 32.8,
+     "cache": 10,
+     "free": 24.8,
+     "low": false,
+     "total": 64,
+     "used": 29.2
+    },
+    "note": "",
+    "programs": "1 indexer",
+    "server": "server 1",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 3.2,
+     "low": false,
+     "size": 6.0,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 29.5,
+     "cache": 14,
+     "free": 19.5,
+     "low": false,
+     "total": 80,
+     "used": 46.5
+    },
+    "note": "",
+    "programs": "2 indexers",
+    "server": "server 2",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 1.7,
+     "low": false,
+     "size": 3.1,
+     "used": 1.4
+    },
+    "memory": {
+     "available": 16.7,
+     "cache": 8,
+     "free": 12.7,
+     "low": false,
+     "total": 68,
+     "used": 47.3
+    },
+    "note": "",
+    "programs": "1 indexer + 1 log program",
+    "server": "server 3",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 0.3,
+     "low": true,
+     "size": 3.1,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 4.5,
+     "cache": 8,
+     "free": 0.5,
+     "low": true,
+     "total": 58,
+     "used": 49.5
+    },
+    "note": "",
+    "programs": "2 indexers",
+    "server": "server 4",
+    "status": "short"
+   },
+   {
+    "disk": {
+     "free": 3.2,
+     "low": false,
+     "size": 6.0,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 29.5,
+     "cache": 14,
+     "free": 19.5,
+     "low": false,
+     "total": 80,
+     "used": 46.5
+    },
+    "note": "",
+    "programs": "2 indexers (main, test)",
+    "server": "server 5",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 4.6,
+     "low": false,
+     "size": 6.0,
+     "used": 1.4
+    },
+    "memory": {
+     "available": 24.7,
+     "cache": 30,
+     "free": 0.7,
+     "low": false,
+     "total": 68,
+     "used": 37.3
+    },
+    "note": "",
+    "programs": "1 indexer + 1 log program",
+    "server": "server 6",
+    "status": "ok"
+   }
+  ],
+  "run": {
+   "broken": null,
+   "code": 0,
+   "command": "ansible-playbook -i inventory.yaml ansible/fix.yml -e rule=idle-same-network",
+   "kind": "first",
+   "output": "\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-3]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-3]\n\nTASK [Write a fixed project name into the Compose file] ************************\n[WARNING]: Module remote_tmp /servers/ansible-home/remote did not exist and was created with a mode of 0700, this may cause issues when running as another user. To avoid this, create the remote_tmp dir with the correct permissions manually\nchanged: [server-3] => (item=indexer)\n\nTASK [Stop the extra copy] *****************************************************\nchanged: [server-3] => (item=indexer)\n\nTASK [Compare its records with the copy that stays] ****************************\nok: [server-3] => (item=indexer)\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nchanged: [server-3] => (item=indexer)\n\nTASK [Check that the apps are still answered and memory is enough] *************\nok: [server-3]\n\nPLAY RECAP *********************************************************************\nserver-3                   : ok=7    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   \n\n",
+   "seconds": 4.0,
+   "servers": [
+    {
+     "failed": "",
+     "lines": [
+      "Stopped the indexer of project indexer (older, main network, no app asks it).",
+      "Removed its data folder: all 3,000 records are also in the copy that stays.",
+      "Wrote name: chain-indexer into chain-indexer/compose.yaml."
+     ],
+     "recap": {
+      "changed": 3,
+      "failures": 0,
+      "ok": 7,
+      "unreachable": 0
+     },
+     "server": "server 3"
+    }
+   ]
+  },
+  "tryout": {
+   "command": "ansible-playbook -i inventory.yaml ansible/fix.yml -e rule=idle-same-network --check",
+   "rule": "idle-same-network",
+   "safe": true,
+   "seconds": 5.0,
+   "servers": [
+    {
+     "changes": false,
+     "dark": "",
+     "lines": [
+      "One copy."
+     ],
+     "server": "server 1"
+    },
+    {
+     "changes": true,
+     "dark": "",
+     "lines": [
+      "Would stop the indexer of project chain-indexer (newer, main network, no app asks it).",
+      "Would remove its data folder: all 3,000 records are also in the copy that stays.",
+      "Would write name: indexer into chain-indexer/compose.yaml."
+     ],
+     "server": "server 2"
+    },
+    {
+     "changes": true,
+     "dark": "",
+     "lines": [
+      "Would stop the indexer of project indexer (older, main network, no app asks it).",
+      "Would remove its data folder: all 3,000 records are also in the copy that stays.",
+      "Would write name: chain-indexer into chain-indexer/compose.yaml."
+     ],
+     "server": "server 3"
+    },
+    {
+     "changes": true,
+     "dark": "",
+     "lines": [
+      "Would stop the indexer of project indexer (older, main network, no app asks it).",
+      "Would keep its data folder: 14 records exist only there (blocks 1 to 14).",
+      "Would write name: chain-indexer into chain-indexer/compose.yaml."
+     ],
+     "server": "server 4"
+    },
+    {
+     "changes": false,
+     "dark": "",
+     "lines": [
+      "Two copies on 2 networks, and apps ask both. Both are meant to run."
+     ],
+     "server": "server 5"
+    },
+    {
+     "changes": false,
+     "dark": "",
+     "lines": [
+      "One copy. Only 0.7 MB free, but 24.7 MB available: no shortage."
+     ],
+     "server": "server 6"
+    }
+   ],
+   "verdict": "Safe on all six: no network that apps use would go dark.",
+   "when": "before anything was changed"
+  }
+ },
+ "found": {
+  "blocked": {
+   "again": "Fix all six first.",
+   "find": "",
+   "first": "Try the fix first.",
+   "others": "Fix server 3 first: one server goes before the rest.",
+   "restart": "Fix server 3 first.",
+   "tryout": ""
+  },
+  "first_done": false,
+  "found": {
+   "cause": "Two copies of one indexer run on server 3, both on the main network, each with its own memory and its own data. Apps ask only the one started later.",
+   "folders": [
+    {
+     "kb": 1400,
+     "path": "volumes/chain-indexer_data"
+    },
+    {
+     "kb": 1400,
+     "path": "volumes/indexer_data"
+    },
+    {
+     "kb": 8,
+     "path": "chain-indexer"
+    },
+    {
+     "kb": 8,
+     "path": "logs"
+    }
+   ],
+   "memory": {
+    "available": 4.5,
+    "cache": 8,
+    "free": 0.5,
+    "low": true,
+    "total": 68,
+    "used": 59.5
+   },
+   "programs": [
+    {
+     "age_s": 1,
+     "asked": 0,
+     "mb": 13.3,
+     "pid": 14745,
+     "program": "indexer",
+     "project": "indexer"
+    },
+    {
+     "age_s": 1,
+     "asked": 2,
+     "mb": 13.3,
+     "pid": 14746,
+     "program": "indexer",
+     "project": "chain-indexer"
+    },
+    {
+     "age_s": 1,
+     "asked": null,
+     "mb": 12.1,
+     "pid": 14747,
+     "program": "log-shipper",
+     "project": "logs"
+    }
+   ],
+   "server": "server 3",
+   "why": "The folder with the Compose file (the list of what to start) was renamed from indexer to chain-indexer. Compose names a project after its folder, so the next start made a new project beside the old one, and nobody stopped the old one."
+  },
+  "job": null,
+  "match": null,
+  "mode": "live",
+  "others_done": false,
+  "restart": null,
+  "rows": [
+   {
+    "disk": {
+     "free": 4.6,
+     "low": false,
+     "size": 6.0,
+     "used": 1.4
+    },
+    "memory": {
+     "available": 32.7,
+     "cache": 10,
+     "free": 24.7,
+     "low": false,
+     "total": 64,
+     "used": 29.3
+    },
+    "note": "",
+    "programs": "1 indexer",
+    "server": "server 1",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 3.2,
+     "low": false,
+     "size": 6.0,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 29.5,
+     "cache": 14,
+     "free": 19.5,
+     "low": false,
+     "total": 80,
+     "used": 46.5
+    },
+    "note": "",
+    "programs": "2 indexers",
+    "server": "server 2",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 0.3,
+     "low": true,
+     "size": 3.1,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 4.5,
+     "cache": 8,
+     "free": 0.5,
+     "low": true,
+     "total": 68,
+     "used": 59.5
+    },
+    "note": "",
+    "programs": "2 indexers + 1 log program",
+    "server": "server 3",
+    "status": "short"
+   },
+   {
+    "disk": {
+     "free": 0.3,
+     "low": true,
+     "size": 3.1,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 4.5,
+     "cache": 8,
+     "free": 0.5,
+     "low": true,
+     "total": 58,
+     "used": 49.5
+    },
+    "note": "",
+    "programs": "2 indexers",
+    "server": "server 4",
+    "status": "short"
+   },
+   {
+    "disk": {
+     "free": 3.2,
+     "low": false,
+     "size": 6.0,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 29.5,
+     "cache": 14,
+     "free": 19.5,
+     "low": false,
+     "total": 80,
+     "used": 46.5
+    },
+    "note": "",
+    "programs": "2 indexers (main, test)",
+    "server": "server 5",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 4.6,
+     "low": false,
+     "size": 6.0,
+     "used": 1.4
+    },
+    "memory": {
+     "available": 24.6,
+     "cache": 30,
+     "free": 0.6,
+     "low": false,
+     "total": 68,
+     "used": 37.4
+    },
+    "note": "",
+    "programs": "1 indexer + 1 log program",
+    "server": "server 6",
+    "status": "ok"
+   }
+  ],
+  "run": null,
+  "tryout": null
+ },
+ "others": {
+  "blocked": {
+   "again": "",
+   "find": "",
+   "first": "Server 3 is already fixed.",
+   "others": "The others are already fixed.",
+   "restart": "",
+   "tryout": ""
+  },
+  "first_done": true,
+  "found": {
+   "cause": "Two copies of one indexer run on server 3, both on the main network, each with its own memory and its own data. Apps ask only the one started later.",
+   "folders": [
+    {
+     "kb": 1400,
+     "path": "volumes/chain-indexer_data"
+    },
+    {
+     "kb": 1400,
+     "path": "volumes/indexer_data"
+    },
+    {
+     "kb": 8,
+     "path": "chain-indexer"
+    },
+    {
+     "kb": 8,
+     "path": "logs"
+    }
+   ],
+   "memory": {
+    "available": 4.5,
+    "cache": 8,
+    "free": 0.5,
+    "low": true,
+    "total": 68,
+    "used": 59.5
+   },
+   "programs": [
+    {
+     "age_s": 1,
+     "asked": 2,
+     "mb": 13.2,
+     "pid": 13465,
+     "program": "indexer",
+     "project": "chain-indexer"
+    },
+    {
+     "age_s": 1,
+     "asked": 0,
+     "mb": 13.2,
+     "pid": 13464,
+     "program": "indexer",
+     "project": "indexer"
+    },
+    {
+     "age_s": 1,
+     "asked": null,
+     "mb": 12.1,
+     "pid": 13466,
+     "program": "log-shipper",
+     "project": "logs"
+    }
+   ],
+   "server": "server 3",
+   "why": "The folder with the Compose file (the list of what to start) was renamed from indexer to chain-indexer. Compose names a project after its folder, so the next start made a new project beside the old one, and nobody stopped the old one."
+  },
+  "job": {
+   "error": "",
+   "kind": "others",
+   "progress": {
+    "server 1": "choosing",
+    "server 2": "checking the answers",
+    "server 4": "checking the answers",
+    "server 5": "choosing",
+    "server 6": "choosing"
+   },
+   "running": false,
+   "waiting": false
+  },
+  "match": {
+   "of": 6,
+   "same": 6
+  },
+  "mode": "live",
+  "others_done": true,
+  "restart": null,
+  "rows": [
+   {
+    "disk": {
+     "free": 4.6,
+     "low": false,
+     "size": 6.0,
+     "used": 1.4
+    },
+    "memory": {
+     "available": 32.8,
+     "cache": 10,
+     "free": 24.8,
+     "low": false,
+     "total": 64,
+     "used": 29.2
+    },
+    "note": "",
+    "programs": "1 indexer",
+    "server": "server 1",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 4.6,
+     "low": false,
+     "size": 6.0,
+     "used": 1.4
+    },
+    "memory": {
+     "available": 42.8,
+     "cache": 14,
+     "free": 32.8,
+     "low": false,
+     "total": 80,
+     "used": 33.2
+    },
+    "note": "",
+    "programs": "1 indexer",
+    "server": "server 2",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 1.7,
+     "low": false,
+     "size": 3.1,
+     "used": 1.4
+    },
+    "memory": {
+     "available": 16.7,
+     "cache": 8,
+     "free": 12.7,
+     "low": false,
+     "total": 68,
+     "used": 47.3
+    },
+    "note": "",
+    "programs": "1 indexer + 1 log program",
+    "server": "server 3",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 0.3,
+     "low": true,
+     "size": 3.1,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 16.8,
+     "cache": 8,
+     "free": 12.8,
+     "low": false,
+     "total": 58,
+     "used": 37.2
+    },
+    "note": "Folder kept: 14 records only there",
+    "programs": "1 indexer",
+    "server": "server 4",
+    "status": "kept"
+   },
+   {
+    "disk": {
+     "free": 3.2,
+     "low": false,
+     "size": 6.0,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 29.5,
+     "cache": 14,
+     "free": 19.5,
+     "low": false,
+     "total": 80,
+     "used": 46.5
+    },
+    "note": "",
+    "programs": "2 indexers (main, test)",
+    "server": "server 5",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 4.6,
+     "low": false,
+     "size": 6.0,
+     "used": 1.4
+    },
+    "memory": {
+     "available": 24.7,
+     "cache": 30,
+     "free": 0.7,
+     "low": false,
+     "total": 68,
+     "used": 37.3
+    },
+    "note": "",
+    "programs": "1 indexer + 1 log program",
+    "server": "server 6",
+    "status": "ok"
+   }
+  ],
+  "run": {
+   "broken": null,
+   "code": 0,
+   "command": "ansible-playbook -i inventory.yaml ansible/fix.yml -e rule=idle-same-network",
+   "kind": "others",
+   "output": "\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-1]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-1]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-1]\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-1]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-1]\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-1]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-1]\n\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-2]\nok: [server-4]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-2]\nok: [server-4]\n\nTASK [Write a fixed project name into the Compose file] ************************\nchanged: [server-2] => (item=chain-indexer)\nchanged: [server-4] => (item=indexer)\n\nTASK [Stop the extra copy] *****************************************************\nchanged: [server-2] => (item=chain-indexer)\nchanged: [server-4] => (item=indexer)\n\nTASK [Compare its records with the copy that stays] ****************************\nok: [server-2] => (item=chain-indexer)\nok: [server-4] => (item=indexer)\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-4] => (item=indexer) \nskipping: [server-4]\nchanged: [server-2] => (item=chain-indexer)\n\nTASK [Check that the apps are still answered and memory is enough] *************\nok: [server-2]\nok: [server-4]\n\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-5]\nok: [server-6]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-5]\nok: [server-6]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-5]\nskipping: [server-6]\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-5]\nskipping: [server-6]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-5]\nskipping: [server-6]\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-5]\nskipping: [server-6]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-5]\nskipping: [server-6]\n\nPLAY RECAP *********************************************************************\nserver-1                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \nserver-2                   : ok=7    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   \nserver-4                   : ok=6    changed=2    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   \nserver-5                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \nserver-6                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \n\n",
+   "seconds": 4.8,
+   "servers": [
+    {
+     "failed": "",
+     "lines": [
+      "Nothing changed."
+     ],
+     "recap": {
+      "changed": 0,
+      "failures": 0,
+      "ok": 2,
+      "unreachable": 0
+     },
+     "server": "server 1"
+    },
+    {
+     "failed": "",
+     "lines": [
+      "Stopped the indexer of project chain-indexer (newer, main network, no app asks it).",
+      "Removed its data folder: all 3,000 records are also in the copy that stays.",
+      "Wrote name: indexer into chain-indexer/compose.yaml."
+     ],
+     "recap": {
+      "changed": 3,
+      "failures": 0,
+      "ok": 7,
+      "unreachable": 0
+     },
+     "server": "server 2"
+    },
+    {
+     "failed": "",
+     "lines": [
+      "Stopped the indexer of project indexer (older, main network, no app asks it).",
+      "Kept its data folder: 14 records exist only there (blocks 1 to 14).",
+      "Wrote name: chain-indexer into chain-indexer/compose.yaml."
+     ],
+     "recap": {
+      "changed": 2,
+      "failures": 0,
+      "ok": 6,
+      "unreachable": 0
+     },
+     "server": "server 4"
+    },
+    {
+     "failed": "",
+     "lines": [
+      "Nothing changed."
+     ],
+     "recap": {
+      "changed": 0,
+      "failures": 0,
+      "ok": 2,
+      "unreachable": 0
+     },
+     "server": "server 5"
+    },
+    {
+     "failed": "",
+     "lines": [
+      "Nothing changed."
+     ],
+     "recap": {
+      "changed": 0,
+      "failures": 0,
+      "ok": 2,
+      "unreachable": 0
+     },
+     "server": "server 6"
+    }
+   ]
+  },
+  "tryout": {
+   "command": "ansible-playbook -i inventory.yaml ansible/fix.yml -e rule=idle-same-network --check",
+   "rule": "idle-same-network",
+   "safe": true,
+   "seconds": 5.0,
+   "servers": [
+    {
+     "changes": false,
+     "dark": "",
+     "lines": [
+      "One copy."
+     ],
+     "server": "server 1"
+    },
+    {
+     "changes": true,
+     "dark": "",
+     "lines": [
+      "Would stop the indexer of project chain-indexer (newer, main network, no app asks it).",
+      "Would remove its data folder: all 3,000 records are also in the copy that stays.",
+      "Would write name: indexer into chain-indexer/compose.yaml."
+     ],
+     "server": "server 2"
+    },
+    {
+     "changes": true,
+     "dark": "",
+     "lines": [
+      "Would stop the indexer of project indexer (older, main network, no app asks it).",
+      "Would remove its data folder: all 3,000 records are also in the copy that stays.",
+      "Would write name: chain-indexer into chain-indexer/compose.yaml."
+     ],
+     "server": "server 3"
+    },
+    {
+     "changes": true,
+     "dark": "",
+     "lines": [
+      "Would stop the indexer of project indexer (older, main network, no app asks it).",
+      "Would keep its data folder: 14 records exist only there (blocks 1 to 14).",
+      "Would write name: chain-indexer into chain-indexer/compose.yaml."
+     ],
+     "server": "server 4"
+    },
+    {
+     "changes": false,
+     "dark": "",
+     "lines": [
+      "Two copies on 2 networks, and apps ask both. Both are meant to run."
+     ],
+     "server": "server 5"
+    },
+    {
+     "changes": false,
+     "dark": "",
+     "lines": [
+      "One copy. Only 0.7 MB free, but 24.7 MB available: no shortage."
+     ],
+     "server": "server 6"
+    }
+   ],
+   "verdict": "Safe on all six: no network that apps use would go dark.",
+   "when": "before anything was changed"
+  }
+ },
+ "restart": {
+  "blocked": {
+   "again": "",
+   "find": "",
+   "first": "Server 3 is already fixed.",
+   "others": "The others are already fixed.",
+   "restart": "",
+   "tryout": ""
+  },
+  "first_done": true,
+  "found": {
+   "cause": "Two copies of one indexer run on server 3, both on the main network, each with its own memory and its own data. Apps ask only the one started later.",
+   "folders": [
+    {
+     "kb": 1400,
+     "path": "volumes/chain-indexer_data"
+    },
+    {
+     "kb": 1400,
+     "path": "volumes/indexer_data"
+    },
+    {
+     "kb": 8,
+     "path": "chain-indexer"
+    },
+    {
+     "kb": 8,
+     "path": "logs"
+    }
+   ],
+   "memory": {
+    "available": 4.5,
+    "cache": 8,
+    "free": 0.5,
+    "low": true,
+    "total": 68,
+    "used": 59.5
+   },
+   "programs": [
+    {
+     "age_s": 1,
+     "asked": 2,
+     "mb": 13.2,
+     "pid": 13465,
+     "program": "indexer",
+     "project": "chain-indexer"
+    },
+    {
+     "age_s": 1,
+     "asked": 0,
+     "mb": 13.2,
+     "pid": 13464,
+     "program": "indexer",
+     "project": "indexer"
+    },
+    {
+     "age_s": 1,
+     "asked": null,
+     "mb": 12.1,
+     "pid": 13466,
+     "program": "log-shipper",
+     "project": "logs"
+    }
+   ],
+   "server": "server 3",
+   "why": "The folder with the Compose file (the list of what to start) was renamed from indexer to chain-indexer. Compose names a project after its folder, so the next start made a new project beside the old one, and nobody stopped the old one."
+  },
+  "job": {
+   "error": "",
+   "kind": "again",
+   "progress": {
+    "server 1": "choosing",
+    "server 2": "choosing",
+    "server 3": "choosing",
+    "server 4": "checking the answers",
+    "server 5": "choosing",
+    "server 6": "waiting"
+   },
+   "running": false,
+   "waiting": false
+  },
+  "match": {
+   "of": 6,
+   "same": 6
+  },
+  "mode": "live",
+  "others_done": true,
+  "restart": {
+   "folder": "chain-indexer-2",
+   "number": 2,
+   "was": "chain-indexer",
+   "with_name": [
+    "chain-indexer"
+   ],
+   "without_name": [
+    "chain-indexer",
+    "chain-indexer-2"
+   ]
+  },
+  "rows": [
+   {
+    "disk": {
+     "free": 4.6,
+     "low": false,
+     "size": 6.0,
+     "used": 1.4
+    },
+    "memory": {
+     "available": 32.8,
+     "cache": 10,
+     "free": 24.8,
+     "low": false,
+     "total": 64,
+     "used": 29.2
+    },
+    "note": "",
+    "programs": "1 indexer",
+    "server": "server 1",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 4.6,
+     "low": false,
+     "size": 6.0,
+     "used": 1.4
+    },
+    "memory": {
+     "available": 42.8,
+     "cache": 14,
+     "free": 32.8,
+     "low": false,
+     "total": 80,
+     "used": 33.2
+    },
+    "note": "",
+    "programs": "1 indexer",
+    "server": "server 2",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 1.7,
+     "low": false,
+     "size": 3.1,
+     "used": 1.4
+    },
+    "memory": {
+     "available": 16.7,
+     "cache": 8,
+     "free": 12.7,
+     "low": false,
+     "total": 68,
+     "used": 47.3
+    },
+    "note": "",
+    "programs": "1 indexer + 1 log program",
+    "server": "server 3",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 0.3,
+     "low": true,
+     "size": 3.1,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 16.8,
+     "cache": 8,
+     "free": 12.8,
+     "low": false,
+     "total": 58,
+     "used": 37.2
+    },
+    "note": "Folder kept: 14 records only there",
+    "programs": "1 indexer",
+    "server": "server 4",
+    "status": "kept"
+   },
+   {
+    "disk": {
+     "free": 3.2,
+     "low": false,
+     "size": 6.0,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 29.5,
+     "cache": 14,
+     "free": 19.5,
+     "low": false,
+     "total": 80,
+     "used": 46.5
+    },
+    "note": "",
+    "programs": "2 indexers (main, test)",
+    "server": "server 5",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 4.6,
+     "low": false,
+     "size": 6.0,
+     "used": 1.4
+    },
+    "memory": {
+     "available": 24.7,
+     "cache": 30,
+     "free": 0.7,
+     "low": false,
+     "total": 68,
+     "used": 37.3
+    },
+    "note": "",
+    "programs": "1 indexer + 1 log program",
+    "server": "server 6",
+    "status": "ok"
+   }
+  ],
+  "run": {
+   "broken": null,
+   "code": 0,
+   "command": "ansible-playbook -i inventory.yaml ansible/fix.yml -e rule=idle-same-network",
+   "kind": "again",
+   "output": "\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-3]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-3]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-3]\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-3]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-3]\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-3]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-3]\n\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-1]\nok: [server-2]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-1]\nok: [server-2]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-1]\nskipping: [server-2]\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-1]\nskipping: [server-2]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-1]\nskipping: [server-2]\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-1]\nskipping: [server-2]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-1]\nskipping: [server-2]\n\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-4]\nok: [server-5]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-4]\nok: [server-5]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-5]\nok: [server-4] => (item=indexer)\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-4]\nskipping: [server-5]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-5]\nok: [server-4] => (item=indexer)\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-5]\nskipping: [server-4] => (item=indexer) \nskipping: [server-4]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-5]\nok: [server-4]\n\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-6]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-6]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-6]\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-6]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-6]\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-6]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-6]\n\nPLAY RECAP *********************************************************************\nserver-1                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \nserver-2                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \nserver-3                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \nserver-4                   : ok=5    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   \nserver-5                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \nserver-6                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \n\n",
+   "seconds": 4.4,
+   "servers": [
+    {
+     "failed": "",
+     "lines": [
+      "Nothing changed."
+     ],
+     "recap": {
+      "changed": 0,
+      "failures": 0,
+      "ok": 2,
+      "unreachable": 0
+     },
+     "server": "server 3"
+    },
+    {
+     "failed": "",
+     "lines": [
+      "Nothing changed."
+     ],
+     "recap": {
+      "changed": 0,
+      "failures": 0,
+      "ok": 2,
+      "unreachable": 0
+     },
+     "server": "server 1"
+    },
+    {
+     "failed": "",
+     "lines": [
+      "Nothing changed."
+     ],
+     "recap": {
+      "changed": 0,
+      "failures": 0,
+      "ok": 2,
+      "unreachable": 0
+     },
+     "server": "server 2"
+    },
+    {
+     "failed": "",
+     "lines": [
+      "Kept its data folder: 14 records exist only there (blocks 1 to 14)."
+     ],
+     "recap": {
+      "changed": 0,
+      "failures": 0,
+      "ok": 5,
+      "unreachable": 0
+     },
+     "server": "server 4"
+    },
+    {
+     "failed": "",
+     "lines": [
+      "Nothing changed."
+     ],
+     "recap": {
+      "changed": 0,
+      "failures": 0,
+      "ok": 2,
+      "unreachable": 0
+     },
+     "server": "server 5"
+    },
+    {
+     "failed": "",
+     "lines": [
+      "Nothing changed."
+     ],
+     "recap": {
+      "changed": 0,
+      "failures": 0,
+      "ok": 2,
+      "unreachable": 0
+     },
+     "server": "server 6"
+    }
+   ]
+  },
+  "tryout": {
+   "command": "ansible-playbook -i inventory.yaml ansible/fix.yml -e rule=idle-same-network --check",
+   "rule": "idle-same-network",
+   "safe": true,
+   "seconds": 5.0,
+   "servers": [
+    {
+     "changes": false,
+     "dark": "",
+     "lines": [
+      "One copy."
+     ],
+     "server": "server 1"
+    },
+    {
+     "changes": true,
+     "dark": "",
+     "lines": [
+      "Would stop the indexer of project chain-indexer (newer, main network, no app asks it).",
+      "Would remove its data folder: all 3,000 records are also in the copy that stays.",
+      "Would write name: indexer into chain-indexer/compose.yaml."
+     ],
+     "server": "server 2"
+    },
+    {
+     "changes": true,
+     "dark": "",
+     "lines": [
+      "Would stop the indexer of project indexer (older, main network, no app asks it).",
+      "Would remove its data folder: all 3,000 records are also in the copy that stays.",
+      "Would write name: chain-indexer into chain-indexer/compose.yaml."
+     ],
+     "server": "server 3"
+    },
+    {
+     "changes": true,
+     "dark": "",
+     "lines": [
+      "Would stop the indexer of project indexer (older, main network, no app asks it).",
+      "Would keep its data folder: 14 records exist only there (blocks 1 to 14).",
+      "Would write name: chain-indexer into chain-indexer/compose.yaml."
+     ],
+     "server": "server 4"
+    },
+    {
+     "changes": false,
+     "dark": "",
+     "lines": [
+      "Two copies on 2 networks, and apps ask both. Both are meant to run."
+     ],
+     "server": "server 5"
+    },
+    {
+     "changes": false,
+     "dark": "",
+     "lines": [
+      "One copy. Only 0.7 MB free, but 24.7 MB available: no shortage."
+     ],
+     "server": "server 6"
+    }
+   ],
+   "verdict": "Safe on all six: no network that apps use would go dark.",
+   "when": "before anything was changed"
+  }
+ },
+ "start": {
+  "blocked": {
+   "again": "Fix all six first.",
+   "find": "",
+   "first": "Try the fix first.",
+   "others": "Fix server 3 first: one server goes before the rest.",
+   "restart": "Fix server 3 first.",
+   "tryout": "Find the cause first."
+  },
+  "first_done": false,
+  "found": null,
+  "job": null,
+  "match": null,
+  "mode": "live",
+  "others_done": false,
+  "restart": null,
+  "rows": [
+   {
+    "disk": {
+     "free": 4.6,
+     "low": false,
+     "size": 6.0,
+     "used": 1.4
+    },
+    "memory": {
+     "available": 32.7,
+     "cache": 10,
+     "free": 24.7,
+     "low": false,
+     "total": 64,
+     "used": 29.3
+    },
+    "note": "",
+    "programs": "1 indexer",
+    "server": "server 1",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 3.2,
+     "low": false,
+     "size": 6.0,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 29.5,
+     "cache": 14,
+     "free": 19.5,
+     "low": false,
+     "total": 80,
+     "used": 46.5
+    },
+    "note": "",
+    "programs": "2 indexers",
+    "server": "server 2",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 0.3,
+     "low": true,
+     "size": 3.1,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 4.5,
+     "cache": 8,
+     "free": 0.5,
+     "low": true,
+     "total": 68,
+     "used": 59.5
+    },
+    "note": "",
+    "programs": "2 indexers + 1 log program",
+    "server": "server 3",
+    "status": "short"
+   },
+   {
+    "disk": {
+     "free": 0.3,
+     "low": true,
+     "size": 3.1,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 4.5,
+     "cache": 8,
+     "free": 0.5,
+     "low": true,
+     "total": 58,
+     "used": 49.5
+    },
+    "note": "",
+    "programs": "2 indexers",
+    "server": "server 4",
+    "status": "short"
+   },
+   {
+    "disk": {
+     "free": 3.2,
+     "low": false,
+     "size": 6.0,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 29.5,
+     "cache": 14,
+     "free": 19.5,
+     "low": false,
+     "total": 80,
+     "used": 46.5
+    },
+    "note": "",
+    "programs": "2 indexers (main, test)",
+    "server": "server 5",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 4.6,
+     "low": false,
+     "size": 6.0,
+     "used": 1.4
+    },
+    "memory": {
+     "available": 24.6,
+     "cache": 30,
+     "free": 0.6,
+     "low": false,
+     "total": 68,
+     "used": 37.4
+    },
+    "note": "",
+    "programs": "1 indexer + 1 log program",
+    "server": "server 6",
+    "status": "ok"
+   }
+  ],
+  "run": null,
+  "tryout": null
+ },
+ "tryout:idle-same-network": {
+  "blocked": {
+   "again": "Fix all six first.",
+   "find": "",
+   "first": "",
+   "others": "Fix server 3 first: one server goes before the rest.",
+   "restart": "Fix server 3 first.",
+   "tryout": ""
+  },
+  "first_done": false,
+  "found": {
+   "cause": "Two copies of one indexer run on server 3, both on the main network, each with its own memory and its own data. Apps ask only the one started later.",
+   "folders": [
+    {
+     "kb": 1400,
+     "path": "volumes/chain-indexer_data"
+    },
+    {
+     "kb": 1400,
+     "path": "volumes/indexer_data"
+    },
+    {
+     "kb": 8,
+     "path": "chain-indexer"
+    },
+    {
+     "kb": 8,
+     "path": "logs"
+    }
+   ],
+   "memory": {
+    "available": 4.5,
+    "cache": 8,
+    "free": 0.5,
+    "low": true,
+    "total": 68,
+    "used": 59.5
+   },
+   "programs": [
+    {
+     "age_s": 1,
+     "asked": 2,
+     "mb": 13.2,
+     "pid": 13465,
+     "program": "indexer",
+     "project": "chain-indexer"
+    },
+    {
+     "age_s": 1,
+     "asked": 0,
+     "mb": 13.2,
+     "pid": 13464,
+     "program": "indexer",
+     "project": "indexer"
+    },
+    {
+     "age_s": 1,
+     "asked": null,
+     "mb": 12.1,
+     "pid": 13466,
+     "program": "log-shipper",
+     "project": "logs"
+    }
+   ],
+   "server": "server 3",
+   "why": "The folder with the Compose file (the list of what to start) was renamed from indexer to chain-indexer. Compose names a project after its folder, so the next start made a new project beside the old one, and nobody stopped the old one."
+  },
+  "job": {
+   "error": "",
+   "kind": "tryout",
+   "progress": {
+    "server 1": "done",
+    "server 2": "done",
+    "server 3": "done",
+    "server 4": "done",
+    "server 5": "done",
+    "server 6": "done"
+   },
+   "running": false,
+   "waiting": false
+  },
+  "match": null,
+  "mode": "live",
+  "others_done": false,
+  "restart": null,
+  "rows": [
+   {
+    "disk": {
+     "free": 4.6,
+     "low": false,
+     "size": 6.0,
+     "used": 1.4
+    },
+    "memory": {
+     "available": 32.8,
+     "cache": 10,
+     "free": 24.8,
+     "low": false,
+     "total": 64,
+     "used": 29.2
+    },
+    "note": "",
+    "programs": "1 indexer",
+    "server": "server 1",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 3.2,
+     "low": false,
+     "size": 6.0,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 29.5,
+     "cache": 14,
+     "free": 19.5,
+     "low": false,
+     "total": 80,
+     "used": 46.5
+    },
+    "note": "",
+    "programs": "2 indexers",
+    "server": "server 2",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 0.3,
+     "low": true,
+     "size": 3.1,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 4.5,
+     "cache": 8,
+     "free": 0.5,
+     "low": true,
+     "total": 68,
+     "used": 59.5
+    },
+    "note": "",
+    "programs": "2 indexers + 1 log program",
+    "server": "server 3",
+    "status": "short"
+   },
+   {
+    "disk": {
+     "free": 0.3,
+     "low": true,
+     "size": 3.1,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 4.5,
+     "cache": 8,
+     "free": 0.5,
+     "low": true,
+     "total": 58,
+     "used": 49.5
+    },
+    "note": "",
+    "programs": "2 indexers",
+    "server": "server 4",
+    "status": "short"
+   },
+   {
+    "disk": {
+     "free": 3.2,
+     "low": false,
+     "size": 6.0,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 29.5,
+     "cache": 14,
+     "free": 19.5,
+     "low": false,
+     "total": 80,
+     "used": 46.5
+    },
+    "note": "",
+    "programs": "2 indexers (main, test)",
+    "server": "server 5",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 4.6,
+     "low": false,
+     "size": 6.0,
+     "used": 1.4
+    },
+    "memory": {
+     "available": 24.7,
+     "cache": 30,
+     "free": 0.7,
+     "low": false,
+     "total": 68,
+     "used": 37.3
+    },
+    "note": "",
+    "programs": "1 indexer + 1 log program",
+    "server": "server 6",
+    "status": "ok"
+   }
+  ],
+  "run": null,
+  "tryout": {
+   "command": "ansible-playbook -i inventory.yaml ansible/fix.yml -e rule=idle-same-network --check",
+   "rule": "idle-same-network",
+   "safe": true,
+   "seconds": 5.0,
+   "servers": [
+    {
+     "changes": false,
+     "dark": "",
+     "lines": [
+      "One copy."
+     ],
+     "server": "server 1"
+    },
+    {
+     "changes": true,
+     "dark": "",
+     "lines": [
+      "Would stop the indexer of project chain-indexer (newer, main network, no app asks it).",
+      "Would remove its data folder: all 3,000 records are also in the copy that stays.",
+      "Would write name: indexer into chain-indexer/compose.yaml."
+     ],
+     "server": "server 2"
+    },
+    {
+     "changes": true,
+     "dark": "",
+     "lines": [
+      "Would stop the indexer of project indexer (older, main network, no app asks it).",
+      "Would remove its data folder: all 3,000 records are also in the copy that stays.",
+      "Would write name: chain-indexer into chain-indexer/compose.yaml."
+     ],
+     "server": "server 3"
+    },
+    {
+     "changes": true,
+     "dark": "",
+     "lines": [
+      "Would stop the indexer of project indexer (older, main network, no app asks it).",
+      "Would keep its data folder: 14 records exist only there (blocks 1 to 14).",
+      "Would write name: chain-indexer into chain-indexer/compose.yaml."
+     ],
+     "server": "server 4"
+    },
+    {
+     "changes": false,
+     "dark": "",
+     "lines": [
+      "Two copies on 2 networks, and apps ask both. Both are meant to run."
+     ],
+     "server": "server 5"
+    },
+    {
+     "changes": false,
+     "dark": "",
+     "lines": [
+      "One copy. Only 0.7 MB free, but 24.7 MB available: no shortage."
+     ],
+     "server": "server 6"
+    }
+   ],
+   "verdict": "Safe on all six: no network that apps use would go dark.",
+   "when": "before anything was changed"
+  }
+ },
+ "tryout:older": {
+  "blocked": {
+   "again": "Fix all six first.",
+   "find": "",
+   "first": "This rule would take a network offline. Choose a rule that is safe on all six.",
+   "others": "Fix server 3 first: one server goes before the rest.",
+   "restart": "Fix server 3 first.",
+   "tryout": ""
+  },
+  "first_done": false,
+  "found": {
+   "cause": "Two copies of one indexer run on server 3, both on the main network, each with its own memory and its own data. Apps ask only the one started later.",
+   "folders": [
+    {
+     "kb": 1400,
+     "path": "volumes/chain-indexer_data"
+    },
+    {
+     "kb": 1400,
+     "path": "volumes/indexer_data"
+    },
+    {
+     "kb": 8,
+     "path": "chain-indexer"
+    },
+    {
+     "kb": 8,
+     "path": "logs"
+    }
+   ],
+   "memory": {
+    "available": 4.5,
+    "cache": 8,
+    "free": 0.5,
+    "low": true,
+    "total": 68,
+    "used": 59.5
+   },
+   "programs": [
+    {
+     "age_s": 1,
+     "asked": 2,
+     "mb": 13.2,
+     "pid": 13465,
+     "program": "indexer",
+     "project": "chain-indexer"
+    },
+    {
+     "age_s": 1,
+     "asked": 0,
+     "mb": 13.2,
+     "pid": 13464,
+     "program": "indexer",
+     "project": "indexer"
+    },
+    {
+     "age_s": 1,
+     "asked": null,
+     "mb": 12.1,
+     "pid": 13466,
+     "program": "log-shipper",
+     "project": "logs"
+    }
+   ],
+   "server": "server 3",
+   "why": "The folder with the Compose file (the list of what to start) was renamed from indexer to chain-indexer. Compose names a project after its folder, so the next start made a new project beside the old one, and nobody stopped the old one."
+  },
+  "job": {
+   "error": "",
+   "kind": "tryout",
+   "progress": {
+    "server 1": "done",
+    "server 2": "done",
+    "server 3": "done",
+    "server 4": "done",
+    "server 5": "done",
+    "server 6": "done"
+   },
+   "running": false,
+   "waiting": false
+  },
+  "match": null,
+  "mode": "live",
+  "others_done": false,
+  "restart": null,
+  "rows": [
+   {
+    "disk": {
+     "free": 4.6,
+     "low": false,
+     "size": 6.0,
+     "used": 1.4
+    },
+    "memory": {
+     "available": 32.8,
+     "cache": 10,
+     "free": 24.8,
+     "low": false,
+     "total": 64,
+     "used": 29.2
+    },
+    "note": "",
+    "programs": "1 indexer",
+    "server": "server 1",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 3.2,
+     "low": false,
+     "size": 6.0,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 29.5,
+     "cache": 14,
+     "free": 19.5,
+     "low": false,
+     "total": 80,
+     "used": 46.5
+    },
+    "note": "",
+    "programs": "2 indexers",
+    "server": "server 2",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 0.3,
+     "low": true,
+     "size": 3.1,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 4.5,
+     "cache": 8,
+     "free": 0.5,
+     "low": true,
+     "total": 68,
+     "used": 59.5
+    },
+    "note": "",
+    "programs": "2 indexers + 1 log program",
+    "server": "server 3",
+    "status": "short"
+   },
+   {
+    "disk": {
+     "free": 0.3,
+     "low": true,
+     "size": 3.1,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 4.5,
+     "cache": 8,
+     "free": 0.5,
+     "low": true,
+     "total": 58,
+     "used": 49.5
+    },
+    "note": "",
+    "programs": "2 indexers",
+    "server": "server 4",
+    "status": "short"
+   },
+   {
+    "disk": {
+     "free": 3.2,
+     "low": false,
+     "size": 6.0,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 29.5,
+     "cache": 14,
+     "free": 19.5,
+     "low": false,
+     "total": 80,
+     "used": 46.5
+    },
+    "note": "",
+    "programs": "2 indexers (main, test)",
+    "server": "server 5",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 4.6,
+     "low": false,
+     "size": 6.0,
+     "used": 1.4
+    },
+    "memory": {
+     "available": 24.7,
+     "cache": 30,
+     "free": 0.7,
+     "low": false,
+     "total": 68,
+     "used": 37.3
+    },
+    "note": "",
+    "programs": "1 indexer + 1 log program",
+    "server": "server 6",
+    "status": "ok"
+   }
+  ],
+  "run": null,
+  "tryout": {
+   "command": "ansible-playbook -i inventory.yaml ansible/fix.yml -e rule=older --check",
+   "rule": "older",
+   "safe": false,
+   "seconds": 5.0,
+   "servers": [
+    {
+     "changes": false,
+     "dark": "",
+     "lines": [
+      "One copy."
+     ],
+     "server": "server 1"
+    },
+    {
+     "changes": true,
+     "dark": "The main network on server 2 would go dark: apps are asking the copy this rule stops.",
+     "lines": [
+      "Would stop the indexer of project indexer (older, main network, apps ask it).",
+      "Would remove its data folder: all 3,000 records are also in the copy that stays.",
+      "Would write name: chain-indexer into chain-indexer/compose.yaml."
+     ],
+     "server": "server 2"
+    },
+    {
+     "changes": true,
+     "dark": "",
+     "lines": [
+      "Would stop the indexer of project indexer (older, main network, no app asks it).",
+      "Would remove its data folder: all 3,000 records are also in the copy that stays.",
+      "Would write name: chain-indexer into chain-indexer/compose.yaml."
+     ],
+     "server": "server 3"
+    },
+    {
+     "changes": true,
+     "dark": "",
+     "lines": [
+      "Would stop the indexer of project indexer (older, main network, no app asks it).",
+      "Would keep its data folder: 14 records exist only there (blocks 1 to 14).",
+      "Would write name: chain-indexer into chain-indexer/compose.yaml."
+     ],
+     "server": "server 4"
+    },
+    {
+     "changes": true,
+     "dark": "The main network on server 5 would go dark: apps are asking the copy this rule stops.",
+     "lines": [
+      "Would stop the indexer of project indexer-main (older, main network, apps ask it).",
+      "Would keep its data folder: 3,000 records exist only there (blocks 1 to 3,000).",
+      "Would write name: indexer-test into indexer-main/compose.yaml."
+     ],
+     "server": "server 5"
+    },
+    {
+     "changes": false,
+     "dark": "",
+     "lines": [
+      "One copy. Only 0.7 MB free, but 24.7 MB available: no shortage."
+     ],
+     "server": "server 6"
+    }
+   ],
+   "verdict": "Not safe. This rule would take the main network on server 2 and the main network on server 5 offline.",
+   "when": "before anything was changed"
+  }
+ },
+ "tryout:same-name": {
+  "blocked": {
+   "again": "Fix all six first.",
+   "find": "",
+   "first": "This rule would take a network offline. Choose a rule that is safe on all six.",
+   "others": "Fix server 3 first: one server goes before the rest.",
+   "restart": "Fix server 3 first.",
+   "tryout": ""
+  },
+  "first_done": false,
+  "found": {
+   "cause": "Two copies of one indexer run on server 3, both on the main network, each with its own memory and its own data. Apps ask only the one started later.",
+   "folders": [
+    {
+     "kb": 1400,
+     "path": "volumes/chain-indexer_data"
+    },
+    {
+     "kb": 1400,
+     "path": "volumes/indexer_data"
+    },
+    {
+     "kb": 8,
+     "path": "chain-indexer"
+    },
+    {
+     "kb": 8,
+     "path": "logs"
+    }
+   ],
+   "memory": {
+    "available": 4.5,
+    "cache": 8,
+    "free": 0.5,
+    "low": true,
+    "total": 68,
+    "used": 59.5
+   },
+   "programs": [
+    {
+     "age_s": 1,
+     "asked": 2,
+     "mb": 13.2,
+     "pid": 13465,
+     "program": "indexer",
+     "project": "chain-indexer"
+    },
+    {
+     "age_s": 1,
+     "asked": 0,
+     "mb": 13.2,
+     "pid": 13464,
+     "program": "indexer",
+     "project": "indexer"
+    },
+    {
+     "age_s": 1,
+     "asked": null,
+     "mb": 12.1,
+     "pid": 13466,
+     "program": "log-shipper",
+     "project": "logs"
+    }
+   ],
+   "server": "server 3",
+   "why": "The folder with the Compose file (the list of what to start) was renamed from indexer to chain-indexer. Compose names a project after its folder, so the next start made a new project beside the old one, and nobody stopped the old one."
+  },
+  "job": {
+   "error": "",
+   "kind": "tryout",
+   "progress": {
+    "server 1": "done",
+    "server 2": "done",
+    "server 3": "done",
+    "server 4": "done",
+    "server 5": "done",
+    "server 6": "done"
+   },
+   "running": false,
+   "waiting": false
+  },
+  "match": null,
+  "mode": "live",
+  "others_done": false,
+  "restart": null,
+  "rows": [
+   {
+    "disk": {
+     "free": 4.6,
+     "low": false,
+     "size": 6.0,
+     "used": 1.4
+    },
+    "memory": {
+     "available": 32.8,
+     "cache": 10,
+     "free": 24.8,
+     "low": false,
+     "total": 64,
+     "used": 29.2
+    },
+    "note": "",
+    "programs": "1 indexer",
+    "server": "server 1",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 3.2,
+     "low": false,
+     "size": 6.0,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 29.5,
+     "cache": 14,
+     "free": 19.5,
+     "low": false,
+     "total": 80,
+     "used": 46.5
+    },
+    "note": "",
+    "programs": "2 indexers",
+    "server": "server 2",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 0.3,
+     "low": true,
+     "size": 3.1,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 4.5,
+     "cache": 8,
+     "free": 0.5,
+     "low": true,
+     "total": 68,
+     "used": 59.5
+    },
+    "note": "",
+    "programs": "2 indexers + 1 log program",
+    "server": "server 3",
+    "status": "short"
+   },
+   {
+    "disk": {
+     "free": 0.3,
+     "low": true,
+     "size": 3.1,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 4.5,
+     "cache": 8,
+     "free": 0.5,
+     "low": true,
+     "total": 58,
+     "used": 49.5
+    },
+    "note": "",
+    "programs": "2 indexers",
+    "server": "server 4",
+    "status": "short"
+   },
+   {
+    "disk": {
+     "free": 3.2,
+     "low": false,
+     "size": 6.0,
+     "used": 2.8
+    },
+    "memory": {
+     "available": 29.5,
+     "cache": 14,
+     "free": 19.5,
+     "low": false,
+     "total": 80,
+     "used": 46.5
+    },
+    "note": "",
+    "programs": "2 indexers (main, test)",
+    "server": "server 5",
+    "status": "ok"
+   },
+   {
+    "disk": {
+     "free": 4.6,
+     "low": false,
+     "size": 6.0,
+     "used": 1.4
+    },
+    "memory": {
+     "available": 24.7,
+     "cache": 30,
+     "free": 0.7,
+     "low": false,
+     "total": 68,
+     "used": 37.3
+    },
+    "note": "",
+    "programs": "1 indexer + 1 log program",
+    "server": "server 6",
+    "status": "ok"
+   }
+  ],
+  "run": null,
+  "tryout": {
+   "command": "ansible-playbook -i inventory.yaml ansible/fix.yml -e rule=same-name --check",
+   "rule": "same-name",
+   "safe": false,
+   "seconds": 5.2,
+   "servers": [
+    {
+     "changes": false,
+     "dark": "",
+     "lines": [
+      "One copy."
+     ],
+     "server": "server 1"
+    },
+    {
+     "changes": true,
+     "dark": "",
+     "lines": [
+      "Would stop the indexer of project chain-indexer (newer, main network, no app asks it).",
+      "Would remove its data folder: all 3,000 records are also in the copy that stays.",
+      "Would write name: indexer into chain-indexer/compose.yaml."
+     ],
+     "server": "server 2"
+    },
+    {
+     "changes": true,
+     "dark": "The main network on server 3 would go dark: apps are asking the copy this rule stops.",
+     "lines": [
+      "Would stop the indexer of project chain-indexer (newer, main network, apps ask it).",
+      "Would remove its data folder: all 3,000 records are also in the copy that stays.",
+      "Would write name: indexer into chain-indexer/compose.yaml."
+     ],
+     "server": "server 3"
+    },
+    {
+     "changes": true,
+     "dark": "The main network on server 4 would go dark: apps are asking the copy this rule stops.",
+     "lines": [
+      "Would stop the indexer of project chain-indexer (newer, main network, apps ask it).",
+      "Would remove its data folder: all 2,986 records are also in the copy that stays.",
+      "Would write name: indexer into chain-indexer/compose.yaml."
+     ],
+     "server": "server 4"
+    },
+    {
+     "changes": true,
+     "dark": "The test network on server 5 would go dark: apps are asking the copy this rule stops.",
+     "lines": [
+      "Would stop the indexer of project indexer-test (newer, test network, apps ask it).",
+      "Would keep its data folder: 3,000 records exist only there (blocks 1 to 3,000).",
+      "Would write name: indexer-main into indexer-main/compose.yaml."
+     ],
+     "server": "server 5"
+    },
+    {
+     "changes": false,
+     "dark": "",
+     "lines": [
+      "One copy. Only 0.7 MB free, but 24.7 MB available: no shortage."
+     ],
+     "server": "server 6"
+    }
+   ],
+   "verdict": "Not safe. This rule would take the main network on server 3 and the main network on server 4 and the test network on server 5 offline.",
+   "when": "before anything was changed"
+  }
+ }
+}
