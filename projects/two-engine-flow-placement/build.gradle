@@ -1,0 +1,37 @@
+subprojects {
+    apply plugin: 'java'
+
+    repositories {
+        mavenCentral()
+    }
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(21)
+        }
+    }
+
+    dependencyLocking {
+        lockAllConfigurations()
+    }
+
+    dependencies {
+        testImplementation 'org.junit.jupiter:junit-jupiter:5.12.2'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.12.2'
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.compilerArgs.addAll('-Xlint:all,-processing,-serial', '-Werror')
+    }
+
+    tasks.withType(Test).configureEach {
+        useJUnitPlatform()
+        // Smaller than the large test file, so a copy that loads it whole fails.
+        maxHeapSize = '128m'
+        testLogging {
+            events 'failed', 'skipped'
+            exceptionFormat = 'full'
+        }
+    }
+}

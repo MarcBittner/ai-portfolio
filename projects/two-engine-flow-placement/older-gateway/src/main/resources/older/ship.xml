@@ -1,0 +1,15 @@
+<flow name="ship">
+  <step type="read-record"/>
+  <step type="require" field="ship to zip"/>
+  <step type="segment" id="BSN" elements="00|{shipment number}|{ship date}|0800"/>
+  <step type="segment" id="HL" elements="1||S"/>
+  <step type="segment" id="PRF" elements="{order number}"/>
+  <step type="segment" id="N1" elements="ST|{ship to name}"/>
+  <step type="segment" id="N3" elements="{ship to street}"/>
+  <step type="segment" id="N4" elements="{ship to city}|{ship to state}|{ship to zip}"/>
+  <step type="each-line">
+    <segment id="LIN" elements="{line}|VP|{part number}"/>
+    <segment id="SN1" elements="{line}|{quantity}|{unit}"/>
+  </step>
+  <step type="write-x12" set="856" group="SH"/>
+</flow>
