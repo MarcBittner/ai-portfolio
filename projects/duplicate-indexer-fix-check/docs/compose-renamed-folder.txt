@@ -1,0 +1,62 @@
+$ docker compose version
+Docker Compose version v5.8.1
+$ cat indexer/compose.yaml
+services:
+  indexer:
+    image: python:3.11-slim
+    command: ["python", "-c", "import time; time.sleep(3600)"]
+    ports:
+      - "8545"
+    volumes:
+      - data:/var/lib/indexer
+volumes:
+  data:
+$ cd indexer && docker compose up -d
+ Volume indexer_data Creating 
+ Network indexer_default Creating 
+ Volume indexer_data Created 
+ Network indexer_default Created 
+ Container indexer-indexer-1 Creating 
+ Container indexer-indexer-1 Created 
+ Container indexer-indexer-1 Starting 
+ Container indexer-indexer-1 Started 
+$ mv indexer chain-indexer
+$ (cd chain-indexer && docker compose up -d)
+ Network chain-indexer_default Creating 
+ Volume chain-indexer_data Creating 
+ Volume chain-indexer_data Created 
+ Network chain-indexer_default Created 
+ Container chain-indexer-indexer-1 Creating 
+ Container chain-indexer-indexer-1 Created 
+ Container chain-indexer-indexer-1 Starting 
+ Container chain-indexer-indexer-1 Started 
+$ docker compose ls
+NAME                STATUS              CONFIG FILES
+chain-indexer       running(1)          /srv/chain-indexer/compose.yaml
+indexer             running(1)          /srv/indexer/compose.yaml
+$ docker volume ls
+DRIVER    VOLUME NAME
+local     chain-indexer_data
+local     indexer_data
+# Now with a fixed name in the file, after removing the second project.
+$ (cd chain-indexer && docker compose down -v)
+ Container chain-indexer-indexer-1 Stopping 
+ Container chain-indexer-indexer-1 Stopped 
+ Container chain-indexer-indexer-1 Removing 
+ Container chain-indexer-indexer-1 Removed 
+ Volume chain-indexer_data Removing 
+ Network chain-indexer_default Removing 
+ Volume chain-indexer_data Removed 
+ Network chain-indexer_default Removed 
+$ sed -i '1i name: indexer' chain-indexer/compose.yaml
+$ (cd chain-indexer && docker compose up -d)
+ Container indexer-indexer-1 Running 
+$ mv chain-indexer indexer-v3
+$ (cd indexer-v3 && docker compose up -d)
+ Container indexer-indexer-1 Running 
+$ docker compose ls
+NAME                STATUS              CONFIG FILES
+indexer             running(1)          /srv/indexer/compose.yaml
+$ docker volume ls
+DRIVER    VOLUME NAME
+local     indexer_data
