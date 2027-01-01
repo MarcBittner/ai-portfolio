@@ -56,7 +56,10 @@ def _refusal(rule: str, why: str, lines=(), mend=None, no_mend=None, easy=None, 
 
 
 def _registry_copy(image: str) -> str | None:
-    return CATALOG.get(image.split("@")[0].rsplit("/", 1)[-1])
+    copy = CATALOG.get(image.split("@")[0].rsplit("/", 1)[-1])
+    if copy and _from_registry(image) and copy.split("@")[0] != image.split("@")[0]:
+        return None  # our own image under another path is a different program
+    return copy
 
 
 def _from_registry(image: str) -> bool:
@@ -92,6 +95,9 @@ def _log_refusal(req: Request, rule: str, why: str) -> dict:
             return _refusal(rule, why, no_mend="The program has no setting for where its log goes, so ask "
                             "the makers of the program for one.", easy=easy, easy_label=label)
         folder = f"/var/log/{req.name}"
+        if unsafe_folder(folder, req.program_folder):
+            return _refusal(rule, why, no_mend="The usual log folder holds the program, so choose another "
+                            "program folder or name.", easy=easy, easy_label=label)
         log = f"{folder}/{posixpath.basename(req.log_file)}"
         lines = [f"Environment={req.log_setting}={log}", volume(req.name, folder)]
         form = {**form, "log_file": log}
@@ -99,8 +105,7 @@ def _log_refusal(req: Request, rule: str, why: str) -> dict:
         lines = [volume(req.name, folder)] if req.log_file else []
     if req.log_file and not any(within(folder, f) for f in safe):
         safe.append(folder)
-    if not lines:
-        lines = [f"# remove the writable folder {f}" for f in req.folders if f not in safe]
+    lines += [f"# remove the writable folder {f}" for f in req.folders if f not in safe]
     if len(safe) > FIELDS["folders"][4]:
         return _refusal(rule, why, no_mend="The form takes four writable folders, so remove one first.")
     return _refusal(rule, why, lines, {**form, "folders": ",".join(safe)}, easy=easy, easy_label=label)

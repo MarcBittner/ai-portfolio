@@ -99,6 +99,8 @@ def read(data: dict) -> Request:
         name, value = entry.split("=", 1)
         secret = value.removeprefix("secret:") if value.startswith("secret:") else None
         passwords.append(Password(name, secret, value))
+    if len({p.name for p in passwords}) != len(passwords):
+        raise FormError("passwords", "Passwords and keys: give each name once.")
     return Request(
         name=one("name"), image=one("image"), user=one("user"), ports=ports,
         program_folder=one("program_folder"), log_file=one("log_file"), log_setting=one("log_setting"),

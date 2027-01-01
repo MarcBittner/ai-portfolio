@@ -40,3 +40,8 @@ def test_unknown_and_missing_fields_are_refused():
         form.read({k: v for k, v in GOOD.items() if k != "user"})
     with pytest.raises(form.FormError):
         form.read({**GOOD, "user": 5})
+
+
+def test_a_password_name_is_given_once():
+    with pytest.raises(form.FormError):
+        form.read({**GOOD, "passwords": "A=one,A=two"})

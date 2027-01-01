@@ -70,3 +70,19 @@ def test_pressing_mend_until_nothing_is_left_passes(sample):
             return
         current = next(r["mend"] for r in left if r["mend"])
     pytest.fail(f"still refused: {left}")
+
+
+def test_the_mend_says_which_folder_goes():
+    easy = rules.check(form.read(samples.SAMPLES[0]["form"]))[1]["easy"]
+    again = next(r for r in rules.check(form.read(easy)) if r["rule"] == "appfolder")
+    assert "# remove the writable folder /opt/report" in again["lines"]
+
+
+def test_a_missing_digest_is_never_mended_with_another_repository():
+    refused = rules.check(request(image="registry.corp.example/other/report-builder:3.2"))[0]
+    assert refused["rule"] == "digest" and refused["mend"] is None
+
+
+def test_no_mend_is_offered_that_would_be_refused_again():
+    req = request(name="demo", program_folder="/var/log/demo", log_file="/var/log/demo/a.log", log_setting="LOG")
+    assert rules.check(req)[0]["mend"] is None
