@@ -2,6 +2,7 @@
 
 Run: python -m releasecheck.evaluate   (needs inspect_ai; the app itself only reads the logs)
 """
+import gzip
 import json
 import re
 import sys
@@ -107,7 +108,10 @@ def run(log_dir: Path = LOGS) -> None:
                          log_format="json", display="none", log_model_api=False)
             if log.status != "success":
                 sys.exit(f"{version}: {log.error}")
-            Path(log.location.removeprefix("file://")).rename(log_dir / f"{version}.json")
+            written = Path(log.location.removeprefix("file://"))
+            # An Inspect JSON log, gzipped: `gunzip` gives the file that `inspect view` reads.
+            (log_dir / f"{version}.json.gz").write_bytes(gzip.compress(written.read_bytes(), mtime=0))
+            written.unlink()
 
 
 if __name__ == "__main__":
