@@ -1,0 +1,39 @@
+{
+ "mode": "ready",
+ "partitions": 12,
+ "write_mbps": 3.0,
+ "settle_s": 1.0,
+ "brokers": [
+  {
+   "id": 2,
+   "evicted": 0.1,
+   "stopped": 2.9,
+   "ready": 16.8,
+   "in_sync": 31.2
+  },
+  {
+   "id": 0,
+   "evicted": 16.8,
+   "stopped": 19.3,
+   "ready": 28.2,
+   "in_sync": 29.6
+  },
+  {
+   "id": 1,
+   "evicted": 28.3,
+   "stopped": 30.9,
+   "ready": 40.6,
+   "in_sync": 54.7
+  }
+ ],
+ "any_partition_refusing_s": 14.2,
+ "average_partition_refusing_s": 12.1,
+ "any_partition_without_leader_s": 0,
+ "in_sync_at_s": 54.7,
+ "write_errors": {
+  "NOT_ENOUGH_REPLICAS": 2679
+ },
+ "acked_writes": 14967,
+ "gate_exit": null,
+ "budget_after": 1
+}
