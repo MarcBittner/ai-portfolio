@@ -1,0 +1,1319 @@
+[
+ {
+  "id": "2041",
+  "birth": "1991-03-14",
+  "sent": "2026-12-29T18:42:00-05:00",
+  "lang": "en",
+  "photos": [
+   {
+    "no": 1,
+    "tray": "recent",
+    "file": "IMG_2210.jpg",
+    "url": "/samples/2041-1.jpg",
+    "rendered": [
+     2,
+     1
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-12-29T18:30:12",
+     "faces": 1,
+     "yaw": 2.5,
+     "pitch": -1.3,
+     "faceShare": 0.44,
+     "sharp": 176,
+     "glare": 0,
+     "light": 226,
+     "hash": "000000000b821e031c731c731c501cd00cd00dc006600ec01e60f04000000000"
+    }
+   },
+   {
+    "no": 2,
+    "tray": "recent",
+    "file": "IMG_2211.jpg",
+    "url": "/samples/2041-2.jpg",
+    "rendered": [
+     -4,
+     -2
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-12-29T18:31:40",
+     "faces": 1,
+     "yaw": -4,
+     "pitch": -3,
+     "faceShare": 0.42,
+     "sharp": 180,
+     "glare": 0,
+     "light": 207,
+     "hash": "00c000c000c007001e0078c078c678667a667b267b066cc66cc6fcc007000000"
+    }
+   },
+   {
+    "no": 3,
+    "tray": "pose",
+    "file": "IMG_2212.jpg",
+    "asked": "left",
+    "url": "/samples/2041-3.jpg",
+    "rendered": [
+     -27,
+     0
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-12-29T18:33:02",
+     "faces": 1,
+     "yaw": -25.7,
+     "pitch": -1.5,
+     "faceShare": 0.46,
+     "sharp": 161,
+     "glare": 0,
+     "light": 213,
+     "hash": "0c380c380d9007800e001cdc3c843c383c780e380e20064006003e60c3000000"
+    }
+   },
+   {
+    "no": 4,
+    "tray": "pose",
+    "file": "IMG_2213.jpg",
+    "asked": "right",
+    "url": "/samples/2041-4.jpg",
+    "rendered": [
+     28,
+     1
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-12-29T18:33:20",
+     "faces": 1,
+     "yaw": 26.3,
+     "pitch": 0.2,
+     "faceShare": 0.43,
+     "sharp": 158,
+     "glare": 0,
+     "light": 221,
+     "hash": "000100000e001c003000e640e440704030c031801c800d800c803c8002000000"
+    }
+   },
+   {
+    "no": 5,
+    "tray": "pose",
+    "file": "IMG_2214.jpg",
+    "asked": "up",
+    "url": "/samples/2041-5.jpg",
+    "rendered": [
+     1,
+     24
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-12-29T18:33:41",
+     "faces": 1,
+     "yaw": 1.3,
+     "pitch": 25,
+     "faceShare": 0.35,
+     "sharp": 392,
+     "glare": 0,
+     "light": 223,
+     "hash": "06060606060607800c601c601d001d101990dc20c600c600de00c20000000000"
+    }
+   },
+   {
+    "no": 6,
+    "tray": "old",
+    "file": "IMG_2216.jpg",
+    "typed": "2017-06-10",
+    "url": "/samples/2041-6.jpg",
+    "rendered": [
+     5,
+     2
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-12-29T18:36:55",
+     "faces": 1,
+     "yaw": 4.2,
+     "pitch": -1.3,
+     "faceShare": 0.39,
+     "sharp": 182,
+     "glare": 0,
+     "light": 237,
+     "hash": "00030003000306031e0338c338c338033a073a071b071c871c076c0140010001"
+    }
+   },
+   {
+    "no": 7,
+    "tray": "old",
+    "file": "image0.jpeg",
+    "typed": "2019-08-17",
+    "url": "/samples/2041-7.jpg",
+    "rendered": [
+     -8,
+     0
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": null,
+     "faces": 1,
+     "yaw": -6.9,
+     "pitch": -1,
+     "faceShare": 0.44,
+     "sharp": 155,
+     "glare": 0,
+     "light": 210,
+     "hash": "00020002000047805e0018701cc0181018201c200d20064006007c00c2000000"
+    }
+   },
+   {
+    "no": 8,
+    "tray": "old",
+    "file": "IMG_1502.jpg",
+    "typed": "2026-02-14",
+    "url": "/samples/2041-8.jpg",
+    "rendered": [
+     3,
+     -3
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-02-14T13:05:00",
+     "faces": 1,
+     "yaw": 1.9,
+     "pitch": -4.9,
+     "faceShare": 0.42,
+     "sharp": 164,
+     "glare": 0,
+     "light": 209,
+     "hash": "3000300000003e00380030c07880724072407a007800ec00fc80cc0000000000"
+    }
+   },
+   {
+    "no": 9,
+    "tray": "old",
+    "file": "IMG_1688.jpg",
+    "typed": "2026-05-30",
+    "url": "/samples/2041-9.jpg",
+    "rendered": [
+     10,
+     0
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-05-30T19:22:08",
+     "faces": 1,
+     "yaw": 8.5,
+     "pitch": -1.2,
+     "faceShare": 0.46,
+     "sharp": 170,
+     "glare": 0,
+     "light": 202,
+     "hash": "c003c003cf03dc033863346038203100390019801c000e000c00e40000000000"
+    }
+   },
+   {
+    "no": 10,
+    "tray": "old",
+    "file": "IMG_1840.jpg",
+    "typed": "2026-08-09",
+    "url": "/samples/2041-10.jpg",
+    "rendered": [
+     -6,
+     4
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-08-09T11:47:31",
+     "faces": 1,
+     "yaw": -6.5,
+     "pitch": 2.2,
+     "faceShare": 0.44,
+     "sharp": 146,
+     "glare": 0,
+     "light": 199,
+     "hash": "6000f800d800dc00fc0071c071807400744074403c0018801c007800cc000000"
+    }
+   },
+   {
+    "no": 11,
+    "tray": "old",
+    "file": "IMG_2077.jpg",
+    "typed": "2026-11-15",
+    "url": "/samples/2041-11.jpg",
+    "rendered": [
+     0,
+     0
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-11-15T16:10:10",
+     "faces": 1,
+     "yaw": -0.4,
+     "pitch": -2.2,
+     "faceShare": 0.49,
+     "sharp": 161,
+     "glare": 0,
+     "light": 212,
+     "hash": "c000c000e300de00f800f030f8c0f200722078207b007c087c087c08fc200000"
+    }
+   }
+  ],
+  "replies": [
+   {
+    "no": 0,
+    "tray": "old",
+    "file": "IMG_0417.jpg",
+    "answers": "7",
+    "at": "2026-12-30T07:15:00-05:00",
+    "typed": "2019-08-17",
+    "url": "/samples/2041-r1.jpg",
+    "rendered": [
+     -8,
+     0
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2019-08-21T15:20:44",
+     "faces": 1,
+     "yaw": -6.9,
+     "pitch": -1,
+     "faceShare": 0.44,
+     "sharp": 155,
+     "glare": 0,
+     "light": 210,
+     "hash": "00020002000047805e0018701cc0181018201c200d20064006007c00c2000000"
+    }
+   }
+  ]
+ },
+ {
+  "id": "2042",
+  "birth": "1984-07-02",
+  "sent": "2026-12-28T09:10:00+01:00",
+  "lang": "es",
+  "photos": [
+   {
+    "no": 1,
+    "tray": "recent",
+    "file": "DSC_0311.jpg",
+    "url": "/samples/2042-1.jpg",
+    "rendered": [
+     0,
+     0
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-12-28T08:51:00",
+     "faces": 1,
+     "yaw": 0.2,
+     "pitch": -1.3,
+     "faceShare": 0.44,
+     "sharp": 127,
+     "glare": 0,
+     "light": 224,
+     "hash": "2000201803181f801cc03ce01de011a013b0333039e019e019e0f1c000c30001"
+    }
+   },
+   {
+    "no": 2,
+    "tray": "recent",
+    "file": "DSC_0312.jpg",
+    "url": "/samples/2042-2.jpg",
+    "rendered": [
+     6,
+     2
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-12-28T08:52:10",
+     "faces": 1,
+     "yaw": 6.6,
+     "pitch": 0.7,
+     "faceShare": 0.48,
+     "sharp": 140,
+     "glare": 0,
+     "light": 208,
+     "hash": "0000000007801e6018781670127830f830f831c838f018f01cf2fce080610000"
+    }
+   },
+   {
+    "no": 3,
+    "tray": "recent",
+    "file": "DSC_0313.jpg",
+    "url": "/samples/2042-3.jpg",
+    "rendered": [
+     -3,
+     0
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-12-28T08:53:30",
+     "faces": 1,
+     "yaw": -3.1,
+     "pitch": -1.1,
+     "faceShare": 0.44,
+     "sharp": 92,
+     "glare": 0,
+     "light": 35,
+     "hash": "0001000100000604180410e00080210031303130323031e0186000c000c00000"
+    }
+   },
+   {
+    "no": 4,
+    "tray": "pose",
+    "file": "DSC_0314.jpg",
+    "asked": "left",
+    "url": "/samples/2042-4.jpg",
+    "rendered": [
+     26,
+     0
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-12-28T08:55:00",
+     "faces": 1,
+     "yaw": 26.2,
+     "pitch": -1.4,
+     "faceShare": 0.43,
+     "sharp": 114,
+     "glare": 0,
+     "light": 203,
+     "hash": "40000c000c000f001c40382033233127226760e770e7386738e778e0c0430000"
+    }
+   },
+   {
+    "no": 5,
+    "tray": "pose",
+    "file": "DSC_0315.jpg",
+    "asked": "right",
+    "url": "/samples/2042-5.jpg",
+    "rendered": [
+     -30,
+     2
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-12-28T08:55:20",
+     "faces": 1,
+     "yaw": -30.6,
+     "pitch": 0.7,
+     "faceShare": 0.49,
+     "sharp": 107,
+     "glare": 0,
+     "light": 220,
+     "hash": "0000000037003e003be03b383b3834f81cf81cf818f81bf009f8f1f081e00000"
+    }
+   },
+   {
+    "no": 6,
+    "tray": "pose",
+    "file": "DSC_0316.jpg",
+    "asked": "down",
+    "url": "/samples/2042-6.jpg",
+    "rendered": [
+     2,
+     -25
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-12-28T08:55:44",
+     "faces": 1,
+     "yaw": 2.2,
+     "pitch": -23.2,
+     "faceShare": 0.43,
+     "sharp": 137,
+     "glare": 0,
+     "light": 233,
+     "hash": "800080008f009c2098207c207e6070f078f079a079a0f18080c080e000400000"
+    }
+   },
+   {
+    "no": 7,
+    "tray": "old",
+    "file": "DSC_0871.jpg",
+    "typed": "2017-05-20",
+    "url": "/samples/2042-7.jpg",
+    "rendered": [
+     7,
+     0
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2017-05-20T12:00:00",
+     "faces": 1,
+     "yaw": 6.4,
+     "pitch": -1.6,
+     "faceShare": 0.43,
+     "sharp": 151,
+     "glare": 0,
+     "light": 227,
+     "hash": "4000c000c004ce041c0438c438c435c063c06344636031c031c0198001800003"
+    }
+   },
+   {
+    "no": 8,
+    "tray": "old",
+    "file": "DSC_1204.jpg",
+    "typed": "2019-12-24",
+    "url": "/samples/2042-8.jpg",
+    "rendered": [
+     -5,
+     3
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2019-12-24T20:14:09",
+     "faces": 1,
+     "yaw": -4.2,
+     "pitch": 2.4,
+     "faceShare": 0.48,
+     "sharp": 133,
+     "glare": 0,
+     "light": 212,
+     "hash": "0030003001100f001c2018f07cc071b871b871387b3878f0787068f0c0f00060"
+    }
+   },
+   {
+    "no": 9,
+    "tray": "old",
+    "file": "IMG-20191226-WA0003.jpg",
+    "typed": "2019-12-24",
+    "url": "/samples/2042-9.jpg",
+    "rendered": [
+     -5,
+     3
+    ],
+    "m": {
+     "width": 600,
+     "height": 800,
+     "camera": null,
+     "faces": 1,
+     "yaw": -4.3,
+     "pitch": 2.2,
+     "faceShare": 0.48,
+     "sharp": 135,
+     "glare": 0,
+     "light": 212,
+     "hash": "0020002003000f001c6038707cc061b8733873387b3878f0587078f0c0f00040"
+    }
+   },
+   {
+    "no": 10,
+    "tray": "old",
+    "file": "DSC_1533.jpg",
+    "typed": "2022-07-10",
+    "url": "/samples/2042-10.jpg",
+    "rendered": [
+     2,
+     -4
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2021-07-11T18:30:00",
+     "faces": 1,
+     "yaw": 2.2,
+     "pitch": -4.2,
+     "faceShare": 0.43,
+     "sharp": 124,
+     "glare": 0,
+     "light": 196,
+     "hash": "0060006003000e001c0038f03cc0303031303930186018600c44c06000000000"
+    }
+   },
+   {
+    "no": 11,
+    "tray": "old",
+    "file": "DSC_1690.jpg",
+    "typed": "2022-10-01",
+    "url": "/samples/2042-11.jpg",
+    "rendered": [
+     0,
+     2
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2022-10-01T22:41:00",
+     "faces": 1,
+     "yaw": -1.7,
+     "pitch": 2.6,
+     "faceShare": 0.45,
+     "sharp": 2,
+     "glare": 0,
+     "light": 211,
+     "hash": "700003801e00380061e0718064606460e461666160e170c030c0d0c000000000"
+    }
+   },
+   {
+    "no": 12,
+    "tray": "old",
+    "file": "DSC_1802.jpg",
+    "typed": "2023-04-02",
+    "url": "/samples/2042-12.jpg",
+    "rendered": [
+     12,
+     0
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2023-04-02T10:05:00",
+     "faces": 1,
+     "yaw": 12.1,
+     "pitch": -0.5,
+     "faceShare": 0.45,
+     "sharp": 137,
+     "glare": 0,
+     "light": 216,
+     "hash": "031803000c000f001c00386030603060612061a06180306038003860e0600000"
+    }
+   },
+   {
+    "no": 13,
+    "tray": "old",
+    "file": "DSC_2044.jpg",
+    "typed": "2024-03-16",
+    "url": "/samples/2042-13.jpg",
+    "rendered": [
+     -4,
+     0
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2024-03-16T21:12:00",
+     "faces": 2,
+     "yaw": -6.9,
+     "pitch": -0.1,
+     "faceShare": 0.34,
+     "sharp": 113,
+     "glare": 0,
+     "light": 213,
+     "hash": "1800180018007008f0789c63de73b667e66c9e36dc3c9c360c04000000008400"
+    }
+   },
+   {
+    "no": 14,
+    "tray": "old",
+    "file": "DSC_2101.jpg",
+    "typed": "2024-06-30",
+    "url": "/samples/2042-14.jpg",
+    "rendered": [
+     -10,
+     2
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2024-06-30T17:00:00",
+     "faces": 1,
+     "yaw": -10.2,
+     "pitch": 1.5,
+     "faceShare": 0.48,
+     "sharp": 161,
+     "glare": 0,
+     "light": 225,
+     "hash": "0c000c000f001c0038e039901890105818781e38187018601860f86080e00000"
+    }
+   },
+   {
+    "no": 15,
+    "tray": "old",
+    "file": "DSC_2377.jpg",
+    "typed": "2025-09-14",
+    "url": "/samples/2042-15.jpg",
+    "rendered": [
+     4,
+     5
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2025-09-14T09:33:00",
+     "faces": 1,
+     "yaw": 4.2,
+     "pitch": 3.9,
+     "faceShare": 0.44,
+     "sharp": 143,
+     "glare": 0,
+     "light": 208,
+     "hash": "0003000303030e011c301c60182019101898199818301c301c20e43000000000"
+    }
+   }
+  ],
+  "replies": []
+ },
+ {
+  "id": "2043",
+  "birth": "2008-05-10",
+  "sent": "2026-12-29T20:05:00+01:00",
+  "lang": "de",
+  "photos": [
+   {
+    "no": 1,
+    "tray": "recent",
+    "file": "20261229_195512.jpg",
+    "url": "/samples/2043-1.jpg",
+    "rendered": [
+     1,
+     0
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-12-29T19:55:12",
+     "faces": 1,
+     "yaw": 0,
+     "pitch": -1.4,
+     "faceShare": 0.43,
+     "sharp": 143,
+     "glare": 0,
+     "light": 218,
+     "hash": "00000000020004001c0010403083108332431a071a071c031c037860c0e00000"
+    }
+   },
+   {
+    "no": 2,
+    "tray": "recent",
+    "file": "20261229_195530.jpg",
+    "url": "/samples/2043-2.jpg",
+    "rendered": [
+     -5,
+     3
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-12-29T19:55:30",
+     "faces": 1,
+     "yaw": -5.5,
+     "pitch": 0.7,
+     "faceShare": 0.47,
+     "sharp": 139,
+     "glare": 0,
+     "light": 205,
+     "hash": "00000080018806081c0018181c46182619361c120d100e2006001c30e0300060"
+    }
+   },
+   {
+    "no": 3,
+    "tray": "pose",
+    "file": "20261229_195702.jpg",
+    "asked": "left",
+    "url": "/samples/2043-3.jpg",
+    "rendered": [
+     29,
+     0
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-12-29T19:57:02",
+     "faces": 1,
+     "yaw": 26.7,
+     "pitch": -0.3,
+     "faceShare": 0.44,
+     "sharp": 169,
+     "glare": 0,
+     "light": 218,
+     "hash": "80008c00190038006000e060e24001202180318038000c001840e06000c00000"
+    }
+   },
+   {
+    "no": 4,
+    "tray": "pose",
+    "file": "20261229_195720.jpg",
+    "asked": "up",
+    "url": "/samples/2043-4.jpg",
+    "rendered": [
+     0,
+     23
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-12-29T19:57:20",
+     "faces": 1,
+     "yaw": 2.1,
+     "pitch": 20.9,
+     "faceShare": 0.37,
+     "sharp": 148,
+     "glare": 0,
+     "light": 213,
+     "hash": "380038003800388038e012e002b001b003b001e001c001c009e0f0e000430001"
+    }
+   },
+   {
+    "no": 5,
+    "tray": "old",
+    "file": "20220703_141000.jpg",
+    "typed": "2022-07-03",
+    "url": "/samples/2043-5.jpg",
+    "rendered": [
+     5,
+     0
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2022-07-03T14:10:00",
+     "faces": 1,
+     "yaw": 5.2,
+     "pitch": -1.9,
+     "faceShare": 0.47,
+     "sharp": 131,
+     "glare": 0,
+     "light": 209,
+     "hash": "004000e00e600f203bc021e00de009e003600340070003c0078103c1c3c001c2"
+    }
+   },
+   {
+    "no": 6,
+    "tray": "old",
+    "file": "20241225_183000.jpg",
+    "typed": "2024-12-25",
+    "url": "/samples/2043-6.jpg",
+    "rendered": [
+     -7,
+     1
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2024-12-25T18:30:00",
+     "faces": 1,
+     "yaw": -6,
+     "pitch": -0.3,
+     "faceShare": 0.45,
+     "sharp": 147,
+     "glare": 0,
+     "light": 220,
+     "hash": "038e038e03ce03c60de418f41cf01db019b00330032001c001c039e0c0e00001"
+    }
+   },
+   {
+    "no": 7,
+    "tray": "old",
+    "file": "20260102_111500.jpg",
+    "typed": "2026-01-02",
+    "url": "/samples/2043-7.jpg",
+    "rendered": [
+     3,
+     4
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-01-02T11:15:00",
+     "faces": 1,
+     "yaw": 2.5,
+     "pitch": 1.4,
+     "faceShare": 0.42,
+     "sharp": 139,
+     "glare": 0,
+     "light": 218,
+     "hash": "0000000006000f001b8021c039c023603340074003c013801380e3c001840003"
+    }
+   },
+   {
+    "no": 8,
+    "tray": "old",
+    "file": "20260815_160000.jpg",
+    "typed": "2026-08-15",
+    "url": "/samples/2043-8.jpg",
+    "rendered": [
+     9,
+     0
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-08-15T16:00:00",
+     "faces": 1,
+     "yaw": 8.9,
+     "pitch": -0.9,
+     "faceShare": 0.47,
+     "sharp": 152,
+     "glare": 0,
+     "light": 221,
+     "hash": "000107002f801cc038e0346036e030f031a01b8019c004c009c0f1e080e00000"
+    }
+   },
+   {
+    "no": 9,
+    "tray": "old",
+    "file": "20261031_201000.jpg",
+    "typed": "2026-10-31",
+    "url": "/samples/2043-9.jpg",
+    "rendered": [
+     0,
+     -3
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-10-31T20:10:00",
+     "faces": 1,
+     "yaw": -0.8,
+     "pitch": -4.2,
+     "faceShare": 0.44,
+     "sharp": 177,
+     "glare": 0,
+     "light": 222,
+     "hash": "00000e001f00398071c079c07bc06340364036401b801f801bb083c001030003"
+    }
+   }
+  ],
+  "replies": []
+ },
+ {
+  "id": "2044",
+  "birth": "1979-11-23",
+  "sent": "2026-12-30T01:20:00+13:00",
+  "lang": "en",
+  "photos": [
+   {
+    "no": 1,
+    "tray": "recent",
+    "file": "PXL_20261230_010510.jpg",
+    "url": "/samples/2044-1.jpg",
+    "rendered": [
+     0,
+     2
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-12-30T01:05:10",
+     "faces": 1,
+     "yaw": 0.3,
+     "pitch": -0.6,
+     "faceShare": 0.42,
+     "sharp": 147,
+     "glare": 0,
+     "light": 219,
+     "hash": "00000000000006041e0438e038e07b20db205b201f000e800e807e8087000000"
+    }
+   },
+   {
+    "no": 2,
+    "tray": "recent",
+    "file": "PXL_20261230_010633.jpg",
+    "url": "/samples/2044-2.jpg",
+    "rendered": [
+     7,
+     0
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-12-30T01:06:33",
+     "faces": 1,
+     "yaw": 6.7,
+     "pitch": -2.2,
+     "faceShare": 0.47,
+     "sharp": 147,
+     "glare": 0,
+     "light": 209,
+     "hash": "6000600063806f007c0078383c70f9d818c01cc01cc086608780064007800180"
+    }
+   },
+   {
+    "no": 3,
+    "tray": "pose",
+    "file": "PXL_20261230_010801.jpg",
+    "asked": "up",
+    "url": "/samples/2044-3.jpg",
+    "rendered": [
+     0,
+     25
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-12-30T01:08:01",
+     "faces": 1,
+     "yaw": -0.5,
+     "pitch": 25.8,
+     "faceShare": 0.38,
+     "sharp": 373,
+     "glare": 0,
+     "light": 201,
+     "hash": "0040020007000f001cc038e03a203220322038e43c841e0c1c84fc8007000000"
+    }
+   },
+   {
+    "no": 4,
+    "tray": "pose",
+    "file": "PXL_20261230_010822.jpg",
+    "asked": "down",
+    "url": "/samples/2044-4.jpg",
+    "rendered": [
+     1,
+     -24
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-12-30T01:08:22",
+     "faces": 1,
+     "yaw": -0.6,
+     "pitch": -25.7,
+     "faceShare": 0.39,
+     "sharp": 106,
+     "glare": 0,
+     "light": 195,
+     "hash": "0c000c000f801e001c0018001c6018101c400e00070007000e00c38000000000"
+    }
+   },
+   {
+    "no": 5,
+    "tray": "old",
+    "file": "IMG-20180311-WA0007.jpg",
+    "typed": "2018-01-20",
+    "url": "/samples/2044-5.jpg",
+    "rendered": [
+     -6,
+     0
+    ],
+    "m": {
+     "width": 600,
+     "height": 800,
+     "camera": null,
+     "faces": 1,
+     "yaw": -5.8,
+     "pitch": -1.5,
+     "faceShare": 0.46,
+     "sharp": 131,
+     "glare": 0,
+     "light": 215,
+     "hash": "0000000000000f003c0070e371837662702376213c011c011c011c81ec000600"
+    }
+   },
+   {
+    "no": 6,
+    "tray": "old",
+    "file": "IMG-20200705-WA0012.jpg",
+    "typed": "2020-07-04",
+    "url": "/samples/2044-6.jpg",
+    "rendered": [
+     4,
+     3
+    ],
+    "m": {
+     "width": 600,
+     "height": 800,
+     "camera": null,
+     "faces": 1,
+     "yaw": 3.4,
+     "pitch": 0.5,
+     "faceShare": 0.44,
+     "sharp": 157,
+     "glare": 0,
+     "light": 214,
+     "hash": "8e000e000e0007001e00387038603910391038001c000e040e0c7e0487010000"
+    }
+   },
+   {
+    "no": 7,
+    "tray": "old",
+    "file": "PXL_20260120_093000.jpg",
+    "typed": "2026-01-20",
+    "url": "/samples/2044-7.jpg",
+    "rendered": [
+     8,
+     0
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-01-20T09:30:00",
+     "faces": 1,
+     "yaw": 6.8,
+     "pitch": -2.6,
+     "faceShare": 0.41,
+     "sharp": 163,
+     "glare": 0,
+     "light": 215,
+     "hash": "0000800080009e00380070c0708072007200380038000c001c00ec0006000000"
+    }
+   },
+   {
+    "no": 8,
+    "tray": "old",
+    "file": "PXL_20260905_174500.jpg",
+    "typed": "2026-09-05",
+    "url": "/samples/2044-8.jpg",
+    "rendered": [
+     -3,
+     -2
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-09-05T17:45:00",
+     "faces": 1,
+     "yaw": -2.8,
+     "pitch": -4.4,
+     "faceShare": 0.46,
+     "sharp": 137,
+     "glare": 0,
+     "light": 208,
+     "hash": "3000300037003e00384038c0393018101a001c001c000e000e003e0007000000"
+    }
+   }
+  ],
+  "replies": [
+   {
+    "no": 0,
+    "tray": "old",
+    "file": "PXL_20180120_122000.jpg",
+    "answers": "5",
+    "at": "2026-12-30T19:00:00+13:00",
+    "typed": "2018-01-20",
+    "url": "/samples/2044-r1.jpg",
+    "rendered": [
+     -6,
+     0
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2018-01-20T12:20:00",
+     "faces": 1,
+     "yaw": -6.2,
+     "pitch": -1.8,
+     "faceShare": 0.46,
+     "sharp": 127,
+     "glare": 0,
+     "light": 215,
+     "hash": "0000000000000f003c0030e371833422342334613c0118011c011c81fc000600"
+    }
+   },
+   {
+    "no": 0,
+    "tray": "old",
+    "file": "PXL_20200704_160000.jpg",
+    "answers": "6",
+    "at": "2026-12-30T19:00:00+13:00",
+    "typed": "2020-07-04",
+    "url": "/samples/2044-r2.jpg",
+    "rendered": [
+     4,
+     3
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2020-07-04T16:00:00",
+     "faces": 1,
+     "yaw": 3.5,
+     "pitch": 0.1,
+     "faceShare": 0.43,
+     "sharp": 158,
+     "glare": 0,
+     "light": 213,
+     "hash": "86000600060007001e0038703c607910790058005c000e04060c3e04c7000000"
+    }
+   }
+  ]
+ },
+ {
+  "id": "2045",
+  "birth": "2000-01-30",
+  "sent": "2026-12-30T14:00:00-03:00",
+  "lang": "es",
+  "photos": [
+   {
+    "no": 1,
+    "tray": "recent",
+    "file": "IMG_7701.jpg",
+    "url": "/samples/2045-1.jpg",
+    "rendered": [
+     -2,
+     0
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-12-30T13:41:00",
+     "faces": 1,
+     "yaw": -2.7,
+     "pitch": -0.9,
+     "faceShare": 0.46,
+     "sharp": 183,
+     "glare": 0,
+     "light": 216,
+     "hash": "0c000c000e001c00380060c03100344064606060606070c030c8f8d88c000000"
+    }
+   },
+   {
+    "no": 2,
+    "tray": "recent",
+    "file": "IMG_7420.jpg",
+    "url": "/samples/2045-2.jpg",
+    "rendered": [
+     5,
+     3
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-11-02T10:12:00",
+     "faces": 1,
+     "yaw": 4.7,
+     "pitch": 0.7,
+     "faceShare": 0.43,
+     "sharp": 188,
+     "glare": 0,
+     "light": 233,
+     "hash": "001e001e031e0e0e1c0618c63806300631243120306038601840fc0002000000"
+    }
+   },
+   {
+    "no": 3,
+    "tray": "pose",
+    "file": "IMG_7702.jpg",
+    "asked": "left",
+    "url": "/samples/2045-3.jpg",
+    "rendered": [
+     30,
+     0
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-12-30T13:42:30",
+     "faces": 1,
+     "yaw": 30,
+     "pitch": 0.1,
+     "faceShare": 0.41,
+     "sharp": 118,
+     "glare": 0,
+     "light": 214,
+     "hash": "000c000c030c1e041c0039007040f040f040f040f000f8003800e10000000000"
+    }
+   },
+   {
+    "no": 4,
+    "tray": "pose",
+    "file": "IMG_7703.jpg",
+    "asked": "right",
+    "url": "/samples/2045-4.jpg",
+    "rendered": [
+     -7,
+     0
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-12-30T13:42:51",
+     "faces": 1,
+     "yaw": -6.3,
+     "pitch": -0.6,
+     "faceShare": 0.46,
+     "sharp": 199,
+     "glare": 0,
+     "light": 207,
+     "hash": "0000000000000f061e0639e639e61b661b701b701b7019f01be609e60f840303"
+    }
+   },
+   {
+    "no": 5,
+    "tray": "old",
+    "file": "IMG_1120.jpg",
+    "typed": "2021-04-18",
+    "url": "/samples/2045-5.jpg",
+    "rendered": [
+     0,
+     0
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2021-04-18T15:00:00",
+     "faces": 1,
+     "yaw": 0.8,
+     "pitch": -2,
+     "faceShare": 0.43,
+     "sharp": 170,
+     "glare": 0,
+     "light": 212,
+     "hash": "00cc00cc00cc07840f031c731e701cd018d019d019f01cf01ce03ee0c3820000"
+    }
+   },
+   {
+    "no": 6,
+    "tray": "old",
+    "file": "IMG_4415.jpg",
+    "typed": "2024-02-11",
+    "url": "/samples/2045-6.jpg",
+    "rendered": [
+     -9,
+     2
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2024-02-11T12:25:00",
+     "faces": 1,
+     "yaw": -8.6,
+     "pitch": 1.6,
+     "faceShare": 0.48,
+     "sharp": 186,
+     "glare": 0,
+     "light": 214,
+     "hash": "000000000f001e0039e039d0396033703f703f70327039e019e07de0cf800201"
+    }
+   }
+  ],
+  "replies": [
+   {
+    "no": 0,
+    "tray": "pose",
+    "file": "IMG_7734.jpg",
+    "answers": "turn",
+    "at": "2026-12-31T10:00:00-03:00",
+    "asked": "right",
+    "url": "/samples/2045-r1.jpg",
+    "rendered": [
+     -28,
+     0
+    ],
+    "m": {
+     "width": 720,
+     "height": 960,
+     "camera": "2026-12-31T09:52:00",
+     "faces": 1,
+     "yaw": -28.2,
+     "pitch": -1.5,
+     "faceShare": 0.46,
+     "sharp": 133,
+     "glare": 0,
+     "light": 212,
+     "hash": "0000000003800f001cf01dc80d3c1f7c0e7c0e3c2efc26783ef8e6e003810000"
+    }
+   }
+  ]
+ }
+]
