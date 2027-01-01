@@ -12,7 +12,7 @@
   <section class="ask">
     <h1>May this program run on our servers?</h1>
     <p>You look after a company's Linux servers. A team asks to run a program there in a <b>container</b> (a sealed box holding it and all it needs).</p>
-    <p class="io"><b>In:</b> the team's request. <b>Out:</b> yes, with the files an administrator uses to install it, or no, with the setting to change for each problem.</p>
+    <p class="io"><b>In:</b> the team's request. <b>Out:</b> yes, with a ready file that tells the server how to run it, or no, with the line to change in that file for each problem.</p>
     <label for="sample">Request to check (made up)</label>
     <select id="sample"></select>
     <p id="says" class="says"></p>
@@ -29,7 +29,7 @@
       <button id="tour-close" class="link">Close the tour</button>
     </div>
     <details id="form-box">
-      <summary>The team's form (you can change it)</summary>
+      <summary>What the team asked for (open to change it)</summary>
       <form id="form" novalidate></form>
     </details>
     <p id="error" class="error" role="alert" hidden></p>

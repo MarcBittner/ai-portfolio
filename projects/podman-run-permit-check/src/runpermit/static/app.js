@@ -151,7 +151,7 @@ async function main() {
   for (const s of start.samples) $("sample").append(el("option", { value: s.id, textContent: s.team + ": " + s.program }));
   buildForm();
   for (const r of start.rules) $("rules").append(el("li", {}, el("b", { textContent: r.title + ". " }), r.says));
-  $("score").textContent = "Tried on " + start.score.of + " made-up requests whose right answer was written down first: " + start.score.right + " answered right.";
+  $("score").textContent = "Tested on " + start.score.of + " made-up requests: " + start.score.right + " got the expected answer.";
   pick(start.samples[0].id);
   $("sample").addEventListener("change", () => { pick($("sample").value); showTour(0); });
   $("check").addEventListener("click", check);
