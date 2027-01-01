@@ -4,8 +4,10 @@ import json
 from pathlib import Path
 
 import duckdb
+import numpy as np
 
 DBT = Path(__file__).resolve().parents[2] / "dbt"
+DTYPES = {"BIGINT": np.int64, "INTEGER": np.int32, "TIMESTAMP": "datetime64[us]"}
 EVENT_COLUMNS = {
     "event_type": "VARCHAR", "user_id": "VARCHAR", "device_id": "VARCHAR", "time": "BIGINT",
     "insert_id": "VARCHAR", "event_properties": "VARCHAR", "server_upload_time": "BIGINT",
@@ -20,8 +22,10 @@ def load_raw(db: duckdb.DuckDBPyConnection, events: list[dict], bills: list[dict
     db.execute("CREATE SCHEMA raw")
     for table, columns, rows in (("events", EVENT_COLUMNS, events), ("bills", BILL_COLUMNS, bills)):
         db.execute(f"CREATE TABLE raw.{table} ({', '.join(f'{c} {t}' for c, t in columns.items())})")
-        select = ", ".join(f"unnest(?::{t}[])" for t in columns.values())
-        db.execute(f"INSERT INTO raw.{table} SELECT {select}", [[row[c] for row in rows] for c in columns])
+        # Arrays are scanned in place; bound list parameters would cost far more memory.
+        db.register("incoming", {c: np.array([row[c] for row in rows], dtype=DTYPES.get(t, object)) for c, t in columns.items()})
+        db.execute(f"INSERT INTO raw.{table} SELECT {', '.join(columns)} FROM incoming")
+        db.unregister("incoming")
 
 
 def build(events: list[dict], bills: list[dict]) -> duckdb.DuckDBPyConnection:

@@ -68,7 +68,8 @@ class _Month:
         if bill is None:
             self.bill_count += 1
             bill = f"bill-{self.bill_count:06d}"
-        row = {"bill_id": bill, "user_id": user, "product": product, "status": status, "amount_cents": PRICE_CENTS, "bill_time": utc_naive(at)}
+        row = {"bill_id": bill, "user_id": user, "product": product, "status": status,
+               "amount_cents": PRICE_CENTS, "bill_time": utc_naive(at)}
         copies = 2 if self.rng.random() < self.p.double_report_share else 1
         for copy in range(copies):
             self.bills.append({**row, "report_id": f"{bill}-{status}-{copy}", "reported_at": utc_naive(at + timedelta(minutes=5 * copy))})

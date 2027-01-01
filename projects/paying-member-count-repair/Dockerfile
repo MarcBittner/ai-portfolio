@@ -1,6 +1,7 @@
 FROM python:3.11-slim
 WORKDIR /app
-RUN pip install --no-cache-dir "fastapi>=0.115" "uvicorn>=0.30" "duckdb==2.0.1" "numpy>=2" "scipy>=1.14"
+RUN pip install --no-cache-dir "fastapi>=0.115" "uvicorn>=0.30" "duckdb==2.0.1" "numpy>=2" "scipy>=1.14" \
+    && find /usr/local/lib/python3.11/site-packages -type d \( -name tests -o -name __pycache__ \) -prune -exec rm -rf {} +
 COPY src/ /app/src/
 COPY dbt/compiled/ /app/dbt/compiled/
 ENV PYTHONPATH=/app/src PYTHONUNBUFFERED=1 PORT=8080 OPENBLAS_NUM_THREADS=1 MALLOC_ARENA_MAX=2
