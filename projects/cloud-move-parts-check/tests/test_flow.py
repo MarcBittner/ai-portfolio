@@ -95,3 +95,12 @@ def test_only_listed_choices_are_taken(client):
 
 def test_no_null_in_visible_state(client):
     assert "None" not in str(client.post("/api/rollout").json()["cluster"]["commit"])
+
+
+def test_only_the_newest_visitors_are_kept(app, monkeypatch):
+    monkeypatch.setattr("cloudmove.app.MAX_VISITORS", 2)
+    first = TestClient(app)
+    post(first, "/api/rollout")
+    for _ in range(2):
+        post(TestClient(app), "/api/rollout")
+    assert first.get("/api/state").json()["cluster"]["objects"] == []

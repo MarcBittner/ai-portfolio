@@ -24,7 +24,17 @@ spec:
                 configMapKeyRef:
                   name: app-config
                   key: SIGNIN_DB_URL
-            # The secret is made in the cluster, never written here.
+            - name: KC_DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: signin-database
+                  key: username
+            - name: KC_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: signin-database
+                  key: password
+            # The secrets are made in the cluster, never written here.
             - name: KC_BOOTSTRAP_ADMIN_USERNAME
               valueFrom:
                 secretKeyRef:

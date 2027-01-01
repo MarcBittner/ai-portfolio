@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from pathlib import Path
 
 CHOICES = {
@@ -90,10 +91,11 @@ def main(infra: Path, target: Path) -> None:
             result["versions"]["OpenTofu"] = version["terraform_version"]
             for source, number in version["provider_selections"].items():
                 result["versions"][source.split("/")[-1] + " provider"] = number
-            combos = [dict(zip(CHOICES, values)) for values in itertools.product(*CHOICES.values())]
+            combos = [dict(zip(CHOICES, values, strict=True)) for values in itertools.product(*CHOICES.values())]
+            one = partial(plan, work, env, scratch=scratch)
             with ThreadPoolExecutor(max_workers=2) as pool:
-                plans = pool.map(lambda c: plan(work, env, c, scratch), combos)
-                result["plans"][cloud] = {key(c): p for c, p in zip(combos, plans)}
+                plans = pool.map(lambda c, one=one: one(choice=c), combos)
+                result["plans"][cloud] = {key(c): p for c, p in zip(combos, plans, strict=True)}
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(result, separators=(",", ":")))
 

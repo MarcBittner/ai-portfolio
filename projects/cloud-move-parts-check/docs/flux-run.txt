@@ -1,0 +1,41 @@
+Recorded 2027-01-01: real Flux against a Kubernetes API server without nodes (no pod runs).
+$ kubectl version
+Client Version: v1.34.1
+Kustomize Version: v5.7.1
+Server Version: v1.34.1
+$ flux --version
+flux version 2.10.2
+source-controller: ghcr.io/fluxcd/source-controller:v1.10.3
+kustomize-controller: ghcr.io/fluxcd/kustomize-controller:v1.10.3
+
+## 06:57:32 UTC  git holds commit 116451d; Flux is pointed at it
+Rolled out after 2 s.
+$ kubectl -n intake get deployments,services,roles,rolebindings,serviceaccounts,configmaps -o name
+deployment.apps/app
+deployment.apps/signin
+service/app
+service/signin
+role.rbac.authorization.k8s.io/app
+rolebinding.rbac.authorization.k8s.io/app
+serviceaccount/app
+configmap/app-config
+In the cluster: 2 copies, ghcr.io/stefanprodan/podinfo:6.9.3; role rules: [["get"] ["configmaps"]]
+
+## 06:57:40 UTC  someone changes it by hand
+$ kubectl -n intake scale deployment/app --replicas=5
+deployment.apps/app scaled
+$ kubectl -n intake set image deployment/app app=ghcr.io/stefanprodan/podinfo:6.9.2
+deployment.apps/app image updated
+$ kubectl -n intake patch role app --type=json -p=[{"op":"add","path":"/rules/-","value":{"apiGroups":[""],"resources":["secrets"],"verbs":["get","list"]}}]
+role.rbac.authorization.k8s.io/app patched
+In the cluster: 5 copies, ghcr.io/stefanprodan/podinfo:6.9.2; role rules: [["get"] ["configmaps"]][["get","list"] ["secrets"]]
+
+## 06:57:40 UTC  nothing else is done; Flux's interval is one minute
+Put back after 54 s, from commit 116451d.
+In the cluster: 2 copies, ghcr.io/stefanprodan/podinfo:6.9.3; role rules: [["get"] ["configmaps"]]
+Kustomization: main@sha1:116451d2d9d26c48b88f9ccb1f017ea9f1725751 Applied revision: main@sha1:116451d2d9d26c48b88f9ccb1f017ea9f1725751
+
+## 06:58:34 UTC  the sign-in is taken out of git; prune should delete it
+Deleted after 4 s, at commit 8ce4b23.
+$ kubectl -n intake get deployments -o name
+deployment.apps/app
