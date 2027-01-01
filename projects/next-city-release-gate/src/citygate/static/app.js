@@ -172,7 +172,7 @@ function render(next, keepSettings) {
     ? `${state.waiting.name}'s settings file: locked while released. Roll back or reset to change it.`
     : `${state.waiting.name}'s settings file: change it, then score again`;
   $("foot").textContent = `Meaning search: ${state.model}, in PostgreSQL with pgvector. ` +
-    (state.gateway ? "Answers are worded by a live model when its reply passes the check." : "No live model is connected: answers are recorded ones of a Claude model, or built by rules.");
+    (state.gateway ? "A question you ask below is worded by a live model when its reply passes the check." : "No live model is connected: answers are recorded ones of a Claude model, or built by rules.");
 }
 
 async function act(button, path, body, keepSettings) {
