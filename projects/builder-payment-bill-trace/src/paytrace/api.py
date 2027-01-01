@@ -19,7 +19,7 @@ HERE = Path(__file__).parent
 STATIC = HERE / "static"
 DOCS = Path(os.environ.get("DOCS_DIR", HERE.parent.parent / "docs"))
 MAX_DESKS = 200
-DATA_DIR = Path(tempfile.mkdtemp(prefix="paytrace-"))
+DATA_DIR = Path(tempfile.gettempdir()) / "paytrace"
 LOCK = threading.Lock()
 
 app = FastAPI(title="builder-payment-bill-trace",
@@ -52,6 +52,7 @@ def _with_desk(request: Request, response: Response, work):
     """One request at a time: the demo is small, and SQLite has one writer anyway."""
     vid = _visitor(request, response)
     with LOCK:
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
         if not _path(vid).exists():
             old = sorted(DATA_DIR.glob("*.sqlite"), key=lambda p: p.stat().st_mtime)
             for stale in old[: max(0, len(old) - MAX_DESKS + 1)]:
