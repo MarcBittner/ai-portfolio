@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help button move rehearsal</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <p class="date">Monday, January 4, 2027. Groups 1 and 2 of 6 have moved. Group 3, 600 buttons, is next.</p>
+  <h1>Can 600 help buttons move to the new alarm system tonight?</h1>
+  <p class="made">Made-up people, devices and alarms. Not a medical product; it takes no real alarms.</p>
+</header>
+<main>
+  <section id="intro">
+    <p>A help button is pressed by a person at home to reach a desk that is staffed day and night.
+       It also sends a short daily report to say it still works. No report for 24 hours: the desk gets an alarm.</p>
+    <dl>
+      <dt>Goes in</dt><dd>Last weekend’s signals from group 3, Saturday 6 PM (the time of day planned for the move) to Sunday midnight, played to both systems.</dd>
+      <dt>Comes out</dt><dd>Yes or no, every alarm the new system would lose or ring over a minute late, and whether, once moved, group 3 could safely be handed back to the old one.</dd>
+    </dl>
+    <button id="play" class="main">Play the day through both</button>
+  </section>
+  <p id="status" role="status"></p>
+  <div id="result" hidden>
+    <section id="answer"><h2></h2><p></p></section>
+    <section id="story">
+      <h3></h3><p class="text"></p>
+      <div class="line">
+        <div class="row" id="row-old"><span class="who">Old system</span><div class="track"></div><span class="said"></span></div>
+        <div class="row" id="row-new"><span class="who">New system</span><div class="track"></div><span class="said"></span></div>
+        <p class="axis"><span>Saturday 6 AM</span><span>Sunday midnight</span></p>
+        <p class="key"><i class="dot"></i> last report <i class="bar"></i> planned move <i class="ring"></i> rang</p>
+      </div>
+    </section>
+    <fieldset id="setting">
+      <legend>What moves along with the buttons</legend>
+      <label><input type="radio" name="choice" value="1" checked> <span>1. Names, addresses and whom to call <small>(the new system starts waiting when it first hears a button)</small></span></label>
+      <label><input type="radio" name="choice" value="2"> 2. The same, and every 24 hours start at the move</label>
+      <label><input type="radio" name="choice" value="3"> 3. The same, and the hour of each button's last report</label>
+      <p id="earlier"></p>
+    </fieldset>
+    <section id="others"><p class="all"></p><p class="price"></p><p class="nothing"></p></section>
+    <section id="back">
+      <h3>The way back</h3>
+      <p class="sum"></p>
+      <p class="why">Going back works because the old system has received every signal all along.</p>
+      <button id="open">Open the worst moment</button>
+      <div id="turn" hidden></div>
+    </section>
+    <section id="proof"><p></p></section>
+    <p class="actions"><button id="tour">Show me round (4 steps)</button> <button id="reset">Reset sample data</button></p>
+    <details>
+      <summary>How this works, and what the words mean</summary>
+      <dl>
+        <dt>Daily report</dt><dd>The alarm trade calls it a periodic test, code 602. Nothing else restarts the 24 hours: a low battery message is not a report.</dd>
+        <dt>Alarm</dt><dd>A help button pressed (code 101), a fall (code 100), a low battery (code 302), or a button that has not reported (code 102).</dd>
+        <dt>Front door</dt><dd>A small program that gives every signal to both systems. One line of a shared table says who rings. An alarm stays with the system that opened it. If the table cannot be reached, both ring. While the front door is down a button gets no answer and sends again, so run two copies of it.</dd>
+        <dt>Same alarm or two</dt><dd>A message sent again keeps its number, also over the mobile way. A second press gets a new number. After 9999 comes 0001. Alarms are paired by account, kind and number, never by time alone.</dd>
+      </dl>
+      <p>Each message is sent in the trade's internet form, SIA DC-09 with Contact ID codes. Its length and check sum are checked. One from the recorded day:</p>
+      <pre id="message"></pre>
+      <p>Playing a copy of the signals into a new system and comparing the replies is a good method with a known limit: <q>Traffic teeing also doesn’t adequately identify risk in stateful systems</q> (<a href="https://sre.google/workbook/canarying-releases/">Google, The Site Reliability Workbook</a>). The 24 hours each button is waiting are such a state.</p>
+      <p>No AI runs here: whether an alarm was lost has one right answer, and code can prove it.</p>
+    </details>
+  </div>
+</main>
+<div id="coach" hidden role="dialog" aria-label="Tour"><p></p><button id="next">Next</button></div>
+<script src="app.js"></script>
+</body>
+</html>
