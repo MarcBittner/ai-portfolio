@@ -1,0 +1,52 @@
+{
+ "current": "2026-11-02",
+ "lists": {
+  "2026-11-02": {
+   "sent_by": "us",
+   "confirmed_by_partner": true,
+   "shifts": {
+    "us": {
+     "zone": "America/New_York",
+     "from": "08:00",
+     "to": "18:00"
+    },
+    "sydney": {
+     "zone": "Australia/Sydney",
+     "from": "10:00",
+     "to": "18:00"
+    },
+    "london": {
+     "zone": "Europe/London",
+     "from": "07:00",
+     "to": "13:00"
+    }
+   }
+  },
+  "2026-10-05": {
+   "sent_by": "us",
+   "confirmed_by_partner": true,
+   "shifts": {
+    "us": {
+     "zone": "America/New_York",
+     "from": "08:00",
+     "to": "20:00"
+    },
+    "sydney": {
+     "zone": "Australia/Sydney",
+     "from": "12:00",
+     "to": "18:00"
+    },
+    "london": {
+     "zone": "Europe/London",
+     "from": "07:00",
+     "to": "13:00"
+    }
+   }
+  }
+ },
+ "people": {
+  "us": "the person on duty in the United States",
+  "sydney": "the person on duty in Sydney",
+  "london": "the person on duty in London"
+ }
+}
