@@ -26,9 +26,14 @@ const { chromium } = require("playwright");
     });
     times.sort((a, b) => a - b);
     const at = (q) => times[Math.floor(q * (times.length - 1))].toFixed(1);
-    const under = (100 * times.filter((t) => t < 33.4).length) / times.length;
-    console.log(`${width}x${height}: ${times.length} frames, median ${at(0.5)} ms, 95th ${at(0.95)} ms, ` +
-      `${under.toFixed(0)} in 100 under 33 ms`);
+    // Frames arrive on screen refreshes, so count how many each one took (16.7 ms at 60 Hz).
+    const took = {};
+    for (const t of times) {
+      const k = Math.max(1, Math.round(t / (1000 / 60)));
+      took[k] = (took[k] || 0) + 1;
+    }
+    console.log(`${width}x${height}: ${times.length} frames, median ${at(0.5)} ms, 95th ${at(0.95)} ms; ` +
+      `frames by refreshes taken: ${JSON.stringify(took)}`);
     await page.close();
   }
   await browser.close();

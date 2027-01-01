@@ -254,7 +254,7 @@ export function Picture({ model, view, label, onChoose, onDecade }: Props) {
   return (
     <div className={`picture ${width}`} ref={box}>
       <div
-        className="marks" tabIndex={0} role="application" aria-describedby="how-keys"
+        className="marks" tabIndex={0} role="application" aria-describedby="how-keys long"
         aria-label={`Picture of ${n(f.counties)} counties, one mark each, colored by the census of the largest count`}
         onKeyDown={onKey} onBlur={() => setNav(startNav())}
       >

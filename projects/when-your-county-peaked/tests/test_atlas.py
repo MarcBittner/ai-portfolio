@@ -75,7 +75,8 @@ def allowed_numbers():
 
 def test_the_readme_states_only_counted_numbers():
     text = (ROOT / "README.md").read_text()
-    text = re.sub(r"\(http[^)]*\)|https?://\S+|```.*?```|<!--.*?-->", " ", text, flags=re.DOTALL)
+    # Version numbers are not counts.
+    text = re.sub(r"\(http[^)]*\)|https?://\S+|```.*?```|<!--.*?-->|Python 3\.11", " ", text, flags=re.DOTALL)
     stated = re.findall(r"(?<![\w.#-])(\d{1,3}(?:,\d{3})+|\d+\.\d)(?![\w-]|\.\d)", text)
     assert stated, "the README states its finding in numbers"
     assert set(stated) - allowed_numbers() == set()

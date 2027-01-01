@@ -73,7 +73,7 @@ function Table({ model, onChoose }: { model: Model; onChoose: (i: number) => voi
 }
 
 const SOURCE_NAMES: Record<string, string> = {
-  "cencounts.csv": "1900 to 1990 counts: the Census Bureau’s table by Richard Forstall, as CSV",
+  "cencounts.csv": "1900 to 1990 counts: a Census Bureau table, as CSV",
   "co-est2009-alldata.csv": "2000 counts: Census Bureau county file",
   "co-est00int-tot.csv": "2010 counts: Census Bureau county file",
   "CenPop2020_Mean_CO.txt": "2020 counts: Census Bureau county file",
@@ -90,7 +90,7 @@ export function Below({ model, onChoose }: { model: Model; onChoose: (i: number)
   const plainsEarly = plains.filter((c) => c.top <= 1950).length;
   return (
     <div className="below">
-      <section aria-labelledby="words">
+      <section aria-labelledby="words" id="long">
         <h2 id="words">The three pictures in words</h2>
         <h3>The map</h3>
         <p>Each of {n(f.counties)} counties is colored by the census of its largest count. A band of early peaks runs
