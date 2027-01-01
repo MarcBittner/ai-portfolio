@@ -1,0 +1,216 @@
+{
+ "mail-10": {
+  "sha256": "740eeb78c13b30f7449c7caaa9c495c0a89b8ab8fd4eae859364de2ea93dd32f",
+  "model": "claude-sonnet-5-6",
+  "answer": {
+   "offers": [
+    {
+     "kind": "new_date",
+     "part": "motor set",
+     "drawing": "C",
+     "pieces": 5,
+     "date": "2027-01-25",
+     "lead_days": null,
+     "price": null,
+     "valid_until": null,
+     "words": {
+      "part": "motor sets",
+      "drawing": "drawing C",
+      "pieces": "5",
+      "date": "Mon 25 Jan"
+     }
+    },
+    {
+     "kind": "air",
+     "part": "motor set",
+     "drawing": "C",
+     "pieces": 2,
+     "date": "2027-01-12",
+     "lead_days": null,
+     "price": 190,
+     "valid_until": "2027-01-08",
+     "words": {
+      "part": "motor sets",
+      "drawing": "drawing C",
+      "pieces": "2",
+      "date": "Tue 12 Jan",
+      "price": "$190",
+      "valid_until": "Fri 8 Jan"
+     }
+    }
+   ],
+   "questions": [
+    "You ask us to approve this order right away to keep our place: what exactly needs approval (the new date for PO-118, the air option, or something else), and by when?"
+   ]
+  }
+ },
+ "mail-2": {
+  "sha256": "7183f2a791a23c1f7ff3f31a46676db5836cc78023961b184631daab9dce2787",
+  "model": "claude-sonnet-5-6",
+  "answer": {
+   "offers": [
+    {
+     "kind": "new_date",
+     "part": "motor set",
+     "drawing": "C",
+     "pieces": 5,
+     "date": "2027-01-13",
+     "lead_days": null,
+     "price": null,
+     "valid_until": null,
+     "words": {
+      "part": "motor sets",
+      "drawing": "drawing C",
+      "pieces": "5",
+      "date": "Wed 13 Jan"
+     }
+    },
+    {
+     "kind": "air",
+     "part": "motor set",
+     "drawing": "C",
+     "pieces": 2,
+     "date": "2027-01-12",
+     "lead_days": null,
+     "price": 190,
+     "valid_until": "2027-01-08",
+     "words": {
+      "part": "motor sets",
+      "drawing": "drawing C",
+      "pieces": "2 pcs",
+      "date": "Tue 12 Jan",
+      "price": "$190 per set",
+      "valid_until": "Fri 8 Jan"
+     }
+    }
+   ],
+   "questions": []
+  }
+ },
+ "mail-5": {
+  "sha256": "06dc5a4f3899d0b7586fb7af6651240596e3ae815b0eedc2f9ab3464b816abfd",
+  "model": "claude-sonnet-5-6",
+  "answer": {
+   "offers": [
+    {
+     "kind": "new_date",
+     "part": "motor set",
+     "drawing": "C",
+     "pieces": 5,
+     "date": "2027-01-18",
+     "lead_days": null,
+     "price": null,
+     "valid_until": null,
+     "words": {
+      "part": "motor sets",
+      "drawing": "drawing C",
+      "pieces": "5",
+      "date": "Mon 18 Jan"
+     }
+    },
+    {
+     "kind": "air",
+     "part": "motor set",
+     "drawing": "C",
+     "pieces": 2,
+     "date": "2027-01-12",
+     "lead_days": null,
+     "price": 190,
+     "valid_until": "2027-01-08",
+     "words": {
+      "part": "motor sets",
+      "drawing": "drawing C",
+      "pieces": "2 pcs",
+      "date": "Tue 12 Jan",
+      "price": "$190",
+      "valid_until": "Fri 8 Jan"
+     }
+    }
+   ],
+   "questions": [
+    "You say you can hold the air slot until Fri 8 Jan, but also that you need to know today. By which date do you need our decision on the air option?"
+   ]
+  }
+ },
+ "quote-k": {
+  "sha256": "c43ee3fe4f8e5b5ceaa5b3603b4029d6097f1427f1d440aec660d991f1217862",
+  "model": "claude-sonnet-5-6",
+  "answer": {
+   "offers": [
+    {
+     "kind": "quote",
+     "part": "motor set",
+     "drawing": "C",
+     "pieces": 5,
+     "date": null,
+     "lead_days": 5,
+     "price": 868,
+     "valid_until": "2027-01-08",
+     "words": {
+      "part": "motor set",
+      "drawing": "drawing C",
+      "pieces": "5 pcs",
+      "lead_days": "5 working days after your order",
+      "price": "$868 per set",
+      "valid_until": "Fri 8 Jan"
+     }
+    }
+   ],
+   "questions": []
+  }
+ },
+ "quote-l": {
+  "sha256": "0b2e6948dcb97f94606784f87332f47e0990c42a0c9b1845854c3720ce047a55",
+  "model": "claude-sonnet-5-6",
+  "answer": {
+   "offers": [
+    {
+     "kind": "quote",
+     "part": "motor set",
+     "drawing": "C",
+     "pieces": 5,
+     "date": null,
+     "lead_days": 8,
+     "price": 688,
+     "valid_until": "2027-01-15",
+     "words": {
+      "part": "motor sets",
+      "drawing": "drawing C",
+      "pieces": "5 motor sets",
+      "lead_days": "8 working days from order",
+      "price": "$688 per set",
+      "valid_until": "Valid until Fri 15 Jan"
+     }
+    }
+   ],
+   "questions": []
+  }
+ },
+ "quote-m": {
+  "sha256": "958bd1fedc9a5eb4bfbff7c011f7b955b187a60b62302146c233d17f87a15b9f",
+  "model": "claude-sonnet-5-6",
+  "answer": {
+   "offers": [
+    {
+     "kind": "quote",
+     "part": "motor set",
+     "drawing": "B",
+     "pieces": 5,
+     "date": null,
+     "lead_days": 3,
+     "price": 610,
+     "valid_until": "2027-01-15",
+     "words": {
+      "part": "motor sets",
+      "drawing": "drawing B",
+      "pieces": "5",
+      "lead_days": "3 working days",
+      "price": "$610 per set",
+      "valid_until": "Fri 15 Jan"
+     }
+    }
+   ],
+   "questions": []
+  }
+ }
+}
