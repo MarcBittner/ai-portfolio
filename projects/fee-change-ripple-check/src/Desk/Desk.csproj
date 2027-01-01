@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../AccountService/AccountService.csproj" />
+    <ProjectReference Include="../FeeCalculator/FeeCalculator.csproj" />
+    <ProjectReference Include="../LedgerFile/LedgerFile.csproj" />
+    <ProjectReference Include="../StatementPrinter/StatementPrinter.csproj" />
+    <ProjectReference Include="../BranchScreen/BranchScreen.csproj" />
+  </ItemGroup>
+</Project>
