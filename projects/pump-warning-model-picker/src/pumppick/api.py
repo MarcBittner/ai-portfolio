@@ -32,6 +32,8 @@ def time_one_at_a_time(model, rows):
         start = time.perf_counter()
         model.predict(row)
         taken.append((time.perf_counter() - start) * 1000)
+        # A pause, so that a CPU quota on the host does not count as the model being slow.
+        time.sleep(0.002)
     return float(np.median(taken)), float(np.percentile(taken, 95))
 
 
@@ -71,11 +73,11 @@ def reason(verdict, models, limits):
         f"Take the {m['name'].lower()} model: on pumps it had never seen, it warned ahead of "
         f"{m['caught']} of {m['failures']} failures, with {m['alarms']:g} false alarms a week."
     )
-    others = [by[k]["name"].lower() for k in verdict["tie"] if k != m["key"]]
+    others = [f"the {by[k]['name'].lower()} model" for k in verdict["tie"] if k != m["key"]]
     passing = [x for x in models if x["key"] != m["key"] and not judge.misses(x, limits)]
     if others:
         second = (
-            f"The {' and '.join(others)} also "
+            f"{' and '.join(others).capitalize()} also "
             f"{'meets' if len(others) == 1 else 'meet'} all three limits, but with so few "
             "failures the difference could be luck, so take the simpler one."
         )
