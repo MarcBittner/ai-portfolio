@@ -6,4 +6,4 @@ COPY start.sh /app/start.sh
 ENV PYTHONPATH=/app/src PORT=8080 OPENBLAS_NUM_THREADS=1 MALLOC_ARENA_MAX=2
 USER nobody
 EXPOSE 8080
-CMD ["sh", "/app/start.sh"]
+CMD ["sh", "-c", "exec python -m uvicorn paidoff.api:app --host 0.0.0.0 --port $PORT"]
