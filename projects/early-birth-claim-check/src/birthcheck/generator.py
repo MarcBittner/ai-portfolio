@@ -212,7 +212,13 @@ def make(plans=PLANS, seed: int = PAGE_SEED, traps: bool = True) -> tuple[dict, 
         e = np.flatnonzero(seen)
         add("endings", person_id=person[e], end_date=_date(end[e]))
         cost = _costs(w, rng)
-        add("claims", person_id=person[e], service_date=_date(end[e]), amount=cost[e])
+        # Two bill lines for a birth: the mother's delivery and, a few days on, the newborn's stay.
+        born = w["end_week"][e] >= 20
+        mother = np.round(np.where(born, np.minimum(cost[e], rng.lognormal(np.log(9000), 0.25, len(e))), cost[e]), 2)
+        add("claims", person_id=person[e], service_date=_date(end[e]), amount=mother)
+        b = np.flatnonzero(born)
+        add("claims", person_id=person[e][b], service_date=_date(end[e][b] + rng.integers(0, 4, len(b))),
+            amount=np.round(cost[e][b] - mother[b], 2))
 
         history_day, history_who, history_kind = [], [], []
 

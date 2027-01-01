@@ -1,0 +1,146 @@
+version: 2
+unit_tests:
+  - name: two_pregnancies_in_one_year_stay_apart
+    model: pregnancies
+    given:
+      - input: source('raw', 'raw_coverage')
+        rows:
+          - {plan: A, person_id: m, start_date: "2025-01-01", end_date: "2027-12-31"}
+      - input: source('raw', 'raw_dating')
+        rows:
+          - {plan: A, person_id: m, recorded_on: "2026-01-20", start_date: "2025-12-01", method: last period}
+          - {plan: A, person_id: m, recorded_on: "2026-05-20", start_date: "2026-04-01", method: last period}
+      - input: source('raw', 'raw_endings')
+        rows:
+          - {plan: A, person_id: m, end_date: "2026-02-09"}
+          - {plan: A, person_id: m, end_date: "2026-12-30"}
+    expect:
+      rows:
+        - {preg_no: 1, end_week: 10, outcome: ended before week 20}
+        - {preg_no: 2, end_week: 39, outcome: birth}
+
+  - name: the_same_mother_in_two_plans_is_born_once
+    model: pregnancies
+    given:
+      - input: source('raw', 'raw_coverage')
+        rows:
+          - {plan: A, person_id: m, start_date: "2025-06-01", end_date: "2026-03-31"}
+          - {plan: B, person_id: m, start_date: "2026-04-01", end_date: "2027-12-31"}
+      - input: source('raw', 'raw_dating')
+        rows:
+          - {plan: A, person_id: m, recorded_on: "2026-02-15", start_date: "2026-01-01", method: last period}
+          - {plan: B, person_id: m, recorded_on: "2026-02-15", start_date: "2026-01-01", method: last period}
+      - input: source('raw', 'raw_endings')
+        rows:
+          - {plan: B, person_id: m, end_date: "2026-10-01"}
+    expect:
+      rows:
+        - {plan: A, outcome: not known, cover_from: 0, cover_to: 89}
+        - {plan: B, outcome: birth, cover_from: 90, cover_to: 729}
+
+  - name: a_corrected_week_replaces_the_first_one
+    model: pregnancies
+    given:
+      - input: source('raw', 'raw_coverage')
+        rows:
+          - {plan: A, person_id: m, start_date: "2025-01-01", end_date: "2027-12-31"}
+      - input: source('raw', 'raw_dating')
+        rows:
+          - {plan: A, person_id: m, recorded_on: "2026-02-15", start_date: "2026-01-01", method: last period}
+          - {plan: A, person_id: m, recorded_on: "2026-03-20", start_date: "2026-01-15", method: ultrasound}
+      - input: source('raw', 'raw_endings')
+        rows:
+          - {plan: A, person_id: m, end_date: "2026-09-24"}
+    expect:
+      rows:
+        - {preg_no: 1, end_week: 36, outcome: birth}
+
+  - name: a_mother_who_leaves_before_the_birth_is_not_known
+    model: pregnancies
+    given:
+      - input: source('raw', 'raw_coverage')
+        rows:
+          - {plan: A, person_id: m, start_date: "2025-01-01", end_date: "2026-05-01"}
+      - input: source('raw', 'raw_dating')
+        rows:
+          - {plan: A, person_id: m, recorded_on: "2026-02-15", start_date: "2026-01-01", method: last period}
+      - input: source('raw', 'raw_endings')
+        rows: []
+        format: dict
+    expect:
+      rows:
+        - {outcome: not known, end_week: null, end_day: null, cover_to: 120}
+
+  - name: a_talk_entered_late_counts_on_the_day_of_the_talk
+    model: members
+    given:
+      - input: ref('pregnancies')
+        rows:
+          - {plan: A, person_id: m, preg_no: 1, start_date: "2026-01-01", end_date: "2026-10-01"}
+      - input: source('raw', 'raw_signups')
+        rows:
+          - {plan: A, person_id: m, signup_date: "2026-03-01"}
+      - input: source('raw', 'raw_talks')
+        rows:
+          - {plan: A, person_id: m, talk_date: "2026-03-12", entered_date: "2026-03-30"}
+    expect:
+      rows:
+        - {member_day: 70, member_week: 10}
+
+  - name: a_third_talk_definition_needs_three_talks
+    model: members
+    overrides:
+      vars: {member_from: third_talk}
+    given:
+      - input: ref('pregnancies')
+        rows:
+          - {plan: A, person_id: two, preg_no: 1, start_date: "2026-01-01", end_date: "2026-10-01"}
+          - {plan: A, person_id: three, preg_no: 1, start_date: "2026-01-01", end_date: "2026-10-01"}
+      - input: source('raw', 'raw_signups')
+        rows:
+          - {plan: A, person_id: two, signup_date: "2026-03-01"}
+      - input: source('raw', 'raw_talks')
+        rows:
+          - {plan: A, person_id: two, talk_date: "2026-03-05", entered_date: "2026-03-05"}
+          - {plan: A, person_id: two, talk_date: "2026-03-12", entered_date: "2026-03-12"}
+          - {plan: A, person_id: three, talk_date: "2026-03-05", entered_date: "2026-03-05"}
+          - {plan: A, person_id: three, talk_date: "2026-03-12", entered_date: "2026-03-12"}
+          - {plan: A, person_id: three, talk_date: "2026-03-19", entered_date: "2026-03-19"}
+    expect:
+      rows:
+        - {person_id: three, member_week: 11}
+
+  - name: joining_in_the_week_of_birth_counts_only_before_the_birth
+    model: members
+    given:
+      - input: ref('pregnancies')
+        rows:
+          - {plan: A, person_id: before, preg_no: 1, start_date: "2026-01-01", end_date: "2026-10-01"}
+          - {plan: A, person_id: after, preg_no: 1, start_date: "2026-01-01", end_date: "2026-10-01"}
+      - input: source('raw', 'raw_signups')
+        rows: []
+        format: dict
+      - input: source('raw', 'raw_talks')
+        rows:
+          - {plan: A, person_id: before, talk_date: "2026-09-30", entered_date: "2026-09-30"}
+          - {plan: A, person_id: after, talk_date: "2026-10-01", entered_date: "2026-10-01"}
+    expect:
+      rows:
+        - {person_id: before, member_week: 38}
+
+  - name: recent_births_are_marked_as_still_being_billed
+    model: birth_costs
+    given:
+      - input: ref('pregnancies')
+        rows:
+          - {plan: A, person_id: old, preg_no: 1, end_date: "2026-10-03", outcome: birth}
+          - {plan: A, person_id: new, preg_no: 1, end_date: "2026-10-04", outcome: birth}
+      - input: source('raw', 'raw_claims')
+        rows:
+          - {plan: A, person_id: old, service_date: "2026-10-03", amount: 9000}
+          - {plan: A, person_id: old, service_date: "2026-10-05", amount: 3000}
+          - {plan: A, person_id: new, service_date: "2026-10-04", amount: 9000}
+    expect:
+      rows:
+        - {person_id: old, cost: 12000, bills_complete: true}
+        - {person_id: new, cost: 9000, bills_complete: false}
