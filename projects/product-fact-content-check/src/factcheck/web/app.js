@@ -10,6 +10,8 @@ let state = null;
 
 async function call(path, body) {
   $("error").textContent = "";
+  const buttons = ["check", "approve", "reset", "choice"].map($);
+  buttons.forEach((b) => { b.disabled = true; });  // one request at a time, in the order pressed
   try {
     const res = await fetch(path, body === undefined ? {} : {
       method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
@@ -20,6 +22,8 @@ async function call(path, body) {
     draw();
   } catch (err) {
     $("error").textContent = `That did not work. ${err.message || "Please try again."}`;
+  } finally {
+    buttons.forEach((b) => { b.disabled = false; });
   }
 }
 
@@ -120,7 +124,7 @@ function draw() {
   $("pieces").replaceChildren(...state.pieces.map(piece));
   const approve = $("approve");
   approve.hidden = !done || state.to_approve === 0;
-  approve.textContent = `Approve these ${state.to_approve}`;
+  approve.textContent = `Approve ${state.to_approve === 1 ? "this" : "these"} ${state.to_approve}`;
   $("approval-note").textContent = !done ? "" : state.to_approve === 0
     ? `${state.approved} approved for the shop page. Nothing else is waiting for approval.`
     : `Nothing is released before you press it. Approved so far: ${state.approved}.`;
