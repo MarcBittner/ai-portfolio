@@ -1,0 +1,7 @@
+SamAccountName,RunsOn
+svc-web,SP-FS1
+svc-sql,SP-RDS1
+svc-scan,SP-RDS1
+svc-sync,SP-APP1
+svc-sync,SP-PRN1
+svc-labels,SP-APP1

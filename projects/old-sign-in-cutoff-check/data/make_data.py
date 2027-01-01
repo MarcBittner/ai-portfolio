@@ -180,7 +180,8 @@ def make_client(client, rng):
           [[n, o, u, d, (TODAY - timedelta(days=client["log_days"])).isoformat()]
            for n, o, u, d, _ in client["dcs"]])
 
-    accounts, usage, keys, events, notes, trials = [], [], [], [], [], []
+    accounts, usage, keys, events, notes, trials, runs = [], [], [], [], [], [], []
+    hosts = [a["name"] for a in client["accounts"] if a["kind"] == "server" and a["os"] != S2003]
     users = [f"user{n:02d}" for n in range(1, 9)] + [f"{a['name']}$" for a in client["accounts"]
                                                      if a["kind"] == "pc"][:3]
     for a in client["accounts"]:
@@ -193,6 +194,8 @@ def make_client(client, rng):
                          a["os"] or ("Linux" if a["kind"] == "device" else ""),
                          says, a["pwd"], spn])
         notes.append([sam, a["purpose"], a["note"]])
+        if a["kind"] == "service":
+            runs.extend([sam, host] for host in sorted(rng.sample(hosts, rng.randint(1, 2))))
         if a["trial"]:
             trials.append([sam, a["trial"]])
         if not a["seen"]:
@@ -228,6 +231,7 @@ def make_client(client, rng):
     write(folder / "keys.csv", ["MachineName", "Time", "Name", "Type", "Keys"], keys)
     write(folder / "kdc_events.csv", ["MachineName", "Time", "Id", "Account", "Client"], events)
     write(folder / "notes.csv", ["SamAccountName", "WhenItStops", "MakerNote"], notes)
+    write(folder / "services.csv", ["SamAccountName", "RunsOn"], runs)
     # Results of the one-account trial, shown only when the visitor chooses to run it.
     write(folder / "trials.csv", ["SamAccountName", "Result"], trials)
     return [[client["key"], a["name"] + ("$" if a["kind"] != "service" else ""),

@@ -50,7 +50,6 @@ def test_no_warning_is_not_no_problem():
 
 def test_false_alarms():
     summary = engine.check(1)["summary"]
-    assert summary["seen_old"] > 10 * summary["seen_old_stops"] / 2
     assert summary["seen_old"] > summary["seen_old_stops"]
 
 

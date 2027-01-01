@@ -1,0 +1,11 @@
+SamAccountName,RunsOn
+svc-web,PA-RDS1
+svc-sql,PA-PRN1
+svc-scan,PA-APP1
+svc-scan,PA-MGMT1
+svc-sync,PA-FS1
+svc-av,PA-FS1
+svc-av,PA-SQL1
+svc-taxfile,PA-RDS1
+svc-payroll,PA-FS1
+svc-payroll,PA-PRN1
