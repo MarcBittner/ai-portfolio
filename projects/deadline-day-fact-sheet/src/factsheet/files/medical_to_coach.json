@@ -1,0 +1,7 @@
+{
+  "source": "medical_to_coach",
+  "received": "2027-02-04T11:06",
+  "lines": [
+    {"id": "l-1", "player": "A", "minutes": 24, "released_at": "2027-02-04T11:06"}
+  ]
+}

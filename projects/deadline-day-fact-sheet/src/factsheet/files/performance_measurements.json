@@ -1,0 +1,7 @@
+{
+  "source": "measurements",
+  "received": "2026-09-28T16:00",
+  "lines": [
+    {"id": "m-ht", "player": "A", "fact": "height", "question": "without_shoes", "value": 76.25, "as_of": "2026-09-28T10:00", "entered": "2026-09-28T10:00"}
+  ]
+}

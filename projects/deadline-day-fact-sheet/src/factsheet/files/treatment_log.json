@@ -1,0 +1,8 @@
+{
+  "source": "treatment_log",
+  "received": "2027-02-04T13:20",
+  "lines": [
+    {"id": "x-1", "player": "A", "entered": "2027-01-23T18:10", "note": "Right ankle, mild sprain. Cleared for full practice."},
+    {"id": "x-2", "player": "A", "entered": "2027-02-04T13:20", "note": "Tightness in the left hamstring after the walkthrough. Not yet examined."}
+  ]
+}

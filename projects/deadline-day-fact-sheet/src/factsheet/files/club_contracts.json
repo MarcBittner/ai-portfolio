@@ -1,0 +1,8 @@
+{
+  "source": "contracts",
+  "received": "2027-02-04T07:00",
+  "lines": [
+    {"id": "k-pay", "player": "A", "fact": "pay", "question": "next_season_salary", "value": 18.2, "as_of": "2027-02-02T07:00", "entered": "2027-02-02T07:00"},
+    {"id": "k-bonus", "player": "A", "fact": "pay", "question": "bonus_not_earned", "value": 1.4, "as_of": "2027-02-02T07:00", "entered": "2027-02-02T07:00"}
+  ]
+}
