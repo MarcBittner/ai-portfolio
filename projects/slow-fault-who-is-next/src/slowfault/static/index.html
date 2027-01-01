@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slow fault: who is next</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <span class="brand">Slow fault: who is next</span>
+  <span class="tools">
+    <button type="button" class="link" id="tour-start">Tour</button>
+    <button type="button" class="link" id="reset">Reset sample data</button>
+  </span>
+</header>
+<main>
+  <section class="hero">
+    <h1>Three big customers failed this week. One fault? Who's next?</h1>
+    <p><b>In:</b> their three support tickets, a month of changes (updates and releases) and measurements from
+      the servers of 24 customers.</p>
+    <p><b>Out:</b> whether one change is behind all three, who fails next, and when to repair.</p>
+    <button type="button" class="primary" id="look">Look for a shared cause</button>
+    <p class="small">Made-up cloud, customers and figures. Statistics decide here. Every step can be read.</p>
+  </section>
+
+  <p class="error" id="error" role="alert" hidden></p>
+
+  <section id="result" hidden aria-live="polite">
+    <h2 id="sentence" tabindex="-1"></h2>
+
+    <div id="against" hidden></div>
+
+    <div id="one" hidden>
+      <figure class="box">
+        <figcaption id="drawing-title"></figcaption>
+        <div id="drawing"></div>
+        <p class="legend" id="legend"></p>
+      </figure>
+
+      <div class="box" id="next-box">
+        <h3>Who is next</h3>
+        <label for="choice">When may the repair run?</label>
+        <select id="choice">
+          <option value="quiet">In each customer's quiet hours</option>
+          <option value="now">Right now</option>
+          <option value="saturday">On Saturday for all</option>
+        </select>
+        <p id="choice-line" class="choice-line"></p>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Customer</th><th>List full (earliest to latest)</th><th>Repair runs</th>
+              <th>What it touches</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="small">A repair moves the customer's work to a server without that
+          update. Times are on the desk's clock.
+          Nothing runs by itself.</p>
+        <button type="button" class="primary" id="approve"></button>
+        <p class="small" id="approve-note"></p>
+        <div id="runs"></div>
+      </div>
+
+      <div class="box">
+        <h3>The same week, run twice</h3>
+        <p id="week-line"></p>
+      </div>
+
+      <div class="box" id="note-box">
+        <h3>Note to the team that owns the update</h3>
+        <p id="note"></p>
+        <button type="button" id="copy">Copy the note</button>
+        <span class="small" id="copied" role="status"></span>
+      </div>
+    </div>
+
+    <details id="why">
+      <summary>Why this answer, and why not the last change</summary>
+      <h4>What "what changed last?" gives</h4>
+      <ul id="last"></ul>
+      <h4>Three checks for every change that reached more than one customer</h4>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Change</th><th>Reached</th><th>Failed customers had it first</th>
+            <th>Measurements left their course that day</th><th>At its limit in all failures</th></tr></thead>
+          <tbody id="checks"></tbody>
+        </table>
+      </div>
+      <p class="small" id="looked"></p>
+    </details>
+
+    <details id="count-fold">
+      <summary>How often is it right? 300 made-up weeks</summary>
+      <div id="count"></div>
+    </details>
+
+    <details>
+      <summary>The trade's words</summary>
+      <p>The list of open connections is the <b>connection tracking table</b> (conntrack) of a Linux server.
+        Its size has a limit. When it is full, the server drops new connections, so whatever part of a system
+        opens new connections fails first: payments, sign-in, a nightly copy. The update in this story stops
+        clearing some finished connections away. That fault is made up; the limit is real.</p>
+    </details>
+  </section>
+
+  <section id="inputs">
+    <h2>What goes in</h2>
+    <p class="small" id="inputs-line"></p>
+    <div id="tickets" class="tickets"></div>
+    <details>
+      <summary id="changes-summary">Changes of the last 30 days</summary>
+      <div class="scroll tall">
+        <table>
+          <thead><tr><th>When</th><th>Change</th><th>Customer</th><th>Made by</th></tr></thead>
+          <tbody id="changes"></tbody>
+        </table>
+      </div>
+      <p class="small">Changes arrive as events in the CloudEvents 1.0 form, so a real feed could take this
+        one's place. One of them:</p>
+      <pre class="scroll" id="event"></pre>
+    </details>
+    <p><button type="button" class="link" id="other-week">Try a second week with the same page</button></p>
+  </section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Tour">
+  <p id="tour-text"></p>
+  <span>
+    <button type="button" id="tour-next">Next</button>
+    <button type="button" class="link" id="tour-close">Close</button>
+  </span>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
