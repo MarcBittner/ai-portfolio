@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Did the voice agent know who picked up?</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17202a;--soft:#566270;--line:#d8dee6;--bg:#f4f6f8;--card:#fff;--go:#14532d;
+ --menu:#6d4fc2;--hold:#9a6a00;--voicemail:#0b6e8a;--person:#1f7a4d;--none:#7b8794;--bad:#b42318}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1200px;margin:0 auto;padding:12px 16px 40px}
+h1{font-size:24px;line-height:1.2;margin:0 0 4px}
+h2{font-size:17px;margin:0 0 8px}
+p{margin:0 0 8px}
+.soft{color:var(--soft);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px;min-width:0}
+.controls{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:end}
+.controls label{display:block;font-size:13px;font-weight:600;min-width:0}
+select,input[type=range]{max-width:100%;font:inherit}
+select{display:block;width:420px;padding:6px}
+input[type=range]{display:block;width:230px;height:32px;accent-color:var(--go)}
+button{font:inherit;cursor:pointer}
+.ends{display:flex;justify-content:space-between;font-weight:400}
+.primary{background:var(--go);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:600}
+.primary:disabled{opacity:.6;cursor:wait}
+.link{background:none;border:0;padding:4px 0;color:var(--soft);text-decoration:underline;font-size:13px}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px;align-items:start}
+.verdict{border-left:6px solid var(--person);padding:6px 10px;background:#eef8f2;border-radius:6px}
+.verdict.failed{border-color:var(--bad);background:#fdf0ee}
+.verdict.recovered{border-color:var(--hold);background:#fdf6e6}
+.verdict b{display:block}
+.bar{position:relative;display:flex;height:34px;margin:10px 0 2px;border-radius:6px;overflow:hidden;background:#e6eaef}
+.bar button{position:absolute;top:0;bottom:0;border:0;border-right:2px solid #fff;color:#fff;font-size:12px;
+ font-weight:700;padding:0;min-width:3px;overflow:hidden;white-space:nowrap}
+.bar .ring{position:absolute;left:0;top:8px;overflow:hidden;white-space:nowrap;text-align:center;font-size:12px;color:var(--soft)}
+.bar button.on{box-shadow:inset 0 0 0 3px var(--ink)}
+.mark{position:relative;height:16px;font-size:12px;color:var(--bad);font-weight:700}
+.mark span{position:absolute;white-space:nowrap}
+.bar button.bad{background:var(--bad)!important}
+.k-menu{background:var(--menu)}.k-hold{background:var(--hold)}.k-voicemail{background:var(--voicemail)}
+.k-person{background:var(--person)}.k-{background:var(--none)}
+.tag{display:inline-block;border-radius:5px;color:#fff;font-size:12px;font-weight:700;padding:1px 7px}
+ol.line{list-style:none;margin:8px 0 0;padding:0}
+ol.line>li{border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:6px;cursor:pointer}
+ol.line>li.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+ol.line>li.wrong{background:#fdf0ee}
+.ended{color:var(--bad);font-weight:700;margin-top:4px}
+.words{color:var(--soft);font-style:italic;overflow-wrap:anywhere}
+.act{margin:4px 0 0;padding-left:10px;border-left:3px solid var(--line)}
+.lane{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:6px 0}
+.box{border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:13px;background:#fff}
+.box.lit{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700;box-shadow:0 0 0 3px #f5c542}
+.arrow{font-size:11px;color:var(--soft)}
+.next{font-size:16px;font-weight:700;margin:6px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+ul.changed{padding-left:18px;margin:4px 0 10px}
+.tour{position:fixed;left:12px;right:12px;bottom:12px;max-width:520px;margin:0 auto;background:var(--ink);color:#fff;
+ border-radius:10px;padding:12px 14px;z-index:5}
+.tour button{margin-right:12px;background:#fff;border:0;border-radius:6px;padding:6px 12px}
+.spot{outline:3px solid #f5c542;outline-offset:2px}
+@media(max-width:600px){.bar button,.bar .ring{font-size:11px!important}th,td{white-space:normal;padding:4px 3px;font-size:12px}}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}h1{font-size:21px}select{width:100%}
+ .controls>label{width:100%}input[type=range]{width:100%}}
+</style>
+</head>
+<body>
+<main>
+<h1>Did the voice agent know who picked up?</h1>
+<p>A software agent phones clinics to ask for medical records. Pick a made-up call to see whether it took a recording
+or a person for what it was, and where it first went wrong. Then change how long it listens and see which of 60 calls get better or
+worse than at 1.5 seconds. Nobody is phoned.</p>
+
+<section class="card controls" id="controls">
+  <label>Call<select id="call"></select></label>
+  <label><span id="listenLabel">Listens 1.5 s to each new sound before deciding who it is</span>
+    <input id="listen" type="range" min="0.5" max="4" step="0.25" value="1.5">
+    <span class="soft ends"><span>0.5 s</span><span>4 s</span></span></label>
+  <button class="primary" id="run">Run all 60 calls</button>
+</section>
+<p class="soft" id="pending" role="status"></p>
+
+<div class="two">
+  <section class="card" id="timeline" aria-live="polite">
+    <div class="verdict" id="verdict">Loading the call…</div>
+    <div class="soft">The call over time. Each block says what the agent took it for; red means it was wrong.</div>
+    <div class="bar" id="bar" aria-label="The call as a line of time"></div>
+    <div class="mark" id="mark"></div>
+    <div class="soft" id="trap"></div>
+    <div class="next" id="next"></div>
+    <ol class="line" id="line"></ol>
+  </section>
+  <section class="card" id="diagram">
+    <h2>The agent's rules: what it may do next</h2>
+    <div id="lanes"></div>
+    <p class="soft">This picture is drawn from
+      <a href="chart.scxml">the file the program runs</a> (written in a web standard for such rules), and the agent cannot
+      take a step that is not in it. Tap a moment of the call to light the step it was at.</p>
+  </section>
+</div>
+
+<section class="card" id="results">
+  <h2>All 60 calls</h2>
+  <div id="compare">Counting…</div>
+  <div id="tables"></div>
+  <p class="soft">“Taken for a person” means the agent talked to a recording. A person “taken for a machine” risks being
+  hung up on. A call screener (a recording that asks who is calling) is counted with phone menus. All calls and their true names were written before any rule. One rule, how long a
+    pause counts as waiting, was changed after the 30 calls kept for testing had first been run.</p>
+</section>
+
+<p class="soft">All clinics, people and calls are made up; nobody is phoned. The words the agent “hears” are the
+script’s own: no speech recognizer runs here. Agent sentences marked “recorded” were written once by a Claude model.</p>
+<p><button class="link" id="tourStart">Show me around</button> &nbsp;
+<button class="link" id="reset">Reset sample data</button></p>
+</main>
+<div class="tour" id="tour" hidden role="dialog" aria-label="Tour">
+  <p id="tourText"></p>
+  <button id="tourNext">Next</button>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const el = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (v !== false) e.setAttribute(k, v);
+  }
+  e.append(...kids.filter(k => k !== null && k !== false && k !== ""));
+  return e;
+};
+const SOURCE = {recorded: "recorded earlier from a Claude model", live: "worded by a model just now",
+  rule: "fixed sentence: no model wording passed"};
+const SAID = {ask_if_clinic: "asked whether this is the clinic", ask_for_records: "asked for the records",
+  leave_message: "left a message", say_who: "said who is calling"};
+let meta, current, moments = [], picked = 0, applied = 1.5, step = -1;
+
+async function get(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error("the server answered " + r.status);
+  return r.json();
+}
+const kindName = k => meta.kinds[k || ""];
+const aPart = type => (type === "hold" ? "" : "a ") + meta.parts[type];
+const tag = k => el("span", {class: "tag k-" + (k || "")}, kindName(k));
+const sec = x => x.toFixed(1) + " s";
+
+function told(d) {
+  if (!d) return "";
+  const group = by => d.cues.filter(c => c.by === by).map(c => c.what).join(", ");
+  return ["words", "timing", "sound"].filter(group).map(by => "the " + by + " (" + group(by) + ")").join(" and ");
+}
+
+function verdict(c) {
+  const box = $("verdict"), w = c.wrong_turn;
+  box.className = "verdict " + (c.outcome === "failed" ? "failed" : w ? "recovered" : "");
+  const head = {reached: "Reached: a person took the records request", message_left:
+    "Reached voicemail: message left after the beep", failed: "Failed: the records were not asked for"}[c.outcome];
+  let text = "No wrong turn.";
+  if (w && w.kind === "name") {
+    const who = c.stretches.find(s => w.at >= s.from && w.at <= s.to && s.truth === w.was);
+    text = `First wrong turn at ${sec(w.at)}: it took ${who ? aPart(who.type) : kindName(w.was)}` +
+      `${who && who.type === "screener" ? " (a recording that asks who is calling)" : ""} for a ` +
+      `${kindName(w.took)}, ` +
+      `because it heard ${w.cues.map(x => x.what).join(", ")}.` +
+      (c.outcome === "failed" && c.why ? ` How the call ended: ${c.why}.` : "");
+  } else if (w) text = `First wrong turn at ${sec(w.at)}: ${w.text}.`;
+  box.replaceChildren(el("b", {}, head), text);
+}
+
+function drawCall() {
+  const c = current;
+  verdict(c);
+  const info = meta.calls.find(x => x.number === c.number);
+  $("trap").textContent = info.trap ? "The trap in this call: " + info.trap.toLowerCase() + "." : "";
+  moments = c.stretches.map((s, i) => ({stretch: s, n: i + 1}));
+  const total = c.seconds || 1;
+  $("bar").replaceChildren(...moments.map((m, i) => {
+    const s = m.stretch;
+    return el("button", {class: "k-" + (s.taken || "") + (s.taken === s.truth ? "" : " bad"), style: `left:${100 * s.from / total}%;width:${
+      100 * (s.to - s.from) / total}%`, title: `${m.n}. taken for ${kindName(s.taken)}`, onclick: () => pick(i)},
+      `${m.n}. ${kindName(s.taken)}${s.taken === s.truth ? "" : " ✗"}`);
+  }));
+  if (moments.length && moments[0].stretch.from > 1) $("bar").append(el("span", {class: "ring",
+    style: `width:${100 * moments[0].stretch.from / total}%`}, "ringing"));
+  const w = c.wrong_turn;
+  $("mark").replaceChildren(...(w ? [el("span", {style: w.at / total > .6 ?
+    `right:${100 - 100 * w.at / total}%` : `left:${100 * w.at / total}%`}, "▲ first wrong turn")] : []));
+  $("line").replaceChildren(...moments.map((m, i) => {
+    const s = m.stretch, d = s.decided;
+    const wrong = s.taken !== s.truth;
+    const acts = c.actions.filter(a => a.part === s.part).map(a => el("div", {class: "act"},
+      el("b", {}, `${sec(a.at)} Agent ${SAID[a.did] || a.did}`),
+      a.sentence ? el("div", {}, `“${a.sentence}” `, el("span", {class: "soft"}, SOURCE[a.source])) : ""));
+    return el("li", {tabindex: "0", class: wrong ? "wrong" : "", onclick: () => pick(i),
+        onkeydown: e => { if (e.key === "Enter") pick(i); }},
+      el("div", {}, `${m.n}. ${sec(s.from)} to ${sec(s.to)} · taken for `, tag(s.taken),
+        wrong ? el("b", {}, ` but it was ${aPart(s.type)}`) : ""),
+      d ? el("div", {class: "soft"}, `Decided at ${sec(d.at)} from ${told(d)}`) :
+        el("div", {class: "soft"}, "Nothing new decided here"),
+      s.later.length ? el("div", {class: "soft"}, `Changed its mind at ${sec(s.later[0].at)}: `,
+        tag(s.later[0].kind), ` from ${told(s.later[0])}`) : "",
+      s.heard ? el("div", {class: "words"}, `Heard${s.music ? " over music" : ""}: “${s.heard}”`) :
+        el("div", {class: "words"}, s.music ? "Music, no voice" : "No words"),
+      ...acts,
+      i === moments.length - 1 && c.outcome === "failed" && c.why ?
+        el("div", {class: "ended"}, `The call ended here: ${c.why}.`) : "");
+  }));
+  let start = w ? moments.findIndex(m => w.at >= m.stretch.from && w.at <= m.stretch.to) : moments.length - 1;
+  pick(start < 0 ? moments.length - 1 : start, true);
+}
+
+function pick(i, first) {
+  picked = i;
+  const c = current, s = moments[i] && moments[i].stretch;
+  if (!s) return;
+  [...$("line").children].forEach((li, n) => li.classList.toggle("on", n === i));
+  [...$("bar").children].forEach((b, n) => b.classList.toggle("on", n === i));
+  const w = c.wrong_turn;
+  const at = first && w ? w.at : s.decided ? s.decided.at : s.to;
+  const now = [...c.states].reverse().find(x => x.at <= at + 0.05) || c.states[0];
+  const act = c.actions.find(a => a.at >= at - 0.05);
+  document.querySelectorAll(".box").forEach(b => b.classList.toggle("lit", b.dataset.state === now.state));
+  const box = document.querySelector(`.box[data-state="${now.state}"]`);
+  let next = box ? box.dataset.step : "";
+  if (act && act.at - at < 12) next = act.did.startsWith("pressed") ? act.did.replace("pressed", "press") :
+    meta.steps["do." + act.did];
+  $("next").textContent = `At ${sec(at)} the agent was at the step “${meta.states[now.state]}”. ` +
+    (next ? `So it would ${next}.` : "The call is over.");
+}
+
+function drawLanes(lanes) {
+  $("lanes").replaceChildren(...lanes.map(lane => el("div", {class: "lane"}, ...lane.flatMap(b => [
+    b.event ? el("span", {class: "arrow"}, b.event + " →") : "",
+    el("span", {class: "box", "data-state": b.state, "data-step": b.step}, b.name)]))));
+}
+
+function drawRun(r) {
+  const list = (title, calls) => calls.length ? [el("b", {}, `${title}: ${calls.length}`),
+    el("ul", {class: "changed"}, ...calls.map(c => el("li", {},
+      el("button", {class: "link", onclick: () => { $("call").value = c.number; load(); $("timeline").scrollIntoView(); }},
+        `Call ${c.number}, ${c.clinic}`), ` (${c.title}): ${c.from} → ${c.to}. Why: ${c.reason}.`)))] :
+    [el("p", {}, `${title}: none.`)];
+  const n = r.mended.length, m = r.broken.length;
+  const words = {same: "No call changed.", close: `${n} better and ${m} worse: too close to tell from chance.`,
+    better: `${n} better and ${m} worse: more than chance would explain on these calls.`,
+    worse: `${n} better and ${m} worse: worse by more than chance would explain on these calls.`}[r.verdict];
+  const summary = el("p", {}, el("b", {}, `At ${r.listen} s: ${r.reached} of ${r.calls} calls got through ` +
+    `(records asked for, or a message left), ` +
+    `${r.wrong_turns} had a wrong turn somewhere, counting those that recovered.`));
+  const s = r.silence, was = s.start;
+  const cost = el("p", {class: "cost"}, el("b", {}, "The price of listening: "),
+    `people who picked up sat in silence ${sec(s.now.average)} on average before the agent spoke; ` +
+    `${s.now.hellos} times someone said “Hello?” into it, and ${s.now.hung_up} hung up.` +
+    (r.listen === r.start ? "" : ` At ${r.start} s: ${sec(was.average)}, ${was.hellos} and ${was.hung_up}.`));
+  $("compare").replaceChildren(summary, cost, ...(r.listen === r.start ?
+    [el("p", {}, "This is the starting setting. Move the slider and run again to see which calls change.")] :
+    [el("p", {}, `Against ${r.start} s, call by call: ${words}`), ...list("Mended", r.mended),
+      ...list("Broken", r.broken)]));
+  $("tables").replaceChildren(...r.tables.map(t => el("div", {class: "scroll"},
+    el("p", {}, el("b", {}, t.split === "build" ? "30 calls used to write the rules" : "30 calls not used to write the rules"),
+      `: ${t.reached} got through, ${t.clean} with no wrong turn`),
+    el("table", {}, el("tr", {}, ...["Who was there", "Times", "Named right", "Taken for a person",
+        "Taken for a machine", "Never named"].map(h => el("th", {}, h))),
+      ...t.rows.map(x => el("tr", {}, ...[x.name, x.stretches, x.right,
+        x.kind === "person" ? "–" : x.as_person, x.as_machine, x.unnamed].map(v => el("td", {}, String(v))))))))
+  );
+}
+
+async function load() {
+  current = await get(`api/call/${$("call").value}?listen=${applied}`);
+  drawCall();
+}
+
+async function runAll() {
+  const button = $("run");
+  button.disabled = true;
+  try {
+    applied = Number($("listen").value);
+    const [r] = await Promise.all([get("api/run?listen=" + applied), load()]);
+    drawRun(r);
+    $("pending").textContent = `Done: all 60 calls ran at ${applied} s.`;
+  } catch (e) {
+    $("pending").textContent = "That did not work: " + e.message + ". Press the button again.";
+  } finally { button.disabled = false; }
+}
+
+const TOUR = [
+  ["timeline", "This is one call, second by second. Red shows where the agent took someone for something else."],
+  ["diagram", "The lit box is the step the agent was at, with what it does next. Tap any moment of the call to move it."],
+  ["controls", "Now drag the slider to 4 seconds and press “Run all 60 calls”."],
+  ["results", "Every call that changed is named with its reason. The tables count each kind of mistake apart."]];
+function tour(n) {
+  document.querySelectorAll(".spot").forEach(e => e.classList.remove("spot"));
+  step = n;
+  $("tour").hidden = n < 0 || n >= TOUR.length;
+  if ($("tour").hidden) return;
+  const [id, text] = TOUR[n];
+  $("tourText").textContent = `${n + 1} of ${TOUR.length}. ${text}`;
+  $("tourNext").textContent = n === TOUR.length - 1 ? "Close" : "Next";
+  $(id).classList.add("spot");
+  $(id).scrollIntoView({block: "start"});
+}
+$("tourStart").onclick = () => tour(0);
+$("tourNext").onclick = () => tour(step + 1);
+$("listen").oninput = () => {
+  const v = Number($("listen").value);
+  $("listenLabel").textContent = `Listens ${v} s to each new sound before deciding who it is`;
+  $("pending").textContent = v === applied ? "" : `Press “Run all 60 calls” to use ${v} s.`;
+};
+$("run").onclick = runAll;
+$("call").onchange = load;
+
+async function start() {
+  applied = meta.start;
+  $("listen").value = applied;
+  $("listen").oninput();
+  $("call").value = meta.first;
+  tour(-1);
+  const [r] = await Promise.all([get("api/run?listen=" + applied), load()]);
+  drawRun(r);
+}
+$("reset").onclick = async () => { await start(); window.scrollTo(0, 0); };
+
+(async () => {
+  try {
+    meta = await get("api/calls");
+    $("call").replaceChildren(...meta.calls.map(c =>
+      el("option", {value: c.number}, `${c.number}. ${c.clinic}: ${c.title}`)));
+    drawLanes((await get("api/chart")).lanes);
+    await start();
+  } catch (e) {
+    $("verdict").textContent = "The page could not load: " + e.message + ". Reload to try again.";
+  }
+})();
+</script>
+</body>
+</html>

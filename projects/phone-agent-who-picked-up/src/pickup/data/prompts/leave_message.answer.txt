@@ -1,0 +1,1 @@
+Hello, this is an automated call for {clinic} about a medical records request. Please call us back at 555-0142. Again, that number is 555-0142. Thank you.

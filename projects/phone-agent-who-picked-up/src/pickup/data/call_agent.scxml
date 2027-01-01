@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The agent's whole policy. A step that is not written here cannot be taken. -->
+<scxml xmlns="http://www.w3.org/2005/07/scxml" version="1.0" initial="on_call">
+  <state id="on_call" initial="listening">
+    <transition event="heard.menu" target="menu"/>
+    <transition event="heard.screener" target="screener"/>
+    <transition event="heard.hold" target="on_hold"/>
+    <transition event="heard.voicemail" target="voicemail"/>
+    <transition event="heard.person" target="confirm_clinic"/>
+    <transition event="line.hangup" target="failed"/>
+
+    <state id="listening">
+      <onentry><send event="do.listen"/></onentry>
+    </state>
+    <state id="menu">
+      <onentry><send event="do.wait_for_option"/></onentry>
+      <transition event="heard.option" target="press_key"/>
+    </state>
+    <state id="press_key">
+      <onentry><send event="do.press_key"/></onentry>
+      <transition event="sent.key" target="listening"/>
+    </state>
+    <state id="screener">
+      <onentry><send event="do.say_who"/></onentry>
+      <transition event="sent.words" target="listening"/>
+    </state>
+    <state id="on_hold">
+      <onentry><send event="do.keep_quiet"/></onentry>
+    </state>
+    <state id="voicemail">
+      <onentry><send event="do.wait_for_beep"/></onentry>
+      <transition event="heard.beep" target="leave_message"/>
+      <transition event="heard.greeting_end" target="leave_message"/>
+    </state>
+    <state id="leave_message">
+      <onentry><send event="do.leave_message"/></onentry>
+      <transition event="sent.words" target="message_left"/>
+      <!-- Nothing heard while speaking changes course. -->
+      <transition event="heard.menu" target="leave_message"/>
+      <transition event="heard.screener" target="leave_message"/>
+      <transition event="heard.hold" target="leave_message"/>
+      <transition event="heard.voicemail" target="leave_message"/>
+      <transition event="heard.person" target="leave_message"/>
+    </state>
+    <state id="confirm_clinic">
+      <onentry><send event="do.ask_if_clinic"/></onentry>
+      <transition event="heard.yes" target="request_records"/>
+      <transition event="heard.person" target="confirm_clinic"/>
+    </state>
+    <state id="request_records">
+      <onentry><send event="do.ask_for_records"/></onentry>
+      <transition event="heard.accepted" target="reached"/>
+      <transition event="heard.person" target="request_records"/>
+    </state>
+  </state>
+  <final id="message_left"/>
+  <final id="reached"/>
+  <final id="failed"/>
+</scxml>

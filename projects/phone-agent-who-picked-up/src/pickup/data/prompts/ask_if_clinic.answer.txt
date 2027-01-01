@@ -1,0 +1,1 @@
+Hi, this is an automated assistant calling about a medical records request. Have I reached {clinic}?

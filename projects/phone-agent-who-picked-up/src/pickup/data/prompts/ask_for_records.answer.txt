@@ -1,0 +1,1 @@
+Hi, I'm an automated assistant requesting medical records for {patient}, date of birth {dob}, on behalf of their current care team; could {clinic} please send them over?
