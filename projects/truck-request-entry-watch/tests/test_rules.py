@@ -1,6 +1,6 @@
 import pytest
 
-from truckentry.rules import Rule, figures, judge, more_needed, upper_bound
+from truckentry.rules import Rule, figures, judge, more_needed, typed_value, upper_bound
 
 
 def find(world, slip, layout=None):
@@ -61,3 +61,11 @@ def test_the_policy_checkbox_moves_the_figures_under_the_first_rule(world, readi
     on = figures(world, readings, Rule())
     off = figures(world, readings, Rule(confirm=()))
     assert off["wrong"] > on["wrong"] and off["alone"] > on["alone"]
+
+
+def test_no_offered_answer_is_one_the_page_would_refuse(world, readings):
+    rule = Rule(value_limit=100_000, confirm=("vin", "year_make", "policy"))
+    for item in world["past"]:
+        for reason in judge(item, readings[item["id"]], rule, world):
+            for option in reason["options"]:
+                typed_value(reason["field"], str(option["value"]))

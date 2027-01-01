@@ -49,7 +49,7 @@ async function refresh() {
   } finally {
     if (mine === turn) {
       $("later").disabled = false;
-      $("later").textContent = "Six weeks later";
+      $("later").textContent = "Run 6 weeks of new requests";
     }
   }
 }
@@ -111,7 +111,7 @@ function outcome(doc) {
   const title = doc.decided ? "Entered after your decision" : wrong ? "Entered alone, and wrong" : "Entered alone by the agent";
   return el("div", { class: `card ${wrong ? "wrong" : "entered"}` },
     el("h2", {}, title),
-    el("p", { class: "small" }, "Read back from the client's system:"),
+    el("p", { class: "small" }, "Read back from the insurer's system:"),
     table(["Field", "Saved"], doc.entry.map((row) => el("tr", {},
       el("td", {}, row.name),
       el("td", row.right === null ? {} : { class: "miss" },
@@ -157,7 +157,7 @@ function later(report) {
         report.to_correct.length ? table(["Request", "Start date entered", "Sent"], report.to_correct.map((r) =>
           el("tr", {}, el("td", {}, el("a", { href: `/api/documents/${r.id}.pdf`, target: "_blank", rel: "noopener" }, r.id)),
             el("td", {}, r.entered), el("td", {}, r.received)))) : null,
-        el("h3", {}, "The client's system"),
+        el("h3", {}, "The insurer's system"),
         el("p", {}, `${report.requests} requests arrived. ${plural(sys.entries, "entry", "entries")} saved, ${sys.duplicates} double. ` +
           `${plural(sys.late, "answer")} came too late, and the agent read back before sending again. ` +
           `${plural(sys.resends, "request")} sent twice made no second entry. ${sys.corrections} corrected ones changed the entry and both versions are kept.`),
@@ -170,20 +170,20 @@ function draw(body) {
   $("f-person").textContent = f.person;
   $("f-wrong").textContent = f.wrong;
   $("f-hours").textContent = f.hours;
-  $("f-hours-label").textContent = `staff hours (all by hand: ${f.hours_by_hand})`;
+  $("f-hours-label").textContent = `staff hours for the ${f.cases} (all by hand: ${f.hours_by_hand})`;
   $("basis").textContent = `Counted over ${f.cases} past requests` +
     (f.added ? `, ${f.added} of them added by your decisions` : "") +
-    ". Made-up times: 10 minutes for each request a person handles, 4 for each one checked afterwards.";
+    ". Made-up times: 10 minutes for each request a person handles, 4 minutes for each re-check. The figure entered wrongly counts every wrong entry, before any re-check.";
   const b = body.bound;
   $("bound").textContent = `${b.wrong} wrong in ${b.seen} entered alone. With 95 of 100 certainty, as many as ${b.at_most} of 100 could be wrong. ` +
-    `Even none wrong in ${b.seen} would only show no more than ${b.if_none} of 100. The client's limit is ${b.limit} of 100 (made up): ` +
+    `Even none wrong in ${b.seen} would only show no more than ${b.if_none} of 100. The insurer's limit is ${b.limit} of 100 (made up): ` +
     (b.more ? `${b.more} more entries must be seen, none of them wrong, before it can be promised.` : "it can be promised.");
 
   const doc = body.shown;
   const select = $("show");
   const option = (r) => el("option", { value: r.id }, r.label);
   select.replaceChildren(
-    el("optgroup", { label: "Examples" }, ...body.examples.map((r) => option({ id: r.id, label: `${r.label} (${r.id})` }))),
+    el("optgroup", { label: "Examples" }, ...body.examples.map((r) => option({ id: r.id, label: `${r.label} (request ${r.id})` }))),
     el("optgroup", { label: "All past requests" }, ...body.requests.map(option)));
   const chosen = [...select.options].find((o) => o.value === doc.id);
   if (chosen) chosen.selected = true;
@@ -197,11 +197,11 @@ function draw(body) {
 }
 
 const TOUR = [
-  { text: "1 of 4. The client asks for the vehicle number to match their list. Watch the four figures.", spot: "confirm", button: "Tick it",
+  { text: "1 of 4. The insurer asks for the vehicle number to match its own records. Watch the four figures.", spot: "confirm", button: "Tick it",
     act: () => { document.querySelector('#confirm input[value="vin"]').checked = true; return refresh(); } },
   { text: "2 of 4. Next, a request whose wrong vehicle number still passes the check digit. Under your rule it waits for a person.", spot: "outcome", button: "Show it",
     act: () => { state.show = last.examples[1].id; return refresh(); } },
-  { text: "3 of 4. Now run six more weeks of requests under your rule.", spot: "later", button: "Six weeks later",
+  { text: "3 of 4. Now run six more weeks of requests under your rule.", spot: "later", button: "Run 6 weeks",
     act: () => { state.later = true; return refresh(); } },
   { text: "4 of 4. One broker changed its form. See when it was noticed and what has to be corrected. Then try a random check of 0 or 20.", spot: "later-out", button: "Close" },
 ];

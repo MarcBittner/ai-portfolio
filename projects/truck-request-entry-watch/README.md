@@ -10,20 +10,20 @@
 ![Claude, recorded answers](https://img.shields.io/badge/Claude-recorded_answers-D97757)
 
 An insurer gets emails from brokers asking to add a truck to a company's policy. Someone has to type each one into the policy system.
-This app lets the client set the rule for what an agent (a program that reads and types) may enter alone, shows what the rule costs and lets through, and shows how a later fault is caught.
+This app lets the insurer set the rule for what an agent (a program that reads and types) may enter alone, shows what the rule costs and lets through, and shows how a later fault is caught.
 
 **Live demo: [truck-request-entry-watch.demo.tanglement.ai](https://truck-request-entry-watch.demo.tanglement.ai)**
 
-The client, brokers, trucks and letters are all made up.
+The insurer, brokers, trucks and letters are all made up.
 
 ![The rule, the four figures and one request sent to a person](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/truck-request-entry-watch/docs/screenshot.png)
 
 ## Try it
 
-1. Press **Reset sample data**. Of 120 past requests, 73 are entered alone, 47 go to a person and 4 are entered wrongly. The person's work takes 8 hours, against 20 by hand.
+1. Press **Start over**. Of 120 past requests, 73 are entered alone, 47 go to a person and 4 are entered wrongly. The person's work takes 8 hours, against 20 by hand.
 2. Tick **Vehicle number (VIN, the truck's serial)**. The figures move to 72, 48 and 3.
-3. Under **Show**, pick **A slip the check digit misses**. The number passes its own sum, but the client's vehicle list does not have it. Press the **Enter** button for the number **in the vehicle list**. The count becomes 121 past requests.
-4. Press **Six weeks later**. Broker C has changed its form. It is noticed at the 4th request on the new form, after 3 wrong entries. Only Broker C stops.
+3. Under **Show**, pick **A slip the check digit misses**. The number passes its own sum, but the insurer's vehicle list does not have it. Press the **Enter** button for the number **in the vehicle list**. The count becomes 121 past requests.
+4. Press **Run 6 weeks of new requests**. Broker C has changed its form. It is noticed at the 4th request on the new form, after 3 wrong entries. Only Broker C stops.
 5. Set **Of 100 entered alone, a person checks** to 20. A person's check then finds it at the 2nd request, after 2 wrong entries.
 
 **Tour in 4 steps** on the page walks the same path.

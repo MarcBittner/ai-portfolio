@@ -51,6 +51,8 @@ def judge(item: dict, reading: dict, rule: Rule, world: dict) -> list[dict]:
                                        "options": []})
         entry["why"].append(why)
         for option in options:
+            if field == "vin" and not vins.is_valid(option["value"] or ""):
+                continue
             if option["value"] is not None and option["value"] not in [o["value"] for o in entry["options"]]:
                 entry["options"].append(option)
 
@@ -97,7 +99,7 @@ def judge(item: dict, reading: dict, rule: Rule, world: dict) -> list[dict]:
                  _option("policy", got["policy"], "on the request"), _option("policy", theirs, "policy list"))
 
     if got["value"] is not None and got["value"] > rule.value_limit:
-        flag("value", f"It is above the client's limit of ${rule.value_limit:,}.", "Is this value right?",
+        flag("value", f"It is above the insurer's limit of ${rule.value_limit:,}.", "Is this value right?",
              _option("value", got["value"], "on the request"))
 
     if got["start_date"]:
