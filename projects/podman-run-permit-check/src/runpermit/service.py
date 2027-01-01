@@ -46,7 +46,8 @@ def generate(name: str, text: str) -> tuple[str | None, str | None]:
     program = quadlet_path()
     if not program:
         return None, "Podman's generator is not installed here, so no file can be passed."
-    with tempfile.TemporaryDirectory() as folder:
+    with tempfile.TemporaryDirectory() as made:
+        folder = os.path.realpath(made)  # the generator prints resolved paths
         Path(folder, f"{name}.container").write_text(text)
         try:
             done = subprocess.run([program, "-dryrun", "-user"], env={"QUADLET_UNIT_DIRS": folder},

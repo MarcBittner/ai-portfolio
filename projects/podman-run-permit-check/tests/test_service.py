@@ -38,6 +38,15 @@ def test_podman_refusing_a_file_is_passed_on():
     assert "/tmp" not in error
 
 
+def test_a_temp_folder_behind_a_link_does_not_show(tmp_path, monkeypatch):
+    (tmp_path / "real").mkdir()
+    (tmp_path / "link").symlink_to(tmp_path / "real")
+    monkeypatch.setattr(service.tempfile, "tempdir", str(tmp_path / "link"))
+    req = passing(samples.SAMPLES[0])
+    unit, error = service.generate(req.name, service.container_file(req))
+    assert error is None and str(tmp_path) not in unit
+
+
 def test_without_the_generator_nothing_passes(monkeypatch):
     monkeypatch.setattr(service, "quadlet_path", lambda: None)
     unit, error = service.generate("x", "[Container]\nImage=a\n")
