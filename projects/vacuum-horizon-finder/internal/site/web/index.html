@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vacuum horizon finder</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <p class="brand">Vacuum horizon finder</p>
+  <p>For the engineer on call for Postgres. VACUUM runs, and the dead rows stay. This finds who keeps them, in which order to release them, and what that costs.</p>
+</header>
+<main>
+  <div class="bar">
+    <div class="question" role="group" aria-label="Question">
+      <button type="button" data-goal="space">Why does my table not shrink?</button>
+      <button type="button" data-goal="freeze">Why does the transaction ID age not fall?</button>
+    </div>
+    <button type="button" id="reset" class="quiet">Reset sample data</button>
+  </div>
+  <p id="message" role="status"></p>
+  <div id="lab"></div>
+  <section id="own">
+    <h2>Check your own database</h2>
+    <p>Run <a href="snapshot.sql" target="_blank" rel="noopener">this read-only query</a> on your primary and paste the line it returns. It holds names of roles, applications, tables and slots, and no query text. Your snapshot is checked and then forgotten.</p>
+    <pre>psql -XAt -d yourdb -f snapshot.sql</pre>
+    <label for="primary">Snapshot of the primary</label>
+    <textarea id="primary" rows="4" spellcheck="false" placeholder='{"v" : 1, "database" : ...}'></textarea>
+    <label for="replica">Snapshot of the replica, if a replica is to blame (optional)</label>
+    <textarea id="replica" rows="2" spellcheck="false"></textarea>
+    <label for="goal">Question</label>
+    <select id="goal">
+      <option value="space">Why does my table not shrink?</option>
+      <option value="freeze">Why does the transaction ID age not fall?</option>
+    </select>
+    <div class="row">
+      <button type="button" id="check">Check this snapshot</button>
+      <button type="button" id="example" class="quiet">Load an example</button>
+    </div>
+    <p id="own-message" role="status"></p>
+    <div id="own-result"></div>
+  </section>
+</main>
+<footer>The shop, its orders and every session are invented. The two Postgres servers are real and run beside this page. All visitors share them.</footer>
+</body>
+</html>
