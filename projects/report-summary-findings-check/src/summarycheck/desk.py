@@ -57,6 +57,8 @@ class Desk:
         if sentence in self.report.readings:
             return self.report.readings[sentence], "recorded"
         if sentence not in self.cache:
+            if len(self.cache) >= 100:
+                self.cache.clear()
             if os.environ.get("LLM_GATEWAY_URL") and not BUDGET.take():
                 self.cache[sentence] = read.rules_read(sentence), "rules"
             else:
@@ -139,6 +141,8 @@ class Desk:
         if remark is None:
             raise Refused(409, "That remark is about wording that has changed. Read the report again.")
         if action == "refuse":
+            if len(self.decisions) >= 100:
+                self.decisions.clear()
             self.decisions[remark_id] = "refused"
             index = remark["summary"]
             wording = self.summary[index] if index is not None else self.findings[remark["findings"][0]]

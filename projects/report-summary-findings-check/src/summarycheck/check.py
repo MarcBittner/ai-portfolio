@@ -125,7 +125,7 @@ def judge(claim, facts):
         else:
             told = f"the findings say {' and '.join(sorted(sides - {'none'}))}"
         says = "both sides" if side == "both" else side
-        return "side", f"The side differs: the summary says {says}, {told}.", indices(seen)
+        return "side", f"The summary says {says}, {told}.", indices(seen)
     matched = [(i, f) for i, f in seen if overlaps(side, f["side"])]
 
     if claim["status"] == "uncertain" and not maybe:
@@ -140,12 +140,12 @@ def judge(claim, facts):
         if mm(size) in allowed:
             continue
         if size["when"] == "now" and mm(size) in before:
-            message = f"The size differs: {shown(size)} is the earlier measurement, not the current one."
+            message = f"{shown(size)} is the earlier measurement, not the current one."
         elif not now and not before:
             message = f"The summary gives {shown(size)}. The findings give no size."
         else:
             found = " or ".join(shown(s) for _, f in matched for s in f["sizes"] if s["when"] == size["when"])
-            message = f"The size differs: the summary says {shown(size)}, the findings say {found or 'otherwise'}."
+            message = f"The summary says {shown(size)}, the findings say {found or 'otherwise'}."
         return "size", message, indices(matched)
     return None, "", indices(matched)
 

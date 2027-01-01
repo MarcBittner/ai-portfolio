@@ -48,7 +48,7 @@ async def limits(request: Request, call_next):
             return JSONResponse({"detail": "The text sent is too long."}, status_code=413)
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["Content-Security-Policy"] = "default-src 'self'; style-src 'self' 'unsafe-inline'"
+    response.headers["Content-Security-Policy"] = "default-src 'self'; img-src 'self' data:"
     return response
 
 
