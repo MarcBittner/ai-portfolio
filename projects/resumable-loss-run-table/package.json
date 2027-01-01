@@ -1,22 +1,22 @@
 {
   "name": "resumable-loss-run-table",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "private": true,
+  "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p web/tsconfig.json --noEmit",
+    "build": "tsc -p tsconfig.json && tsc -p web/tsconfig.json && cp web/index.html web/style.css dist/web/",
+    "test": "vitest run --testTimeout=120000 --hookTimeout=120000",
+    "start": "node dist/server.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
     "@dbos-inc/dbos-sdk": "^5.9.0",
     "pg": "^8.23.1"
   },
   "devDependencies": {
-    "@types/node": "^26.6.12",
+    "@types/node": "^22.20.8",
     "@types/pg": "^8.23.1",
-    "typescript": "^7.1.2",
+    "typescript": "~5.9",
     "vitest": "^5.1.2"
   }
 }
