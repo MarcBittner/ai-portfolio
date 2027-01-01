@@ -1,0 +1,18 @@
+entity Role;
+entity Member;
+entity Claim;
+entity Examiner in [Role] { claims: Set<Claim>, members: Set<Member> };
+
+action ReadNote appliesTo {
+  principal: [Examiner], resource: [Claim], context: { label: String }
+};
+action ReadRecord appliesTo {
+  principal: [Examiner], resource: [Member], context: { label: String, open_member: Member }
+};
+action SendToModel appliesTo {
+  principal: [Examiner], resource: [Claim],
+  context: { label: String, kind: String, fields: Set<String>, contract_signed: Bool }
+};
+action ChangeClaim appliesTo {
+  principal: [Examiner], resource: [Claim], context: { label: String, change: String, confirmed?: String }
+};
