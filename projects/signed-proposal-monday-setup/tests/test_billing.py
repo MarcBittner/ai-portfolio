@@ -66,3 +66,8 @@ def test_invoices_and_line_items_add_up_to_the_total_to_the_cent():
         total = contract_total(t)
         assert sum(r.amount for r in rows) == total
         assert sum(i.price * i.months for i in line_items(t)) == total
+
+
+def test_a_split_setup_fee_does_not_split_the_monthly_line_item():
+    items = line_items(terms(setup=D("1500"), setup_second=2))
+    assert [(i.recurring, i.months) for i in items] == [(True, 12), (False, 1), (False, 1)]

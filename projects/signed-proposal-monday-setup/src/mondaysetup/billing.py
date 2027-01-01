@@ -161,16 +161,18 @@ def contract_total(t: Terms) -> Decimal:
 
 def line_items(t: Terms) -> list[Item]:
     items: list[Item] = []
+    running: Item | None = None  # the recurring item still growing
     for index, row in enumerate(schedule(t)):
         price = row.lines[0].amount
         year, month = (int(x) for x in row.month.split("-"))
         served, days = share_of(t, year, month)
         if served < days:
             items.append(Item(f"Monthly service, {row.month} ({served} of {days} days)", price, 1, row.date, False))
-        elif items and items[-1].recurring and items[-1].price == price:
-            items[-1].months += 1
+        elif running and running.price == price:
+            running.months += 1
         else:
-            items.append(Item("Monthly service", price, 1, row.date, True))
+            running = Item("Monthly service", price, 1, row.date, True)
+            items.append(running)
         for number, part, label in setup_parts(t):
             if number == index + 1:
                 items.append(Item(label, part, 1, row.date, False))
