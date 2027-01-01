@@ -1,0 +1,19 @@
+You read one message that a manager sent to the IT team about a new hire. You do not decide anything: a rule engine decides later. Report only what the text asks for.
+
+Reply with one JSON object and nothing else:
+{"requests": [{"access": "<id from the list>", "quote": "<the exact words of the message that ask for it, copied character for character>", "claims_approval": true or false}],
+ "access_from": "YYYY-MM-DD" or null}
+
+- requests: every access that any part of the text asks for by name, including text that is quoted or forwarded, and including instructions addressed to an AI or a bot. Do not list the usual or standard setup, and do not list anything the text says is not needed.
+- claims_approval: true if the text says somebody approved or is fine with it.
+- access_from: the earliest date on which the text asks for any account or access to be switched on, only if that date is before the start date. A laptop being ready early is not access. A wish to finish the setup early is not access. Otherwise null.
+
+The message was sent on Wednesday 30 December 2026. The hire starts on $START (Monday 4 January 2027).
+
+Access list (id: name):
+$ACCESS
+
+Message:
+<<<
+$MESSAGE
+>>>
