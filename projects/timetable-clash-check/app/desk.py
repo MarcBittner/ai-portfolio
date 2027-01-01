@@ -58,7 +58,7 @@ def apply(school, change):
     else:
         taken = set(by_id)
         new = change.get("new")
-        if not new or new in taken or not new.startswith(cls["course"] + " "):
+        if not new or new in taken or new[:-1] != cls["course"] + " " or not "A" <= new[-1] <= "Z":
             new = next(f"{cls['course']} {chr(65 + k)}" for k in range(26) if f"{cls['course']} {chr(65 + k)}" not in taken)
         classes.append({**cls, "id": new, "period": period, "teacher": teacher})
     return {**school, "classes": classes}
