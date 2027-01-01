@@ -1,0 +1,25 @@
+models:
+  - name: stg_events
+    columns:
+      - name: event_type
+        data_tests: [not_null]
+      - name: user_id
+        data_tests: [not_null]
+      - name: insert_id
+        data_tests: [not_null, unique]
+      - name: matter_topic
+        description: What the person's document is about. Not for analysts.
+        config:
+          meta:
+            restricted: true
+  - name: stg_bills
+    data_tests:
+      - one_row_per_bill_and_status
+    columns:
+      - name: bill_id
+        data_tests: [not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [paid, declined, refunded, card_refused]

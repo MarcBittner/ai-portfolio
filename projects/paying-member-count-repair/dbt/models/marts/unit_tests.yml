@@ -1,0 +1,110 @@
+# The traps, written by hand with their right answers before the models.
+unit_tests:
+  - name: a_membership_and_a_document_within_a_minute_are_one_member
+    model: fct_first_paid_bills
+    given:
+      - input: ref('stg_bills')
+        rows:
+          - {bill_id: b1, status: paid, user_id: a, product: document, bill_time_utc: "2025-12-03 18:00:00"}
+          - {bill_id: b2, status: paid, user_id: a, product: membership, bill_time_utc: "2025-12-03 18:00:40"}
+    expect:
+      rows:
+        - {user_id: a, bill_id: b2, refunded: false}
+
+  - name: a_first_bill_refunded_next_day_still_makes_a_member
+    model: fct_first_paid_bills
+    given:
+      - input: ref('stg_bills')
+        rows:
+          - {bill_id: b1, status: paid, user_id: a, product: membership, bill_time_utc: "2025-12-03 18:00:00"}
+          - {bill_id: b1, status: refunded, user_id: a, product: membership, bill_time_utc: "2025-12-04 18:00:00"}
+    expect:
+      rows:
+        - {user_id: a, bill_id: b1, refunded: true}
+
+  - name: a_bill_at_half_past_eleven_pacific_on_december_31_is_december
+    model: fct_first_paid_bills
+    given:
+      - input: ref('stg_bills')
+        rows:
+          - {bill_id: b1, status: paid, user_id: a, product: membership, bill_time_utc: "2026-01-01 07:30:00"}
+    expect:
+      rows:
+        - {user_id: a, paid_date_pacific: "2025-12-31"}
+
+  - name: a_card_refused_then_accepted_counts_once_from_the_paid_bill
+    model: fct_first_paid_bills
+    given:
+      - input: ref('stg_bills')
+        rows:
+          - {bill_id: c1, status: card_refused, user_id: a, product: membership, bill_time_utc: "2025-12-03 18:00:00"}
+          - {bill_id: b1, status: declined, user_id: a, product: membership, bill_time_utc: "2025-12-10 18:00:00"}
+          - {bill_id: b2, status: paid, user_id: a, product: membership, bill_time_utc: "2025-12-11 18:00:00"}
+    expect:
+      rows:
+        - {user_id: a, bill_id: b2}
+
+  - name: a_person_who_left_and_came_back_is_not_new_again
+    model: fct_first_paid_bills
+    given:
+      - input: ref('stg_bills')
+        rows:
+          - {bill_id: b1, status: paid, user_id: a, product: membership, bill_time_utc: "2025-08-03 18:00:00"}
+          - {bill_id: b2, status: paid, user_id: a, product: membership, bill_time_utc: "2025-12-09 18:00:00"}
+    expect:
+      rows:
+        - {user_id: a, bill_id: b1, paid_date_pacific: "2025-08-03"}
+
+  - name: the_same_bill_reported_twice_is_one_bill
+    model: stg_bills
+    given:
+      - input: source('raw', 'bills')
+        rows:
+          - {report_id: r1, bill_id: b1, status: paid, user_id: a, product: membership, amount_cents: 3999, bill_time: "2025-12-03 18:00:00", reported_at: "2025-12-03 18:00:02"}
+          - {report_id: r2, bill_id: b1, status: paid, user_id: a, product: membership, amount_cents: 3999, bill_time: "2025-12-03 18:00:00", reported_at: "2025-12-03 18:05:00"}
+    expect:
+      rows:
+        - {bill_id: b1, status: paid, reports: 2}
+
+  - name: the_walk_gives_each_person_one_cause_in_a_fixed_order
+    model: fct_gap_walk
+    given:
+      - input: ref('stg_events')
+        rows:
+          # kept: paid in December, new checkout sent twice
+          - {event_type: Membership Started, user_id: kept, event_time_utc: "2025-12-02 18:00:00"}
+          - {event_type: Membership Started, user_id: kept, event_time_utc: "2025-12-02 18:00:05"}
+          # refused: also a former member, refusal comes first
+          - {event_type: Membership Started, user_id: refused, event_time_utc: "2025-12-02 18:00:00"}
+          - {event_type: Membership Started, user_id: before, event_time_utc: "2025-12-02 18:00:00"}
+          - {event_type: Membership Started, user_id: january, event_time_utc: "2025-12-28 18:00:00"}
+          - {event_type: Membership Started, user_id: nobill, event_time_utc: "2025-12-02 18:00:00"}
+          # arrived nine days late, belongs to December by its own time
+          - {event_type: Membership Started, user_id: late, event_time_utc: "2025-12-29 18:00:00", received_at_utc: "2026-01-07 18:00:00"}
+      - input: ref('fct_trials')
+        rows:
+          - {user_id: kept, trial_date_pacific: "2025-12-02"}
+          - {user_id: before, trial_date_pacific: "2025-12-02"}
+          - {user_id: january, trial_date_pacific: "2025-12-28"}
+          - {user_id: nobill, trial_date_pacific: "2025-12-02"}
+          - {user_id: late, trial_date_pacific: "2025-12-29"}
+          - {user_id: november, trial_date_pacific: "2025-11-27"}
+      - input: ref('fct_first_paid_bills')
+        rows:
+          - {user_id: kept, paid_date_pacific: "2025-12-09"}
+          - {user_id: refused, paid_date_pacific: "2025-08-01"}
+          - {user_id: before, paid_date_pacific: "2025-08-01"}
+          - {user_id: january, paid_date_pacific: "2026-01-04"}
+          - {user_id: november, paid_date_pacific: "2025-12-04"}
+      - input: ref('stg_bills')
+        rows:
+          - {bill_id: c1, status: card_refused, user_id: refused, product: membership, bill_time_utc: "2025-12-02 18:00:00"}
+    expect:
+      rows:
+        - {user_id: kept, messages: 2, in_finance: 1, cause: kept}
+        - {user_id: refused, messages: 1, in_finance: 0, cause: card_refused}
+        - {user_id: before, messages: 1, in_finance: 0, cause: member_before}
+        - {user_id: january, messages: 1, in_finance: 0, cause: bill_in_january}
+        - {user_id: nobill, messages: 1, in_finance: 0, cause: no_bill_paid}
+        - {user_id: late, messages: 1, in_finance: 0, cause: no_bill_paid}
+        - {user_id: november, messages: 0, in_finance: 1, cause: trial_november}

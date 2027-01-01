@@ -1,0 +1,27 @@
+semantic_models:
+  - name: first_paid_bills
+    model: ref('fct_first_paid_bills')
+    defaults:
+      agg_time_dimension: paid_date
+    entities:
+      - name: member
+        type: primary
+        expr: user_id
+    dimensions:
+      - name: paid_date
+        type: time
+        expr: paid_date_pacific
+        type_params:
+          time_granularity: day
+    measures:
+      - name: members_with_a_first_paid_bill
+        agg: count_distinct
+        expr: user_id
+
+metrics:
+  - name: paying_members
+    label: Paying members
+    description: People whose first bill after the trial was paid, by the Pacific day of that bill. Each person once.
+    type: simple
+    type_params:
+      measure: members_with_a_first_paid_bill

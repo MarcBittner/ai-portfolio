@@ -1,0 +1,9 @@
+[
+ "stg_bills",
+ "fct_first_paid_bills",
+ "stg_events",
+ "fct_trials",
+ "fct_gap_walk",
+ "fct_membership_paid_events",
+ "metricflow_time_spine"
+]

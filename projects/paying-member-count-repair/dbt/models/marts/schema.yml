@@ -1,0 +1,48 @@
+models:
+  - name: fct_first_paid_bills
+    description: >
+      One row for each person who has paid a first membership bill. A person became a paying member
+      on the day of that bill, Pacific time, and counts once.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: user_id
+        data_type: varchar
+        constraints:
+          - type: not_null
+        data_tests: [unique, not_null]
+      - name: bill_id
+        data_type: varchar
+        data_tests: [unique, not_null]
+      - name: paid_at_utc
+        data_type: timestamp
+      - name: paid_date_pacific
+        data_type: date
+        data_tests: [not_null]
+      - name: refunded
+        data_type: boolean
+  - name: fct_trials
+    description: Free trials begun. Kept under their own name because marketing needs them.
+    columns:
+      - name: user_id
+        data_tests: [unique, not_null]
+  - name: fct_gap_walk
+    columns:
+      - name: user_id
+        data_tests: [unique, not_null]
+      - name: cause
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [kept, trial_november, card_refused, member_before, bill_in_january, no_bill_paid]
+  - name: fct_membership_paid_events
+    columns:
+      - name: insert_id
+        data_tests: [unique, not_null]
+  - name: metricflow_time_spine
+    time_spine:
+      standard_granularity_column: date_day
+    columns:
+      - name: date_day
+        granularity: day
