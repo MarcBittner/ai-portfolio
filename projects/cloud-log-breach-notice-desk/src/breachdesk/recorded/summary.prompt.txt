@@ -1,0 +1,38 @@
+Write a summary of at most 180 words for the executives of the software firm that holds the records, ending with what they must decide.
+Use only the facts below. Every number, date and time must be copied exactly as written there, with digits, and dates written like 'November 10, 2026'. Do not write numbers as words. Include the count of clients, the day discovered and every date by which someone must be told. Promise nothing and give no reassurance the facts do not state: the logs cannot show what was done with the files. Plain English, US spelling, no headings, no markdown.
+
+Facts:
+{
+ "verdict": "Treat as a breach: 612 clients of 3 agencies",
+ "day_discovered": "November 10, 2026",
+ "first_sign_in_utc": "01:38",
+ "alarm_utc": "02:10",
+ "what_happened": "An account signed in from a new country without a second factor, gave itself access to all agencies' files, listed the storage keys and downloaded client files.",
+ "rules": "45 CFR 164.404, 164.406, 164.408, 164.410",
+ "clients_counted": 612,
+ "agencies_affected": 3,
+ "agencies": [
+  {
+   "agency": "Larkspur Home Support",
+   "clients_counted": 538,
+   "we_tell_the_agency_by": "November 15, 2026",
+   "clients_must_be_told_by": "January 9, 2027",
+   "hhs_by": "January 9, 2027",
+   "media_by": "January 9, 2027"
+  },
+  {
+   "agency": "Tamarack Day Services",
+   "clients_counted": 51,
+   "we_tell_the_agency_by": "November 13, 2026",
+   "clients_must_be_told_by": "January 9, 2027",
+   "hhs_by": "March 1, 2027"
+  },
+  {
+   "agency": "Osprey Family Care",
+   "clients_counted": 23,
+   "we_tell_the_agency_by": "November 25, 2026",
+   "clients_must_be_told_by": "January 9, 2027",
+   "hhs_by": "March 1, 2027"
+  }
+ ]
+}

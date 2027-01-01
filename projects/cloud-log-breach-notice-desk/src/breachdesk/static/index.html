@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breach notice desk</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+<header>
+  <p class="kicker">After a security alarm · made-up data</p>
+  <h1>An account downloaded client files at night. Who must be told?</h1>
+  <p class="alarm" id="alarm">Reading the alarm…</p>
+  <div class="inout">
+    <p><b>Goes in (already loaded):</b> two days of activity logs (sign-ins, file downloads, permission changes), a list of which file holds whose records, and the staff list.</p>
+    <p><b>Comes out:</b> whether it is a breach under HIPAA, the US health privacy law (health information seen or taken by someone not allowed to), whose records, and the last day to tell each agency, the people it cares for, the US health department and, above 500 people in one state, the news media.</p>
+  </div>
+  <button class="primary" id="run" type="button">Work out who must be told</button>
+  <p class="small">A work aid, not legal advice. Agencies, people, addresses and logs are all made up.</p>
+</header>
+
+<div id="results" hidden>
+<section id="s1">
+  <div class="verdict" id="verdict" role="status"></div>
+  <p class="small" id="changed"></p>
+  <h2>Last day to tell each party</h2>
+  <p class="small" id="dates"></p>
+  <div class="scroll"><table id="clocks"><thead><tr><th>Who tells whom</th><th>Last day</th><th>Days left</th></tr></thead><tbody></tbody></table></div>
+  <ul class="notes" id="notes"></ul>
+  <h2>What the account did</h2>
+  <p class="small">Open a line to see the query that found it and the log rows. Times are UTC.</p>
+  <ol class="timeline" id="timeline"></ol>
+</section>
+
+<section id="s2">
+  <h2>What turned out to be true?</h2>
+  <p class="small">Change what your investigation established, then count again.</p>
+  <form id="facts">
+    <label>Were the files encrypted by the app, with a key the intruder did not get?
+      <select name="encrypted">
+        <option value="none">No: the downloads were readable</option>
+        <option value="all">Yes: all files</option>
+        <option value="larkspur">Only Larkspur's files</option>
+        <option value="tamarack">Only Tamarack's files</option>
+        <option value="osprey">Only Osprey's files</option>
+      </select></label>
+    <label>Who was reading?
+      <select name="reader">
+        <option value="outsider">Someone who should not have the account</option>
+        <option value="nurse">The Larkspur nurse, acting in good faith</option>
+      </select></label>
+    <label>Did every download finish?
+      <select name="download">
+        <option value="as_logged">Count every read in the log</option>
+        <option value="broke_off">No: the cut-short ones cannot be opened</option>
+      </select></label>
+    <label>When did someone see the alarm?
+      <select name="noticed">
+        <option value="next_morning">The same morning</option>
+        <option value="nine_days">Nine days later</option>
+      </select></label>
+    <fieldset>
+      <legend>The four risk factors. A breach is presumed unless a person shows a low probability that the information was compromised.</legend>
+      <div id="factors"></div>
+      <label class="check"><input type="checkbox" name="conclude_low" id="conclude"> I conclude the probability of compromise is low</label>
+      <p class="small" id="whyoff"></p>
+    </fieldset>
+    <button class="primary" type="submit">Assess again</button>
+  </form>
+</section>
+
+<section id="s3">
+  <h2>Contain: replay the same night</h2>
+  <p class="small">Choose steps. The replay applies them 20 minutes after the alarm and shows which downloads would still have gone through, and what honest night work they would have stopped.</p>
+  <form id="steps">
+    <div id="steplist"></div>
+    <button class="primary" type="submit" id="replay" disabled>Replay the night</button>
+    <p class="small" id="replaywhy">Choose at least one step.</p>
+  </form>
+  <div id="replayout" aria-live="polite"></div>
+</section>
+
+<section id="s4">
+  <h2>What goes out</h2>
+  <p class="small">Every number and date comes from the count above.</p>
+  <div class="row">
+    <button type="button" id="summary">Write the executive summary</button>
+    <select id="agency" aria-label="Agency for the letter"></select>
+    <button type="button" id="letter">Write the agency letter</button>
+  </div>
+  <div id="draftout" aria-live="polite"></div>
+</section>
+
+<footer>
+  <button type="button" id="reset">Reset sample data</button>
+  <p class="small">Rules:
+    <a href="https://www.law.cornell.edu/cfr/text/45/164.402">164.402 (what a breach is)</a>,
+    <a href="https://www.law.cornell.edu/cfr/text/45/164.404">164.404 (telling individuals)</a>,
+    <a href="https://www.law.cornell.edu/cfr/text/45/164.406">164.406 (media)</a>,
+    <a href="https://www.law.cornell.edu/cfr/text/45/164.408">164.408 (HHS, the US health department)</a>,
+    <a href="https://www.law.cornell.edu/cfr/text/45/164.410">164.410 (a supplier telling its customer)</a>.
+    Incident response guidance: <a href="https://nvlpubs.nist.gov/nistpubs/specialpublications/nist.sp.800-61r3.pdf">NIST SP 800-61r3</a>.
+    A law enforcement request to delay notice (164.412) is not covered here. State laws are not covered.</p>
+</footer>
+</div>
+<p class="error" id="error" role="alert" hidden></p>
+</main>
+<div id="tour" hidden><span id="tourtext"></span><button type="button" id="tournext">Next</button></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
