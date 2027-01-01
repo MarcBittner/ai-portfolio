@@ -6,6 +6,7 @@ import re
 import time
 import urllib.request
 from collections import deque
+from http.client import HTTPException
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, StringConstraints, ValidationError, field_validator
@@ -56,11 +57,12 @@ def words(pattern: str, text: str) -> set[str]:
     return set(re.findall(pattern, text.lower()))
 
 
-def parse(text: str | None) -> Facts:
-    return Facts.model_validate_json(re.sub(r"^\s*```(?:json)?|```\s*$", "", text or ""))
+def parse(text: object) -> Facts:
+    """A gateway may send a list or nothing where text belongs; that fails like any other wrong form."""
+    return Facts.model_validate_json(re.sub(r"^\s*```(?:json)?|```\s*$", "", text if isinstance(text, str) else ""))
 
 
-def problem(text: str | None, facts: Facts) -> str:
+def problem(text: object, facts: Facts) -> str:
     """Why a model draft may not be shown, or an empty string."""
     try:
         draft = parse(text)
@@ -88,7 +90,7 @@ def problem(text: str | None, facts: Facts) -> str:
     return ""
 
 
-def ask(facts: Facts, visitor: str) -> str | None:
+def ask(facts: Facts, visitor: str) -> object:
     body = {
         "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": facts.model_dump_json()}],
         "max_tokens": 1200,
@@ -117,9 +119,9 @@ def write(facts: Facts, visitor: str = "") -> dict:
     calls.append(now)
     try:
         text = ask(facts, visitor)
-    except (OSError, ValueError, KeyError, IndexError, TypeError):
+    except (OSError, HTTPException, ValueError, KeyError, IndexError, TypeError):
         return rules("The model did not answer.")
     if why := problem(text, facts):
         return rules(f"A model draft was refused: {why}.")
-    return {"source": "model", "reason": "Each number, status and claim was checked against the results.",
+    return {"source": "model", "reason": "Code checked its numbers and statuses against the results. Read the wording yourself before you send it.",
             "note": parse(text).model_dump()}

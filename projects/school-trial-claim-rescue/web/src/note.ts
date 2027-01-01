@@ -20,10 +20,11 @@ const LEAD = { stands: "This promise stands.", limits: "We can keep this within 
 export function noteFor(now: Result, r: Result, plan: string[], s: Settings): NoteFacts {
   const a = now.schools;
   const after = plan.length ? ` If the steps below succeed, that chance becomes ${pct(r.power)}, and ${RATING_TEXT[r.rating]}.` : "";
+  const over = r.cost - s.budget;
   return {
     opening: `Week ${s.nowWeek} of ${s.testWeek}. ${a.lostTool} of ${a.tool} tool schools and ${a.lostComparison} of ${a.comparison} comparison schools have left the study. As the trial stands, ${RATING_TEXT[now.rating]} by our working estimate. Its chance of finding the expected effect is ${pct(now.power)}; the proposal planned ${pct(now.planned.power)}.${after}`,
     claims: r.claims.map((c) => ({ id: c.id, name: CLAIM_NAME[c.id], status: c.status, text: `${LEAD[c.status]} ${c.say}` })),
-    plan: plan.length ? `What we propose, for ${money(r.cost)} of ${money(s.budget)}: ${plan.join(" ")}` : "We propose no repair yet.",
+    plan: plan.length ? `What we propose, for ${money(r.cost)}${over > 0 ? `, which is ${money(over)} more than the ${money(s.budget)} we have` : ` of ${money(s.budget)}`}: ${plan.join(" ")}` : "We propose no repair yet.",
   };
 }
 

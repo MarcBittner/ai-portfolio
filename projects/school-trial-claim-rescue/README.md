@@ -41,7 +41,7 @@ The trial, schools, students, costs and effects are invented.
 
 - **The model only rewords.** Statuses, numbers and advice are computed in `web/src/engine.ts` and `web/src/advise.ts` before a model is asked. The limit: it sees the finished sentences, not the data behind them.
 - **Code checks the draft before you see it.** In each paragraph the numbers must match the original, a lost promise must read "cannot keep", and words such as "proves" are refused. The limit: these are word checks. Two numbers could swap places, and a false sentence without a number could pass.
-- **The page says who wrote the note.** With no model, a failed call or a refused draft, you get the rule-based text and the reason.
+- **The page says who wrote the note.** With no model, a failed call or a refused draft, you get the rule-based text and the reason. The limit: it does not name the model.
 - **Leaving schools out is not advised.** The search skips it, and the rating is capped when you do it by hand. The limit: the page cannot see a reason from before assignment that would make it fair.
 
 ![After the search: the main result stands, with the reason for each repair](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/school-trial-claim-rescue/docs/detail.png)

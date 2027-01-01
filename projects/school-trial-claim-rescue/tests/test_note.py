@@ -1,5 +1,6 @@
 import json
 import threading
+from http.client import BadStatusLine
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
@@ -102,6 +103,8 @@ def test_a_good_model_draft_is_used(client, gateway, monkeypatch):
     ({"status": 500}, "did not answer"),
     ({"status": 429}, "did not answer"),
     ({"content": None}, "not in the form"),
+    ({"content": [{"type": "text", "text": "Hello"}]}, "not in the form"),
+    ({"content": 7}, "not in the form"),
 ])
 def test_a_bad_or_failing_model_gives_the_rules(client, gateway, monkeypatch, change, why):
     monkeypatch.setenv("LLM_GATEWAY_URL", gateway["url"])
@@ -111,7 +114,7 @@ def test_a_bad_or_failing_model_gives_the_rules(client, gateway, monkeypatch, ch
     assert r.json()["source"] == "rules" and why in r.json()["reason"]
 
 
-@pytest.mark.parametrize("url", ["http://127.0.0.1:9", "nonsense"])
+@pytest.mark.parametrize("url", ["http://127.0.0.1:9", "nonsense", "http://a bad host"])
 def test_a_dead_address_gives_the_rules(client, monkeypatch, url):
     monkeypatch.setenv("LLM_GATEWAY_URL", url)
     d = client.post("/api/note", json=FACTS).json()
@@ -129,6 +132,21 @@ def test_facts_of_another_shape_are_refused(client):
     assert client.post("/api/note", json={**FACTS, "claims": FACTS["claims"][:3]}).status_code == 422
     assert client.post("/api/note", json={**FACTS, "opening": "x" * 5000}).status_code == 422
     assert client.post("/api/note", json={**FACTS, "plan": "x" * 50000}).status_code == 413
+
+
+def test_a_gateway_that_does_not_speak_http_gives_the_rules(client, monkeypatch):
+    def broken(*_, **__):
+        raise BadStatusLine("garbage")
+
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:9")
+    monkeypatch.setattr(note.urllib.request, "urlopen", broken)
+    d = client.post("/api/note", json=FACTS).json()
+    assert d["source"] == "rules" and "did not answer" in d["reason"]
+
+
+@pytest.mark.parametrize("path", ["/docs", "/redoc", "/openapi.json"])
+def test_the_framework_pages_are_off(client, path):
+    assert client.get(path).status_code == 404
 
 
 def test_health(client):

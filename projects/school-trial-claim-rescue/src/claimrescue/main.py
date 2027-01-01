@@ -10,7 +10,7 @@ from claimrescue import note
 DIST = Path(os.environ.get("WEB_DIST", Path(__file__).resolve().parents[2] / "web" / "dist"))
 MAX_BODY = 20_000
 
-app = FastAPI(title="School trial claim rescue")
+app = FastAPI(title="School trial claim rescue", docs_url=None, redoc_url=None, openapi_url=None)
 
 
 @app.middleware("http")

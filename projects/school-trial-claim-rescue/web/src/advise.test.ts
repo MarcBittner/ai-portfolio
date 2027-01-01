@@ -72,6 +72,12 @@ test("the note opens with today and keeps the repaired trial apart from it", () 
   expect(n.opening).toMatch(/expected effect is 52%; the proposal planned 81%\. If the steps below succeed, that chance becomes 81%/);
 });
 
+test("a plan over budget is not put to the funder as if the money were there", () => {
+  const r = evaluate(rows, DEFAULTS, { ...NO_REPAIR, winBackTool: 3, records: true, version: "split" });
+  expect(noteFor(r, r, ["Steps."], DEFAULTS).plan).toBe("What we propose, for $81,000, which is $21,000 more than the $60,000 we have: Steps.");
+  expect(noteFor(r, r, ["Steps."], { ...DEFAULTS, budget: 81000 }).plan).toBe("What we propose, for $81,000 of $81,000: Steps.");
+});
+
 test("a large file with many lost schools is answered quickly and asks for no more schools than needed", () => {
   const big: Student[] = [];
   for (let j = 0; j < 400; j++)

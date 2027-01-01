@@ -333,7 +333,7 @@ export function App() {
               <div className="letter">{noteText(note.facts).split("\n\n").map((p, i) => <p key={i}>{p}</p>)}</div>
               <button onClick={copy}>Copy the note</button> <span role="status">{copied}</span>
             </>
-          ) : <p className="hint">It states each claim as it stands now, and the repairs you chose. Nothing is sent to anyone.</p>}
+          ) : <p className="hint">It states each claim as it stands now, and the repairs you chose. Its sentences go to this site's server, and to a language model if one is connected. Student rows stay in this browser, and the funder gets nothing from here.</p>}
         </section>
 
         <section className="card" aria-labelledby="h-file">
