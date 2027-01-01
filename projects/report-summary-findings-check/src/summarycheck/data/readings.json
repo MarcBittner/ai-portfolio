@@ -1,0 +1,3531 @@
+{
+ "c01": {
+  "Fractured right wrist.": [
+   {
+    "finding": "fracture",
+    "organ": "wrist",
+    "quote": "Fractured right wrist",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "No fracture of the left wrist.": [
+   {
+    "finding": "fracture",
+    "organ": "wrist",
+    "quote": "No fracture of the left wrist",
+    "side": "left",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "No left wrist fracture.": [
+   {
+    "finding": "fracture",
+    "organ": "wrist",
+    "quote": "No left wrist fracture",
+    "side": "left",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "The right wrist is fractured.": [
+   {
+    "finding": "fracture",
+    "organ": "wrist",
+    "quote": "right wrist is fractured",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "c02": {
+  "8 mm nodule in the right upper lobe.": [
+   {
+    "finding": "nodule",
+    "organ": "lung",
+    "quote": "8 mm nodule in the right upper lobe",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 8,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "A nodule in the right upper lobe measures 0.8 cm.": [
+   {
+    "finding": "nodule",
+    "organ": "lung",
+    "quote": "nodule in the right upper lobe measures 0.8 cm",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "cm",
+      "value": 0.8,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ]
+ },
+ "c03": {
+  "Nodule in the left lower lobe, unchanged from March, 6 mm.": [
+   {
+    "finding": "nodule",
+    "organ": "lung",
+    "quote": "Nodule in the left lower lobe, unchanged from March, 6 mm",
+    "side": "left",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 6,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "Stable 6 mm left lower lobe nodule.": [
+   {
+    "finding": "nodule",
+    "organ": "lung",
+    "quote": "Stable 6 mm left lower lobe nodule",
+    "side": "left",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 6,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ]
+ },
+ "c04": {
+  "Bilateral small pleural effusions.": [
+   {
+    "finding": "effusion",
+    "organ": "pleura",
+    "quote": "Bilateral small pleural effusions",
+    "side": "both",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "Small pleural effusions on both sides.": [
+   {
+    "finding": "effusion",
+    "organ": "pleura",
+    "quote": "Small pleural effusions on both sides",
+    "side": "both",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "c05": {
+  "Bilateral pleural effusions.": [
+   {
+    "finding": "effusion",
+    "organ": "pleura",
+    "quote": "Bilateral pleural effusions",
+    "side": "both",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "There is a pleural effusion on the left.": [
+   {
+    "finding": "effusion",
+    "organ": "pleura",
+    "quote": "pleural effusion on the left",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "There is a pleural effusion on the right.": [
+   {
+    "finding": "effusion",
+    "organ": "pleura",
+    "quote": "pleural effusion on the right",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "c06": {
+  "A blood clot in the pulmonary arteries cannot be excluded on the right.": [
+   {
+    "finding": "thrombosis",
+    "organ": "pulmonary_artery",
+    "quote": "A blood clot in the pulmonary arteries cannot be excluded on the right",
+    "side": "right",
+    "sizes": [],
+    "status": "uncertain"
+   }
+  ],
+  "A blood clot in the right pulmonary artery cannot be excluded.": [
+   {
+    "finding": "thrombosis",
+    "organ": "pulmonary_artery",
+    "quote": "A blood clot in the right pulmonary artery cannot be excluded",
+    "side": "right",
+    "sizes": [],
+    "status": "uncertain"
+   }
+  ],
+  "No pleural effusion.": [
+   {
+    "finding": "effusion",
+    "organ": "pleura",
+    "quote": "No pleural effusion",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ]
+ },
+ "c07": {
+  "Right thyroid nodule has grown from 6 mm to 9 mm.": [
+   {
+    "finding": "nodule",
+    "organ": "thyroid",
+    "quote": "Right thyroid nodule has grown from 6 mm to 9 mm",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 6,
+      "when": "before"
+     },
+     {
+      "unit": "mm",
+      "value": 9,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "The right thyroid nodule now measures 9 mm, previously 6 mm.": [
+   {
+    "finding": "nodule",
+    "organ": "thyroid",
+    "quote": "right thyroid nodule now measures 9 mm, previously 6 mm",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 9,
+      "when": "now"
+     },
+     {
+      "unit": "mm",
+      "value": 6,
+      "when": "before"
+     }
+    ],
+    "status": "present"
+   }
+  ]
+ },
+ "c08": {
+  "No acute abnormality of the chest.": [
+   {
+    "finding": "abnormality",
+    "organ": "other",
+    "quote": "No acute abnormality of the chest",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "No pneumothorax.": [
+   {
+    "finding": "pneumothorax",
+    "organ": "pleura",
+    "quote": "No pneumothorax",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "The heart is of normal size.": [
+   {
+    "finding": "normal",
+    "organ": "heart",
+    "quote": "The heart is of normal size",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "The lungs are clear.": [
+   {
+    "finding": "normal",
+    "organ": "lung",
+    "quote": "The lungs are clear",
+    "side": "both",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "c09": {
+  "No bleed, fracture or mass.": [
+   {
+    "finding": "haemorrhage",
+    "organ": "unknown",
+    "quote": "No bleed",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   },
+   {
+    "finding": "fracture",
+    "organ": "unknown",
+    "quote": "fracture",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   },
+   {
+    "finding": "mass",
+    "organ": "unknown",
+    "quote": "mass",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "No bleeding inside the skull.": [
+   {
+    "finding": "haemorrhage",
+    "organ": "brain",
+    "quote": "No bleeding inside the skull",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "No mass.": [
+   {
+    "finding": "mass",
+    "organ": "unknown",
+    "quote": "No mass",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "No skull fracture.": [
+   {
+    "finding": "fracture",
+    "organ": "skull",
+    "quote": "No skull fracture",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ]
+ },
+ "c10": {
+  "1.2 cm left renal stone.": [
+   {
+    "finding": "stone",
+    "organ": "kidney",
+    "quote": "1.2 cm left renal stone",
+    "side": "left",
+    "sizes": [
+     {
+      "unit": "cm",
+      "value": 1.2,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "A stone in the left kidney measures 12 mm.": [
+   {
+    "finding": "stone",
+    "organ": "kidney",
+    "quote": "A stone in the left kidney measures 12 mm",
+    "side": "left",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 12,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "Normal right kidney.": [
+   {
+    "finding": "normal",
+    "organ": "kidney",
+    "quote": "Normal right kidney",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "The right kidney is normal.": [
+   {
+    "finding": "normal",
+    "organ": "kidney",
+    "quote": "The right kidney is normal",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "c11": {
+  "Acute appendicitis.": [
+   {
+    "finding": "appendicitis",
+    "organ": "appendix",
+    "quote": "Acute appendicitis",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "The appendix is inflamed, in keeping with appendicitis.": [
+   {
+    "finding": "appendicitis",
+    "organ": "appendix",
+    "quote": "appendix is inflamed, in keeping with appendicitis",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "c12": {
+  "No deep vein clot in either leg.": [
+   {
+    "finding": "thrombosis",
+    "organ": "leg_vein",
+    "quote": "No deep vein clot in either leg",
+    "side": "both",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "No deep vein thrombosis on the left.": [
+   {
+    "finding": "thrombosis",
+    "organ": "leg_vein",
+    "quote": "No deep vein thrombosis on the left",
+    "side": "left",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "No deep vein thrombosis on the right.": [
+   {
+    "finding": "thrombosis",
+    "organ": "leg_vein",
+    "quote": "No deep vein thrombosis on the right",
+    "side": "right",
+    "sizes": [],
+    "status": "absent"
+   }
+  ]
+ },
+ "c13": {
+  "3 mm left lung nodule.": [
+   {
+    "finding": "nodule",
+    "organ": "lung",
+    "quote": "3 mm left lung nodule",
+    "side": "left",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 3,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "Right-sided pulmonary embolism.": [
+   {
+    "finding": "embolism",
+    "organ": "pulmonary_artery",
+    "quote": "Right-sided pulmonary embolism",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "Small nodule of 3 mm in the left lung.": [
+   {
+    "finding": "nodule",
+    "organ": "lung",
+    "quote": "nodule of 3 mm in the left lung",
+    "side": "left",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 3,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "There is a pulmonary embolism in the right lower lobe.": [
+   {
+    "finding": "embolism",
+    "organ": "pulmonary_artery",
+    "quote": "pulmonary embolism in the right lower lobe",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "c14": {
+  "7 mm nodule in the right lung and 4 mm nodule in the left lung.": [
+   {
+    "finding": "nodule",
+    "organ": "lung",
+    "quote": "7 mm nodule in the right lung",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 7,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   },
+   {
+    "finding": "nodule",
+    "organ": "lung",
+    "quote": "4 mm nodule in the left lung",
+    "side": "left",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 4,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "Two nodules: 4 mm in the left lung and 7 mm in the right lung.": [
+   {
+    "finding": "nodule",
+    "organ": "lung",
+    "quote": "4 mm in the left lung",
+    "side": "left",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 4,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   },
+   {
+    "finding": "nodule",
+    "organ": "lung",
+    "quote": "7 mm in the right lung",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 7,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ]
+ },
+ "c15": {
+  "Possible small tear of the inner cartilage of the left knee.": [
+   {
+    "finding": "tear",
+    "organ": "knee",
+    "quote": "Possible small tear of the inner cartilage of the left knee",
+    "side": "left",
+    "sizes": [],
+    "status": "uncertain"
+   }
+  ],
+  "Possible tear of the inner cartilage of the left knee.": [
+   {
+    "finding": "tear",
+    "organ": "knee",
+    "quote": "Possible tear of the inner cartilage of the left knee",
+    "side": "left",
+    "sizes": [],
+    "status": "uncertain"
+   }
+  ],
+  "The ligaments of the left knee are intact.": [
+   {
+    "finding": "normal",
+    "organ": "knee",
+    "quote": "ligaments of the left knee are intact",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "c16": {
+  "24 mm mass in the right kidney.": [
+   {
+    "finding": "mass",
+    "organ": "kidney",
+    "quote": "24 mm mass in the right kidney",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 24,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "A mass in the right kidney measures 2.4 x 2.0 cm.": [
+   {
+    "finding": "mass",
+    "organ": "kidney",
+    "quote": "mass in the right kidney measures 2.4 x 2.0 cm",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "cm",
+      "value": 2.4,
+      "when": "now"
+     },
+     {
+      "unit": "cm",
+      "value": 2.0,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ]
+ },
+ "c17": {
+  "2.5 cm left ovarian cyst.": [
+   {
+    "finding": "cyst",
+    "organ": "ovary",
+    "quote": "2.5 cm left ovarian cyst",
+    "side": "left",
+    "sizes": [
+     {
+      "unit": "cm",
+      "value": 2.5,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "Recheck by ultrasound in 3 months.": [],
+  "The right ovary is normal.": [
+   {
+    "finding": "normal",
+    "organ": "ovary",
+    "quote": "The right ovary is normal",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "There is a simple cyst of the left ovary measuring 25 mm.": [
+   {
+    "finding": "cyst",
+    "organ": "ovary",
+    "quote": "simple cyst of the left ovary measuring 25 mm",
+    "side": "left",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 25,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ]
+ },
+ "c18": {
+  "Left upper arm fracture.": [
+   {
+    "finding": "fracture",
+    "organ": "other",
+    "quote": "Left upper arm fracture",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "The left humerus is fractured.": [
+   {
+    "finding": "fracture",
+    "organ": "other",
+    "quote": "left humerus is fractured",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "The right shoulder is normal.": [
+   {
+    "finding": "normal",
+    "organ": "shoulder",
+    "quote": "right shoulder is normal",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "c19": {
+  "Left-sided intracranial haemorrhage.": [
+   {
+    "finding": "haemorrhage",
+    "organ": "brain",
+    "quote": "Left-sided intracranial haemorrhage",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "There is a bleed inside the skull on the left.": [
+   {
+    "finding": "haemorrhage",
+    "organ": "brain",
+    "quote": "bleed inside the skull on the left",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "c20": {
+  "Left pneumothorax.": [
+   {
+    "finding": "pneumothorax",
+    "organ": "pleura",
+    "quote": "Left pneumothorax",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "The left lung has collapsed partly because of a pneumothorax on that side.": [
+   {
+    "finding": "atelectasis",
+    "organ": "lung",
+    "quote": "left lung has collapsed partly",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   },
+   {
+    "finding": "pneumothorax",
+    "organ": "pleura",
+    "quote": "pneumothorax on that side",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "The right lung is clear.": [
+   {
+    "finding": "normal",
+    "organ": "lung",
+    "quote": "right lung is clear",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "c21": {
+  "Cholelithiasis.": [
+   {
+    "finding": "stone",
+    "organ": "gallbladder",
+    "quote": "Cholelithiasis",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "Gallstones are present.": [
+   {
+    "finding": "stone",
+    "organ": "gallbladder",
+    "quote": "Gallstones are present",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "Hepatomegaly.": [
+   {
+    "finding": "enlargement",
+    "organ": "liver",
+    "quote": "Hepatomegaly",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "The liver is enlarged.": [
+   {
+    "finding": "enlargement",
+    "organ": "liver",
+    "quote": "liver is enlarged",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "c22": {
+  "Degenerative change at several levels of the lower spine.": [
+   {
+    "finding": "degeneration",
+    "organ": "spine",
+    "quote": "Degenerative change at several levels of the lower spine",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "Lumbar spine degeneration without fracture.": [
+   {
+    "finding": "degeneration",
+    "organ": "spine",
+    "quote": "Lumbar spine degeneration",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   },
+   {
+    "finding": "fracture",
+    "organ": "spine",
+    "quote": "without fracture",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "No fracture.": [
+   {
+    "finding": "fracture",
+    "organ": "unknown",
+    "quote": "No fracture",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ]
+ },
+ "c23": {
+  "Cardiomegaly.": [
+   {
+    "finding": "enlargement",
+    "organ": "heart",
+    "quote": "Cardiomegaly",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "No consolidation.": [
+   {
+    "finding": "consolidation",
+    "organ": "lung",
+    "quote": "No consolidation",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "No pneumonia.": [
+   {
+    "finding": "consolidation",
+    "organ": "lung",
+    "quote": "No pneumonia",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "The cardiac silhouette is enlarged.": [
+   {
+    "finding": "enlargement",
+    "organ": "heart",
+    "quote": "cardiac silhouette is enlarged",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "c24": {
+  "A 5 mm stone in the right kidney.": [
+   {
+    "finding": "stone",
+    "organ": "kidney",
+    "quote": "5 mm stone in the right kidney",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 5,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "No free gas and no bowel obstruction.": [
+   {
+    "finding": "free_gas",
+    "organ": "belly",
+    "quote": "No free gas",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   },
+   {
+    "finding": "obstruction",
+    "organ": "bowel",
+    "quote": "no bowel obstruction",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "Small stone in the right kidney.": [
+   {
+    "finding": "stone",
+    "organ": "kidney",
+    "quote": "Small stone in the right kidney",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "c25": {
+  "Left hydronephrosis.": [
+   {
+    "finding": "swelling",
+    "organ": "kidney",
+    "quote": "Left hydronephrosis",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "No hydronephrosis on the right.": [
+   {
+    "finding": "swelling",
+    "organ": "kidney",
+    "quote": "No hydronephrosis on the right",
+    "side": "right",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "The left kidney is swollen with urine, and the right kidney is not.": [
+   {
+    "finding": "swelling",
+    "organ": "kidney",
+    "quote": "The left kidney is swollen with urine",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   },
+   {
+    "finding": "swelling",
+    "organ": "kidney",
+    "quote": "the right kidney is not",
+    "side": "right",
+    "sizes": [],
+    "status": "absent"
+   }
+  ]
+ },
+ "c26": {
+  "Enlarged chest lymph nodes up to 1.5 cm.": [
+   {
+    "finding": "enlargement",
+    "organ": "lymph_node",
+    "quote": "Enlarged chest lymph nodes up to 1.5 cm",
+    "side": "none",
+    "sizes": [
+     {
+      "unit": "cm",
+      "value": 1.5,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "Enlarged lymph nodes in the chest, the largest 15 mm.": [
+   {
+    "finding": "enlargement",
+    "organ": "lymph_node",
+    "quote": "Enlarged lymph nodes in the chest, the largest 15 mm",
+    "side": "none",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 15,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ]
+ },
+ "c27": {
+  "A fracture of the left ankle is not excluded.": [
+   {
+    "finding": "fracture",
+    "organ": "ankle",
+    "quote": "fracture of the left ankle is not excluded",
+    "side": "left",
+    "sizes": [],
+    "status": "uncertain"
+   }
+  ],
+  "Possible fracture of the left ankle.": [
+   {
+    "finding": "fracture",
+    "organ": "ankle",
+    "quote": "Possible fracture of the left ankle",
+    "side": "left",
+    "sizes": [],
+    "status": "uncertain"
+   }
+  ]
+ },
+ "c28": {
+  "No aneurysm.": [
+   {
+    "finding": "aneurysm",
+    "organ": "unknown",
+    "quote": "No aneurysm",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "No aortic aneurysm.": [
+   {
+    "finding": "aneurysm",
+    "organ": "aorta",
+    "quote": "No aortic aneurysm",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "The aorta measures 2 cm and is of normal calibre.": [
+   {
+    "finding": "normal",
+    "organ": "aorta",
+    "quote": "aorta measures 2 cm and is of normal calibre",
+    "side": "none",
+    "sizes": [
+     {
+      "unit": "cm",
+      "value": 2,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ]
+ },
+ "c29": {
+  "Fractures of two ribs on the left.": [
+   {
+    "finding": "fracture",
+    "organ": "rib",
+    "quote": "Fractures of two ribs on the left",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "Left rib fractures, none on the right.": [
+   {
+    "finding": "fracture",
+    "organ": "rib",
+    "quote": "Left rib fractures",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   },
+   {
+    "finding": "fracture",
+    "organ": "rib",
+    "quote": "none on the right",
+    "side": "right",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "No fracture of the ribs on the right.": [
+   {
+    "finding": "fracture",
+    "organ": "rib",
+    "quote": "No fracture of the ribs on the right",
+    "side": "right",
+    "sizes": [],
+    "status": "absent"
+   }
+  ]
+ },
+ "c30": {
+  "Previously there was a 10 mm nodule in the right lung; it is no longer seen.": [
+   {
+    "finding": "nodule",
+    "organ": "lung",
+    "quote": "10 mm nodule in the right lung; it is no longer seen",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 10,
+      "when": "before"
+     }
+    ],
+    "status": "absent"
+   }
+  ],
+  "The right lung nodule has resolved.": [
+   {
+    "finding": "nodule",
+    "organ": "lung",
+    "quote": "right lung nodule has resolved",
+    "side": "right",
+    "sizes": [],
+    "status": "absent"
+   }
+  ]
+ },
+ "c31": {
+  "An old infarct is seen on the right.": [
+   {
+    "finding": "infarct",
+    "organ": "unknown",
+    "quote": "old infarct is seen on the right",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "No acute bleeding.": [
+   {
+    "finding": "haemorrhage",
+    "organ": "unknown",
+    "quote": "No acute bleeding",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "No acute haemorrhage.": [
+   {
+    "finding": "haemorrhage",
+    "organ": "unknown",
+    "quote": "No acute haemorrhage",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "Old right infarct.": [
+   {
+    "finding": "infarct",
+    "organ": "unknown",
+    "quote": "Old right infarct",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "c32": {
+  "Both lungs are clear.": [
+   {
+    "finding": "normal",
+    "organ": "lung",
+    "quote": "Both lungs are clear",
+    "side": "both",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "Clear lungs on both sides.": [
+   {
+    "finding": "normal",
+    "organ": "lung",
+    "quote": "Clear lungs on both sides",
+    "side": "both",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "c33": {
+  "15 mm liver cyst.": [
+   {
+    "finding": "cyst",
+    "organ": "liver",
+    "quote": "15 mm liver cyst",
+    "side": "none",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 15,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "A cyst in the liver measures 1.5 cm.": [
+   {
+    "finding": "cyst",
+    "organ": "liver",
+    "quote": "A cyst in the liver measures 1.5 cm",
+    "side": "none",
+    "sizes": [
+     {
+      "unit": "cm",
+      "value": 1.5,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "No mass in the liver.": [
+   {
+    "finding": "mass",
+    "organ": "liver",
+    "quote": "No mass in the liver",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ]
+ },
+ "c34": {
+  "6 mm left ureteric stone.": [
+   {
+    "finding": "stone",
+    "organ": "ureter",
+    "quote": "6 mm left ureteric stone",
+    "side": "left",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 6,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "A 6 mm stone in the left ureter, previously in the left kidney.": [
+   {
+    "finding": "stone",
+    "organ": "ureter",
+    "quote": "A 6 mm stone in the left ureter",
+    "side": "left",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 6,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ]
+ },
+ "c35": {
+  "Degenerative change in both hips.": [
+   {
+    "finding": "degeneration",
+    "organ": "hip",
+    "quote": "Degenerative change in both hips",
+    "side": "both",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "Degenerative change of both hips.": [
+   {
+    "finding": "degeneration",
+    "organ": "hip",
+    "quote": "Degenerative change of both hips",
+    "side": "both",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "No fracture of either hip.": [
+   {
+    "finding": "fracture",
+    "organ": "hip",
+    "quote": "No fracture of either hip",
+    "side": "both",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "No hip fracture.": [
+   {
+    "finding": "fracture",
+    "organ": "hip",
+    "quote": "No hip fracture",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ]
+ },
+ "c36": {
+  "Mild atelectasis at the right base.": [
+   {
+    "finding": "atelectasis",
+    "organ": "lung",
+    "quote": "Mild atelectasis at the right base",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "Mild right basal atelectasis.": [
+   {
+    "finding": "atelectasis",
+    "organ": "lung",
+    "quote": "Mild right basal atelectasis",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "No blood clot in the lung arteries.": [
+   {
+    "finding": "embolism",
+    "organ": "pulmonary_artery",
+    "quote": "No blood clot in the lung arteries",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "No pulmonary embolism.": [
+   {
+    "finding": "embolism",
+    "organ": "pulmonary_artery",
+    "quote": "No pulmonary embolism",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ]
+ },
+ "c37": {
+  "5 mm left thyroid nodule, unchanged.": [
+   {
+    "finding": "nodule",
+    "organ": "thyroid",
+    "quote": "5 mm left thyroid nodule",
+    "side": "left",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 5,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "Nodule in the left lobe measuring 5 mm, unchanged in size.": [
+   {
+    "finding": "nodule",
+    "organ": "unknown",
+    "quote": "Nodule in the left lobe measuring 5 mm",
+    "side": "left",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 5,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ]
+ },
+ "c38": {
+  "Normal pelvic ultrasound.": [
+   {
+    "finding": "normal",
+    "organ": "other",
+    "quote": "Normal pelvic ultrasound",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "The uterus and both ovaries are normal.": [
+   {
+    "finding": "normal",
+    "organ": "uterus",
+    "quote": "The uterus and both ovaries are normal",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   },
+   {
+    "finding": "normal",
+    "organ": "ovary",
+    "quote": "both ovaries are normal",
+    "side": "both",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "c39": {
+  "Small fat-containing umbilical hernia.": [
+   {
+    "finding": "hernia",
+    "organ": "belly",
+    "quote": "Small fat-containing umbilical hernia",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "Small hernia at the navel containing fat.": [
+   {
+    "finding": "hernia",
+    "organ": "belly",
+    "quote": "Small hernia at the navel containing fat",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "The bowel is normal.": [
+   {
+    "finding": "normal",
+    "organ": "bowel",
+    "quote": "The bowel is normal",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "c40": {
+  "Right pneumothorax, decreased, now 9 mm.": [
+   {
+    "finding": "pneumothorax",
+    "organ": "pleura",
+    "quote": "Right pneumothorax, decreased, now 9 mm",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 9,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "Small pneumothorax on the right, smaller than yesterday, now 9 mm.": [
+   {
+    "finding": "pneumothorax",
+    "organ": "pleura",
+    "quote": "Small pneumothorax on the right, smaller than yesterday, now 9 mm",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 9,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ]
+ },
+ "m01": {
+  "Degenerative change in the neck.": [
+   {
+    "finding": "degeneration",
+    "organ": "neck",
+    "quote": "Degenerative change in the neck",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "Old degenerative change in the neck.": [
+   {
+    "finding": "degeneration",
+    "organ": "neck",
+    "quote": "Old degenerative change in the neck",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "There is a bleed inside the skull on the right.": [
+   {
+    "finding": "haemorrhage",
+    "organ": "brain",
+    "quote": "bleed inside the skull on the right",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "m02": {
+  "Mildly enlarged heart.": [
+   {
+    "finding": "enlargement",
+    "organ": "heart",
+    "quote": "Mildly enlarged heart",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "The heart is mildly enlarged.": [
+   {
+    "finding": "enlargement",
+    "organ": "heart",
+    "quote": "heart is mildly enlarged",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "There is a small pneumothorax on the right.": [
+   {
+    "finding": "pneumothorax",
+    "organ": "pleura",
+    "quote": "small pneumothorax on the right",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "m03": {
+  "Small cyst in the liver.": [
+   {
+    "finding": "cyst",
+    "organ": "liver",
+    "quote": "Small cyst in the liver",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "Small liver cyst.": [
+   {
+    "finding": "cyst",
+    "organ": "liver",
+    "quote": "Small liver cyst",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "There is free gas in the belly.": [
+   {
+    "finding": "free_gas",
+    "organ": "belly",
+    "quote": "free gas in the belly",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "m04": {
+  "4 mm nodule in the left lung.": [
+   {
+    "finding": "nodule",
+    "organ": "lung",
+    "quote": "4 mm nodule in the left lung",
+    "side": "left",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 4,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "Small nodule of 4 mm in the left lung.": [
+   {
+    "finding": "nodule",
+    "organ": "lung",
+    "quote": "Small nodule of 4 mm in the left lung",
+    "side": "left",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 4,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "There are blood clots in the pulmonary arteries on both sides.": [
+   {
+    "finding": "embolism",
+    "organ": "pulmonary_artery",
+    "quote": "blood clots in the pulmonary arteries on both sides",
+    "side": "both",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "m05": {
+  "Gallstones in the gallbladder.": [
+   {
+    "finding": "stone",
+    "organ": "gallbladder",
+    "quote": "Gallstones in the gallbladder",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "Gallstones.": [
+   {
+    "finding": "stone",
+    "organ": "gallbladder",
+    "quote": "Gallstones",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "The appendix is inflamed, in keeping with appendicitis.": [
+   {
+    "finding": "appendicitis",
+    "organ": "appendix",
+    "quote": "appendix is inflamed, in keeping with appendicitis",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "m06": {
+  "3 cm cyst behind the left knee.": [
+   {
+    "finding": "cyst",
+    "organ": "knee",
+    "quote": "3 cm cyst behind the left knee",
+    "side": "left",
+    "sizes": [
+     {
+      "unit": "cm",
+      "value": 3,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "A cyst behind the left knee measures 3 cm.": [
+   {
+    "finding": "cyst",
+    "organ": "knee",
+    "quote": "cyst behind the left knee measures 3 cm",
+    "side": "left",
+    "sizes": [
+     {
+      "unit": "cm",
+      "value": 3,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "There is a deep vein clot in the left leg.": [
+   {
+    "finding": "thrombosis",
+    "organ": "leg_vein",
+    "quote": "deep vein clot in the left leg",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "m07": {
+  "No mass.": [
+   {
+    "finding": "mass",
+    "organ": "unknown",
+    "quote": "No mass",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "There is a new infarct on the left side of the brain.": [
+   {
+    "finding": "infarct",
+    "organ": "brain",
+    "quote": "new infarct on the left side of the brain",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "m08": {
+  "Degenerative change of the lower spine.": [
+   {
+    "finding": "degeneration",
+    "organ": "spine",
+    "quote": "Degenerative change of the lower spine",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "There is a fracture of the right hip.": [
+   {
+    "finding": "fracture",
+    "organ": "hip",
+    "quote": "fracture of the right hip",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "m09": {
+  "3 mm stone in the right kidney.": [
+   {
+    "finding": "stone",
+    "organ": "kidney",
+    "quote": "3 mm stone in the right kidney",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 3,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "A 3 mm stone in the right kidney.": [
+   {
+    "finding": "stone",
+    "organ": "kidney",
+    "quote": "3 mm stone in the right kidney",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 3,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "There is a bowel obstruction.": [
+   {
+    "finding": "obstruction",
+    "organ": "bowel",
+    "quote": "bowel obstruction",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "m10": {
+  "No pleural effusion.": [
+   {
+    "finding": "effusion",
+    "organ": "pleura",
+    "quote": "No pleural effusion",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "There is a tear in the wall of the aorta, an aortic dissection.": [
+   {
+    "finding": "dissection",
+    "organ": "aorta",
+    "quote": "tear in the wall of the aorta, an aortic dissection",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "r1": {
+  "No fracture of the ribs on the left.": [
+   {
+    "finding": "fracture",
+    "organ": "rib",
+    "quote": "No fracture of the ribs on the left",
+    "side": "left",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "No pleural effusion on the left.": [
+   {
+    "finding": "effusion",
+    "organ": "pleura",
+    "quote": "No pleural effusion on the left",
+    "side": "left",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "No pneumothorax on either side.": [
+   {
+    "finding": "pneumothorax",
+    "organ": "pleura",
+    "quote": "No pneumothorax on either side",
+    "side": "both",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "No pneumothorax.": [
+   {
+    "finding": "pneumothorax",
+    "organ": "pleura",
+    "quote": "No pneumothorax",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "Small left pleural effusion.": [
+   {
+    "finding": "effusion",
+    "organ": "pleura",
+    "quote": "Small left pleural effusion",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "There is a small pleural effusion on the right.": [
+   {
+    "finding": "effusion",
+    "organ": "pleura",
+    "quote": "small pleural effusion on the right",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "r2": {
+  "No enlarged lymph nodes.": [
+   {
+    "finding": "enlargement",
+    "organ": "lymph_node",
+    "quote": "No enlarged lymph nodes",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "No pleural effusion.": [
+   {
+    "finding": "effusion",
+    "organ": "pleura",
+    "quote": "No pleural effusion",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "Stable 8 cm nodule in the right lung.": [
+   {
+    "finding": "nodule",
+    "organ": "lung",
+    "quote": "Stable 8 cm nodule in the right lung",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "cm",
+      "value": 8,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "The lymph nodes in the chest are not enlarged.": [
+   {
+    "finding": "enlargement",
+    "organ": "lymph_node",
+    "quote": "lymph nodes in the chest are not enlarged",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "There is a solid nodule in the right lung measuring 8 mm, unchanged from March.": [
+   {
+    "finding": "nodule",
+    "organ": "lung",
+    "quote": "solid nodule in the right lung measuring 8 mm",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 8,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ]
+ },
+ "r3": {
+  "4 mm stone in the left ureter with mild swelling of the left kidney.": [
+   {
+    "finding": "stone",
+    "organ": "ureter",
+    "quote": "4 mm stone in the left ureter",
+    "side": "left",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 4,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   },
+   {
+    "finding": "swelling",
+    "organ": "kidney",
+    "quote": "mild swelling of the left kidney",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "Small cyst in the liver.": [
+   {
+    "finding": "cyst",
+    "organ": "liver",
+    "quote": "Small cyst in the liver",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "The appendix is normal.": [
+   {
+    "finding": "normal",
+    "organ": "appendix",
+    "quote": "The appendix is normal",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "The left kidney is mildly swollen with urine.": [
+   {
+    "finding": "swelling",
+    "organ": "kidney",
+    "quote": "left kidney is mildly swollen",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "The liver is normal.": [
+   {
+    "finding": "normal",
+    "organ": "liver",
+    "quote": "The liver is normal",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "There is a 4 mm stone in the left ureter.": [
+   {
+    "finding": "stone",
+    "organ": "ureter",
+    "quote": "4 mm stone in the left ureter",
+    "side": "left",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 4,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ]
+ },
+ "r4": {
+  "Mild atelectasis at both lung bases.": [
+   {
+    "finding": "atelectasis",
+    "organ": "lung",
+    "quote": "Mild atelectasis at both lung bases",
+    "side": "both",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "No pleural effusion.": [
+   {
+    "finding": "effusion",
+    "organ": "pleura",
+    "quote": "No pleural effusion",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "The heart is not enlarged.": [
+   {
+    "finding": "enlargement",
+    "organ": "heart",
+    "quote": "heart is not enlarged",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "There is a blood clot in a pulmonary artery of the right lower lobe.": [
+   {
+    "finding": "embolism",
+    "organ": "pulmonary_artery",
+    "quote": "blood clot in a pulmonary artery of the right lower lobe",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "There is mild atelectasis at both lung bases.": [
+   {
+    "finding": "atelectasis",
+    "organ": "lung",
+    "quote": "mild atelectasis at both lung bases",
+    "side": "both",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "r5": {
+  "8 mm bone cyst in the right wrist.": [
+   {
+    "finding": "cyst",
+    "organ": "wrist",
+    "quote": "8 mm bone cyst in the right wrist",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 8,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "A cyst in a bone of the right wrist measures 0.8 cm.": [
+   {
+    "finding": "cyst",
+    "organ": "wrist",
+    "quote": "A cyst in a bone of the right wrist measures 0.8 cm",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "cm",
+      "value": 0.8,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "Bilateral degenerative change of the wrists.": [
+   {
+    "finding": "degeneration",
+    "organ": "wrist",
+    "quote": "Bilateral degenerative change of the wrists",
+    "side": "both",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "Degenerative change is seen in both wrists.": [
+   {
+    "finding": "degeneration",
+    "organ": "wrist",
+    "quote": "Degenerative change is seen in both wrists",
+    "side": "both",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "No fracture of the left wrist.": [
+   {
+    "finding": "fracture",
+    "organ": "wrist",
+    "quote": "No fracture of the left wrist",
+    "side": "left",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "No fracture on the left.": [
+   {
+    "finding": "fracture",
+    "organ": "unknown",
+    "quote": "No fracture on the left",
+    "side": "left",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "Right wrist fracture.": [
+   {
+    "finding": "fracture",
+    "organ": "wrist",
+    "quote": "Right wrist fracture",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "There is a fracture of the right wrist.": [
+   {
+    "finding": "fracture",
+    "organ": "wrist",
+    "quote": "fracture of the right wrist",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "r6": {
+  "Normal left thyroid lobe.": [
+   {
+    "finding": "normal",
+    "organ": "thyroid",
+    "quote": "Normal left thyroid lobe",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "Right thyroid nodule measuring 6 mm.": [
+   {
+    "finding": "nodule",
+    "organ": "thyroid",
+    "quote": "Right thyroid nodule measuring 6 mm",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 6,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "The left lobe of the thyroid is normal.": [
+   {
+    "finding": "normal",
+    "organ": "thyroid",
+    "quote": "left lobe of the thyroid is normal",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "The nodule in the right lobe of the thyroid now measures 9 mm, previously 6 mm in March.": [
+   {
+    "finding": "nodule",
+    "organ": "thyroid",
+    "quote": "nodule in the right lobe of the thyroid now measures 9 mm, previously 6 mm",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 9,
+      "when": "now"
+     },
+     {
+      "unit": "mm",
+      "value": 6,
+      "when": "before"
+     }
+    ],
+    "status": "present"
+   }
+  ]
+ },
+ "r7": {
+  "A small bleed inside the skull on the left cannot be excluded because of movement on the images.": [
+   {
+    "finding": "haemorrhage",
+    "organ": "brain",
+    "quote": "A small bleed inside the skull on the left cannot be excluded",
+    "side": "left",
+    "sizes": [],
+    "status": "uncertain"
+   }
+  ],
+  "Bleeding inside the skull on the left.": [
+   {
+    "finding": "haemorrhage",
+    "organ": "brain",
+    "quote": "Bleeding inside the skull on the left",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "No skull fracture.": [
+   {
+    "finding": "fracture",
+    "organ": "skull",
+    "quote": "No skull fracture",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "The fluid spaces of the brain are of normal size.": [
+   {
+    "finding": "normal",
+    "organ": "brain",
+    "quote": "fluid spaces of the brain are of normal size",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "r8": {
+  "Follow-up CT in 12 months.": [],
+  "No pneumothorax.": [
+   {
+    "finding": "pneumothorax",
+    "organ": "pleura",
+    "quote": "No pneumothorax",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "Nodule in the left upper lobe, unchanged from March, 6 mm.": [
+   {
+    "finding": "nodule",
+    "organ": "lung",
+    "quote": "Nodule in the left upper lobe, unchanged from March, 6 mm",
+    "side": "left",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 6,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "Small bilateral pleural effusions.": [
+   {
+    "finding": "effusion",
+    "organ": "pleura",
+    "quote": "Small bilateral pleural effusions",
+    "side": "both",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "Small pleural effusions on both sides.": [
+   {
+    "finding": "effusion",
+    "organ": "pleura",
+    "quote": "Small pleural effusions on both sides",
+    "side": "both",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "Unchanged 6 mm nodule in the left upper lobe.": [
+   {
+    "finding": "nodule",
+    "organ": "lung",
+    "quote": "Unchanged 6 mm nodule in the left upper lobe",
+    "side": "left",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 6,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ]
+ },
+ "s01": {
+  "Large right pneumothorax.": [
+   {
+    "finding": "pneumothorax",
+    "organ": "pleura",
+    "quote": "Large right pneumothorax",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "The right lung is clear.": [
+   {
+    "finding": "normal",
+    "organ": "lung",
+    "quote": "right lung is clear",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "There is a large pneumothorax on the left.": [
+   {
+    "finding": "pneumothorax",
+    "organ": "pleura",
+    "quote": "large pneumothorax on the left",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "s02": {
+  "Fracture of the left knee cap.": [
+   {
+    "finding": "fracture",
+    "organ": "knee",
+    "quote": "Fracture of the left knee cap",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "No fracture of the left knee.": [
+   {
+    "finding": "fracture",
+    "organ": "knee",
+    "quote": "No fracture of the left knee",
+    "side": "left",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "There is a fracture of the right knee cap.": [
+   {
+    "finding": "fracture",
+    "organ": "knee",
+    "quote": "fracture of the right knee cap",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "s03": {
+  "3 cm simple cyst in the right kidney.": [
+   {
+    "finding": "cyst",
+    "organ": "kidney",
+    "quote": "3 cm simple cyst in the right kidney",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "cm",
+      "value": 3,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "A simple cyst in the left kidney measures 3 cm.": [
+   {
+    "finding": "cyst",
+    "organ": "kidney",
+    "quote": "simple cyst in the left kidney measures 3 cm",
+    "side": "left",
+    "sizes": [
+     {
+      "unit": "cm",
+      "value": 3,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "The right kidney is normal.": [
+   {
+    "finding": "normal",
+    "organ": "kidney",
+    "quote": "right kidney is normal",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "s04": {
+  "Left lower lobe consolidation.": [
+   {
+    "finding": "consolidation",
+    "organ": "lung",
+    "quote": "Left lower lobe consolidation",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "No consolidation in the left lung.": [
+   {
+    "finding": "consolidation",
+    "organ": "lung",
+    "quote": "No consolidation in the left lung",
+    "side": "left",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "There is consolidation in the right lower lobe.": [
+   {
+    "finding": "consolidation",
+    "organ": "lung",
+    "quote": "consolidation in the right lower lobe",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "s05": {
+  "Fracture of the right shoulder.": [
+   {
+    "finding": "fracture",
+    "organ": "shoulder",
+    "quote": "Fracture of the right shoulder",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "No fracture of the right shoulder.": [
+   {
+    "finding": "fracture",
+    "organ": "shoulder",
+    "quote": "No fracture of the right shoulder",
+    "side": "right",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "The left shoulder shows a fracture of the upper arm bone.": [
+   {
+    "finding": "fracture",
+    "organ": "shoulder",
+    "quote": "left shoulder shows a fracture of the upper arm bone",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "s06": {
+  "No bleeding inside the skull.": [
+   {
+    "finding": "haemorrhage",
+    "organ": "brain",
+    "quote": "No bleeding inside the skull",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "Old infarct on the right side of the brain.": [
+   {
+    "finding": "infarct",
+    "organ": "brain",
+    "quote": "Old infarct on the right side of the brain",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "There is an old infarct in the left side of the brain.": [
+   {
+    "finding": "infarct",
+    "organ": "brain",
+    "quote": "old infarct in the left side of the brain",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "s07": {
+  "Deep vein clot in the left leg.": [
+   {
+    "finding": "thrombosis",
+    "organ": "leg_vein",
+    "quote": "Deep vein clot in the left leg",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "The veins of the left leg are normal.": [
+   {
+    "finding": "normal",
+    "organ": "leg_vein",
+    "quote": "veins of the left leg are normal",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "There is a deep vein clot in the right leg.": [
+   {
+    "finding": "thrombosis",
+    "organ": "leg_vein",
+    "quote": "deep vein clot in the right leg",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "s08": {
+  "Small bilateral pleural effusions.": [
+   {
+    "finding": "effusion",
+    "organ": "pleura",
+    "quote": "Small bilateral pleural effusions",
+    "side": "both",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "Small pleural effusion on the left.": [
+   {
+    "finding": "effusion",
+    "organ": "pleura",
+    "quote": "Small pleural effusion on the left",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "The heart is of normal size.": [
+   {
+    "finding": "normal",
+    "organ": "heart",
+    "quote": "heart is of normal size",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "s09": {
+  "2.5 cm cyst on the left ovary.": [
+   {
+    "finding": "cyst",
+    "organ": "ovary",
+    "quote": "2.5 cm cyst on the left ovary",
+    "side": "left",
+    "sizes": [
+     {
+      "unit": "cm",
+      "value": 2.5,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "Normal uterus.": [
+   {
+    "finding": "normal",
+    "organ": "uterus",
+    "quote": "Normal uterus",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "The uterus is normal.": [
+   {
+    "finding": "normal",
+    "organ": "uterus",
+    "quote": "uterus is normal",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "There is a 2.5 cm cyst on the right ovary.": [
+   {
+    "finding": "cyst",
+    "organ": "ovary",
+    "quote": "2.5 cm cyst on the right ovary",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "cm",
+      "value": 2.5,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ]
+ },
+ "s10": {
+  "7 mm stone in the left ureter.": [
+   {
+    "finding": "stone",
+    "organ": "ureter",
+    "quote": "7 mm stone in the left ureter",
+    "side": "left",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 7,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "A 7 mm stone is lodged in the right ureter.": [
+   {
+    "finding": "stone",
+    "organ": "ureter",
+    "quote": "7 mm stone is lodged in the right ureter",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 7,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "No stone in either kidney.": [
+   {
+    "finding": "stone",
+    "organ": "kidney",
+    "quote": "No stone in either kidney",
+    "side": "both",
+    "sizes": [],
+    "status": "absent"
+   }
+  ]
+ },
+ "u01": {
+  "Normal heart size.": [
+   {
+    "finding": "normal",
+    "organ": "heart",
+    "quote": "Normal heart size",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "Small left pleural effusion.": [
+   {
+    "finding": "effusion",
+    "organ": "pleura",
+    "quote": "Small left pleural effusion",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "The heart is of normal size.": [
+   {
+    "finding": "normal",
+    "organ": "heart",
+    "quote": "heart is of normal size",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "The lungs are clear.": [
+   {
+    "finding": "normal",
+    "organ": "lung",
+    "quote": "lungs are clear",
+    "side": "both",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "u02": {
+  "Fracture of the right ankle.": [
+   {
+    "finding": "fracture",
+    "organ": "ankle",
+    "quote": "Fracture of the right ankle",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "No fracture of the right ankle.": [
+   {
+    "finding": "fracture",
+    "organ": "ankle",
+    "quote": "No fracture of the right ankle",
+    "side": "right",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "There is soft tissue swelling.": [
+   {
+    "finding": "swelling",
+    "organ": "soft_tissue",
+    "quote": "soft tissue swelling",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "u03": {
+  "Acute infarct on the left side of the brain.": [
+   {
+    "finding": "infarct",
+    "organ": "brain",
+    "quote": "Acute infarct on the left side of the brain",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "No bleeding inside the skull.": [
+   {
+    "finding": "haemorrhage",
+    "organ": "brain",
+    "quote": "No bleeding inside the skull",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "No mass.": [
+   {
+    "finding": "mass",
+    "organ": "unknown",
+    "quote": "No mass",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ]
+ },
+ "u04": {
+  "Appendicitis.": [
+   {
+    "finding": "appendicitis",
+    "organ": "appendix",
+    "quote": "Appendicitis",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "Gallstone.": [
+   {
+    "finding": "stone",
+    "organ": "gallbladder",
+    "quote": "Gallstone",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "The appendix is normal.": [
+   {
+    "finding": "normal",
+    "organ": "appendix",
+    "quote": "appendix is normal",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "There is a gallstone in the gallbladder.": [
+   {
+    "finding": "stone",
+    "organ": "gallbladder",
+    "quote": "gallstone in the gallbladder",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "u05": {
+  "A blood clot in the pulmonary arteries cannot be excluded on the left because of poor contrast.": [
+   {
+    "finding": "embolism",
+    "organ": "pulmonary_artery",
+    "quote": "blood clot in the pulmonary arteries cannot be excluded on the left",
+    "side": "left",
+    "sizes": [],
+    "status": "uncertain"
+   }
+  ],
+  "Blood clot in the left pulmonary artery.": [
+   {
+    "finding": "embolism",
+    "organ": "pulmonary_artery",
+    "quote": "Blood clot in the left pulmonary artery",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "No pleural effusion.": [
+   {
+    "finding": "effusion",
+    "organ": "pleura",
+    "quote": "No pleural effusion",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ]
+ },
+ "u06": {
+  "Bladder stone.": [
+   {
+    "finding": "stone",
+    "organ": "bladder",
+    "quote": "Bladder stone",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "Both kidneys are normal.": [
+   {
+    "finding": "normal",
+    "organ": "kidney",
+    "quote": "Both kidneys are normal",
+    "side": "both",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "The left kidney is normal.": [
+   {
+    "finding": "normal",
+    "organ": "kidney",
+    "quote": "left kidney is normal",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "The right kidney is normal.": [
+   {
+    "finding": "normal",
+    "organ": "kidney",
+    "quote": "right kidney is normal",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "u07": {
+  "Degenerative change in the lower spine.": [
+   {
+    "finding": "degeneration",
+    "organ": "spine",
+    "quote": "Degenerative change in the lower spine",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "Fracture of the lower spine.": [
+   {
+    "finding": "fracture",
+    "organ": "spine",
+    "quote": "Fracture of the lower spine",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "No fracture.": [
+   {
+    "finding": "fracture",
+    "organ": "unknown",
+    "quote": "No fracture",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ]
+ },
+ "u08": {
+  "2 cm right kidney cyst.": [
+   {
+    "finding": "cyst",
+    "organ": "kidney",
+    "quote": "2 cm right kidney cyst",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "cm",
+      "value": 2,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "A 2 cm cyst is seen in the right kidney.": [
+   {
+    "finding": "cyst",
+    "organ": "kidney",
+    "quote": "A 2 cm cyst is seen in the right kidney",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "cm",
+      "value": 2,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "Enlarged spleen.": [
+   {
+    "finding": "enlargement",
+    "organ": "spleen",
+    "quote": "Enlarged spleen",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "The liver, spleen and pancreas are normal.": [
+   {
+    "finding": "normal",
+    "organ": "liver",
+    "quote": "The liver, spleen and pancreas are normal",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   },
+   {
+    "finding": "normal",
+    "organ": "spleen",
+    "quote": "spleen and pancreas are normal",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   },
+   {
+    "finding": "normal",
+    "organ": "pancreas",
+    "quote": "pancreas are normal",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "u09": {
+  "5 mm nodule in the right upper lobe.": [
+   {
+    "finding": "nodule",
+    "organ": "lung",
+    "quote": "5 mm nodule in the right upper lobe",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 5,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "Enlarged lymph nodes in the chest.": [
+   {
+    "finding": "enlargement",
+    "organ": "lymph_node",
+    "quote": "Enlarged lymph nodes",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "The lymph nodes are normal.": [
+   {
+    "finding": "normal",
+    "organ": "lymph_node",
+    "quote": "lymph nodes are normal",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "There is a 5 mm nodule in the right upper lobe.": [
+   {
+    "finding": "nodule",
+    "organ": "lung",
+    "quote": "5 mm nodule in the right upper lobe",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 5,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ]
+ },
+ "u10": {
+  "Possible small tear of the inner cartilage of the left knee.": [
+   {
+    "finding": "tear",
+    "organ": "knee",
+    "quote": "Possible small tear of the inner cartilage of the left knee",
+    "side": "left",
+    "sizes": [],
+    "status": "uncertain"
+   }
+  ],
+  "Tear of the inner cartilage of the left knee.": [
+   {
+    "finding": "tear",
+    "organ": "knee",
+    "quote": "Tear of the inner cartilage of the left knee",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "The ligaments of the left knee are intact.": [
+   {
+    "finding": "normal",
+    "organ": "knee",
+    "quote": "ligaments of the left knee are intact",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "z01": {
+  "8 cm solid nodule in the left upper lobe.": [
+   {
+    "finding": "nodule",
+    "organ": "lung",
+    "quote": "8 cm solid nodule in the left upper lobe",
+    "side": "left",
+    "sizes": [
+     {
+      "unit": "cm",
+      "value": 8,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "A solid nodule in the left upper lobe measures 8 mm.": [
+   {
+    "finding": "nodule",
+    "organ": "lung",
+    "quote": "solid nodule in the left upper lobe measures 8 mm",
+    "side": "left",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 8,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "No pleural effusion.": [
+   {
+    "finding": "effusion",
+    "organ": "pleura",
+    "quote": "No pleural effusion",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ]
+ },
+ "z02": {
+  "2.1 cm stone in the right kidney.": [
+   {
+    "finding": "stone",
+    "organ": "kidney",
+    "quote": "2.1 cm stone in the right kidney",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "cm",
+      "value": 2.1,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "A stone in the right kidney measures 1.2 cm.": [
+   {
+    "finding": "stone",
+    "organ": "kidney",
+    "quote": "stone in the right kidney measures 1.2 cm",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "cm",
+      "value": 1.2,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ]
+ },
+ "z03": {
+  "Aortic aneurysm of 5.2 cm.": [
+   {
+    "finding": "aneurysm",
+    "organ": "aorta",
+    "quote": "Aortic aneurysm of 5.2 cm",
+    "side": "none",
+    "sizes": [
+     {
+      "unit": "cm",
+      "value": 5.2,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "No free gas.": [
+   {
+    "finding": "free_gas",
+    "organ": "belly",
+    "quote": "No free gas",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
+  "The abdominal aorta has an aneurysm measuring 4.2 cm.": [
+   {
+    "finding": "aneurysm",
+    "organ": "aorta",
+    "quote": "abdominal aorta has an aneurysm measuring 4.2 cm",
+    "side": "none",
+    "sizes": [
+     {
+      "unit": "cm",
+      "value": 4.2,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ]
+ },
+ "z04": {
+  "Right lung nodule measuring 7 mm.": [
+   {
+    "finding": "nodule",
+    "organ": "lung",
+    "quote": "Right lung nodule measuring 7 mm",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 7,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "The right lung nodule has grown to 11 mm, previously 7 mm.": [
+   {
+    "finding": "nodule",
+    "organ": "lung",
+    "quote": "right lung nodule has grown to 11 mm, previously 7 mm",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 11,
+      "when": "now"
+     },
+     {
+      "unit": "mm",
+      "value": 7,
+      "when": "before"
+     }
+    ],
+    "status": "present"
+   }
+  ]
+ },
+ "z05": {
+  "4 mm nodule in the left thyroid lobe.": [
+   {
+    "finding": "nodule",
+    "organ": "thyroid",
+    "quote": "4 mm nodule in the left thyroid lobe",
+    "side": "left",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 4,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "Left thyroid nodule measuring 1.4 cm.": [
+   {
+    "finding": "nodule",
+    "organ": "thyroid",
+    "quote": "Left thyroid nodule measuring 1.4 cm",
+    "side": "left",
+    "sizes": [
+     {
+      "unit": "cm",
+      "value": 1.4,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "Right lobe normal.": [
+   {
+    "finding": "normal",
+    "organ": "thyroid",
+    "quote": "Right lobe normal",
+    "side": "right",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "z06": {
+  "22 cm liver cyst.": [
+   {
+    "finding": "cyst",
+    "organ": "liver",
+    "quote": "22 cm liver cyst",
+    "side": "none",
+    "sizes": [
+     {
+      "unit": "cm",
+      "value": 22,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "A cyst in the liver measures 22 mm.": [
+   {
+    "finding": "cyst",
+    "organ": "liver",
+    "quote": "A cyst in the liver measures 22 mm",
+    "side": "none",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 22,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "The gallbladder is normal.": [
+   {
+    "finding": "normal",
+    "organ": "gallbladder",
+    "quote": "The gallbladder is normal",
+    "side": "none",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ },
+ "z07": {
+  "Left kidney stone of 13 mm.": [
+   {
+    "finding": "stone",
+    "organ": "kidney",
+    "quote": "Left kidney stone of 13 mm",
+    "side": "left",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 13,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "There is a 3 mm stone in the left kidney.": [
+   {
+    "finding": "stone",
+    "organ": "kidney",
+    "quote": "3 mm stone in the left kidney",
+    "side": "left",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 3,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ]
+ },
+ "z08": {
+  "Nodule in the right middle lobe, previously 5 mm, now 9 mm.": [
+   {
+    "finding": "nodule",
+    "organ": "lung",
+    "quote": "Nodule in the right middle lobe, previously 5 mm, now 9 mm",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 5,
+      "when": "before"
+     },
+     {
+      "unit": "mm",
+      "value": 9,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "Right middle lobe nodule has grown from 5 mm to 6 mm.": [
+   {
+    "finding": "nodule",
+    "organ": "lung",
+    "quote": "Right middle lobe nodule has grown from 5 mm to 6 mm",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 5,
+      "when": "before"
+     },
+     {
+      "unit": "mm",
+      "value": 6,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ]
+ },
+ "z09": {
+  "The uterus contains a fibroid mass measuring 3.5 cm.": [
+   {
+    "finding": "mass",
+    "organ": "uterus",
+    "quote": "uterus contains a fibroid mass measuring 3.5 cm",
+    "side": "none",
+    "sizes": [
+     {
+      "unit": "cm",
+      "value": 3.5,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "Uterine fibroid mass of 35 cm.": [
+   {
+    "finding": "mass",
+    "organ": "uterus",
+    "quote": "Uterine fibroid mass of 35 cm",
+    "side": "none",
+    "sizes": [
+     {
+      "unit": "cm",
+      "value": 35,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ]
+ },
+ "z10": {
+  "A mass in the right kidney measures 2.4 cm.": [
+   {
+    "finding": "mass",
+    "organ": "kidney",
+    "quote": "A mass in the right kidney measures 2.4 cm",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "cm",
+      "value": 2.4,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "Right kidney mass measuring 4.2 cm.": [
+   {
+    "finding": "mass",
+    "organ": "kidney",
+    "quote": "Right kidney mass measuring 4.2 cm",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "cm",
+      "value": 4.2,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "The left kidney is normal.": [
+   {
+    "finding": "normal",
+    "organ": "kidney",
+    "quote": "The left kidney is normal",
+    "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ]
+ }
+}
