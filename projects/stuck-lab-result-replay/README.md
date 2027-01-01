@@ -93,7 +93,7 @@ Then open http://localhost:8080. CI's tests, from the repository root, need JDK 
 
 - **Privacy:** no sign-in, no typed text. Each visitor's topic and rows are removed after three idle minutes.
 - **Limits:** three incidents at once, one of them prepared for the next visitor. A further visitor is told to wait. The made-up lab stops after about 3,000 messages per incident.
-- **Memory:** `docker stats` on x86-64 showed about 230 MB with one incident, 365 MB with three. Not built on ARM.
+- **Memory:** `docker stats` on the ARM server showed 233 MiB with one incident and 398 MiB with three, under a 512 MiB limit.
 - **Data:** made up. The LOINC test codes were not checked against loinc.org.
 - **Tests:** a real kill between store and commit, two full replays, a late older record, and each fault through to its count.
 - **Assumptions:** resends keep their message id, a member stays on one partition, and `lastUpdated` changes with content.
