@@ -7,6 +7,7 @@ const RULES = { age: "Age", diabetes: "Type 2 diabetes", hba1c: "HbA1c (blood su
 const UNITS = { hba1c: ["%", "mmol/mol"], ldl: ["mg/dL", "mmol/L"], egfr: ["mL/min/1.73m2"], bmi: ["kg/m2"] };
 const LAB_NAMES = { hba1c: "HbA1c", ldl: "LDL cholesterol", egfr: "eGFR", bmi: "BMI" };
 const DX = { t2d: "type 2 diabetes", t1d: "type 1 diabetes", prediabetes: "prediabetes" };
+const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 const TOUR = [
   ["Step 1 of 4. Patient 44 needs a nurse: a note says a medicine stopped \"over the summer\".", "Open patient 44"],
   ["Step 2 of 4. Under the GLP-1 rule, pick \"Stopped on\", keep the date and press Save answer. Or let the tour do it.", "Save that answer"],
@@ -27,7 +28,7 @@ function el(tag, attrs, ...kids) {
 const who = (id) => "Patient " + Number(id.slice(2));
 const shown = (iso) => {
   const parts = iso.split("-").map(Number);
-  const month = parts[1] ? new Date(Date.UTC(2000, parts[1] - 1, 1)).toLocaleString("en-GB", { month: "short", timeZone: "UTC" }) : "";
+  const month = parts[1] ? MONTHS[parts[1] - 1] : "";
   return [parts[2], month, parts[0]].filter(Boolean).join(" ");
 };
 const inputs = () => [...document.querySelectorAll("[data-rule]")];
@@ -130,7 +131,7 @@ function renderMoves() {
   const changed = inputs().filter((i) => Number(i.value) !== study.rules[i.dataset.rule]);
   box.hidden = !result.moved.length && !changed.length && !answers.length;
   box.replaceChildren(el("h2", {}, `Moved since the first check: ${result.moved.length}`),
-    result.moved.length ? null : el("p", {}, "Your change moved nobody."),
+    ...(result.moved.length ? [] : [el("p", {}, "Your change moved nobody.")]),
     ...result.moved.map((m) => {
       const lines = linesOf(m.id);
       return el("div", { class: "rule" },
@@ -172,7 +173,7 @@ function question(rule) {
     mi: [["none", "Never had one"], ["had", "Had one on"]] }[rule];
   const ask = { diabetes: "which type of diabetes?", glp1: "any GLP-1 medicine, and when did it stop?", mi: "any heart attack, and when?" }[rule];
   const choice = el("select", { "aria-label": "Answer" }, ...options.map(([v, t]) => el("option", { value: v }, t)));
-  const when = el("input", { type: "date", max: study.screening_day, value: "2026-06-15", "aria-label": "Date" });
+  const when = el("input", { type: "date", max: study.screening_day, value: tourStep === 1 && id === "P-44" ? "2026-06-15" : "", "aria-label": "Date" });
   const dated = () => { when.hidden = !["stopped", "had"].includes(choice.value); };
   choice.addEventListener("change", dated);
   dated();
@@ -208,7 +209,7 @@ function tour(step) {
 }
 
 async function tourNext() {
-  if (tourStep === 0) { filter = "nurse"; show("P-44"); tour(1); }
+  if (tourStep === 0) { filter = "nurse"; tour(1); show("P-44"); }
   else if (tourStep === 1) { open = "P-44"; if (await save({ patient: "P-44", rule: "glp1", choice: "stopped", date: "2026-06-15" })) tour(2); }
   else if (tourStep === 2) {
     $('[data-rule="hba1c_days"]').value = 180;
