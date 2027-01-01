@@ -10,19 +10,19 @@
 <body>
 <header>
   <h1>Can this AI idea be built, and how?</h1>
-  <p class="lede"><b>In:</b> a department's AI idea and a few facts about it.
-    <b>Out:</b> how to build it, who must check it first, and its place in the queue.</p>
+  <p class="lede">For the team that decides which AI ideas get built. <b>In:</b> a department's idea, the data it
+    uses and where that data goes. <b>Out:</b> how to build it, who must approve it, and its place in the queue.</p>
   <div id="banner" aria-live="polite"></div>
 </header>
 <p id="error" role="alert" hidden></p>
 <main>
   <section id="boardside">
-    <h2>Intake board</h2>
-    <p class="small">Made-up ideas from five departments. Press a line to open it.</p>
-    <p class="small legend"><b>Plain code:</b> ordinary software, no AI. <b>Search in documents:</b> AI answers from your
-      own documents. <b>Agent:</b> AI picks its own next step. <b>Not now:</b> do not build it as described.</p>
-    <ol id="board"></ol>
+    <h2>Ideas in queue order</h2>
+    <p class="small">Made-up ideas from five departments. Press a line to open it, or add your own under “New idea” below.</p>
+    <p class="small legend"><b>Plain code:</b> ordinary software, no AI. <b>Search in documents:</b> AI answers or drafts
+      from your own documents. <b>Agent:</b> AI picks its own next step. <b>Not now:</b> do not build it as described; a stopped idea is one of these.</p>
     <p class="small" id="orderrule"></p>
+    <ol id="board"></ol>
     <h2>Build once, use again</h2>
     <p class="small">Parts that several ideas need. The first idea in the queue that needs a part builds it.</p>
     <ul id="blocks"></ul>

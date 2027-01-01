@@ -19,9 +19,9 @@ rules, not legal advice.
 
 ## Try it
 
-1. Press **Open the stopped idea**. A rejected refill follow-up is stopped: patient data would go to a vendor without a business associate agreement, the contract a vendor signs before it may receive such data.
-2. Press **Pick it for me**, which sets **Where the data goes** to a vendor with that agreement. **What changed** shows "Not now → Agent", four added reviews and a move from place 10 to 8.
-3. Press **Set it for me**, which sets **Data used** to de-identified. A de-identification check appears, two reviews drop, and the idea is marked for a person because the words still mention names.
+1. Press **Open the stopped idea**. The idea "Find why a prescription refill was rejected" is stopped: patient data would go to a vendor without a business associate agreement, the contract a vendor signs before it may receive such data.
+2. Press **Pick it for me**, which sets **Where the data goes** to a vendor with that agreement. **What changed** shows "Not now → Agent", four added approvals and a move from place 10 to 8.
+3. Press **Set it for me**, which sets **Data used** to de-identified. A de-identification check appears, two approvals drop, and the idea is marked for a person because the words still mention names.
 4. Press **Next**, then **Close the tour**.
 5. Press **Reset sample data**. The idea is stopped again.
 
@@ -29,7 +29,7 @@ rules, not legal advice.
 
 | Part | What it does |
 |---|---|
-| Intake board | One line per idea in queue order: how to build it, data class, review steps and warnings |
+| Intake board | One line per idea in queue order: how to build it, data class, who must approve and warnings |
 | The facts | Seven lists per idea. Change one and the server works everything out again |
 | Decision record | The rule that decided, why simpler was not enough, and owned review and readiness steps |
 | What the words say | Facts read from the requester's own words, set against the form |

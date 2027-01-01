@@ -55,7 +55,7 @@ def contradictions(facts: list[dict], form: dict) -> list[dict]:
             says = "no patient data"
         elif form[field] not in clashing:
             continue
-        out.append({"says": f"The text mentions {mentions}, the form says {says}.", "sentence": f["sentence"]})
+        out.append({"says": f"The text mentions {mentions}, but the idea was filed as: {says}.", "sentence": f["sentence"]})
     return out
 
 

@@ -36,7 +36,7 @@ PATTERN_MEANING = {
     "not_now": "do not build it as described",
 }
 DATA_CLASSES = {"phi": "Patient data", "deid": "De-identified", "staff": "Employee data",
-                "business": "Internal", "public": "Public"}
+                "business": "Internal data", "public": "Public data"}
 
 PRIVACY_502 = ("45 CFR 164.502(e)", "https://www.law.cornell.edu/cfr/text/45/164.502")
 DEID_514 = ("45 CFR 164.514(b)", "https://www.law.cornell.edu/cfr/text/45/164.514")

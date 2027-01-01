@@ -48,24 +48,24 @@ function banner() {
     el('div', {},
       el('p', {}, el('b', {textContent: 'Stopped: '}), `${first.name}${more}. ${first.decision.stopped.reason}.`),
       el('p', {className: 'small', textContent: 'That agreement is the contract a vendor signs before it may receive '
-        + 'patient data. Allowed instead: sign it, run on our own systems, or remove the identifiers.'})),
+        + 'patient data. Allowed instead: sign it, keep the data in-house, or remove names and other identifying details.'})),
     el('button', {type: 'button', id: 'go', textContent: 'Open the stopped idea',
       onclick: () => { show(first.id); tour = 1; render(); }})));
 }
 
 function row(i) {
   const d = i.decision;
-  const reviews = d.reviews.length;
+  const approvers = [...new Set(d.reviews.map(r => r.owner))].join(', ');
   return el('button', {type: 'button', className: 'row' + (diff && diff.id === i.id ? ' moved' : ''),
     ariaExpanded: String(open === i.id), onclick: () => show(open === i.id ? null : i.id)},
     el('span', {className: 'num', textContent: i.place}),
     el('span', {className: 'name', textContent: i.name}),
     el('span', {className: 'chip ' + d.pattern, textContent: d.pattern_name}),
     el('span', {className: 'meta', textContent: `${i.department} · ${d.data_class} · `
-      + (d.pattern === 'not_now' ? 'no review yet' : `${reviews} review ${reviews === 1 ? 'step' : 'steps'}`)}),
+      + (d.pattern === 'not_now' ? 'no approval yet' : `to approve: ${approvers}`)}),
     d.stopped && el('span', {className: 'flag bad', textContent: `Stopped: ${d.stopped.reason}.`}),
     i.contradictions.length > 0 && el('span', {className: 'flag',
-      textContent: 'For a person to check: the words and the form differ.'}));
+      textContent: `Check: ${i.contradictions[0].says}`}));
 }
 
 function show(id) {
@@ -79,7 +79,7 @@ function show(id) {
 const TOUR = [
   {text: 'This idea is stopped. Under “Where the data goes”, pick “Vendor with a business associate agreement”.',
     label: 'Pick it for me', set: ['vendor', 'covered']},
-  {text: 'See “What changed”: how to build it, the reviews and the place in the queue. Now set “Data used” to '
+  {text: 'See “What changed”: how to build it, the approvals and the place in the queue. Now set “Data used” to '
     + '“De-identified patient data”.', label: 'Set it for me', set: ['data', 'deid']},
   {text: 'The requester’s words still mention names, so the idea is marked for a person. The rules decide from the '
     + 'facts you picked; the mark changes nothing by itself.', label: 'Next'},
@@ -135,8 +135,8 @@ function compare(a, b, key) {
   if (!x.stopped && y.stopped) lines.push(`Now stopped: ${y.stopped.reason}.`);
   if (x.pattern !== y.pattern) lines.push(`How to build it: ${x.pattern_name} → ${y.pattern_name}. Rule: ${y.rule}.`);
   if (x.data_class !== y.data_class) lines.push(`Data class: ${x.data_class} → ${y.data_class}.`);
-  if (added.length) lines.push(`Reviews added: ${added.map(r => `${r.name} (${r.because})`).join('; ')}.`);
-  if (gone.length) lines.push(`Reviews no longer needed: ${gone.join(', ')}.`);
+  if (added.length) lines.push(`Approvals added: ${added.map(r => `${r.name} (${r.because})`).join('; ')}.`);
+  if (gone.length) lines.push(`Approvals no longer needed: ${gone.join(', ')}.`);
   if (a.place !== b.place) lines.push(`Place in queue: ${a.place} → ${b.place}. ${b.why_here}`);
   for (const c of b.contradictions) {
     if (!a.contradictions.some(o => o.says === c.says)) lines.push(`Marked for a person: ${c.says}`);
@@ -164,7 +164,7 @@ function record(i) {
       'First step: write down how the decision is made, or name the written source. Then send it in again.'}),
     el('p', {textContent: `Data class: ${d.data_class}.`}),
     el('p', {textContent: `Place ${i.place} of ${data.ideas.length}. ${i.why_here}`}),
-    d.reviews.length > 0 && el('h3', {textContent: 'Review steps'}),
+    d.reviews.length > 0 && el('h3', {textContent: 'Approvals needed'}),
     d.reviews.length > 0 && list(d.reviews.map(r => [...owned(r), el('div', {className: 'small'},
       `${r.because}. `, link(r.source))])),
     d.readiness.length > 0 && el('h3', {textContent: 'Before it goes to production'}),
@@ -183,7 +183,7 @@ function reading(i) {
     ...i.contradictions.map(c => el('p', {className: 'flag'}, el('b', {textContent: 'For a person: '}), c.says,
       el('blockquote', {textContent: c.sentence}))),
     i.contradictions.length === 0 && el('p', {textContent: i.facts.length
-      ? 'Nothing in the words contradicts the form.' : 'No fact to compare was found in the words.'}));
+      ? 'Nothing in the words contradicts how it was filed.' : 'No fact to compare was found in the words.'}));
 }
 
 function detail(i) {

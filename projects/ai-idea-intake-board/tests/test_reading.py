@@ -12,7 +12,7 @@ def test_a_sentence_that_is_not_in_the_text_is_dropped():
 
 def test_text_against_form_is_marked_for_a_person():
     found = reading.contradictions([{"fact": "diagnosis", "sentence": "s"}], {"data": "business"})
-    assert found[0]["says"] == "The text mentions a diagnosis, the form says no patient data."
+    assert found[0]["says"] == "The text mentions a diagnosis, but the idea was filed as: no patient data."
     assert reading.contradictions([{"fact": "diagnosis", "sentence": "s"}], {"data": "deid"}) == []
 
 

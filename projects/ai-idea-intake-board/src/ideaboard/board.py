@@ -7,8 +7,8 @@ from . import reading, rules
 SAMPLE = json.loads((Path(__file__).parent / "ideas.json").read_text())
 PATTERN_ORDER = ("plain", "search", "agent", "not_now")
 FREQUENCY_ORDER = ("daily", "weekly", "monthly")
-ORDER_RULE = ("Ideas that can be built come first. Then fewer review steps, then the simpler way of building, "
-              "then used more often.")
+ORDER_RULE = ("Ideas that can be built come first. Then fewer approvals, then the simpler way of building, "
+              "then tools that would run daily before weekly or monthly ones.")
 
 
 def blocks_needed(form: dict, pattern: str) -> list[str]:
@@ -35,8 +35,8 @@ def _why_here(idea, ahead):
     if ahead is None:
         return "First in the queue. " + ORDER_RULE
     mine, other = _key(idea), _key(ahead)
-    reasons = ("it can be built and this cannot", "it has fewer review steps", "it is simpler to build",
-               "it is used more often")
+    reasons = ("it can be built and this cannot", "it needs fewer approvals", "it is simpler to build",
+               "it would be used more often")
     for i, reason in enumerate(reasons):
         if mine[i] != other[i]:
             return f"Behind “{ahead['name']}” because {reason}."
