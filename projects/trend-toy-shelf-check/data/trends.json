@@ -1,0 +1,198 @@
+[
+ {
+  "id": "moss",
+  "name": "Moss gardens in jars",
+  "meaning": "growing a small moss garden inside a glass jar",
+  "tags": [
+   "mossjar",
+   "mossgarden"
+  ],
+  "search_term": "moss jar",
+  "item": "terrarium supplies",
+  "kind": "sewn",
+  "owner": "Rosa",
+  "team": "Design"
+ },
+ {
+  "id": "mend",
+  "name": "Visible mending patches",
+  "meaning": "repairing clothes with bright patches meant to be seen",
+  "tags": [
+   "visiblemending",
+   "mendingpatch"
+  ],
+  "search_term": "visible mending",
+  "item": "sewing repair kits",
+  "kind": "sewn",
+  "owner": "Devi",
+  "team": "Design"
+ },
+ {
+  "id": "shadow",
+  "name": "Shadow puppet stories",
+  "meaning": "telling bedtime stories with paper shadow puppets",
+  "tags": [
+   "shadowpuppets",
+   "shadowstory"
+  ],
+  "search_term": "shadow puppets",
+  "item": "night lights",
+  "kind": "paper",
+  "owner": "Tomas",
+  "team": "Content"
+ },
+ {
+  "id": "marble",
+  "name": "Cardboard marble runs",
+  "meaning": "building marble tracks from boxes and tubes",
+  "tags": [
+   "marblerun",
+   "cardboardrun"
+  ],
+  "search_term": "marble run",
+  "item": "marble track sets",
+  "kind": "moulded",
+  "owner": "Priya",
+  "team": "Engineering"
+ },
+ {
+  "id": "carve",
+  "name": "Carving your own stamps",
+  "meaning": "cutting pictures into soft blocks and printing them",
+  "tags": [
+   "stampcarving",
+   "carvedstamp"
+  ],
+  "search_term": "stamp carving",
+  "item": "printing craft kits",
+  "kind": "paper",
+  "owner": "Ana",
+  "team": "Design"
+ },
+ {
+  "id": "swap",
+  "name": "Swapping postage stamps",
+  "meaning": "trading old postage stamps with other collectors",
+  "tags": [
+   "stampswap",
+   "stampalbum"
+  ],
+  "search_term": "stamp swap",
+  "item": "stamp albums",
+  "kind": "paper",
+  "owner": "Leon",
+  "team": "Marketing"
+ },
+ {
+  "id": "sky",
+  "name": "Window star spotting",
+  "meaning": "finding stars and planets from a bedroom window",
+  "tags": [
+   "starspotting",
+   "windowsky"
+  ],
+  "search_term": "star spotting",
+  "item": "star charts",
+  "kind": "paper",
+  "owner": "Mira",
+  "team": "Content"
+ },
+ {
+  "id": "sound",
+  "name": "Sound maps",
+  "meaning": "recording sounds around home and drawing a map of them",
+  "tags": [
+   "soundmap",
+   "soundhunt"
+  ],
+  "search_term": "sound map",
+  "item": "voice recorders",
+  "kind": "moulded",
+  "owner": "Kofi",
+  "team": "Engineering"
+ },
+ {
+  "id": "lantern",
+  "name": "Paper lanterns",
+  "meaning": "folding paper lanterns and hanging them at dusk",
+  "tags": [
+   "paperlantern",
+   "lanternnight"
+  ],
+  "search_term": "paper lantern",
+  "item": "lantern kits",
+  "kind": "paper",
+  "owner": "Jun",
+  "team": "Marketing"
+ },
+ {
+  "id": "clicker",
+  "name": "Clicker frogs",
+  "meaning": "clicking a tin frog to a dance clip",
+  "tags": [
+   "clickerfrog",
+   "froggyclick"
+  ],
+  "search_term": "clicker frog",
+  "item": "tin novelty toys",
+  "kind": "moulded",
+  "owner": "Sam",
+  "team": "Sales"
+ },
+ {
+  "id": "birds",
+  "name": "Window bird feeders",
+  "meaning": "watching and naming birds at a window feeder",
+  "tags": [
+   "birdfeeder",
+   "windowbirds"
+  ],
+  "search_term": "window bird feeder",
+  "item": "bird feeders",
+  "kind": "moulded",
+  "owner": "Noor",
+  "team": "Design"
+ },
+ {
+  "id": "knots",
+  "name": "Knot challenges",
+  "meaning": "racing to tie rope knots",
+  "tags": [
+   "knotchallenge",
+   "ropeknots"
+  ],
+  "search_term": "knot challenge",
+  "item": "craft cord",
+  "kind": "paper",
+  "owner": "Ivo",
+  "team": "Marketing"
+ },
+ {
+  "id": "pebble",
+  "name": "Painted pebble hunts",
+  "meaning": "painting stones and hiding them for others to find",
+  "tags": [
+   "pebblehunt",
+   "paintedrocks"
+  ],
+  "search_term": "painted pebble",
+  "item": "paint pens",
+  "kind": "sewn",
+  "owner": "Lena",
+  "team": "Content"
+ },
+ {
+  "id": "spinner",
+  "name": "Homemade wind spinners",
+  "meaning": "building spinners that turn in the wind",
+  "tags": [
+   "windspinner",
+   "pinwheelbuild"
+  ],
+  "search_term": "wind spinner",
+  "item": "garden spinners",
+  "kind": "moulded",
+  "owner": "Rafael",
+  "team": "Engineering"
+ }
+]

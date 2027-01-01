@@ -1,0 +1,337 @@
+request,term,week,arrived,value_0_to_100
+request moss,moss jar,2026-10-12,2026-10-19,21
+request moss,shoelaces,2026-10-12,2026-10-19,71
+request moss,moss jar,2026-10-19,2026-10-26,22
+request moss,shoelaces,2026-10-19,2026-10-26,70
+request moss,moss jar,2026-10-26,2026-11-02,21
+request moss,shoelaces,2026-10-26,2026-11-02,70
+request moss,moss jar,2026-11-02,2026-11-09,22
+request moss,shoelaces,2026-11-02,2026-11-09,71
+request moss,moss jar,2026-11-09,2026-11-16,20
+request moss,shoelaces,2026-11-09,2026-11-16,69
+request moss,moss jar,2026-11-16,2026-11-23,24
+request moss,shoelaces,2026-11-16,2026-11-23,67
+request moss,moss jar,2026-11-23,2026-11-30,37
+request moss,shoelaces,2026-11-23,2026-11-30,70
+request moss,moss jar,2026-11-30,2026-12-07,56
+request moss,shoelaces,2026-11-30,2026-12-07,71
+request moss,moss jar,2026-12-07,2026-12-14,66
+request moss,shoelaces,2026-12-07,2026-12-14,66
+request moss,moss jar,2026-12-14,2026-12-21,86
+request moss,shoelaces,2026-12-14,2026-12-21,67
+request moss,moss jar,2026-12-21,2026-12-28,99
+request moss,shoelaces,2026-12-21,2026-12-28,69
+request moss,moss jar,2026-12-28,2027-01-04,100
+request moss,shoelaces,2026-12-28,2027-01-04,68
+request mend,visible mending,2026-10-12,2026-10-19,9
+request mend,shoelaces,2026-10-12,2026-10-19,11
+request mend,visible mending,2026-10-19,2026-10-26,100
+request mend,shoelaces,2026-10-19,2026-10-26,11
+request mend,visible mending,2026-10-26,2026-11-02,10
+request mend,shoelaces,2026-10-26,2026-11-02,11
+request mend,visible mending,2026-11-02,2026-11-09,11
+request mend,shoelaces,2026-11-02,2026-11-09,12
+request mend,visible mending,2026-11-09,2026-11-16,9
+request mend,shoelaces,2026-11-09,2026-11-16,11
+request mend,visible mending,2026-11-16,2026-11-23,11
+request mend,shoelaces,2026-11-16,2026-11-23,11
+request mend,visible mending,2026-11-23,2026-11-30,13
+request mend,shoelaces,2026-11-23,2026-11-30,11
+request mend,visible mending,2026-11-30,2026-12-07,16
+request mend,shoelaces,2026-11-30,2026-12-07,11
+request mend,visible mending,2026-12-07,2026-12-14,20
+request mend,shoelaces,2026-12-07,2026-12-14,11
+request mend,visible mending,2026-12-14,2026-12-21,24
+request mend,shoelaces,2026-12-14,2026-12-21,11
+request mend,visible mending,2026-12-21,2026-12-28,25
+request mend,shoelaces,2026-12-21,2026-12-28,11
+request mend,visible mending,2026-12-28,2027-01-04,26
+request mend,shoelaces,2026-12-28,2027-01-04,11
+request shadow,shadow puppets,2026-10-12,2026-10-19,67
+request shadow,shoelaces,2026-10-12,2026-10-19,95
+request shadow,shadow puppets,2026-10-19,2026-10-26,65
+request shadow,shoelaces,2026-10-19,2026-10-26,94
+request shadow,shadow puppets,2026-10-26,2026-11-02,67
+request shadow,shoelaces,2026-10-26,2026-11-02,94
+request shadow,shadow puppets,2026-11-02,2026-11-09,67
+request shadow,shoelaces,2026-11-02,2026-11-09,94
+request shadow,shadow puppets,2026-11-09,2026-11-16,70
+request shadow,shoelaces,2026-11-09,2026-11-16,99
+request shadow,shadow puppets,2026-11-16,2026-11-23,64
+request shadow,shoelaces,2026-11-16,2026-11-23,92
+request shadow,shadow puppets,2026-11-23,2026-11-30,69
+request shadow,shoelaces,2026-11-23,2026-11-30,94
+request shadow,shadow puppets,2026-11-30,2026-12-07,74
+request shadow,shoelaces,2026-11-30,2026-12-07,96
+request shadow,shadow puppets,2026-12-07,2026-12-14,77
+request shadow,shoelaces,2026-12-07,2026-12-14,96
+request shadow,shadow puppets,2026-12-14,2026-12-21,76
+request shadow,shoelaces,2026-12-14,2026-12-21,93
+request shadow,shadow puppets,2026-12-21,2026-12-28,82
+request shadow,shoelaces,2026-12-21,2026-12-28,96
+request shadow,shadow puppets,2026-12-28,2027-01-04,84
+request shadow,shoelaces,2026-12-28,2027-01-04,100
+request marble,marble run,2026-10-12,2026-10-19,39
+request marble,shoelaces,2026-10-12,2026-10-19,66
+request marble,marble run,2026-10-19,2026-10-26,41
+request marble,shoelaces,2026-10-19,2026-10-26,68
+request marble,marble run,2026-10-26,2026-11-02,41
+request marble,shoelaces,2026-10-26,2026-11-02,66
+request marble,marble run,2026-11-02,2026-11-09,43
+request marble,shoelaces,2026-11-02,2026-11-09,72
+request marble,marble run,2026-11-09,2026-11-16,41
+request marble,shoelaces,2026-11-09,2026-11-16,67
+request marble,marble run,2026-11-16,2026-11-23,44
+request marble,shoelaces,2026-11-16,2026-11-23,68
+request marble,marble run,2026-11-23,2026-11-30,50
+request marble,shoelaces,2026-11-23,2026-11-30,68
+request marble,marble run,2026-11-30,2026-12-07,63
+request marble,shoelaces,2026-11-30,2026-12-07,68
+request marble,marble run,2026-12-07,2026-12-14,77
+request marble,shoelaces,2026-12-07,2026-12-14,71
+request marble,marble run,2026-12-14,2026-12-21,83
+request marble,shoelaces,2026-12-14,2026-12-21,67
+request marble,marble run,2026-12-21,2026-12-28,100
+request marble,shoelaces,2026-12-21,2026-12-28,73
+request marble,marble run,2026-12-28,2027-01-04,99
+request marble,shoelaces,2026-12-28,2027-01-04,69
+request carve,stamp carving,2026-10-12,2026-10-19,75
+request carve,shoelaces,2026-10-12,2026-10-19,95
+request carve,stamp carving,2026-10-19,2026-10-26,78
+request carve,shoelaces,2026-10-19,2026-10-26,99
+request carve,stamp carving,2026-10-26,2026-11-02,77
+request carve,shoelaces,2026-10-26,2026-11-02,95
+request carve,stamp carving,2026-11-02,2026-11-09,75
+request carve,shoelaces,2026-11-02,2026-11-09,97
+request carve,stamp carving,2026-11-09,2026-11-16,77
+request carve,shoelaces,2026-11-09,2026-11-16,99
+request carve,stamp carving,2026-11-16,2026-11-23,76
+request carve,shoelaces,2026-11-16,2026-11-23,92
+request carve,stamp carving,2026-11-23,2026-11-30,80
+request carve,shoelaces,2026-11-23,2026-11-30,96
+request carve,stamp carving,2026-11-30,2026-12-07,79
+request carve,shoelaces,2026-11-30,2026-12-07,95
+request carve,stamp carving,2026-12-07,2026-12-14,85
+request carve,shoelaces,2026-12-07,2026-12-14,97
+request carve,stamp carving,2026-12-14,2026-12-21,88
+request carve,shoelaces,2026-12-14,2026-12-21,100
+request carve,stamp carving,2026-12-21,2026-12-28,91
+request carve,shoelaces,2026-12-21,2026-12-28,100
+request carve,stamp carving,2026-12-28,2027-01-04,86
+request carve,shoelaces,2026-12-28,2027-01-04,93
+request swap,stamp swap,2026-10-12,2026-10-19,45
+request swap,shoelaces,2026-10-12,2026-10-19,93
+request swap,stamp swap,2026-10-19,2026-10-26,49
+request swap,shoelaces,2026-10-19,2026-10-26,98
+request swap,stamp swap,2026-10-26,2026-11-02,51
+request swap,shoelaces,2026-10-26,2026-11-02,100
+request swap,stamp swap,2026-11-02,2026-11-09,46
+request swap,shoelaces,2026-11-02,2026-11-09,94
+request swap,stamp swap,2026-11-09,2026-11-16,48
+request swap,shoelaces,2026-11-09,2026-11-16,97
+request swap,stamp swap,2026-11-16,2026-11-23,48
+request swap,shoelaces,2026-11-16,2026-11-23,96
+request swap,stamp swap,2026-11-23,2026-11-30,50
+request swap,shoelaces,2026-11-23,2026-11-30,98
+request swap,stamp swap,2026-11-30,2026-12-07,52
+request swap,shoelaces,2026-11-30,2026-12-07,99
+request swap,stamp swap,2026-12-07,2026-12-14,52
+request swap,shoelaces,2026-12-07,2026-12-14,96
+request swap,stamp swap,2026-12-14,2026-12-21,55
+request swap,shoelaces,2026-12-14,2026-12-21,96
+request swap,stamp swap,2026-12-21,2026-12-28,54
+request swap,shoelaces,2026-12-21,2026-12-28,92
+request swap,stamp swap,2026-12-28,2027-01-04,56
+request swap,shoelaces,2026-12-28,2027-01-04,95
+request sky,star spotting,2026-10-12,2026-10-19,50
+request sky,shoelaces,2026-10-12,2026-10-19,100
+request sky,star spotting,2026-10-19,2026-10-26,48
+request sky,shoelaces,2026-10-19,2026-10-26,96
+request sky,star spotting,2026-10-26,2026-11-02,50
+request sky,shoelaces,2026-10-26,2026-11-02,99
+request sky,star spotting,2026-11-02,2026-11-09,50
+request sky,shoelaces,2026-11-02,2026-11-09,97
+request sky,star spotting,2026-11-09,2026-11-16,45
+request sky,shoelaces,2026-11-09,2026-11-16,92
+request sky,star spotting,2026-11-16,2026-11-23,51
+request sky,shoelaces,2026-11-16,2026-11-23,100
+request sky,star spotting,2026-11-23,2026-11-30,54
+request sky,shoelaces,2026-11-23,2026-11-30,94
+request sky,star spotting,2026-11-30,2026-12-07,59
+request sky,shoelaces,2026-11-30,2026-12-07,98
+request sky,star spotting,2026-12-07,2026-12-14,66
+request sky,shoelaces,2026-12-07,2026-12-14,99
+request sky,star spotting,2026-12-14,2026-12-21,69
+request sky,shoelaces,2026-12-14,2026-12-21,94
+request sky,star spotting,2026-12-21,2026-12-28,77
+request sky,shoelaces,2026-12-21,2026-12-28,99
+request sky,star spotting,2026-12-28,2027-01-04,78
+request sky,shoelaces,2026-12-28,2027-01-04,99
+request sound,sound map,2026-10-12,2026-10-19,0
+request sound,shoelaces,2026-10-12,2026-10-19,99
+request sound,sound map,2026-10-19,2026-10-26,0
+request sound,shoelaces,2026-10-19,2026-10-26,100
+request sound,sound map,2026-10-26,2026-11-02,0
+request sound,shoelaces,2026-10-26,2026-11-02,97
+request sound,sound map,2026-11-02,2026-11-09,0
+request sound,shoelaces,2026-11-02,2026-11-09,99
+request sound,sound map,2026-11-09,2026-11-16,0
+request sound,shoelaces,2026-11-09,2026-11-16,94
+request sound,sound map,2026-11-16,2026-11-23,0
+request sound,shoelaces,2026-11-16,2026-11-23,95
+request sound,sound map,2026-11-23,2026-11-30,0
+request sound,shoelaces,2026-11-23,2026-11-30,94
+request sound,sound map,2026-11-30,2026-12-07,0
+request sound,shoelaces,2026-11-30,2026-12-07,92
+request sound,sound map,2026-12-07,2026-12-14,0
+request sound,shoelaces,2026-12-07,2026-12-14,95
+request sound,sound map,2026-12-14,2026-12-21,0
+request sound,shoelaces,2026-12-14,2026-12-21,98
+request sound,sound map,2026-12-21,2026-12-28,5
+request sound,shoelaces,2026-12-21,2026-12-28,100
+request sound,sound map,2026-12-28,2027-01-04,6
+request sound,shoelaces,2026-12-28,2027-01-04,97
+request lantern,paper lantern,2026-10-12,2026-10-19,35
+request lantern,shoelaces,2026-10-12,2026-10-19,45
+request lantern,paper lantern,2026-10-19,2026-10-26,37
+request lantern,shoelaces,2026-10-19,2026-10-26,46
+request lantern,paper lantern,2026-10-26,2026-11-02,37
+request lantern,shoelaces,2026-10-26,2026-11-02,47
+request lantern,paper lantern,2026-11-02,2026-11-09,37
+request lantern,shoelaces,2026-11-02,2026-11-09,46
+request lantern,paper lantern,2026-11-09,2026-11-16,37
+request lantern,shoelaces,2026-11-09,2026-11-16,46
+request lantern,paper lantern,2026-11-16,2026-11-23,42
+request lantern,shoelaces,2026-11-16,2026-11-23,49
+request lantern,paper lantern,2026-11-23,2026-11-30,45
+request lantern,shoelaces,2026-11-23,2026-11-30,45
+request lantern,paper lantern,2026-11-30,2026-12-07,57
+request lantern,shoelaces,2026-11-30,2026-12-07,46
+request lantern,paper lantern,2026-12-07,2026-12-14,71
+request lantern,shoelaces,2026-12-07,2026-12-14,46
+request lantern,paper lantern,2026-12-14,2026-12-21,87
+request lantern,shoelaces,2026-12-14,2026-12-21,48
+request lantern,paper lantern,2026-12-21,2026-12-28,90
+request lantern,shoelaces,2026-12-21,2026-12-28,45
+request lantern,paper lantern,2026-12-28,2027-01-04,100
+request lantern,shoelaces,2026-12-28,2027-01-04,49
+request clicker,clicker frog,2026-10-12,2026-10-19,10
+request clicker,shoelaces,2026-10-12,2026-10-19,100
+request clicker,clicker frog,2026-10-19,2026-10-26,10
+request clicker,shoelaces,2026-10-19,2026-10-26,98
+request clicker,clicker frog,2026-10-26,2026-11-02,10
+request clicker,shoelaces,2026-10-26,2026-11-02,96
+request clicker,clicker frog,2026-11-02,2026-11-09,10
+request clicker,shoelaces,2026-11-02,2026-11-09,100
+request clicker,clicker frog,2026-11-09,2026-11-16,9
+request clicker,shoelaces,2026-11-09,2026-11-16,94
+request clicker,clicker frog,2026-11-16,2026-11-23,10
+request clicker,shoelaces,2026-11-16,2026-11-23,94
+request clicker,clicker frog,2026-11-23,2026-11-30,13
+request clicker,shoelaces,2026-11-23,2026-11-30,95
+request clicker,clicker frog,2026-11-30,2026-12-07,15
+request clicker,shoelaces,2026-11-30,2026-12-07,96
+request clicker,clicker frog,2026-12-07,2026-12-14,19
+request clicker,shoelaces,2026-12-07,2026-12-14,95
+request clicker,clicker frog,2026-12-14,2026-12-21,22
+request clicker,shoelaces,2026-12-14,2026-12-21,99
+request clicker,clicker frog,2026-12-21,2026-12-28,23
+request clicker,shoelaces,2026-12-21,2026-12-28,94
+request clicker,clicker frog,2026-12-28,2027-01-04,23
+request clicker,shoelaces,2026-12-28,2027-01-04,93
+request birds,window bird feeder,2026-10-12,2026-10-19,76
+request birds,shoelaces,2026-10-12,2026-10-19,86
+request birds,window bird feeder,2026-10-19,2026-10-26,73
+request birds,shoelaces,2026-10-19,2026-10-26,82
+request birds,window bird feeder,2026-10-26,2026-11-02,74
+request birds,shoelaces,2026-10-26,2026-11-02,84
+request birds,window bird feeder,2026-11-02,2026-11-09,77
+request birds,shoelaces,2026-11-02,2026-11-09,88
+request birds,window bird feeder,2026-11-09,2026-11-16,78
+request birds,shoelaces,2026-11-09,2026-11-16,85
+request birds,window bird feeder,2026-11-16,2026-11-23,78
+request birds,shoelaces,2026-11-16,2026-11-23,84
+request birds,window bird feeder,2026-11-23,2026-11-30,85
+request birds,shoelaces,2026-11-23,2026-11-30,87
+request birds,window bird feeder,2026-11-30,2026-12-07,86
+request birds,shoelaces,2026-11-30,2026-12-07,88
+request birds,window bird feeder,2026-12-07,2026-12-14,93
+request birds,shoelaces,2026-12-07,2026-12-14,88
+request birds,window bird feeder,2026-12-14,2026-12-21,92
+request birds,shoelaces,2026-12-14,2026-12-21,87
+request birds,window bird feeder,2026-12-21,2026-12-28,96
+request birds,shoelaces,2026-12-21,2026-12-28,86
+request birds,window bird feeder,2026-12-28,2027-01-04,100
+request birds,shoelaces,2026-12-28,2027-01-04,85
+request knots,knot challenge,2026-10-12,2026-10-19,48
+request knots,shoelaces,2026-10-12,2026-10-19,96
+request knots,knot challenge,2026-10-19,2026-10-26,49
+request knots,shoelaces,2026-10-19,2026-10-26,100
+request knots,knot challenge,2026-10-26,2026-11-02,45
+request knots,shoelaces,2026-10-26,2026-11-02,92
+request knots,knot challenge,2026-11-02,2026-11-09,48
+request knots,shoelaces,2026-11-02,2026-11-09,94
+request knots,knot challenge,2026-11-09,2026-11-16,50
+request knots,shoelaces,2026-11-09,2026-11-16,100
+request knots,knot challenge,2026-11-16,2026-11-23,51
+request knots,shoelaces,2026-11-16,2026-11-23,100
+request knots,knot challenge,2026-11-23,2026-11-30,48
+request knots,shoelaces,2026-11-23,2026-11-30,95
+request knots,knot challenge,2026-11-30,2026-12-07,50
+request knots,shoelaces,2026-11-30,2026-12-07,100
+request knots,knot challenge,2026-12-07,2026-12-14,51
+request knots,shoelaces,2026-12-07,2026-12-14,99
+request knots,knot challenge,2026-12-14,2026-12-21,53
+request knots,shoelaces,2026-12-14,2026-12-21,97
+request knots,knot challenge,2026-12-21,2026-12-28,54
+request knots,shoelaces,2026-12-21,2026-12-28,96
+request knots,knot challenge,2026-12-28,2027-01-04,49
+request knots,shoelaces,2026-12-28,2027-01-04,91
+request pebble,painted pebble,2026-10-12,2026-10-19,76
+request pebble,shoelaces,2026-10-12,2026-10-19,95
+request pebble,painted pebble,2026-10-19,2026-10-26,83
+request pebble,shoelaces,2026-10-19,2026-10-26,99
+request pebble,painted pebble,2026-10-26,2026-11-02,82
+request pebble,shoelaces,2026-10-26,2026-11-02,100
+request pebble,painted pebble,2026-11-02,2026-11-09,82
+request pebble,shoelaces,2026-11-02,2026-11-09,100
+request pebble,painted pebble,2026-11-09,2026-11-16,83
+request pebble,shoelaces,2026-11-09,2026-11-16,99
+request pebble,painted pebble,2026-11-16,2026-11-23,73
+request pebble,shoelaces,2026-11-16,2026-11-23,91
+request pebble,painted pebble,2026-11-23,2026-11-30,76
+request pebble,shoelaces,2026-11-23,2026-11-30,95
+request pebble,painted pebble,2026-11-30,2026-12-07,81
+request pebble,shoelaces,2026-11-30,2026-12-07,99
+request pebble,painted pebble,2026-12-07,2026-12-14,81
+request pebble,shoelaces,2026-12-07,2026-12-14,97
+request pebble,painted pebble,2026-12-14,2026-12-21,82
+request pebble,shoelaces,2026-12-14,2026-12-21,99
+request pebble,painted pebble,2026-12-21,2026-12-28,79
+request pebble,shoelaces,2026-12-21,2026-12-28,95
+request pebble,painted pebble,2026-12-28,2027-01-04,82
+request pebble,shoelaces,2026-12-28,2027-01-04,98
+request spinner,wind spinner,2026-10-12,2026-10-19,29
+request spinner,shoelaces,2026-10-12,2026-10-19,99
+request spinner,wind spinner,2026-10-19,2026-10-26,28
+request spinner,shoelaces,2026-10-19,2026-10-26,92
+request spinner,wind spinner,2026-10-26,2026-11-02,30
+request spinner,shoelaces,2026-10-26,2026-11-02,100
+request spinner,wind spinner,2026-11-02,2026-11-09,29
+request spinner,shoelaces,2026-11-02,2026-11-09,96
+request spinner,wind spinner,2026-11-09,2026-11-16,29
+request spinner,shoelaces,2026-11-09,2026-11-16,97
+request spinner,wind spinner,2026-11-16,2026-11-23,30
+request spinner,shoelaces,2026-11-16,2026-11-23,96
+request spinner,wind spinner,2026-11-23,2026-11-30,29
+request spinner,shoelaces,2026-11-23,2026-11-30,92
+request spinner,wind spinner,2026-11-30,2026-12-07,32
+request spinner,shoelaces,2026-11-30,2026-12-07,96
+request spinner,wind spinner,2026-12-07,2026-12-14,35
+request spinner,shoelaces,2026-12-07,2026-12-14,97
+request spinner,wind spinner,2026-12-14,2026-12-21,38
+request spinner,shoelaces,2026-12-14,2026-12-21,100
+request spinner,wind spinner,2026-12-21,2026-12-28,36
+request spinner,shoelaces,2026-12-21,2026-12-28,92
+request spinner,wind spinner,2026-12-28,2027-01-04,38
+request spinner,shoelaces,2026-12-28,2027-01-04,96
