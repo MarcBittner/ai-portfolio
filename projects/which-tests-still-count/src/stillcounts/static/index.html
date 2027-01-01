@@ -1,1 +1,231 @@
-<!doctype html><title>x</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which tests still count?</title>
+<link rel="icon" href="data:,">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #111; background: #fff; font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 800px; margin: 0 auto; padding: 16px 16px 40px; }
+  body.touring main { padding-bottom: 210px; }
+  h1 { font-size: 25px; line-height: 1.15; margin: 0 0 8px; letter-spacing: -.01em; }
+  h2 { font-size: 24px; line-height: 1.2; margin: 24px 0 8px; }
+  h3 { font-size: 17px; margin: 0 0 4px; }
+  p { margin: 0 0 8px; }
+  .small { font-size: 14px; color: #444; }
+  .made { border-left: 3px solid #111; padding-left: 10px; }
+  fieldset { border: 0; border-top: 1px solid #111; margin: 10px 0 8px; padding: 8px 0 0; }
+  legend { font-weight: 700; padding: 0 6px 0 0; }
+  label { display: flex; gap: 10px; align-items: flex-start; padding: 5px 0; cursor: pointer; }
+  input[type=radio] { margin: 3px 0 0; width: 17px; height: 17px; accent-color: #111; flex: none; max-width: 100%; }
+  button { font: inherit; cursor: pointer; border: 1px solid #111; background: #fff; color: #111; padding: 9px 14px; }
+  button.main { background: #111; color: #fff; font-weight: 700; font-size: 17px; padding: 11px 20px; }
+  button.link { border: 0; padding: 4px 0; text-decoration: underline; font-size: 14px; }
+  button:disabled { opacity: .5; cursor: wait; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
+  .point { border-top: 1px solid #111; padding: 12px 0; }
+  .point p.what { font-size: 19px; line-height: 1.35; }
+  .next { font-weight: 700; }
+  details > summary { cursor: pointer; text-decoration: underline; padding: 6px 0; }
+  .section { border-top: 1px solid #111; padding-top: 4px; margin-top: 12px; }
+  .section > summary { font-weight: 700; font-size: 18px; }
+  .req { border-top: 1px solid #bbb; padding: 12px 0; }
+  dl { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 2px 12px; margin: 4px 0; font-size: 15px; }
+  dt { color: #555; } dd { margin: 0; overflow-wrap: anywhere; }
+  .code { font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere;
+          border-left: 1px solid #111; padding-left: 8px; margin: 2px 0 8px; }
+  .numbers { font-size: 19px; }
+  .numbers p { border-top: 1px solid #bbb; padding-top: 8px; }
+  #tour { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 2px solid #111; padding: 10px 16px; }
+  #tour div { max-width: 768px; margin: 0 auto; }
+  [hidden] { display: none !important; }
+  @media (max-width: 500px) { dl { grid-template-columns: minmax(0, 1fr); } dt { margin-top: 6px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Can this device software go out, or is proof missing?</h1>
+  <p>In go one software release and its old test results. Out comes yes or no, and who has to do what.</p>
+  <p class="small made">Made-up device, made-up people. This is not a medical product and no advice on one.
+    Every temperature and time is made up. The code runs on an ordinary computer with simulated sensors, not on a device.</p>
+  <p class="small">Monday, January 4, 2027. Version 2.4 of a bedside fluid warmer (it warms the fluid in a drip line):
+    16 requirements (what the device must do) and 20 old test results, all green.</p>
+  <fieldset id="steps">
+    <legend>What happens to the code next</legend>
+    <label><input type="radio" name="step" value="today" checked> As it stands today</label>
+    <label><input type="radio" name="step" value="tested"> The missing test is written and the old one is run again</label>
+    <label><input type="radio" name="step" value="comment"> Then someone corrects a comment in the code</label>
+    <label><input type="radio" name="step" value="number"> Then someone changes one shared number</label>
+  </fieldset>
+  <div class="row">
+    <button class="main" id="check">Check this release</button>
+    <button class="link" id="start">Tour, 3 steps</button>
+    <button class="link" id="reset">Reset sample data</button>
+  </div>
+  <div id="result" aria-live="polite"></div>
+</main>
+<div id="tour" hidden><div>
+  <p id="tourtext"></p>
+  <div class="row"><button id="tournext"></button><button class="link" id="tourclose">Leave the tour</button></div>
+</div></div>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const list = (a) => a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`;
+let previous = null, asked = 0;
+
+function diffHtml(diff) {
+  return diff.map((d) => `<div class="code">${d.old.length ? "Before: " + d.old.map(esc).join("\n") : "Before: nothing"}
+${d.new.length ? "Now: " + d.new.map(esc).join("\n") : "Now: removed"}</div>`).join("");
+}
+
+function why(point) {
+  let html = point.evidence.map((e) => `<h3>Test ${e.test} ran it: ${esc(e.title)}. It does not count.</h3>` +
+    e.reasons.map((r) => `<p>${esc(r.short)}${r.what ? ": " + esc(r.what) : ""}.</p>${diffHtml(r.diff)}`).join("")).join("");
+  if (point.untested.length) {
+    html += `<h3>No test ran ${point.untested.length === 1 ? "this line" : "these lines"}</h3><div class="code">` +
+      point.untested.map((l) => `line ${l.line} of ${esc(l.file)}, in ${esc(l.function)}:  ${esc(l.text)}`).join("\n") +
+      "</div>";
+  }
+  return html;
+}
+
+function requirement(q) {
+  const tests = q.tests.length ? q.tests.map((t) =>
+    `<div>Test ${t.test}, ${esc(t.title)} (ran ${esc(t.day)} on the build of ${esc(t.build)}): ` +
+    `<b>${t.counts ? "counts" : "does not count"}</b>, ${esc(t.why)}.</div>`).join("") : "no test result";
+  return `<div class="req"><h3>${q.number}. ${esc(q.name)}: ${q.proven ? "proven" : "not proven"}</h3>
+    <dl><dt>Requirement</dt><dd>${esc(q.text)}</dd>
+    <dt>Harm it prevents</dt><dd>${esc(q.harm)}</dd>
+    <dt>Change since 2.3</dt><dd>${q.changes.length ? q.changes.map(esc).join("<br>") : "none recorded"}</dd>
+    <dt>Tests</dt><dd>${tests}</dd>
+    ${q.untested.length ? `<dt>Lines no test ran</dt><dd>${q.untested.length}</dd>` : ""}</dl></div>`;
+}
+
+function render(d, step) {
+  const results = new Map();
+  d.requirements.forEach((q) => q.tests.forEach((t) => results.set(t.test, t.counts)));
+  const gone = [...results].filter(([, c]) => !c).map(([n]) => n).sort((a, b) => a - b);
+  const moved = previous === null
+    ? `To run again: ${d.to_run} of ${d.total}. The other ${d.total - d.to_run} still count.`
+    : `Before: ${previous} to run again. Now: ${d.to_run} of ${d.total}. The other ${d.total - d.to_run} still count.`;
+  let code = "";
+  if (step === "comment") code = d.changed_functions.length ? "" : "No function (a named piece of the code) came out of the compiler different.";
+  if (step === "number") code = `The shared number reaches these functions (named pieces of the code): ${list(d.changed_functions)}.`;
+  const points = d.points.map((p) => `<div class="point"><p class="what">${esc(p.sentence)}</p>
+      <p class="next">${esc(p.next)}</p><details><summary>Show why</summary>${why(p)}</details></div>`).join("");
+  $("result").innerHTML = `<h2 id="answer">${esc(d.answer)}</h2>
+    <p><b>${moved}</b></p>
+    ${gone.length ? `<p class="small">No longer count: ${gone.length === 1 ? "test" : "tests"} ${list(gone)}.</p>` : ""}
+    ${code ? `<p class="small">${esc(code)}</p>` : ""}
+    ${d.points.length ? `<p class="small">Worst harm first. Build: the program compiled from the code on one day.</p>` : ""}
+    ${points}
+    <details class="section"><summary>All ${d.requirements.length} requirements</summary>
+      <p class="small">A result counts when it passed and everything it used is the same in this release.</p>
+      ${[...d.requirements].sort((a, b) => a.number - b.number).map(requirement).join("")}</details>
+    <div id="trust"></div>`;
+}
+
+function renderCount(c) {
+  const missed = c.failed_not_called.map((m) =>
+    `<p>In practice change ${m.change}, test ${m.test} failed and had not been called outdated.</p>`).join("");
+  const rows = c.rows.map((r) => `<div class="req"><h3>${r.change}. ${esc(r.title)}</h3><dl>
+    <dt>Called outdated</dt><dd>${r.called.length ? r.called.join(", ") : "none"}</dd>
+    <dt>Outdated by hand</dt><dd>${r.by_hand.length ? r.by_hand.join(", ") : "none"}</dd>
+    <dt>Really failed</dt><dd>${r.failed.length ? r.failed.join(", ") : "none"}</dd></dl></div>`).join("");
+  $("trust").innerHTML = `<details class="section" open><summary>How far to trust this</summary>
+    <p>${c.cases} practice changes, each a small patch on the finished release, made alone. For each one a list of the
+      outdated results was written by hand before this check existed, and all ${c.results} tests were run on the changed code.</p>
+    <div class="numbers">
+      <p>Outdated results we still counted: <b id="still">${c.still_counted}</b></p>
+      <p>Good results we sent back for nothing: <b id="nothing">${c.for_nothing}</b></p>
+      <p>Tests to run again in all ${c.cases} cases: <b>${c.ours}</b> by this check.
+        Everything every time, the careful way many teams take: <b>${c.everything}</b> (${c.cases} times ${c.results}).</p>
+    </div>
+    <p class="small">Good results go back for nothing because this check compares whole functions, and for a test of the
+      whole device the whole program, while the list by hand looks at single lines.</p>
+    <p>${plural(c.cases_with_a_failure, "change", "changes")} made a test really fail, ${plural(c.real_failures, "failure", "failures")} in all.
+      ${missed ? "" : "Each failed test had been called outdated before it ran."}</p>${missed}
+    <p class="small">This helps to plan testing and to find gaps. Teams still run the whole set before a release goes out,
+      and comparing code does not see timing on real hardware.</p>
+    <details><summary>The ${c.cases} changes one by one</summary>${rows}</details></details>`;
+}
+
+async function check() {
+  const step = document.querySelector("input[name=step]:checked").value;
+  const mine = ++asked;
+  $("check").disabled = true;
+  try {
+    const answer = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ step }) });
+    if (!answer.ok) throw new Error(answer.status);
+    const d = await answer.json();
+    if (mine !== asked) return;
+    render(d, step);
+    previous = d.to_run;
+    $("answer").scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const counted = await fetch("/api/count");
+    if (!counted.ok) throw new Error(counted.status);
+    const c = await counted.json();
+    if (mine === asked) renderCount(c);
+  } catch (error) {
+    if (mine === asked) $("result").innerHTML = "<p><b>The check did not run. Press the button again.</b></p>";
+  } finally {
+    if (mine === asked) $("check").disabled = false;
+  }
+}
+
+const TOUR = [
+  { text: "1 of 3. Check the release as it stands. All 20 results are green, yet proof is missing.",
+    button: "Check as it stands", step: "today" },
+  { text: "2 of 3. The missing test has been written, the old one run again, and then a comment corrected. A date changed; does any result stop counting?",
+    button: "Correct the comment and check", step: "comment" },
+  { text: "3 of 3. One number in the shared header changes. No test file is touched.",
+    button: "Change the number and check", step: "number" },
+];
+let at = -1;
+
+function tour(n) {
+  at = n;
+  const open = n >= 0;
+  $("tour").hidden = !open;
+  document.body.classList.toggle("touring", open);
+  if (!open) return;
+  const done = n >= TOUR.length;
+  $("tourtext").textContent = done ? "Some green results no longer count and others stay. Press Show why under any line."
+    : TOUR[n].text;
+  $("tournext").textContent = done ? "Close the tour" : TOUR[n].button;
+  $("tourclose").hidden = done;
+}
+
+$("start").onclick = () => { reset(); tour(0); };
+$("tourclose").onclick = () => tour(-1);
+$("tournext").onclick = async () => {
+  if (at >= TOUR.length) return tour(-1);
+  document.querySelector(`input[value=${TOUR[at].step}]`).checked = true;
+  const next = at + 1;
+  $("tournext").disabled = true;
+  await check();
+  $("tournext").disabled = false;
+  if (at >= 0) tour(next);
+};
+$("check").onclick = check;
+
+function reset() {
+  asked++;
+  previous = null;
+  $("result").innerHTML = "";
+  $("check").disabled = false;
+  document.querySelector("input[value=today]").checked = true;
+  tour(-1);
+  window.scrollTo(0, 0);
+}
+$("reset").onclick = reset;
+window.addEventListener("pageshow", reset);
+</script>
+</body>
+</html>

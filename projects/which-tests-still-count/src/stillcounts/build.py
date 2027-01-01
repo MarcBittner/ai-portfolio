@@ -81,7 +81,7 @@ def _run_covered(version, objects, number, work):
     _compile(version / "tests" / f"{name}.c", counters / "test.o", options, [version / "src", version / "tests"])
     _do("gcc", "--coverage", str(counters / "test.o"), *map(str, sorted(objects.glob("*.o"))), "-o", str(binary))
     env = {**os.environ, "GCOV_PREFIX": str(counters), "GCOV_PREFIX_STRIP": "99"}
-    passed = subprocess.run([str(binary)], env=env, capture_output=True, timeout=10).returncode == 0
+    passed = subprocess.run([str(binary)], env=env, check=False, capture_output=True, timeout=10).returncode == 0
     ran_functions, ran_lines, code_lines = [], {}, {}
     for notes in sorted(objects.glob("*.gcno")):
         shutil.copy(notes, counters / notes.name)
@@ -128,9 +128,9 @@ def _run_plain(case, number, work):
     binary = work / f"t{number:02d}"
     linked = subprocess.run(
         ["gcc", str(case / "testobj" / f"t{number:02d}.o"), *map(str, sorted((case / "obj").glob("*.o"))),
-         "-o", str(binary)], capture_output=True, text=True, timeout=60)
+         "-o", str(binary)], check=False, capture_output=True, text=True, timeout=60)
     linked.check_returncode()
-    return subprocess.run([str(binary)], capture_output=True, timeout=10).returncode == 0
+    return subprocess.run([str(binary)], check=False, capture_output=True, timeout=10).returncode == 0
 
 
 def _practice_case(row, out, scratch):
