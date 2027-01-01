@@ -50,3 +50,8 @@ summary { cursor: pointer; color: var(--act); }
 #tourbox[hidden] { display: none; }
 .lit { outline: 3px solid #f59e0b; outline-offset: 2px; }
 @media (min-width: 800px) { h1 { font-size: 1.9rem; } }
+@media (max-width: 560px) {
+  table { font-size: .76rem; }
+  th, td { padding: 6px 3px; }
+  .open { white-space: normal; text-align: left; }
+}
