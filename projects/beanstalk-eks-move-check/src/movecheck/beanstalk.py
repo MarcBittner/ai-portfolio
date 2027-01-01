@@ -112,15 +112,17 @@ def _entries(name, text):
         elif _items(value):
             for child, child_key, body in _items(value):
                 inner = {k: v for k, _, v in _items(body)}
-                if top == "commands" or top == "container_commands":
-                    shown = _plain(inner["command"]) if "command" in inner else _plain(body)
-                elif top == "Resources":
-                    shown = _plain(inner["Type"]) if "Type" in inner else _plain(body)
-                elif top == "files":
-                    shown = _plain(inner["content"]).strip() if "content" in inner else _plain(body)
+                key_of = {"commands": "command", "container_commands": "command",
+                          "Resources": "Type", "files": "content"}.get(top)
+                line = child_key.start_mark.line + 1
+                if key_of in inner:
+                    # Point at the line that says what the entry does, not only at its name.
+                    node = inner[key_of]
+                    line = node.start_mark.line + (2 if getattr(node, "style", None) == "|" else 1)
+                    shown = _plain(node).strip()
                 else:
                     shown = _plain(body)
-                yield top, child, shown, child_key.start_mark.line + 1
+                yield top, child, shown, line
         else:
             yield top, top, _plain(value), key.start_mark.line + 1
 
