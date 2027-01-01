@@ -31,6 +31,9 @@ button.link { border: 0; background: none; padding: 0; text-decoration: underlin
 #steps li b::before { content: counter(s) ". "; }
 #steps li.refused { border-color: var(--stop); background: #fdf0f0; }
 .asked { font-style: italic; }
+.chosen { width: 100%; margin: 0; font-style: italic; }
+@media (min-width: 600px) { .chosen { display: none; } }
+.switch { margin-top: 16px; }
 .error { color: var(--stop); font-weight: 600; position: sticky; top: 0; background: #fdf0f0; padding: 8px 10px; border-radius: 6px; z-index: 2; }
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; font-size: .84rem; width: 100%; background: #fff; }

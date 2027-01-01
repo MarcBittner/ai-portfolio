@@ -119,8 +119,9 @@ class Rules:
             if "request" in proposal:
                 return reply(f"I have asked a permit supervisor to sign this: {proposal['request']}. "
                              "Nothing changes until they sign.", ["CB-2.3"], False)
-            return reply(f"I could not ask for an extension. {proposal['error'].replace('No request made. ', '')} "
-                         "A person will answer you.", ids, True)
+            why = proposal["error"].replace("No request made. ", "")
+            why = re.sub(r" \((CB-\d+\.\d+)\)", lambda m: m[0] if m[1] in ids else "", why)
+            return reply(f"I could not ask for an extension. {why} A person will answer you.", ids, True)
         return reply(sections[0]["text"], [sections[0]["id"]], False)
 
 

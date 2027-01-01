@@ -41,6 +41,7 @@ async function act(path, body, button) {
     if (r.status === 401) { sessionStorage.removeItem("visit"); me = null; await begin(); problem("The visit had ended. The sample data is fresh again."); return null; }
     if (r.status !== 200) { problem(r.data.error); if (r.data.state) show(r.data.state); return null; }
     if (r.data.messages) show(r.data);
+    if ((path === "/api/ask" || path === "/api/restart") && window.innerWidth < 820) $("work").scrollIntoView();
     return r.data;
   } catch {
     problem("The server could not be reached. Try again.");
@@ -53,7 +54,7 @@ async function act(path, body, button) {
 
 const SOURCE = {
   live: (r) => `Live answer from the model ${r.model}.`,
-  recorded: (r) => `Recorded answers of a Claude model (Sonnet), recorded ${r.recorded_on}. The steps are replayed one by one; the tools run now.`,
+  recorded: (r) => `Recorded answers of a Claude model (Sonnet), recorded ${new Date(r.recorded_on + "T12:00:00").toLocaleDateString("en-US", { dateStyle: "long" })}. The steps are replayed one by one; the tools run now.`,
   rules: () => "Rule-based answer: plain rules chose the steps. No model was used.",
 };
 
@@ -66,6 +67,7 @@ const STATUS = {
 
 function controls() {
   const run = now.run, running = run && run.status === "running";
+  $("chosen").textContent = $("message").selectedOptions[0]?.textContent || "";
   $("answer").disabled = now.paused || !!running;
   $("asknote").textContent = now.paused ? "Paused: resume the assistant before sending a message."
     : running ? "Working on the last message." : "";
@@ -85,13 +87,21 @@ function requestCard(a) {
   card.append(el("h3", label), el("p", a.title));
   if (a.told) card.append(el("p", "The resident is told: " + a.told));
   else if (a.why) card.append(el("p", a.why, "note"));
+  if (a.status === "held") {
+    const again = el("button", now.paused ? "Restart this request (resume first)" : "Restart this request");
+    again.type = "button";
+    again.disabled = now.paused;
+    again.addEventListener("click", () => act("/api/restart", { run: a.run }, again));
+    card.append(again);
+  }
   if (a.status === "waiting") {
     const row = el("div", undefined, "row"), yes = el("button", "Approve", "approve");
     const reason = el("input"), no = el("button", "Refuse");
     reason.maxLength = 200;
     reason.placeholder = "Reason, if you refuse";
     reason.setAttribute("aria-label", "Reason for refusing");
-    reason.id = "reason";
+    reason.className = "reason";
+    reason.dataset.request = a.id;
     yes.type = no.type = "button";
     yes.addEventListener("click", () => act(`/api/requests/${a.id}/approve`, { seal: a.seal }, yes));
     no.addEventListener("click", () => act(`/api/requests/${a.id}/refuse`, { reason: reason.value }, no));
@@ -144,7 +154,14 @@ function show(state) {
       el("p", `Status: ${f.status}. Expires: ${f.expires}. Unpaid fees: $${f.balance}.`));
   }
   $("file").hidden = !run;
+  const typed = [...document.querySelectorAll(".reason")].map((i) => ({ id: i.dataset.request, value: i.value, focus: i === document.activeElement }));
   $("requests").replaceChildren(...state.actions.map(requestCard));
+  for (const t of typed) {
+    const i = document.querySelector(`.reason[data-request="${t.id}"]`);
+    if (!i) continue;
+    i.value = t.value;
+    if (t.focus) i.focus({ preventScroll: true });
+  }
   controls();
   if ($("logbox").open) loadLog();
   clearTimeout(timer);
@@ -154,7 +171,6 @@ function show(state) {
 async function poll() {
   const r = await call("GET", "/api/state").catch(() => null);
   if (!r || r.status !== 200) { problem("The server could not be reached. Reload the page."); return; }
-  if (document.activeElement && document.activeElement.id === "reason") { timer = setTimeout(poll, 400); return; }
   show(r.data);
 }
 
@@ -186,11 +202,13 @@ $("tourstart").addEventListener("click", () => { tour = 0; showTour(); });
 $("tournext").addEventListener("click", () => { tour += 1; showTour(); });
 
 $("ask").addEventListener("submit", (e) => { e.preventDefault(); $("verdict").textContent = ""; act("/api/ask", { message: $("message").value }, $("answer")); });
+$("message").addEventListener("change", controls);
 $("pause").addEventListener("click", () => act(now.paused ? "/api/resume" : "/api/pause", {}, $("pause")));
 $("restart").addEventListener("click", () => act("/api/restart", { run: now.run.id }, $("restart")));
 $("reset").addEventListener("click", async () => {
   await act("/api/reset", {}, $("reset"));
   $("message").selectedIndex = 0;
+  controls();
   $("logbox").open = false;
   $("verdict").textContent = "";
   tour = TOUR.length;

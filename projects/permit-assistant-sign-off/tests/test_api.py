@@ -141,3 +141,22 @@ def test_when_the_live_model_gives_nothing_usable_the_recording_answers(base, mo
     s = Desk(base).ask("height")
     assert s["run"]["source"] == "recorded" and s["run"]["status"] == "done"
     server.shutdown()
+
+
+def test_a_held_request_from_an_earlier_message_can_still_be_restarted(base):
+    d = Desk(base)
+    first = d.ask("extend")["run"]["id"]
+    d.ask("height")
+    s = d.send("/api/pause")[1]
+    assert s["actions"][0]["status"] == "held" and s["actions"][0]["run"] == first
+    d.send("/api/resume")
+    assert d.send("/api/restart", {"run": first})[0] == 200
+
+
+def test_a_full_log_stops_new_work_but_never_the_pause(base, monkeypatch):
+    monkeypatch.setattr(web, "MAX_LOG", 1)
+    d = Desk(base)
+    d.ask("height")
+    assert d.send("/api/ask", {"message": "height"})[0] == 409
+    assert d.send("/api/pause")[0] == 200 and d.send("/api/resume")[0] == 409
+    assert d.send("/api/reset")[0] == 200

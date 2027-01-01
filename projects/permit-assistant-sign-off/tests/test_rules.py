@@ -163,3 +163,13 @@ def test_search_finds_the_section_for_other_wordings(query, section):
 @pytest.mark.parametrize("query", ["chickens in backyard", "keeping poultry at home", "backyard animals permit"])
 def test_search_finds_nothing_the_code_book_does_not_cover(query):
     assert rules.search(query) == []
+
+
+@pytest.mark.parametrize("message", ["extend", "height", "hostile", "chickens", "letter", "neighbor"])
+@pytest.mark.parametrize("change", [{}, {"balance_due": 60}, {"extensions_used": 1}, {"status": "expired"}])
+def test_the_rule_based_answer_passes_its_own_check(message, change):
+    v = visit()
+    for app in v.applications.values():
+        app.update(change)
+    r = run(v, message)
+    assert r["status"] == "done", r["problem"]

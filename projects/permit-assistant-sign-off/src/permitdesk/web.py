@@ -1,4 +1,5 @@
 """HTTP server. A route is closed unless the table says it is public; access comes from the matched route."""
+import hashlib
 import html
 import json
 import os
@@ -15,7 +16,8 @@ from .data import MESSAGES, TODAY
 
 STATIC = Path(__file__).parent / "static"
 PUBLIC, VISITOR, SUPERVISOR = "public", "visitor", "supervisor"
-MAX_VISITS, MAX_BODY, MAX_RUNNING = 200, 2000, 30
+MAX_VISITS, MAX_BODY, MAX_RUNNING, MAX_LOG = 200, 2000, 30, 600
+ALWAYS = {"/api/pause", "/api/reset", "/api/audit/verify"}  # never refused because a log is full
 
 
 class Visits:
@@ -67,7 +69,7 @@ def _launch(visit: store.Visit, visitor: str, begin) -> None:
     except BaseException:
         _running.release()
         raise
-    chain = planners.chain(run["message"], visitor[:8])
+    chain = planners.chain(run["message"], hashlib.sha256(visitor.encode()).hexdigest()[:12])
     threading.Thread(target=_work, args=(visit, run, chain), daemon=True).start()
 
 
@@ -89,7 +91,7 @@ def state(visit: store.Visit) -> dict:
             app = visit.applications[run["application"]]
             held = any(a["run"] == run["id"] and a["status"] == "held" for a in visit.actions)
             view = {**run, "text": MESSAGES[run["message"]]["text"],
-                    "can_restart": run["status"] == "stopped" or held,
+                    "can_restart": run["status"] == "stopped" and not held,
                     "file": {"number": app["number"], "kind": app["kind"], "address": app["address"],
                              "status": app["status"], "balance": app["balance_due"],
                              "expires": rules.day(app["expires"]) if app["expires"] else "not issued yet"}}
@@ -97,7 +99,7 @@ def state(visit: store.Visit) -> dict:
             "today": f"Tuesday, {rules.day(TODAY)}", "paused": visit.paused, "supervisor": store.SUPERVISOR,
             "messages": [{"id": m["id"], "text": m["text"], "file": m["application"]} for m in MESSAGES.values()],
             "run": view,
-            "actions": [{"id": a["id"], "title": a["title"], "status": a["status"], "why": a["why"],
+            "actions": [{"id": a["id"], "run": a["run"], "title": a["title"], "status": a["status"], "why": a["why"],
                          "seal": a["seal"], "told": _told(a)} for a in reversed(visit.actions)],
             "log_lines": len(visit.log),
         }
@@ -288,6 +290,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/visit":
             name, key = VISITS.new()
             return self.json(200, {"visit": name, "supervisor_key": key})
+        if method == "POST" and visit and path not in ALWAYS and len(visit.log) >= MAX_LOG:
+            return self.json(409, {"error": "This visit's log is full. Press Reset sample data."})
         try:
             return self.json(200, handler(visit, name, body, params))
         except store.Refused as e:

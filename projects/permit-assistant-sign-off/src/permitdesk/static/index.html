@@ -19,6 +19,7 @@
     <form id="ask">
       <label for="message">Resident message</label>
       <select id="message"></select>
+      <p class="chosen" id="chosen"></p>
       <button class="primary" id="answer">Answer this resident</button>
     </form>
     <p class="note" id="asknote" role="status"></p>
@@ -27,7 +28,13 @@
 
   <p class="error" id="error" role="alert" hidden></p>
 
-  <div id="work" class="columns" hidden>
+  <div id="work" hidden>
+    <div class="switch">
+      <button type="button" class="stop" id="pause">Pause the assistant</button>
+      <p class="note" id="pausenote"></p>
+      <button type="button" id="restart" hidden>Restart this request</button>
+    </div>
+    <div class="columns">
     <section aria-label="What the assistant is doing">
       <h2>What the assistant is doing</h2>
       <p class="asked" id="asked"></p>
@@ -38,12 +45,10 @@
     </section>
     <section aria-label="Your desk">
       <h2>Your desk: <span id="who"></span></h2>
-      <button type="button" class="stop" id="pause">Pause the assistant</button>
-      <p class="note" id="pausenote"></p>
-      <button type="button" id="restart" hidden>Restart this request</button>
       <div id="requests"></div>
       <div class="card" id="file"></div>
     </section>
+    </div>
   </div>
 
   <details id="logbox" hidden>
