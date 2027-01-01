@@ -19,10 +19,10 @@ The speech is public recordings of people reading books. The small spread betwee
 
 ## Try it
 
-1. Leave **4** people and a wait of **1.0 s**. Press **Find the way to serve it**. The first line says to take the 8-bit copy in batches: the slowest in a hundred waits 0.82 s and it gets 5.2 words in a hundred wrong.
+1. Leave **4** people and a wait of **1.0 s**. Press **Compare the four ways**. The first line says to take the 8-bit copy in batches: the slowest in a hundred waits 0.82 s and it gets 5.2 words in a hundred wrong.
 2. Move the wait slider to **0.5 s**. The answer becomes "None of the four is quick enough".
 3. Choose **1** person and move the slider to **2.0 s**. The full-size model, one sentence at a time, now wins with 5.0 wrong words in a hundred.
-4. Scroll to **Hear ten of the recordings**. Play one and read what each way wrote, with wrong words marked. **Reset sample data** brings back the first visit.
+4. Scroll to **Hear ten of the recordings**. Play one and read what each way wrote, with wrong words marked. **Start over** brings back the first visit.
 
 **Show me around** walks through it in four steps.
 
