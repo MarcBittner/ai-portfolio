@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which of a client's security rules can we accept?</title>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div>
+      <h1>Which of a client's security rules can we accept?</h1>
+      <p class="lead">A client sent our law firm its security rules for outside law firms. You, the firm's security manager, answer. A yes only holds if the firm, and every supplier behind it, can keep it.</p>
+      <p class="io"><b>In:</b> the client's Word file, from a maker of medical pumps, and the suppliers ticked further down.<br>
+        <b>Out:</b> which rules we can accept, which not yet and why, and a reply for you to approve. Nothing is sent.</p>
+      <p class="actions"><button id="check" type="button">Check the rules</button>
+        <a href="/client-rules.docx" download>Read the client's Word file</a></p>
+      <p class="small">Monday, <span id="today">4 January 2027</span>. Firm, client, suppliers and figures are made up.
+        <button id="tourStart" type="button" class="link">Show me in 4 steps</button></p>
+    </div>
+  </header>
+
+  <section class="card" id="team" aria-labelledby="teamTitle">
+    <h2 id="teamTitle">Which suppliers work on this client's cases</h2>
+    <p class="small">A supplier is a company the firm pays to do part of its work. Tick the ones used for this client.</p>
+    <div id="suppliers" class="suppliers"></div>
+    <p id="pending" class="warn" hidden>The ticks changed. The result below is still the old one.
+      <button id="again" type="button">Check again</button></p>
+    <p class="right"><button id="reset" type="button" class="quiet">Reset sample data</button></p>
+  </section>
+
+  <p id="error" class="warn" role="alert" hidden></p>
+
+  <div id="results" hidden>
+    <section class="card verdict" id="verdict" aria-live="polite"></section>
+    <section id="open"></section>
+    <section id="folded"></section>
+    <section class="card" id="reply"></section>
+    <section class="card" id="ranking"></section>
+  </div>
+
+  <section class="card" id="trust"></section>
+
+  <section class="card small" id="terms">
+    <h2>Words used further down</h2>
+    <dl>
+      <dt>Outside counsel guidelines (OCG)</dt><dd>The rules a client sets for its outside law firms.</dd>
+      <dt>SOC 2 report</dt><dd>An independent auditor's report on how a company protects information over a period of time.</dd>
+      <dt>Bridge letter</dt><dd>A letter in which a company's own managers say nothing changed after that period. No auditor tested it.</dd>
+      <dt>Subprocessor</dt><dd>A supplier that handles the information on the firm's behalf.</dd>
+      <dt>Tier</dt><dd>The level of risk a supplier is put in, which sets how often it is reviewed.</dd>
+    </dl>
+    <p>Code that knows rules of this kind reads the Word file; no language model runs. This page gives no legal advice, is no audit and does not say that any firm is certified.</p>
+  </section>
+</main>
+
+<div id="tour" class="tour" hidden role="dialog" aria-label="Tour">
+  <p id="tourText"></p>
+  <button id="tourNext" type="button">Next</button>
+  <button id="tourClose" type="button" class="quiet">Close</button>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

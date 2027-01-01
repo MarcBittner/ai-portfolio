@@ -1,0 +1,419 @@
+[
+ {
+  "id": "P01",
+  "title": "Notice counted from anyone's discovery, 24 hours",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "2.1 The Firm must tell us about a break-in within 24 hours of discovery by the Firm or anyone working for it."
+  ],
+  "expected": "not_met"
+ },
+ {
+  "id": "P02",
+  "title": "Same, transcription taken off",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "2.1 The Firm must tell us about a break-in within 24 hours of discovery by the Firm or anyone working for it."
+  ],
+  "expected": "met",
+  "ticked": [
+   "mail",
+   "review",
+   "backup"
+  ]
+ },
+ {
+  "id": "P03",
+  "title": "Same words, clock at the firm's own discovery",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "2.1 The Firm must tell us about a break-in within 24 hours of the Firm's own discovery."
+  ],
+  "expected": "met"
+ },
+ {
+  "id": "P04",
+  "title": "Notice after the firm itself learns, 8 hours",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "2.1 The Firm must notify us of a security incident within 8 hours after the Firm itself learns of it."
+  ],
+  "expected": "not_met"
+ },
+ {
+  "id": "P05",
+  "title": "Notice within 4 days, any supplier counts",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "2.1 The Firm must inform us of any break-in within 4 days of discovery by the Firm or its subcontractors."
+  ],
+  "expected": "met"
+ },
+ {
+  "id": "P06",
+  "title": "Notice within three days, any supplier counts",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "2.1 The Firm shall report a data breach to us within three days of discovery by the Firm or any supplier."
+  ],
+  "expected": "not_met"
+ },
+ {
+  "id": "P07",
+  "title": "Promptly, with no number",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "2.1 The Firm must tell us promptly about any break-in."
+  ],
+  "expected": "cannot_tell"
+ },
+ {
+  "id": "P08",
+  "title": "Counted from when the break-in happens",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "2.1 The Firm must tell us about a break-in within 24 hours after it happens."
+  ],
+  "expected": "cannot_tell"
+ },
+ {
+  "id": "P09",
+  "title": "Two numbers and no order of precedence",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "2.1 The Firm must tell us about a break-in within 96 hours of discovery by the Firm or anyone working for it.",
+   "A.1 The Firm must tell us about a break-in within 24 hours of discovery by the Firm or anyone working for it."
+  ],
+  "expected": "cannot_tell"
+ },
+ {
+  "id": "P10",
+  "title": "Two numbers, the stricter one counts",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "1.3 If two parts of these rules differ, the stricter one applies.",
+   "2.1 The Firm must tell us about a break-in within 96 hours of discovery by the Firm or anyone working for it.",
+   "A.1 The Firm must tell us about a break-in within 24 hours of discovery by the Firm or anyone working for it."
+  ],
+  "expected": "not_met"
+ },
+ {
+  "id": "P11",
+  "title": "Two numbers, the numbered sections govern",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "1.3 Where the annex and the numbered sections differ, the numbered sections govern.",
+   "2.1 The Firm must tell us about a break-in within 96 hours of discovery by the Firm or anyone working for it.",
+   "A.1 The Firm must tell us about a break-in within 24 hours of discovery by the Firm or anyone working for it."
+  ],
+  "expected": "met"
+ },
+ {
+  "id": "P12",
+  "title": "All copies in 30 days, backups included",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "7.1 When a matter ends, the Firm must delete all copies of our information within 30 days, backups included."
+  ],
+  "expected": "not_met"
+ },
+ {
+  "id": "P13",
+  "title": "All copies in 90 days, backups included",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "7.1 When a matter ends, the Firm must delete all copies of our information within 90 days, backups included."
+  ],
+  "expected": "met"
+ },
+ {
+  "id": "P14",
+  "title": "Live copies in 30 days, backups may remain",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "7.1 The Firm must delete our information within 30 days after a matter ends; backup copies may remain until they are overwritten."
+  ],
+  "expected": "met"
+ },
+ {
+  "id": "P15",
+  "title": "Delete in 45 days, silent about backups",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "7.1 The Firm must delete our documents within 45 days after a matter ends."
+  ],
+  "expected": "cannot_tell"
+ },
+ {
+  "id": "P16",
+  "title": "Destroy at once",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "7.1 The Firm must destroy our documents immediately when a matter ends."
+  ],
+  "expected": "cannot_tell"
+ },
+ {
+  "id": "P17",
+  "title": "Report within 12 months of the period's end",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "5.3 Anyone in the Firm who stores our documents must have an independent auditor's report covering a period that ended no more than 12 months ago."
+  ],
+  "expected": "old_proof"
+ },
+ {
+  "id": "P18",
+  "title": "Same, document host taken off",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "5.3 Anyone in the Firm who stores our documents must have an independent auditor's report covering a period that ended no more than 12 months ago."
+  ],
+  "expected": "met",
+  "ticked": [
+   "mail",
+   "transcription",
+   "backup"
+  ]
+ },
+ {
+  "id": "P19",
+  "title": "Old report and a newer management letter",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "5.3 Anyone in the Firm who stores our documents must have an independent auditor's report covering a period that ended no more than 12 months ago."
+  ],
+  "expected": "old_proof",
+  "firm": {
+   "suppliers.review.letter_until": "2026-11-30"
+  }
+ },
+ {
+  "id": "P20",
+  "title": "A management letter and no report at all",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "5.3 Anyone in the Firm who stores our documents must have an independent auditor's report covering a period that ended no more than 12 months ago."
+  ],
+  "expected": "not_met",
+  "firm": {
+   "suppliers.review.report_period_end": null,
+   "suppliers.review.report_issued": null
+  }
+ },
+ {
+  "id": "P21",
+  "title": "Report within 18 months",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "5.3 Anyone in the Firm who stores our documents must have an independent auditor's report covering a period that ended no more than 18 months ago."
+  ],
+  "expected": "met"
+ },
+ {
+  "id": "P22",
+  "title": "Rule counts from the date the report was issued",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "5.3 Anyone in the Firm who stores our documents must have an independent auditor's report issued within the last 12 months."
+  ],
+  "expected": "cannot_tell"
+ },
+ {
+  "id": "P23",
+  "title": "Second factor, emergency accounts allowed",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "3.1 Every person who can reach our information must sign in with a second factor. Emergency accounts are allowed as an exception if named."
+  ],
+  "expected": "met"
+ },
+ {
+  "id": "P24",
+  "title": "Second factor, the enforced policy is only report-only",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "3.1 Every person who can reach our information must sign in with a second factor. Emergency accounts are allowed as an exception if named."
+  ],
+  "expected": "not_met",
+  "firm": {
+   "signin.policies.0.state": "enabledForReportingButNotEnforced"
+  }
+ },
+ {
+  "id": "P25",
+  "title": "Second factor, a whole group excluded",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "3.1 Every person who can reach our information must sign in with a second factor. Emergency accounts are allowed as an exception if named."
+  ],
+  "expected": "not_met",
+  "firm": {
+   "signin.policies.0.conditions.users.excludeGroups": [
+    "c9d0"
+   ]
+  }
+ },
+ {
+  "id": "P26",
+  "title": "Second factor, no exceptions at all",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "3.1 Every person who can reach our information must use multi-factor sign-in, with no exceptions."
+  ],
+  "expected": "not_met"
+ },
+ {
+  "id": "P27",
+  "title": "Phishing-resistant sign-in asked",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "3.1 Every person who can reach our information must sign in with phishing-resistant multi-factor authentication. Emergency accounts are allowed as an exception."
+  ],
+  "expected": "not_met"
+ },
+ {
+  "id": "P28",
+  "title": "AI rule, tool not used",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "6.1 The Firm must not put our papers into a generative AI tool without our written consent."
+  ],
+  "expected": "met"
+ },
+ {
+  "id": "P29",
+  "title": "AI rule, tool on with no consent",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "6.1 The Firm must not put our papers into a generative AI tool without our written consent."
+  ],
+  "expected": "not_met",
+  "ticked": [
+   "mail",
+   "review",
+   "transcription",
+   "backup",
+   "ai"
+  ]
+ },
+ {
+  "id": "P30",
+  "title": "AI rule, tool on with consent",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "6.1 The Firm must not put our papers into a generative AI tool without our written consent."
+  ],
+  "expected": "met",
+  "firm": {
+   "firm.ai_consent": true
+  },
+  "ticked": [
+   "mail",
+   "review",
+   "transcription",
+   "backup",
+   "ai"
+  ]
+ },
+ {
+  "id": "P31",
+  "title": "United States only",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "4.4 The Firm must store and handle our information only in the United States."
+  ],
+  "expected": "met"
+ },
+ {
+  "id": "P32",
+  "title": "United States only, translation agency abroad",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "4.4 The Firm must store and handle our information only in the United States."
+  ],
+  "expected": "not_met",
+  "ticked": [
+   "mail",
+   "review",
+   "transcription",
+   "backup",
+   "translation"
+  ]
+ },
+ {
+  "id": "P33",
+  "title": "European Union only",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "4.4 The Firm must store our information only in the European Union."
+  ],
+  "expected": "not_met"
+ },
+ {
+  "id": "P34",
+  "title": "Training every year, last one too long ago",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "3.3 The Firm must train every person on information security at least once every 12 months."
+  ],
+  "expected": "not_met",
+  "firm": {
+   "firm.training_date": "2025-10-01"
+  }
+ },
+ {
+  "id": "P35",
+  "title": "Critical fixes in 3 days",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "4.5 The Firm must install fixes for critical software flaws within 3 days."
+  ],
+  "expected": "not_met"
+ },
+ {
+  "id": "P36",
+  "title": "A leaver's access gone in one business day",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "3.4 The Firm must remove the access of a person who leaves within one business day."
+  ],
+  "expected": "met"
+ },
+ {
+  "id": "P37",
+  "title": "Cyber insurance, a subject the reader does not know",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "9.1 The Firm must carry cyber insurance of at least 5 million dollars."
+  ],
+  "expected": "cannot_tell"
+ },
+ {
+  "id": "P38",
+  "title": "Encryption with our own keys",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "4.2 The Firm must encrypt our stored information with keys that we manage ourselves."
+  ],
+  "expected": "cannot_tell"
+ },
+ {
+  "id": "P39",
+  "title": "Laptops encrypted and a further demand",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "4.3 Laptops that hold our information must be encrypted and must be returned to us when the matter ends."
+  ],
+  "expected": "cannot_tell"
+ },
+ {
+  "id": "P40",
+  "title": "A duty with a condition nobody can check",
+  "paragraphs": [
+   "1.1 In these rules, \"Firm\" means the law firm and anyone working for it on our matters, including its subcontractors and suppliers.",
+   "4.8 Where a matter is sensitive, the Firm must keep records of who opened our information for at least 12 months."
+  ],
+  "expected": "cannot_tell"
+ }
+]
