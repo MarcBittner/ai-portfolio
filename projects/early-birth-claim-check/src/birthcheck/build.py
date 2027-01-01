@@ -31,8 +31,8 @@ def _sentence(plan: str, verdict: str, r: dict, pairs: int, needed: int) -> str:
         return (f"Among {pairs:,} members we cannot yet tell whether fewer births came early: likely "
                 f"{report.span(r['low'], r['high'])} in 100. About {needed:,} member births would settle a "
                 f"difference of {SETTLE_GAIN:.0f} in 100.")
-    return (f"We are holding our last figure for plan {plan}: compared week by week, members' births that came "
-            f"early differ by {report.span(r['low'], r['high'])} in 100.")
+    return (f"We are holding our last figure for plan {plan}: compared week by week, the difference in early "
+            f"births among members is {report.span(r['low'], r['high'])} per 100 births.")
 
 
 def _held(verdict: str, claim: dict, r: dict) -> dict | None:
@@ -124,7 +124,7 @@ def _moved(how: str, frames: dict, results: dict) -> str:
         people = (f"{-change:,} members fewer: they gave birth, left the plan or stopped before "
                   f"a {'third' if how == 'third_talk' else 'first'} talk.")
     else:
-        people = f"{change:,} members more: they signed up, and counted before any talk."
+        people = f"{change:,} members more: they signed up and had no talk during that pregnancy."
     turned = [
         f"plan {b['plan']} changes from “{a['label']}” to “{b['label']}”"
         for a, b in zip(results[DEFAULT], results[how], strict=True)

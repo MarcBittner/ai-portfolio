@@ -72,7 +72,7 @@ a{color:var(--blue);overflow-wrap:anywhere}
 <body>
 <main>
   <h1>Did the program prevent early births? Check before reporting.</h1>
-  <p>Goes in: last year's births in three health plans, and who joined a pregnancy support program, in which week. Comes out: whether each plan's report may be sent.</p>
+  <p>Goes in: last year's births in three health plans (insurers), and who joined a pregnancy support program, in which week. Comes out: whether each plan's report may be sent.</p>
   <p class="small soft">An early birth is a birth before week 37 of pregnancy. The program, plans, mothers, births and costs are all made up.</p>
   <button class="main" id="go">Check the three reports</button>
   <p id="error" role="alert" hidden></p>
@@ -103,13 +103,13 @@ a{color:var(--blue);overflow-wrap:anywhere}
       <p id="countline"></p>
       <details><summary>See the counts</summary><div class="scroll" id="counttable"></div></details>
     </div>
+  <footer>
+    <p>Counting time before a mother could join as if the program had covered it is a known error. In one published study of antibiotics in pregnancy, compared week by week the risk of early birth was 1.11 times as high (1.06 to 1.15); with the error it came out as 0.90 (0.86 to 0.94), so the drug seemed to protect. <a href="https://pubmed.ncbi.nlm.nih.gov/36805380/" rel="noopener">The study, in Epidemiology, 2023</a>.</p>
+  </footer>
   </div>
 
   <div id="tour" hidden><p id="tourtext"></p><button id="next">Next</button></div>
 
-  <footer>
-    <p>Counting time before a mother could join as if the program had covered it is a known error. In one published study of antibiotics in pregnancy, compared week by week the risk of early birth was 1.11 times as high (1.06 to 1.15); with the error it came out as 0.90 (0.86 to 0.94), so the drug seemed to protect. <a href="https://pubmed.ncbi.nlm.nih.gov/36805380/" rel="noopener">Caniglia and others, Epidemiology 2023</a>.</p>
-  </footer>
 </main>
 <script>
 "use strict";
@@ -179,7 +179,7 @@ function planCard(r, result) {
         <li>Members who joined before week 8, after week 36 or while not covered, so not compared: ${num(r.outside)}.</li>
         <li>Cost counts only births at least 90 days old, on both sides. Large bills are not cut off. The fee is ${money(start.fee)} a member.</li>
       </ul>
-      <div class="scroll"><table><tr><th>Known before that week</th><th>Gap left (limit 0.1)</th></tr>
+      <div class="scroll"><table><tr><th>Known before that week</th><th>Gap between the two groups (0 is none, limit 0.1)</th></tr>
       ${r.balance.map(b => `<tr><td>${esc(b.feature)}</td><td>${b.gap.toFixed(3)}</td></tr>`).join("")}</table></div>
     </details>
   </section>`;
@@ -213,7 +213,7 @@ async function check(memberFrom) {
 
 const TOUR = [
   ["plans", "Read the three verdicts. Each plan has one sentence that may go to it."],
-  ["picture", "Plan B: three mothers show why last quarter's gain does not hold. The first comparison had time to give birth early before anyone could join."],
+  ["picture", "Plan B: three mothers show why last quarter's gain does not hold. It compared members with mothers who could give birth early before anyone was able to join."],
   ["choice", "Change when a mother counts as a member. All three plans follow together."],
   ["count", "Before trusting a verdict, see how often this check was wrong on invented years where the truth is known."],
 ];
