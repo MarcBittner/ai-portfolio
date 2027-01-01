@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check a winning test group by group</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17202a;--soft:#53606e;--line:#d9dee5;--bg:#f6f7f9;--card:#fff;--go:#146c43;--no:#a4232c;--wait:#8a5a00;--blue:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:16px}
+h1{font-size:clamp(1.45rem,4.5vw,2rem);line-height:1.18;margin:.2em 0 .35em}
+h2{font-size:1.15rem;margin:0 0 .4em}
+h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);margin:14px 0 4px}
+p{margin:.4em 0}
+.soft{color:var(--soft);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0;min-width:0}
+.rates{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:baseline}
+.rates b{font-size:1.6rem}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+button.main{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600;font-size:1.05rem;padding:11px 20px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+fieldset{border:0;padding:0;margin:8px 0}
+legend{font-weight:600;padding:0}
+fieldset label{display:inline-flex;gap:5px;align-items:center;margin:4px 14px 0 0}
+.headline{font-size:1.3rem;font-weight:650;line-height:1.3}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:7px 0;border-top:1px solid var(--line)}
+.row .verdict{font-weight:700;text-align:right}
+.release .verdict{color:var(--go)}.stop .verdict{color:var(--no)}.wait .verdict{color:var(--wait)}.nofit .verdict{color:var(--soft)}
+.track,.note{grid-column:1/-1}
+.track{position:relative;height:14px;background:#eef0f4;border-radius:4px;overflow:hidden}
+.range{position:absolute;top:4px;height:6px;border-radius:3px;background:currentColor;opacity:.45}
+.dot{position:absolute;top:2px;width:4px;height:10px;margin-left:-2px;background:currentColor}
+.zero{position:absolute;top:0;bottom:0;width:1px;background:#17202a}
+.limit{position:absolute;top:0;bottom:0;border-left:2px dashed var(--no)}
+.release .track{color:var(--go)}.stop .track{color:var(--no)}.wait .track{color:var(--wait)}
+.note{font-size:.88rem;color:var(--soft)}
+.chart{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+@media(max-width:760px){.chart{grid-template-columns:minmax(0,1fr)}}
+.counts{font-size:1.05rem;font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:.9rem}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+pre{background:#f1f3f6;border-radius:8px;padding:10px;overflow-x:auto;font-size:.82rem}
+#lines{white-space:pre-wrap;overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:600}
+.tour{position:sticky;bottom:8px;z-index:2;background:#0f1b33;color:#fff;border-radius:10px;padding:12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.tour span{flex:1 1 220px}
+.mark{outline:3px solid #f59e0b;outline-offset:3px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>The test won. Is there a group of users it hurts?</h1>
+<p><b>In:</b> one finished test of two versions of a sleep app. <b>Out:</b> which of twelve user groups can get the new one.</p>
+<p class="soft">The sleep app, its users, this test and all figures are made up.</p>
+<div class="card">
+  <p>New users hear a short sleep story <b>before</b> they see the price page. The old version shows the price first.</p>
+  <p class="soft">Share of new users who start the free trial within seven days of first opening the app:</p>
+  <div class="rates" id="total" aria-live="polite">Loading the test…</div>
+  <div class="bar"><button class="main" id="go" disabled>Check every group</button></div>
+</div>
+<p id="error" class="card" role="alert" hidden></p>
+
+<section id="result" hidden>
+  <div class="card">
+    <p class="headline" id="headline" aria-live="polite"></p>
+    <p class="soft">A person gets the new version only if none of their four groups says “Stop here” or “Cannot tell yet”.</p>
+    <div id="notes"></div>
+    <fieldset id="limits">
+      <legend>Largest loss any group may take</legend>
+      <label><input type="radio" name="limit" value="5"> 5 percent</label>
+      <label><input type="radio" name="limit" value="10" checked> 10 percent</label>
+      <label><input type="radio" name="limit" value="15"> 15 percent</label>
+    </fieldset>
+    <p class="soft">The plan for this test said 10 percent. Another number here shows what another plan would have answered; the limit is not changed after the result is known.</p>
+    <p id="run"></p>
+    <p class="counts" id="counts"></p>
+    <p class="soft" id="counts2"></p>
+  </div>
+  <div class="card">
+    <h2>The twelve groups</h2>
+    <p class="soft">Change in trial starts, new version against old. The bar is the range of doubt. Solid line: no change. Dashed red line: the largest loss allowed. Scale −30% to +30%.</p>
+    <div class="chart" id="chart"></div>
+  </div>
+  <div class="card">
+    <h2>For the product lead and the chief executive</h2>
+    <pre id="lines"></pre>
+    <div class="bar"><button id="copy">Copy the answer</button> <span id="copied" class="soft" aria-live="polite"></span></div>
+  </div>
+</section>
+
+<div class="bar">
+  <button id="showsql">Show the SQL and its data tests</button>
+  <button id="starttour">Take the tour</button>
+  <button id="reset">Reset sample data</button>
+</div>
+<div class="card" id="sql" hidden></div>
+<details class="card">
+  <summary>How it is calculated</summary>
+  <p><b>Range of doubt</b> (a 90% confidence interval): the changes that fit the counts. Each end is wrong about 1 time in 20. Method: score interval for the ratio of the two trial rates.</p>
+  <p><b>Stop here</b>: a loss is shown by a one-sided test at 5%, corrected for twelve groups with <b>Holm</b> (a rule that asks more of each result the more groups are searched).</p>
+  <p><b>Release</b>: the range rules out a loss larger than the limit (a <b>non-inferiority</b> test: proof of “not much worse”, not just no proof of worse). A shown loss stops a group even when it is within the limit.</p>
+  <p><b>Cannot tell yet</b>: neither. The days are whole weeks, to reach the users needed for an 80% chance (the <b>power</b>) of clearing that one group if nothing changed. Clearing all twelve at once has a lower chance.</p>
+  <p><b>Shared users</b>: where two harmed groups hold the same people, each is looked at without the other, inside each value of the other’s split (Cochran-Mantel-Haenszel).</p>
+  <p><b>Split check</b>: if a version has far more users than the other (chi-squared test at 0.001), the group gets no answer.</p>
+  <p id="alarms"></p>
+  <div class="scroll" id="readings">Press “Check every group” to see how the three ways of reading compare at the chosen limit.</div>
+  <p class="soft">The tool does not look week by week, so a gain that fades counts at its average.</p>
+</details>
+<div class="tour" id="tour" role="status" hidden>
+  <span id="tourtext"></span>
+  <button id="tournext">Next</button>
+  <button id="tourclose">Close tour</button>
+</div>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const pct = (x, d = 0) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x * 100).toFixed(d) + "%";
+const num = n => n.toLocaleString("en-US");
+let latest = 0;
+
+async function load(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(response.status);
+  return response.json();
+}
+function fail() {
+  $("error").textContent = "The server did not answer. Press “Reset sample data” to try again.";
+  $("error").hidden = false;
+}
+
+async function start() {
+  try {
+    const s = await load("/api/start"), t = s.total;
+    const cell = (label, value) => { const d = el("div", label + " "); d.append(el("b", value)); return d; };
+    $("total").replaceChildren(
+      cell("Old", (t.old_rate * 100).toFixed(1) + "%"), cell("New", (t.new_rate * 100).toFixed(1) + "%"),
+      cell("Change", pct(t.change, 1)),
+      el("div", `${num(t.old_users + t.new_users)} new users, ${s.first} to ${s.last}. Range of doubt ${pct(t.low, 1)} to ${pct(t.high, 1)}.`, "soft"));
+    $("go").disabled = false;
+  } catch { fail(); }
+}
+
+const at = x => Math.max(0, Math.min(100, (x + 0.3) / 0.6 * 100)) + "%";
+function row(g, limit) {
+  const box = el("div", undefined, "row " + g.verdict);
+  const name = el("div", g.label + " ");
+  name.append(el("b", g.change === null ? "no figure" : pct(g.change)));
+  if (g.low !== null) name.append(el("span", ` (${pct(g.low)} to ${pct(g.high)})`, "soft"));
+  box.append(name, el("div", g.answer, "verdict"));
+  const track = el("div", undefined, "track");
+  const mark = (cls, left, width) => { const m = el("span", undefined, cls); m.style.left = left; if (width) m.style.width = width; track.append(m); };
+  mark("zero", at(0));
+  mark("limit", at(-limit));
+  if (g.low !== null) {
+    mark("range", at(g.low), `calc(${at(g.high)} - ${at(g.low)})`);
+    mark("dot", at(g.change));
+  }
+  box.append(track);
+  if (g.note) box.append(el("div", g.note, "note"));
+  return box;
+}
+
+const TITLES = { phone: "Phone", language: "Language", source: "How they came", app_age: "App version" };
+function counted(c) {
+  const t = c.tool, sum = k => Object.values(t[k]).reduce((a, b) => a + b, 0);
+  const across = a => t.hurt[a] + t.small[a] + t.healthy[a];
+  $("counts").textContent = `In ${c.tests} made-up tests with known truth: hurt groups released: ${num(t.hurt.release)} of ${num(sum("hurt"))}. ` +
+    `Healthy groups stopped: ${num(t.healthy.stop)} of ${num(sum("healthy"))}. Cannot tell: ${num(across("wait"))}.`;
+  const missed = c.fooled.length
+    ? "What still fools it: " + c.fooled.slice(0, 2).map(f => `a true loss of ${(f.loss * 100).toFixed(1)}% in a group of ${num(f.users)} users (${f.label}) was released`).join("; ") + "."
+    : `No hurt users got the new version at this limit in these tests; ${num(t.hurt.wait)} hurt groups were left as cannot tell.`;
+  $("counts2").textContent = `Hurt means a true loss over the limit. Smaller losses, under the limit (${num(sum("small"))} groups): ` +
+    `${num(t.small.release)} released, ${num(t.small.stop)} stopped, ${num(t.small.wait)} cannot tell. ` +
+    `${num(t.hurt.held)} released groups lose only through users another group holds back, so those users do not get the new version. ` + missed;
+}
+
+function readings(r) {
+  const table = el("table");
+  const line = (cells, tag) => { const tr = el("tr"); cells.forEach(c => tr.append(el(tag || "td", c))); table.append(tr); };
+  line(["Way of reading", "Tests", "Hurt groups released", "Healthy groups stopped", "Cannot tell"], "th");
+  const names = { tool: "This tool", total_only: "Total only: all or nobody", uncorrected: "Every group, no correction (stop only a significant loss)" };
+  for (const [key, name] of Object.entries(names)) for (const [half, tests] of [["last", "second 100"], ["first", "first 100"]]) {
+    const t = r.count[half][key], sum = k => Object.values(t[k]).reduce((a, b) => a + b, 0);
+    line([name, tests, `${num(t.hurt.release)} of ${num(sum("hurt"))}`, `${num(t.healthy.stop)} of ${num(sum("healthy"))}`,
+      num(t.hurt.wait + t.small.wait + t.healthy.wait)]);
+  }
+  $("readings").replaceChildren(table);
+  const f = r.false_alarms;
+  $("alarms").textContent = `In ${num(f.tests)} made-up tests where nothing changed at all, a search of the twelve groups raised at least one false alarm in ` +
+    `${(100 * f.uncorrected / f.tests).toFixed(0)}% without correction and ${(100 * f.corrected / f.tests).toFixed(1)}% with Holm.`;
+}
+
+function show(r) {
+  $("headline").textContent = r.headline;
+  $("notes").replaceChildren(...r.notes.map(n => el("p", n)));
+  const columns = Object.entries(TITLES).map(([dim, title]) => {
+    const box = el("div");
+    box.append(el("h3", title), ...r.groups.filter(g => g.key[0] === dim).map(g => row(g, r.limit)));
+    return box;
+  });
+  $("chart").replaceChildren(...columns);
+  $("run").textContent = r.run_days === null
+    ? "For every group to get an answer at this limit: the counts cannot say how long."
+    : `For every group to have enough users at this limit, the test had to run ${num(r.run_days)} days. It ran 28.`;
+  counted(r.count.last);
+  readings(r);
+  $("lines").textContent = r.answer.join("\n");
+  $("copied").textContent = "";
+  $("result").hidden = false;
+}
+
+async function checkNow() {
+  const mine = ++latest;
+  try {
+    const r = await load("/api/check?limit=" + document.querySelector("input[name=limit]:checked").value);
+    if (mine !== latest) return;
+    $("error").hidden = true;
+    show(r);
+    $("go").textContent = "Checked: see below";
+    $("go").disabled = true;
+  } catch { if (mine === latest) fail(); }
+}
+$("go").addEventListener("click", async () => { await checkNow(); $("headline").scrollIntoView({ block: "start" }); step(1); });
+$("limits").addEventListener("change", async () => { await checkNow(); step(2); });
+
+$("copy").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText($("lines").textContent);
+    $("copied").textContent = "Copied four lines.";
+  } catch {
+    getSelection().selectAllChildren($("lines"));
+    $("copied").textContent = "The browser did not allow copying. The lines are selected: copy them by hand.";
+  }
+  step(4);
+});
+
+$("showsql").addEventListener("click", async () => {
+  const box = $("sql");
+  if (!box.hidden) { box.hidden = true; $("showsql").textContent = "Show the SQL and its data tests"; return; }
+  try {
+    const s = await load("/api/sql");
+    const parts = [el("h2", "From app events to counts (dbt on DuckDB)"),
+      el("p", `${num(s.events)} made-up events, ${num(s.first_openings)} first openings, ${num(s.users)} users after each is counted once. Run when the app was built.`)];
+    for (const name of ["users", "counts_by_day"]) parts.push(el("h3", name + ".sql"), el("pre", s.models[name]));
+    parts.push(el("h3", "Data tests"));
+    const list = el("ul");
+    s.tests.forEach(t => list.append(el("li", `${t.status === "pass" ? "Passed" : "Failed"}: ${t.name.replace(/_[0-9a-f]{8,}$/, "").replaceAll("_", " ")}`)));
+    parts.push(list);
+    box.replaceChildren(...parts);
+    box.hidden = false;
+    $("showsql").textContent = "Hide the SQL and its data tests";
+    box.scrollIntoView({ block: "start" });
+    step(3);
+  } catch { fail(); }
+});
+
+const STEPS = [
+  ["go", "Step 1 of 4. Press “Check every group”."],
+  ["limits", "Step 2 of 4. Choose 5 percent. Watch the groups, the days and the two errors."],
+  ["showsql", "Step 3 of 4. Press “Show the SQL and its data tests” to see where the counts come from."],
+  ["copy", "Step 4 of 4. Press “Copy the answer”, then close the tour."],
+];
+let touring = -1;
+function paint() {
+  document.querySelectorAll(".mark").forEach(e => e.classList.remove("mark"));
+  $("tour").hidden = touring < 0;
+  if (touring < 0) return;
+  const [target, text] = STEPS[touring];
+  $("tourtext").textContent = text;
+  $(target).classList.add("mark");
+  $("tournext").hidden = touring === STEPS.length - 1;
+  $(target).scrollIntoView({ block: "center" });
+}
+function step(done) { if (touring === done - 1 && done < STEPS.length) { touring = done; paint(); } }
+$("starttour").addEventListener("click", () => { touring = $("result").hidden ? 0 : 1; paint(); });
+$("tournext").addEventListener("click", async () => {
+  if (touring === 0 && $("result").hidden) await checkNow();
+  touring = Math.min(touring + 1, STEPS.length - 1);
+  paint();
+});
+$("tourclose").addEventListener("click", () => { touring = -1; paint(); });
+$("reset").addEventListener("click", () => { history.scrollRestoration = "manual"; scrollTo(0, 0); location.reload(); });
+for (const radio of document.querySelectorAll("input[name=limit]")) radio.checked = radio.value === "10";
+start();
+</script>
+</body>
+</html>
