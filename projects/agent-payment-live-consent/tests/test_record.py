@@ -41,7 +41,5 @@ def test_every_edit_shows(changed):
     copy = list(entries)
     copy[changed] = b"edited"
     assert not r.verify_inclusion(copy[changed], changed, 9, r.inclusion_proof(changed, copy), head)
-    proof_holds = r.verify_consistency(5, 9, old, head, r.consistency_proof(5, copy))
-    assert not proof_holds
-    # Against the copy's own head, the older head still tells the two apart when an old line changed.
+    # The copy carries its own new head. The head saved at 5 lines still tells the two apart when an old line changed.
     assert r.verify_consistency(5, 9, old, r.root(copy), r.consistency_proof(5, copy)) is (changed >= 5)

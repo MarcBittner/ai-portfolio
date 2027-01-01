@@ -1,0 +1,11 @@
+{
+ "deadline_s": 6.0,
+ "requests": {
+  "train": {"title": "Train tickets", "after_s": {"live": 0.8, "picture": 1.5, "identity": 2.1, "pressure": 2.9, "consent": 3.4}, "made_up": {"live": "pass", "picture": "pass", "identity": "pass"}},
+  "sofa": {"title": "A sofa", "after_s": {"live": 0.9, "picture": 1.7, "identity": 2.6, "pressure": 3.1, "consent": 3.6}, "made_up": {"live": "pass", "picture": "fail", "identity": "pass"}},
+  "roof": {"title": "A roof repair", "after_s": {"identity": 1.0, "live": 1.6, "consent": 2.4, "pressure": 3.0, "picture": 3.5}, "made_up": {"live": "pass", "picture": "pass", "identity": "pass"}},
+  "club": {"title": "A club membership", "after_s": {"live": 0.7, "identity": 1.4, "picture": 2.0, "consent": 2.8, "pressure": 3.3}, "made_up": {"live": "pass", "picture": "pass", "identity": "pass"}},
+  "flowers": {"title": "Flowers", "after_s": {"live": 0.9, "picture": 1.6, "identity": 2.2, "pressure": 3.0, "consent": 3.5}, "made_up": {"live": "pass", "picture": "pass", "identity": "fail"}},
+  "stay": {"title": "Three nights away", "after_s": {"pressure": 1.1, "consent": 1.6, "identity": 2.3, "live": 4.8, "picture": null}, "made_up": {"live": "pass", "identity": "pass"}}
+ }
+}

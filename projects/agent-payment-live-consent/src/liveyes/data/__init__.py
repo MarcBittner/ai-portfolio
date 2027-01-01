@@ -14,3 +14,8 @@ def conversations() -> dict:
 @lru_cache
 def recorded() -> dict:
     return json.loads((HERE / "recorded_answers.json").read_text())
+
+
+@lru_cache
+def scenarios() -> dict:
+    return json.loads((HERE / "scenarios.json").read_text())

@@ -83,8 +83,8 @@ def test_changing_an_old_line_in_a_copy_shows(client):
     run(client, "train")
     old = client.post("/api/tamper", json={"line": 2, "amount": "9999.00"}, headers={"x-visitor": A}).json()
     assert old["included"] is False and old["grows_only"] is False
-    new = client.post("/api/tamper", json={"line": 4, "amount": "9999.00"}, headers={"x-visitor": A}).json()
-    assert new["included"] is False
+    newest = client.post("/api/tamper", json={"line": 4, "amount": "9999.00"}, headers={"x-visitor": A})
+    assert newest.status_code == 422  # only old lines: the ones under the saved head
     assert client.get("/api/record", headers={"x-visitor": A}).json()["lines"][1]["amount"] != "9999.00"
 
 
@@ -112,7 +112,7 @@ def test_bad_visitor_and_oversize(client):
 
 
 def test_a_full_door_turns_away(client, monkeypatch):
-    monkeypatch.setattr(api.store, "door", live.door(places=0))
+    monkeypatch.setattr(api, "door", live.door(places=0))
     r = client.post("/api/live", json={"request": "train"}, headers={"x-visitor": A})
     assert r.status_code == 429 and r.headers["retry-after"]
 
@@ -122,3 +122,13 @@ def test_health_page_and_load(client):
     assert "Run the live session" in client.get("/").text
     assert client.post("/api/load", json={"level": 1000}).json()["arrived"] > 1000
     assert client.post("/api/load", json={"level": 7}).status_code == 422
+
+
+@pytest.mark.parametrize("sessions", [0, 1, 2, 5])
+def test_an_edit_to_any_old_line_fails_both_proofs_at_every_record_size(client, sessions):
+    """A saved size that is a power of two is the trap: the older head then enters the proof by itself."""
+    for _ in range(sessions):
+        run(client, "flowers")
+    for number in range(1, 3 + sessions):
+        t = client.post("/api/tamper", json={"line": number, "amount": "1.00"}, headers={"x-visitor": A}).json()
+        assert (t["included"], t["grows_only"]) == (False, False), t

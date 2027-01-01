@@ -48,7 +48,7 @@ def test_gateway_failure_falls_back_to_word_rules_and_says_so(monkeypatch):
 def test_a_broken_gateway_reply_falls_back(monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://gateway.invalid")
     for bad in ["not json", "[]", '{"said_yes": "yes"}']:
-        assert reader.read(req("train"), chat=lambda _p: bad).source == reader.RULES
+        assert reader.read(req("train"), chat=lambda _p, reply=bad: reply).source == reader.RULES
 
 
 def test_without_a_gateway_the_recorded_answer_is_used(monkeypatch):

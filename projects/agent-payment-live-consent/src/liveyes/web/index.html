@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Did a real person say yes to exactly this?</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Did a real person say yes to exactly this?</h1>
+    <p>An AI agent (a program that acts for you) wants to spend your money. A live session checks the person it asks.</p>
+    <p class="inout"><b>In:</b> one payment request. <b>Out:</b> approved, refused or held (paused, not paid), with reasons and a line in a record.</p>
+    <p class="madeup">All people and payments are made up. The first three checks give made-up answers: no camera, voice or upload.</p>
+  </header>
+
+  <div class="stage">
+    <section class="ask" id="step-ask" aria-label="The request">
+      <label for="request">The request</label>
+      <select id="request"></select>
+      <p id="sentence" class="sentence"></p>
+      <button id="run" class="primary" type="button">Run the live session</button>
+      <p id="run-note" class="note" role="status"></p>
+      <button id="tour-start" class="link" type="button">Show me in 4 steps</button>
+    </section>
+
+    <section class="session" aria-label="The live session">
+      <ol id="checks"></ol>
+      <div id="verdict" class="verdict waiting" aria-live="polite">
+        <strong id="verdict-word">No verdict yet</strong>
+        <ul id="reasons"><li>Press the button to start. Each check shows the second it answered.</li></ul>
+        <p id="line-note" class="note"></p>
+      </div>
+    </section>
+  </div>
+
+  <div id="details" hidden>
+    <div class="two" id="step-person">
+      <section>
+        <h2>On the person's own screen</h2>
+        <p id="person" class="phone"></p>
+        <p class="note">Only this reaches the person. Reasons stay on the side of whoever runs the checks.</p>
+        <p><b>The agent is told:</b> <span id="agent-told">nothing yet</span></p>
+      </section>
+      <section>
+        <h2>What was asked and typed</h2>
+        <p id="asked"></p>
+        <ul id="typed" class="typed"></ul>
+        <p id="typed-note" class="note"></p>
+        <p id="score" class="note"></p>
+      </section>
+    </div>
+    <section id="tries-box" hidden>
+      <h2>The signed yes, used five ways</h2>
+      <p class="note">Agent, amount, payee, purpose and an end time are signed together. The server just tried this one.</p>
+      <div class="scroll"><table><tbody id="tries"></tbody></table></div>
+    </section>
+  </div>
+
+  <section id="step-load">
+    <h2>Now many people at once</h2>
+    <p>Choose how many sessions are open at the same time. The same door and the same rule run on a simulated clock, so the answer comes at once. Each session holds its place about as long as a short conversation.</p>
+    <div class="row" role="group" aria-label="Sessions at once" id="levels"></div>
+    <button id="run-load" class="primary" type="button">Run with this many</button>
+    <p id="load-note" class="note" role="status"></p>
+    <div id="load-out" hidden>
+      <div class="scroll"><table id="load-table"></table></div>
+      <h3>Verdicts under load</h3>
+      <div class="scroll"><table id="verdict-table"></table></div>
+      <p id="cost-sum" class="note"></p>
+    </div>
+  </section>
+
+  <section id="step-record">
+    <h2>The record, and what an edit does to it</h2>
+    <p>Anyone who owns a file can edit it. This record makes every edit show: a hash tree (a fingerprint built over all lines, <a href="https://www.rfc-editor.org/rfc/rfc9162.html" target="_blank" rel="noopener">RFC 9162</a>) gives two proofs.</p>
+    <div class="scroll"><table id="record-table"></table></div>
+    <p class="note">Fingerprint of the whole record: <code id="head"></code></p>
+    <div class="row form">
+      <label for="old-line">Old line</label>
+      <select id="old-line"></select>
+      <label for="new-amount">New amount, USD</label>
+      <input id="new-amount" inputmode="decimal" maxlength="12" value="9,999.00">
+      <button id="tamper" type="button">Change it in a copy</button>
+    </div>
+    <div id="tamper-out" role="status"></div>
+  </section>
+
+  <footer>
+    <button id="reset" type="button">Reset sample data</button>
+    <span class="note">Clears your lines and starts the page again.</span>
+  </footer>
+</main>
+
+<div id="tour" hidden role="dialog" aria-label="Tour">
+  <p id="tour-text"></p>
+  <div class="row">
+    <button id="tour-next" type="button">Next</button>
+    <button id="tour-close" type="button">Close</button>
+  </div>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
