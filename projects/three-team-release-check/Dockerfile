@@ -1,7 +1,7 @@
 FROM python:3.11-slim
 RUN useradd --create-home --uid 1001 app
 WORKDIR /app
-RUN pip install --no-cache-dir "fastapi>=0.115" "uvicorn>=0.30" "scipy>=1.11" "zstandard>=0.22"
+RUN pip install --no-cache-dir "fastapi>=0.115" "uvicorn>=0.30" "scipy>=1.11"
 COPY src/ /app/src/
 COPY data/cases/ /app/data/cases/
 COPY data/logs/ /app/data/logs/

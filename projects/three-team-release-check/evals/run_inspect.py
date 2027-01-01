@@ -5,6 +5,7 @@ Usage: python evals/run_inspect.py   (needs the "evals" extra)
 import json
 import re
 import shutil
+import zipfile
 from pathlib import Path
 
 from inspect_ai import Epochs, Task
@@ -77,6 +78,15 @@ def task(client, version):
     )
 
 
+def repack(log):
+    """Inspect packs with zstd, which Python 3.11 cannot open; plain deflate keeps the same members."""
+    with zipfile.ZipFile(log) as packed:
+        members = [(i.filename, packed.read(i.filename)) for i in packed.infolist()]
+    with zipfile.ZipFile(log, "w", zipfile.ZIP_DEFLATED) as plain:
+        for name, data in members:
+            plain.writestr(name, data)
+
+
 def main():
     out = DATA / "logs"
     shutil.rmtree(out, ignore_errors=True)
@@ -87,7 +97,8 @@ def main():
                                 log_format="eval", display="none", score_display=False)[0]
             if done.status != "success":
                 raise SystemExit(f"{name}: {done.status} {done.error}")
-            Path(done.location.removeprefix("file://")).rename(out / f"{name}.eval")
+            log = Path(done.location.removeprefix("file://")).rename(out / f"{name}.eval")
+            repack(log)
             print(name, done.status, flush=True)
     shutil.rmtree(out / "raw")
 

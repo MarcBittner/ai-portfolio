@@ -69,7 +69,7 @@ flowchart LR
 
 | Layer | Choice |
 |---|---|
-| Scoring | Inspect (`inspect_ai`), run once; its logs are in `data/logs` |
+| Scoring | Inspect (`inspect_ai`), run once; its logs are in `data/logs`, repacked as ordinary zip |
 | Rule | Python, SciPy |
 | Server and page | FastAPI, plain HTML, CSS and JavaScript |
 | Database | None |

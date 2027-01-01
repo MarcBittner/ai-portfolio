@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "three-team-release-check"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = ["fastapi>=0.115", "uvicorn>=0.30", "scipy>=1.11", "zstandard>=0.22"]
+dependencies = ["fastapi>=0.115", "uvicorn>=0.30", "scipy>=1.11"]
 
 [project.optional-dependencies]
 evals = ["inspect_ai==0.3.299"]
