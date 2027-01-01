@@ -11,8 +11,8 @@
 <main>
   <header>
     <h1>You change a shared service. Which teams break?</h1>
-    <p>Four teams have programs that call this made-up service. Pick a change to its interface file (the .proto file that says what it sends). Their old programs then really call the changed service.</p>
-    <p class="out">You get, per team: <span class="chip safe">safe</span> <span class="chip stops">stops</span> with an error, or, worse, <span class="chip wrong">reads wrong</span> without noticing.</p>
+    <p>Four teams' programs call a made-up service for network connections. Its .proto file gives each value it sends a name and a number. Change it, and their old programs really call the changed service.</p>
+    <p class="out">Per team: <span class="chip safe">safe</span>, <span class="chip stops">stops</span> with an error, or worse, <span class="chip wrong">reads wrong</span> unnoticed.</p>
   </header>
 
   <div class="cols">
@@ -20,7 +20,7 @@
       <fieldset id="choices"><legend>The change</legend></fieldset>
       <button id="try" type="submit" class="primary" disabled>Try the change on the old programs</button>
       <p class="minor">
-        <button type="button" id="reset">Reset sample data</button>
+        <button type="button" id="reset">Start over</button>
         <button type="button" id="tourStart">Show me in 4 steps</button>
       </p>
     </form>
@@ -31,8 +31,8 @@
   <section id="safe" aria-live="polite"></section>
 
   <section class="twice">
-    <h2>One more check: the same request twice</h2>
-    <p>A program retries, and two copies of one create request arrive at the same moment. Both carry the same request key (a label that says: this is one request).</p>
+    <h2>A separate check: the same request twice</h2>
+    <p>A program retries, and two copies of one request to make a connection arrive at the same moment. Both carry the same request key (a label that says: this is one request), so only one connection should be made.</p>
     <button type="button" id="twice">Send it twice at once</button>
     <div id="twiceOut" aria-live="polite"></div>
   </section>

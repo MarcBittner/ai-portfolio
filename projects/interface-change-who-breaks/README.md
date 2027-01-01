@@ -23,7 +23,7 @@ The service, the teams and every value are made up.
 3. Press **Take the safe way**. Three steps run: add the new name, move the teams, remove the old field. All four teams stay safe at each step.
 4. Press **Send it twice at once**. Two copies of one create request make one connection. The same key with another speed is refused.
 
-**Show me in 4 steps** walks through the same path. **Reset sample data** brings back the first view.
+**Show me in 4 steps** walks through the same path. **Start over** brings back the first view.
 
 ## What it does
 

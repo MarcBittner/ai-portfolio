@@ -49,9 +49,9 @@ type stage struct {
 
 // Changes is the whole menu, in the order the page shows it.
 var Changes = []Change{
-	{ID: "new_field", Title: "Add a field", Detail: "A field is one named value. The service now also sends a region.",
+	{ID: "new_field", Title: "Add a field", Detail: "The service also starts sending where the connection is.",
 		Why: "An old program skips a field it does not know. The JSON reader never asks for the new key."},
-	{ID: "rename", Title: "Rename a field", Detail: "speed_mbps becomes bandwidth_mbps.", moved: "renamed",
+	{ID: "rename", Title: "Rename a field", Detail: "The name of the speed, speed_mbps, becomes bandwidth_mbps.", moved: "renamed",
 		Why: "gRPC sends a field's number, not its name, so programs on gRPC still read it. JSON sends names, so the team reading speedMbps finds nothing and shows 0.",
 		Fix: "Add the new name beside the old one, move the teams, then remove the old one.",
 		stages: []stage{
@@ -59,13 +59,13 @@ var Changes = []Change{
 			{"The teams move to the new name", "rename_beside", true},
 			{"Remove the old field and reserve its number", "rename_removed", true},
 		}},
-	{ID: "reuse_number", Title: "Use a field number again", Detail: "speed_mbps is dropped and its number, 3, goes to a price.",
+	{ID: "reuse_number", Title: "Use a field number again", Detail: "The speed is dropped and a price takes its number, 3.",
 		Why: "The number is all a gRPC program sees. An old program reads the price as the speed, and nothing complains.",
 		Fix: "Keep number 3 for the speed and give the price a new number.",
 		stages: []stage{
 			{"Give the price a new number", "reuse_new_number", false},
 		}},
-	{ID: "change_type", Title: "Change a field's type", Detail: "speed_mbps becomes text instead of a number.", moved: "retyped",
+	{ID: "change_type", Title: "Change a field's type", Detail: "The speed is sent as text instead of a number.", moved: "retyped",
 		Why: "A gRPC program that expects a number sets the text aside and reads 0. The JSON reader fails on the text. The create call sends a number the service no longer reads, so it is refused.",
 		Fix: "Add a text field beside the number, move the teams, then remove the number.",
 		stages: []stage{
@@ -73,7 +73,7 @@ var Changes = []Change{
 			{"The teams move to the text field", "type_beside", true},
 			{"Remove the number field and reserve its number", "type_removed", true},
 		}},
-	{ID: "remove_method", Title: "Remove a method", Detail: "A method is one thing a program can ask for. CloseConnection is taken out.", moved: "no-close",
+	{ID: "remove_method", Title: "Remove a method", Detail: "CloseConnection, which closes one, is taken out.", moved: "no-close",
 		Why: "Only a team that calls the method notices, and it notices loudly.",
 		Fix: "Keep the method and mark it deprecated, move the caller, then remove it.",
 		stages: []stage{
