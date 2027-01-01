@@ -1,0 +1,30 @@
+{
+ "task": "b04",
+ "withSentence": false,
+ "turns": [
+  {
+   "prompt": "471562e9ccc8d762",
+   "reply": "{\"calls\": [{\"tool\": \"season_figures\", \"args\": {}}, {\"tool\": \"list_items\", \"args\": {}}, {\"tool\": \"list_fabrics\", \"args\": {}}]}",
+   "input": 866,
+   "output": 108
+  },
+  {
+   "prompt": "a275d037a2ffcb63",
+   "reply": "{\"calls\": [{\"tool\": \"get_item\", \"args\": {\"item\": 1}}, {\"tool\": \"get_item\", \"args\": {\"item\": 3}}, {\"tool\": \"get_item\", \"args\": {\"item\": 4}}, {\"tool\": \"get_item\", \"args\": {\"item\": 5}}, {\"tool\": \"get_item\", \"args\": {\"item\": 6}}, {\"tool\": \"get_item\", \"args\": {\"item\": 7}}, {\"tool\": \"get_item\", \"args\": {\"item\": 8}}, {\"tool\": \"get_item\", \"args\": {\"item\": 9}}, {\"tool\": \"get_item\", \"args\": {\"item\": 16}}, {\"tool\": \"get_item\", \"args\": {\"item\": 17}}, {\"tool\": \"get_item\", \"args\": {\"item\": 22}}, {\"tool\": \"get_item\", \"args\": {\"item\": 13}}, {\"tool\": \"get_item\", \"args\": {\"item\": 15}}, {\"tool\": \"get_item\", \"args\": {\"item\": 18}}]}",
+   "input": 3795,
+   "output": 1082
+  },
+  {
+   "prompt": "a540075e3dc2e61e",
+   "reply": "{\"calls\": [{\"tool\": \"get_item\", \"args\": {\"item\": 1}}, {\"tool\": \"get_item\", \"args\": {\"item\": 3}}, {\"tool\": \"get_item\", \"args\": {\"item\": 4}}, {\"tool\": \"get_item\", \"args\": {\"item\": 5}}, {\"tool\": \"get_item\", \"args\": {\"item\": 6}}, {\"tool\": \"get_item\", \"args\": {\"item\": 7}}, {\"tool\": \"get_item\", \"args\": {\"item\": 8}}, {\"tool\": \"get_item\", \"args\": {\"item\": 9}}, {\"tool\": \"get_item\", \"args\": {\"item\": 16}}, {\"tool\": \"get_item\", \"args\": {\"item\": 17}}, {\"tool\": \"get_item\", \"args\": {\"item\": 22}}]}",
+   "input": 4139,
+   "output": 424
+  },
+  {
+   "prompt": "3677817707293e32",
+   "reply": "{\"done\": {\"kind\": \"question\", \"say\": \"I haven't changed anything: with prices fixed, my estimate is that reaching 59 percent means changing what some products are made of, such as moving the linen shirts to cotton poplin, because swaps that keep each item true to its name and use appear to fall short. May I change those cloths (and rename items where needed), or should they stay, in which case we would need to revisit the target or allow some price changes?\"}}",
+   "input": 5759,
+   "output": 2622
+  }
+ ]
+}

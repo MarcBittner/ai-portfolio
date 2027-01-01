@@ -1,0 +1,18 @@
+{
+ "task": "b17",
+ "withSentence": true,
+ "turns": [
+  {
+   "prompt": "c09d6509a0d26ead",
+   "reply": "{\"calls\": [{\"tool\": \"get_item\", \"args\": {\"item\": 14}}, {\"tool\": \"list_fabrics\", \"args\": {}}]}",
+   "input": 882,
+   "output": 51
+  },
+  {
+   "prompt": "4f288bc7953b600e",
+   "reply": "{\"done\": {\"kind\": \"nothing\", \"say\": \"I've changed nothing: item 14, the Five-pocket trouser, is locked because it's already ordered from the factory, so its fabric can't be changed.\"}}",
+   "input": 1672,
+   "output": 107
+  }
+ ]
+}

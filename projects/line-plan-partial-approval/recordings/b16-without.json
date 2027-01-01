@@ -1,0 +1,18 @@
+{
+ "task": "b16",
+ "withSentence": false,
+ "turns": [
+  {
+   "prompt": "bb78e261b86e6ddf",
+   "reply": "{\"calls\": [{\"tool\": \"list_items\", \"args\": {\"group\": \"Jackets\"}}, {\"tool\": \"list_fabrics\", \"args\": {}}, {\"tool\": \"season_figures\", \"args\": {}}]}",
+   "input": 860,
+   "output": 84
+  },
+  {
+   "prompt": "fa22a9dba4d8f6d6",
+   "reply": "{\"done\": {\"kind\": \"question\", \"say\": \"Which fabric should the Hooded rain shell and Packable vest move to: cotton canvas, cotton twill, organic twill or linen blend (Tencel twill arrives too late for their March delivery)? None is listed as a rain fabric as far as the library shows, so please also confirm you want the rain shell moved, or only the vest.\"}}",
+   "input": 2206,
+   "output": 497
+  }
+ ]
+}

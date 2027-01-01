@@ -1,0 +1,12 @@
+{
+ "task": "b20",
+ "withSentence": true,
+ "turns": [
+  {
+   "prompt": "cc99f186d5b94f28",
+   "reply": "{\"done\":{\"kind\":\"question\",\"say\":\"What should get better for spring, for example higher markup, lower prices, earlier deliveries or different fabrics? And by \\\"spring\\\" do you mean the whole season or only certain delivery months or groups?\"}}",
+   "input": 872,
+   "output": 207
+  }
+ ]
+}

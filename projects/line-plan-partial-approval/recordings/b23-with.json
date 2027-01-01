@@ -1,0 +1,24 @@
+{
+ "task": "b23",
+ "withSentence": true,
+ "turns": [
+  {
+   "prompt": "93505ff200230f77",
+   "reply": "{\"calls\": [{\"tool\": \"list_items\", \"args\": {}}]}",
+   "input": 891,
+   "output": 26
+  },
+  {
+   "prompt": "1093311359a1c66e",
+   "reply": "{\"calls\": [{\"tool\": \"list_fabrics\", \"args\": {}}, {\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Linen blend\"}}]}",
+   "input": 3049,
+   "output": 123
+  },
+  {
+   "prompt": "ad03655fe7fa0821",
+   "reply": "{\"done\": {\"kind\": \"nothing\", \"say\": \"I changed nothing: the popover's Linen blend doesn't arrive until February, so it can't be delivered in January with that fabric. If it helps, I can propose moving it to February instead, which is the earliest month the fabric allows.\"}}",
+   "input": 3895,
+   "output": 145
+  }
+ ]
+}

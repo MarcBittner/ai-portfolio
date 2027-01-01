@@ -1,0 +1,18 @@
+{
+ "task": "a13",
+ "withSentence": false,
+ "turns": [
+  {
+   "prompt": "94a55f8a08e07c9c",
+   "reply": "{\"calls\": [{\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"cotton canvas\"}}, {\"tool\": \"list_fabrics\", \"args\": {}}, {\"tool\": \"season_figures\", \"args\": {}}]}",
+   "input": 859,
+   "output": 81
+  },
+  {
+   "prompt": "767056739882c516",
+   "reply": "{\"done\": {\"kind\": \"nothing\", \"say\": \"No item in the season uses cotton canvas, so none of it will be ordered and there is nothing to change.\"}}",
+   "input": 1741,
+   "output": 76
+  }
+ ]
+}

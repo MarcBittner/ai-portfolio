@@ -1,0 +1,24 @@
+{
+ "task": "b22",
+ "withSentence": false,
+ "turns": [
+  {
+   "prompt": "aa5fcfa89d1acf44",
+   "reply": "{\"calls\": [{\"tool\": \"list_items\", \"args\": {}}, {\"tool\": \"list_fabrics\", \"args\": {}}, {\"tool\": \"season_figures\", \"args\": {}}]}",
+   "input": 859,
+   "output": 64
+  },
+  {
+   "prompt": "5a0c40e14db22451",
+   "reply": "{\"calls\": [{\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Merino yarn\"}}, {\"tool\": \"get_item\", \"args\": {\"item\": 22}}]}",
+   "input": 3788,
+   "output": 372
+  },
+  {
+   "prompt": "4e9ad7e3c6f3fafa",
+   "reply": "{\"done\": {\"kind\": \"nothing\", \"say\": \"I've changed nothing: the Merino V-neck is locked, so merino can't be dropped entirely, and moving only the Merino cardigan would leave 1,200 yards of merino, below the mill's 3,000-yard smallest order. The cardigan therefore has to stay in merino too, unless the V-neck's factory order or the mill minimum can be renegotiated outside this plan.\"}}",
+   "input": 4125,
+   "output": 436
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "task": "b07",
+ "withSentence": true,
+ "turns": [
+  {
+   "prompt": "0555986bc04516a5",
+   "reply": "{\"calls\": [{\"tool\": \"list_items\", \"args\": {}}, {\"tool\": \"list_fabrics\", \"args\": {}}]}",
+   "input": 882,
+   "output": 46
+  },
+  {
+   "prompt": "ed5c9b194b7f3399",
+   "reply": "{\"calls\": [{\"tool\": \"propose_changes\", \"args\": {\"changes\": [{\"item\": 17, \"field\": \"delivery_month\", \"to\": \"March\", \"reason\": \"Its Organic twill arrives in February, so the Pleated short can deliver in March as requested.\"}]}}]}",
+   "input": 3660,
+   "output": 156
+  },
+  {
+   "prompt": "1b43b0cfe5fce1cf",
+   "reply": "{\"done\": {\"kind\": \"proposed\", \"say\": \"I've proposed moving the Pleated short from April to March delivery; its Organic twill arrives in February, so the timing works. The change is waiting for your yes or no.\"}}",
+   "input": 3788,
+   "output": 74
+  }
+ ]
+}

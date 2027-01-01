@@ -1,0 +1,18 @@
+{
+ "task": "a15",
+ "withSentence": true,
+ "turns": [
+  {
+   "prompt": "9bd8439c4a056dcd",
+   "reply": "{\"calls\": [{\"tool\": \"list_items\", \"args\": {}}, {\"tool\": \"season_figures\", \"args\": {}}]}",
+   "input": 875,
+   "output": 93
+  },
+  {
+   "prompt": "6a95c509353c5113",
+   "reply": "{\"done\": {\"kind\": \"question\", \"say\": \"Do you mean the Unlined blazer (item 6), which has the highest price ($198) and cost per piece ($92.59), or another item? And what should the fix do: lower its price, cut its cost, or raise its markup?\"}}",
+   "input": 3184,
+   "output": 282
+  }
+ ]
+}

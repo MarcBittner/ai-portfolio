@@ -1,0 +1,24 @@
+{
+ "task": "a06",
+ "withSentence": false,
+ "turns": [
+  {
+   "prompt": "17a152080fabeee7",
+   "reply": "{\"calls\":[{\"tool\":\"season_figures\",\"args\":{}},{\"tool\":\"list_items\",\"args\":{\"group\":\"Jackets\"}},{\"tool\":\"list_fabrics\",\"args\":{}}]}",
+   "input": 861,
+   "output": 68
+  },
+  {
+   "prompt": "4834b72ab653eb57",
+   "reply": "{\"calls\":[{\"tool\":\"propose_changes\",\"args\":{\"changes\":[{\"item\":1,\"field\":\"price\",\"to\":168,\"reason\":\"One price step up on the Field jacket adds markup while keeping its fabric and delivery month as planned.\"},{\"item\":4,\"field\":\"price\",\"to\":198,\"reason\":\"One price step up on the Hooded rain shell adds markup while keeping its fabric and delivery month as planned.\"}]}}]}",
+   "input": 2202,
+   "output": 723
+  },
+  {
+   "prompt": "2abfbb4f28a623d8",
+   "reply": "{\"done\":{\"kind\":\"proposed\",\"say\":\"I've proposed raising the Field jacket from $148 to $168 and the Hooded rain shell from $168 to $198, which by my calculation brings Jackets just over 58 percent markup. Fabrics, delivery months and planned pieces stay the same, and nothing changes until you approve it.\"}}",
+   "input": 2381,
+   "output": 389
+  }
+ ]
+}

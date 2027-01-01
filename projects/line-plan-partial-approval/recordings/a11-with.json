@@ -1,0 +1,24 @@
+{
+ "task": "a11",
+ "withSentence": true,
+ "turns": [
+  {
+   "prompt": "086cf907bca16c5e",
+   "reply": "{\"calls\": [{\"tool\": \"list_items\", \"args\": {\"group\": \"Knitwear\"}}, {\"tool\": \"list_fabrics\", \"args\": {}}]}",
+   "input": 897,
+   "output": 56
+  },
+  {
+   "prompt": "1f9fd9828eb1ab9a",
+   "reply": "{\"calls\": [{\"tool\": \"get_item\", \"args\": {\"item\": 22}}, {\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Merino yarn\"}}]}",
+   "input": 2103,
+   "output": 267
+  },
+  {
+   "prompt": "44a340a7ca6bf9f4",
+   "reply": "{\"done\": {\"kind\": \"nothing\", \"say\": \"I changed nothing: at $128 the cardigan needs a cost of $57.60 or less (it is $61.80), so only a cheaper fabric could do it, but moving it off Merino yarn would leave the locked Merino V-neck with 1,200 yards, below the mill's 3,000-yard minimum.\"}}",
+   "input": 2440,
+   "output": 423
+  }
+ ]
+}

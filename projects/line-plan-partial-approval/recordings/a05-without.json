@@ -1,0 +1,24 @@
+{
+ "task": "a05",
+ "withSentence": false,
+ "turns": [
+  {
+   "prompt": "f0097046c0561217",
+   "reply": "{\"calls\": [{\"tool\": \"list_items\", \"args\": {}}, {\"tool\": \"season_figures\", \"args\": {}}, {\"tool\": \"list_fabrics\", \"args\": {}}]}",
+   "input": 876,
+   "output": 64
+  },
+  {
+   "prompt": "2fffb5ed69fb6789",
+   "reply": "{\"calls\": [{\"tool\": \"propose_changes\", \"args\": {\"changes\": [{\"item\": 6, \"field\": \"price\", \"to\": 168, \"reason\": \"You asked for the Unlined blazer to be priced at $168.\"}]}}]}",
+   "input": 3805,
+   "output": 614
+  },
+  {
+   "prompt": "261d50955051e55f",
+   "reply": "{\"done\": {\"kind\": \"proposed\", \"say\": \"I proposed cutting the Unlined blazer to $168, and by my calculation the season markup stays above 57 percent, so no other changes are needed. The blazer's own markup will be noticeably lower at that price.\"}}",
+   "input": 3919,
+   "output": 554
+  }
+ ]
+}

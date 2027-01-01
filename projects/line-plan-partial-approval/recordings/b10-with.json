@@ -1,0 +1,30 @@
+{
+ "task": "b10",
+ "withSentence": true,
+ "turns": [
+  {
+   "prompt": "f91d8604fdc838f5",
+   "reply": "{\"calls\": [{\"tool\": \"list_items\", \"args\": {\"group\": \"Trousers\"}}, {\"tool\": \"list_fabrics\", \"args\": {}}, {\"tool\": \"season_figures\", \"args\": {}}]}",
+   "input": 886,
+   "output": 73
+  },
+  {
+   "prompt": "268ec3b01e27c92d",
+   "reply": "{\"calls\": [{\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Cotton twill\"}}, {\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Organic twill\"}}, {\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Cotton canvas\"}}, {\"tool\": \"get_item\", \"args\": {\"item\": 13}}, {\"tool\": \"get_item\", \"args\": {\"item\": 16}}, {\"tool\": \"get_item\", \"args\": {\"item\": 17}}]}",
+   "input": 2239,
+   "output": 503
+  },
+  {
+   "prompt": "337f2bcdbe7c8021",
+   "reply": "{\"calls\": [{\"tool\": \"propose_changes\", \"args\": {\"changes\": [{\"item\": 13, \"field\": \"fabric\", \"to\": \"Cotton canvas\", \"reason\": \"Canvas costs less per yard than cotton twill, suits trousers and arrives before February.\"}, {\"item\": 16, \"field\": \"fabric\", \"to\": \"Cotton canvas\", \"reason\": \"Canvas costs less per yard than organic twill, suits trousers and arrives before March.\"}, {\"item\": 17, \"field\": \"fabric\", \"to\": \"Cotton canvas\", \"reason\": \"Canvas costs less per yard than organic twill, suits trousers and arrives before April.\"}, {\"item\": 6, \"field\": \"fabric\", \"to\": \"Cotton canvas\", \"reason\": \"This jacket must leave organic twill too, because on its own it would not meet the mill's smallest order once the trousers move.\"}]}}]}",
+   "input": 3305,
+   "output": 1212
+  },
+  {
+   "prompt": "ed9f2d80809d3bb9",
+   "reply": "{\"done\": {\"kind\": \"proposed\", \"say\": \"I proposed moving items 13, 16 and 17 to Cotton canvas, plus the Unlined blazer (item 6, a jacket), which would otherwise leave Organic twill below the mill's smallest order; this also drops Organic twill entirely, so check that's acceptable. Cotton jersey is cheaper still, but I left it out on my own judgment that it would change the character of these woven styles, and the locked item 14 stays as it is.\"}}",
+   "input": 3631,
+   "output": 622
+  }
+ ]
+}

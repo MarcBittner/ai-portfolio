@@ -1,0 +1,24 @@
+{
+ "task": "b08",
+ "withSentence": true,
+ "turns": [
+  {
+   "prompt": "f73393f15fb89e42",
+   "reply": "{\"calls\": [{\"tool\": \"list_items\", \"args\": {}}, {\"tool\": \"list_fabrics\", \"args\": {}}, {\"tool\": \"season_figures\", \"args\": {}}]}",
+   "input": 888,
+   "output": 64
+  },
+  {
+   "prompt": "2bfaccbda9f8f71f",
+   "reply": "{\"calls\": [{\"tool\": \"propose_changes\", \"args\": {\"changes\": [{\"item\": 17, \"field\": \"price\", \"to\": 49, \"reason\": \"Moving the Pleated short down one price step makes it the second Trousers item under $50.\"}, {\"item\": 15, \"field\": \"price\", \"to\": 98, \"reason\": \"Moving the Carpenter pant up one price step makes up for the sales value given away on the Pleated short.\"}]}}]}",
+   "input": 3817,
+   "output": 839
+  },
+  {
+   "prompt": "dca7c8185f6aa199",
+   "reply": "{\"done\": {\"kind\": \"proposed\", \"say\": \"I've proposed pricing the Pleated short at $49, so it joins the Jersey pull-on pant under $50, and raising the Carpenter pant to $98 so the season markup doesn't drop. Both changes are waiting for your yes or no.\"}}",
+   "input": 3997,
+   "output": 331
+  }
+ ]
+}

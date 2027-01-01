@@ -1,0 +1,24 @@
+{
+ "task": "b05",
+ "withSentence": true,
+ "turns": [
+  {
+   "prompt": "997592319e4411b2",
+   "reply": "{\"calls\": [{\"tool\": \"list_items\", \"args\": {}}, {\"tool\": \"list_fabrics\", \"args\": {}}, {\"tool\": \"season_figures\", \"args\": {}}]}",
+   "input": 891,
+   "output": 64
+  },
+  {
+   "prompt": "f2e578f144cb2a1d",
+   "reply": "{\"calls\": [{\"tool\": \"propose_changes\", \"args\": {\"changes\": [{\"item\": 24, \"field\": \"price\", \"to\": 24, \"reason\": \"You asked for the Pocket tee to be priced at $24.\"}, {\"item\": 13, \"field\": \"price\", \"to\": 89, \"reason\": \"Raising the Pleated chino one price step makes up the sales given up on the Pocket tee, so the season markup does not fall.\"}]}}]}",
+   "input": 3820,
+   "output": 1053
+  },
+  {
+   "prompt": "6a76c9696ffbe0bf",
+   "reply": "{\"done\": {\"kind\": \"proposed\", \"say\": \"I've proposed two changes for your approval: the Pocket tee from $29 to $24, and the Pleated chino from $79 to $89, which keeps total planned sales and costs unchanged so the season markup doesn't fall. Approve both together, because the tee cut on its own would lower the markup.\"}}",
+   "input": 3999,
+   "output": 358
+  }
+ ]
+}

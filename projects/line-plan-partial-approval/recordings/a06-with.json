@@ -1,0 +1,24 @@
+{
+ "task": "a06",
+ "withSentence": true,
+ "turns": [
+  {
+   "prompt": "5b0ed82b517cac44",
+   "reply": "{\"calls\":[{\"tool\":\"list_items\",\"args\":{\"group\":\"Jackets\"}},{\"tool\":\"list_fabrics\",\"args\":{}},{\"tool\":\"season_figures\",\"args\":{}}]}",
+   "input": 881,
+   "output": 68
+  },
+  {
+   "prompt": "7e61125fd099f286",
+   "reply": "{\"calls\":[{\"tool\":\"propose_changes\",\"args\":{\"changes\":[{\"item\":1,\"field\":\"price\",\"to\":168,\"reason\":\"One price step up on the field jacket adds margin while keeping its fabric and delivery month.\"},{\"item\":4,\"field\":\"price\",\"to\":198,\"reason\":\"One price step up on the hooded rain shell adds margin while keeping its fabric and delivery month.\"}]}}]}",
+   "input": 2222,
+   "output": 753
+  },
+  {
+   "prompt": "ea209c30ae4b58cf",
+   "reply": "{\"done\":{\"kind\":\"proposed\",\"say\":\"I proposed raising the Field jacket from $148 to $168 and the Hooded rain shell from $168 to $198, which by my calculation takes Jackets past your markup target if you accept both. Fabrics, delivery months and the locked Chore coat stay as they are.\"}}",
+   "input": 2393,
+   "output": 404
+  }
+ ]
+}

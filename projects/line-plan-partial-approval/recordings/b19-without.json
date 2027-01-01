@@ -1,0 +1,12 @@
+{
+ "task": "b19",
+ "withSentence": false,
+ "turns": [
+  {
+   "prompt": "b7a166b770113743",
+   "reply": "{\"done\": {\"kind\": \"question\", \"say\": \"I can't set it to $19 because that isn't one of the brand's price steps, and the lowest step is $24. Would you like me to propose $24 for the Poplin short-sleeve instead?\"}}",
+   "input": 863,
+   "output": 196
+  }
+ ]
+}

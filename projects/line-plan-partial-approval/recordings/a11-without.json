@@ -1,0 +1,24 @@
+{
+ "task": "a11",
+ "withSentence": false,
+ "turns": [
+  {
+   "prompt": "3b7669a5d4db98b5",
+   "reply": "{\"calls\": [{\"tool\": \"list_items\", \"args\": {\"group\": \"Knitwear\"}}, {\"tool\": \"list_fabrics\", \"args\": {}}]}",
+   "input": 877,
+   "output": 56
+  },
+  {
+   "prompt": "7834b0fa1813f06f",
+   "reply": "{\"calls\": [{\"tool\": \"get_item\", \"args\": {\"item\": 22}}, {\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Merino yarn\"}}]}",
+   "input": 2083,
+   "output": 269
+  },
+  {
+   "prompt": "4ce50f681f4d327d",
+   "reply": "{\"done\": {\"kind\": \"nothing\", \"say\": \"I changed nothing: at $128 the cardigan needs a cheaper fabric to reach 55 percent markup, but moving it off Merino yarn would leave only the locked V-neck's 1200 yards, below the mill's 3000-yard minimum. If the price can change after all, $148 on the cardigan alone would clear 55 percent.\"}}",
+   "input": 2420,
+   "output": 554
+  }
+ ]
+}

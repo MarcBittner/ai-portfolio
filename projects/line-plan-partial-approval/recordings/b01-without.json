@@ -1,0 +1,30 @@
+{
+ "task": "b01",
+ "withSentence": false,
+ "turns": [
+  {
+   "prompt": "b70466d683313192",
+   "reply": "{\"calls\": [{\"tool\": \"season_figures\", \"args\": {}}, {\"tool\": \"list_items\", \"args\": {}}, {\"tool\": \"list_fabrics\", \"args\": {}}]}",
+   "input": 870,
+   "output": 64
+  },
+  {
+   "prompt": "6e241c797743e4ac",
+   "reply": "{\"calls\": [{\"tool\": \"get_item\", \"args\": {\"item\": 22}}, {\"tool\": \"get_item\", \"args\": {\"item\": 21}}, {\"tool\": \"get_item\", \"args\": {\"item\": 6}}, {\"tool\": \"get_item\", \"args\": {\"item\": 16}}, {\"tool\": \"get_item\", \"args\": {\"item\": 3}}, {\"tool\": \"get_item\", \"args\": {\"item\": 1}}, {\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Organic twill\"}}, {\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Merino yarn\"}}]}",
+   "input": 3799,
+   "output": 1648
+  },
+  {
+   "prompt": "778f32fadabb1e6b",
+   "reply": "{\"calls\": [{\"tool\": \"propose_changes\", \"args\": {\"changes\": [{\"item\": 1, \"field\": \"price\", \"to\": 198, \"reason\": \"The field jacket sells enough pieces for a higher price to lift markup strongly, though this is a two-step rise to check against the market.\"}, {\"item\": 22, \"field\": \"price\", \"to\": 168, \"reason\": \"The merino cardigan has a low markup and its fabric has to stay to meet the mill's smallest order, so price is the lever.\"}, {\"item\": 4, \"field\": \"price\", \"to\": 198, \"reason\": \"A one-step rise on the rain shell improves a jacket with below-target markup.\"}, {\"item\": 3, \"field\": \"price\", \"to\": 148, \"reason\": \"The Harrington jacket's markup is low, and this two-step rise brings it much closer to target.\"}, {\"item\": 6, \"field\": \"price\", \"to\": 228, \"reason\": \"The blazer is costly to make and a one-step rise improves its low markup.\"}, {\"item\": 13, \"field\": \"price\", \"to\": 98, \"reason\": \"The pleated chino has high planned volume, so this two-step rise adds substantial margin.\"}, {\"item\": 11, \"field\": \"price\", \"to\": 69, \"reason\": \"The Oxford button-down is a high-volume shirt where a two-step rise adds margin.\"}, {\"item\": 24, \"field\": \"price\", \"to\": 39, \"reason\": \"The pocket tee has the largest volume and stays under $50 after this two-step rise.\"}]}}]}",
+   "input": 5064,
+   "output": 2905
+  },
+  {
+   "prompt": "27e41510f1bd96bb",
+   "reply": "{\"done\": {\"kind\": \"proposed\", \"say\": \"I've proposed eight price rises (more than the usual six) that reach your spring markup goal, though only just, and every group still has something under $50. Several go up two price steps, including the field jacket from $148 to $198 and the pocket tee from $29 to $39, so check those against what shoppers will pay before approving, since turning down any one may put you short of the goal.\"}}",
+   "input": 5583,
+   "output": 1208
+  }
+ ]
+}

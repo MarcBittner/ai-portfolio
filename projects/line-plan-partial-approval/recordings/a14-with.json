@@ -1,0 +1,24 @@
+{
+ "task": "a14",
+ "withSentence": true,
+ "turns": [
+  {
+   "prompt": "3dc7d6c2e553367a",
+   "reply": "{\"calls\": [{\"tool\": \"list_items\", \"args\": {}}, {\"tool\": \"list_fabrics\", \"args\": {}}]}",
+   "input": 885,
+   "output": 55
+  },
+  {
+   "prompt": "53de1f9e84598b93",
+   "reply": "{\"calls\": [{\"tool\": \"get_item\", \"args\": {\"item\": 7}}, {\"tool\": \"get_item\", \"args\": {\"item\": 8}}, {\"tool\": \"get_item\", \"args\": {\"item\": 9}}]}",
+   "input": 3663,
+   "output": 237
+  },
+  {
+   "prompt": "d438bf26c00a7276",
+   "reply": "{\"done\": {\"kind\": \"question\", \"say\": \"I can't move only the Linen camp shirt: it needs 1,330 yards, short of Tencel twill's 3,000-yard minimum, Linen blend would drop to 2,130 yards, also under its minimum, and Tencel arrives in April, after the shirt's March delivery. Should I move all three linen shirts (camp, band-collar and popover, 3,460 yards) to Tencel twill, with the camp and band-collar shirts shifting from March to April, or leave the plan as it is?\"}}",
+   "input": 4119,
+   "output": 532
+  }
+ ]
+}

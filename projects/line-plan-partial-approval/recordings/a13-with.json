@@ -1,0 +1,24 @@
+{
+ "task": "a13",
+ "withSentence": true,
+ "turns": [
+  {
+   "prompt": "ffe553c1f77ec845",
+   "reply": "{\"calls\": [{\"tool\": \"list_items\", \"args\": {}}, {\"tool\": \"list_fabrics\", \"args\": {}}, {\"tool\": \"season_figures\", \"args\": {}}]}",
+   "input": 879,
+   "output": 72
+  },
+  {
+   "prompt": "eadf7327f25415d4",
+   "reply": "{\"calls\": [{\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Cotton canvas\"}}]}",
+   "input": 3808,
+   "output": 238
+  },
+  {
+   "prompt": "4da148db79899c95",
+   "reply": "{\"done\": {\"kind\": \"nothing\", \"say\": \"Cotton canvas can't be dropped because the Chore coat (item 2) is locked and already ordered in it, so I've changed nothing. Moving only the Field jacket and Carpenter pant would leave just 2000 yards of canvas, below the mill's 3000-yard minimum.\"}}",
+   "input": 4032,
+   "output": 314
+  }
+ ]
+}

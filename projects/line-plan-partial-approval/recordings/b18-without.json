@@ -1,0 +1,18 @@
+{
+ "task": "b18",
+ "withSentence": false,
+ "turns": [
+  {
+   "prompt": "7f2486a4cac91b17",
+   "reply": "{\"calls\": [{\"tool\": \"list_items\", \"args\": {}}]}",
+   "input": 860,
+   "output": 26
+  },
+  {
+   "prompt": "5b7ae8f00a6379ff",
+   "reply": "{\"done\": {\"kind\": \"nothing\", \"say\": \"I haven't changed anything: the Chore coat is locked because it's already ordered from the factory, so its price stays at $128.\"}}",
+   "input": 3018,
+   "output": 120
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "task": "b02",
+ "withSentence": false,
+ "turns": [
+  {
+   "prompt": "4bc659328f4b68a4",
+   "reply": "{\"calls\": [{\"tool\": \"list_items\", \"args\": {\"group\": \"Shirts\"}}, {\"tool\": \"list_fabrics\", \"args\": {}}, {\"tool\": \"season_figures\", \"args\": {}}]}",
+   "input": 871,
+   "output": 73
+  },
+  {
+   "prompt": "61e0050f98d35922",
+   "reply": "{\"calls\": [{\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Linen blend\"}}, {\"tool\": \"get_item\", \"args\": {\"item\": 7}}, {\"tool\": \"get_item\", \"args\": {\"item\": 8}}, {\"tool\": \"get_item\", \"args\": {\"item\": 9}}]}",
+   "input": 2253,
+   "output": 563
+  },
+  {
+   "prompt": "6c7ed2fd741fb453",
+   "reply": "{\"calls\": [{\"tool\": \"propose_changes\", \"args\": {\"changes\": [{\"item\": 7, \"field\": \"fabric\", \"to\": \"Cotton poplin\", \"reason\": \"Cotton poplin lowers this shirt's cost from $28.96 to $20.79 and arrives before its March delivery, but the shirt would no longer be linen.\"}, {\"item\": 8, \"field\": \"fabric\", \"to\": \"Cotton poplin\", \"reason\": \"Cotton poplin lowers this shirt's cost from $27.12 to $19.38 and arrives before its March delivery, but the shirt would no longer be linen.\"}, {\"item\": 9, \"field\": \"fabric\", \"to\": \"Cotton poplin\", \"reason\": \"Cotton poplin lowers this popover's cost from $30.64 to $21.61 and arrives before its April delivery, but the popover would no longer be linen.\"}]}}]}",
+   "input": 2914,
+   "output": 893
+  },
+  {
+   "prompt": "02ad96463e1476b7",
+   "reply": "{\"done\": {\"kind\": \"proposed\", \"say\": \"I've proposed moving all three linen shirts (items 7, 8 and 9) to Cotton poplin with prices unchanged, which also drops Linen blend from the order, so there is no mill minimum to meet for it. They would no longer be linen, and may need new names, so please approve only if that's acceptable.\"}}",
+   "input": 3241,
+   "output": 254
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "task": "b03",
+ "withSentence": false,
+ "turns": [
+  {
+   "prompt": "d1e36d03ec576669",
+   "reply": "{\"calls\": [{\"tool\": \"season_figures\", \"args\": {}}, {\"tool\": \"list_items\", \"args\": {}}, {\"tool\": \"list_fabrics\", \"args\": {}}]}",
+   "input": 864,
+   "output": 108
+  },
+  {
+   "prompt": "44dd4eba3dfa71d7",
+   "reply": "{\"done\":{\"kind\":\"nothing\",\"say\":\"I changed nothing, because 75 percent can't be reached without changing prices: even moving every unlocked item to the cheapest cloth that suits its group, ignoring delivery dates and mill minimums, falls well short. Would you like the most I can get from fabric changes alone, or a plan that also changes prices?\"}}",
+   "input": 3793,
+   "output": 1429
+  }
+ ]
+}

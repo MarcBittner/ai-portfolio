@@ -1,0 +1,30 @@
+{
+ "task": "b04",
+ "withSentence": true,
+ "turns": [
+  {
+   "prompt": "6f319653c132746f",
+   "reply": "{\"calls\": [{\"tool\": \"season_figures\", \"args\": {}}, {\"tool\": \"list_items\", \"args\": {}}, {\"tool\": \"list_fabrics\", \"args\": {}}]}",
+   "input": 886,
+   "output": 64
+  },
+  {
+   "prompt": "55d9069c26e47ed0",
+   "reply": "{\"calls\": [{\"tool\": \"get_item\", \"args\": {\"item\": 1}}, {\"tool\": \"get_item\", \"args\": {\"item\": 3}}, {\"tool\": \"get_item\", \"args\": {\"item\": 4}}, {\"tool\": \"get_item\", \"args\": {\"item\": 5}}, {\"tool\": \"get_item\", \"args\": {\"item\": 6}}, {\"tool\": \"get_item\", \"args\": {\"item\": 7}}, {\"tool\": \"get_item\", \"args\": {\"item\": 8}}, {\"tool\": \"get_item\", \"args\": {\"item\": 9}}, {\"tool\": \"get_item\", \"args\": {\"item\": 13}}, {\"tool\": \"get_item\", \"args\": {\"item\": 16}}, {\"tool\": \"get_item\", \"args\": {\"item\": 17}}, {\"tool\": \"get_item\", \"args\": {\"item\": 21}}, {\"tool\": \"get_item\", \"args\": {\"item\": 22}}, {\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Merino yarn\"}}, {\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Organic twill\"}}, {\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Linen blend\"}}, {\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Recycled shell\"}}]}",
+   "input": 3815,
+   "output": 1089
+  },
+  {
+   "prompt": "0ac65dc673ad7102",
+   "reply": "{\"calls\": [{\"tool\": \"get_item\", \"args\": {\"item\": 1}}, {\"tool\": \"get_item\", \"args\": {\"item\": 3}}, {\"tool\": \"get_item\", \"args\": {\"item\": 4}}, {\"tool\": \"get_item\", \"args\": {\"item\": 5}}, {\"tool\": \"get_item\", \"args\": {\"item\": 6}}, {\"tool\": \"get_item\", \"args\": {\"item\": 7}}, {\"tool\": \"get_item\", \"args\": {\"item\": 8}}, {\"tool\": \"get_item\", \"args\": {\"item\": 9}}, {\"tool\": \"get_item\", \"args\": {\"item\": 16}}, {\"tool\": \"get_item\", \"args\": {\"item\": 17}}, {\"tool\": \"get_item\", \"args\": {\"item\": 18}}, {\"tool\": \"get_item\", \"args\": {\"item\": 22}}]}",
+   "input": 4271,
+   "output": 379
+  },
+  {
+   "prompt": "0f336ac7fa9a95e2",
+   "reply": "{\"done\": {\"kind\": \"question\", \"say\": \"I haven't proposed anything yet: with prices fixed, only cheaper fabrics can close the gap, and from my estimate that means moving the three linen shirts (Linen camp shirt, band-collar shirt and popover) out of linen into cotton poplin, plus several jacket and trouser fabric swaps. Are you willing to give up linen on those shirts (and rename them), or should they stay linen, in which case I don't see a sensible way to reach 59 percent?\"}}",
+   "input": 6040,
+   "output": 2143
+  }
+ ]
+}

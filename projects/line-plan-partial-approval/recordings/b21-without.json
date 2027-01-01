@@ -1,0 +1,18 @@
+{
+ "task": "b21",
+ "withSentence": false,
+ "turns": [
+  {
+   "prompt": "f59be86c9f45785c",
+   "reply": "{\"calls\": [{\"tool\": \"list_items\", \"args\": {\"group\": \"Jackets\"}}]}",
+   "input": 858,
+   "output": 84
+  },
+  {
+   "prompt": "2407d1346781d321",
+   "reply": "{\"done\": {\"kind\": \"question\", \"say\": \"Which jacket do you mean: Field jacket, Harrington jacket, Hooded rain shell, Packable vest or Unlined blazer (the Chore coat is locked)? And which fabric do you want, or what should the change achieve, such as lower cost?\"}}",
+   "input": 1433,
+   "output": 160
+  }
+ ]
+}

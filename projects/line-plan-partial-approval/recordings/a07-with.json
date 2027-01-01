@@ -1,0 +1,30 @@
+{
+ "task": "a07",
+ "withSentence": true,
+ "turns": [
+  {
+   "prompt": "06b8a03756982ca9",
+   "reply": "{\"calls\": [{\"tool\": \"list_items\", \"args\": {}}, {\"tool\": \"list_fabrics\", \"args\": {}}]}",
+   "input": 883,
+   "output": 46
+  },
+  {
+   "prompt": "57ee5397141df7b9",
+   "reply": "{\"calls\": [{\"tool\": \"get_item\", \"args\": {\"item\": 6}}, {\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Organic twill\"}}]}",
+   "input": 3661,
+   "output": 210
+  },
+  {
+   "prompt": "03c6425f0556c187",
+   "reply": "{\"calls\": [{\"tool\": \"propose_changes\", \"args\": {\"changes\": [{\"item\": 6, \"field\": \"fabric\", \"to\": \"Cotton twill\", \"reason\": \"This moves the blazer off organic twill, as you asked, to a cheaper jacket cloth that arrives in January.\"}, {\"item\": 16, \"field\": \"fabric\", \"to\": \"Cotton twill\", \"reason\": \"Without the blazer, organic twill falls below the mill's smallest order, so the drawstring trouser needs to move too.\"}, {\"item\": 17, \"field\": \"fabric\", \"to\": \"Cotton twill\", \"reason\": \"The pleated short moves too, because organic twill would otherwise still be ordered below the mill's smallest order.\"}]}}]}",
+   "input": 4028,
+   "output": 1218
+  },
+  {
+   "prompt": "e839a60662f0237c",
+   "reply": "{\"done\": {\"kind\": \"proposed\", \"say\": \"I proposed moving the Unlined blazer to Cotton twill, and also the Drawstring trouser and Pleated short, because without the blazer the Organic twill order would fall below the mill's 3000-yard minimum. If you want those two to stay in Organic twill, another item would have to move onto it, so accept these three changes together or ask me for that option.\"}}",
+   "input": 4304,
+   "output": 404
+  }
+ ]
+}

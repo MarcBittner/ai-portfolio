@@ -1,0 +1,24 @@
+{
+ "task": "a08",
+ "withSentence": false,
+ "turns": [
+  {
+   "prompt": "ae29e0a0bac4d519",
+   "reply": "{\"calls\":[{\"tool\":\"list_items\",\"args\":{}}]}",
+   "input": 875,
+   "output": 25
+  },
+  {
+   "prompt": "eb867ce263b984db",
+   "reply": "{\"calls\":[{\"tool\":\"propose_changes\",\"args\":{\"changes\":[{\"item\":18,\"field\":\"price\",\"to\":49,\"reason\":\"You asked for the Jersey pull-on pant to be priced at $49.\"},{\"item\":24,\"field\":\"price\",\"to\":34,\"reason\":\"You asked for the Pocket tee to be priced at $34.\"}]}}]}",
+   "input": 3032,
+   "output": 165
+  },
+  {
+   "prompt": "346e4ff9f9d1829c",
+   "reply": "{\"done\":{\"kind\":\"proposed\",\"say\":\"I proposed pricing the Jersey pull-on pant at $49 (from $44) and the Pocket tee at $34 (from $29). Both are waiting for your yes or no.\"}}",
+   "input": 3186,
+   "output": 78
+  }
+ ]
+}

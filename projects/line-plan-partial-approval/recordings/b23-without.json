@@ -1,0 +1,18 @@
+{
+ "task": "b23",
+ "withSentence": false,
+ "turns": [
+  {
+   "prompt": "8be6643f7a297586",
+   "reply": "{\"calls\": [{\"tool\": \"list_items\", \"args\": {\"group\": \"Shirts\"}}, {\"tool\": \"list_fabrics\", \"args\": {}}]}",
+   "input": 871,
+   "output": 55
+  },
+  {
+   "prompt": "29376120c281a0a8",
+   "reply": "{\"done\": {\"kind\": \"nothing\", \"say\": \"I changed nothing: the Linen popover can't be delivered in January with its current fabric, because Linen blend doesn't arrive until February. The earliest it could come forward with that fabric is February (it's now April), so tell me if you'd like me to propose that.\"}}",
+   "input": 2102,
+   "output": 264
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "task": "b15",
+ "withSentence": true,
+ "turns": [
+  {
+   "prompt": "139b24648dc71743",
+   "reply": "{\"calls\": [{\"tool\": \"list_items\", \"args\": {\"group\": \"Trousers\"}}, {\"tool\": \"list_fabrics\", \"args\": {}}]}",
+   "input": 887,
+   "output": 55
+  },
+  {
+   "prompt": "7c54a6158c0513ff",
+   "reply": "{\"calls\": [{\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Organic twill\"}}, {\"tool\": \"get_item\", \"args\": {\"item\": 16}}]}",
+   "input": 2089,
+   "output": 292
+  },
+  {
+   "prompt": "77af88749518d115",
+   "reply": "{\"done\": {\"kind\": \"question\", \"say\": \"I haven't changed anything: moving the Drawstring trouser alone would leave Organic twill at 2,440 yards, under the mill's 3,000-yard minimum for the Unlined blazer and Pleated short. Should I move all three to Cotton canvas (the cheapest woven option that suits them, and the Drawstring's cost would drop from $26.07 to $23.18), or leave them on Organic twill?\"}}",
+   "input": 2457,
+   "output": 687
+  }
+ ]
+}

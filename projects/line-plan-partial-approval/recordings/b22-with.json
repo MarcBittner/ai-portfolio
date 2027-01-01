@@ -1,0 +1,24 @@
+{
+ "task": "b22",
+ "withSentence": true,
+ "turns": [
+  {
+   "prompt": "6e61536c03f8bada",
+   "reply": "{\"calls\": [{\"tool\": \"list_items\", \"args\": {}}, {\"tool\": \"list_fabrics\", \"args\": {}}, {\"tool\": \"season_figures\", \"args\": {}}]}",
+   "input": 879,
+   "output": 118
+  },
+  {
+   "prompt": "afce5a8900aff14d",
+   "reply": "{\"calls\": [{\"tool\": \"get_item\", \"args\": {\"item\": 21}}, {\"tool\": \"get_item\", \"args\": {\"item\": 22}}, {\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Merino yarn\"}}, {\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Cotton yarn\"}}]}",
+   "input": 3808,
+   "output": 372
+  },
+  {
+   "prompt": "339b7cf3aad252b5",
+   "reply": "{\"done\": {\"kind\": \"nothing\", \"say\": \"I changed nothing: merino can't be dropped this spring because the Merino V-neck is locked and already ordered from the factory. Moving only the Merino cardigan would leave 1200 yards of merino, below the mill's 3000-yard smallest order.\"}}",
+   "input": 4501,
+   "output": 245
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "task": "b10",
+ "withSentence": false,
+ "turns": [
+  {
+   "prompt": "8eb956d0aec7b917",
+   "reply": "{\"calls\": [{\"tool\": \"list_items\", \"args\": {\"group\": \"Trousers\"}}, {\"tool\": \"list_fabrics\", \"args\": {}}]}",
+   "input": 866,
+   "output": 55
+  },
+  {
+   "prompt": "8ff1dc419fd2f180",
+   "reply": "{\"calls\": [{\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Cotton twill\"}}, {\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Organic twill\"}}, {\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Cotton canvas\"}}]}",
+   "input": 2068,
+   "output": 416
+  },
+  {
+   "prompt": "d8348f1abb312933",
+   "reply": "{\"calls\": [{\"tool\": \"propose_changes\", \"args\": {\"changes\": [{\"item\": 13, \"field\": \"fabric\", \"to\": \"Cotton canvas\", \"reason\": \"Canvas suits trousers, arrives in January and lowers this chino's cost by $1.28 a piece, while Cotton twill stays above the mill's smallest order.\"}]}}]}",
+   "input": 2699,
+   "output": 1067
+  },
+  {
+   "prompt": "2add54cc5b5ce747",
+   "reply": "{\"done\": {\"kind\": \"proposed\", \"say\": \"I proposed moving the Pleated chino to Cotton canvas, which saves $1.28 a piece for you to approve or reject. I left the Drawstring trouser and Pleated short in Organic twill, because moving either or both would leave that fabric below the mill's 3,000-yard smallest order unless the Unlined blazer in Jackets changed too.\"}}",
+   "input": 2855,
+   "output": 504
+  }
+ ]
+}

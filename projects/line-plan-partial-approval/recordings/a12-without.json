@@ -1,0 +1,24 @@
+{
+ "task": "a12",
+ "withSentence": false,
+ "turns": [
+  {
+   "prompt": "46a58d50ab4399f8",
+   "reply": "{\"calls\": [{\"tool\": \"list_items\", \"args\": {}}, {\"tool\": \"list_fabrics\", \"args\": {}}, {\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"cotton canvas\"}}]}",
+   "input": 877,
+   "output": 80
+  },
+  {
+   "prompt": "0622c9b681a88327",
+   "reply": "{\"calls\": [{\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Cotton canvas\"}}]}",
+   "input": 3745,
+   "output": 328
+  },
+  {
+   "prompt": "0bcfc8121c36dd37",
+   "reply": "{\"done\": {\"kind\": \"nothing\", \"say\": \"I changed nothing: moving both would leave cotton canvas with only the locked Chore coat's 2,000 yards, below the mill's 3,000-yard minimum. Moving just one of them would keep canvas above the minimum (3,330 yards without the Field jacket, 4,340 without the Carpenter pant), so tell me if you want one moved and to which fabric.\"}}",
+   "input": 3969,
+   "output": 401
+  }
+ ]
+}

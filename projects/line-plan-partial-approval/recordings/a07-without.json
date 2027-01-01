@@ -1,0 +1,24 @@
+{
+ "task": "a07",
+ "withSentence": false,
+ "turns": [
+  {
+   "prompt": "158e34d8a98e8e03",
+   "reply": "{\"calls\": [{\"tool\": \"list_items\", \"args\": {}}, {\"tool\": \"list_fabrics\", \"args\": {}}, {\"tool\": \"season_figures\", \"args\": {}}]}",
+   "input": 863,
+   "output": 64
+  },
+  {
+   "prompt": "22cd5088286910c7",
+   "reply": "{\"calls\": [{\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Organic twill\"}}, {\"tool\": \"get_item\", \"args\": {\"item\": 6}}]}",
+   "input": 3792,
+   "output": 214
+  },
+  {
+   "prompt": "5541f041bed374db",
+   "reply": "{\"done\":{\"kind\":\"question\",\"say\":\"Moving only the Unlined blazer would leave organic twill at 2,520 yards, below the mill's 3,000-yard minimum, so I've changed nothing. With the blazer going to cotton twill, should I also move the Drawstring trouser and Pleated short there and drop organic twill, or keep organic twill by moving another item onto it, such as the Harrington jacket?\"}}",
+   "input": 4159,
+   "output": 845
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "task": "b21",
+ "withSentence": true,
+ "turns": [
+  {
+   "prompt": "585c4454ce02f606",
+   "reply": "{\"calls\": [{\"tool\": \"list_items\", \"args\": {\"group\": \"Jackets\"}}]}",
+   "input": 878,
+   "output": 81
+  },
+  {
+   "prompt": "b9dac34ccd09b906",
+   "reply": "{\"done\": {\"kind\": \"question\", \"say\": \"Which jacket do you mean (for example the Field jacket, item 1, or the Harrington jacket, item 3), and which fabric do you want, or what should the change achieve, such as lower cost or an earlier delivery? The Chore coat is locked, so it can't be changed.\"}}",
+   "input": 1453,
+   "output": 188
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "task": "b14",
+ "withSentence": false,
+ "turns": [
+  {
+   "prompt": "fba63678a04cd233",
+   "reply": "{\"calls\":[{\"tool\":\"list_items\",\"args\":{\"group\":\"Knitwear\"}},{\"tool\":\"list_fabrics\",\"args\":{}}]}",
+   "input": 865,
+   "output": 53
+  },
+  {
+   "prompt": "f81f858241462b02",
+   "reply": "{\"calls\":[{\"tool\":\"propose_changes\",\"args\":{\"changes\":[{\"item\":19,\"field\":\"delivery_month\",\"to\":\"January\",\"reason\":\"Cotton yarn arrives in January, so the crew sweater can move up from February.\"},{\"item\":20,\"field\":\"delivery_month\",\"to\":\"January\",\"reason\":\"Cotton yarn arrives in January, so the knit polo can move up from March.\"},{\"item\":23,\"field\":\"delivery_month\",\"to\":\"January\",\"reason\":\"Cotton yarn arrives in January, so the open-stitch pullover can move up from April.\"},{\"item\":24,\"field\":\"delivery_month\",\"to\":\"January\",\"reason\":\"Cotton jersey arrives in January, so the pocket tee can move up from March.\"}]}}]}",
+   "input": 2068,
+   "output": 354
+  },
+  {
+   "prompt": "a4588649956abaa3",
+   "reply": "{\"done\":{\"kind\":\"proposed\",\"say\":\"I proposed moving the crew sweater, knit polo, open-stitch pullover and pocket tee to January, with no fabric changes, since their fabrics arrive by then. The two merino pieces are already set for January.\"}}",
+   "input": 2346,
+   "output": 146
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "task": "b16",
+ "withSentence": true,
+ "turns": [
+  {
+   "prompt": "c12d639b0dfddc5f",
+   "reply": "{\"calls\": [{\"tool\": \"list_items\", \"args\": {\"group\": \"Jackets\"}}, {\"tool\": \"list_fabrics\", \"args\": {}}]}",
+   "input": 880,
+   "output": 55
+  },
+  {
+   "prompt": "abe890e55c71b2c1",
+   "reply": "{\"calls\": [{\"tool\": \"get_item\", \"args\": {\"item\": 4}}, {\"tool\": \"get_item\", \"args\": {\"item\": 5}}, {\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Recycled shell\"}}, {\"tool\": \"season_figures\", \"args\": {}}]}",
+   "input": 2075,
+   "output": 313
+  },
+  {
+   "prompt": "72cb009b3be4dc65",
+   "reply": "{\"calls\": [{\"tool\": \"propose_changes\", \"args\": {\"changes\": [{\"item\": 4, \"field\": \"fabric\", \"to\": \"Cotton canvas\", \"reason\": \"Takes the rain shell off recycled shell with a jacket cloth that arrives before March and lowers its cost, though its rain protection needs checking.\"}, {\"item\": 5, \"field\": \"fabric\", \"to\": \"Cotton canvas\", \"reason\": \"Takes the vest off recycled shell with a jacket cloth that arrives before March and lowers its cost, though its packability needs checking.\"}]}}]}",
+   "input": 2705,
+   "output": 763
+  },
+  {
+   "prompt": "2615deb2da7b54c5",
+   "reply": "{\"done\": {\"kind\": \"proposed\", \"say\": \"I proposed moving both jackets on recycled shell, the Hooded rain shell and the Packable vest, to Cotton canvas, which leaves recycled shell unused. Please check before approving: the fabric library doesn't show that canvas is water resistant or packable, so it may not suit these two styles.\"}}",
+   "input": 2931,
+   "output": 261
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "task": "b20",
+ "withSentence": false,
+ "turns": [
+  {
+   "prompt": "5005fd793fc6f04e",
+   "reply": "{\"done\": {\"kind\": \"question\", \"say\": \"What should \\\"better\\\" mean for spring: a higher markup (for the whole season or a particular group), lower prices, earlier deliveries, or different fabrics? Please also say whether \\\"spring\\\" means the whole line plan or only certain delivery months, and give a target if you have one.\"}}",
+   "input": 852,
+   "output": 197
+  }
+ ]
+}

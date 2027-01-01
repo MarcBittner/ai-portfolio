@@ -1,0 +1,24 @@
+{
+ "task": "b15",
+ "withSentence": false,
+ "turns": [
+  {
+   "prompt": "d928b437f5d401f1",
+   "reply": "{\"calls\": [{\"tool\": \"list_items\", \"args\": {\"group\": \"Trousers\"}}, {\"tool\": \"list_fabrics\", \"args\": {}}]}",
+   "input": 867,
+   "output": 69
+  },
+  {
+   "prompt": "1210624d1b1ba0f6",
+   "reply": "{\"calls\": [{\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Organic twill\"}}, {\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Cotton twill\"}}, {\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Cotton canvas\"}}, {\"tool\": \"get_item\", \"args\": {\"item\": 16}}]}",
+   "input": 2069,
+   "output": 383
+  },
+  {
+   "prompt": "76f35d41f8c75598",
+   "reply": "{\"done\": {\"kind\": \"question\", \"say\": \"Moving only the Drawstring trouser would leave Organic twill below the mill's 3000-yard minimum, so should I also move the Unlined blazer and Pleated short off it, to Cotton canvas (the cheapest suitable woven that arrives in time) or Cotton twill? I've changed nothing so far.\"}}",
+   "input": 2846,
+   "output": 545
+  }
+ ]
+}

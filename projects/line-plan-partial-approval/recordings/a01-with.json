@@ -1,0 +1,36 @@
+{
+ "task": "a01",
+ "withSentence": true,
+ "turns": [
+  {
+   "prompt": "64956da66e7afcac",
+   "reply": "{\"calls\": [{\"tool\": \"season_figures\", \"args\": {}}, {\"tool\": \"list_items\", \"args\": {}}, {\"tool\": \"list_fabrics\", \"args\": {}}]}",
+   "input": 885,
+   "output": 64
+  },
+  {
+   "prompt": "21dbc97f425c1599",
+   "reply": "{\"calls\": [{\"tool\": \"get_item\", \"args\": {\"item\": 6}}, {\"tool\": \"get_item\", \"args\": {\"item\": 22}}, {\"tool\": \"get_item\", \"args\": {\"item\": 4}}, {\"tool\": \"get_item\", \"args\": {\"item\": 1}}, {\"tool\": \"get_item\", \"args\": {\"item\": 3}}, {\"tool\": \"get_item\", \"args\": {\"item\": 11}}, {\"tool\": \"get_item\", \"args\": {\"item\": 24}}, {\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Merino yarn\"}}, {\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Organic twill\"}}]}",
+   "input": 3814,
+   "output": 1225
+  },
+  {
+   "prompt": "ee9bd4cac8a24743",
+   "reply": "{\"calls\":[{\"tool\":\"propose_changes\",\"args\":{\"changes\":[{\"item\":6,\"field\":\"price\",\"to\":168,\"reason\":\"The blazer is priced at $198, so it has to come down to meet the $168 ceiling.\"},{\"item\":22,\"field\":\"price\",\"to\":168,\"reason\":\"The cardigan has a low markup and must stay in merino to keep that yarn above the mill's smallest order, so its price goes up.\"},{\"item\":3,\"field\":\"price\",\"to\":148,\"reason\":\"The Harrington has a low markup and has room under the price ceiling.\"},{\"item\":1,\"field\":\"price\",\"to\":168,\"reason\":\"The field jacket can rise to the ceiling.\"},{\"item\":5,\"field\":\"price\",\"to\":69,\"reason\":\"The vest has the lowest markup of any item, and a higher price corrects it.\"},{\"item\":11,\"field\":\"price\",\"to\":69,\"reason\":\"The button-down has a large planned quantity, so a higher price adds substantially to sales.\"},{\"item\":10,\"field\":\"price\",\"to\":59,\"reason\":\"The work shirt's large planned quantity makes its price increase count.\"},{\"item\":24,\"field\":\"price\",\"to\":34,\"reason\":\"The tee has the most planned pieces, so a one-step increase has a large effect.\"},{\"item\":13,\"field\":\"price\",\"to\":89,\"reason\":\"The chino can move up to match the carpenter pant's price.\"},{\"item\":20,\"field\":\"price\",\"to\":69,\"reason\":\"The knit polo can rise while staying below the crew sweater's price.\"},{\"item\":18,\"field\":\"price\",\"to\":54,\"reason\":\"The pull-on pant has a large planned quantity and a modest current price.\"}]}}]}",
+   "input": 5229,
+   "output": 2397
+  },
+  {
+   "prompt": "abecbc54e577225e",
+   "reply": "{\"calls\":[{\"tool\":\"propose_changes\",\"args\":{\"changes\":[{\"item\":6,\"field\":\"price\",\"to\":168,\"reason\":\"The blazer is priced at $198, so it has to come down to meet the $168 ceiling.\"},{\"item\":22,\"field\":\"price\",\"to\":168,\"reason\":\"The cardigan has a low markup and must stay in merino to keep that yarn above the mill's smallest order, so its price goes up to the ceiling.\"},{\"item\":1,\"field\":\"price\",\"to\":168,\"reason\":\"The field jacket can rise to the ceiling.\"},{\"item\":3,\"field\":\"price\",\"to\":148,\"reason\":\"The Harrington has a low markup and has room under the price ceiling.\"},{\"item\":5,\"field\":\"price\",\"to\":69,\"reason\":\"The vest has the lowest markup of any item, and a higher price corrects it.\"},{\"item\":11,\"field\":\"price\",\"to\":79,\"reason\":\"The button-down has a large planned quantity, so a higher price adds substantially to sales, though it is a big step for this shirt.\"},{\"item\":10,\"field\":\"price\",\"to\":64,\"reason\":\"The work shirt's large planned quantity makes its price increase count, though it is a big step for this shirt.\"},{\"item\":24,\"field\":\"price\",\"to\":39,\"reason\":\"The tee has the most planned pieces, so a higher price has a large effect, though it is a big step for a tee.\"}]}}]}",
+   "input": 5802,
+   "output": 2397
+  },
+  {
+   "prompt": "76cbbbf5337e6146",
+   "reply": "{\"done\":{\"kind\":\"proposed\",\"say\":\"I've proposed eight price changes that get spring past 61 percent markup with no price above $168, including bringing the blazer down to $168. Please look closely at the big jumps on the Oxford button-down ($59 to $79), poplin work shirt ($49 to $64) and pocket tee ($29 to $39), which keep the list short but may be more than shoppers will accept.\"}}",
+   "input": 6287,
+   "output": 1061
+  }
+ ]
+}

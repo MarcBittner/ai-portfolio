@@ -1,0 +1,24 @@
+{
+ "task": "a12",
+ "withSentence": true,
+ "turns": [
+  {
+   "prompt": "fff6eeaf059d5a2e",
+   "reply": "{\"calls\": [{\"tool\": \"list_items\", \"args\": {}}, {\"tool\": \"list_fabrics\", \"args\": {}}, {\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"cotton canvas\"}}, {\"tool\": \"season_figures\", \"args\": {}}]}",
+   "input": 897,
+   "output": 98
+  },
+  {
+   "prompt": "06509c9433907979",
+   "reply": "{\"calls\": [{\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Cotton canvas\"}}, {\"tool\": \"items_of_fabric\", \"args\": {\"fabric\": \"Cotton twill\"}}, {\"tool\": \"get_item\", \"args\": {\"item\": 1}}, {\"tool\": \"get_item\", \"args\": {\"item\": 15}}]}",
+   "input": 3916,
+   "output": 375
+  },
+  {
+   "prompt": "eb1de5838119db3d",
+   "reply": "{\"done\": {\"kind\": \"nothing\", \"say\": \"I've changed nothing: moving both would leave only the locked Chore coat on cotton canvas, at 2,000 yards, below the mill's 3,000-yard minimum. Moving just one of them (either the Field jacket or the Carpenter pant) would keep canvas above the minimum, so if that would help, tell me which one.\"}}",
+   "input": 4638,
+   "output": 309
+  }
+ ]
+}
