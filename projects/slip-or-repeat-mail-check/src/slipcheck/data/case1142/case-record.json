@@ -1,0 +1,12 @@
+{
+ "entries": [
+  {
+   "kind": "talk",
+   "about_message_id": "<m1.20260916@brokerage.example>",
+   "account": "r.mercado@brokerage.example",
+   "date": "2026-09-17",
+   "by": "security manager",
+   "note": "Talked about sending client files home. She said it will not happen again."
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "CreationTime": "2026-11-16T16:52:38",
+ "Id": "1f0c2a9e-0000-4000-8000-000000000005",
+ "Operation": "DlpRuleMatch",
+ "OrganizationId": "7d4c1c52-0b7e-4b43-9a55-2f8f1a6e0001",
+ "RecordType": 13,
+ "UserKey": "DlpAgent",
+ "UserId": "r.mercado@brokerage.example",
+ "Workload": "Exchange",
+ "ObjectId": "<m4.20261116@brokerage.example>",
+ "ExchangeMetaData": {
+  "MessageID": "<m4.20261116@brokerage.example>",
+  "From": "r.mercado@brokerage.example",
+  "To": [
+   "renee.mercado@mailbox.example"
+  ],
+  "CC": [],
+  "BCC": [],
+  "Subject": "to finish at home",
+  "Sent": "2026-11-16T16:52:31",
+  "RecipientCount": 1
+ },
+ "PolicyDetails": [
+  {
+   "PolicyId": "5b1e7a10-0000-4000-8000-000000000001",
+   "PolicyName": "Client data in mail",
+   "Rules": [
+    {
+     "RuleName": "Birth dates with names (warn)",
+     "Severity": "Medium",
+     "RuleMode": "AuditAndNotify",
+     "Actions": [
+      "NotifyUser"
+     ],
+     "ConditionsMatched": {
+      "SensitiveInformation": [
+       {
+        "SensitiveInformationTypeName": "Date of birth",
+        "Count": 212,
+        "Confidence": 85
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "SensitiveInfoDetectionIsIncluded": false
+}

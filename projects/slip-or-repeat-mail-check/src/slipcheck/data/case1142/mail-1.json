@@ -1,0 +1,19 @@
+{
+ "MessageID": "<m1.20260916@brokerage.example>",
+ "From": "r.mercado@brokerage.example",
+ "To": [
+  "renee.mercado@mailbox.example"
+ ],
+ "CC": [],
+ "BCC": [],
+ "Subject": "census for tonight",
+ "Sent": "2026-09-16T21:42:10",
+ "Body": "Finishing tonight.",
+ "Attachments": [
+  {
+   "name": "larkfield-census.xlsx",
+   "size": 19000,
+   "sha256": "55a233ea7d082d5c4020517927ad5137280d7fe0b19295e3d3dbd34580ef8b96"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "files": {
+  "17a472f2a498126aee0ce784109554fd6f26157a6326c897cda80d0dcd9b36de": {
+   "name": "cedar-row-renewal-2027.xlsx",
+   "client": "Cedar Row Veterinary Group",
+   "people": 212,
+   "holds": [
+    "social security numbers",
+    "birth dates"
+   ]
+  },
+  "55a233ea7d082d5c4020517927ad5137280d7fe0b19295e3d3dbd34580ef8b96": {
+   "name": "larkfield-census.xlsx",
+   "client": "Larkfield Logistics",
+   "people": 58,
+   "holds": [
+    "social security numbers",
+    "birth dates"
+   ]
+  },
+  "eda4c7fcc3f47d61c887ccb66122def2241503d2a9c63c4965b743d5074339f2": {
+   "name": "sunmill-claims-q3.xlsx",
+   "client": "Sunmill Bakery",
+   "people": 17,
+   "holds": [
+    "health claim details"
+   ]
+  },
+  "5f451e18191c3cf24cb94e43dea9b708d7097829d8e3d4b6d6b5d923018e804e": {
+   "name": "payslip-october.pdf",
+   "staff_owner": "r.mercado@brokerage.example",
+   "people": 1,
+   "holds": [
+    "own social security number"
+   ]
+  }
+ }
+}
