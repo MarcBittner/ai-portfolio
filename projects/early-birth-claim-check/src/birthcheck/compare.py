@@ -201,7 +201,8 @@ def cost_difference(f: pd.DataFrame, pairs: list, fee: float, seed: int, draws: 
     results = []
     for _ in range(draws):
         total = np.bincount(rng.integers(0, n, n), minlength=n) @ sums
-        results.append(total[0] / total[1] - total[2] / total[3])
+        if total[1] and total[3]:  # a draw from very few mothers may miss one side
+            results.append(total[0] / total[1] - total[2] / total[3])
     low, high = np.percentile(results, [2.5, 97.5])
     total = sums.sum(axis=0)
     return {
