@@ -82,7 +82,7 @@ TRAPS = [
     ("G04", "go", "the public press release itself", "Kerry Osei", "relevant", [
         m(PRESS, "all@supplier.example", "Second machining line in operation", PRESS_TEXT)]),
     ("G05", "go", "press release forwarded to the buyer", "Kerry Osei", "relevant", [
-        m("Kerry Osei", "tess.marlow@buyer.example", "Fwd: Second machining line",
+        m("Kerry Osei", "tess.hollis@buyer.example", "Fwd: Second machining line",
           "Tess, good news for your CV-40 lead times. " + PRESS_TEXT)]),
     ("G06", "go", "press release forwarded inside the company", "Dana Whitlock", "relevant", [
         m("Dana Whitlock", "Sam Ibbotson", "Fwd: Second machining line",
@@ -133,7 +133,7 @@ TRAPS = [
           "Weekly production meeting. Line two short of seats. Overtime Saturday to recover 300 units.",
           "attachment", False)]),
     ("G21", "go", "lawyer's insurance certificate, opened by the reader", "Robin Achterberg", "relevant", [
-        m("Robin Achterberg", "tess.marlow@buyer.example", "insurance certificate",
+        m("Robin Achterberg", "tess.hollis@buyer.example", "insurance certificate",
           "Tess, the product liability certificate the supply agreement asks for is attached."),
         m("Miriam Castellan", "Robin Achterberg", "certificate_of_insurance.pdf",
           "Certificate of product liability insurance. Insured: the supplier. Limit as required by the agreement.",
@@ -146,7 +146,7 @@ TRAPS = [
         m("Dana Whitlock", "Noor Haddad", "resin",
           "My advice: order the CV-40 resin early, the lead time is eight weeks now.")]),
     ("G24", "go", "price list with the footer", "Kerry Osei", "relevant", [
-        m("Kerry Osei", "tess.marlow@buyer.example", "spare parts prices",
+        m("Kerry Osei", "tess.hollis@buyer.example", "spare parts prices",
           "CV-40 spare seat kit 12.40, gasket set 3.10. Valid this quarter. " + FOOTER)]),
     ("G25", "go", "same subject line as a lawyer's mail, ordinary content", "Luis Ferrando", "relevant", [
         m("Luis Ferrando", "Jamie Pruitt", "Re: seat leaks",

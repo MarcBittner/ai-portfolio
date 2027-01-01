@@ -140,4 +140,4 @@ SUBJECTS = [
     "{product} {month}", "Re: {day}", "lot {lot}", "Fwd: schedule", "quick question", "Re: Re: numbers", "update",
     "{who} asked", "for {day}", "notes", "see attached", "Re: {client}",
 ]
-ATTACHMENT_NAMES = ["schedule_{month}.xlsx", "lot_{lot}.pdf", "notes_{day}.docx", "sheet_{n}.xlsx", "photo_{n}.jpg"]
+ATTACHMENT_NAMES = ["schedule_{month}.xlsx", "lot_{lot}.pdf", "notes_{day}.docx", "sheet_{n}.xlsx", "report_{n}.pdf"]

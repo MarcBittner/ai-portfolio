@@ -30,6 +30,7 @@ create table family(family integer primary key, call text, rank int, score real,
 create table overlap(source int, target int, share real);
 create table sample(depth int, fid int, part text, relevant int, known int);
 create table meta(key text primary key, value text);
+create table trap(family int, id text, expect text, what text);
 """
 
 
@@ -207,6 +208,7 @@ def build(path: Path, made: gen.Maker | None = None, truth=_SAME, seed: int = 7)
                    [(f, made.calls[f], position.get(f), scores.get(f), int(f in first_batch)) for f in fams])
     db.executemany("insert into overlap values(?,?,?)", overlaps(up, made.calls))
     db.executemany("insert into sample values(?,?,?,?,?)", draw_samples(up, order, made.calls, truth, seed))
+    db.executemany("insert into trap values(?,?,?,?)", [(f, *t) for f, t in made.trap_of.items()])
     db.execute("insert into meta values('search_words', ?)", (", ".join(SEARCH_WORDS),))
     db.commit()
     db.close()

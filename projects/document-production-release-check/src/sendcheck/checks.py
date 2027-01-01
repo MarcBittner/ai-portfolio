@@ -60,6 +60,7 @@ class Store:
         self.collected_count = len(self.collected)
         self.processed_count = len(self.rows)
         self.new_files = sorted(set(self.rows) - set(self.collected))
+        self.traps = [dict(r) for r in q("select * from trap order by id")]
         self.search_words = q("select value from meta where key='search_words'").fetchone()[0]
         self._others: dict[int, set] = {}
         for r in self.rows.values():
