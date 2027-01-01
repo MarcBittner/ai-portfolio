@@ -61,6 +61,7 @@ class Agent:
         self.todo = []
         self.now = 0
         self.decisions, self.actions, self.states = [], [], []
+        self.heard, self.gap = {}, 0
         self.states.append((0.0, self.machine.state))
 
     def fire(self, event):
@@ -85,6 +86,7 @@ class Agent:
             self.window = Window(now) if heard else None
         self.music = sound.music
         self.quiet = 0 if sound.speaking or sound.beep else self.quiet + 1
+        self.gap = 0 if sound.speaking else self.gap + 1
         window = self.window
         if window:
             if sound.speaking:
@@ -94,6 +96,11 @@ class Agent:
             elif self.quiet >= ticks(0.5):
                 window.run = 0
         if sound.word:
+            said = self.heard.setdefault(sound.part, [])
+            if said and self.gap >= ticks(1.0):
+                said.append("…")
+            said.append(sound.word)
+            self.gap = 0
             if window:
                 window.words.append(sound.word)
             self.menu_words.append(sound.word)
@@ -172,7 +179,7 @@ class Agent:
             intent = step.removeprefix("do.")
             text, source = guard.sentence(intent, self.clinic.call.clinic, self.confirmed,
                                           recorded=self.wording, source=self.source)
-            self.log("said", text, source)
+            self.log(intent, text, source)
             length = ticks(0.25 * len(text.split()))
             self.saying, self.busy_until = (intent, now), now + length
             self.clinic.quiet_since = now + length
@@ -220,13 +227,13 @@ def _stretches(call, agent, parts, end):
             continue
         stop = parts[i + 1]["from"] if i + 1 < len(parts) else end
         decided = [d for d in agent.decisions if d["part"] == seen["part"] and d["truth"] == part.kind]
-        heard = " … ".join(w for w in [part.say, *(text for _, text in part.announce)] if w)
         out.append({
             "from": seen["from"], "to": stop, "truth": part.kind, "type": part.type,
             "taken": decided[0]["kind"] if decided else seen["belief"],
             "decided": decided[0] if decided else None,
-            "heard": heard.replace(" || ", " ").replace(" | ", " "),
-            "music": part.type == "hold", "beep": part.type == "voicemail" and part.beep,
+            "later": [d for d in decided[1:] if d["kind"] != decided[0]["kind"]][:1],
+            "heard": " ".join(agent.heard.get(seen["part"], [])).replace(" |", ""),
+            "part": seen["part"], "music": part.type == "hold",
         })
     return out
 
@@ -241,6 +248,10 @@ def _wrong_turn(clinic, agent, outcome, end):
         return None
     why = clinic.why or ("the agent never got to ask for the records" if not agent.machine.done
                          else "the call ended without the records request")
+    asked = [a for a in agent.actions if a["did"] == "ask_if_clinic" and a["part"] == clinic.index]
+    if asked and why.startswith("the person hung up"):
+        why = (f"the person hung up. The agent had asked its question at {asked[-1]['at']} s, "
+               "got no yes, and only waited")
     return {"at": end, "kind": "act", "took": None, "was": clinic.truth, "cues": [], "text": why}
 
 

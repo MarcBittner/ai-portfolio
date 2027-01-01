@@ -7,7 +7,7 @@ import re
 
 LONG_RUN = 3.2  # seconds of talk without a real pause: a recording more often than a person
 SHORT_TURN = 3.0
-PAUSE = 1.0  # quiet after a few words that counts as waiting for an answer
+PAUSE = 0.4  # the same quiet after which the agent itself would start to talk
 
 WORD_CUES = (
     ("screener", 5, r"screening|who is calling|state your name|say your name"),
