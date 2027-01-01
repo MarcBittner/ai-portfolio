@@ -13,15 +13,16 @@
     <div>
       <h1>This change makes answers faster. Does it make them worse?</h1>
       <p class="lead">For the engineer deciding on a speed-up. An AI answers investors’ questions about companies’
-        yearly reports (“filings”) in four steps: 1 find the figures, 2 read the report’s notes, 3 write the answer,
+        yearly reports (“filings”) in four steps: 1 find the figures, 2 read the notes printed under the report’s tables, 3 write the answer,
         4 check it. <strong>In:</strong> one change meant to save time. <strong>Out:</strong> waiting time before and
-        after, right answers out of 40 test questions, and whether to release it (put it live).</p>
+        after, right answers out of 40 test questions (code checks each against the report), and whether to release it (put it live).</p>
       <p class="small">Three made-up companies. Answers were recorded once from Anthropic’s AI models Claude Sonnet
         (and the smaller Claude Haiku), with the time each took, and are replayed here.</p>
     </div>
     <form id="form">
       <label for="question">Which of the 40 questions to show in detail</label>
       <select id="question"></select>
+      <p class="small" id="chosen"></p>
       <fieldset>
         <legend>The change</legend>
         <div id="changes"></div>
@@ -30,8 +31,8 @@
       <select id="source"></select>
       <button class="go" id="go" type="submit">Measure the change</button>
       <div class="links">
-        <button type="button" class="link" id="tourStart">Show me in 4 steps</button>
-        <button type="button" class="link" id="reset">Reset sample data</button>
+        <button type="button" class="link" id="tourStart">Take a 4-stop tour</button>
+        <button type="button" class="link" id="reset">Start over</button>
       </div>
     </form>
   </section>

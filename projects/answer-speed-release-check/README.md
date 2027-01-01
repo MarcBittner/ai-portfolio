@@ -25,7 +25,7 @@ The three companies, their filings and the 40 questions are made up.
 5. Choose **Run steps 1 and 2 at the same time** and **They fail once** for the report's notes. Today 2 answers have a part missing. Side by side, none do.
 6. Choose **They stay unavailable**. Answers say which part is missing, and the page gives no release decision.
 
-**Show me in 4 steps** walks through it. **Reset sample data** brings back the first visit.
+**Take a 4-stop tour** walks through it. **Start over** brings back the first visit.
 
 ## What it does
 

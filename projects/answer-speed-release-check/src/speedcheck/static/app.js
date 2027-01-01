@@ -19,6 +19,11 @@ function defaults() {
   $("question").value = "q28";
   $("source").value = "ok";
   document.querySelector("input[value=side]").checked = true;
+  chosen();
+}
+
+function chosen() {
+  $("chosen").textContent = options.questions.find((q) => q.id === $("question").value).text;
 }
 
 async function start() {
@@ -96,6 +101,7 @@ function worse(list) {
     const button = el("button", { type: "button" }, `Watch question ${item.number}`);
     button.onclick = async () => {
       $("question").value = item.id;
+      chosen();
       if (await measure()) $("asked").scrollIntoView({ behavior: "smooth" });
     };
     return el("li", {}, el("div", {}, el("b", {}, `${item.number}. ${item.text}`), el("div", { class: "small" }, `With the change it ${item.why.replace(/^the notes/, "got no notes: the notes")}.`)), button);
@@ -203,6 +209,7 @@ async function tourTo(index) {
     $("question").value = step.question;
     document.querySelector(`input[value=${step.change}]`).checked = true;
     $("source").value = step.source;
+    chosen();
     if (!(await measure())) { $("tourNext").disabled = false; return; }
   }
   stop = index;
@@ -228,6 +235,6 @@ $("form").onsubmit = async (event) => {
   event.preventDefault();
   if (await measure()) $("verdict").scrollIntoView({ behavior: "smooth" });
 };
-$("form").onchange = () => { $("stale").hidden = $("result").hidden; };
+$("form").onchange = () => { chosen(); $("stale").hidden = $("result").hidden; };
 
 start();

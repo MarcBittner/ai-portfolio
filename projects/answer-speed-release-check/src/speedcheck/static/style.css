@@ -69,3 +69,4 @@ summary { cursor: pointer; color: var(--accent); }
   #tour { flex-direction: column; align-items: flex-start; font-size: 0.9rem; }
   th, td { padding: 4px 5px; font-size: 0.85rem; }
 }
+#chosen { margin: -4px 0 8px; }
