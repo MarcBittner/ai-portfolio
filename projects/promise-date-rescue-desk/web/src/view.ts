@@ -1,4 +1,4 @@
-import type { Away, Plan, Review } from "./types";
+import type { Away, Plan, Review, Saved } from "./types";
 
 const DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTH = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -10,6 +10,24 @@ export function day(iso: string | null): string {
 }
 
 export const days = (n: number) => `${n} ${Math.abs(n) === 1 ? "day" : "days"}`;
+
+/** All runs in time is still a forecast, not a certainty. */
+export const percent = (n: number) => (n >= 100 ? ">99%" : n <= 0 ? "<1%" : `${n}%`);
+
+/** Today by the visitor's own calendar, or the Monday after a weekend. */
+export function firstWorkday(now: Date): string {
+  const d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+  while (d.getUTCDay() % 6 === 0) d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+export const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/** Back to the sample; a plan that differs from it can still be brought back with undo. */
+export const withSample = (now: Saved | null, sample: Plan): Saved => ({
+  plan: sample, promise: null,
+  past: !now ? [] : same(now.plan, sample) ? now.past : [...now.past, now.plan].slice(-20),
+});
 
 /** Past lateness in one line: how often late, and by how much at worst. */
 export function record(late: number[], source: string): string {

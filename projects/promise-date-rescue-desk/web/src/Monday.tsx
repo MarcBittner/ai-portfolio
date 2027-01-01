@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import Board from "./Board";
 import type { Move, Option, Plan, Review } from "./types";
-import { axis, day, days, record } from "./view";
+import { axis, day, days, percent, record } from "./view";
 
 type Props = { plan: Plan; review: Review; busy: boolean; news: string; onChange: (m: Move[]) => void; onPick: (id: string) => void };
 
-const State = ({ holds }: { holds: boolean }) => <span className={holds ? "state ok" : "state bad"}>{holds ? "✓ Holds" : "✕ Will not hold"}</span>;
+const State = ({ holds }: { holds: boolean }) => <span className={holds ? "state ok" : "state bad"}>{holds ? "✓ Holds" : "✕ At risk"}</span>;
 
 export default function Monday({ plan, review, busy, news, onChange, onPick }: Props) {
   const me = review.promises.find((p) => p.id === review.promise)!;
@@ -16,18 +16,19 @@ export default function Monday({ plan, review, busy, news, onChange, onPick }: P
     <>
       <h1>Which promised date breaks first, and what do you change this Monday?</h1>
       <p className="lead">
-        For the manager of a small risk monitoring squad. Today is {day(plan.today)}. {weak === 0
+        For the manager of a small risk monitoring squad. The plan starts on {day(plan.today)}. {weak === 0
           ? `All ${review.promises.length} promised dates hold.`
-          : `${weak} of ${review.promises.length} promised dates will not hold.`}
-        {" "}A date holds when at least {plan.hold_at} of 100 played-out plans finish in time.
+          : `${weak} of ${review.promises.length} promised dates ${weak === 1 ? "is" : "are"} at risk.`}
+        {" "}The plan is played forward {review.basis.runs} times. A date holds when at least {plan.hold_at} of 100 runs finish in time.
       </p>
+      {!me.holds && <p className="jump"><button className="main" onClick={() => document.getElementById("advice")?.scrollIntoView({ behavior: "smooth" })}>See what to change</button></p>}
       {news && <p className="news" id="news" role="status">{news}</p>}
 
       <section id="promises">
         <h2>Promised dates</h2>
         {review.promises.map((p) => (
           <button key={p.id} className={p.id === review.promise ? "promise on" : "promise"} aria-pressed={p.id === review.promise} disabled={busy} onClick={() => onPick(p.id)}>
-            <span className="chance"><b>{p.chance}%</b><State holds={p.holds} /></span>
+            <span className="chance"><b>{percent(p.chance)}</b><State holds={p.holds} /></span>
             <span className="what"><b>{p.name}</b><small>Promised to {p.to} for <b>{day(p.due)}</b>. {p.safe_date && p.safe_date > p.due ? <>First date that holds: <b>{day(p.safe_date)}</b></> : <>Likely done by {day(p.safe_date)}</>}</small></span>
             <span className="strip" title={`Most runs finish between ${day(p.early)} and ${day(p.late)}`}>
               <i className="range" style={{ left: `${at(p.early)}%`, width: `${Math.max(1.5, at(p.late) - at(p.early))}%` }} />
@@ -39,19 +40,19 @@ export default function Monday({ plan, review, busy, news, onChange, onPick }: P
       </section>
 
       <div className="two">
-        <section className={me.holds ? "advice good" : "advice"}>
+        <section id="advice" className={me.holds ? "advice good" : "advice"}>
           <h2>{me.holds ? "This date holds" : review.recommended?.moves[0].kind === "date" ? "No change inside the squad saves this date" : "Change this"}</h2>
           <Advice plan={plan} review={review} busy={busy} onChange={onChange} />
         </section>
         <section>
           <h2>{me.holds ? "What would make it safer" : "What holds it back"}</h2>
-          <p className="hint">One burden taken away at a time. Now: {review.chance}%.</p>
+          <p className="hint">One burden taken away at a time. Now: {percent(review.chance)}.</p>
           <ul className="causes">
             {review.causes.map((c) => (
               <li key={c.kind + c.en}>
                 <b>{c.en}</b>
                 <span className="track"><i style={{ width: `${c.chance}%` }} /><em style={{ left: `${plan.hold_at}%` }} /></span>
-                <small>{c.if}: {c.chance}%{c.gain < 3 && ", so this is not the problem"}</small>
+                <small>{c.if}: {percent(c.chance)}{c.gain < 3 && ", so this is not the problem"}</small>
               </li>
             ))}
           </ul>
@@ -62,15 +63,15 @@ export default function Monday({ plan, review, busy, news, onChange, onPick }: P
       {review.handovers.length > 0 && (
         <section>
           <h2>What you wait for from other teams</h2>
-          <div className="scroll"><table>
+          <div className="scroll"><table className="cards">
             <thead><tr><th>Handover</th><th>Promised for</th><th>Needed by</th><th>Their record</th><th>Chance it comes in time</th></tr></thead>
             <tbody>{review.handovers.map((h) => (
               <tr key={h.id}>
                 <td className="first"><b>{h.team}</b><br />{h.what}</td>
-                <td>{day(h.due)}</td>
-                <td>{h.needed_by ? <><b>{day(h.needed_by)}</b><br /><small>{h.spare_days! < 0 ? `${days(-h.spare_days!)} before their date` : h.spare_days === 0 ? "no day to spare" : `${days(h.spare_days!)} to spare`}</small></> : "Even today would not be enough"}</td>
-                <td>{record(h.record, h.record_source)}</td>
-                <td>{h.needed_by ? `${h.in_time}%` : "–"}</td>
+                <td data-label="Promised for">{day(h.due)}</td>
+                <td data-label="Needed by">{h.needed_by ? <><b>{day(h.needed_by)}</b><br /><small>{h.spare_days! < 0 ? `${days(-h.spare_days!)} before their date` : h.spare_days === 0 ? "no day to spare" : `${days(h.spare_days!)} to spare`}</small></> : "Even today would not be enough"}</td>
+                <td data-label="Their record">{record(h.record, h.record_source)}</td>
+                <td data-label="Chance it comes in time">{h.needed_by ? percent(h.in_time) : "–"}</td>
               </tr>
             ))}</tbody>
           </table></div>
@@ -86,19 +87,19 @@ export default function Monday({ plan, review, busy, news, onChange, onPick }: P
       <section>
         <h2>Changes compared for {me.name}</h2>
         {review.options.length === 0 ? <p>No single change makes a difference here.</p> : (
-          <div className="scroll"><table>
+          <div className="scroll"><table className="cards">
             <thead><tr><th>Change</th>{review.promises.map((p) => <th key={p.id}>{p.name}</th>)}<th>Result</th><th /></tr></thead>
             <tbody>{review.options.map((o) => (
               <tr key={JSON.stringify(o.moves)}>
                 <td className="first">{o.steps_en.join(", and ")}<br /><small>{o.price_words}</small></td>
-                {review.promises.map((p) => <td key={p.id} className="num">{p.chance}% → <b>{o.chances[p.id]}%</b></td>)}
-                <td><Verdict o={o} /></td>
-                <td><button disabled={busy} onClick={() => onChange(o.moves)}>Use this</button></td>
+                {review.promises.map((p) => <td key={p.id} className="num" data-label={p.name}>{percent(p.chance)} → <b>{percent(o.chances[p.id])}</b></td>)}
+                <td data-label="Result"><Verdict o={o} /></td>
+                <td className="nowrap"><button disabled={busy} onClick={() => onChange(o.moves)}>Use this</button></td>
               </tr>
             ))}</tbody>
           </table></div>
         )}
-        <p className="hint">Overtime, cancelled leave and extra people are never tried. {review.tried} single changes were tried. Those that win less than 3 points and no day are left out.</p>
+        <p className="hint">Overtime, cancelled leave and extra people are never tried. {review.tried} single changes were tried. Those that win less than 3 points and no day are left out, and at most 12 are shown.</p>
       </section>
 
       <section>
@@ -154,7 +155,7 @@ function Advice({ plan, review, busy, onChange }: Omit<Props, "news" | "onPick">
     const first = [...review.handovers].filter((h) => h.needed_by).sort((a, b) => a.needed_by!.localeCompare(b.needed_by!))[0];
     return (
       <>
-        <p>{me.name} has a chance of <b>{me.chance}%</b> for {day(me.due)}. Nothing needs to change today.</p>
+        <p>{me.name} has a chance of <b>{percent(me.chance)}</b> for {day(me.due)}. Nothing needs to change today.</p>
         {first ? <p>Watch one thing: {first.team} has to hand over by <b>{day(first.needed_by)}</b>. Later than that, this date no longer holds.</p> : <p>No open handover from another team decides this date.</p>}
         {first && <p>Does the plan survive bad news? Report a delay under "Something changed this week?".</p>}
       </>
@@ -168,7 +169,7 @@ function Advice({ plan, review, busy, onChange }: Omit<Props, "news" | "onPick">
       <p className="move">{r.steps_en.map((s) => <span key={s}>{s}</span>)}</p>
       {review.why.map((w) => <p key={w}>{w}</p>)}
       <ul className="effect">{review.promises.map((p) => (
-        <li key={p.id}><b>{p.chance}% → {r.chances[p.id]}%</b> {p.name}</li>
+        <li key={p.id}><b>{percent(p.chance)} → {percent(r.chances[p.id])}</b> {p.name}</li>
       ))}</ul>
       {!date && review.decide_by && <p className="by">Decide by <b>{day(review.decide_by)}</b>. {r.moves.some((m) => m.kind === "support" && m.monday === review.decide_by) ? "That support week starts then." : "Later than that, this change is no longer enough."}</p>}
       {tempting && <p>Why not "{tempting.steps_en[0]}"? It would cost you: {tempting.breaks.join(", ")}.</p>}

@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { api } from "./api";
 import type { Plan } from "./types";
+import { firstWorkday } from "./view";
 
 type Props = { plan: Plan; busy: boolean; during: (what: string, job: () => Promise<void>) => Promise<void>; onPlan: (p: Plan, text: string) => Promise<void> };
 
 export default function ImportList({ plan, busy, during, onPlan }: Props) {
   const [text, setText] = useState("");
-  const [today, setToday] = useState(plan.today);
+  const [today, setToday] = useState(() => firstWorkday(new Date()));
   const [read, setRead] = useState<{ plan: Plan; report: { work: number; finished: number; skipped: string[] } } | null>(null);
   const [problem, setProblem] = useState("");
 

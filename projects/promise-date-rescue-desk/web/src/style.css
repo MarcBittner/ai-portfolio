@@ -14,7 +14,9 @@ header { background: var(--brand); color: #fff; }
 h1 { font-size: 27px; line-height: 1.2; margin: 20px 0 6px; text-wrap: balance; }
 h2 { font-size: 18px; margin: 0 0 8px; }
 p { margin: 6px 0; }
-.lead { margin: 0 0 14px; max-width: 78ch; }
+.lead { margin: 0 0 12px; max-width: 100ch; }
+.jump { margin: 0 0 14px; } #advice { scroll-margin-top: 12px; }
+[hidden] { display: none; }
 section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 0 0 14px; min-width: 0; }
 button { font: inherit; min-height: 38px; padding: 6px 12px; border: 1px solid #b9c3bd; border-radius: 8px; background: #fff; color: var(--ink); cursor: pointer; }
 button:hover:not(:disabled) { border-color: var(--brand); }
@@ -48,7 +50,7 @@ footer { padding-top: 6px; padding-bottom: 28px; }
 .advice { border: 2px solid var(--bad); } .advice.good { border-color: var(--ok); }
 .move { font-size: 20px; font-weight: 600; line-height: 1.3; }
 .move span { display: block; } .move span + span::before { content: "and "; font-weight: 400; }
-.effect { list-style: none; padding: 0; margin: 10px 0; } .effect li { padding: 3px 0; } .effect b { display: inline-block; min-width: 108px; }
+.effect { list-style: none; padding: 0; margin: 10px 0; } .effect li { padding: 3px 0; } .effect b { display: inline-block; min-width: 118px; }
 .causes { list-style: none; padding: 0; margin: 0; } .causes li { padding: 7px 0; } .causes small { display: block; }
 .track { display: block; position: relative; height: 9px; background: #edf0ee; border-radius: 4px; margin: 5px 0 3px; }
 .track i { display: block; height: 100%; background: var(--bar); border-radius: 4px; }
@@ -89,7 +91,16 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; background:
   .promise { grid-template-columns: minmax(0, 1fr); }
   .chance { display: flex; align-items: baseline; gap: 10px; }
   .bar .right { margin-left: 0; }
-  .bar button { padding: 6px 9px; font-size: 15px; }
+  .bar nav, .bar .right { gap: 6px; }
+  .bar button { padding: 6px 4px; font-size: 14px; }
+  /* A wide table would hide its result column: each row becomes a card with its column names. */
+  .cards, .cards tbody, .cards tr, .cards td { display: block; }
+  .cards thead { display: none; }
+  .cards tr { border-bottom: 1px solid var(--line); padding: 10px 0; }
+  .cards td { border: 0; padding: 3px 0; white-space: normal; }
+  .cards td[data-label]::before { content: attr(data-label) ": "; color: var(--soft); font-size: 14px; }
+  .cards td.num::before { content: none; }
+  .cards td.num::after { content: "  " attr(data-label); color: var(--soft); font-size: 14px; }
   section { padding: 12px; }
   .board tbody th { min-width: 130px; max-width: 130px; width: 130px; font-size: 13px; }
 }

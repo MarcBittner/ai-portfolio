@@ -15,6 +15,7 @@ export type Plan = {
   history: { title: string; estimate: number; actual: number }[]; past_handovers: { team: string; days_late: number }[];
   decisions: Decision[];
 };
+export type Saved = { plan: Plan; past: Plan[]; promise: string | null };
 export type Move = Record<string, string | number>;
 export type Option = {
   moves: Move[]; steps_en: string[]; chances: Record<string, number>; gain: number; days_earlier: number;
@@ -25,6 +26,7 @@ export type PromiseState = {
   safe_date: string | null; early: string | null; late: string | null;
 };
 export type Review = {
+  plan: Plan;
   promise: string; chance: number; holds: boolean; safe_date: string | null; promises: PromiseState[];
   causes: { kind: string; chance: number; gain: number; en: string; if: string }[];
   handovers: { id: string; what: string; team: string; due: string; needed_by: string | null; spare_days: number | null;

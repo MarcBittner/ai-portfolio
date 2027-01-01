@@ -19,7 +19,7 @@ The risk monitoring squad, its work, dates and records are invented.
 
 ## Try it
 
-1. Press **Reset sample data**. The exposure alert has a 64% chance for its date and reads **Will not hold**.
+1. Press **Reset sample data**. The exposure alert has a 64% chance for its date and reads **At risk**.
 2. Under **Change this**, read the advice: two people swap a support week. Putting the alert first would cost the replay promise its date. Press **Make this change**. The alert goes to 82%.
 3. Under **Something changed this week?**, press **Report the delay**. The Data platform team is now 5 days later and the alert drops to 56%.
 4. The advice is new: stop waiting and use the workaround, decided by Wed 20 Jan. Press **Make this change**. All three dates hold again.
@@ -90,9 +90,9 @@ Then open http://localhost:8080.
 - **Privacy:** the plan is stored in the visitor's browser. The server gets it with each request, works out the answer and does not store it.
 - **Limits:** up to 30 work items, 10 people and 8 promises. Forecasts run one after the other. Public holidays have to be entered as days away.
 - **Noise:** the draws are seeded, so the same plan gives the same answer. Gains below 3 points are treated as noise.
-- **Tests:** the expected dates in `tests/test_engine.py` and `tests/test_advice.py` were worked out by hand.
+- **Tests:** the expected dates in `tests/test_engine.py` and `tests/test_advice.py` for the small plans were worked out by hand.
 - **Assumption:** what is finished today can be picked up tomorrow, and a second person reviews each item.
-- **Left out:** a live link to an issue tracker, sign-in and shared plans.
+- **Left out:** a live tracker link, sign-in and shared plans.
 - **Main choice:** a simulation with the squad's record. The option not taken was a model that writes the advice, because a date needs arithmetic that can be checked.
 - **At ten times the size:** store plans in PostgreSQL, run forecasts in workers, and plan each squad by itself with handovers between them.
 - **Duties:** names, leave and workload are personal data. In real use keep them in the EU, set a deletion date, and involve staff representatives where the law asks for it.

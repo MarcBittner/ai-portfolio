@@ -19,6 +19,16 @@ def amount(n: float, lang: str) -> str:
     return f"{text} day{'' if n == 1 else 's'}"
 
 
+def percent(n: int, lang: str) -> str:
+    """800 runs that all finish in time are no certainty."""
+    space = " " if lang == "fr" else ""
+    if n >= 100:
+        return ("plus de 99" if lang == "fr" else "more than 99") + space + "%"
+    if n <= 0:
+        return ("moins de 1" if lang == "fr" else "less than 1") + space + "%"
+    return f"{n}{space}%"
+
+
 def de(name: str) -> str:
     return f"d'{name}" if name[0].lower() in "aeiouéèêh" else f"de {name}"
 
@@ -111,14 +121,14 @@ def note(plan, r: dict) -> dict:
     en, fr = [], []
     if r["holds"]:
         en += [f"{p.name}: {day(p.due, 'en')} holds.", "",
-               f"Chance of keeping this date, by our forecast: {r['chance']}%. We call a date safe from {plan.hold_at}%."]
+               f"Chance of keeping this date, by our forecast: {percent(r['chance'], 'en')}. We call a date safe from {plan.hold_at}%."]
         fr += [f"{p.name} : la date du {day(p.due, 'fr')} tient.", "",
-               f"Selon notre prévision, {r['chance']} % de chances de tenir cette date. Seuil retenu : {plan.hold_at} %."]
+               f"Selon notre prévision, {percent(r['chance'], 'fr')} de chances de tenir cette date. Seuil retenu : {plan.hold_at} %."]
     else:
         en += [f"{p.name}: {day(p.due, 'en')} is at risk.", "",
-               f"Chance of keeping this date, by our forecast: {r['chance']}%. We call a date safe from {plan.hold_at}%."]
+               f"Chance of keeping this date, by our forecast: {percent(r['chance'], 'en')}. We call a date safe from {plan.hold_at}%."]
         fr += [f"{p.name} : la date du {day(p.due, 'fr')} est menacée.", "",
-               f"Selon notre prévision, {r['chance']} % de chances de tenir cette date. Seuil retenu : {plan.hold_at} %."]
+               f"Selon notre prévision, {percent(r['chance'], 'fr')} de chances de tenir cette date. Seuil retenu : {plan.hold_at} %."]
         if top:
             en.append(f"Main reason: {top['en'][0].lower() + top['en'][1:]}.")
             fr.append(f"Raison principale : {top['fr']}.")

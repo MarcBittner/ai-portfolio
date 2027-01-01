@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Plan } from "./types";
-import { awayRows, axis, day, newId, record, removeHandover, removeItem, renamePerson, withAway } from "./view";
+import { awayRows, axis, day, firstWorkday, newId, percent, record, removeHandover, removeItem, renamePerson, withAway, withSample } from "./view";
 
 const item = (id: string, more = {}) => ({ id, title: id, promise: "p", area: "x", owner: "A", reviewer: "B", days: 1, after: [] as string[], handover: null as string | null, cut: null, ...more });
 const plan = {
@@ -47,4 +47,21 @@ test("the axis keeps every mark inside", () => {
   expect(at("2027-01-11")).toBe(0);
   expect(at(null)).toBe(100);
   expect(at("2027-01-20")).toBeLessThan(100);
+});
+
+test("a forecast is never shown as certain", () => {
+  expect([0, 1, 64, 99, 100].map(percent)).toEqual(["<1%", "1%", "64%", "99%", ">99%"]);
+});
+
+test("a list of one's own starts on the next working day, by the visitor's calendar", () => {
+  expect(firstWorkday(new Date(2027, 2, 3, 23, 30))).toBe("2027-03-03");
+  expect(firstWorkday(new Date(2027, 2, 6))).toBe("2027-03-08");
+  expect(firstWorkday(new Date(2027, 2, 7))).toBe("2027-03-08");
+});
+
+test("going back to the sample keeps the visitor's plan for undo", () => {
+  const sample = { ...plan, today: "2027-01-18" };
+  expect(withSample({ plan, past: [], promise: "p" }, sample).past).toEqual([plan]);
+  expect(withSample({ plan: sample, past: [plan], promise: "p" }, { ...sample }).past).toEqual([plan]);
+  expect(withSample(null, sample).past).toEqual([]);
 });

@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { Plan } from "./types";
 import { awayRows, list, newId, removeHandover, removeItem, renamePerson, withAway } from "./view";
 
-type Props = { plan: Plan; busy: boolean; onSave: (p: Plan) => void };
+type Props = { plan: Plan; busy: boolean; onUnsaved: (yes: boolean) => void; onSave: (p: Plan) => void };
 
 function Num({ value, set, label }: { value: number; set: (n: number) => void; label: string }) {
   const [text, setText] = useState(String(value));
@@ -37,9 +37,10 @@ const Table = ({ title, hint, head, children, add, addLabel }: { title: string; 
   </section>
 );
 
-export default function Editor({ plan, busy, onSave }: Props) {
+export default function Editor({ plan, busy, onUnsaved, onSave }: Props) {
   const [p, setP] = useState(plan);
   useEffect(() => setP(plan), [plan]);
+  useEffect(() => onUnsaved(p !== plan), [p, plan]);
   const names: [string, string][] = p.people.map((x) => [x.name, x.name]);
   const promises: [string, string][] = p.promises.map((x) => [x.id, x.name]);
   const put = <K extends "promises" | "items" | "handovers" | "support" | "history" | "past_handovers" | "people">(key: K, i: number, more: Partial<Plan[K][number]>) =>

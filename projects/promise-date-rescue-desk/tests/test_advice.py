@@ -189,3 +189,9 @@ def test_a_move_that_names_something_unknown_is_refused(sample):
                  {"kind": "workaround", "handover": "zz"}, {"kind": "support", "monday": "2030-01-07", "to": "A"}):
         with pytest.raises(advice.NotPossible):
             advice.apply(sample, [move])
+
+
+def test_the_note_promises_no_certainty():
+    p = plan([{"id": "a", "days": 1}])
+    note = advice.review(p, "P")["note"]
+    assert "forecast: more than 99%." in note["en"] and "plus de 99 %" in note["fr"]
