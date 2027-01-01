@@ -1,0 +1,10 @@
+web/node_modules
+web/dist
+**/__pycache__
+**/*.egg-info
+.venv
+.pytest_cache
+.ruff_cache
+tests
+docs
+tools

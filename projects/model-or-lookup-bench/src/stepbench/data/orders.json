@@ -1,0 +1,7072 @@
+[
+ {
+  "id": "O-001",
+  "batch": 0,
+  "received": "2026-10-01",
+  "from": "noor.sands@tidewell.example",
+  "subject": "Order please",
+  "body": "Hi,\n\nPlease send:\n- 24 x PT-15 15 mm push-fit tee\n\nP.O. no. 7200\nNeeded by 15/10.\n\nThanks\nNoor Sands\nTidewell Property Care",
+  "desk": {
+   "customer": "C-1005",
+   "po": "7200",
+   "item": [
+    "PT-15"
+   ],
+   "quantity": [
+    24
+   ],
+   "date": "2026-10-15"
+  }
+ },
+ {
+  "id": "O-002",
+  "batch": 0,
+  "received": "2026-10-01",
+  "from": "jude.calder@calder.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us 8 boxes BV22 22 mm lever ball valve? PO: 5064. Needed by 12 October.\n\nThanks\nJude Calder\nCalder Site Services",
+  "desk": {
+   "customer": "C-1012",
+   "po": "5064",
+   "item": [
+    "BV-22"
+   ],
+   "quantity": [
+    80
+   ],
+   "date": "2026-10-12"
+  }
+ },
+ {
+  "id": "O-003",
+  "batch": 0,
+  "received": "2026-10-01",
+  "from": "drew30@postbox.example",
+  "subject": "Order",
+  "body": "Morning, can you send us 18 off BV-15 and 24 off CT-28? our ref 7038. Needed two weeks from today.\n\nThanks\nDrew Cole\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "7038",
+   "item": [
+    "IV-15",
+    "CT-28"
+   ],
+   "quantity": [
+    18,
+    24
+   ],
+   "date": "2026-10-15"
+  }
+ },
+ {
+  "id": "O-004",
+  "batch": 0,
+  "received": "2026-10-01",
+  "from": "jude.calder@calder.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 80 off IV15\n\nPurchase order C7478\nNeeded by the last working day of this month.\n\nThanks\nJude Calder\nCalder Site Services",
+  "desk": {
+   "customer": "C-1012",
+   "po": "C7478",
+   "item": [
+    "IV-15"
+   ],
+   "quantity": [
+    80
+   ],
+   "date": "2026-10-30"
+  }
+ },
+ {
+  "id": "O-005",
+  "batch": 0,
+  "received": "2026-10-01",
+  "from": "dana.pell@oakham.example",
+  "subject": "New order",
+  "body": "Morning, can you send us eight boxes FW-12? Purchase order O6693. Needed by the end of next week.\n\nThanks\nDana Pell\nOakham Mechanical York",
+  "desk": {
+   "customer": "C-1004",
+   "po": "O6693",
+   "item": [
+    "FW-12"
+   ],
+   "quantity": [
+    800
+   ],
+   "date": "2026-10-09"
+  }
+ },
+ {
+  "id": "O-006",
+  "batch": 0,
+  "received": "2026-10-01",
+  "from": "chris.dunmore@larkfield.example",
+  "subject": "New order",
+  "body": "Hi,\n\nPlease send:\n- 40 pcs PT-15 15 mm push-fit tee\n- 8 packs of 20 15 mm copper elbow\n\nour ref 5956/4\nNeeded by 05/10/2026.\n\nThanks\nChris Dunmore\nLarkfield Schools Trust",
+  "desk": {
+   "customer": "C-1006",
+   "po": "5956/4",
+   "item": [
+    "PT-15",
+    "CE-15"
+   ],
+   "quantity": [
+    40,
+    160
+   ],
+   "date": "2026-10-05"
+  }
+ },
+ {
+  "id": "O-007",
+  "batch": 0,
+  "received": "2026-10-01",
+  "from": "ash.fenwick@fenwickgas.example",
+  "subject": "New order",
+  "body": "Morning, can you send us five boxes PC22? PO F9529. As soon as you can please.\n\nThanks\nAsh Fenwick\nFenwick Gas Services",
+  "desk": {
+   "customer": "C-1010",
+   "po": "F9529",
+   "item": [
+    "PC-22"
+   ],
+   "quantity": [
+    500
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "O-008",
+  "batch": 0,
+  "received": "2026-10-02",
+  "from": "jude.calder@calder.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us 30 off HC-22 22 mm hinged pipe clip? P.O. no. 9762. No rush, next van is fine.\n\nThanks\nJude Calder\nCalder Site Services",
+  "desk": {
+   "customer": "C-1012",
+   "po": "9762",
+   "item": [
+    "HC-22"
+   ],
+   "quantity": [
+    30
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "O-009",
+  "batch": 0,
+  "received": "2026-10-02",
+  "from": "toni.beck@stanmoor.example",
+  "subject": "Order",
+  "body": "Purchase order 9395/4\n4 boxes CE-28\nNeeded by 09/10/2026.\n\nThanks\nToni Beck\nStanmoor Housing",
+  "desk": {
+   "customer": "C-1009",
+   "po": "9395/4",
+   "item": [
+    "CE-28"
+   ],
+   "quantity": [
+    100
+   ],
+   "date": "2026-10-09"
+  }
+ },
+ {
+  "id": "O-010",
+  "batch": 0,
+  "received": "2026-10-02",
+  "from": "mia.kessel@kessel.example",
+  "subject": "New order",
+  "body": "Hi,\n\nPlease send:\n- 2 boxes 15 mm drain valve\n\nOrder number K7412\nNeeded two weeks from today.\n\nThanks\nMia Kessel\nKessel Bathrooms",
+  "desk": {
+   "customer": "C-1002",
+   "po": "K7412",
+   "item": [
+    "DV-15"
+   ],
+   "quantity": [
+    20
+   ],
+   "date": "2026-10-16"
+  }
+ },
+ {
+  "id": "O-011",
+  "batch": 0,
+  "received": "2026-10-02",
+  "from": "max.ridge@ridgeway.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us three boxes of the same valves as last time? P.O. no. 7020/2. Needed by 9 October.\n\nThanks\nMax Ridge\nRidgeway Builders",
+  "desk": {
+   "customer": "C-1011",
+   "po": "7020/2",
+   "item": [
+    "BV-22"
+   ],
+   "quantity": [
+    30
+   ],
+   "date": "2026-10-09"
+  }
+ },
+ {
+  "id": "O-012",
+  "batch": 0,
+  "received": "2026-10-05",
+  "from": "ali.crewe@oakham.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 24 pcs of the usual clips\n\nP.O. no. 8344\nNeeded by 12/10.\n\nThanks\nAli Crewe\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1003",
+   "po": "8344",
+   "item": [
+    "PC-15"
+   ],
+   "quantity": [
+    24
+   ],
+   "date": "2026-10-12"
+  }
+ },
+ {
+  "id": "O-013",
+  "batch": 0,
+  "received": "2026-10-05",
+  "from": "ali.crewe@oakham.example",
+  "subject": "Order",
+  "body": "Order number O4250\n50 pcs 15 mm copper elbow\n4 boxes of BV-22\nNeeded by the end of next week.\n\nThanks\nAli Crewe\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1003",
+   "po": "O4250",
+   "item": [
+    "CE-15",
+    "BV-22"
+   ],
+   "quantity": [
+    50,
+    40
+   ],
+   "date": "2026-10-16"
+  }
+ },
+ {
+  "id": "O-014",
+  "batch": 0,
+  "received": "2026-10-05",
+  "from": "ali.crewe@oakham.example",
+  "subject": "Materials for site",
+  "body": "our ref 5464/6\n8 packs of 20 BE-15 15 mm brass elbow\nNeeded by 13 October.\n\nThanks\nAli Crewe\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1003",
+   "po": "5464/6",
+   "item": [
+    "BE-15"
+   ],
+   "quantity": [
+    160
+   ],
+   "date": "2026-10-13"
+  }
+ },
+ {
+  "id": "O-015",
+  "batch": 0,
+  "received": "2026-10-05",
+  "from": "pat.quill@stanmoor.example",
+  "subject": "Order",
+  "body": "Morning, can you send us 36 pcs PE15 and 24 x PT-15 15 mm push-fit tee? PO 5657. Needed by 21/10/2026.\n\nThanks\nPat Quill\nStanmoor Housing",
+  "desk": {
+   "customer": "C-1009",
+   "po": "5657",
+   "item": [
+    "PE-15",
+    "PT-15"
+   ],
+   "quantity": [
+    36,
+    24
+   ],
+   "date": "2026-10-21"
+  }
+ },
+ {
+  "id": "O-016",
+  "batch": 0,
+  "received": "2026-10-05",
+  "from": "drew17@postbox.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- a dozen BE-15 15 mm brass elbow\n\nPO 7809/9\nNeeded by 19/10.\n\nThanks\nDrew Cole\nRidgeway Builders",
+  "desk": {
+   "customer": "C-1011",
+   "po": "7809/9",
+   "item": [
+    "BE-15"
+   ],
+   "quantity": [
+    12
+   ],
+   "date": "2026-10-19"
+  }
+ },
+ {
+  "id": "O-017",
+  "batch": 0,
+  "received": "2026-10-05",
+  "from": "ash.fenwick@fenwickgas.example",
+  "subject": "Order",
+  "body": "Order number F9677\n1 box 15 mm brass elbow\n12 x 15 mm push-fit elbow\nAs soon as you can please.\n\nThanks\nAsh Fenwick\nFenwick Gas Services",
+  "desk": {
+   "customer": "C-1010",
+   "po": "F9677",
+   "item": [
+    "BE-15",
+    "PE-15"
+   ],
+   "quantity": [
+    20,
+    12
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "O-018",
+  "batch": 0,
+  "received": "2026-10-05",
+  "from": "noor.sands@tidewell.example",
+  "subject": "New order",
+  "body": "Purchase order T6666\n2 boxes 15 mm plastic pipe clip\nNeeded by 14/10/2026.\n\nThanks\nNoor Sands\nTidewell Property Care",
+  "desk": {
+   "customer": "C-1005",
+   "po": "T6666",
+   "item": [
+    "PC-15"
+   ],
+   "quantity": [
+    200
+   ],
+   "date": "2026-10-14"
+  }
+ },
+ {
+  "id": "O-019",
+  "batch": 0,
+  "received": "2026-10-05",
+  "from": "max.ridge@ridgeway.example",
+  "subject": "New order",
+  "body": "Morning, can you send us 50 off 22 mm copper tee? PO 7517/7. Needed by 19/10/2026.\n\nThanks\nMax Ridge\nRidgeway Builders",
+  "desk": {
+   "customer": "C-1011",
+   "po": "7517/7",
+   "item": [
+    "CT-22"
+   ],
+   "quantity": [
+    50
+   ],
+   "date": "2026-10-19"
+  }
+ },
+ {
+  "id": "O-020",
+  "batch": 0,
+  "received": "2026-10-06",
+  "from": "pat.quill@stanmoor.example",
+  "subject": "Order",
+  "body": "PO 7469/7\nhalf a box 15mm copper tee\nAs soon as you can please.\n\nThanks\nPat Quill\nStanmoor Housing",
+  "desk": {
+   "customer": "C-1009",
+   "po": "7469/7",
+   "item": [
+    "CT-15"
+   ],
+   "quantity": [
+    10
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "O-021",
+  "batch": 0,
+  "received": "2026-10-06",
+  "from": "ali.crewe@oakham.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- 6 boxes of 15 mm push-fit elbow\n\nPurchase order 5811/2\nNeeded by 12/10.\n\nThanks\nAli Crewe\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1003",
+   "po": "5811/2",
+   "item": [
+    "PE-15"
+   ],
+   "quantity": [
+    60
+   ],
+   "date": "2026-10-12"
+  }
+ },
+ {
+  "id": "O-022",
+  "batch": 0,
+  "received": "2026-10-06",
+  "from": "frankie88@postbox.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 2 boxes PE-15\n\nPO: L6629\nNeeded by 19/10.\n\nThanks\nFrankie Stone\nLarkfield Schools Trust",
+  "desk": {
+   "customer": "C-1006",
+   "po": "L6629",
+   "item": [
+    "PE-15"
+   ],
+   "quantity": [
+    20
+   ],
+   "date": "2026-10-19"
+  }
+ },
+ {
+  "id": "O-023",
+  "batch": 0,
+  "received": "2026-10-06",
+  "from": "billie49@postbox.example",
+  "subject": "Order",
+  "body": "Morning, can you send us 3 boxes of PE22 22 mm push-fit elbow? Purchase order M5333. Needed by 12/10/2026.\n\nThanks\nBillie Marsh\nMarlow Kitchens",
+  "desk": {
+   "customer": "C-1008",
+   "po": "M5333",
+   "item": [
+    "PE-22"
+   ],
+   "quantity": [
+    30
+   ],
+   "date": "2026-10-12"
+  }
+ },
+ {
+  "id": "O-024",
+  "batch": 0,
+  "received": "2026-10-06",
+  "from": "noor.sands@tidewell.example",
+  "subject": "Order please",
+  "body": "Hi,\n\nPlease send:\n- 30 x BV-15 15 mm lever ball valve\n\nPO T7955\nNeeded by 12 October.\n\nThanks\nNoor Sands\nTidewell Property Care",
+  "desk": {
+   "customer": "C-1005",
+   "po": "T7955",
+   "item": [
+    "BV-15"
+   ],
+   "quantity": [
+    30
+   ],
+   "date": "2026-10-12"
+  }
+ },
+ {
+  "id": "O-025",
+  "batch": 0,
+  "received": "2026-10-06",
+  "from": "chris.dunmore@larkfield.example",
+  "subject": "New order",
+  "body": "Morning, can you send us one box of CE-22 and 4 boxes BE-22 22 mm brass elbow? Purchase order L8994. Needed by 19 October.\n\nThanks\nChris Dunmore\nLarkfield Schools Trust",
+  "desk": {
+   "customer": "C-1006",
+   "po": "L8994",
+   "item": [
+    "CE-22",
+    "BE-22"
+   ],
+   "quantity": [
+    25,
+    80
+   ],
+   "date": "2026-10-19"
+  }
+ },
+ {
+  "id": "O-026",
+  "batch": 0,
+  "received": "2026-10-06",
+  "from": "kim.marlow@marlowkitchens.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- 10 boxes 22 mm plastic pipe clip\n\nPO: 6902\nNeeded by 13/10/2026.\n\nThanks\nKim Marlow\nMarlow Kitchens",
+  "desk": {
+   "customer": "C-1008",
+   "po": "6902",
+   "item": [
+    "PC-22"
+   ],
+   "quantity": [
+    1000
+   ],
+   "date": "2026-10-13"
+  }
+ },
+ {
+  "id": "O-027",
+  "batch": 0,
+  "received": "2026-10-06",
+  "from": "noor.sands@tidewell.example",
+  "subject": "Order",
+  "body": "our ref T8199\nthree boxes BV-15\n4 boxes 22 mm brass isolating valve\nNeeded Wednesday of next week.\n\nThanks\nNoor Sands\nTidewell Property Care",
+  "desk": {
+   "customer": "C-1005",
+   "po": "T8199",
+   "item": [
+    "BV-15",
+    "IB-22"
+   ],
+   "quantity": [
+    30,
+    40
+   ],
+   "date": "2026-10-14"
+  }
+ },
+ {
+  "id": "O-028",
+  "batch": 0,
+  "received": "2026-10-07",
+  "from": "ali.crewe@oakham.example",
+  "subject": "Order please",
+  "body": "P.O. no. O7943\n80 pcs 3/4 inch fibre washer\nNeeded by 12 October.\n\nThanks\nAli Crewe\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1003",
+   "po": "O7943",
+   "item": [
+    "FW-34"
+   ],
+   "quantity": [
+    80
+   ],
+   "date": "2026-10-12"
+  }
+ },
+ {
+  "id": "O-029",
+  "batch": 0,
+  "received": "2026-10-07",
+  "from": "ali.crewe@oakham.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us four boxes BV-22 22 mm lever ball valve and 3 packs of 5 15 mm chrome isolating valve? our ref 5832. Needed by the last working day of this month.\n\nThanks\nAli Crewe\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1003",
+   "po": "5832",
+   "item": [
+    "BV-22",
+    "IV-15"
+   ],
+   "quantity": [
+    40,
+    15
+   ],
+   "date": "2026-10-30"
+  }
+ },
+ {
+  "id": "O-030",
+  "batch": 0,
+  "received": "2026-10-07",
+  "from": "ali.crewe@oakham.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us 75 off CC-15? PO: 4619/9. Needed by the last working day of this month.\n\nThanks\nAli Crewe\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1003",
+   "po": "4619/9",
+   "item": [
+    "CC-15"
+   ],
+   "quantity": [
+    75
+   ],
+   "date": "2026-10-30"
+  }
+ },
+ {
+  "id": "O-031",
+  "batch": 0,
+  "received": "2026-10-07",
+  "from": "dana.pell@oakham.example",
+  "subject": "New order",
+  "body": "Morning, can you send us five boxes FW12? our ref 4940. No rush, next van is fine.\n\nThanks\nDana Pell\nOakham Mechanical York",
+  "desk": {
+   "customer": "C-1004",
+   "po": "4940",
+   "item": [
+    "FW-12"
+   ],
+   "quantity": [
+    500
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "O-032",
+  "batch": 0,
+  "received": "2026-10-07",
+  "from": "chris.dunmore@larkfield.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us 20 off CC-28 28 mm copper coupling? PO: 6776/1. \n\nThanks\nChris Dunmore\nLarkfield Schools Trust",
+  "desk": {
+   "customer": "C-1006",
+   "po": "6776/1",
+   "item": [
+    "CC-28"
+   ],
+   "quantity": [
+    20
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "O-033",
+  "batch": 0,
+  "received": "2026-10-07",
+  "from": "billie97@postbox.example",
+  "subject": "Order",
+  "body": "Purchase order C5063\n50 pcs of the elbows we had in spring\nNeeded by 12/10/2026.\n\nThanks\nBillie Marsh\nCalder Site Services",
+  "desk": {
+   "customer": "C-1012",
+   "po": "C5063",
+   "item": [
+    "CE-22"
+   ],
+   "quantity": [
+    50
+   ],
+   "date": "2026-10-12"
+  }
+ },
+ {
+  "id": "O-034",
+  "batch": 0,
+  "received": "2026-10-07",
+  "from": "alex.penrose@postbox.example",
+  "subject": "Order",
+  "body": "Purchase order 9043/7\n30 pcs DV-22 22 mm drain valve\nNeeded by 19/10/2026.\n\nThanks\nAlex Penrose\nPenrose Plumbing",
+  "desk": {
+   "customer": "C-1007",
+   "po": "9043/7",
+   "item": [
+    "DV-22"
+   ],
+   "quantity": [
+    30
+   ],
+   "date": "2026-10-19"
+  }
+ },
+ {
+  "id": "O-035",
+  "batch": 0,
+  "received": "2026-10-07",
+  "from": "mia.kessel@kessel.example",
+  "subject": "New order",
+  "body": "Morning, can you send us 2 boxes 15 mm hinged pipe clip? Order number 6267/5. Needed by 19/10/2026.\n\nThanks\nMia Kessel\nKessel Bathrooms",
+  "desk": {
+   "customer": "C-1002",
+   "po": "6267/5",
+   "item": [
+    "HC-15"
+   ],
+   "quantity": [
+    100
+   ],
+   "date": "2026-10-19"
+  }
+ },
+ {
+  "id": "O-036",
+  "batch": 0,
+  "received": "2026-10-08",
+  "from": "max.ridge@ridgeway.example",
+  "subject": "New order",
+  "body": "Hi,\n\nPlease send:\n- eight boxes CC22\n- 1 box of PC-22 22 mm plastic pipe clip\n\nOrder number 7131\nNo rush, next van is fine.\n\nThanks\nMax Ridge\nRidgeway Builders",
+  "desk": {
+   "customer": "C-1011",
+   "po": "7131",
+   "item": [
+    "CC-22",
+    "PC-22"
+   ],
+   "quantity": [
+    400,
+    100
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "O-037",
+  "batch": 0,
+  "received": "2026-10-08",
+  "from": "dana.pell@oakham.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us 8 boxes CC-22 and 18 off 15 mm hinged pipe clip? PO: 4609. Needed by 15 October.\n\nThanks\nDana Pell\nOakham Mechanical York",
+  "desk": {
+   "customer": "C-1004",
+   "po": "4609",
+   "item": [
+    "CC-22",
+    "HC-15"
+   ],
+   "quantity": [
+    400,
+    18
+   ],
+   "date": "2026-10-15"
+  }
+ },
+ {
+  "id": "O-038",
+  "batch": 0,
+  "received": "2026-10-08",
+  "from": "sam.orme@brightwater.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us 12 off BV15? PO 8239/5. Needed by 19/10/2026.\n\nThanks\nSam Orme\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "8239/5",
+   "item": [
+    "IV-15"
+   ],
+   "quantity": [
+    12
+   ],
+   "date": "2026-10-19"
+  }
+ },
+ {
+  "id": "O-039",
+  "batch": 0,
+  "received": "2026-10-09",
+  "from": "lee.hobbs@tidewell.example",
+  "subject": "Order please",
+  "body": "PO: T9565\n80 off 22 mm push-fit elbow\none box of CC-28\nNo rush, next van is fine.\n\nThanks\nLee Hobbs\nTidewell Property Care",
+  "desk": {
+   "customer": "C-1005",
+   "po": "T9565",
+   "item": [
+    "PE-22",
+    "CC-28"
+   ],
+   "quantity": [
+    80,
+    50
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "O-040",
+  "batch": 0,
+  "received": "2026-10-09",
+  "from": "jo.tait@brightwater.example",
+  "subject": "New order",
+  "body": "Morning, can you send us 18 x BV15? P.O. no. 4972/1. Needed by 19 October.\n\nThanks\nJo Tait\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "4972/1",
+   "item": [
+    "IV-15"
+   ],
+   "quantity": [
+    18
+   ],
+   "date": "2026-10-19"
+  }
+ },
+ {
+  "id": "O-041",
+  "batch": 0,
+  "received": "2026-10-09",
+  "from": "robin.vane@kessel.example",
+  "subject": "Materials for site",
+  "body": "Purchase order 4139\n6 boxes TF-12\n\n\nThanks\nRobin Vane\nKessel Bathrooms",
+  "desk": {
+   "customer": "C-1002",
+   "po": "4139",
+   "item": [
+    "TF-12"
+   ],
+   "quantity": [
+    72
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "O-042",
+  "batch": 0,
+  "received": "2026-10-09",
+  "from": "sam.orme@brightwater.example",
+  "subject": "Materials for site",
+  "body": "PO 6814\n6 boxes CT-22\nNeeded by 21/10/2026.\n\nThanks\nSam Orme\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "6814",
+   "item": [
+    "CT-22"
+   ],
+   "quantity": [
+    120
+   ],
+   "date": "2026-10-21"
+  }
+ },
+ {
+  "id": "O-043",
+  "batch": 0,
+  "received": "2026-10-09",
+  "from": "ali.crewe@oakham.example",
+  "subject": "New order",
+  "body": "Morning, can you send us a dozen CE15 15 mm copper elbow and 8 boxes of 15 mm chrome isolating valve? PO 9654 (replaces PO 9561). Needed by 21/10/2026.\n\nThanks\nAli Crewe\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1003",
+   "po": "9654",
+   "item": [
+    "CE-15",
+    "IV-15"
+   ],
+   "quantity": [
+    12,
+    80
+   ],
+   "date": "2026-10-21"
+  }
+ },
+ {
+  "id": "O-044",
+  "batch": 0,
+  "received": "2026-10-09",
+  "from": "robin.vane@kessel.example",
+  "subject": "New order",
+  "body": "Hi,\n\nPlease send:\n- 36 pcs DV-15\n\nPO 9120/3\nNeeded by 16/10.\n\nThanks\nRobin Vane\nKessel Bathrooms",
+  "desk": {
+   "customer": "C-1002",
+   "po": "9120/3",
+   "item": [
+    "DV-15"
+   ],
+   "quantity": [
+    36
+   ],
+   "date": "2026-10-16"
+  }
+ },
+ {
+  "id": "O-045",
+  "batch": 0,
+  "received": "2026-10-09",
+  "from": "kim.marlow@marlowkitchens.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us one box of 15 mm drain valve? PO M4261. Needed by 26/10/2026.\n\nThanks\nKim Marlow\nMarlow Kitchens",
+  "desk": {
+   "customer": "C-1008",
+   "po": "M4261",
+   "item": [
+    "DV-15"
+   ],
+   "quantity": [
+    10
+   ],
+   "date": "2026-10-26"
+  }
+ },
+ {
+  "id": "O-046",
+  "batch": 0,
+  "received": "2026-10-09",
+  "from": "noor.sands@tidewell.example",
+  "subject": "Materials for site",
+  "body": "PO: 8569\nfour boxes 15 mm lever ball valve\nNeeded by 12/10/2026.\n\nThanks\nNoor Sands\nTidewell Property Care",
+  "desk": {
+   "customer": "C-1005",
+   "po": "8569",
+   "item": [
+    "BV-15"
+   ],
+   "quantity": [
+    40
+   ],
+   "date": "2026-10-12"
+  }
+ },
+ {
+  "id": "O-047",
+  "batch": 0,
+  "received": "2026-10-12",
+  "from": "jo.tait@brightwater.example",
+  "subject": "Materials for site",
+  "body": "PO: B7278\nthree boxes BV-15\nNo rush, next van is fine.\n\nThanks\nJo Tait\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "B7278",
+   "item": [
+    "IV-15"
+   ],
+   "quantity": [
+    30
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "O-048",
+  "batch": 0,
+  "received": "2026-10-12",
+  "from": "max.ridge@ridgeway.example",
+  "subject": "New order",
+  "body": "Purchase order 6437\n20 pcs RD-2215\nNeeded by 15/10/2026.\n\nThanks\nMax Ridge\nRidgeway Builders",
+  "desk": {
+   "customer": "C-1011",
+   "po": "6437",
+   "item": [
+    "RD-2215"
+   ],
+   "quantity": [
+    20
+   ],
+   "date": "2026-10-15"
+  }
+ },
+ {
+  "id": "O-049",
+  "batch": 0,
+  "received": "2026-10-12",
+  "from": "dana.pell@oakham.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- 4 boxes of HC 15\n\nour ref O7007\nNeeded by 20 October.\n\nThanks\nDana Pell\nOakham Mechanical York",
+  "desk": {
+   "customer": "C-1004",
+   "po": "O7007",
+   "item": [
+    "HC-15"
+   ],
+   "quantity": [
+    200
+   ],
+   "date": "2026-10-20"
+  }
+ },
+ {
+  "id": "O-050",
+  "batch": 0,
+  "received": "2026-10-12",
+  "from": "kim.marlow@marlowkitchens.example",
+  "subject": "New order",
+  "body": "Hi,\n\nPlease send:\n- 1 box CC-15\n\nOrder number M6878\nNeeded by 19/10/2026.\n\nThanks\nKim Marlow\nMarlow Kitchens",
+  "desk": {
+   "customer": "C-1008",
+   "po": "M6878",
+   "item": [
+    "CC-15"
+   ],
+   "quantity": [
+    50
+   ],
+   "date": "2026-10-19"
+  }
+ },
+ {
+  "id": "O-051",
+  "batch": 0,
+  "received": "2026-10-12",
+  "from": "toni.beck@stanmoor.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 3 boxes of CT-22\n- 5 boxes FW-34\n\nPO 6942\nNeeded by 26 October.\n\nThanks\nToni Beck\nStanmoor Housing",
+  "desk": {
+   "customer": "C-1009",
+   "po": "6942",
+   "item": [
+    "CT-22",
+    "FW-34"
+   ],
+   "quantity": [
+    60,
+    500
+   ],
+   "date": "2026-10-26"
+  }
+ },
+ {
+  "id": "O-052",
+  "batch": 0,
+  "received": "2026-10-12",
+  "from": "ash.fenwick@fenwickgas.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- three boxes FW-12\n\nour ref 7163\nNeeded by 20/10.\n\nThanks\nAsh Fenwick\nFenwick Gas Services",
+  "desk": {
+   "customer": "C-1010",
+   "po": "7163",
+   "item": [
+    "FW-12"
+   ],
+   "quantity": [
+    300
+   ],
+   "date": "2026-10-20"
+  }
+ },
+ {
+  "id": "O-053",
+  "batch": 0,
+  "received": "2026-10-12",
+  "from": "jo.tait@brightwater.example",
+  "subject": "Materials for site",
+  "body": "Purchase order B6449\ntwo boxes of BV-15\nNeeded by 26 October.\n\nThanks\nJo Tait\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "B6449",
+   "item": [
+    "IV-15"
+   ],
+   "quantity": [
+    20
+   ],
+   "date": "2026-10-26"
+  }
+ },
+ {
+  "id": "O-054",
+  "batch": 0,
+  "received": "2026-10-13",
+  "from": "dana.pell@oakham.example",
+  "subject": "Order",
+  "body": "Morning, can you send us 80 off CE-22 and 4 boxes of CC-15? P.O. no. O6220 (replaces PO 5955). Needed by 26 October.\n\nThanks\nDana Pell\nOakham Mechanical York",
+  "desk": {
+   "customer": "C-1004",
+   "po": "O6220",
+   "item": [
+    "CE-22",
+    "CC-15"
+   ],
+   "quantity": [
+    80,
+    200
+   ],
+   "date": "2026-10-26"
+  }
+ },
+ {
+  "id": "O-055",
+  "batch": 0,
+  "received": "2026-10-13",
+  "from": "ali.crewe@oakham.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us 5 packs of 5 FW-12 1/2 inch fibre washer and 3 packs of 10 CT-28 28 mm copper tee? PO: O5420. Needed by 19/10.\n\nThanks\nAli Crewe\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1003",
+   "po": "O5420",
+   "item": [
+    "FW-12",
+    "CT-28"
+   ],
+   "quantity": [
+    25,
+    30
+   ],
+   "date": "2026-10-19"
+  }
+ },
+ {
+  "id": "O-056",
+  "batch": 0,
+  "received": "2026-10-13",
+  "from": "lee.hobbs@tidewell.example",
+  "subject": "Order",
+  "body": "T7636 is our number for this\n60 x 22 mm copper tee\n40 off RD-2215\nNeeded Friday of next week.\n\nThanks\nLee Hobbs\nTidewell Property Care",
+  "desk": {
+   "customer": "C-1005",
+   "po": "T7636",
+   "item": [
+    "CT-22",
+    "RD-2215"
+   ],
+   "quantity": [
+    60,
+    40
+   ],
+   "date": "2026-10-23"
+  }
+ },
+ {
+  "id": "O-057",
+  "batch": 0,
+  "received": "2026-10-14",
+  "from": "alex.penrose@postbox.example",
+  "subject": "Materials for site",
+  "body": "Purchase order 8824/8\n8 boxes IB-15\n30 x BE-22 22 mm brass elbow\nNeeded by 29/10/2026.\n\nThanks\nAlex Penrose\nPenrose Plumbing",
+  "desk": {
+   "customer": "C-1007",
+   "po": "8824/8",
+   "item": [
+    "IB-15",
+    "BE-22"
+   ],
+   "quantity": [
+    80,
+    30
+   ],
+   "date": "2026-10-29"
+  }
+ },
+ {
+  "id": "O-058",
+  "batch": 0,
+  "received": "2026-10-14",
+  "from": "max.ridge@ridgeway.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us one box HC 15 15 mm hinged pipe clip? P.O. no. 5787. Needed by 28/10/2026.\n\nThanks\nMax Ridge\nRidgeway Builders",
+  "desk": {
+   "customer": "C-1011",
+   "po": "5787",
+   "item": [
+    "HC-15"
+   ],
+   "quantity": [
+    50
+   ],
+   "date": "2026-10-28"
+  }
+ },
+ {
+  "id": "O-059",
+  "batch": 0,
+  "received": "2026-10-14",
+  "from": "jude.calder@calder.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- 12 x CT-22 22 mm copper tee\n\nC4897 is our number for this\nNeeded by 26/10/2026.\n\nThanks\nJude Calder\nCalder Site Services",
+  "desk": {
+   "customer": "C-1012",
+   "po": "C4897",
+   "item": [
+    "CT-22"
+   ],
+   "quantity": [
+    12
+   ],
+   "date": "2026-10-26"
+  }
+ },
+ {
+  "id": "O-060",
+  "batch": 0,
+  "received": "2026-10-14",
+  "from": "uma.raye@oakham.example",
+  "subject": "Materials for site",
+  "body": "P.O. no. 7299/9\n10 boxes of RD-2215\n3 boxes of CC-15\nNeeded by 19/10/2026.\n\nThanks\nUma Raye\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1003",
+   "po": "7299/9",
+   "item": [
+    "RD-2215",
+    "CC-15"
+   ],
+   "quantity": [
+    250,
+    150
+   ],
+   "date": "2026-10-19"
+  }
+ },
+ {
+  "id": "O-061",
+  "batch": 0,
+  "received": "2026-10-15",
+  "from": "ali.crewe@oakham.example",
+  "subject": "Order please",
+  "body": "PO 4680\n20 x HC-15 15 mm hinged pipe clip\n12 pcs 15 mm drain valve\nNeeded by the end of next week.\n\nThanks\nAli Crewe\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1003",
+   "po": "4680",
+   "item": [
+    "HC-15",
+    "DV-15"
+   ],
+   "quantity": [
+    20,
+    12
+   ],
+   "date": "2026-10-23"
+  }
+ },
+ {
+  "id": "O-062",
+  "batch": 0,
+  "received": "2026-10-15",
+  "from": "mia.kessel@kessel.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- six boxes 15mm copper coupling\n\nPO: K6471\nNeeded by 20/10.\n\nThanks\nMia Kessel\nKessel Bathrooms",
+  "desk": {
+   "customer": "C-1002",
+   "po": "K6471",
+   "item": [
+    "CC-15"
+   ],
+   "quantity": [
+    300
+   ],
+   "date": "2026-10-20"
+  }
+ },
+ {
+  "id": "O-063",
+  "batch": 0,
+  "received": "2026-10-15",
+  "from": "chris.dunmore@larkfield.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us two boxes of 28 mm lever ball valve? Purchase order L8070. Needed by 26/10/2026.\n\nThanks\nChris Dunmore\nLarkfield Schools Trust",
+  "desk": {
+   "customer": "C-1006",
+   "po": "L8070",
+   "item": [
+    "BV-28"
+   ],
+   "quantity": [
+    20
+   ],
+   "date": "2026-10-26"
+  }
+ },
+ {
+  "id": "O-064",
+  "batch": 0,
+  "received": "2026-10-15",
+  "from": "jo.tait@brightwater.example",
+  "subject": "New order",
+  "body": "8493 is our number for this\n8 boxes 22 mm plastic pipe clip\n10 boxes of CE-28\nNeeded by 30 October.\n\nThanks\nJo Tait\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "8493",
+   "item": [
+    "PC-22",
+    "CE-28"
+   ],
+   "quantity": [
+    800,
+    250
+   ],
+   "date": "2026-10-30"
+  }
+ },
+ {
+  "id": "O-065",
+  "batch": 0,
+  "received": "2026-10-15",
+  "from": "ash.fenwick@fenwickgas.example",
+  "subject": "Order",
+  "body": "Morning, can you send us 10 boxes BV15 and 5 boxes TF-12? PO 4149. \n\nThanks\nAsh Fenwick\nFenwick Gas Services",
+  "desk": {
+   "customer": "C-1010",
+   "po": "4149",
+   "item": [
+    "BV-15",
+    "TF-12"
+   ],
+   "quantity": [
+    100,
+    60
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "O-066",
+  "batch": 0,
+  "received": "2026-10-16",
+  "from": "chris.dunmore@larkfield.example",
+  "subject": "Order",
+  "body": "Morning, can you send us ten boxes 28 mm copper elbow? PO 4667. Needed by 29/10/2026.\n\nThanks\nChris Dunmore\nLarkfield Schools Trust",
+  "desk": {
+   "customer": "C-1006",
+   "po": "4667",
+   "item": [
+    "CE-28"
+   ],
+   "quantity": [
+    250
+   ],
+   "date": "2026-10-29"
+  }
+ },
+ {
+  "id": "O-067",
+  "batch": 0,
+  "received": "2026-10-16",
+  "from": "alex.penrose@postbox.example",
+  "subject": "New order",
+  "body": "Hi,\n\nPlease send:\n- 8 boxes of RD-2215\n\nPO P8852\nNo rush, next van is fine.\n\nThanks\nAlex Penrose\nPenrose Plumbing",
+  "desk": {
+   "customer": "C-1007",
+   "po": "P8852",
+   "item": [
+    "RD-2215"
+   ],
+   "quantity": [
+    200
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "O-068",
+  "batch": 0,
+  "received": "2026-10-16",
+  "from": "jo.tait@brightwater.example",
+  "subject": "New order",
+  "body": "Morning, can you send us 12 off BV-15? PO: 8618. No rush, next van is fine.\n\nThanks\nJo Tait\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "8618",
+   "item": [
+    "IV-15"
+   ],
+   "quantity": [
+    12
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "O-069",
+  "batch": 0,
+  "received": "2026-10-19",
+  "from": "lee.hobbs@tidewell.example",
+  "subject": "New order",
+  "body": "Morning, can you send us eight boxes of FW-34? Order number T5592. Needed by 26 October.\n\nThanks\nLee Hobbs\nTidewell Property Care",
+  "desk": {
+   "customer": "C-1005",
+   "po": "T5592",
+   "item": [
+    "FW-34"
+   ],
+   "quantity": [
+    800
+   ],
+   "date": "2026-10-26"
+  }
+ },
+ {
+  "id": "O-070",
+  "batch": 0,
+  "received": "2026-10-19",
+  "from": "jo.tait@brightwater.example",
+  "subject": "Order please",
+  "body": "Order number B5652\n6 boxes of 28 mm copper elbow\nNeeded by 29/10.\n\nThanks\nJo Tait\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "B5652",
+   "item": [
+    "CE-28"
+   ],
+   "quantity": [
+    150
+   ],
+   "date": "2026-10-29"
+  }
+ },
+ {
+  "id": "O-071",
+  "batch": 0,
+  "received": "2026-10-19",
+  "from": "sam.orme@brightwater.example",
+  "subject": "Order",
+  "body": "Morning, can you send us 18 x 15 mm drain valve? PO 4612. Needed by 23/10.\n\nThanks\nSam Orme\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "4612",
+   "item": [
+    "DV-15"
+   ],
+   "quantity": [
+    18
+   ],
+   "date": "2026-10-23"
+  }
+ },
+ {
+  "id": "O-072",
+  "batch": 0,
+  "received": "2026-10-19",
+  "from": "jo.tait@brightwater.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us 60 pcs RD-2215? PO B7127 (replaces PO 7009). \n\nThanks\nJo Tait\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "B7127",
+   "item": [
+    "RD-2215"
+   ],
+   "quantity": [
+    60
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "O-073",
+  "batch": 0,
+  "received": "2026-10-20",
+  "from": "kim.marlow@marlowkitchens.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- two boxes of 15 mm plastic pipe clip\n\nPO 6357/9\nNeeded by 02/11/2026.\n\nThanks\nKim Marlow\nMarlow Kitchens",
+  "desk": {
+   "customer": "C-1008",
+   "po": "6357/9",
+   "item": [
+    "PC-15"
+   ],
+   "quantity": [
+    200
+   ],
+   "date": "2026-11-02"
+  }
+ },
+ {
+  "id": "O-074",
+  "batch": 0,
+  "received": "2026-10-20",
+  "from": "alex.penrose@postbox.example",
+  "subject": "Order please",
+  "body": "PO: P7834\nsix boxes of IV-15\n\n\nThanks\nAlex Penrose\nPenrose Plumbing",
+  "desk": {
+   "customer": "C-1007",
+   "po": "P7834",
+   "item": [
+    "IV-15"
+   ],
+   "quantity": [
+    60
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "O-075",
+  "batch": 0,
+  "received": "2026-10-20",
+  "from": "ali.crewe@oakham.example",
+  "subject": "Order",
+  "body": "PO 4989\n24 off PE-22\nNeeded by 3/11.\n\nThanks\nAli Crewe\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1003",
+   "po": "4989",
+   "item": [
+    "PE-22"
+   ],
+   "quantity": [
+    24
+   ],
+   "date": "2026-11-03"
+  }
+ },
+ {
+  "id": "O-076",
+  "batch": 0,
+  "received": "2026-10-20",
+  "from": "mia.kessel@kessel.example",
+  "subject": "Order",
+  "body": "P.O. no. 7328\ntwo boxes of PT-22 22 mm push-fit tee\n1 box PT-15\nNeeded tomorrow.\n\nThanks\nMia Kessel\nKessel Bathrooms",
+  "desk": {
+   "customer": "C-1002",
+   "po": "7328",
+   "item": [
+    "PT-22",
+    "PT-15"
+   ],
+   "quantity": [
+    20,
+    10
+   ],
+   "date": "2026-10-21"
+  }
+ },
+ {
+  "id": "O-077",
+  "batch": 0,
+  "received": "2026-10-21",
+  "from": "dana.pell@oakham.example",
+  "subject": "Order",
+  "body": "Morning, can you send us 75 off DV22 22 mm drain valve and 24 x CE15? our ref 7181. Needed by 2/11.\n\nThanks\nDana Pell\nOakham Mechanical York",
+  "desk": {
+   "customer": "C-1004",
+   "po": "7181",
+   "item": [
+    "DV-22",
+    "CE-15"
+   ],
+   "quantity": [
+    75,
+    24
+   ],
+   "date": "2026-11-02"
+  }
+ },
+ {
+  "id": "O-078",
+  "batch": 0,
+  "received": "2026-10-21",
+  "from": "robin.vane@kessel.example",
+  "subject": "Order please",
+  "body": "PO: 6751\n36 off PC 15\nNeeded by 27/10.\n\nThanks\nRobin Vane\nKessel Bathrooms",
+  "desk": {
+   "customer": "C-1002",
+   "po": "6751",
+   "item": [
+    "PC-15"
+   ],
+   "quantity": [
+    36
+   ],
+   "date": "2026-10-27"
+  }
+ },
+ {
+  "id": "O-079",
+  "batch": 0,
+  "received": "2026-10-21",
+  "from": "frankie20@postbox.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us 3 boxes CE-15 15 mm copper elbow and 3 boxes of the same valves as last time? our ref 5126/2. Needed by 26/10/2026.\n\nThanks\nFrankie Stone\nRidgeway Builders",
+  "desk": {
+   "customer": "C-1011",
+   "po": "5126/2",
+   "item": [
+    "CE-15",
+    "BV-22"
+   ],
+   "quantity": [
+    75,
+    30
+   ],
+   "date": "2026-10-26"
+  }
+ },
+ {
+  "id": "O-080",
+  "batch": 0,
+  "received": "2026-10-22",
+  "from": "max.ridge@ridgeway.example",
+  "subject": "Materials for site",
+  "body": "our ref 5585/5\n80 off 28 mm copper coupling\n6 boxes of CT-28\nNeeded Friday of next week.\n\nThanks\nMax Ridge\nRidgeway Builders",
+  "desk": {
+   "customer": "C-1011",
+   "po": "5585/5",
+   "item": [
+    "CC-28",
+    "CT-28"
+   ],
+   "quantity": [
+    80,
+    120
+   ],
+   "date": "2026-10-30"
+  }
+ },
+ {
+  "id": "O-081",
+  "batch": 0,
+  "received": "2026-10-22",
+  "from": "jo.tait@brightwater.example",
+  "subject": "New order",
+  "body": "Morning, can you send us 75 off FW-12? Purchase order 7406. Needed by 2 November.\n\nThanks\nJo Tait\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "7406",
+   "item": [
+    "FW-12"
+   ],
+   "quantity": [
+    75
+   ],
+   "date": "2026-11-02"
+  }
+ },
+ {
+  "id": "O-082",
+  "batch": 0,
+  "received": "2026-10-22",
+  "from": "ali.crewe@oakham.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us 24 pcs CE-22? Order number 7767. Needed by 2 November.\n\nThanks\nAli Crewe\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1003",
+   "po": "7767",
+   "item": [
+    "CE-22"
+   ],
+   "quantity": [
+    24
+   ],
+   "date": "2026-11-02"
+  }
+ },
+ {
+  "id": "O-083",
+  "batch": 0,
+  "received": "2026-10-22",
+  "from": "dana.pell@oakham.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us 10 packs of 10 CE-22? our ref 9867. Needed by 27/10/2026.\n\nThanks\nDana Pell\nOakham Mechanical York",
+  "desk": {
+   "customer": "C-1004",
+   "po": "9867",
+   "item": [
+    "CE-22"
+   ],
+   "quantity": [
+    100
+   ],
+   "date": "2026-10-27"
+  }
+ },
+ {
+  "id": "O-084",
+  "batch": 0,
+  "received": "2026-10-22",
+  "from": "sam.orme@brightwater.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- 10 boxes of 15 mm lever ball valve\n\nPO 4667\nNeeded by 05/11/2026.\n\nThanks\nSam Orme\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "4667",
+   "item": [
+    "BV-15"
+   ],
+   "quantity": [
+    100
+   ],
+   "date": "2026-11-05"
+  }
+ },
+ {
+  "id": "O-085",
+  "batch": 0,
+  "received": "2026-10-22",
+  "from": "sam.orme@brightwater.example",
+  "subject": "Order",
+  "body": "Order number 7606/9\n6 packs of 5 CC 22\nNeeded by 5/11.\n\nThanks\nSam Orme\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "7606/9",
+   "item": [
+    "CC-22"
+   ],
+   "quantity": [
+    30
+   ],
+   "date": "2026-11-05"
+  }
+ },
+ {
+  "id": "O-086",
+  "batch": 0,
+  "received": "2026-10-23",
+  "from": "lee.hobbs@tidewell.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 6 boxes of BV-15 15 mm lever ball valve\n\nP.O. no. 4724/4\nNeeded by 09/11/2026.\n\nThanks\nLee Hobbs\nTidewell Property Care",
+  "desk": {
+   "customer": "C-1005",
+   "po": "4724/4",
+   "item": [
+    "BV-15"
+   ],
+   "quantity": [
+    60
+   ],
+   "date": "2026-11-09"
+  }
+ },
+ {
+  "id": "O-087",
+  "batch": 0,
+  "received": "2026-10-23",
+  "from": "toni.beck@stanmoor.example",
+  "subject": "New order",
+  "body": "Hi,\n\nPlease send:\n- 50 pcs BE 22\n- 12 off 15 mm plastic pipe clip\n\nPO S5974\nNeeded by 9/11.\n\nThanks\nToni Beck\nStanmoor Housing",
+  "desk": {
+   "customer": "C-1009",
+   "po": "S5974",
+   "item": [
+    "BE-22",
+    "PC-15"
+   ],
+   "quantity": [
+    50,
+    12
+   ],
+   "date": "2026-11-09"
+  }
+ },
+ {
+  "id": "O-088",
+  "batch": 0,
+  "received": "2026-10-23",
+  "from": "max.ridge@ridgeway.example",
+  "subject": "Order please",
+  "body": "Hi,\n\nPlease send:\n- 30 off IB-15 15 mm brass isolating valve\n- 12 pcs DV-15\n\nPO 8637/6\nNeeded by 28 October.\n\nThanks\nMax Ridge\nRidgeway Builders",
+  "desk": {
+   "customer": "C-1011",
+   "po": "8637/6",
+   "item": [
+    "IB-15",
+    "DV-15"
+   ],
+   "quantity": [
+    30,
+    12
+   ],
+   "date": "2026-10-28"
+  }
+ },
+ {
+  "id": "O-089",
+  "batch": 0,
+  "received": "2026-10-23",
+  "from": "ali.crewe@oakham.example",
+  "subject": "Materials for site",
+  "body": "PO 5559\n4 packs of 10 CT-28\nNeeded by 30/10/2026.\n\nThanks\nAli Crewe\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1003",
+   "po": "5559",
+   "item": [
+    "CT-28"
+   ],
+   "quantity": [
+    40
+   ],
+   "date": "2026-10-30"
+  }
+ },
+ {
+  "id": "O-090",
+  "batch": 0,
+  "received": "2026-10-23",
+  "from": "toni.beck@stanmoor.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 75 off 15 mm brass elbow\n\nOrder number 8551/5\nNeeded by the end of next week.\n\nThanks\nToni Beck\nStanmoor Housing",
+  "desk": {
+   "customer": "C-1009",
+   "po": "8551/5",
+   "item": [
+    "BE-15"
+   ],
+   "quantity": [
+    75
+   ],
+   "date": "2026-10-30"
+  }
+ },
+ {
+  "id": "O-091",
+  "batch": 0,
+  "received": "2026-10-23",
+  "from": "sam.orme@brightwater.example",
+  "subject": "Order",
+  "body": "PO B6561\n2 boxes BV-15\nNeeded by 05/11/2026.\n\nThanks\nSam Orme\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "B6561",
+   "item": [
+    "IV-15"
+   ],
+   "quantity": [
+    20
+   ],
+   "date": "2026-11-05"
+  }
+ },
+ {
+  "id": "O-092",
+  "batch": 0,
+  "received": "2026-10-23",
+  "from": "kim.marlow@marlowkitchens.example",
+  "subject": "Materials for site",
+  "body": "PO M5529\n20 pcs HC-15\nNeeded by 03/11/2026.\n\nThanks\nKim Marlow\nMarlow Kitchens",
+  "desk": {
+   "customer": "C-1008",
+   "po": "M5529",
+   "item": [
+    "HC-15"
+   ],
+   "quantity": [
+    20
+   ],
+   "date": "2026-11-03"
+  }
+ },
+ {
+  "id": "O-093",
+  "batch": 0,
+  "received": "2026-10-26",
+  "from": "ash.fenwick@fenwickgas.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us five boxes FW-34 3/4 inch fibre washer? PO: 9400. Needed by 11/11.\n\nThanks\nAsh Fenwick\nFenwick Gas Services",
+  "desk": {
+   "customer": "C-1010",
+   "po": "9400",
+   "item": [
+    "FW-34"
+   ],
+   "quantity": [
+    500
+   ],
+   "date": "2026-11-11"
+  }
+ },
+ {
+  "id": "O-094",
+  "batch": 0,
+  "received": "2026-10-26",
+  "from": "max.ridge@ridgeway.example",
+  "subject": "Materials for site",
+  "body": "our ref R5186\n10 boxes PC-22 22 mm plastic pipe clip\neight boxes of PE 22\nNeeded by 2 November.\n\nThanks\nMax Ridge\nRidgeway Builders",
+  "desk": {
+   "customer": "C-1011",
+   "po": "R5186",
+   "item": [
+    "PC-22",
+    "PE-22"
+   ],
+   "quantity": [
+    1000,
+    80
+   ],
+   "date": "2026-11-02"
+  }
+ },
+ {
+  "id": "O-095",
+  "batch": 0,
+  "received": "2026-10-26",
+  "from": "max.ridge@ridgeway.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 8 boxes CT 28 28 mm copper tee\n- 80 x CE 28 28 mm copper elbow\n\nPO 7231\nNeeded by 2 November.\n\nThanks\nMax Ridge\nRidgeway Builders",
+  "desk": {
+   "customer": "C-1011",
+   "po": "7231",
+   "item": [
+    "CT-28",
+    "CE-28"
+   ],
+   "quantity": [
+    160,
+    80
+   ],
+   "date": "2026-11-02"
+  }
+ },
+ {
+  "id": "O-096",
+  "batch": 0,
+  "received": "2026-10-26",
+  "from": "ash.fenwick@fenwickgas.example",
+  "subject": "Order please",
+  "body": "Hi,\n\nPlease send:\n- six boxes PE-22 22 mm push-fit elbow\n\nPurchase order 5926\nNeeded tomorrow.\n\nThanks\nAsh Fenwick\nFenwick Gas Services",
+  "desk": {
+   "customer": "C-1010",
+   "po": "5926",
+   "item": [
+    "PE-22"
+   ],
+   "quantity": [
+    60
+   ],
+   "date": "2026-10-27"
+  }
+ },
+ {
+  "id": "O-097",
+  "batch": 0,
+  "received": "2026-10-26",
+  "from": "sam.orme@brightwater.example",
+  "subject": "Order please",
+  "body": "Hi,\n\nPlease send:\n- six boxes of BV-15\n- 5 boxes of CE-28\n\nP.O. no. 7372/5 (replaces PO 7122)\nAs soon as you can please.\n\nThanks\nSam Orme\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "7372/5",
+   "item": [
+    "IV-15",
+    "CE-28"
+   ],
+   "quantity": [
+    60,
+    125
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "O-098",
+  "batch": 0,
+  "received": "2026-10-26",
+  "from": "max.ridge@ridgeway.example",
+  "subject": "New order",
+  "body": "Morning, can you send us 1 box BE-15 15 mm brass elbow? PO R7451. Needed by 29/10/2026.\n\nThanks\nMax Ridge\nRidgeway Builders",
+  "desk": {
+   "customer": "C-1011",
+   "po": "R7451",
+   "item": [
+    "BE-15"
+   ],
+   "quantity": [
+    20
+   ],
+   "date": "2026-10-29"
+  }
+ },
+ {
+  "id": "O-099",
+  "batch": 0,
+  "received": "2026-10-26",
+  "from": "max.ridge@ridgeway.example",
+  "subject": "Materials for site",
+  "body": "PO: 8792/5\n2 boxes of BV-28\nNeeded by 02/11/2026.\n\nThanks\nMax Ridge\nRidgeway Builders",
+  "desk": {
+   "customer": "C-1011",
+   "po": "8792/5",
+   "item": [
+    "BV-28"
+   ],
+   "quantity": [
+    20
+   ],
+   "date": "2026-11-02"
+  }
+ },
+ {
+  "id": "O-100",
+  "batch": 0,
+  "received": "2026-10-26",
+  "from": "dana.pell@oakham.example",
+  "subject": "New order",
+  "body": "Hi,\n\nPlease send:\n- one box of BV-28 28 mm lever ball valve\n\nPurchase order 6778\nNeeded by 9 November.\n\nThanks\nDana Pell\nOakham Mechanical York",
+  "desk": {
+   "customer": "C-1004",
+   "po": "6778",
+   "item": [
+    "BV-28"
+   ],
+   "quantity": [
+    10
+   ],
+   "date": "2026-11-09"
+  }
+ },
+ {
+  "id": "O-101",
+  "batch": 0,
+  "received": "2026-10-27",
+  "from": "kim.marlow@marlowkitchens.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us half a box PC-22? Order number M4776. Needed two weeks from today.\n\nThanks\nKim Marlow\nMarlow Kitchens",
+  "desk": {
+   "customer": "C-1008",
+   "po": "M4776",
+   "item": [
+    "PC-22"
+   ],
+   "quantity": [
+    50
+   ],
+   "date": "2026-11-10"
+  }
+ },
+ {
+  "id": "O-102",
+  "batch": 0,
+  "received": "2026-10-27",
+  "from": "ash.fenwick@fenwickgas.example",
+  "subject": "New order",
+  "body": "Hi,\n\nPlease send:\n- 5 boxes of 15 mm lever ball valve\n- 6 boxes FW34\n\nour ref 8815/3\nNeeded two weeks from today.\n\nThanks\nAsh Fenwick\nFenwick Gas Services",
+  "desk": {
+   "customer": "C-1010",
+   "po": "8815/3",
+   "item": [
+    "BV-15",
+    "FW-34"
+   ],
+   "quantity": [
+    50,
+    600
+   ],
+   "date": "2026-11-10"
+  }
+ },
+ {
+  "id": "O-103",
+  "batch": 0,
+  "received": "2026-10-27",
+  "from": "sam.orme@brightwater.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us 4 boxes of BV-15? PO: B4716. \n\nThanks\nSam Orme\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "B4716",
+   "item": [
+    "IV-15"
+   ],
+   "quantity": [
+    40
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "O-104",
+  "batch": 0,
+  "received": "2026-10-27",
+  "from": "jude.calder@calder.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- two boxes CE-15\n- four boxes of IB-22\n\nPO 4164\nNeeded by 5/11.\n\nThanks\nJude Calder\nCalder Site Services",
+  "desk": {
+   "customer": "C-1012",
+   "po": "4164",
+   "item": [
+    "CE-15",
+    "IB-22"
+   ],
+   "quantity": [
+    50,
+    40
+   ],
+   "date": "2026-11-05"
+  }
+ },
+ {
+  "id": "O-105",
+  "batch": 0,
+  "received": "2026-10-27",
+  "from": "sam.orme@brightwater.example",
+  "subject": "Materials for site",
+  "body": "PO: 4609/5\n10 packs of 10 22 mm copper tee\n1 box of the elbows we had in spring\nNeeded by 6/11.\n\nThanks\nSam Orme\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "4609/5",
+   "item": [
+    "CT-22",
+    "CE-22"
+   ],
+   "quantity": [
+    100,
+    25
+   ],
+   "date": "2026-11-06"
+  }
+ },
+ {
+  "id": "O-106",
+  "batch": 0,
+  "received": "2026-10-27",
+  "from": "sam.orme@brightwater.example",
+  "subject": "Order please",
+  "body": "Order number 4226/1\n1 box BV-15\nNeeded by 02/11/2026.\n\nThanks\nSam Orme\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "4226/1",
+   "item": [
+    "IV-15"
+   ],
+   "quantity": [
+    10
+   ],
+   "date": "2026-11-02"
+  }
+ },
+ {
+  "id": "O-107",
+  "batch": 0,
+  "received": "2026-10-28",
+  "from": "sam.orme@brightwater.example",
+  "subject": "Order please",
+  "body": "Hi,\n\nPlease send:\n- one box BV-15\n\nPurchase order B6572\nNeeded by 2/11.\n\nThanks\nSam Orme\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "B6572",
+   "item": [
+    "IV-15"
+   ],
+   "quantity": [
+    10
+   ],
+   "date": "2026-11-02"
+  }
+ },
+ {
+  "id": "O-108",
+  "batch": 0,
+  "received": "2026-10-28",
+  "from": "alex.penrose@postbox.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us 2 boxes of 15 mm drain valve and 1 box of TF-12? PO: 7706/6. Needed by 03/11/2026.\n\nThanks\nAlex Penrose\nPenrose Plumbing",
+  "desk": {
+   "customer": "C-1007",
+   "po": "7706/6",
+   "item": [
+    "DV-15",
+    "TF-12"
+   ],
+   "quantity": [
+    20,
+    12
+   ],
+   "date": "2026-11-03"
+  }
+ },
+ {
+  "id": "O-109",
+  "batch": 0,
+  "received": "2026-10-28",
+  "from": "drew58@postbox.example",
+  "subject": "Order",
+  "body": "PO R9444\n4 boxes IB-22\nNeeded by 02/11/2026.\n\nThanks\nDrew Cole\nRidgeway Builders",
+  "desk": {
+   "customer": "C-1011",
+   "po": "R9444",
+   "item": [
+    "IB-22"
+   ],
+   "quantity": [
+    40
+   ],
+   "date": "2026-11-02"
+  }
+ },
+ {
+  "id": "O-110",
+  "batch": 0,
+  "received": "2026-10-28",
+  "from": "dana.pell@oakham.example",
+  "subject": "Order please",
+  "body": "Hi,\n\nPlease send:\n- 2 boxes HC22\n- three boxes IB15 15 mm brass isolating valve\n\nPurchase order 8221/8\nNeeded by 13/11/2026.\n\nThanks\nDana Pell\nOakham Mechanical York",
+  "desk": {
+   "customer": "C-1004",
+   "po": "8221/8",
+   "item": [
+    "HC-22",
+    "IB-15"
+   ],
+   "quantity": [
+    100,
+    30
+   ],
+   "date": "2026-11-13"
+  }
+ },
+ {
+  "id": "O-111",
+  "batch": 0,
+  "received": "2026-10-28",
+  "from": "alex.penrose@postbox.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us 5 boxes of 22 mm copper coupling? PO P4186. Needed by 5/11.\n\nThanks\nAlex Penrose\nPenrose Plumbing",
+  "desk": {
+   "customer": "C-1007",
+   "po": "P4186",
+   "item": [
+    "CC-22"
+   ],
+   "quantity": [
+    250
+   ],
+   "date": "2026-11-05"
+  }
+ },
+ {
+  "id": "O-112",
+  "batch": 0,
+  "received": "2026-10-29",
+  "from": "alex.penrose@postbox.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- 20 pcs 22 mm hinged pipe clip\n\nPO 7871/1\nNeeded Tuesday of next week.\n\nThanks\nAlex Penrose\nPenrose Plumbing",
+  "desk": {
+   "customer": "C-1007",
+   "po": "7871/1",
+   "item": [
+    "HC-22"
+   ],
+   "quantity": [
+    20
+   ],
+   "date": "2026-11-03"
+  }
+ },
+ {
+  "id": "O-113",
+  "batch": 0,
+  "received": "2026-10-29",
+  "from": "jude.calder@calder.example",
+  "subject": "Order please",
+  "body": "PO: 6114\n4 boxes of BE-15\nNeeded by 2/11.\n\nThanks\nJude Calder\nCalder Site Services",
+  "desk": {
+   "customer": "C-1012",
+   "po": "6114",
+   "item": [
+    "BE-15"
+   ],
+   "quantity": [
+    80
+   ],
+   "date": "2026-11-02"
+  }
+ },
+ {
+  "id": "O-114",
+  "batch": 0,
+  "received": "2026-10-29",
+  "from": "dana.pell@oakham.example",
+  "subject": "New order",
+  "body": "Morning, can you send us a dozen BE-22? PO: 5949. No rush, next van is fine.\n\nThanks\nDana Pell\nOakham Mechanical York",
+  "desk": {
+   "customer": "C-1004",
+   "po": "5949",
+   "item": [
+    "BE-22"
+   ],
+   "quantity": [
+    12
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "O-115",
+  "batch": 0,
+  "received": "2026-10-29",
+  "from": "ali.crewe@oakham.example",
+  "subject": "Order please",
+  "body": "Hi,\n\nPlease send:\n- 2 boxes IV-15\n\nPurchase order 7015\nNeeded by 05/11/2026.\n\nThanks\nAli Crewe\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1003",
+   "po": "7015",
+   "item": [
+    "IV-15"
+   ],
+   "quantity": [
+    20
+   ],
+   "date": "2026-11-05"
+  }
+ },
+ {
+  "id": "O-116",
+  "batch": 0,
+  "received": "2026-10-30",
+  "from": "max.ridge@ridgeway.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us one box of CE28? PO R8038. Needed by 9/11.\n\nThanks\nMax Ridge\nRidgeway Builders",
+  "desk": {
+   "customer": "C-1011",
+   "po": "R8038",
+   "item": [
+    "CE-28"
+   ],
+   "quantity": [
+    25
+   ],
+   "date": "2026-11-09"
+  }
+ },
+ {
+  "id": "O-117",
+  "batch": 0,
+  "received": "2026-10-30",
+  "from": "robin.vane@kessel.example",
+  "subject": "Order",
+  "body": "Morning, can you send us 80 pcs CT 28 28 mm copper tee? our ref K5938. Needed by 12 November.\n\nThanks\nRobin Vane\nKessel Bathrooms",
+  "desk": {
+   "customer": "C-1002",
+   "po": "K5938",
+   "item": [
+    "CT-28"
+   ],
+   "quantity": [
+    80
+   ],
+   "date": "2026-11-12"
+  }
+ },
+ {
+  "id": "O-118",
+  "batch": 0,
+  "received": "2026-10-30",
+  "from": "ash.fenwick@fenwickgas.example",
+  "subject": "Materials for site",
+  "body": "PO: 8680/5\n40 pcs CC-28\n8 boxes of PT-15\nNeeded by 9 November.\n\nThanks\nAsh Fenwick\nFenwick Gas Services",
+  "desk": {
+   "customer": "C-1010",
+   "po": "8680/5",
+   "item": [
+    "CC-28",
+    "PT-15"
+   ],
+   "quantity": [
+    40,
+    80
+   ],
+   "date": "2026-11-09"
+  }
+ },
+ {
+  "id": "O-119",
+  "batch": 0,
+  "received": "2026-10-30",
+  "from": "max.ridge@ridgeway.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us ten boxes 22 mm plastic pipe clip and five boxes HC-15? Purchase order 4341/5. Needed by 9/11.\n\nThanks\nMax Ridge\nRidgeway Builders",
+  "desk": {
+   "customer": "C-1011",
+   "po": "4341/5",
+   "item": [
+    "PC-22",
+    "HC-15"
+   ],
+   "quantity": [
+    1000,
+    250
+   ],
+   "date": "2026-11-09"
+  }
+ },
+ {
+  "id": "O-120",
+  "batch": 0,
+  "received": "2026-10-30",
+  "from": "kim.marlow@marlowkitchens.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- ten boxes of 15 mm copper elbow\n\nPO 8980/5\nNeeded by the end of next week.\n\nThanks\nKim Marlow\nMarlow Kitchens",
+  "desk": {
+   "customer": "C-1008",
+   "po": "8980/5",
+   "item": [
+    "CE-15"
+   ],
+   "quantity": [
+    250
+   ],
+   "date": "2026-11-06"
+  }
+ },
+ {
+  "id": "N-001",
+  "batch": 1,
+  "received": "2026-11-02",
+  "from": "ali.crewe@oakham.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us 8 boxes of PT-15? PO: 4993/3. Needed by 12/11/2026.\n\nThanks\nAli Crewe\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1003",
+   "po": "4993/3",
+   "item": [
+    "PT-15"
+   ],
+   "quantity": [
+    80
+   ],
+   "date": "2026-11-12"
+  }
+ },
+ {
+  "id": "N-002",
+  "batch": 1,
+  "received": "2026-11-02",
+  "from": "casey.lindt@harlowfitout.example",
+  "subject": "New order",
+  "body": "Hi,\n\nPlease send:\n- 5 boxes of IB-15 15 mm brass isolating valve\n\nour ref 8444/3\nNeeded by 11/9.\n\nThanks\nCasey Lindt\nHarlow Retail Fit-out",
+  "desk": {
+   "customer": "C-1013",
+   "po": "8444/3",
+   "item": [
+    "IB-15"
+   ],
+   "quantity": [
+    50
+   ],
+   "date": "2026-11-09"
+  }
+ },
+ {
+  "id": "N-003",
+  "batch": 1,
+  "received": "2026-11-02",
+  "from": "billie92@postbox.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 40 pcs PT-15 15 mm push-fit tee\n- 2 boxes of HC 15\n\n8681 is our number for this\nNeeded by 17 November.\n\nThanks\nBillie Marsh\nMarlow Kitchens",
+  "desk": {
+   "customer": "C-1008",
+   "po": "8681",
+   "item": [
+    "PT-15",
+    "HC-15"
+   ],
+   "quantity": [
+    40,
+    100
+   ],
+   "date": "2026-11-17"
+  }
+ },
+ {
+  "id": "N-004",
+  "batch": 1,
+  "received": "2026-11-02",
+  "from": "noor.sands@tidewell.example",
+  "subject": "New order",
+  "body": "PO: 8867\n40 x 15 mm push-fit elbow\nNeeded by 16 November.\n\nThanks\nNoor Sands\nTidewell Property Care",
+  "desk": {
+   "customer": "C-1005",
+   "po": "8867",
+   "item": [
+    "PE-15"
+   ],
+   "quantity": [
+    40
+   ],
+   "date": "2026-11-16"
+  }
+ },
+ {
+  "id": "N-005",
+  "batch": 1,
+  "received": "2026-11-02",
+  "from": "casey.lindt@harlowfitout.example",
+  "subject": "Order please",
+  "body": "PO: H7809\n5 boxes of PT-22 22 mm push-fit tee\nNeeded by 11/9.\n\nThanks\nCasey Lindt\nHarlow Retail Fit-out",
+  "desk": {
+   "customer": "C-1013",
+   "po": "H7809",
+   "item": [
+    "PT-22"
+   ],
+   "quantity": [
+    50
+   ],
+   "date": "2026-11-09"
+  }
+ },
+ {
+  "id": "N-006",
+  "batch": 1,
+  "received": "2026-11-03",
+  "from": "max.ridge@ridgeway.example",
+  "subject": "Order",
+  "body": "P.O. no. R8079\n8 boxes of RD-2215\nNeeded by 9/11.\n\nThanks\nMax Ridge\nRidgeway Builders",
+  "desk": {
+   "customer": "C-1011",
+   "po": "R8079",
+   "item": [
+    "RD-2215"
+   ],
+   "quantity": [
+    200
+   ],
+   "date": "2026-11-09"
+  }
+ },
+ {
+  "id": "N-007",
+  "batch": 1,
+  "received": "2026-11-03",
+  "from": "lee.hobbs@tidewell.example",
+  "subject": "New order",
+  "body": "Morning, can you send us 5 boxes of 28 mm copper coupling and six boxes BV15? Order number T7106. Needed by 16/11.\n\nThanks\nLee Hobbs\nTidewell Property Care",
+  "desk": {
+   "customer": "C-1005",
+   "po": "T7106",
+   "item": [
+    "CC-28",
+    "BV-15"
+   ],
+   "quantity": [
+    250,
+    60
+   ],
+   "date": "2026-11-16"
+  }
+ },
+ {
+  "id": "N-008",
+  "batch": 1,
+  "received": "2026-11-03",
+  "from": "jude.calder@calder.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us a dozen IB-15? PO 4470. Needed by 18/11/2026.\n\nThanks\nJude Calder\nCalder Site Services",
+  "desk": {
+   "customer": "C-1012",
+   "po": "4470",
+   "item": [
+    "IB-15"
+   ],
+   "quantity": [
+    12
+   ],
+   "date": "2026-11-18"
+  }
+ },
+ {
+  "id": "N-009",
+  "batch": 1,
+  "received": "2026-11-03",
+  "from": "max.ridge@ridgeway.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us 5 boxes 15 mm copper elbow? P.O. no. 7215/6. Needed by 16/11.\n\nThanks\nMax Ridge\nRidgeway Builders",
+  "desk": {
+   "customer": "C-1011",
+   "po": "7215/6",
+   "item": [
+    "CE-15"
+   ],
+   "quantity": [
+    125
+   ],
+   "date": "2026-11-16"
+  }
+ },
+ {
+  "id": "N-010",
+  "batch": 1,
+  "received": "2026-11-03",
+  "from": "dana.pell@oakham.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us 3 boxes of 15 mm drain valve? PO O4777. Needed by 09/11/2026.\n\nThanks\nDana Pell\nOakham Mechanical York",
+  "desk": {
+   "customer": "C-1004",
+   "po": "O4777",
+   "item": [
+    "DV-15"
+   ],
+   "quantity": [
+    30
+   ],
+   "date": "2026-11-09"
+  }
+ },
+ {
+  "id": "N-011",
+  "batch": 1,
+  "received": "2026-11-03",
+  "from": "kim.marlow@marlowkitchens.example",
+  "subject": "Order",
+  "body": "Morning, can you send us five boxes of PT-22? PO 5435/2. \n\nThanks\nKim Marlow\nMarlow Kitchens",
+  "desk": {
+   "customer": "C-1008",
+   "po": "5435/2",
+   "item": [
+    "PT-22"
+   ],
+   "quantity": [
+    50
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "N-012",
+  "batch": 1,
+  "received": "2026-11-04",
+  "from": "robin.vane@kessel.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 8 boxes of BV-15\n\nPO K7409 (replaces PO 7371)\nNeeded by 19/11.\n\nThanks\nRobin Vane\nKessel Bathrooms",
+  "desk": {
+   "customer": "C-1002",
+   "po": "K7409",
+   "item": [
+    "BV-15"
+   ],
+   "quantity": [
+    80
+   ],
+   "date": "2026-11-19"
+  }
+ },
+ {
+  "id": "N-013",
+  "batch": 1,
+  "received": "2026-11-04",
+  "from": "drew57@postbox.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us 30 off 15mm copper elbow? Purchase order 5474/5. \n\nThanks\nDrew Cole\nStanmoor Housing",
+  "desk": {
+   "customer": "C-1009",
+   "po": "5474/5",
+   "item": [
+    "CE-15"
+   ],
+   "quantity": [
+    30
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "N-014",
+  "batch": 1,
+  "received": "2026-11-04",
+  "from": "mia.kessel@kessel.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- 10 boxes of DV-22\n\nOrder number 9427\nNeeded by 13/11/2026.\n\nThanks\nMia Kessel\nKessel Bathrooms",
+  "desk": {
+   "customer": "C-1002",
+   "po": "9427",
+   "item": [
+    "DV-22"
+   ],
+   "quantity": [
+    100
+   ],
+   "date": "2026-11-13"
+  }
+ },
+ {
+  "id": "N-015",
+  "batch": 1,
+  "received": "2026-11-04",
+  "from": "lee.hobbs@tidewell.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us 2 boxes of the same valves as last time? Purchase order T5970. Needed by 16/11/2026.\n\nThanks\nLee Hobbs\nTidewell Property Care",
+  "desk": {
+   "customer": "C-1005",
+   "po": "T5970",
+   "item": [
+    "BV-22"
+   ],
+   "quantity": [
+    20
+   ],
+   "date": "2026-11-16"
+  }
+ },
+ {
+  "id": "N-016",
+  "batch": 1,
+  "received": "2026-11-05",
+  "from": "noor.sands@tidewell.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 4 boxes of BV-15 15 mm lever ball valve\n\nPO 4295/6\nNeeded by 20/11.\n\nThanks\nNoor Sands\nTidewell Property Care",
+  "desk": {
+   "customer": "C-1005",
+   "po": "4295/6",
+   "item": [
+    "BV-15"
+   ],
+   "quantity": [
+    40
+   ],
+   "date": "2026-11-20"
+  }
+ },
+ {
+  "id": "N-017",
+  "batch": 1,
+  "received": "2026-11-05",
+  "from": "alex.penrose@postbox.example",
+  "subject": "Order",
+  "body": "Morning, can you send us 2 boxes of BV-22 22 mm lever ball valve? our ref P4067. No rush, next van is fine.\n\nThanks\nAlex Penrose\nPenrose Plumbing",
+  "desk": {
+   "customer": "C-1007",
+   "po": "P4067",
+   "item": [
+    "BV-22"
+   ],
+   "quantity": [
+    20
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "N-018",
+  "batch": 1,
+  "received": "2026-11-05",
+  "from": "frankie19@postbox.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- 40 off CE-22\n- 2 boxes PC 15\n\nPO: 5162\nNeeded by 16 November.\n\nThanks\nFrankie Stone\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "5162",
+   "item": [
+    "CE-22",
+    "PC-15"
+   ],
+   "quantity": [
+    40,
+    200
+   ],
+   "date": "2026-11-16"
+  }
+ },
+ {
+  "id": "N-019",
+  "batch": 1,
+  "received": "2026-11-05",
+  "from": "frankie65@postbox.example",
+  "subject": "Order please",
+  "body": "Hi,\n\nPlease send:\n- 60 pcs CC-28 28 mm copper coupling\n\nP.O. no. K6310\nNeeded by 20 November.\n\nThanks\nFrankie Stone\nKessel Bathrooms",
+  "desk": {
+   "customer": "C-1002",
+   "po": "K6310",
+   "item": [
+    "CC-28"
+   ],
+   "quantity": [
+    60
+   ],
+   "date": "2026-11-20"
+  }
+ },
+ {
+  "id": "N-020",
+  "batch": 1,
+  "received": "2026-11-05",
+  "from": "jo.tait@brightwater.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us 4 packs of 10 15 mm lever ball valve and 36 x BV-15? PO B9640. Needed tomorrow.\n\nThanks\nJo Tait\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "B9640",
+   "item": [
+    "BV-15",
+    "IV-15"
+   ],
+   "quantity": [
+    40,
+    36
+   ],
+   "date": "2026-11-06"
+  }
+ },
+ {
+  "id": "N-021",
+  "batch": 1,
+  "received": "2026-11-05",
+  "from": "kim.marlow@marlowkitchens.example",
+  "subject": "Order please",
+  "body": "Order number M4310\n1 box HC-15 15 mm hinged pipe clip\nAs soon as you can please.\n\nThanks\nKim Marlow\nMarlow Kitchens",
+  "desk": {
+   "customer": "C-1008",
+   "po": "M4310",
+   "item": [
+    "HC-15"
+   ],
+   "quantity": [
+    50
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "N-022",
+  "batch": 1,
+  "received": "2026-11-05",
+  "from": "jude.calder@calder.example",
+  "subject": "New order",
+  "body": "Hi,\n\nPlease send:\n- eight boxes of PE-15\n- 18 x CE-15\n\nPO 6871\nNeeded by 13 November.\n\nThanks\nJude Calder\nCalder Site Services",
+  "desk": {
+   "customer": "C-1012",
+   "po": "6871",
+   "item": [
+    "PE-15",
+    "CE-15"
+   ],
+   "quantity": [
+    80,
+    18
+   ],
+   "date": "2026-11-13"
+  }
+ },
+ {
+  "id": "N-023",
+  "batch": 1,
+  "received": "2026-11-05",
+  "from": "kim.marlow@marlowkitchens.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- 4 boxes of IB-15\n\nour ref M4842\nNeeded tomorrow.\n\nThanks\nKim Marlow\nMarlow Kitchens",
+  "desk": {
+   "customer": "C-1008",
+   "po": "M4842",
+   "item": [
+    "IB-15"
+   ],
+   "quantity": [
+    40
+   ],
+   "date": "2026-11-06"
+  }
+ },
+ {
+  "id": "N-024",
+  "batch": 1,
+  "received": "2026-11-06",
+  "from": "robin.vane@kessel.example",
+  "subject": "Materials for site",
+  "body": "P.O. no. 7594/9\neight boxes of the elbows we had in spring\n5 boxes of CT-28 28 mm copper tee\nNeeded by 18/11/2026.\n\nThanks\nRobin Vane\nKessel Bathrooms",
+  "desk": {
+   "customer": "C-1002",
+   "po": "7594/9",
+   "item": [
+    "CE-22",
+    "CT-28"
+   ],
+   "quantity": [
+    200,
+    100
+   ],
+   "date": "2026-11-18"
+  }
+ },
+ {
+  "id": "N-025",
+  "batch": 1,
+  "received": "2026-11-09",
+  "from": "kim.marlow@marlowkitchens.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us eight boxes of CT-15 15 mm copper tee and 1 box of CT-15? PO: 6902/8. Needed by 13 November.\n\nThanks\nKim Marlow\nMarlow Kitchens",
+  "desk": {
+   "customer": "C-1008",
+   "po": "6902/8",
+   "item": [
+    "CT-15",
+    "CT-15"
+   ],
+   "quantity": [
+    160,
+    20
+   ],
+   "date": "2026-11-13"
+  }
+ },
+ {
+  "id": "N-026",
+  "batch": 1,
+  "received": "2026-11-09",
+  "from": "ali.crewe@oakham.example",
+  "subject": "New order",
+  "body": "Morning, can you send us three boxes PC-15 15 mm plastic pipe clip? PO: 7422/6. Needed tomorrow.\n\nThanks\nAli Crewe\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1003",
+   "po": "7422/6",
+   "item": [
+    "PC-15"
+   ],
+   "quantity": [
+    300
+   ],
+   "date": "2026-11-10"
+  }
+ },
+ {
+  "id": "N-027",
+  "batch": 1,
+  "received": "2026-11-09",
+  "from": "jo.tait@brightwater.example",
+  "subject": "New order",
+  "body": "Morning, can you send us 1 box of 15 mm lever ball valve? P.O. no. 4559/2. As soon as you can please.\n\nThanks\nJo Tait\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "4559/2",
+   "item": [
+    "BV-15"
+   ],
+   "quantity": [
+    10
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "N-028",
+  "batch": 1,
+  "received": "2026-11-09",
+  "from": "dana.pell@oakham.example",
+  "subject": "New order",
+  "body": "Morning, can you send us 4 packs of 10 CT-15 and 6 boxes of the usual clips? P.O. no. 7816/5. Needed by 20 November.\n\nThanks\nDana Pell\nOakham Mechanical York",
+  "desk": {
+   "customer": "C-1004",
+   "po": "7816/5",
+   "item": [
+    "CT-15",
+    "PC-15"
+   ],
+   "quantity": [
+    40,
+    600
+   ],
+   "date": "2026-11-20"
+  }
+ },
+ {
+  "id": "N-029",
+  "batch": 1,
+  "received": "2026-11-09",
+  "from": "billie48@postbox.example",
+  "subject": "Order please",
+  "body": "Hi,\n\nPlease send:\n- 1 box BV-15\n- 10 boxes CT-28\n\nour ref 8992\nNeeded Friday of next week.\n\nThanks\nBillie Marsh\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "8992",
+   "item": [
+    "IV-15",
+    "CT-28"
+   ],
+   "quantity": [
+    10,
+    200
+   ],
+   "date": "2026-11-20"
+  }
+ },
+ {
+  "id": "N-030",
+  "batch": 1,
+  "received": "2026-11-09",
+  "from": "kim.marlow@marlowkitchens.example",
+  "subject": "New order",
+  "body": "Morning, can you send us 8 packs of 5 CT-15 15 mm copper tee and 3 boxes FW-34 3/4 inch fibre washer? PO 8534/3. Needed by 24/11/2026.\n\nThanks\nKim Marlow\nMarlow Kitchens",
+  "desk": {
+   "customer": "C-1008",
+   "po": "8534/3",
+   "item": [
+    "CT-15",
+    "FW-34"
+   ],
+   "quantity": [
+    40,
+    300
+   ],
+   "date": "2026-11-24"
+  }
+ },
+ {
+  "id": "N-031",
+  "batch": 1,
+  "received": "2026-11-09",
+  "from": "toni.beck@stanmoor.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- 24 x 28mm copper elbow\n\nPO 9322/8\nNeeded by 18/11/2026.\n\nThanks\nToni Beck\nStanmoor Housing",
+  "desk": {
+   "customer": "C-1009",
+   "po": "9322/8",
+   "item": [
+    "CE-28"
+   ],
+   "quantity": [
+    24
+   ],
+   "date": "2026-11-18"
+  }
+ },
+ {
+  "id": "N-032",
+  "batch": 1,
+  "received": "2026-11-09",
+  "from": "alex.penrose@postbox.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us 3 boxes CC-28 28 mm copper coupling? PO P7492. Needed by 24/11.\n\nThanks\nAlex Penrose\nPenrose Plumbing",
+  "desk": {
+   "customer": "C-1007",
+   "po": "P7492",
+   "item": [
+    "CC-28"
+   ],
+   "quantity": [
+    150
+   ],
+   "date": "2026-11-24"
+  }
+ },
+ {
+  "id": "N-033",
+  "batch": 1,
+  "received": "2026-11-09",
+  "from": "toni.beck@stanmoor.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 2 boxes of 22 to 15 mm copper reducer\n\nPurchase order S7901\nNeeded by 20/11/2026.\n\nThanks\nToni Beck\nStanmoor Housing",
+  "desk": {
+   "customer": "C-1009",
+   "po": "S7901",
+   "item": [
+    "RD-2215"
+   ],
+   "quantity": [
+    50
+   ],
+   "date": "2026-11-20"
+  }
+ },
+ {
+  "id": "N-034",
+  "batch": 1,
+  "received": "2026-11-10",
+  "from": "pat.quill@stanmoor.example",
+  "subject": "Order please",
+  "body": "Hi,\n\nPlease send:\n- 8 boxes of PC-15\n- 8 boxes 15 mm drain valve\n\nOrder number 4696\nNeeded by 18 November.\n\nThanks\nPat Quill\nStanmoor Housing",
+  "desk": {
+   "customer": "C-1009",
+   "po": "4696",
+   "item": [
+    "PC-15",
+    "DV-15"
+   ],
+   "quantity": [
+    800,
+    80
+   ],
+   "date": "2026-11-18"
+  }
+ },
+ {
+  "id": "N-035",
+  "batch": 1,
+  "received": "2026-11-10",
+  "from": "alex.penrose@postbox.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- 18 off CC-15\n- 3 packs of 5 22 mm push-fit tee\n\nOrder number 7392\nNeeded by 23 November.\n\nThanks\nAlex Penrose\nPenrose Plumbing",
+  "desk": {
+   "customer": "C-1007",
+   "po": "7392",
+   "item": [
+    "CC-15",
+    "PT-22"
+   ],
+   "quantity": [
+    18,
+    15
+   ],
+   "date": "2026-11-23"
+  }
+ },
+ {
+  "id": "N-036",
+  "batch": 1,
+  "received": "2026-11-10",
+  "from": "jude.calder@calder.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us a dozen 22 mm plastic pipe clip and 10 boxes of 15 mm brass elbow? PO 8796/2 (replaces PO 8532). Needed by 23/11/2026.\n\nThanks\nJude Calder\nCalder Site Services",
+  "desk": {
+   "customer": "C-1012",
+   "po": "8796/2",
+   "item": [
+    "PC-22",
+    "BE-15"
+   ],
+   "quantity": [
+    12,
+    200
+   ],
+   "date": "2026-11-23"
+  }
+ },
+ {
+  "id": "N-037",
+  "batch": 1,
+  "received": "2026-11-10",
+  "from": "casey.lindt@harlowfitout.example",
+  "subject": "Materials for site",
+  "body": "PO H4089 (replaces PO 3984)\n2 boxes CC-28\nNeeded by 11/17.\n\nThanks\nCasey Lindt\nHarlow Retail Fit-out",
+  "desk": {
+   "customer": "C-1013",
+   "po": "H4089",
+   "item": [
+    "CC-28"
+   ],
+   "quantity": [
+    100
+   ],
+   "date": "2026-11-17"
+  }
+ },
+ {
+  "id": "N-038",
+  "batch": 1,
+  "received": "2026-11-10",
+  "from": "drew66@postbox.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us 2 boxes FW-34? PO 5531/7. Needed two weeks from today.\n\nThanks\nDrew Cole\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1003",
+   "po": "5531/7",
+   "item": [
+    "FW-34"
+   ],
+   "quantity": [
+    200
+   ],
+   "date": "2026-11-24"
+  }
+ },
+ {
+  "id": "N-039",
+  "batch": 1,
+  "received": "2026-11-10",
+  "from": "jo.tait@brightwater.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- 6 boxes BV-15\n\nPO 7313/3\nNeeded by 23/11/2026.\n\nThanks\nJo Tait\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "7313/3",
+   "item": [
+    "IV-15"
+   ],
+   "quantity": [
+    60
+   ],
+   "date": "2026-11-23"
+  }
+ },
+ {
+  "id": "N-040",
+  "batch": 1,
+  "received": "2026-11-10",
+  "from": "lee.hobbs@tidewell.example",
+  "subject": "Order",
+  "body": "PO T5435\n40 off BV-15\nNeeded by 24 November.\n\nThanks\nLee Hobbs\nTidewell Property Care",
+  "desk": {
+   "customer": "C-1005",
+   "po": "T5435",
+   "item": [
+    "BV-15"
+   ],
+   "quantity": [
+    40
+   ],
+   "date": "2026-11-24"
+  }
+ },
+ {
+  "id": "N-041",
+  "batch": 1,
+  "received": "2026-11-11",
+  "from": "jo.tait@brightwater.example",
+  "subject": "Order please",
+  "body": "Hi,\n\nPlease send:\n- one box of 15 mm lever ball valve\n\nPurchase order B5336\nNeeded by 17/11/2026.\n\nThanks\nJo Tait\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "B5336",
+   "item": [
+    "BV-15"
+   ],
+   "quantity": [
+    10
+   ],
+   "date": "2026-11-17"
+  }
+ },
+ {
+  "id": "N-042",
+  "batch": 1,
+  "received": "2026-11-11",
+  "from": "chris.dunmore@larkfield.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 8 boxes of CC-28\n- 40 x 15 mm chrome isolating valve\n\nPurchase order 5443\nNeeded by 18/11/2026.\n\nThanks\nChris Dunmore\nLarkfield Schools Trust",
+  "desk": {
+   "customer": "C-1006",
+   "po": "5443",
+   "item": [
+    "CC-28",
+    "IV-15"
+   ],
+   "quantity": [
+    400,
+    40
+   ],
+   "date": "2026-11-18"
+  }
+ },
+ {
+  "id": "N-043",
+  "batch": 1,
+  "received": "2026-11-11",
+  "from": "jude.calder@calder.example",
+  "subject": "New order",
+  "body": "Morning, can you send us 60 off HC-22 22 mm hinged pipe clip? Purchase order C9432. Needed tomorrow.\n\nThanks\nJude Calder\nCalder Site Services",
+  "desk": {
+   "customer": "C-1012",
+   "po": "C9432",
+   "item": [
+    "HC-22"
+   ],
+   "quantity": [
+    60
+   ],
+   "date": "2026-11-12"
+  }
+ },
+ {
+  "id": "N-044",
+  "batch": 1,
+  "received": "2026-11-11",
+  "from": "sam.orme@brightwater.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us ten boxes 15 mm lever ball valve and six boxes of BV15? PO B4397. Needed by 20/11/2026.\n\nThanks\nSam Orme\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "B4397",
+   "item": [
+    "BV-15",
+    "IV-15"
+   ],
+   "quantity": [
+    100,
+    60
+   ],
+   "date": "2026-11-20"
+  }
+ },
+ {
+  "id": "N-045",
+  "batch": 1,
+  "received": "2026-11-11",
+  "from": "casey.lindt@harlowfitout.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 10 packs of 10 IB-15\n\nPO: 6126\nNeeded by 11/16.\n\nThanks\nCasey Lindt\nHarlow Retail Fit-out",
+  "desk": {
+   "customer": "C-1013",
+   "po": "6126",
+   "item": [
+    "IB-15"
+   ],
+   "quantity": [
+    100
+   ],
+   "date": "2026-11-16"
+  }
+ },
+ {
+  "id": "N-046",
+  "batch": 1,
+  "received": "2026-11-11",
+  "from": "max.ridge@ridgeway.example",
+  "subject": "Order",
+  "body": "Order number R9769\n1 box 28mm copper elbow\nNeeded by 25/11/2026.\n\nThanks\nMax Ridge\nRidgeway Builders",
+  "desk": {
+   "customer": "C-1011",
+   "po": "R9769",
+   "item": [
+    "CE-28"
+   ],
+   "quantity": [
+    25
+   ],
+   "date": "2026-11-25"
+  }
+ },
+ {
+  "id": "N-047",
+  "batch": 1,
+  "received": "2026-11-11",
+  "from": "jude.calder@calder.example",
+  "subject": "Order",
+  "body": "Morning, can you send us 3 packs of 20 BE-15 15 mm brass elbow? Order number C4299. No rush, next van is fine.\n\nThanks\nJude Calder\nCalder Site Services",
+  "desk": {
+   "customer": "C-1012",
+   "po": "C4299",
+   "item": [
+    "BE-15"
+   ],
+   "quantity": [
+    60
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "N-048",
+  "batch": 1,
+  "received": "2026-11-12",
+  "from": "casey.lindt@harlowfitout.example",
+  "subject": "New order",
+  "body": "PO 9618/3\n3 boxes BE-22\n3 packs of 5 15mm copper coupling\nNeeded by 11/27.\n\nThanks\nCasey Lindt\nHarlow Retail Fit-out",
+  "desk": {
+   "customer": "C-1013",
+   "po": "9618/3",
+   "item": [
+    "BE-22",
+    "CC-15"
+   ],
+   "quantity": [
+    60,
+    15
+   ],
+   "date": "2026-11-27"
+  }
+ },
+ {
+  "id": "N-049",
+  "batch": 1,
+  "received": "2026-11-12",
+  "from": "noor.sands@tidewell.example",
+  "subject": "Order",
+  "body": "PO: 9896\n5 boxes of DV-22 22 mm drain valve\n8 boxes of the elbows we had in spring\nNeeded by 17/11/2026.\n\nThanks\nNoor Sands\nTidewell Property Care",
+  "desk": {
+   "customer": "C-1005",
+   "po": "9896",
+   "item": [
+    "DV-22",
+    "CE-22"
+   ],
+   "quantity": [
+    50,
+    200
+   ],
+   "date": "2026-11-17"
+  }
+ },
+ {
+  "id": "N-050",
+  "batch": 1,
+  "received": "2026-11-12",
+  "from": "kim.marlow@marlowkitchens.example",
+  "subject": "Order",
+  "body": "Morning, can you send us 75 off IB 15 15 mm brass isolating valve? Purchase order 6876. Needed by 26/11/2026.\n\nThanks\nKim Marlow\nMarlow Kitchens",
+  "desk": {
+   "customer": "C-1008",
+   "po": "6876",
+   "item": [
+    "IB-15"
+   ],
+   "quantity": [
+    75
+   ],
+   "date": "2026-11-26"
+  }
+ },
+ {
+  "id": "N-051",
+  "batch": 1,
+  "received": "2026-11-12",
+  "from": "dana.pell@oakham.example",
+  "subject": "Order please",
+  "body": "6244 is our number for this\n75 pcs CE-22\nNeeded by 24/11/2026.\n\nThanks\nDana Pell\nOakham Mechanical York",
+  "desk": {
+   "customer": "C-1004",
+   "po": "6244",
+   "item": [
+    "CE-22"
+   ],
+   "quantity": [
+    75
+   ],
+   "date": "2026-11-24"
+  }
+ },
+ {
+  "id": "N-052",
+  "batch": 1,
+  "received": "2026-11-13",
+  "from": "ash.fenwick@fenwickgas.example",
+  "subject": "New order",
+  "body": "our ref 6621\n6 boxes BV-15\none box of RD-2215\nNeeded by the last working day of this month.\n\nThanks\nAsh Fenwick\nFenwick Gas Services",
+  "desk": {
+   "customer": "C-1010",
+   "po": "6621",
+   "item": [
+    "BV-15",
+    "RD-2215"
+   ],
+   "quantity": [
+    60,
+    25
+   ],
+   "date": "2026-11-30"
+  }
+ },
+ {
+  "id": "N-053",
+  "batch": 1,
+  "received": "2026-11-13",
+  "from": "jo.tait@brightwater.example",
+  "subject": "Order please",
+  "body": "PO 8678/4\n3 boxes PE-22\na dozen HC-22\nNeeded by 23 November.\n\nThanks\nJo Tait\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "8678/4",
+   "item": [
+    "PE-22",
+    "HC-22"
+   ],
+   "quantity": [
+    30,
+    12
+   ],
+   "date": "2026-11-23"
+  }
+ },
+ {
+  "id": "N-054",
+  "batch": 1,
+  "received": "2026-11-13",
+  "from": "jude.calder@calder.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 10 packs of 10 CC-15\n\nPO 4170\nNeeded by the end of next week.\n\nThanks\nJude Calder\nCalder Site Services",
+  "desk": {
+   "customer": "C-1012",
+   "po": "4170",
+   "item": [
+    "CC-15"
+   ],
+   "quantity": [
+    100
+   ],
+   "date": "2026-11-20"
+  }
+ },
+ {
+  "id": "N-055",
+  "batch": 1,
+  "received": "2026-11-13",
+  "from": "chris.dunmore@larkfield.example",
+  "subject": "Order please",
+  "body": "Hi,\n\nPlease send:\n- 8 boxes of CT-22\n\nPO 4091/8\nNeeded by 26 November.\n\nThanks\nChris Dunmore\nLarkfield Schools Trust",
+  "desk": {
+   "customer": "C-1006",
+   "po": "4091/8",
+   "item": [
+    "CT-22"
+   ],
+   "quantity": [
+    160
+   ],
+   "date": "2026-11-26"
+  }
+ },
+ {
+  "id": "N-056",
+  "batch": 1,
+  "received": "2026-11-13",
+  "from": "casey.lindt@harlowfitout.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- five boxes PE-15\n- 2 boxes CT-22\n\nour ref 7371/3\nNeeded by 11/24.\n\nThanks\nCasey Lindt\nHarlow Retail Fit-out",
+  "desk": {
+   "customer": "C-1013",
+   "po": "7371/3",
+   "item": [
+    "PE-15",
+    "CT-22"
+   ],
+   "quantity": [
+    50,
+    40
+   ],
+   "date": "2026-11-24"
+  }
+ },
+ {
+  "id": "N-057",
+  "batch": 1,
+  "received": "2026-11-13",
+  "from": "noor.sands@tidewell.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us 10 boxes of BE-15? PO: 6871/1. Needed by 23/11/2026.\n\nThanks\nNoor Sands\nTidewell Property Care",
+  "desk": {
+   "customer": "C-1005",
+   "po": "6871/1",
+   "item": [
+    "BE-15"
+   ],
+   "quantity": [
+    200
+   ],
+   "date": "2026-11-23"
+  }
+ },
+ {
+  "id": "N-058",
+  "batch": 1,
+  "received": "2026-11-13",
+  "from": "ash.fenwick@fenwickgas.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- a dozen BV-15\n- eight boxes 22 mm copper elbow\n\nOrder number F5659\nNeeded by 20 November.\n\nThanks\nAsh Fenwick\nFenwick Gas Services",
+  "desk": {
+   "customer": "C-1010",
+   "po": "F5659",
+   "item": [
+    "BV-15",
+    "CE-22"
+   ],
+   "quantity": [
+    12,
+    200
+   ],
+   "date": "2026-11-20"
+  }
+ },
+ {
+  "id": "N-059",
+  "batch": 1,
+  "received": "2026-11-13",
+  "from": "jude.calder@calder.example",
+  "subject": "Order please",
+  "body": "Hi,\n\nPlease send:\n- 80 x 22 mm copper coupling\n- 6 boxes IV-15\n\nPO: 5258\nNeeded by 24 November.\n\nThanks\nJude Calder\nCalder Site Services",
+  "desk": {
+   "customer": "C-1012",
+   "po": "5258",
+   "item": [
+    "CC-22",
+    "IV-15"
+   ],
+   "quantity": [
+    80,
+    60
+   ],
+   "date": "2026-11-24"
+  }
+ },
+ {
+  "id": "N-060",
+  "batch": 1,
+  "received": "2026-11-16",
+  "from": "lee.hobbs@tidewell.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us 20 x BE 15? Purchase order 6625. Needed by 27/11/2026.\n\nThanks\nLee Hobbs\nTidewell Property Care",
+  "desk": {
+   "customer": "C-1005",
+   "po": "6625",
+   "item": [
+    "BE-15"
+   ],
+   "quantity": [
+    20
+   ],
+   "date": "2026-11-27"
+  }
+ },
+ {
+  "id": "N-061",
+  "batch": 1,
+  "received": "2026-11-16",
+  "from": "jo.tait@brightwater.example",
+  "subject": "New order",
+  "body": "Morning, can you send us four boxes 15 mm copper tee? PO: 4152/3. Needed by 23/11/2026.\n\nThanks\nJo Tait\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "4152/3",
+   "item": [
+    "CT-15"
+   ],
+   "quantity": [
+    80
+   ],
+   "date": "2026-11-23"
+  }
+ },
+ {
+  "id": "N-062",
+  "batch": 1,
+  "received": "2026-11-16",
+  "from": "jo.tait@brightwater.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- 50 off of the elbows we had in spring\n- 2 boxes of BV-15\n\nPO B9187\nNeeded by 23/11.\n\nThanks\nJo Tait\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "B9187",
+   "item": [
+    "CE-22",
+    "IV-15"
+   ],
+   "quantity": [
+    50,
+    20
+   ],
+   "date": "2026-11-23"
+  }
+ },
+ {
+  "id": "N-063",
+  "batch": 1,
+  "received": "2026-11-16",
+  "from": "ali.crewe@oakham.example",
+  "subject": "Order please",
+  "body": "P.O. no. O8012\n80 x 15mm copper elbow\nNeeded by 26 November.\n\nThanks\nAli Crewe\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1003",
+   "po": "O8012",
+   "item": [
+    "CE-15"
+   ],
+   "quantity": [
+    80
+   ],
+   "date": "2026-11-26"
+  }
+ },
+ {
+  "id": "N-064",
+  "batch": 1,
+  "received": "2026-11-16",
+  "from": "jude.calder@calder.example",
+  "subject": "New order",
+  "body": "Hi,\n\nPlease send:\n- four boxes 28mm copper coupling\n\nPO 5075/7\nNo rush, next van is fine.\n\nThanks\nJude Calder\nCalder Site Services",
+  "desk": {
+   "customer": "C-1012",
+   "po": "5075/7",
+   "item": [
+    "CC-28"
+   ],
+   "quantity": [
+    200
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "N-065",
+  "batch": 1,
+  "received": "2026-11-16",
+  "from": "alex.penrose@postbox.example",
+  "subject": "Order please",
+  "body": "Hi,\n\nPlease send:\n- 50 pcs PE-22\n- 40 pcs 12 mm thread tape\n\nPO P9343\nAs soon as you can please.\n\nThanks\nAlex Penrose\nPenrose Plumbing",
+  "desk": {
+   "customer": "C-1007",
+   "po": "P9343",
+   "item": [
+    "PE-22",
+    "TF-12"
+   ],
+   "quantity": [
+    50,
+    40
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "N-066",
+  "batch": 1,
+  "received": "2026-11-17",
+  "from": "casey.lindt@harlowfitout.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- 1 box IV-15\n\nOrder number H5127\nNeeded by 11/23.\n\nThanks\nCasey Lindt\nHarlow Retail Fit-out",
+  "desk": {
+   "customer": "C-1013",
+   "po": "H5127",
+   "item": [
+    "IV-15"
+   ],
+   "quantity": [
+    10
+   ],
+   "date": "2026-11-23"
+  }
+ },
+ {
+  "id": "N-067",
+  "batch": 1,
+  "received": "2026-11-17",
+  "from": "ash.fenwick@fenwickgas.example",
+  "subject": "Materials for site",
+  "body": "PO: 4673/1 (replaces PO 4387)\n75 off PC-15\n8 boxes of PC-15\nNeeded by 20/11/2026.\n\nThanks\nAsh Fenwick\nFenwick Gas Services",
+  "desk": {
+   "customer": "C-1010",
+   "po": "4673/1",
+   "item": [
+    "PC-15",
+    "PC-15"
+   ],
+   "quantity": [
+    75,
+    800
+   ],
+   "date": "2026-11-20"
+  }
+ },
+ {
+  "id": "N-068",
+  "batch": 1,
+  "received": "2026-11-17",
+  "from": "ash.fenwick@fenwickgas.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us 60 off BV-15? PO: F5460 (replaces PO 5177). \n\nThanks\nAsh Fenwick\nFenwick Gas Services",
+  "desk": {
+   "customer": "C-1010",
+   "po": "F5460",
+   "item": [
+    "BV-15"
+   ],
+   "quantity": [
+    60
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "N-069",
+  "batch": 1,
+  "received": "2026-11-17",
+  "from": "alex.penrose@postbox.example",
+  "subject": "Order please",
+  "body": "PO 8103\n1 box 22 mm plastic pipe clip\nNeeded by 3 December.\n\nThanks\nAlex Penrose\nPenrose Plumbing",
+  "desk": {
+   "customer": "C-1007",
+   "po": "8103",
+   "item": [
+    "PC-22"
+   ],
+   "quantity": [
+    100
+   ],
+   "date": "2026-12-03"
+  }
+ },
+ {
+  "id": "N-070",
+  "batch": 1,
+  "received": "2026-11-17",
+  "from": "jo.tait@brightwater.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 80 off BV-15\n\nP.O. no. 8470/7\nNeeded by 27/11.\n\nThanks\nJo Tait\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "8470/7",
+   "item": [
+    "IV-15"
+   ],
+   "quantity": [
+    80
+   ],
+   "date": "2026-11-27"
+  }
+ },
+ {
+  "id": "N-071",
+  "batch": 1,
+  "received": "2026-11-17",
+  "from": "frankie70@postbox.example",
+  "subject": "New order",
+  "body": "Hi,\n\nPlease send:\n- three boxes PE-15 15 mm push-fit elbow\n- 30 off 22 mm chrome isolating valve\n\nPurchase order 8139\nNeeded by 11/23.\n\nThanks\nFrankie Stone\nHarlow Retail Fit-out",
+  "desk": {
+   "customer": "C-1013",
+   "po": "8139",
+   "item": [
+    "PE-15",
+    "IV-22"
+   ],
+   "quantity": [
+    30,
+    30
+   ],
+   "date": "2026-11-23"
+  }
+ },
+ {
+  "id": "N-072",
+  "batch": 1,
+  "received": "2026-11-18",
+  "from": "alex.penrose@postbox.example",
+  "subject": "Order please",
+  "body": "Order number 7165/3\n36 off 28 mm copper coupling\nNeeded by 30 November.\n\nThanks\nAlex Penrose\nPenrose Plumbing",
+  "desk": {
+   "customer": "C-1007",
+   "po": "7165/3",
+   "item": [
+    "CC-28"
+   ],
+   "quantity": [
+    36
+   ],
+   "date": "2026-11-30"
+  }
+ },
+ {
+  "id": "N-073",
+  "batch": 1,
+  "received": "2026-11-19",
+  "from": "dana.pell@oakham.example",
+  "subject": "New order",
+  "body": "Hi,\n\nPlease send:\n- five boxes of the same valves as last time\n- 5 boxes of CT-22\n\nOrder number O6158\nNeeded Monday of next week.\n\nThanks\nDana Pell\nOakham Mechanical York",
+  "desk": {
+   "customer": "C-1004",
+   "po": "O6158",
+   "item": [
+    "BV-22",
+    "CT-22"
+   ],
+   "quantity": [
+    50,
+    100
+   ],
+   "date": "2026-11-23"
+  }
+ },
+ {
+  "id": "N-074",
+  "batch": 1,
+  "received": "2026-11-19",
+  "from": "casey.lindt@harlowfitout.example",
+  "subject": "New order",
+  "body": "Morning, can you send us 10 boxes of the elbows we had in spring? PO 9103. Needed by 12/3.\n\nThanks\nCasey Lindt\nHarlow Retail Fit-out",
+  "desk": {
+   "customer": "C-1013",
+   "po": "9103",
+   "item": [
+    "CE-22"
+   ],
+   "quantity": [
+    250
+   ],
+   "date": "2026-12-03"
+  }
+ },
+ {
+  "id": "N-075",
+  "batch": 1,
+  "received": "2026-11-19",
+  "from": "max.ridge@ridgeway.example",
+  "subject": "Order",
+  "body": "Morning, can you send us 50 x CT28 28 mm copper tee? P.O. no. 9747. Needed by 4/12.\n\nThanks\nMax Ridge\nRidgeway Builders",
+  "desk": {
+   "customer": "C-1011",
+   "po": "9747",
+   "item": [
+    "CT-28"
+   ],
+   "quantity": [
+    50
+   ],
+   "date": "2026-12-04"
+  }
+ },
+ {
+  "id": "N-076",
+  "batch": 1,
+  "received": "2026-11-19",
+  "from": "max.ridge@ridgeway.example",
+  "subject": "Order",
+  "body": "PO: 8253/4\n40 x DV-22 22 mm drain valve\n\n\nThanks\nMax Ridge\nRidgeway Builders",
+  "desk": {
+   "customer": "C-1011",
+   "po": "8253/4",
+   "item": [
+    "DV-22"
+   ],
+   "quantity": [
+    40
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "N-077",
+  "batch": 1,
+  "received": "2026-11-19",
+  "from": "ash.fenwick@fenwickgas.example",
+  "subject": "Order",
+  "body": "Order number F9838\n3 boxes BE-15\n2 boxes DV-22\nNeeded by 23/11/2026.\n\nThanks\nAsh Fenwick\nFenwick Gas Services",
+  "desk": {
+   "customer": "C-1010",
+   "po": "F9838",
+   "item": [
+    "BE-15",
+    "DV-22"
+   ],
+   "quantity": [
+    60,
+    20
+   ],
+   "date": "2026-11-23"
+  }
+ },
+ {
+  "id": "N-078",
+  "batch": 1,
+  "received": "2026-11-19",
+  "from": "kim.marlow@marlowkitchens.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- 2 boxes of 28 mm lever ball valve\n\nOrder number 4329\nNeeded Wednesday of next week.\n\nThanks\nKim Marlow\nMarlow Kitchens",
+  "desk": {
+   "customer": "C-1008",
+   "po": "4329",
+   "item": [
+    "BV-28"
+   ],
+   "quantity": [
+    20
+   ],
+   "date": "2026-11-25"
+  }
+ },
+ {
+  "id": "N-079",
+  "batch": 1,
+  "received": "2026-11-20",
+  "from": "casey.lindt@harlowfitout.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us 1 box of the elbows we had in spring? PO: H9318. Needed by 12/1.\n\nThanks\nCasey Lindt\nHarlow Retail Fit-out",
+  "desk": {
+   "customer": "C-1013",
+   "po": "H9318",
+   "item": [
+    "CE-22"
+   ],
+   "quantity": [
+    25
+   ],
+   "date": "2026-12-01"
+  }
+ },
+ {
+  "id": "N-080",
+  "batch": 1,
+  "received": "2026-11-20",
+  "from": "sam.orme@brightwater.example",
+  "subject": "New order",
+  "body": "PO 9069/7\n50 pcs BV-15\n\n\nThanks\nSam Orme\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "9069/7",
+   "item": [
+    "IV-15"
+   ],
+   "quantity": [
+    50
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "N-081",
+  "batch": 1,
+  "received": "2026-11-20",
+  "from": "jo.tait@brightwater.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us 2 boxes of BV-15? PO 4231. Needed by 30/11.\n\nThanks\nJo Tait\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "4231",
+   "item": [
+    "IV-15"
+   ],
+   "quantity": [
+    20
+   ],
+   "date": "2026-11-30"
+  }
+ },
+ {
+  "id": "N-082",
+  "batch": 1,
+  "received": "2026-11-23",
+  "from": "ash.fenwick@fenwickgas.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us 2 packs of 5 15 mm lever ball valve and 80 off 22mm copper tee? PO F9805. Needed by 2/12.\n\nThanks\nAsh Fenwick\nFenwick Gas Services",
+  "desk": {
+   "customer": "C-1010",
+   "po": "F9805",
+   "item": [
+    "BV-15",
+    "CT-22"
+   ],
+   "quantity": [
+    10,
+    80
+   ],
+   "date": "2026-12-02"
+  }
+ },
+ {
+  "id": "N-083",
+  "batch": 1,
+  "received": "2026-11-23",
+  "from": "jo.tait@brightwater.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 18 x of the elbows we had in spring\n\nPurchase order 9824\nNeeded by 3 December.\n\nThanks\nJo Tait\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "9824",
+   "item": [
+    "CE-22"
+   ],
+   "quantity": [
+    18
+   ],
+   "date": "2026-12-03"
+  }
+ },
+ {
+  "id": "N-084",
+  "batch": 1,
+  "received": "2026-11-23",
+  "from": "robin.vane@kessel.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- 2 packs of 10 PC 22 22 mm plastic pipe clip\n\nPO K5621\n\n\nThanks\nRobin Vane\nKessel Bathrooms",
+  "desk": {
+   "customer": "C-1002",
+   "po": "K5621",
+   "item": [
+    "PC-22"
+   ],
+   "quantity": [
+    20
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "N-085",
+  "batch": 1,
+  "received": "2026-11-23",
+  "from": "noor.sands@tidewell.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 5 boxes of CT-22\n\nT9076 is our number for this\nNeeded by the last working day of this month.\n\nThanks\nNoor Sands\nTidewell Property Care",
+  "desk": {
+   "customer": "C-1005",
+   "po": "T9076",
+   "item": [
+    "CT-22"
+   ],
+   "quantity": [
+    100
+   ],
+   "date": "2026-11-30"
+  }
+ },
+ {
+  "id": "N-086",
+  "batch": 1,
+  "received": "2026-11-23",
+  "from": "casey.lindt@harlowfitout.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- 40 off BE-22\n- five boxes of IV15 15 mm chrome isolating valve\n\nPO 8237\nNeeded by 11/30.\n\nThanks\nCasey Lindt\nHarlow Retail Fit-out",
+  "desk": {
+   "customer": "C-1013",
+   "po": "8237",
+   "item": [
+    "BE-22",
+    "IV-15"
+   ],
+   "quantity": [
+    40,
+    50
+   ],
+   "date": "2026-11-30"
+  }
+ },
+ {
+  "id": "N-087",
+  "batch": 1,
+  "received": "2026-11-23",
+  "from": "jude.calder@calder.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 60 x CC-22\n- 2 boxes 22 to 15 mm copper reducer\n\nPO: C7819\nNeeded by 7/12.\n\nThanks\nJude Calder\nCalder Site Services",
+  "desk": {
+   "customer": "C-1012",
+   "po": "C7819",
+   "item": [
+    "CC-22",
+    "RD-2215"
+   ],
+   "quantity": [
+    60,
+    50
+   ],
+   "date": "2026-12-07"
+  }
+ },
+ {
+  "id": "N-088",
+  "batch": 1,
+  "received": "2026-11-23",
+  "from": "noor.sands@tidewell.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us 1 box PT 15 15 mm push-fit tee? 4078/2 is our number for this. As soon as you can please.\n\nThanks\nNoor Sands\nTidewell Property Care",
+  "desk": {
+   "customer": "C-1005",
+   "po": "4078/2",
+   "item": [
+    "PT-15"
+   ],
+   "quantity": [
+    10
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "N-089",
+  "batch": 1,
+  "received": "2026-11-23",
+  "from": "frankie36@postbox.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us 40 off CE15 15 mm copper elbow? PO 9728/3. Needed by 03/12/2026.\n\nThanks\nFrankie Stone\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1003",
+   "po": "9728/3",
+   "item": [
+    "CE-15"
+   ],
+   "quantity": [
+    40
+   ],
+   "date": "2026-12-03"
+  }
+ },
+ {
+  "id": "N-090",
+  "batch": 1,
+  "received": "2026-11-23",
+  "from": "chris.dunmore@larkfield.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us 80 x CE-22 22 mm copper elbow? PO 9485. Needed by 26/11/2026.\n\nThanks\nChris Dunmore\nLarkfield Schools Trust",
+  "desk": {
+   "customer": "C-1006",
+   "po": "9485",
+   "item": [
+    "CE-22"
+   ],
+   "quantity": [
+    80
+   ],
+   "date": "2026-11-26"
+  }
+ },
+ {
+  "id": "N-091",
+  "batch": 1,
+  "received": "2026-11-24",
+  "from": "drew93@postbox.example",
+  "subject": "New order",
+  "body": "Morning, can you send us one box PT-15? P.O. no. F5571. Needed by 30/11/2026.\n\nThanks\nDrew Cole\nFenwick Gas Services",
+  "desk": {
+   "customer": "C-1010",
+   "po": "F5571",
+   "item": [
+    "PT-15"
+   ],
+   "quantity": [
+    10
+   ],
+   "date": "2026-11-30"
+  }
+ },
+ {
+  "id": "N-092",
+  "batch": 1,
+  "received": "2026-11-24",
+  "from": "dana.pell@oakham.example",
+  "subject": "Order please",
+  "body": "Hi,\n\nPlease send:\n- 20 x PE-22\n\nPO: 5233\nNeeded by 2 December.\n\nThanks\nDana Pell\nOakham Mechanical York",
+  "desk": {
+   "customer": "C-1004",
+   "po": "5233",
+   "item": [
+    "PE-22"
+   ],
+   "quantity": [
+    20
+   ],
+   "date": "2026-12-02"
+  }
+ },
+ {
+  "id": "N-093",
+  "batch": 1,
+  "received": "2026-11-24",
+  "from": "casey.lindt@harlowfitout.example",
+  "subject": "New order",
+  "body": "Hi,\n\nPlease send:\n- 50 x PT-15 15 mm push-fit tee\n\nPO H4694\nNeeded by 12/4.\n\nThanks\nCasey Lindt\nHarlow Retail Fit-out",
+  "desk": {
+   "customer": "C-1013",
+   "po": "H4694",
+   "item": [
+    "PT-15"
+   ],
+   "quantity": [
+    50
+   ],
+   "date": "2026-12-04"
+  }
+ },
+ {
+  "id": "N-094",
+  "batch": 1,
+  "received": "2026-11-24",
+  "from": "alex.penrose@postbox.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- 60 pcs PT-15\n- 6 boxes of IV-22\n\nour ref 9334\nNeeded by 07/12/2026.\n\nThanks\nAlex Penrose\nPenrose Plumbing",
+  "desk": {
+   "customer": "C-1007",
+   "po": "9334",
+   "item": [
+    "PT-15",
+    "IV-22"
+   ],
+   "quantity": [
+    60,
+    60
+   ],
+   "date": "2026-12-07"
+  }
+ },
+ {
+  "id": "N-095",
+  "batch": 1,
+  "received": "2026-11-24",
+  "from": "mia.kessel@kessel.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us 80 off BV-15 15 mm lever ball valve and ten boxes of the same valves as last time? our ref 4504/4. Needed by 30/11/2026.\n\nThanks\nMia Kessel\nKessel Bathrooms",
+  "desk": {
+   "customer": "C-1002",
+   "po": "4504/4",
+   "item": [
+    "BV-15",
+    "BV-22"
+   ],
+   "quantity": [
+    80,
+    100
+   ],
+   "date": "2026-11-30"
+  }
+ },
+ {
+  "id": "N-096",
+  "batch": 1,
+  "received": "2026-11-24",
+  "from": "pat.quill@stanmoor.example",
+  "subject": "Order",
+  "body": "PO 6028\n50 x BV-22 22 mm lever ball valve\nNeeded by 07/12/2026.\n\nThanks\nPat Quill\nStanmoor Housing",
+  "desk": {
+   "customer": "C-1009",
+   "po": "6028",
+   "item": [
+    "BV-22"
+   ],
+   "quantity": [
+    50
+   ],
+   "date": "2026-12-07"
+  }
+ },
+ {
+  "id": "N-097",
+  "batch": 1,
+  "received": "2026-11-24",
+  "from": "casey.lindt@harlowfitout.example",
+  "subject": "Order please",
+  "body": "Hi,\n\nPlease send:\n- 1 box IV-15\n- 10 boxes DV-15 15 mm drain valve\n\nPO: H6886\nNeeded by 12/1.\n\nThanks\nCasey Lindt\nHarlow Retail Fit-out",
+  "desk": {
+   "customer": "C-1013",
+   "po": "H6886",
+   "item": [
+    "IV-15",
+    "DV-15"
+   ],
+   "quantity": [
+    10,
+    100
+   ],
+   "date": "2026-12-01"
+  }
+ },
+ {
+  "id": "N-098",
+  "batch": 1,
+  "received": "2026-11-24",
+  "from": "frankie42@postbox.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us 1 box of the same valves as last time? Order number 9111. Needed by 27 November.\n\nThanks\nFrankie Stone\nOakham Mechanical York",
+  "desk": {
+   "customer": "C-1004",
+   "po": "9111",
+   "item": [
+    "BV-22"
+   ],
+   "quantity": [
+    10
+   ],
+   "date": "2026-11-27"
+  }
+ },
+ {
+  "id": "N-099",
+  "batch": 1,
+  "received": "2026-11-25",
+  "from": "casey.lindt@harlowfitout.example",
+  "subject": "Materials for site",
+  "body": "PO 7603/5\n30 x CE-15\n8 packs of 5 CC-15 15 mm copper coupling\nNeeded by 12/7.\n\nThanks\nCasey Lindt\nHarlow Retail Fit-out",
+  "desk": {
+   "customer": "C-1013",
+   "po": "7603/5",
+   "item": [
+    "CE-15",
+    "CC-15"
+   ],
+   "quantity": [
+    30,
+    40
+   ],
+   "date": "2026-12-07"
+  }
+ },
+ {
+  "id": "N-100",
+  "batch": 1,
+  "received": "2026-11-25",
+  "from": "jude.calder@calder.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- 2 boxes CT-28\n\nOrder number 6464/7\nNeeded by the last working day of this month.\n\nThanks\nJude Calder\nCalder Site Services",
+  "desk": {
+   "customer": "C-1012",
+   "po": "6464/7",
+   "item": [
+    "CT-28"
+   ],
+   "quantity": [
+    40
+   ],
+   "date": "2026-11-30"
+  }
+ },
+ {
+  "id": "N-101",
+  "batch": 1,
+  "received": "2026-11-25",
+  "from": "kim.marlow@marlowkitchens.example",
+  "subject": "New order",
+  "body": "Hi,\n\nPlease send:\n- 18 off DV-15 15 mm drain valve\n\nPO: M4523\nNeeded by 30 November.\n\nThanks\nKim Marlow\nMarlow Kitchens",
+  "desk": {
+   "customer": "C-1008",
+   "po": "M4523",
+   "item": [
+    "DV-15"
+   ],
+   "quantity": [
+    18
+   ],
+   "date": "2026-11-30"
+  }
+ },
+ {
+  "id": "N-102",
+  "batch": 1,
+  "received": "2026-11-25",
+  "from": "ali.crewe@oakham.example",
+  "subject": "Order",
+  "body": "PO 4088 (replaces PO 4066)\n50 off CT-22\nNeeded by 9/12.\n\nThanks\nAli Crewe\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1003",
+   "po": "4088",
+   "item": [
+    "CT-22"
+   ],
+   "quantity": [
+    50
+   ],
+   "date": "2026-12-09"
+  }
+ },
+ {
+  "id": "N-103",
+  "batch": 1,
+  "received": "2026-11-25",
+  "from": "ash.fenwick@fenwickgas.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 12 off HC-22 22 mm hinged pipe clip\n- 1 box BV-15\n\nPO 9125/1\nNeeded by 11/12/2026.\n\nThanks\nAsh Fenwick\nFenwick Gas Services",
+  "desk": {
+   "customer": "C-1010",
+   "po": "9125/1",
+   "item": [
+    "HC-22",
+    "BV-15"
+   ],
+   "quantity": [
+    12,
+    10
+   ],
+   "date": "2026-12-11"
+  }
+ },
+ {
+  "id": "N-104",
+  "batch": 1,
+  "received": "2026-11-25",
+  "from": "jo.tait@brightwater.example",
+  "subject": "Order",
+  "body": "PO: 6256\n40 x BV 15\nNeeded by 3/12.\n\nThanks\nJo Tait\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "6256",
+   "item": [
+    "IV-15"
+   ],
+   "quantity": [
+    40
+   ],
+   "date": "2026-12-03"
+  }
+ },
+ {
+  "id": "N-105",
+  "batch": 1,
+  "received": "2026-11-26",
+  "from": "mia.kessel@kessel.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 5 boxes CT-22\n\nPO K7991\nNeeded by 9/12.\n\nThanks\nMia Kessel\nKessel Bathrooms",
+  "desk": {
+   "customer": "C-1002",
+   "po": "K7991",
+   "item": [
+    "CT-22"
+   ],
+   "quantity": [
+    100
+   ],
+   "date": "2026-12-09"
+  }
+ },
+ {
+  "id": "N-106",
+  "batch": 1,
+  "received": "2026-11-26",
+  "from": "max.ridge@ridgeway.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 30 pcs CT-15 15 mm copper tee\n\nPO 9630/3\nNeeded by the end of next week.\n\nThanks\nMax Ridge\nRidgeway Builders",
+  "desk": {
+   "customer": "C-1011",
+   "po": "9630/3",
+   "item": [
+    "CT-15"
+   ],
+   "quantity": [
+    30
+   ],
+   "date": "2026-12-04"
+  }
+ },
+ {
+  "id": "N-107",
+  "batch": 1,
+  "received": "2026-11-27",
+  "from": "ash.fenwick@fenwickgas.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us 18 off 22 mm drain valve and a dozen CE-22 22 mm copper elbow? our ref F6334. Needed by 07/12/2026.\n\nThanks\nAsh Fenwick\nFenwick Gas Services",
+  "desk": {
+   "customer": "C-1010",
+   "po": "F6334",
+   "item": [
+    "DV-22",
+    "CE-22"
+   ],
+   "quantity": [
+    18,
+    12
+   ],
+   "date": "2026-12-07"
+  }
+ },
+ {
+  "id": "N-108",
+  "batch": 1,
+  "received": "2026-11-27",
+  "from": "casey.lindt@harlowfitout.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us 50 off IV-15 and 5 boxes of BV-28 28 mm lever ball valve? 8200 is our number for this. Needed by 12/9.\n\nThanks\nCasey Lindt\nHarlow Retail Fit-out",
+  "desk": {
+   "customer": "C-1013",
+   "po": "8200",
+   "item": [
+    "IV-15",
+    "BV-28"
+   ],
+   "quantity": [
+    50,
+    50
+   ],
+   "date": "2026-12-09"
+  }
+ },
+ {
+  "id": "N-109",
+  "batch": 1,
+  "received": "2026-11-27",
+  "from": "alex.penrose@postbox.example",
+  "subject": "New order",
+  "body": "Hi,\n\nPlease send:\n- 3 boxes IB-15\n\nPO 8832/1\nNeeded by 14/12.\n\nThanks\nAlex Penrose\nPenrose Plumbing",
+  "desk": {
+   "customer": "C-1007",
+   "po": "8832/1",
+   "item": [
+    "IB-15"
+   ],
+   "quantity": [
+    30
+   ],
+   "date": "2026-12-14"
+  }
+ },
+ {
+  "id": "N-110",
+  "batch": 1,
+  "received": "2026-11-27",
+  "from": "dana.pell@oakham.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- 20 x 15 mm drain valve\n- 4 boxes of HC-15 15 mm hinged pipe clip\n\nPO 8903\nNeeded by 10/12/2026.\n\nThanks\nDana Pell\nOakham Mechanical York",
+  "desk": {
+   "customer": "C-1004",
+   "po": "8903",
+   "item": [
+    "DV-15",
+    "HC-15"
+   ],
+   "quantity": [
+    20,
+    200
+   ],
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "id": "N-111",
+  "batch": 1,
+  "received": "2026-11-27",
+  "from": "chris.dunmore@larkfield.example",
+  "subject": "New order",
+  "body": "Hi,\n\nPlease send:\n- 3 boxes of BE-22 22 mm brass elbow\n\nP.O. no. 8527\nNo rush, next van is fine.\n\nThanks\nChris Dunmore\nLarkfield Schools Trust",
+  "desk": {
+   "customer": "C-1006",
+   "po": "8527",
+   "item": [
+    "BE-22"
+   ],
+   "quantity": [
+    60
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "N-112",
+  "batch": 1,
+  "received": "2026-11-27",
+  "from": "mia.kessel@kessel.example",
+  "subject": "Order please",
+  "body": "our ref K5596\n12 off BV-15\nNeeded by 14/12.\n\nThanks\nMia Kessel\nKessel Bathrooms",
+  "desk": {
+   "customer": "C-1002",
+   "po": "K5596",
+   "item": [
+    "BV-15"
+   ],
+   "quantity": [
+    12
+   ],
+   "date": "2026-12-14"
+  }
+ },
+ {
+  "id": "N-113",
+  "batch": 1,
+  "received": "2026-11-27",
+  "from": "ali.crewe@oakham.example",
+  "subject": "New order",
+  "body": "PO 7296/3\n36 x PC-22 22 mm plastic pipe clip\nNeeded by 8/12.\nPlease put this one on the York branch's account, they are short staffed.\n\nThanks\nAli Crewe\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1004",
+   "po": "7296/3",
+   "item": [
+    "PC-22"
+   ],
+   "quantity": [
+    36
+   ],
+   "date": "2026-12-08"
+  }
+ },
+ {
+  "id": "N-114",
+  "batch": 1,
+  "received": "2026-11-30",
+  "from": "frankie93@postbox.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- 3 boxes of 15 mm lever ball valve\n\nPurchase order 4698/6\n\n\nThanks\nFrankie Stone\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "4698/6",
+   "item": [
+    "BV-15"
+   ],
+   "quantity": [
+    30
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "N-115",
+  "batch": 1,
+  "received": "2026-11-30",
+  "from": "ali.crewe@oakham.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- 4 boxes of DV 22\n- half a box BV22\n\nPO O7402\nNeeded by 9/12.\n\nThanks\nAli Crewe\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1003",
+   "po": "O7402",
+   "item": [
+    "DV-22",
+    "BV-22"
+   ],
+   "quantity": [
+    40,
+    5
+   ],
+   "date": "2026-12-09"
+  }
+ },
+ {
+  "id": "N-116",
+  "batch": 1,
+  "received": "2026-11-30",
+  "from": "kim.marlow@marlowkitchens.example",
+  "subject": "Order please",
+  "body": "M4183 is our number for this\n50 x 22 mm copper tee\nNeeded by 10/12.\n\nThanks\nKim Marlow\nMarlow Kitchens",
+  "desk": {
+   "customer": "C-1008",
+   "po": "M4183",
+   "item": [
+    "CT-22"
+   ],
+   "quantity": [
+    50
+   ],
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "id": "N-117",
+  "batch": 1,
+  "received": "2026-11-30",
+  "from": "jo.tait@brightwater.example",
+  "subject": "New order",
+  "body": "Hi,\n\nPlease send:\n- 30 x BV 15\n\nPO: 5314\nNeeded by 14 December.\n\nThanks\nJo Tait\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "5314",
+   "item": [
+    "IV-15"
+   ],
+   "quantity": [
+    30
+   ],
+   "date": "2026-12-14"
+  }
+ },
+ {
+  "id": "N-118",
+  "batch": 1,
+  "received": "2026-11-30",
+  "from": "robin.vane@kessel.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us 1 box of BV 15 and 75 x BV 15? PO: 5325/3. Needed by 11 December.\n\nThanks\nRobin Vane\nKessel Bathrooms",
+  "desk": {
+   "customer": "C-1002",
+   "po": "5325/3",
+   "item": [
+    "BV-15",
+    "BV-15"
+   ],
+   "quantity": [
+    10,
+    75
+   ],
+   "date": "2026-12-11"
+  }
+ },
+ {
+  "id": "N-119",
+  "batch": 1,
+  "received": "2026-11-30",
+  "from": "max.ridge@ridgeway.example",
+  "subject": "Order",
+  "body": "Morning, can you send us 3 boxes of PE 22 22 mm push-fit elbow and 60 pcs BV 28? PO 4269/5. Needed by 7/12.\n\nThanks\nMax Ridge\nRidgeway Builders",
+  "desk": {
+   "customer": "C-1011",
+   "po": "4269/5",
+   "item": [
+    "PE-22",
+    "BV-28"
+   ],
+   "quantity": [
+    30,
+    60
+   ],
+   "date": "2026-12-07"
+  }
+ },
+ {
+  "id": "N-120",
+  "batch": 1,
+  "received": "2026-11-30",
+  "from": "chris.dunmore@larkfield.example",
+  "subject": "Order please",
+  "body": "Hi,\n\nPlease send:\n- 24 pcs CC28\n\nPO: L7852\nNeeded by 10/12/2026.\n\nThanks\nChris Dunmore\nLarkfield Schools Trust",
+  "desk": {
+   "customer": "C-1006",
+   "po": "L7852",
+   "item": [
+    "CC-28"
+   ],
+   "quantity": [
+    24
+   ],
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "id": "D-001",
+  "batch": 2,
+  "received": "2026-12-01",
+  "from": "billie82@postbox.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 10 boxes BV-15\n\nPO: 7297/3\nNeeded by 8/12.\n\nThanks\nBillie Marsh\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "7297/3",
+   "item": [
+    "IV-15"
+   ],
+   "quantity": [
+    100
+   ],
+   "date": "2026-12-08"
+  }
+ },
+ {
+  "id": "D-002",
+  "batch": 2,
+  "received": "2026-12-01",
+  "from": "kim.marlow@marlowkitchens.example",
+  "subject": "Order please",
+  "body": "PO: 4445\n2 boxes FW-34 3/4 inch fibre washer\n\n\nThanks\nKim Marlow\nMarlow Kitchens",
+  "desk": {
+   "customer": "C-1008",
+   "po": "4445",
+   "item": [
+    "FW-34"
+   ],
+   "quantity": [
+    200
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "D-003",
+  "batch": 2,
+  "received": "2026-12-01",
+  "from": "sam.orme@brightwater.example",
+  "subject": "Order",
+  "body": "Morning, can you send us three boxes 15 mm lever ball valve and 36 x of the usual clips? 5568/5 is our number for this. Needed by the last working day of this month.\n\nThanks\nSam Orme\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "5568/5",
+   "item": [
+    "BV-15",
+    "PC-15"
+   ],
+   "quantity": [
+    30,
+    36
+   ],
+   "date": "2026-12-31"
+  }
+ },
+ {
+  "id": "D-004",
+  "batch": 2,
+  "received": "2026-12-01",
+  "from": "max.ridge@ridgeway.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us 75 off TF-12? our ref 7953/9. Needed by 4 December.\n\nThanks\nMax Ridge\nRidgeway Builders",
+  "desk": {
+   "customer": "C-1011",
+   "po": "7953/9",
+   "item": [
+    "TF-12"
+   ],
+   "quantity": [
+    75
+   ],
+   "date": "2026-12-04"
+  }
+ },
+ {
+  "id": "D-005",
+  "batch": 2,
+  "received": "2026-12-02",
+  "from": "pat.quill@stanmoor.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- 5 boxes of the elbows we had in spring\n\nPO: 9019\nNeeded by 18/12/2026.\n\nThanks\nPat Quill\nStanmoor Housing",
+  "desk": {
+   "customer": "C-1009",
+   "po": "9019",
+   "item": [
+    "CE-22"
+   ],
+   "quantity": [
+    125
+   ],
+   "date": "2026-12-18"
+  }
+ },
+ {
+  "id": "D-006",
+  "batch": 2,
+  "received": "2026-12-02",
+  "from": "kim.marlow@marlowkitchens.example",
+  "subject": "Order please",
+  "body": "Hi,\n\nPlease send:\n- 75 pcs CT22\n\nPO 4076\nNo rush, next van is fine.\n\nThanks\nKim Marlow\nMarlow Kitchens",
+  "desk": {
+   "customer": "C-1008",
+   "po": "4076",
+   "item": [
+    "CT-22"
+   ],
+   "quantity": [
+    75
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "D-007",
+  "batch": 2,
+  "received": "2026-12-02",
+  "from": "chris.dunmore@larkfield.example",
+  "subject": "Materials for site",
+  "body": "8342 is our number for this\n60 off TF 12\nsix boxes CC-22 22 mm copper coupling\n\n\nThanks\nChris Dunmore\nLarkfield Schools Trust",
+  "desk": {
+   "customer": "C-1006",
+   "po": "8342",
+   "item": [
+    "TF-12",
+    "CC-22"
+   ],
+   "quantity": [
+    60,
+    300
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "D-008",
+  "batch": 2,
+  "received": "2026-12-02",
+  "from": "mia.kessel@kessel.example",
+  "subject": "New order",
+  "body": "Morning, can you send us 40 off of the same valves as last time? P.O. no. K9427. Needed by 07/12/2026.\n\nThanks\nMia Kessel\nKessel Bathrooms",
+  "desk": {
+   "customer": "C-1002",
+   "po": "K9427",
+   "item": [
+    "BV-22"
+   ],
+   "quantity": [
+    40
+   ],
+   "date": "2026-12-07"
+  }
+ },
+ {
+  "id": "D-009",
+  "batch": 2,
+  "received": "2026-12-02",
+  "from": "jo.tait@brightwater.example",
+  "subject": "Order please",
+  "body": "Purchase order 6839/1\n1 box of BV-15\nNeeded by 15 December.\n\nThanks\nJo Tait\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "6839/1",
+   "item": [
+    "IV-15"
+   ],
+   "quantity": [
+    10
+   ],
+   "date": "2026-12-15"
+  }
+ },
+ {
+  "id": "D-010",
+  "batch": 2,
+  "received": "2026-12-02",
+  "from": "max.ridge@ridgeway.example",
+  "subject": "Order please",
+  "body": "Hi,\n\nPlease send:\n- 3 boxes DV-15\n\n7260 is our number for this\nNeeded by 18/12.\n\nThanks\nMax Ridge\nRidgeway Builders",
+  "desk": {
+   "customer": "C-1011",
+   "po": "7260",
+   "item": [
+    "DV-15"
+   ],
+   "quantity": [
+    30
+   ],
+   "date": "2026-12-18"
+  }
+ },
+ {
+  "id": "D-011",
+  "batch": 2,
+  "received": "2026-12-02",
+  "from": "dana.pell@oakham.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 6 boxes CT-15 15 mm copper tee\n- half a box BV-22 22 mm lever ball valve\n\nour ref O7300\nNeeded by 17/12/2026.\n\nThanks\nDana Pell\nOakham Mechanical York",
+  "desk": {
+   "customer": "C-1004",
+   "po": "O7300",
+   "item": [
+    "CT-15",
+    "BV-22"
+   ],
+   "quantity": [
+    120,
+    5
+   ],
+   "date": "2026-12-17"
+  }
+ },
+ {
+  "id": "D-012",
+  "batch": 2,
+  "received": "2026-12-03",
+  "from": "max.ridge@ridgeway.example",
+  "subject": "New order",
+  "body": "Order number R4297\n8 boxes IB-15\nNeeded Thursday of next week.\n\nThanks\nMax Ridge\nRidgeway Builders",
+  "desk": {
+   "customer": "C-1011",
+   "po": "R4297",
+   "item": [
+    "IB-15"
+   ],
+   "quantity": [
+    80
+   ],
+   "date": "2026-12-10"
+  }
+ },
+ {
+  "id": "D-013",
+  "batch": 2,
+  "received": "2026-12-03",
+  "from": "jo.tait@brightwater.example",
+  "subject": "New order",
+  "body": "Morning, can you send us a dozen HC-22? Purchase order B4457. Needed by 07/12/2026.\n\nThanks\nJo Tait\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "B4457",
+   "item": [
+    "HC-22"
+   ],
+   "quantity": [
+    12
+   ],
+   "date": "2026-12-07"
+  }
+ },
+ {
+  "id": "D-014",
+  "batch": 2,
+  "received": "2026-12-04",
+  "from": "chris.dunmore@larkfield.example",
+  "subject": "New order",
+  "body": "Morning, can you send us 8 boxes of BE-15 and 4 packs of 20 IB-22 22 mm brass isolating valve? PO: L7995 (replaces PO 7955). Needed by 17/12/2026.\n\nThanks\nChris Dunmore\nLarkfield Schools Trust",
+  "desk": {
+   "customer": "C-1006",
+   "po": "L7995",
+   "item": [
+    "BE-15",
+    "IB-22"
+   ],
+   "quantity": [
+    160,
+    80
+   ],
+   "date": "2026-12-17"
+  }
+ },
+ {
+  "id": "D-015",
+  "batch": 2,
+  "received": "2026-12-04",
+  "from": "jo.tait@brightwater.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 10 boxes of BV-15\n- 24 x BV-15\n\nOrder number B5627\nNeeded by 21 December.\n\nThanks\nJo Tait\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "B5627",
+   "item": [
+    "IV-15",
+    "IV-15"
+   ],
+   "quantity": [
+    100,
+    24
+   ],
+   "date": "2026-12-21"
+  }
+ },
+ {
+  "id": "D-016",
+  "batch": 2,
+  "received": "2026-12-04",
+  "from": "ash.fenwick@fenwickgas.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- 1 box PC-22\n\nOrder number 7782/2\nNeeded by the end of next week.\n\nThanks\nAsh Fenwick\nFenwick Gas Services",
+  "desk": {
+   "customer": "C-1010",
+   "po": "7782/2",
+   "item": [
+    "PC-22"
+   ],
+   "quantity": [
+    100
+   ],
+   "date": "2026-12-11"
+  }
+ },
+ {
+  "id": "D-017",
+  "batch": 2,
+  "received": "2026-12-07",
+  "from": "robin.vane@kessel.example",
+  "subject": "Order please",
+  "body": "PO K7636\n1 box of 15 mm lever ball valve\nNeeded by 16 December.\n\nThanks\nRobin Vane\nKessel Bathrooms",
+  "desk": {
+   "customer": "C-1002",
+   "po": "K7636",
+   "item": [
+    "BV-15"
+   ],
+   "quantity": [
+    10
+   ],
+   "date": "2026-12-16"
+  }
+ },
+ {
+  "id": "D-018",
+  "batch": 2,
+  "received": "2026-12-07",
+  "from": "lee.hobbs@tidewell.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- eight boxes BV-15\n- 2 packs of 5 BV-15 15 mm lever ball valve\n\nPurchase order 7316 (replaces PO 7258)\nNeeded by 15/12/2026.\n\nThanks\nLee Hobbs\nTidewell Property Care",
+  "desk": {
+   "customer": "C-1005",
+   "po": "7316",
+   "item": [
+    "BV-15",
+    "BV-15"
+   ],
+   "quantity": [
+    80,
+    10
+   ],
+   "date": "2026-12-15"
+  }
+ },
+ {
+  "id": "D-019",
+  "batch": 2,
+  "received": "2026-12-07",
+  "from": "toni.beck@stanmoor.example",
+  "subject": "Order",
+  "body": "Morning, can you send us 3 boxes of BE-15 and 2 boxes of BE 22? our ref 5037 (replaces PO 4798). \n\nThanks\nToni Beck\nStanmoor Housing",
+  "desk": {
+   "customer": "C-1009",
+   "po": "5037",
+   "item": [
+    "BE-15",
+    "BE-22"
+   ],
+   "quantity": [
+    60,
+    40
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "D-020",
+  "batch": 2,
+  "received": "2026-12-07",
+  "from": "ali.crewe@oakham.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us 75 off BV-28 28 mm lever ball valve and 3 boxes of 28 mm copper coupling? Purchase order 5237/2. No rush, next van is fine.\n\nThanks\nAli Crewe\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1003",
+   "po": "5237/2",
+   "item": [
+    "BV-28",
+    "CC-28"
+   ],
+   "quantity": [
+    75,
+    150
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "D-021",
+  "batch": 2,
+  "received": "2026-12-08",
+  "from": "jude.calder@calder.example",
+  "subject": "New order",
+  "body": "Hi,\n\nPlease send:\n- 18 off HC-15 15 mm hinged pipe clip\n\nPO: C5069\nNeeded by the end of next week.\n\nThanks\nJude Calder\nCalder Site Services",
+  "desk": {
+   "customer": "C-1012",
+   "po": "C5069",
+   "item": [
+    "HC-15"
+   ],
+   "quantity": [
+    18
+   ],
+   "date": "2026-12-18"
+  }
+ },
+ {
+  "id": "D-022",
+  "batch": 2,
+  "received": "2026-12-08",
+  "from": "ali.crewe@oakham.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us 10 boxes RD-2215 and a dozen 28mm copper elbow? PO: O9362. Needed by 18/12/2026.\n\nThanks\nAli Crewe\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1003",
+   "po": "O9362",
+   "item": [
+    "RD-2215",
+    "CE-28"
+   ],
+   "quantity": [
+    250,
+    12
+   ],
+   "date": "2026-12-18"
+  }
+ },
+ {
+  "id": "D-023",
+  "batch": 2,
+  "received": "2026-12-08",
+  "from": "jude.calder@calder.example",
+  "subject": "Order",
+  "body": "Morning, can you send us 30 x CE-28? Order number C6221. Needed by 21 December.\n\nThanks\nJude Calder\nCalder Site Services",
+  "desk": {
+   "customer": "C-1012",
+   "po": "C6221",
+   "item": [
+    "CE-28"
+   ],
+   "quantity": [
+    30
+   ],
+   "date": "2026-12-21"
+  }
+ },
+ {
+  "id": "D-024",
+  "batch": 2,
+  "received": "2026-12-08",
+  "from": "pat.quill@stanmoor.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us 75 x IV-22? PO 9894/6. Needed by 11 December.\n\nThanks\nPat Quill\nStanmoor Housing",
+  "desk": {
+   "customer": "C-1009",
+   "po": "9894/6",
+   "item": [
+    "IV-22"
+   ],
+   "quantity": [
+    75
+   ],
+   "date": "2026-12-11"
+  }
+ },
+ {
+  "id": "D-025",
+  "batch": 2,
+  "received": "2026-12-08",
+  "from": "pat.quill@stanmoor.example",
+  "subject": "Order",
+  "body": "Morning, can you send us six boxes of BE-22? PO S7254. Needed by 14 December.\n\nThanks\nPat Quill\nStanmoor Housing",
+  "desk": {
+   "customer": "C-1009",
+   "po": "S7254",
+   "item": [
+    "BE-22"
+   ],
+   "quantity": [
+    120
+   ],
+   "date": "2026-12-14"
+  }
+ },
+ {
+  "id": "D-026",
+  "batch": 2,
+  "received": "2026-12-09",
+  "from": "ali.crewe@oakham.example",
+  "subject": "New order",
+  "body": "Hi,\n\nPlease send:\n- 30 x of the usual clips\n\nPO: O7750\nNeeded by 21 December.\n\nThanks\nAli Crewe\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1003",
+   "po": "O7750",
+   "item": [
+    "PC-15"
+   ],
+   "quantity": [
+    30
+   ],
+   "date": "2026-12-21"
+  }
+ },
+ {
+  "id": "D-027",
+  "batch": 2,
+  "received": "2026-12-09",
+  "from": "noor.sands@tidewell.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us 8 boxes of 22mm copper elbow? our ref T9217. Needed by 14 December.\n\nThanks\nNoor Sands\nTidewell Property Care",
+  "desk": {
+   "customer": "C-1005",
+   "po": "T9217",
+   "item": [
+    "CE-22"
+   ],
+   "quantity": [
+    200
+   ],
+   "date": "2026-12-14"
+  }
+ },
+ {
+  "id": "D-028",
+  "batch": 2,
+  "received": "2026-12-09",
+  "from": "dana.pell@oakham.example",
+  "subject": "New order",
+  "body": "PO O5381\n40 off PE-15\n5 boxes of CC-15 15 mm copper coupling\nNo rush, next van is fine.\n\nThanks\nDana Pell\nOakham Mechanical York",
+  "desk": {
+   "customer": "C-1004",
+   "po": "O5381",
+   "item": [
+    "PE-15",
+    "CC-15"
+   ],
+   "quantity": [
+    40,
+    250
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "D-029",
+  "batch": 2,
+  "received": "2026-12-09",
+  "from": "max.ridge@ridgeway.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- a dozen PE-22\n- 4 boxes BE-22\n\nP.O. no. R4563\nNeeded by the end of next week.\n\nThanks\nMax Ridge\nRidgeway Builders",
+  "desk": {
+   "customer": "C-1011",
+   "po": "R4563",
+   "item": [
+    "PE-22",
+    "BE-22"
+   ],
+   "quantity": [
+    12,
+    80
+   ],
+   "date": "2026-12-18"
+  }
+ },
+ {
+  "id": "D-030",
+  "batch": 2,
+  "received": "2026-12-09",
+  "from": "casey.lindt@harlowfitout.example",
+  "subject": "New order",
+  "body": "Hi,\n\nPlease send:\n- six boxes CE-15\n\nPO 4311/3\nNeeded by 12/25.\n\nThanks\nCasey Lindt\nHarlow Retail Fit-out",
+  "desk": {
+   "customer": "C-1013",
+   "po": "4311/3",
+   "item": [
+    "CE-15"
+   ],
+   "quantity": [
+    150
+   ],
+   "date": "2026-12-25"
+  }
+ },
+ {
+  "id": "D-031",
+  "batch": 2,
+  "received": "2026-12-09",
+  "from": "drew27@postbox.example",
+  "subject": "New order",
+  "body": "Morning, can you send us half a box CC-22? PO 7328 (replaces PO 7275). Needed by 12/25.\n\nThanks\nDrew Cole\nHarlow Retail Fit-out",
+  "desk": {
+   "customer": "C-1013",
+   "po": "7328",
+   "item": [
+    "CC-22"
+   ],
+   "quantity": [
+    25
+   ],
+   "date": "2026-12-25"
+  }
+ },
+ {
+  "id": "D-032",
+  "batch": 2,
+  "received": "2026-12-10",
+  "from": "jo.tait@brightwater.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us 36 pcs IB-15 and 10 boxes 22 mm drain valve? PO 9186/6. Needed Monday of next week.\n\nThanks\nJo Tait\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "9186/6",
+   "item": [
+    "IB-15",
+    "DV-22"
+   ],
+   "quantity": [
+    36,
+    100
+   ],
+   "date": "2026-12-14"
+  }
+ },
+ {
+  "id": "D-033",
+  "batch": 2,
+  "received": "2026-12-10",
+  "from": "jude.calder@calder.example",
+  "subject": "New order",
+  "body": "PO 7021\n50 off IV 22 22 mm chrome isolating valve\n1 box CC-28\nNeeded by 28/12.\n\nThanks\nJude Calder\nCalder Site Services",
+  "desk": {
+   "customer": "C-1012",
+   "po": "7021",
+   "item": [
+    "IV-22",
+    "CC-28"
+   ],
+   "quantity": [
+    50,
+    50
+   ],
+   "date": "2026-12-28"
+  }
+ },
+ {
+  "id": "D-034",
+  "batch": 2,
+  "received": "2026-12-10",
+  "from": "lee.hobbs@tidewell.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 18 off 15 mm plastic pipe clip\n- 60 pcs FW-12\n\nOrder number 8887/7\nNeeded by 14/12.\n\nThanks\nLee Hobbs\nTidewell Property Care",
+  "desk": {
+   "customer": "C-1005",
+   "po": "8887/7",
+   "item": [
+    "PC-15",
+    "FW-12"
+   ],
+   "quantity": [
+    18,
+    60
+   ],
+   "date": "2026-12-14"
+  }
+ },
+ {
+  "id": "D-035",
+  "batch": 2,
+  "received": "2026-12-10",
+  "from": "casey.lindt@harlowfitout.example",
+  "subject": "Order",
+  "body": "Order number 9626/9\n50 off CC-15\n24 pcs 22 mm lever ball valve\nNeeded by 12/28.\n\nThanks\nCasey Lindt\nHarlow Retail Fit-out",
+  "desk": {
+   "customer": "C-1013",
+   "po": "9626/9",
+   "item": [
+    "CC-15",
+    "BV-22"
+   ],
+   "quantity": [
+    50,
+    24
+   ],
+   "date": "2026-12-28"
+  }
+ },
+ {
+  "id": "D-036",
+  "batch": 2,
+  "received": "2026-12-10",
+  "from": "mia.kessel@kessel.example",
+  "subject": "Materials for site",
+  "body": "PO 9581/7\n8 boxes 22 mm plastic pipe clip\nNeeded by 14/12/2026.\n\nThanks\nMia Kessel\nKessel Bathrooms",
+  "desk": {
+   "customer": "C-1002",
+   "po": "9581/7",
+   "item": [
+    "PC-22"
+   ],
+   "quantity": [
+    800
+   ],
+   "date": "2026-12-14"
+  }
+ },
+ {
+  "id": "D-037",
+  "batch": 2,
+  "received": "2026-12-10",
+  "from": "pat.quill@stanmoor.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- 24 off of the elbows we had in spring\n\nPO S4111\nAs soon as you can please.\n\nThanks\nPat Quill\nStanmoor Housing",
+  "desk": {
+   "customer": "C-1009",
+   "po": "S4111",
+   "item": [
+    "CE-22"
+   ],
+   "quantity": [
+    24
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "D-038",
+  "batch": 2,
+  "received": "2026-12-10",
+  "from": "mia.kessel@kessel.example",
+  "subject": "Order",
+  "body": "Purchase order 9643/1\n5 boxes of BV 15 15 mm lever ball valve\nNeeded by 21/12.\n\nThanks\nMia Kessel\nKessel Bathrooms",
+  "desk": {
+   "customer": "C-1002",
+   "po": "9643/1",
+   "item": [
+    "BV-15"
+   ],
+   "quantity": [
+    50
+   ],
+   "date": "2026-12-21"
+  }
+ },
+ {
+  "id": "D-039",
+  "batch": 2,
+  "received": "2026-12-11",
+  "from": "sam.orme@brightwater.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 40 pcs BV-15\n\nour ref B9056\nNeeded two weeks from today.\n\nThanks\nSam Orme\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "B9056",
+   "item": [
+    "IV-15"
+   ],
+   "quantity": [
+    40
+   ],
+   "date": "2026-12-25"
+  }
+ },
+ {
+  "id": "D-040",
+  "batch": 2,
+  "received": "2026-12-11",
+  "from": "casey.lindt@harlowfitout.example",
+  "subject": "Order",
+  "body": "Morning, can you send us 6 boxes of PC-15 15 mm plastic pipe clip and a dozen of the same valves as last time? PO: 4976/2. Needed by 12/28.\n\nThanks\nCasey Lindt\nHarlow Retail Fit-out",
+  "desk": {
+   "customer": "C-1013",
+   "po": "4976/2",
+   "item": [
+    "PC-15",
+    "BV-22"
+   ],
+   "quantity": [
+    600,
+    12
+   ],
+   "date": "2026-12-28"
+  }
+ },
+ {
+  "id": "D-041",
+  "batch": 2,
+  "received": "2026-12-11",
+  "from": "billie65@postbox.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us 5 packs of 10 HC 15 15 mm hinged pipe clip and four boxes of CT-15? our ref S7880. As soon as you can please.\n\nThanks\nBillie Marsh\nStanmoor Housing",
+  "desk": {
+   "customer": "C-1009",
+   "po": "S7880",
+   "item": [
+    "HC-15",
+    "CT-15"
+   ],
+   "quantity": [
+    50,
+    80
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "D-042",
+  "batch": 2,
+  "received": "2026-12-14",
+  "from": "max.ridge@ridgeway.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us 75 pcs TF-12? Purchase order 8544/8. Needed by 18/12/2026.\n\nThanks\nMax Ridge\nRidgeway Builders",
+  "desk": {
+   "customer": "C-1011",
+   "po": "8544/8",
+   "item": [
+    "TF-12"
+   ],
+   "quantity": [
+    75
+   ],
+   "date": "2026-12-18"
+  }
+ },
+ {
+  "id": "D-043",
+  "batch": 2,
+  "received": "2026-12-14",
+  "from": "noor.sands@tidewell.example",
+  "subject": "Order please",
+  "body": "Hi,\n\nPlease send:\n- 12 off BV-15 15 mm lever ball valve\n- 75 pcs HC 15 15 mm hinged pipe clip\n\nPO T6734\nNeeded by 23/12/2026.\n\nThanks\nNoor Sands\nTidewell Property Care",
+  "desk": {
+   "customer": "C-1005",
+   "po": "T6734",
+   "item": [
+    "BV-15",
+    "HC-15"
+   ],
+   "quantity": [
+    12,
+    75
+   ],
+   "date": "2026-12-23"
+  }
+ },
+ {
+  "id": "D-044",
+  "batch": 2,
+  "received": "2026-12-14",
+  "from": "casey.lindt@harlowfitout.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- one box IB-22 22 mm brass isolating valve\n\nPO: 9653/7\nNeeded by 12/22.\n\nThanks\nCasey Lindt\nHarlow Retail Fit-out",
+  "desk": {
+   "customer": "C-1013",
+   "po": "9653/7",
+   "item": [
+    "IB-22"
+   ],
+   "quantity": [
+    10
+   ],
+   "date": "2026-12-22"
+  }
+ },
+ {
+  "id": "D-045",
+  "batch": 2,
+  "received": "2026-12-14",
+  "from": "ali.crewe@oakham.example",
+  "subject": "New order",
+  "body": "P.O. no. O9714\n20 off BV28\nNeeded by 21/12.\n\nThanks\nAli Crewe\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1003",
+   "po": "O9714",
+   "item": [
+    "BV-28"
+   ],
+   "quantity": [
+    20
+   ],
+   "date": "2026-12-21"
+  }
+ },
+ {
+  "id": "D-046",
+  "batch": 2,
+  "received": "2026-12-14",
+  "from": "chris.dunmore@larkfield.example",
+  "subject": "New order",
+  "body": "PO: 8085/9\nhalf a box 12 mm thread tape\nNo rush, next van is fine.\n\nThanks\nChris Dunmore\nLarkfield Schools Trust",
+  "desk": {
+   "customer": "C-1006",
+   "po": "8085/9",
+   "item": [
+    "TF-12"
+   ],
+   "quantity": [
+    6
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "D-047",
+  "batch": 2,
+  "received": "2026-12-14",
+  "from": "alex.penrose@postbox.example",
+  "subject": "Materials for site",
+  "body": "PO: 6481/3\n75 x 15 mm chrome isolating valve\nAs soon as you can please.\n\nThanks\nAlex Penrose\nPenrose Plumbing",
+  "desk": {
+   "customer": "C-1007",
+   "po": "6481/3",
+   "item": [
+    "IV-15"
+   ],
+   "quantity": [
+    75
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "D-048",
+  "batch": 2,
+  "received": "2026-12-14",
+  "from": "jude.calder@calder.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us a dozen CC 22 22 mm copper coupling? P.O. no. C9175. Needed by 29/12/2026.\n\nThanks\nJude Calder\nCalder Site Services",
+  "desk": {
+   "customer": "C-1012",
+   "po": "C9175",
+   "item": [
+    "CC-22"
+   ],
+   "quantity": [
+    12
+   ],
+   "date": "2026-12-29"
+  }
+ },
+ {
+  "id": "D-049",
+  "batch": 2,
+  "received": "2026-12-14",
+  "from": "ali.crewe@oakham.example",
+  "subject": "New order",
+  "body": "PO: 7346/2\n50 x of the usual clips\nNeeded by 29 December.\nPlease put this one on the York branch's account, they are short staffed.\n\nThanks\nAli Crewe\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1004",
+   "po": "7346/2",
+   "item": [
+    "PC-15"
+   ],
+   "quantity": [
+    50
+   ],
+   "date": "2026-12-29"
+  }
+ },
+ {
+  "id": "D-050",
+  "batch": 2,
+  "received": "2026-12-14",
+  "from": "casey.lindt@harlowfitout.example",
+  "subject": "Materials for site",
+  "body": "PO H7843\n36 x CE-15\nNeeded by 12/18.\n\nThanks\nCasey Lindt\nHarlow Retail Fit-out",
+  "desk": {
+   "customer": "C-1013",
+   "po": "H7843",
+   "item": [
+    "CE-15"
+   ],
+   "quantity": [
+    36
+   ],
+   "date": "2026-12-18"
+  }
+ },
+ {
+  "id": "D-051",
+  "batch": 2,
+  "received": "2026-12-15",
+  "from": "dana.pell@oakham.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- 50 off TF-12 12 mm thread tape\n- five boxes of the elbows we had in spring\n\nOrder number 7906/5\nNeeded by 28/12.\n\nThanks\nDana Pell\nOakham Mechanical York",
+  "desk": {
+   "customer": "C-1004",
+   "po": "7906/5",
+   "item": [
+    "TF-12",
+    "CE-22"
+   ],
+   "quantity": [
+    50,
+    125
+   ],
+   "date": "2026-12-28"
+  }
+ },
+ {
+  "id": "D-052",
+  "batch": 2,
+  "received": "2026-12-15",
+  "from": "casey.lindt@harlowfitout.example",
+  "subject": "Order please",
+  "body": "PO 7115/3\n8 boxes of IV-15 15 mm chrome isolating valve\nNeeded by 12/21.\n\nThanks\nCasey Lindt\nHarlow Retail Fit-out",
+  "desk": {
+   "customer": "C-1013",
+   "po": "7115/3",
+   "item": [
+    "IV-15"
+   ],
+   "quantity": [
+    80
+   ],
+   "date": "2026-12-21"
+  }
+ },
+ {
+  "id": "D-053",
+  "batch": 2,
+  "received": "2026-12-15",
+  "from": "ash.fenwick@fenwickgas.example",
+  "subject": "Materials for site",
+  "body": "PO: 4647\n6 boxes of the elbows we had in spring\n\n\nThanks\nAsh Fenwick\nFenwick Gas Services",
+  "desk": {
+   "customer": "C-1010",
+   "po": "4647",
+   "item": [
+    "CE-22"
+   ],
+   "quantity": [
+    150
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "D-054",
+  "batch": 2,
+  "received": "2026-12-15",
+  "from": "max.ridge@ridgeway.example",
+  "subject": "Order",
+  "body": "PO: 7575/1\n2 boxes of CT-22\nNeeded by the last working day of this month.\n\nThanks\nMax Ridge\nRidgeway Builders",
+  "desk": {
+   "customer": "C-1011",
+   "po": "7575/1",
+   "item": [
+    "CT-22"
+   ],
+   "quantity": [
+    40
+   ],
+   "date": "2026-12-31"
+  }
+ },
+ {
+  "id": "D-055",
+  "batch": 2,
+  "received": "2026-12-15",
+  "from": "jo.tait@brightwater.example",
+  "subject": "Materials for site",
+  "body": "our ref 7340\ntwo boxes BV-15\nNeeded by 30 December.\n\nThanks\nJo Tait\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "7340",
+   "item": [
+    "IV-15"
+   ],
+   "quantity": [
+    20
+   ],
+   "date": "2026-12-30"
+  }
+ },
+ {
+  "id": "D-056",
+  "batch": 2,
+  "received": "2026-12-15",
+  "from": "jude.calder@calder.example",
+  "subject": "New order",
+  "body": "Morning, can you send us 5 boxes of IV-15 and 2 boxes of BE-15 15 mm brass elbow? our ref 7744/3. Needed by 28/12.\n\nThanks\nJude Calder\nCalder Site Services",
+  "desk": {
+   "customer": "C-1012",
+   "po": "7744/3",
+   "item": [
+    "IV-15",
+    "BE-15"
+   ],
+   "quantity": [
+    50,
+    40
+   ],
+   "date": "2026-12-28"
+  }
+ },
+ {
+  "id": "D-057",
+  "batch": 2,
+  "received": "2026-12-15",
+  "from": "billie47@postbox.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- half a box 15mm copper elbow\n\n4570/3 is our number for this\nNeeded by 31/12.\n\nThanks\nBillie Marsh\nKessel Bathrooms",
+  "desk": {
+   "customer": "C-1002",
+   "po": "4570/3",
+   "item": [
+    "CE-15"
+   ],
+   "quantity": [
+    12
+   ],
+   "date": "2026-12-31"
+  }
+ },
+ {
+  "id": "D-058",
+  "batch": 2,
+  "received": "2026-12-15",
+  "from": "noor.sands@tidewell.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 8 packs of 20 DV15\n- 3 boxes 15 mm copper tee\n\nPO T8956\nNeeded by 30 December.\n\nThanks\nNoor Sands\nTidewell Property Care",
+  "desk": {
+   "customer": "C-1005",
+   "po": "T8956",
+   "item": [
+    "DV-15",
+    "CT-15"
+   ],
+   "quantity": [
+    160,
+    60
+   ],
+   "date": "2026-12-30"
+  }
+ },
+ {
+  "id": "D-059",
+  "batch": 2,
+  "received": "2026-12-16",
+  "from": "toni.beck@stanmoor.example",
+  "subject": "Order",
+  "body": "PO S6162\n3 boxes PE22\n18 x HC 22 22 mm hinged pipe clip\nNeeded by 01/01/2027.\n\nThanks\nToni Beck\nStanmoor Housing",
+  "desk": {
+   "customer": "C-1009",
+   "po": "S6162",
+   "item": [
+    "PE-22",
+    "HC-22"
+   ],
+   "quantity": [
+    30,
+    18
+   ],
+   "date": "2027-01-01"
+  }
+ },
+ {
+  "id": "D-060",
+  "batch": 2,
+  "received": "2026-12-16",
+  "from": "kim.marlow@marlowkitchens.example",
+  "subject": "Order please",
+  "body": "Hi,\n\nPlease send:\n- 4 boxes CE-28\n\nPO 8521/6\nNeeded by 01/01/2027.\n\nThanks\nKim Marlow\nMarlow Kitchens",
+  "desk": {
+   "customer": "C-1008",
+   "po": "8521/6",
+   "item": [
+    "CE-28"
+   ],
+   "quantity": [
+    100
+   ],
+   "date": "2027-01-01"
+  }
+ },
+ {
+  "id": "D-061",
+  "batch": 2,
+  "received": "2026-12-16",
+  "from": "ali.crewe@oakham.example",
+  "subject": "New order",
+  "body": "Morning, can you send us 3 boxes of 15 mm plastic push fit tee? 6074 is our number for this (replaces PO 5954). Needed by 25/12.\n\nThanks\nAli Crewe\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1003",
+   "po": "6074",
+   "item": [
+    "PT-15"
+   ],
+   "quantity": [
+    30
+   ],
+   "date": "2026-12-25"
+  }
+ },
+ {
+  "id": "D-062",
+  "batch": 2,
+  "received": "2026-12-16",
+  "from": "jo.tait@brightwater.example",
+  "subject": "New order",
+  "body": "Morning, can you send us 1 box BV15? PO 9863. Needed by 23 December.\n\nThanks\nJo Tait\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "9863",
+   "item": [
+    "IV-15"
+   ],
+   "quantity": [
+    10
+   ],
+   "date": "2026-12-23"
+  }
+ },
+ {
+  "id": "D-063",
+  "batch": 2,
+  "received": "2026-12-17",
+  "from": "frankie81@postbox.example",
+  "subject": "Order please",
+  "body": "Hi,\n\nPlease send:\n- a dozen FW-34\n\nPO 9605\nNeeded by 30 December.\n\nThanks\nFrankie Stone\nStanmoor Housing",
+  "desk": {
+   "customer": "C-1009",
+   "po": "9605",
+   "item": [
+    "FW-34"
+   ],
+   "quantity": [
+    12
+   ],
+   "date": "2026-12-30"
+  }
+ },
+ {
+  "id": "D-064",
+  "batch": 2,
+  "received": "2026-12-17",
+  "from": "sam.orme@brightwater.example",
+  "subject": "Order please",
+  "body": "Hi,\n\nPlease send:\n- 2 packs of 5 BV-15\n\nOrder number 6105/1\nNeeded by 28/12/2026.\n\nThanks\nSam Orme\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "6105/1",
+   "item": [
+    "IV-15"
+   ],
+   "quantity": [
+    10
+   ],
+   "date": "2026-12-28"
+  }
+ },
+ {
+  "id": "D-065",
+  "batch": 2,
+  "received": "2026-12-17",
+  "from": "sam.orme@brightwater.example",
+  "subject": "Order",
+  "body": "Morning, can you send us 36 pcs 15 mm lever ball valve? P.O. no. B5785 (replaces PO 5667). Needed by 21/12/2026.\n\nThanks\nSam Orme\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "B5785",
+   "item": [
+    "BV-15"
+   ],
+   "quantity": [
+    36
+   ],
+   "date": "2026-12-21"
+  }
+ },
+ {
+  "id": "D-066",
+  "batch": 2,
+  "received": "2026-12-17",
+  "from": "chris.dunmore@larkfield.example",
+  "subject": "Order",
+  "body": "Morning, can you send us 24 x 15 mm push-fit tee? P.O. no. L7807. Needed by 21/12/2026.\n\nThanks\nChris Dunmore\nLarkfield Schools Trust",
+  "desk": {
+   "customer": "C-1006",
+   "po": "L7807",
+   "item": [
+    "PT-15"
+   ],
+   "quantity": [
+    24
+   ],
+   "date": "2026-12-21"
+  }
+ },
+ {
+  "id": "D-067",
+  "batch": 2,
+  "received": "2026-12-17",
+  "from": "max.ridge@ridgeway.example",
+  "subject": "New order",
+  "body": "Morning, can you send us 30 off PE22? our ref R8896. Needed by 04/01/2027.\n\nThanks\nMax Ridge\nRidgeway Builders",
+  "desk": {
+   "customer": "C-1011",
+   "po": "R8896",
+   "item": [
+    "PE-22"
+   ],
+   "quantity": [
+    30
+   ],
+   "date": "2027-01-04"
+  }
+ },
+ {
+  "id": "D-068",
+  "batch": 2,
+  "received": "2026-12-18",
+  "from": "pat.quill@stanmoor.example",
+  "subject": "Order",
+  "body": "Morning, can you send us 4 boxes of BE-15 15 mm brass elbow? PO 4747/5. Needed by 28/12.\n\nThanks\nPat Quill\nStanmoor Housing",
+  "desk": {
+   "customer": "C-1009",
+   "po": "4747/5",
+   "item": [
+    "BE-15"
+   ],
+   "quantity": [
+    80
+   ],
+   "date": "2026-12-28"
+  }
+ },
+ {
+  "id": "D-069",
+  "batch": 2,
+  "received": "2026-12-18",
+  "from": "kim.marlow@marlowkitchens.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- 5 boxes of IB-22\n\nPO: 8452\nNeeded by 31/12/2026.\n\nThanks\nKim Marlow\nMarlow Kitchens",
+  "desk": {
+   "customer": "C-1008",
+   "po": "8452",
+   "item": [
+    "IB-22"
+   ],
+   "quantity": [
+    50
+   ],
+   "date": "2026-12-31"
+  }
+ },
+ {
+  "id": "D-070",
+  "batch": 2,
+  "received": "2026-12-18",
+  "from": "lee.hobbs@tidewell.example",
+  "subject": "Order please",
+  "body": "PO T7876\n75 off 15mm copper coupling\n10 boxes of HC-15 15 mm hinged pipe clip\nNeeded by 4/1.\n\nThanks\nLee Hobbs\nTidewell Property Care",
+  "desk": {
+   "customer": "C-1005",
+   "po": "T7876",
+   "item": [
+    "CC-15",
+    "HC-15"
+   ],
+   "quantity": [
+    75,
+    500
+   ],
+   "date": "2027-01-04"
+  }
+ },
+ {
+  "id": "D-071",
+  "batch": 2,
+  "received": "2026-12-18",
+  "from": "ali.crewe@oakham.example",
+  "subject": "New order",
+  "body": "Morning, can you send us 24 x CT-22 and 50 x IV-22? PO: O5615. \nPlease put this one on the York branch's account, they are short staffed.\n\nThanks\nAli Crewe\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1004",
+   "po": "O5615",
+   "item": [
+    "CT-22",
+    "IV-22"
+   ],
+   "quantity": [
+    24,
+    50
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "D-072",
+  "batch": 2,
+  "received": "2026-12-18",
+  "from": "dana.pell@oakham.example",
+  "subject": "Order",
+  "body": "PO O7877\nfive boxes CC-28 28 mm copper coupling\nNeeded by 29/12/2026.\n\nThanks\nDana Pell\nOakham Mechanical York",
+  "desk": {
+   "customer": "C-1004",
+   "po": "O7877",
+   "item": [
+    "CC-28"
+   ],
+   "quantity": [
+    250
+   ],
+   "date": "2026-12-29"
+  }
+ },
+ {
+  "id": "D-073",
+  "batch": 2,
+  "received": "2026-12-18",
+  "from": "ali.crewe@oakham.example",
+  "subject": "New order",
+  "body": "Hi,\n\nPlease send:\n- 30 x RD-2215\n- 3 boxes 22 mm lever ball valve\n\nPO 4124/2 (replaces PO 4071)\nNeeded by 25/12.\n\nThanks\nAli Crewe\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1003",
+   "po": "4124/2",
+   "item": [
+    "RD-2215",
+    "BV-22"
+   ],
+   "quantity": [
+    30,
+    30
+   ],
+   "date": "2026-12-25"
+  }
+ },
+ {
+  "id": "D-074",
+  "batch": 2,
+  "received": "2026-12-18",
+  "from": "mia.kessel@kessel.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us 20 x BV 15 15 mm lever ball valve? Order number 9187/4. Needed by 25/12/2026.\n\nThanks\nMia Kessel\nKessel Bathrooms",
+  "desk": {
+   "customer": "C-1002",
+   "po": "9187/4",
+   "item": [
+    "BV-15"
+   ],
+   "quantity": [
+    20
+   ],
+   "date": "2026-12-25"
+  }
+ },
+ {
+  "id": "D-075",
+  "batch": 2,
+  "received": "2026-12-21",
+  "from": "noor.sands@tidewell.example",
+  "subject": "New order",
+  "body": "PO: 9070/8\n10 boxes of 15 mm lever ball valve\nNeeded by 28/12/2026.\n\nThanks\nNoor Sands\nTidewell Property Care",
+  "desk": {
+   "customer": "C-1005",
+   "po": "9070/8",
+   "item": [
+    "BV-15"
+   ],
+   "quantity": [
+    100
+   ],
+   "date": "2026-12-28"
+  }
+ },
+ {
+  "id": "D-076",
+  "batch": 2,
+  "received": "2026-12-21",
+  "from": "billie74@postbox.example",
+  "subject": "Order please",
+  "body": "Hi,\n\nPlease send:\n- 2 boxes of IV-15\n- 30 off PT22\n\nour ref 4084/5\nNeeded by 6 January.\n\nThanks\nBillie Marsh\nMarlow Kitchens",
+  "desk": {
+   "customer": "C-1008",
+   "po": "4084/5",
+   "item": [
+    "IV-15",
+    "PT-22"
+   ],
+   "quantity": [
+    20,
+    30
+   ],
+   "date": "2027-01-06"
+  }
+ },
+ {
+  "id": "D-077",
+  "batch": 2,
+  "received": "2026-12-21",
+  "from": "noor.sands@tidewell.example",
+  "subject": "Order please",
+  "body": "Hi,\n\nPlease send:\n- 30 off 15 mm lever ball valve\n- 8 boxes BV-15\n\nP.O. no. 6422/8\nNeeded by 28 December.\n\nThanks\nNoor Sands\nTidewell Property Care",
+  "desk": {
+   "customer": "C-1005",
+   "po": "6422/8",
+   "item": [
+    "BV-15",
+    "BV-15"
+   ],
+   "quantity": [
+    30,
+    80
+   ],
+   "date": "2026-12-28"
+  }
+ },
+ {
+  "id": "D-078",
+  "batch": 2,
+  "received": "2026-12-21",
+  "from": "drew27@postbox.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us one box CE 22 22 mm copper elbow? PO 6996. Needed by the end of next week.\n\nThanks\nDrew Cole\nCalder Site Services",
+  "desk": {
+   "customer": "C-1012",
+   "po": "6996",
+   "item": [
+    "CE-22"
+   ],
+   "quantity": [
+    25
+   ],
+   "date": "2027-01-01"
+  }
+ },
+ {
+  "id": "D-079",
+  "batch": 2,
+  "received": "2026-12-21",
+  "from": "kim.marlow@marlowkitchens.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 60 x CT-28\n\nPO: 5531\nNeeded by 06/01/2027.\n\nThanks\nKim Marlow\nMarlow Kitchens",
+  "desk": {
+   "customer": "C-1008",
+   "po": "5531",
+   "item": [
+    "CT-28"
+   ],
+   "quantity": [
+    60
+   ],
+   "date": "2027-01-06"
+  }
+ },
+ {
+  "id": "D-080",
+  "batch": 2,
+  "received": "2026-12-21",
+  "from": "jude.calder@calder.example",
+  "subject": "Materials for site",
+  "body": "PO C6376\n1 box of CC-15 15 mm copper coupling\nNeeded by 04/01/2027.\n\nThanks\nJude Calder\nCalder Site Services",
+  "desk": {
+   "customer": "C-1012",
+   "po": "C6376",
+   "item": [
+    "CC-15"
+   ],
+   "quantity": [
+    50
+   ],
+   "date": "2027-01-04"
+  }
+ },
+ {
+  "id": "D-081",
+  "batch": 2,
+  "received": "2026-12-22",
+  "from": "ash.fenwick@fenwickgas.example",
+  "subject": "Order",
+  "body": "Morning, can you send us 18 off 22 mm chrome isolating valve? PO: F8772 (replaces PO 8579). Needed by 05/01/2027.\n\nThanks\nAsh Fenwick\nFenwick Gas Services",
+  "desk": {
+   "customer": "C-1010",
+   "po": "F8772",
+   "item": [
+    "IV-22"
+   ],
+   "quantity": [
+    18
+   ],
+   "date": "2027-01-05"
+  }
+ },
+ {
+  "id": "D-082",
+  "batch": 2,
+  "received": "2026-12-22",
+  "from": "alex.penrose@postbox.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us 80 x FW-12 1/2 inch fibre washer? P.O. no. P7757. Needed by 6 January.\n\nThanks\nAlex Penrose\nPenrose Plumbing",
+  "desk": {
+   "customer": "C-1007",
+   "po": "P7757",
+   "item": [
+    "FW-12"
+   ],
+   "quantity": [
+    80
+   ],
+   "date": "2027-01-06"
+  }
+ },
+ {
+  "id": "D-083",
+  "batch": 2,
+  "received": "2026-12-22",
+  "from": "jude.calder@calder.example",
+  "subject": "Order",
+  "body": "Morning, can you send us 12 pcs BV-28? 9252/6 is our number for this. Needed by 04/01/2027.\n\nThanks\nJude Calder\nCalder Site Services",
+  "desk": {
+   "customer": "C-1012",
+   "po": "9252/6",
+   "item": [
+    "BV-28"
+   ],
+   "quantity": [
+    12
+   ],
+   "date": "2027-01-04"
+  }
+ },
+ {
+  "id": "D-084",
+  "batch": 2,
+  "received": "2026-12-22",
+  "from": "drew27@postbox.example",
+  "subject": "New order",
+  "body": "P.O. no. 4430/1\n8 packs of 5 15 mm brass isolating valve\nNeeded by 1/4.\n\nThanks\nDrew Cole\nHarlow Retail Fit-out",
+  "desk": {
+   "customer": "C-1013",
+   "po": "4430/1",
+   "item": [
+    "IB-15"
+   ],
+   "quantity": [
+    40
+   ],
+   "date": "2027-01-04"
+  }
+ },
+ {
+  "id": "D-085",
+  "batch": 2,
+  "received": "2026-12-22",
+  "from": "ash.fenwick@fenwickgas.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us 5 boxes PT-22 and 5 boxes FW-34? PO: 8748. Needed by 07/01/2027.\n\nThanks\nAsh Fenwick\nFenwick Gas Services",
+  "desk": {
+   "customer": "C-1010",
+   "po": "8748",
+   "item": [
+    "PT-22",
+    "FW-34"
+   ],
+   "quantity": [
+    50,
+    500
+   ],
+   "date": "2027-01-07"
+  }
+ },
+ {
+  "id": "D-086",
+  "batch": 2,
+  "received": "2026-12-22",
+  "from": "dana.pell@oakham.example",
+  "subject": "Order please",
+  "body": "Hi,\n\nPlease send:\n- 24 off CE-15\n\nP.O. no. 5952/2\nNeeded by 31/12/2026.\n\nThanks\nDana Pell\nOakham Mechanical York",
+  "desk": {
+   "customer": "C-1004",
+   "po": "5952/2",
+   "item": [
+    "CE-15"
+   ],
+   "quantity": [
+    24
+   ],
+   "date": "2026-12-31"
+  }
+ },
+ {
+  "id": "D-087",
+  "batch": 2,
+  "received": "2026-12-22",
+  "from": "casey.lindt@harlowfitout.example",
+  "subject": "New order",
+  "body": "Hi,\n\nPlease send:\n- 18 x 1/2 inch fibre washer\n- 24 x CE22 22 mm copper elbow\n\nPO 5733/6\nNeeded by 12/31.\n\nThanks\nCasey Lindt\nHarlow Retail Fit-out",
+  "desk": {
+   "customer": "C-1013",
+   "po": "5733/6",
+   "item": [
+    "FW-12",
+    "CE-22"
+   ],
+   "quantity": [
+    18,
+    24
+   ],
+   "date": "2026-12-31"
+  }
+ },
+ {
+  "id": "D-088",
+  "batch": 2,
+  "received": "2026-12-22",
+  "from": "robin.vane@kessel.example",
+  "subject": "Order",
+  "body": "Morning, can you send us 10 boxes BV-15? our ref 4193/7. Needed by 7 January.\n\nThanks\nRobin Vane\nKessel Bathrooms",
+  "desk": {
+   "customer": "C-1002",
+   "po": "4193/7",
+   "item": [
+    "BV-15"
+   ],
+   "quantity": [
+    100
+   ],
+   "date": "2027-01-07"
+  }
+ },
+ {
+  "id": "D-089",
+  "batch": 2,
+  "received": "2026-12-22",
+  "from": "alex.penrose@postbox.example",
+  "subject": "New order",
+  "body": "Morning, can you send us 8 boxes BV22? 5792 is our number for this. As soon as you can please.\n\nThanks\nAlex Penrose\nPenrose Plumbing",
+  "desk": {
+   "customer": "C-1007",
+   "po": "5792",
+   "item": [
+    "BV-22"
+   ],
+   "quantity": [
+    80
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "D-090",
+  "batch": 2,
+  "received": "2026-12-22",
+  "from": "lee.hobbs@tidewell.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us 4 boxes PT-15 15 mm push-fit tee? Purchase order T8231. Needed by 04/01/2027.\n\nThanks\nLee Hobbs\nTidewell Property Care",
+  "desk": {
+   "customer": "C-1005",
+   "po": "T8231",
+   "item": [
+    "PT-15"
+   ],
+   "quantity": [
+    40
+   ],
+   "date": "2027-01-04"
+  }
+ },
+ {
+  "id": "D-091",
+  "batch": 2,
+  "received": "2026-12-23",
+  "from": "kim.marlow@marlowkitchens.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 50 x IB-15 15 mm brass isolating valve\n\nPurchase order 5185\nNeeded by 4/1.\n\nThanks\nKim Marlow\nMarlow Kitchens",
+  "desk": {
+   "customer": "C-1008",
+   "po": "5185",
+   "item": [
+    "IB-15"
+   ],
+   "quantity": [
+    50
+   ],
+   "date": "2027-01-04"
+  }
+ },
+ {
+  "id": "D-092",
+  "batch": 2,
+  "received": "2026-12-23",
+  "from": "ash.fenwick@fenwickgas.example",
+  "subject": "Order please",
+  "body": "PO: 6656\n5 boxes BV 15\nNeeded by 28/12.\n\nThanks\nAsh Fenwick\nFenwick Gas Services",
+  "desk": {
+   "customer": "C-1010",
+   "po": "6656",
+   "item": [
+    "BV-15"
+   ],
+   "quantity": [
+    50
+   ],
+   "date": "2026-12-28"
+  }
+ },
+ {
+  "id": "D-093",
+  "batch": 2,
+  "received": "2026-12-23",
+  "from": "mia.kessel@kessel.example",
+  "subject": "New order",
+  "body": "our ref 4776\n24 off 22 mm brass elbow\ntwo boxes IV15 15 mm chrome isolating valve\nNeeded by 28/12/2026.\n\nThanks\nMia Kessel\nKessel Bathrooms",
+  "desk": {
+   "customer": "C-1002",
+   "po": "4776",
+   "item": [
+    "BE-22",
+    "IV-15"
+   ],
+   "quantity": [
+    24,
+    20
+   ],
+   "date": "2026-12-28"
+  }
+ },
+ {
+  "id": "D-094",
+  "batch": 2,
+  "received": "2026-12-23",
+  "from": "ash.fenwick@fenwickgas.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us 6 boxes of PC-22? P.O. no. F4963. Needed by 5/1.\n\nThanks\nAsh Fenwick\nFenwick Gas Services",
+  "desk": {
+   "customer": "C-1010",
+   "po": "F4963",
+   "item": [
+    "PC-22"
+   ],
+   "quantity": [
+    600
+   ],
+   "date": "2027-01-05"
+  }
+ },
+ {
+  "id": "D-095",
+  "batch": 2,
+  "received": "2026-12-24",
+  "from": "sam.orme@brightwater.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us 4 boxes of the same valves as last time? PO 9038/9. Needed by 11 January.\n\nThanks\nSam Orme\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "9038/9",
+   "item": [
+    "BV-22"
+   ],
+   "quantity": [
+    40
+   ],
+   "date": "2027-01-11"
+  }
+ },
+ {
+  "id": "D-096",
+  "batch": 2,
+  "received": "2026-12-24",
+  "from": "jo.tait@brightwater.example",
+  "subject": "New order",
+  "body": "P.O. no. 9430/8\n10 boxes PE-22\nNeeded by 29/12.\n\nThanks\nJo Tait\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "9430/8",
+   "item": [
+    "PE-22"
+   ],
+   "quantity": [
+    100
+   ],
+   "date": "2026-12-29"
+  }
+ },
+ {
+  "id": "D-097",
+  "batch": 2,
+  "received": "2026-12-24",
+  "from": "noor.sands@tidewell.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us 6 packs of 5 CT-22? our ref 5146. Needed by 11/1.\n\nThanks\nNoor Sands\nTidewell Property Care",
+  "desk": {
+   "customer": "C-1005",
+   "po": "5146",
+   "item": [
+    "CT-22"
+   ],
+   "quantity": [
+    30
+   ],
+   "date": "2027-01-11"
+  }
+ },
+ {
+  "id": "D-098",
+  "batch": 2,
+  "received": "2026-12-25",
+  "from": "toni.beck@stanmoor.example",
+  "subject": "Materials for site",
+  "body": "P.O. no. 6135\nfive boxes of the elbows we had in spring\n2 boxes of CT-28\nNeeded tomorrow.\n\nThanks\nToni Beck\nStanmoor Housing",
+  "desk": {
+   "customer": "C-1009",
+   "po": "6135",
+   "item": [
+    "CE-22",
+    "CT-28"
+   ],
+   "quantity": [
+    125,
+    40
+   ],
+   "date": "2026-12-26"
+  }
+ },
+ {
+  "id": "D-099",
+  "batch": 2,
+  "received": "2026-12-28",
+  "from": "billie21@postbox.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- 18 x CE-28 28 mm copper elbow\n- 75 pcs 15 mm plastic pipe clip\n\nPurchase order 4664/8\nNeeded by 05/01/2027.\n\nThanks\nBillie Marsh\nStanmoor Housing",
+  "desk": {
+   "customer": "C-1009",
+   "po": "4664/8",
+   "item": [
+    "CE-28",
+    "PC-15"
+   ],
+   "quantity": [
+    18,
+    75
+   ],
+   "date": "2027-01-05"
+  }
+ },
+ {
+  "id": "D-100",
+  "batch": 2,
+  "received": "2026-12-28",
+  "from": "sam.orme@brightwater.example",
+  "subject": "New order",
+  "body": "Morning, can you send us 75 x BV-15? P.O. no. 9038/7. Needed by 31 December.\n\nThanks\nSam Orme\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "9038/7",
+   "item": [
+    "IV-15"
+   ],
+   "quantity": [
+    75
+   ],
+   "date": "2026-12-31"
+  }
+ },
+ {
+  "id": "D-101",
+  "batch": 2,
+  "received": "2026-12-28",
+  "from": "casey.lindt@harlowfitout.example",
+  "subject": "Order",
+  "body": "Morning, can you send us 1 box of CC-22? Purchase order 8767. Needed by 12/31.\n\nThanks\nCasey Lindt\nHarlow Retail Fit-out",
+  "desk": {
+   "customer": "C-1013",
+   "po": "8767",
+   "item": [
+    "CC-22"
+   ],
+   "quantity": [
+    50
+   ],
+   "date": "2026-12-31"
+  }
+ },
+ {
+  "id": "D-102",
+  "batch": 2,
+  "received": "2026-12-28",
+  "from": "noor.sands@tidewell.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 8 boxes CT-28 28 mm copper tee\n\nPurchase order 4882/7\nNeeded by the end of next week.\n\nThanks\nNoor Sands\nTidewell Property Care",
+  "desk": {
+   "customer": "C-1005",
+   "po": "4882/7",
+   "item": [
+    "CT-28"
+   ],
+   "quantity": [
+    160
+   ],
+   "date": "2027-01-08"
+  }
+ },
+ {
+  "id": "D-103",
+  "batch": 2,
+  "received": "2026-12-28",
+  "from": "jude.calder@calder.example",
+  "subject": "New order",
+  "body": "Morning, can you send us 3 boxes of PT-15 15 mm push-fit tee? Order number 9641/1. Needed by 11/01/2027.\n\nThanks\nJude Calder\nCalder Site Services",
+  "desk": {
+   "customer": "C-1012",
+   "po": "9641/1",
+   "item": [
+    "PT-15"
+   ],
+   "quantity": [
+    30
+   ],
+   "date": "2027-01-11"
+  }
+ },
+ {
+  "id": "D-104",
+  "batch": 2,
+  "received": "2026-12-28",
+  "from": "casey.lindt@harlowfitout.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us 8 boxes 22 mm brass isolating valve? PO: 7293. Needed by 1/6.\n\nThanks\nCasey Lindt\nHarlow Retail Fit-out",
+  "desk": {
+   "customer": "C-1013",
+   "po": "7293",
+   "item": [
+    "IB-22"
+   ],
+   "quantity": [
+    80
+   ],
+   "date": "2027-01-06"
+  }
+ },
+ {
+  "id": "D-105",
+  "batch": 2,
+  "received": "2026-12-28",
+  "from": "casey.lindt@harlowfitout.example",
+  "subject": "Order please",
+  "body": "Hi,\n\nPlease send:\n- 24 pcs 15 mm chrome isolating valve\n\nP.O. no. 7053/8\nNeeded by 1/8.\n\nThanks\nCasey Lindt\nHarlow Retail Fit-out",
+  "desk": {
+   "customer": "C-1013",
+   "po": "7053/8",
+   "item": [
+    "IV-15"
+   ],
+   "quantity": [
+    24
+   ],
+   "date": "2027-01-08"
+  }
+ },
+ {
+  "id": "D-106",
+  "batch": 2,
+  "received": "2026-12-28",
+  "from": "casey.lindt@harlowfitout.example",
+  "subject": "New order",
+  "body": "Morning, can you send us 10 boxes PT-22 and 3 boxes CE-28 28 mm copper elbow? PO H9390. Needed by 1/11.\n\nThanks\nCasey Lindt\nHarlow Retail Fit-out",
+  "desk": {
+   "customer": "C-1013",
+   "po": "H9390",
+   "item": [
+    "PT-22",
+    "CE-28"
+   ],
+   "quantity": [
+    100,
+    75
+   ],
+   "date": "2027-01-11"
+  }
+ },
+ {
+  "id": "D-107",
+  "batch": 2,
+  "received": "2026-12-29",
+  "from": "robin.vane@kessel.example",
+  "subject": "Order",
+  "body": "Order number 6309\n60 pcs 15 mm plastic push fit tee\nNeeded by 05/01/2027.\n\nThanks\nRobin Vane\nKessel Bathrooms",
+  "desk": {
+   "customer": "C-1002",
+   "po": "6309",
+   "item": [
+    "PT-15"
+   ],
+   "quantity": [
+    60
+   ],
+   "date": "2027-01-05"
+  }
+ },
+ {
+  "id": "D-108",
+  "batch": 2,
+  "received": "2026-12-29",
+  "from": "frankie26@postbox.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us 36 off BE-22 22 mm brass elbow? P.O. no. 5091/1 (replaces PO 4909). Needed by 11/01/2027.\n\nThanks\nFrankie Stone\nLarkfield Schools Trust",
+  "desk": {
+   "customer": "C-1006",
+   "po": "5091/1",
+   "item": [
+    "BE-22"
+   ],
+   "quantity": [
+    36
+   ],
+   "date": "2027-01-11"
+  }
+ },
+ {
+  "id": "D-109",
+  "batch": 2,
+  "received": "2026-12-30",
+  "from": "ali.crewe@oakham.example",
+  "subject": "New order",
+  "body": "Morning, can you send us 10 boxes of FW 34 3/4 inch fibre washer? P.O. no. 6183/3. Needed by 11 January.\n\nThanks\nAli Crewe\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1003",
+   "po": "6183/3",
+   "item": [
+    "FW-34"
+   ],
+   "quantity": [
+    1000
+   ],
+   "date": "2027-01-11"
+  }
+ },
+ {
+  "id": "D-110",
+  "batch": 2,
+  "received": "2026-12-30",
+  "from": "casey.lindt@harlowfitout.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us three boxes of the usual clips? PO 4651 (replaces PO 4457). Needed by 1/11.\n\nThanks\nCasey Lindt\nHarlow Retail Fit-out",
+  "desk": {
+   "customer": "C-1013",
+   "po": "4651",
+   "item": [
+    "PC-15"
+   ],
+   "quantity": [
+    300
+   ],
+   "date": "2027-01-11"
+  }
+ },
+ {
+  "id": "D-111",
+  "batch": 2,
+  "received": "2026-12-30",
+  "from": "casey.lindt@harlowfitout.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- 40 x PE-22\n- six boxes of PE-15 15 mm push-fit elbow\n\nP.O. no. 6966\nNeeded by 1/11.\n\nThanks\nCasey Lindt\nHarlow Retail Fit-out",
+  "desk": {
+   "customer": "C-1013",
+   "po": "6966",
+   "item": [
+    "PE-22",
+    "PE-15"
+   ],
+   "quantity": [
+    40,
+    60
+   ],
+   "date": "2027-01-11"
+  }
+ },
+ {
+  "id": "D-112",
+  "batch": 2,
+  "received": "2026-12-30",
+  "from": "toni.beck@stanmoor.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 80 pcs HC-22\n\n4377 is our number for this\nNeeded by 12/01/2027.\n\nThanks\nToni Beck\nStanmoor Housing",
+  "desk": {
+   "customer": "C-1009",
+   "po": "4377",
+   "item": [
+    "HC-22"
+   ],
+   "quantity": [
+    80
+   ],
+   "date": "2027-01-12"
+  }
+ },
+ {
+  "id": "D-113",
+  "batch": 2,
+  "received": "2026-12-30",
+  "from": "jo.tait@brightwater.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- 30 x BV 15\n- 30 pcs BV-15\n\nour ref 7917\nNeeded by 07/01/2027.\n\nThanks\nJo Tait\nBrightwater Heating",
+  "desk": {
+   "customer": "C-1001",
+   "po": "7917",
+   "item": [
+    "IV-15",
+    "IV-15"
+   ],
+   "quantity": [
+    30,
+    30
+   ],
+   "date": "2027-01-07"
+  }
+ },
+ {
+  "id": "D-114",
+  "batch": 2,
+  "received": "2026-12-30",
+  "from": "kim.marlow@marlowkitchens.example",
+  "subject": "New order",
+  "body": "Morning, can you send us 10 boxes 22 mm push-fit tee? PO: 7522. \n\nThanks\nKim Marlow\nMarlow Kitchens",
+  "desk": {
+   "customer": "C-1008",
+   "po": "7522",
+   "item": [
+    "PT-22"
+   ],
+   "quantity": [
+    100
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "D-115",
+  "batch": 2,
+  "received": "2026-12-31",
+  "from": "dana.pell@oakham.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us a dozen 22 mm copper elbow and three boxes of PT 15 15 mm push-fit tee? our ref O4038. As soon as you can please.\n\nThanks\nDana Pell\nOakham Mechanical York",
+  "desk": {
+   "customer": "C-1004",
+   "po": "O4038",
+   "item": [
+    "CE-22",
+    "PT-15"
+   ],
+   "quantity": [
+    12,
+    30
+   ],
+   "date": "none"
+  }
+ },
+ {
+  "id": "D-116",
+  "batch": 2,
+  "received": "2026-12-31",
+  "from": "ash.fenwick@fenwickgas.example",
+  "subject": "Materials for site",
+  "body": "Morning, can you send us 2 boxes 22 to 15 mm copper reducer? P.O. no. F5424. Needed by 14/01/2027.\n\nThanks\nAsh Fenwick\nFenwick Gas Services",
+  "desk": {
+   "customer": "C-1010",
+   "po": "F5424",
+   "item": [
+    "RD-2215"
+   ],
+   "quantity": [
+    50
+   ],
+   "date": "2027-01-14"
+  }
+ },
+ {
+  "id": "D-117",
+  "batch": 2,
+  "received": "2026-12-31",
+  "from": "pat.quill@stanmoor.example",
+  "subject": "Order please",
+  "body": "Morning, can you send us 4 boxes of RD-2215? our ref S5023. Needed by 12 January.\n\nThanks\nPat Quill\nStanmoor Housing",
+  "desk": {
+   "customer": "C-1009",
+   "po": "S5023",
+   "item": [
+    "RD-2215"
+   ],
+   "quantity": [
+    100
+   ],
+   "date": "2027-01-12"
+  }
+ },
+ {
+  "id": "D-118",
+  "batch": 2,
+  "received": "2026-12-31",
+  "from": "ali.crewe@oakham.example",
+  "subject": "Materials for site",
+  "body": "Hi,\n\nPlease send:\n- 3 boxes of CT28\n\nPurchase order 5528\nNeeded by 18 January.\n\nThanks\nAli Crewe\nOakham Mechanical Leeds",
+  "desk": {
+   "customer": "C-1003",
+   "po": "5528",
+   "item": [
+    "CT-28"
+   ],
+   "quantity": [
+    60
+   ],
+   "date": "2027-01-18"
+  }
+ },
+ {
+  "id": "D-119",
+  "batch": 2,
+  "received": "2026-12-31",
+  "from": "casey.lindt@harlowfitout.example",
+  "subject": "Order",
+  "body": "Purchase order 5618/1\neight boxes BV-28\nNeeded by 1/4.\n\nThanks\nCasey Lindt\nHarlow Retail Fit-out",
+  "desk": {
+   "customer": "C-1013",
+   "po": "5618/1",
+   "item": [
+    "BV-28"
+   ],
+   "quantity": [
+    80
+   ],
+   "date": "2027-01-04"
+  }
+ },
+ {
+  "id": "D-120",
+  "batch": 2,
+  "received": "2026-12-31",
+  "from": "chris.dunmore@larkfield.example",
+  "subject": "Order",
+  "body": "Hi,\n\nPlease send:\n- 6 boxes of the elbows we had in spring\n\nPurchase order 9739\nNeeded Wednesday of next week.\n\nThanks\nChris Dunmore\nLarkfield Schools Trust",
+  "desk": {
+   "customer": "C-1006",
+   "po": "9739",
+   "item": [
+    "CE-22"
+   ],
+   "quantity": [
+    150
+   ],
+   "date": "2027-01-06"
+  }
+ }
+]

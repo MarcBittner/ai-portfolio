@@ -1,0 +1,261 @@
+{
+ "accounts": [
+  {
+   "id": "C-1001",
+   "name": "Brightwater Heating",
+   "contacts": [
+    "jo.tait@brightwater.example",
+    "sam.orme@brightwater.example"
+   ]
+  },
+  {
+   "id": "C-1002",
+   "name": "Kessel Bathrooms",
+   "contacts": [
+    "mia.kessel@kessel.example",
+    "robin.vane@kessel.example"
+   ]
+  },
+  {
+   "id": "C-1003",
+   "name": "Oakham Mechanical Leeds",
+   "contacts": [
+    "ali.crewe@oakham.example"
+   ]
+  },
+  {
+   "id": "C-1004",
+   "name": "Oakham Mechanical York",
+   "contacts": [
+    "dana.pell@oakham.example"
+   ]
+  },
+  {
+   "id": "C-1005",
+   "name": "Tidewell Property Care",
+   "contacts": [
+    "lee.hobbs@tidewell.example",
+    "noor.sands@tidewell.example"
+   ]
+  },
+  {
+   "id": "C-1006",
+   "name": "Larkfield Schools Trust",
+   "contacts": [
+    "chris.dunmore@larkfield.example"
+   ]
+  },
+  {
+   "id": "C-1007",
+   "name": "Penrose Plumbing",
+   "contacts": [
+    "alex.penrose@postbox.example"
+   ]
+  },
+  {
+   "id": "C-1008",
+   "name": "Marlow Kitchens",
+   "contacts": [
+    "kim.marlow@marlowkitchens.example"
+   ]
+  },
+  {
+   "id": "C-1009",
+   "name": "Stanmoor Housing",
+   "contacts": [
+    "pat.quill@stanmoor.example",
+    "toni.beck@stanmoor.example"
+   ]
+  },
+  {
+   "id": "C-1010",
+   "name": "Fenwick Gas Services",
+   "contacts": [
+    "ash.fenwick@fenwickgas.example"
+   ]
+  },
+  {
+   "id": "C-1011",
+   "name": "Ridgeway Builders",
+   "contacts": [
+    "max.ridge@ridgeway.example"
+   ]
+  },
+  {
+   "id": "C-1012",
+   "name": "Calder Site Services",
+   "contacts": [
+    "jude.calder@calder.example"
+   ]
+  },
+  {
+   "id": "C-1013",
+   "name": "Harlow Retail Fit-out",
+   "contacts": [
+    "casey.lindt@harlowfitout.example"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "code": "CE-15",
+   "name": "15 mm copper elbow",
+   "box": 25
+  },
+  {
+   "code": "CE-22",
+   "name": "22 mm copper elbow",
+   "box": 25
+  },
+  {
+   "code": "CE-28",
+   "name": "28 mm copper elbow",
+   "box": 25
+  },
+  {
+   "code": "BE-15",
+   "name": "15 mm brass elbow",
+   "box": 20
+  },
+  {
+   "code": "BE-22",
+   "name": "22 mm brass elbow",
+   "box": 20
+  },
+  {
+   "code": "PE-15",
+   "name": "15 mm push-fit elbow",
+   "box": 10
+  },
+  {
+   "code": "PE-22",
+   "name": "22 mm push-fit elbow",
+   "box": 10
+  },
+  {
+   "code": "CT-15",
+   "name": "15 mm copper tee",
+   "box": 20
+  },
+  {
+   "code": "CT-22",
+   "name": "22 mm copper tee",
+   "box": 20
+  },
+  {
+   "code": "CT-28",
+   "name": "28 mm copper tee",
+   "box": 20
+  },
+  {
+   "code": "PT-15",
+   "name": "15 mm push-fit tee",
+   "box": 10
+  },
+  {
+   "code": "PT-22",
+   "name": "22 mm push-fit tee",
+   "box": 10
+  },
+  {
+   "code": "CC-15",
+   "name": "15 mm copper coupling",
+   "box": 50
+  },
+  {
+   "code": "CC-22",
+   "name": "22 mm copper coupling",
+   "box": 50
+  },
+  {
+   "code": "CC-28",
+   "name": "28 mm copper coupling",
+   "box": 50
+  },
+  {
+   "code": "PC-15",
+   "name": "15 mm plastic pipe clip",
+   "box": 100
+  },
+  {
+   "code": "PC-22",
+   "name": "22 mm plastic pipe clip",
+   "box": 100
+  },
+  {
+   "code": "HC-15",
+   "name": "15 mm hinged pipe clip",
+   "box": 50
+  },
+  {
+   "code": "HC-22",
+   "name": "22 mm hinged pipe clip",
+   "box": 50
+  },
+  {
+   "code": "BV-15",
+   "name": "15 mm lever ball valve",
+   "box": 10
+  },
+  {
+   "code": "BV-22",
+   "name": "22 mm lever ball valve",
+   "box": 10
+  },
+  {
+   "code": "BV-28",
+   "name": "28 mm lever ball valve",
+   "box": 10
+  },
+  {
+   "code": "IV-15",
+   "name": "15 mm chrome isolating valve",
+   "box": 10
+  },
+  {
+   "code": "IV-22",
+   "name": "22 mm chrome isolating valve",
+   "box": 10
+  },
+  {
+   "code": "IB-15",
+   "name": "15 mm brass isolating valve",
+   "box": 10
+  },
+  {
+   "code": "IB-22",
+   "name": "22 mm brass isolating valve",
+   "box": 10
+  },
+  {
+   "code": "DV-15",
+   "name": "15 mm drain valve",
+   "box": 10
+  },
+  {
+   "code": "DV-22",
+   "name": "22 mm drain valve",
+   "box": 10
+  },
+  {
+   "code": "RD-2215",
+   "name": "22 to 15 mm copper reducer",
+   "box": 25
+  },
+  {
+   "code": "FW-12",
+   "name": "1/2 inch fibre washer",
+   "box": 100
+  },
+  {
+   "code": "FW-34",
+   "name": "3/4 inch fibre washer",
+   "box": 100
+  },
+  {
+   "code": "TF-12",
+   "name": "12 mm thread tape",
+   "box": 12
+  }
+ ]
+}
