@@ -95,7 +95,7 @@ Then open http://localhost:8080. To count again from the sources: `pip install -
 - **Data:** addresses, dates and SHA-256 sums are in `data/sources.json`. A few garbled border dates were read by eye and are listed in `partiv.py`.
 - **Check:** 1,489 counties grew from 2010 to 2020 here, against the Bureau's 47 percent.
 - **First load:** about 471 KB, fonts and data included.
-- **Frames:** measured with `tools/frames.cjs` in headless Chromium on a 4-core server with no graphics processor, slowed four times. At least 98 in 100 frames arrived within two screen refreshes (33.3 ms). At 390 px nearly all took one; at 1280 px about one in four took two.
+- **Frames:** measured with `tools/frames.cjs` in headless Chromium on a 4-core server with no graphics processor, slowed four times. At least 98 in 100 frames arrived within two screen refreshes, about 33 ms. At 390 px nearly all took one; at 1280 px about one in four took two.
 - **Assumptions:** "past its peak" means the largest of 13 counts. A tie takes the later census. 1900 stands for 1900 or before.
 - **Left out:** why people moved, forecasts, a second data set and Puerto Rico, which these files lack.
 - **Main choice:** a hand-written canvas. SVG with one element for each county was not taken, as it is too heavy to move.
