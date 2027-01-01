@@ -1,0 +1,18 @@
+{
+ "handover": ["{name} has taken this over from me.", "You want {name} now, this is with {name}.", "{name} is handling this decision now."],
+ "self_decides": ["I make this decision.", "I'm the one who signs off on this.", "It's my call."],
+ "hedge_moving": ["I might be moving to another team.", "I may be changing roles, nothing is settled.", "There's a chance I move to another group."],
+ "no_mail": ["Please don't send me any more e-mail.", "Take me off your e-mail list.", "Stop e-mailing me, please."],
+ "mail_again": ["You can e-mail me again.", "It's fine to send me e-mail again.", "Put me back on your e-mail list."],
+ "question": ["Can it plan {thing}?", "Does it handle {thing}?", "How would it deal with {thing}?"],
+ "seller_answers": ["Yes, it does that today.", "Yes, that is built in.", "Yes it can, I can show you right now."],
+ "seller_later": ["I will find out and come back to you.", "Let me check that and get back to you.", "I don't know, I will come back with an answer."],
+ "wait_until": ["Come back to me after {date}.", "Call me again after {date}.", "Nothing happens before {date}, talk to me then."],
+ "lost": ["We have signed with another supplier.", "We decided not to buy.", "We went with a different product."],
+ "hedge_lost": ["We might not buy at all this year.", "We could go another way, I don't know yet.", "There's a chance we don't buy."],
+ "group_buys": ["Head office buys this, not our plant.", "The group does the buying for all plants.", "This is bought centrally by the parent company."],
+ "plant_buys": ["Our plant buys this on its own.", "We buy this here at the plant ourselves.", "It's this plant's own purchase."],
+ "wants_written": ["Send it to me by e-mail rather than calling.", "Put it in writing and e-mail it to me.", "E-mail is better for me than the phone."],
+ "seller_claims_decider": ["So you are the one who decides.", "And you're the decision maker here, right.", "So it's your call, then."],
+ "filler": ["We run two lines on the night shift.", "The compressor was down most of Tuesday.", "Our planner still keeps it all in a spreadsheet.", "Spare parts take a while to arrive.", "We had an audit of the presses last month.", "Most of our work orders are on paper.", "The weekend crew is small.", "We lubricate on a fixed round."]
+}

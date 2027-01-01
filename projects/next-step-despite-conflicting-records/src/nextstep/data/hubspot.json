@@ -1,0 +1,169 @@
+{
+ "results": [
+  {
+   "id": "900000",
+   "properties": {
+    "firstname": "Tom",
+    "lastname": "Becker",
+    "email": "tom.becker@halvern-castings.example",
+    "salesforcecontactid": "003000002",
+    "hs_buying_role": "DECISION_MAKER"
+   },
+   "propertiesWithHistory": {
+    "hs_buying_role": [
+     {
+      "value": "DECISION_MAKER",
+      "timestamp": "2026-12-13T23:40:00Z",
+      "sourceType": "IMPORT",
+      "sourceLabel": "List from 2026-09-03.csv"
+     },
+     {
+      "value": "DECISION_MAKER",
+      "timestamp": "2026-08-18T10:00:00Z",
+      "sourceType": "CRM_UI"
+     }
+    ]
+   }
+  },
+  {
+   "id": "900001",
+   "properties": {
+    "firstname": "Priya",
+    "lastname": "Raman",
+    "email": "priya.raman@halvern-castings.example",
+    "salesforcecontactid": "003000003"
+   },
+   "propertiesWithHistory": {}
+  },
+  {
+   "id": "900002",
+   "properties": {
+    "firstname": "Dana",
+    "lastname": "Ortiz",
+    "email": "dana.ortiz@corbel-bottling.example",
+    "salesforcecontactid": "003000006",
+    "hs_buying_role": "DECISION_MAKER",
+    "preferred_channel": "Email",
+    "hs_email_optout": "false"
+   },
+   "propertiesWithHistory": {
+    "hs_buying_role": [
+     {
+      "value": "DECISION_MAKER",
+      "timestamp": "2026-08-18T10:00:00Z",
+      "sourceType": "CRM_UI"
+     }
+    ],
+    "preferred_channel": [
+     {
+      "value": "Email",
+      "timestamp": "2026-09-29T10:00:00Z",
+      "sourceType": "FORM"
+     }
+    ],
+    "hs_email_optout": [
+     {
+      "value": "false",
+      "timestamp": "2026-12-13T23:40:00Z",
+      "sourceType": "IMPORT",
+      "sourceLabel": "Bought list.csv"
+     }
+    ]
+   }
+  },
+  {
+   "id": "900003",
+   "properties": {
+    "firstname": "Sam",
+    "lastname": "Okafor",
+    "email": "sam.okafor@tessary.example",
+    "salesforcecontactid": "003000010",
+    "hs_buying_role": "DECISION_MAKER",
+    "numemployees": "240"
+   },
+   "propertiesWithHistory": {
+    "hs_buying_role": [
+     {
+      "value": "DECISION_MAKER",
+      "timestamp": "2026-08-18T10:00:00Z",
+      "sourceType": "CRM_UI"
+     }
+    ],
+    "numemployees": [
+     {
+      "value": "240",
+      "timestamp": "2026-09-28T10:00:00Z",
+      "sourceType": "FORM"
+     }
+    ]
+   }
+  },
+  {
+   "id": "900004",
+   "properties": {
+    "firstname": "Lena",
+    "lastname": "Voss",
+    "email": "lena.voss@ostrander.example",
+    "salesforcecontactid": "003000013",
+    "hs_buying_role": "DECISION_MAKER"
+   },
+   "propertiesWithHistory": {
+    "hs_buying_role": [
+     {
+      "value": "DECISION_MAKER",
+      "timestamp": "2026-08-18T10:00:00Z",
+      "sourceType": "CRM_UI"
+     }
+    ]
+   }
+  },
+  {
+   "id": "900005",
+   "properties": {
+    "firstname": "Mark",
+    "lastname": "Engel",
+    "email": "mark.engel@ostrander.example",
+    "salesforcecontactid": "003000014"
+   },
+   "propertiesWithHistory": {}
+  },
+  {
+   "id": "900006",
+   "properties": {
+    "firstname": "Rosa",
+    "lastname": "Delgado",
+    "email": "rosa.delgado@lindqvist.example",
+    "salesforcecontactid": "003000017",
+    "hs_buying_role": "DECISION_MAKER"
+   },
+   "propertiesWithHistory": {
+    "hs_buying_role": [
+     {
+      "value": "DECISION_MAKER",
+      "timestamp": "2026-08-18T10:00:00Z",
+      "sourceType": "CRM_UI"
+     }
+    ]
+   }
+  },
+  {
+   "id": "900007",
+   "properties": {
+    "firstname": "Ines",
+    "lastname": "Holm",
+    "email": "ines.holm@marrow-works.example",
+    "salesforcecontactid": "003000021",
+    "hs_buying_role": "DECISION_MAKER"
+   },
+   "propertiesWithHistory": {
+    "hs_buying_role": [
+     {
+      "value": "DECISION_MAKER",
+      "timestamp": "2026-08-18T10:00:00Z",
+      "sourceType": "CRM_UI"
+     }
+    ]
+   }
+  }
+ ]
+}

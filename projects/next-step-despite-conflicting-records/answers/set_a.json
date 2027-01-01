@@ -1,0 +1,962 @@
+[
+ {
+  "firm": "001100001",
+  "kind": "Old list loaded after the call",
+  "planted": "a",
+  "step": "call",
+  "person": "003100003",
+  "until": null
+ },
+ {
+  "firm": "001100005",
+  "kind": "Old list loaded after the call",
+  "planted": "a",
+  "step": "call",
+  "person": "003100007",
+  "until": null
+ },
+ {
+  "firm": "001100009",
+  "kind": "Old list loaded after the call",
+  "planted": "a",
+  "step": "wait",
+  "person": "003100010",
+  "until": "2027-02-12"
+ },
+ {
+  "firm": "001100013",
+  "kind": "Old list loaded after the call",
+  "planted": "a",
+  "step": "call",
+  "person": "003100015",
+  "until": null
+ },
+ {
+  "firm": "001100017",
+  "kind": "Old list loaded after the call",
+  "planted": "a",
+  "step": "call",
+  "person": "003100019",
+  "until": null
+ },
+ {
+  "firm": "001100021",
+  "kind": "Old list loaded after the call",
+  "planted": "a",
+  "step": "wait",
+  "person": "003100022",
+  "until": "2027-02-11"
+ },
+ {
+  "firm": "001100025",
+  "kind": "Old list loaded after the call",
+  "planted": "a",
+  "step": "call",
+  "person": "003100027",
+  "until": null
+ },
+ {
+  "firm": "001100029",
+  "kind": "Old list loaded after the call",
+  "planted": "a",
+  "step": "call",
+  "person": "003100031",
+  "until": null
+ },
+ {
+  "firm": "001100033",
+  "kind": "Old list loaded after the call",
+  "planted": "a",
+  "step": "wait",
+  "person": "003100034",
+  "until": "2027-03-10"
+ },
+ {
+  "firm": "001100037",
+  "kind": "Old list loaded after the call",
+  "planted": "a",
+  "step": "call",
+  "person": "003100040",
+  "until": null
+ },
+ {
+  "firm": "001100042",
+  "kind": "Old list loaded after the call",
+  "planted": "a",
+  "step": "call",
+  "person": "003100044",
+  "until": null
+ },
+ {
+  "firm": "001100046",
+  "kind": "Old list loaded after the call",
+  "planted": "a",
+  "step": "wait",
+  "person": "003100047",
+  "until": "2027-01-29"
+ },
+ {
+  "firm": "001100050",
+  "kind": "Our own seller says who decides",
+  "planted": "b",
+  "step": "call",
+  "person": "003100051",
+  "until": null
+ },
+ {
+  "firm": "001100054",
+  "kind": "Our own seller says who decides",
+  "planted": "b",
+  "step": "call",
+  "person": "003100055",
+  "until": null
+ },
+ {
+  "firm": "001100058",
+  "kind": "Our own seller says who decides",
+  "planted": "b",
+  "step": "call",
+  "person": "003100059",
+  "until": null
+ },
+ {
+  "firm": "001100062",
+  "kind": "Buyer says they might move",
+  "planted": "b",
+  "step": "call",
+  "person": "003100063",
+  "until": null
+ },
+ {
+  "firm": "001100066",
+  "kind": "Buyer says they might move",
+  "planted": "b",
+  "step": "call",
+  "person": "003100067",
+  "until": null
+ },
+ {
+  "firm": "001100070",
+  "kind": "Buyer says they might move",
+  "planted": "b",
+  "step": "call",
+  "person": "003100071",
+  "until": null
+ },
+ {
+  "firm": "001100074",
+  "kind": "Speaker not identified",
+  "planted": "b",
+  "step": "ask",
+  "person": null,
+  "until": null
+ },
+ {
+  "firm": "001100078",
+  "kind": "Speaker not identified",
+  "planted": "b",
+  "step": "ask",
+  "person": null,
+  "until": null
+ },
+ {
+  "firm": "001100082",
+  "kind": "Speaker not identified",
+  "planted": "b",
+  "step": "ask",
+  "person": null,
+  "until": null
+ },
+ {
+  "firm": "001100086",
+  "kind": "Buyer says they might not buy",
+  "planted": "b",
+  "step": "call",
+  "person": "003100087",
+  "until": null
+ },
+ {
+  "firm": "001100090",
+  "kind": "Buyer says they might not buy",
+  "planted": "b",
+  "step": "call",
+  "person": "003100091",
+  "until": null
+ },
+ {
+  "firm": "001100094",
+  "kind": "Buyer says they might not buy",
+  "planted": "b",
+  "step": "call",
+  "person": "003100095",
+  "until": null
+ },
+ {
+  "firm": "001100099",
+  "kind": "Parent company and plant",
+  "planted": "c",
+  "step": "pass",
+  "person": null,
+  "until": null
+ },
+ {
+  "firm": "001100103",
+  "kind": "Parent company and plant",
+  "planted": "c",
+  "step": "call",
+  "person": "003100104",
+  "until": null
+ },
+ {
+  "firm": "001100107",
+  "kind": "Parent company and plant",
+  "planted": "c",
+  "step": "pass",
+  "person": null,
+  "until": null
+ },
+ {
+  "firm": "001100111",
+  "kind": "Parent company and plant",
+  "planted": "c",
+  "step": "call",
+  "person": "003100112",
+  "until": null
+ },
+ {
+  "firm": "001100114",
+  "kind": "Old record left after conversion",
+  "planted": "c",
+  "step": "call",
+  "person": "003100115",
+  "until": null
+ },
+ {
+  "firm": "001100120",
+  "kind": "Old record left after conversion",
+  "planted": "c",
+  "step": "call",
+  "person": "003100121",
+  "until": null
+ },
+ {
+  "firm": "001100125",
+  "kind": "Same person, two addresses",
+  "planted": "c",
+  "step": "wait",
+  "person": "003100126",
+  "until": "2027-02-15"
+ },
+ {
+  "firm": "001100129",
+  "kind": "Same person, two addresses",
+  "planted": "c",
+  "step": "wait",
+  "person": "003100130",
+  "until": "2027-03-13"
+ },
+ {
+  "firm": "001100133",
+  "kind": "Same person, two addresses",
+  "planted": "c",
+  "step": "wait",
+  "person": "003100134",
+  "until": "2027-02-21"
+ },
+ {
+  "firm": "001100137",
+  "kind": "Two sister firms on one web domain",
+  "planted": "c",
+  "step": "ask",
+  "person": null,
+  "until": null
+ },
+ {
+  "firm": "001100142",
+  "kind": "Two sister firms on one web domain",
+  "planted": "c",
+  "step": "ask",
+  "person": null,
+  "until": null
+ },
+ {
+  "firm": "001100147",
+  "kind": "Two sister firms on one web domain",
+  "planted": "c",
+  "step": "ask",
+  "person": null,
+  "until": null
+ },
+ {
+  "firm": "001100152",
+  "kind": "Said no to mail",
+  "planted": "d",
+  "step": "call",
+  "person": "003100153",
+  "until": null
+ },
+ {
+  "firm": "001100156",
+  "kind": "Said no to mail",
+  "planted": "d",
+  "step": "call",
+  "person": "003100157",
+  "until": null
+ },
+ {
+  "firm": "001100160",
+  "kind": "Said no to mail",
+  "planted": "d",
+  "step": "call",
+  "person": "003100161",
+  "until": null
+ },
+ {
+  "firm": "001100164",
+  "kind": "Said no to mail",
+  "planted": "d",
+  "step": "call",
+  "person": "003100165",
+  "until": null
+ },
+ {
+  "firm": "001100168",
+  "kind": "Said no to mail",
+  "planted": "d",
+  "step": "call",
+  "person": "003100169",
+  "until": null
+ },
+ {
+  "firm": "001100172",
+  "kind": "Said no to mail",
+  "planted": "d",
+  "step": "call",
+  "person": "003100173",
+  "until": null
+ },
+ {
+  "firm": "001100176",
+  "kind": "Said no to mail",
+  "planted": "d",
+  "step": "call",
+  "person": "003100177",
+  "until": null
+ },
+ {
+  "firm": "001100180",
+  "kind": "Said no to mail",
+  "planted": "d",
+  "step": "call",
+  "person": "003100181",
+  "until": null
+ },
+ {
+  "firm": "001100184",
+  "kind": "Said no to mail",
+  "planted": "d",
+  "step": "call",
+  "person": "003100185",
+  "until": null
+ },
+ {
+  "firm": "001100188",
+  "kind": "Said no to mail",
+  "planted": "d",
+  "step": "mail",
+  "person": "003100189",
+  "until": null
+ },
+ {
+  "firm": "001100192",
+  "kind": "Said no to mail",
+  "planted": "d",
+  "step": "mail",
+  "person": "003100193",
+  "until": null
+ },
+ {
+  "firm": "001100196",
+  "kind": "Said no to mail",
+  "planted": "d",
+  "step": "mail",
+  "person": "003100197",
+  "until": null
+ },
+ {
+  "firm": "001100200",
+  "kind": "All three agree",
+  "planted": "",
+  "step": "mail",
+  "person": "003100201",
+  "until": null
+ },
+ {
+  "firm": "001100204",
+  "kind": "All three agree",
+  "planted": "",
+  "step": "call",
+  "person": "003100205",
+  "until": null
+ },
+ {
+  "firm": "001100208",
+  "kind": "All three agree",
+  "planted": "",
+  "step": "call",
+  "person": "003100209",
+  "until": null
+ },
+ {
+  "firm": "001100212",
+  "kind": "All three agree",
+  "planted": "",
+  "step": "mail",
+  "person": "003100213",
+  "until": null
+ },
+ {
+  "firm": "001100216",
+  "kind": "All three agree",
+  "planted": "",
+  "step": "call",
+  "person": "003100217",
+  "until": null
+ },
+ {
+  "firm": "001100220",
+  "kind": "All three agree",
+  "planted": "",
+  "step": "mail",
+  "person": "003100221",
+  "until": null
+ },
+ {
+  "firm": "001100224",
+  "kind": "All three agree",
+  "planted": "",
+  "step": "mail",
+  "person": "003100225",
+  "until": null
+ },
+ {
+  "firm": "001100228",
+  "kind": "All three agree",
+  "planted": "",
+  "step": "call",
+  "person": "003100229",
+  "until": null
+ },
+ {
+  "firm": "001100232",
+  "kind": "All three agree",
+  "planted": "",
+  "step": "call",
+  "person": "003100233",
+  "until": null
+ },
+ {
+  "firm": "001100236",
+  "kind": "All three agree",
+  "planted": "",
+  "step": "mail",
+  "person": "003100237",
+  "until": null
+ },
+ {
+  "firm": "001100240",
+  "kind": "All three agree",
+  "planted": "",
+  "step": "mail",
+  "person": "003100241",
+  "until": null
+ },
+ {
+  "firm": "001100244",
+  "kind": "All three agree",
+  "planted": "",
+  "step": "call",
+  "person": "003100245",
+  "until": null
+ },
+ {
+  "firm": "001100248",
+  "kind": "All three agree",
+  "planted": "",
+  "step": "mail",
+  "person": "003100249",
+  "until": null
+ },
+ {
+  "firm": "001100252",
+  "kind": "All three agree",
+  "planted": "",
+  "step": "call",
+  "person": "003100253",
+  "until": null
+ },
+ {
+  "firm": "001100256",
+  "kind": "All three agree",
+  "planted": "",
+  "step": "call",
+  "person": "003100257",
+  "until": null
+ },
+ {
+  "firm": "001100261",
+  "kind": "All three agree",
+  "planted": "",
+  "step": "mail",
+  "person": "003100262",
+  "until": null
+ },
+ {
+  "firm": "001100265",
+  "kind": "All three agree",
+  "planted": "",
+  "step": "call",
+  "person": "003100266",
+  "until": null
+ },
+ {
+  "firm": "001100269",
+  "kind": "All three agree",
+  "planted": "",
+  "step": "call",
+  "person": "003100270",
+  "until": null
+ },
+ {
+  "firm": "001100273",
+  "kind": "All three agree",
+  "planted": "",
+  "step": "mail",
+  "person": "003100274",
+  "until": null
+ },
+ {
+  "firm": "001100277",
+  "kind": "All three agree",
+  "planted": "",
+  "step": "call",
+  "person": "003100278",
+  "until": null
+ },
+ {
+  "firm": "001100281",
+  "kind": "All three agree",
+  "planted": "",
+  "step": "mail",
+  "person": "003100282",
+  "until": null
+ },
+ {
+  "firm": "001100285",
+  "kind": "All three agree",
+  "planted": "",
+  "step": "mail",
+  "person": "003100286",
+  "until": null
+ },
+ {
+  "firm": "001100289",
+  "kind": "All three agree",
+  "planted": "",
+  "step": "call",
+  "person": "003100290",
+  "until": null
+ },
+ {
+  "firm": "001100293",
+  "kind": "All three agree",
+  "planted": "",
+  "step": "call",
+  "person": "003100294",
+  "until": null
+ },
+ {
+  "firm": "001100297",
+  "kind": "All three agree",
+  "planted": "",
+  "step": "mail",
+  "person": "003100298",
+  "until": null
+ },
+ {
+  "firm": "001100301",
+  "kind": "All three agree",
+  "planted": "",
+  "step": "mail",
+  "person": "003100302",
+  "until": null
+ },
+ {
+  "firm": "001100305",
+  "kind": "All three agree",
+  "planted": "",
+  "step": "call",
+  "person": "003100306",
+  "until": null
+ },
+ {
+  "firm": "001100309",
+  "kind": "All three agree",
+  "planted": "",
+  "step": "mail",
+  "person": "003100310",
+  "until": null
+ },
+ {
+  "firm": "001100313",
+  "kind": "All three agree",
+  "planted": "",
+  "step": "call",
+  "person": "003100314",
+  "until": null
+ },
+ {
+  "firm": "001100317",
+  "kind": "All three agree",
+  "planted": "",
+  "step": "call",
+  "person": "003100318",
+  "until": null
+ },
+ {
+  "firm": "001100321",
+  "kind": "The newest entry is right",
+  "planted": "",
+  "step": "call",
+  "person": "003100323",
+  "until": null
+ },
+ {
+  "firm": "001100325",
+  "kind": "The newest entry is right",
+  "planted": "",
+  "step": "wait",
+  "person": "003100326",
+  "until": "2027-02-13"
+ },
+ {
+  "firm": "001100329",
+  "kind": "The newest entry is right",
+  "planted": "",
+  "step": "call",
+  "person": "003100331",
+  "until": null
+ },
+ {
+  "firm": "001100333",
+  "kind": "The newest entry is right",
+  "planted": "",
+  "step": "wait",
+  "person": "003100334",
+  "until": "2027-02-03"
+ },
+ {
+  "firm": "001100337",
+  "kind": "The newest entry is right",
+  "planted": "",
+  "step": "call",
+  "person": "003100339",
+  "until": null
+ },
+ {
+  "firm": "001100341",
+  "kind": "The newest entry is right",
+  "planted": "",
+  "step": "wait",
+  "person": "003100342",
+  "until": "2027-02-02"
+ },
+ {
+  "firm": "001100345",
+  "kind": "The newest entry is right",
+  "planted": "",
+  "step": "call",
+  "person": "003100347",
+  "until": null
+ },
+ {
+  "firm": "001100349",
+  "kind": "The newest entry is right",
+  "planted": "",
+  "step": "wait",
+  "person": "003100350",
+  "until": "2027-03-03"
+ },
+ {
+  "firm": "001100353",
+  "kind": "Salesforce is right",
+  "planted": "",
+  "step": "call",
+  "person": "003100354",
+  "until": null
+ },
+ {
+  "firm": "001100357",
+  "kind": "Salesforce is right",
+  "planted": "",
+  "step": "call",
+  "person": "003100358",
+  "until": null
+ },
+ {
+  "firm": "001100361",
+  "kind": "Salesforce is right",
+  "planted": "",
+  "step": "call",
+  "person": "003100362",
+  "until": null
+ },
+ {
+  "firm": "001100365",
+  "kind": "Salesforce is right",
+  "planted": "",
+  "step": "call",
+  "person": "003100366",
+  "until": null
+ },
+ {
+  "firm": "001100369",
+  "kind": "Salesforce is right",
+  "planted": "",
+  "step": "call",
+  "person": "003100370",
+  "until": null
+ },
+ {
+  "firm": "001100373",
+  "kind": "Salesforce is right",
+  "planted": "",
+  "step": "call",
+  "person": "003100374",
+  "until": null
+ },
+ {
+  "firm": "001100377",
+  "kind": "Salesforce is right",
+  "planted": "",
+  "step": "call",
+  "person": "003100378",
+  "until": null
+ },
+ {
+  "firm": "001100381",
+  "kind": "Salesforce is right",
+  "planted": "",
+  "step": "call",
+  "person": "003100382",
+  "until": null
+ },
+ {
+  "firm": "001100385",
+  "kind": "A newer bought list is right",
+  "planted": "",
+  "step": "call",
+  "person": "003100387",
+  "until": null
+ },
+ {
+  "firm": "001100389",
+  "kind": "A newer bought list is right",
+  "planted": "",
+  "step": "call",
+  "person": "003100391",
+  "until": null
+ },
+ {
+  "firm": "001100393",
+  "kind": "A newer bought list is right",
+  "planted": "",
+  "step": "call",
+  "person": "003100395",
+  "until": null
+ },
+ {
+  "firm": "001100397",
+  "kind": "A newer bought list is right",
+  "planted": "",
+  "step": "call",
+  "person": "003100399",
+  "until": null
+ },
+ {
+  "firm": "001100401",
+  "kind": "A newer bought list is right",
+  "planted": "",
+  "step": "call",
+  "person": "003100403",
+  "until": null
+ },
+ {
+  "firm": "001100405",
+  "kind": "A question, answered or not",
+  "planted": "",
+  "step": "answer",
+  "person": "003100406",
+  "until": null
+ },
+ {
+  "firm": "001100409",
+  "kind": "A question, answered or not",
+  "planted": "",
+  "step": "answer",
+  "person": "003100410",
+  "until": null
+ },
+ {
+  "firm": "001100413",
+  "kind": "A question, answered or not",
+  "planted": "",
+  "step": "answer",
+  "person": "003100414",
+  "until": null
+ },
+ {
+  "firm": "001100417",
+  "kind": "A question, answered or not",
+  "planted": "",
+  "step": "answer",
+  "person": "003100418",
+  "until": null
+ },
+ {
+  "firm": "001100421",
+  "kind": "A question, answered or not",
+  "planted": "",
+  "step": "answer",
+  "person": "003100422",
+  "until": null
+ },
+ {
+  "firm": "001100425",
+  "kind": "A question, answered or not",
+  "planted": "",
+  "step": "call",
+  "person": "003100426",
+  "until": null
+ },
+ {
+  "firm": "001100429",
+  "kind": "A question, answered or not",
+  "planted": "",
+  "step": "call",
+  "person": "003100430",
+  "until": null
+ },
+ {
+  "firm": "001100433",
+  "kind": "A question, answered or not",
+  "planted": "",
+  "step": "call",
+  "person": "003100434",
+  "until": null
+ },
+ {
+  "firm": "001100437",
+  "kind": "Asked to wait",
+  "planted": "",
+  "step": "wait",
+  "person": "003100438",
+  "until": "2027-02-05"
+ },
+ {
+  "firm": "001100441",
+  "kind": "Asked to wait",
+  "planted": "",
+  "step": "wait",
+  "person": "003100442",
+  "until": "2027-03-16"
+ },
+ {
+  "firm": "001100445",
+  "kind": "Asked to wait",
+  "planted": "",
+  "step": "wait",
+  "person": "003100446",
+  "until": "2027-02-02"
+ },
+ {
+  "firm": "001100449",
+  "kind": "Asked to wait",
+  "planted": "",
+  "step": "wait",
+  "person": "003100450",
+  "until": "2027-03-14"
+ },
+ {
+  "firm": "001100453",
+  "kind": "Asked to wait",
+  "planted": "",
+  "step": "wait",
+  "person": "003100454",
+  "until": "2027-03-09"
+ },
+ {
+  "firm": "001100457",
+  "kind": "Asked to wait",
+  "planted": "",
+  "step": "call",
+  "person": "003100458",
+  "until": null
+ },
+ {
+  "firm": "001100461",
+  "kind": "Asked to wait",
+  "planted": "",
+  "step": "call",
+  "person": "003100462",
+  "until": null
+ },
+ {
+  "firm": "001100465",
+  "kind": "The buyer said no",
+  "planted": "",
+  "step": "close",
+  "person": "003100466",
+  "until": null
+ },
+ {
+  "firm": "001100469",
+  "kind": "The buyer said no",
+  "planted": "",
+  "step": "close",
+  "person": "003100470",
+  "until": null
+ },
+ {
+  "firm": "001100473",
+  "kind": "The buyer said no",
+  "planted": "",
+  "step": "close",
+  "person": "003100474",
+  "until": null
+ },
+ {
+  "firm": "001100477",
+  "kind": "The buyer said no",
+  "planted": "",
+  "step": "close",
+  "person": "003100478",
+  "until": null
+ },
+ {
+  "firm": "001100481",
+  "kind": "The buyer said no",
+  "planted": "",
+  "step": "close",
+  "person": "003100482",
+  "until": null
+ },
+ {
+  "firm": "001100485",
+  "kind": "The buyer said no",
+  "planted": "",
+  "step": "close",
+  "person": "003100486",
+  "until": null
+ }
+]

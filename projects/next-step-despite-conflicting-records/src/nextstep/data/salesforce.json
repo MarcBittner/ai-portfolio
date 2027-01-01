@@ -1,0 +1,299 @@
+{
+ "User": [
+  {
+   "Id": "005A",
+   "Name": "Noor Haddad",
+   "Type": "Standard"
+  },
+  {
+   "Id": "005B",
+   "Name": "Teo Marin",
+   "Type": "Standard"
+  },
+  {
+   "Id": "005X",
+   "Name": "Data Import",
+   "Type": "Integration"
+  }
+ ],
+ "Account": [
+  {
+   "Id": "001000001",
+   "Name": "Halvern Castings",
+   "ParentId": null,
+   "OwnerId": "005A",
+   "Website": "www.halvern-castings.example",
+   "NumberOfEmployees": 310,
+   "CreatedDate": "2025-03-03T10:00:00Z",
+   "LastModifiedDate": "2026-09-01T10:00:00Z",
+   "LastModifiedById": "005A"
+  },
+  {
+   "Id": "001000005",
+   "Name": "Corbel Bottling",
+   "ParentId": null,
+   "OwnerId": "005A",
+   "Website": "www.corbel-bottling.example",
+   "NumberOfEmployees": 180,
+   "CreatedDate": "2025-03-03T10:00:00Z",
+   "LastModifiedDate": "2026-09-01T10:00:00Z",
+   "LastModifiedById": "005A"
+  },
+  {
+   "Id": "001000008",
+   "Name": "Tessary Group",
+   "ParentId": null,
+   "OwnerId": "005B",
+   "Website": "www.tessary.example",
+   "NumberOfEmployees": 4200,
+   "CreatedDate": "2025-03-03T10:00:00Z",
+   "LastModifiedDate": "2026-09-01T10:00:00Z",
+   "LastModifiedById": "005A"
+  },
+  {
+   "Id": "001000009",
+   "Name": "Tessary Foods",
+   "ParentId": "001000008",
+   "OwnerId": "005A",
+   "Website": "www.tessary.example",
+   "NumberOfEmployees": 240,
+   "CreatedDate": "2025-03-03T10:00:00Z",
+   "LastModifiedDate": "2026-09-01T10:00:00Z",
+   "LastModifiedById": "005A"
+  },
+  {
+   "Id": "001000012",
+   "Name": "Ostrander Gear Works",
+   "ParentId": null,
+   "OwnerId": "005A",
+   "Website": "www.ostrander.example",
+   "NumberOfEmployees": 520,
+   "CreatedDate": "2025-03-03T10:00:00Z",
+   "LastModifiedDate": "2026-09-01T10:00:00Z",
+   "LastModifiedById": "005A"
+  },
+  {
+   "Id": "001000016",
+   "Name": "Lindqvist Packaging",
+   "ParentId": null,
+   "OwnerId": "005A",
+   "Website": "www.lindqvist.example",
+   "NumberOfEmployees": 150,
+   "CreatedDate": "2025-03-03T10:00:00Z",
+   "LastModifiedDate": "2026-09-01T10:00:00Z",
+   "LastModifiedById": "005A"
+  },
+  {
+   "Id": "001000019",
+   "Name": "Marrow Plastics",
+   "ParentId": null,
+   "OwnerId": "005A",
+   "Website": "www.marrow-works.example",
+   "NumberOfEmployees": 260,
+   "CreatedDate": "2025-03-03T10:00:00Z",
+   "LastModifiedDate": "2026-09-01T10:00:00Z",
+   "LastModifiedById": "005A"
+  },
+  {
+   "Id": "001000020",
+   "Name": "Marrow Tooling",
+   "ParentId": null,
+   "OwnerId": "005A",
+   "Website": "www.marrow-works.example",
+   "NumberOfEmployees": 70,
+   "CreatedDate": "2025-03-03T10:00:00Z",
+   "LastModifiedDate": "2026-09-01T10:00:00Z",
+   "LastModifiedById": "005A"
+  }
+ ],
+ "Contact": [
+  {
+   "Id": "003000002",
+   "AccountId": "001000001",
+   "FirstName": "Tom",
+   "LastName": "Becker",
+   "Email": "tom.becker@halvern-castings.example",
+   "Title": "Maintenance manager",
+   "Phone": "+1 555 0117",
+   "HasOptedOutOfEmail": false,
+   "CreatedDate": "2025-04-07T10:00:00Z",
+   "LastModifiedDate": "2026-09-02T10:00:00Z"
+  },
+  {
+   "Id": "003000003",
+   "AccountId": "001000001",
+   "FirstName": "Priya",
+   "LastName": "Raman",
+   "Email": "priya.raman@halvern-castings.example",
+   "Title": "Operations lead",
+   "Phone": "+1 555 0172",
+   "HasOptedOutOfEmail": false,
+   "CreatedDate": "2025-04-07T10:00:00Z",
+   "LastModifiedDate": "2026-09-02T10:00:00Z"
+  },
+  {
+   "Id": "003000006",
+   "AccountId": "001000005",
+   "FirstName": "Dana",
+   "LastName": "Ortiz",
+   "Email": "dana.ortiz@corbel-bottling.example",
+   "Title": "Plant engineer",
+   "Phone": "+1 555 0115",
+   "HasOptedOutOfEmail": false,
+   "CreatedDate": "2025-04-07T10:00:00Z",
+   "LastModifiedDate": "2026-09-02T10:00:00Z"
+  },
+  {
+   "Id": "003000010",
+   "AccountId": "001000009",
+   "FirstName": "Sam",
+   "LastName": "Okafor",
+   "Email": "sam.okafor@tessary.example",
+   "Title": "Plant manager",
+   "Phone": "+1 555 0160",
+   "HasOptedOutOfEmail": false,
+   "CreatedDate": "2025-04-07T10:00:00Z",
+   "LastModifiedDate": "2026-09-02T10:00:00Z"
+  },
+  {
+   "Id": "003000013",
+   "AccountId": "001000012",
+   "FirstName": "Lena",
+   "LastName": "Voss",
+   "Email": "lena.voss@ostrander.example",
+   "Title": "Maintenance manager",
+   "Phone": "+1 555 0112",
+   "HasOptedOutOfEmail": false,
+   "CreatedDate": "2025-04-07T10:00:00Z",
+   "LastModifiedDate": "2026-09-02T10:00:00Z"
+  },
+  {
+   "Id": "003000014",
+   "AccountId": "001000012",
+   "FirstName": "Mark",
+   "LastName": "Engel",
+   "Email": "mark.engel@ostrander.example",
+   "Title": "Reliability engineer",
+   "Phone": "+1 555 0162",
+   "HasOptedOutOfEmail": false,
+   "CreatedDate": "2025-04-07T10:00:00Z",
+   "LastModifiedDate": "2026-09-02T10:00:00Z"
+  },
+  {
+   "Id": "003000017",
+   "AccountId": "001000016",
+   "FirstName": "Rosa",
+   "LastName": "Delgado",
+   "Email": "rosa.delgado@lindqvist.example",
+   "Title": "Maintenance planner",
+   "Phone": "+1 555 0155",
+   "HasOptedOutOfEmail": false,
+   "CreatedDate": "2025-04-07T10:00:00Z",
+   "LastModifiedDate": "2026-09-02T10:00:00Z"
+  },
+  {
+   "Id": "003000021",
+   "AccountId": "001000019",
+   "FirstName": "Ines",
+   "LastName": "Holm",
+   "Email": "ines.holm@marrow-works.example",
+   "Title": "Operations lead",
+   "Phone": "+1 555 0134",
+   "HasOptedOutOfEmail": false,
+   "CreatedDate": "2025-04-07T10:00:00Z",
+   "LastModifiedDate": "2026-09-02T10:00:00Z"
+  }
+ ],
+ "Lead": [],
+ "Opportunity": [
+  {
+   "Id": "006000004",
+   "AccountId": "001000001",
+   "ContactId": "003000002",
+   "Name": "Halvern Castings planner",
+   "StageName": "Proposal/Price Quote",
+   "Amount": 14000,
+   "OwnerId": "005A",
+   "Follow_Up_On__c": null,
+   "CreatedDate": "2026-08-18T10:00:00Z",
+   "LastModifiedDate": "2026-08-18T10:00:00Z",
+   "LastModifiedById": "005A"
+  },
+  {
+   "Id": "006000007",
+   "AccountId": "001000005",
+   "ContactId": "003000006",
+   "Name": "Corbel Bottling planner",
+   "StageName": "Proposal/Price Quote",
+   "Amount": 9500,
+   "OwnerId": "005A",
+   "Follow_Up_On__c": null,
+   "CreatedDate": "2026-08-18T10:00:00Z",
+   "LastModifiedDate": "2026-08-18T10:00:00Z",
+   "LastModifiedById": "005A"
+  },
+  {
+   "Id": "006000011",
+   "AccountId": "001000009",
+   "ContactId": "003000010",
+   "Name": "Tessary Foods planner",
+   "StageName": "Proposal/Price Quote",
+   "Amount": 18500,
+   "OwnerId": "005A",
+   "Follow_Up_On__c": null,
+   "CreatedDate": "2026-08-18T10:00:00Z",
+   "LastModifiedDate": "2026-08-18T10:00:00Z",
+   "LastModifiedById": "005A"
+  },
+  {
+   "Id": "006000015",
+   "AccountId": "001000012",
+   "ContactId": "003000013",
+   "Name": "Ostrander Gear Works planner",
+   "StageName": "Proposal/Price Quote",
+   "Amount": 26000,
+   "OwnerId": "005A",
+   "Follow_Up_On__c": null,
+   "CreatedDate": "2026-08-18T10:00:00Z",
+   "LastModifiedDate": "2026-12-04T10:00:00Z",
+   "LastModifiedById": "005B"
+  },
+  {
+   "Id": "006000018",
+   "AccountId": "001000016",
+   "ContactId": "003000017",
+   "Name": "Lindqvist Packaging planner",
+   "StageName": "Proposal/Price Quote",
+   "Amount": 9500,
+   "OwnerId": "005A",
+   "Follow_Up_On__c": null,
+   "CreatedDate": "2026-08-18T10:00:00Z",
+   "LastModifiedDate": "2026-08-18T10:00:00Z",
+   "LastModifiedById": "005A"
+  },
+  {
+   "Id": "006000022",
+   "AccountId": "001000019",
+   "ContactId": "003000021",
+   "Name": "Marrow Plastics planner",
+   "StageName": "Proposal/Price Quote",
+   "Amount": 14000,
+   "OwnerId": "005A",
+   "Follow_Up_On__c": null,
+   "CreatedDate": "2026-08-18T10:00:00Z",
+   "LastModifiedDate": "2026-08-18T10:00:00Z",
+   "LastModifiedById": "005A"
+  }
+ ],
+ "ContactHistory": [],
+ "OpportunityFieldHistory": [
+  {
+   "OpportunityId": "006000015",
+   "Field": "ContactId",
+   "OldValue": "003000013",
+   "NewValue": "003000013",
+   "CreatedById": "005B",
+   "CreatedDate": "2026-12-04T10:00:00Z"
+  }
+ ]
+}

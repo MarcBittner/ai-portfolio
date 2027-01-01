@@ -1,0 +1,147 @@
+{
+  "handover": [
+    "So, heads up, {name} has taken this over from me, so that's who you'll wanna talk to.",
+    "Honestly, this isn't my call anymore, it landed on {name}'s plate a couple weeks ago.",
+    "Yeah, we shuffled some things around and {name}'s the one running with it now.",
+    "You know what, you're better off catching {name}, they've got the reins on this one.",
+    "I handed the whole maintenance software thing to {name}, so any decision goes through them now.",
+    "Um, I've stepped back from this, and {name}'s gonna be the one saying yes or no."
+  ],
+  "self_decides": [
+    "Nope, you're talking to the right person, the call's mine.",
+    "Yeah, I make that decision, nobody else has to weigh in.",
+    "At the end of the day it's up to me whether we go with it.",
+    "I'm the one who signs off on this, so you don't need to chase anybody else.",
+    "That'd be me. If I say we're doing it, we're doing it.",
+    "Well, the buck stops here on maintenance software, for better or worse."
+  ],
+  "hedge_moving": [
+    "Between you and me, I might be sliding over to another role, but nothing's set.",
+    "There's some talk about me moving to operations, though it's all up in the air right now.",
+    "I may or may not be in this seat come spring, we just don't know yet.",
+    "They've kinda floated a different position for me, and I haven't decided anything.",
+    "It's possible I'll end up on the quality side, but don't hold me to that.",
+    "Could be I get reassigned at some point, nobody's made the call though."
+  ],
+  "no_mail": [
+    "Hey, could you quit sending me those e-mails?",
+    "I'd really appreciate it if you took me off your e-mail list.",
+    "My inbox is drowning, so no more e-mails from you guys, okay?",
+    "Please don't e-mail me anymore.",
+    "Can you make sure your system stops shooting stuff to my e-mail?",
+    "Do me a favor and unsubscribe me, I don't wanna get anything else from you in my inbox."
+  ],
+  "mail_again": [
+    "You know, it's fine to e-mail me again.",
+    "I know I told you to stop, but go ahead and start sending stuff to my inbox again.",
+    "Feel free to put me back on your e-mail list.",
+    "If you wanna shoot me an e-mail from here on out, that's totally okay now.",
+    "Yeah, you can go back to e-mailing me, I don't mind.",
+    "Let's lift that no-e-mail thing, you're good to send me messages again."
+  ],
+  "question": [
+    "So can your software actually handle {thing}?",
+    "Quick one for you, how does it deal with {thing}?",
+    "What happens if we've got {thing}, does the thing fall apart?",
+    "I'm curious, is there any support for {thing}?",
+    "Would we be able to set up {thing} without a bunch of custom work?",
+    "Um, where do you guys stand on {thing}?"
+  ],
+  "seller_answers": [
+    "Yes, it does that right out of the box, you just turn it on in the settings.",
+    "Great question, and the answer's yes, we've had that built in for a while.",
+    "Sure can. You set it up once on the planning screen and it carries through.",
+    "Not today, no, that one's not something the product does.",
+    "Absolutely, I can tell you right now, it's part of the standard package.",
+    "It does, although you'd need the scheduling add-on for it."
+  ],
+  "seller_later": [
+    "You know, I don't wanna guess on that, let me find out and get back to you.",
+    "Good question. I'll have to check with our tech folks and circle back.",
+    "I'm not a hundred percent sure, so let me dig into it and I'll follow up.",
+    "Let me take that one back to the team and come back to you with a real answer.",
+    "Hmm, I don't have that off the top of my head, I'll run it down for you.",
+    "Can I get back to you on that? I wanna confirm it before I tell you anything."
+  ],
+  "wait_until": [
+    "Do me a favor and don't reach out again until after {date}.",
+    "We're slammed right now, so give me a call sometime past {date}.",
+    "Let's pick this back up once {date} has come and gone.",
+    "I can't even look at this before {date}, so hold off till then.",
+    "Why don't you circle back after {date}, and not a minute sooner.",
+    "Nothing's gonna happen on our end until {date} is behind us, so get in touch after that."
+  ],
+  "lost": [
+    "I hate to tell you, but we went with another vendor.",
+    "We're not gonna be buying, so you can close this one out.",
+    "Yeah, we signed with somebody else last week, it's a done deal.",
+    "We've decided against it, and that's final.",
+    "It's over on our end, we picked a different system.",
+    "I'll save you the trouble, we're just not purchasing it."
+  ],
+  "hedge_lost": [
+    "To be straight with you, we might not end up buying anything.",
+    "I'm kinda on the fence, it could go either way.",
+    "There's a chance this doesn't happen, but we haven't decided.",
+    "I don't know, we may just stick with our spreadsheets, still chewing on it.",
+    "It's possible we pass on this, though nothing's been settled.",
+    "Can't promise you we'll pull the trigger, we're still going back and forth."
+  ],
+  "group_buys": [
+    "Just so you know, corporate handles all the purchasing, not us here at the plant.",
+    "That kind of thing gets bought at head office, we don't do it locally.",
+    "Our parent company makes those buys, the plant just uses whatever they pick.",
+    "Yeah, software goes through the folks at headquarters, it's out of this site's hands.",
+    "We can't purchase that ourselves, it's gotta come from the group level.",
+    "The mothership does the buying on stuff like this."
+  ],
+  "plant_buys": [
+    "We buy this ourselves right here at the plant.",
+    "Corporate stays out of it, this site does its own purchasing on software like this.",
+    "It comes out of our plant budget, so we don't need head office for it.",
+    "Each location picks its own tools, and that includes us.",
+    "Nah, headquarters doesn't get involved, the plant handles the buy.",
+    "This one's a local purchase, we don't have to run it up to the parent company."
+  ],
+  "wants_written": [
+    "Can you just put that in an e-mail for me?",
+    "I'd rather have it in writing than go over it on the phone.",
+    "Send me the details by e-mail, I'll never remember all this from a call.",
+    "Do me a favor and write it up and e-mail it over.",
+    "Let's do this over e-mail instead of the phone, so I've got a paper trail.",
+    "I need to see that in black and white, so e-mail it to me, would you?"
+  ],
+  "seller_claims_decider": [
+    "And you're the one making the final call on this, right?",
+    "So I'm assuming the decision sits with you.",
+    "From what I understand, you're the person who decides on maintenance software over there.",
+    "Sounds like it's ultimately your call.",
+    "I've got you down as the decision maker, so I wanted to go straight to you.",
+    "Obviously you're the one who gets to say yes or no here."
+  ],
+  "filler": [
+    "Man, that cold snap did a number on our compressors.",
+    "Seems like the conveyor always picks Friday afternoon to break down.",
+    "We had a bearing go out on line two and the whole shift just stood around.",
+    "Finding a good millwright these days is like finding a unicorn.",
+    "Our oldest press is probably older than I am, and it still runs like a champ most days.",
+    "I swear half my week is just hunting down spare parts.",
+    "The guys on nights have their own way of greasing things, let me tell you.",
+    "We did a big shutdown over the holidays and, boy, that was a long one.",
+    "Humidity in that back building just eats up the electrical cabinets.",
+    "You ever notice nobody thinks about maintenance until something starts smoking?"
+  ],
+  "date_styles": [
+    "{month} {d}",
+    "{month} {ord}",
+    "the {ord} of {month}",
+    "{mon} {d}",
+    "{m}/{d}"
+  ],
+  "name_styles": [
+    "{first} {last}",
+    "{LAST}, {first}",
+    "{f}. {last}",
+    "{FIRST} {LAST}"
+  ]
+}
