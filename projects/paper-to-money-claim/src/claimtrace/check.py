@@ -10,11 +10,11 @@ from claimtrace.rules import FIELDS, TYPES, cents
 MIN_CONF = 75
 MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
           "november", "december"]
-_LONG_DATE = re.compile(rf"\b({'|'.join(m[:3] for m in MONTHS)})[a-z]*\.?\s+(\d{{1,2}}),?\s+(\d{{4}})\b", re.I)
+_LONG_DATE = re.compile(rf"\b({'|'.join(m[:3] for m in MONTHS)})[a-z]*\.?\s+(\d{{1,2}}),?\s+(\d{{4}})\b", re.IGNORECASE)
 _SHORT_DATE = re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b")
 _ISO_DATE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
 _AMOUNT = re.compile(r"(?<![\d.,])\$?(\d{1,3}(?:,\d{3})+|\d+)\.(\d{2})(?![\d])")
-_NEGATIVE = re.compile(r"\b(no|not|none|without)\b", re.I)
+_NEGATIVE = re.compile(r"\b(no|not|none|without)\b", re.IGNORECASE)
 
 
 @dataclass

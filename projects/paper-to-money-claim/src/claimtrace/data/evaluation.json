@@ -1,0 +1,109 @@
+{
+ "made_on": "2027-01-01",
+ "cases": 24,
+ "documents": 72,
+ "scanned": 54,
+ "smudged": 12,
+ "tilted": 38,
+ "fields": [
+  {
+   "field": "deposit_paid",
+   "label": "Deposit paid",
+   "right": 14,
+   "wrong": 0,
+   "person": 2
+  },
+  {
+   "field": "refunded",
+   "label": "Money already returned",
+   "right": 16,
+   "wrong": 0,
+   "person": 0
+  },
+  {
+   "field": "keys_returned",
+   "label": "Keys returned",
+   "right": 16,
+   "wrong": 0,
+   "person": 0
+  },
+  {
+   "field": "list_sent",
+   "label": "Deductions list sent",
+   "right": 15,
+   "wrong": 0,
+   "person": 1
+  },
+  {
+   "field": "cleaning_repairs",
+   "label": "Deducted for cleaning and repairs",
+   "right": 16,
+   "wrong": 0,
+   "person": 0
+  },
+  {
+   "field": "receipts_attached",
+   "label": "Receipts attached",
+   "right": 16,
+   "wrong": 0,
+   "person": 0
+  },
+  {
+   "field": "statement_sent",
+   "label": "Statement sent",
+   "right": 8,
+   "wrong": 0,
+   "person": 0
+  },
+  {
+   "field": "notice_received",
+   "label": "Dispute letter arrived",
+   "right": 5,
+   "wrong": 0,
+   "person": 3
+  },
+  {
+   "field": "charge_first",
+   "label": "First charge",
+   "right": 8,
+   "wrong": 0,
+   "person": 0
+  },
+  {
+   "field": "charge_second",
+   "label": "Second charge",
+   "right": 8,
+   "wrong": 0,
+   "person": 0
+  },
+  {
+   "field": "same_purchase",
+   "label": "Same purchase twice",
+   "right": 8,
+   "wrong": 0,
+   "person": 0
+  }
+ ],
+ "totals": {
+  "wrong": 0,
+  "right": 130,
+  "person": 6
+ },
+ "caught": 0,
+ "claims": {
+  "right": 18,
+  "wrong": 0,
+  "person": 6
+ },
+ "tokens_in_per_case": 1929,
+ "tokens_out_per_case": 309,
+ "cost_per_case_usd": 0.0069,
+ "model_seconds_per_case": 1.9,
+ "reading_seconds_per_case": 3.2,
+ "price": {
+  "input": 2.0,
+  "output": 10.0,
+  "opened": "2027-01-01",
+  "url": "https://platform.claude.com/docs/en/about-claude/pricing"
+ }
+}

@@ -1,6 +1,7 @@
 """A paper becomes words with a place on a page: PDF text by PDFium, scans by Tesseract."""
 
 import io
+import itertools
 import os
 import subprocess
 from dataclasses import dataclass
@@ -79,7 +80,7 @@ def _skew(image: Image.Image) -> float:
     def sharpness(angle: float) -> float:
         rows = list(small.rotate(angle, resample=Image.NEAREST, fillcolor=0).resize((1, small.height), Image.BOX)
                     .tobytes())
-        return sum((a - b) ** 2 for a, b in zip(rows, rows[1:]))
+        return sum((a - b) ** 2 for a, b in itertools.pairwise(rows))
 
     return max((step / 4 for step in range(-16, 17)), key=sharpness)
 

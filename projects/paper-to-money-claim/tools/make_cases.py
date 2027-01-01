@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "src")]
 
-from tools.papers import CASES, build_case  # noqa: E402
+from tools.papers import CASES, build_case
 
 OUT = ROOT / "src/claimtrace/data/cases"
 

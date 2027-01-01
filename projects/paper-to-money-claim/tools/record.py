@@ -13,9 +13,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "src")]
 
-from claimtrace.extract import RECORDED, SYSTEM, build_prompt  # noqa: E402
-from claimtrace.pages import read_pdf  # noqa: E402
-from tools.make_cases import OUT  # noqa: E402
+from claimtrace.extract import RECORDED, SYSTEM, build_prompt
+from claimtrace.pages import read_pdf
+from tools.make_cases import OUT
 
 
 def ask(kind: str, pages) -> dict:
