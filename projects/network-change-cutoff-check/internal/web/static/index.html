@@ -22,7 +22,7 @@
   <form id="change" class="card">
     <p class="cardtitle" id="cardtitle">Change waiting to be accepted (merged)</p>
     <div class="picks">
-      <label>Line of the network <select id="target" disabled></select></label>
+      <label>Line to change: a route (where traffic goes) or a firewall rule (what may pass) <select id="target" disabled></select></label>
       <label>What to change <select id="field" disabled></select></label>
       <label><span>New value <small id="now"></small></span> <select id="value" disabled></select></label>
       <button id="check" class="primary" type="submit" disabled>Check this change</button>
@@ -46,7 +46,7 @@
         <p id="safe" hidden><button id="fill-safe" class="secondary" type="button">Fill in the safe version</button></p>
       </div>
       <div>
-        <h3>What Terraform planned</h3>
+        <h3>What Terraform planned (what it would change)</h3>
         <div class="scroll"><pre id="plan"></pre></div>
       </div>
     </div>
