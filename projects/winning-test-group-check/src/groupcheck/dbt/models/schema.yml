@@ -1,0 +1,40 @@
+version: 2
+sources:
+  - name: app
+    schema: main
+    tables:
+      - name: raw_events
+models:
+  - name: users
+    description: One row for each user, as they were at their first opening.
+    columns:
+      - name: user_id
+        data_tests: [not_null, unique]
+      - name: version
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [old, new]
+      - name: phone
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [iphone, android, tablet]
+      - name: language
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [en, es, de, fr]
+      - name: source
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [advert, friend, search]
+      - name: app_age
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [current, older]
+  - name: counts_by_day
+    description: Users and trial starts per version, group and day of first opening.

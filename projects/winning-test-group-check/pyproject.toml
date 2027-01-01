@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "winning-test-group-check"
+version = "0.1.0"
+description = "Checks whether a winning A/B test hurts a group of users."
+requires-python = ">=3.11"
+dependencies = ["numpy>=2.0", "scipy>=1.14", "statsmodels>=0.14.4"]
+
+[project.optional-dependencies]
+build = ["dbt-core>=1.11,<1.12", "dbt-duckdb>=1.10,<2", "duckdb>=1.1"]
+dev = ["dbt-core>=1.11,<1.12", "dbt-duckdb>=1.10,<2", "duckdb>=1.1", "pytest>=8", "ruff>=0.6"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+groupcheck = ["static/*", "dbt/*.yml", "dbt/models/*", "dbt/tests/*"]
+
+[tool.ruff]
+line-length = 115
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
