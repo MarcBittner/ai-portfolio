@@ -333,7 +333,7 @@ TOM = {
 INES = {
     "name": "Ines",
     "role": "Vice president, platform engineering",
-    "brief": "Runs the shared systems others build on. Wants more people; her peers can't say what the team does.",
+    "brief": "Her team runs the shared systems other teams build on. Wants more people; her peers can't say what it does.",
     "goal": "I need more people. My team is drowning, planning is coming, and I want help making the case.",
     "opening": "My team keeps the shared systems the other teams build on. How do I get the executives to pay for it?",
     "points": [
