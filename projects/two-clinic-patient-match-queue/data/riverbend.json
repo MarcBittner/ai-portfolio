@@ -1,0 +1,23 @@
+[
+  {"msg":"RB-001","at":"2027-01-04T06:03:00Z","type":"visit","chart_no":"R-209","visit_no":"RV-701","seen_on":"12/10/2026","why":"First visit"},
+  {"msg":"RB-002","at":"2027-01-04T06:05:00Z","type":"patient","chart_no":"R-201","first":"Priya","last":"Shah","dob":"07/03/1990","cell":"555-0111","addr1":"8 Fern Court","plan_member":"MB-48213"},
+  {"msg":"RB-003","at":"2027-01-04T06:07:00Z","type":"patient","chart_no":"R-202","first":"Joy","last":"Bennett","dob":"03/22/1988","cell":"555-0112","addr1":"31 Quarry Road","plan_member":"MB-50177"},
+  {"msg":"RB-004","at":"2027-01-04T06:09:00Z","type":"visit","chart_no":"R-201","visit_no":"RV-702","seen_on":"12/14/2026","why":"Prenatal visit"},
+  {"msg":"RB-005","at":"2027-01-04T06:11:00Z","type":"patient","chart_no":"R-203","first":"Lucia","mi":"I","last":"Ortiz","dob":"10/14/1995","cell":"555-0113","addr1":"2 Mill Lane","plan_member":"MB-61002"},
+  {"msg":"RB-006","at":"2027-01-04T06:13:00Z","type":"visit","chart_no":"R-202","visit_no":"RV-703","seen_on":"12/15/2026","why":"Lab results"},
+  {"msg":"RB-007","at":"2027-01-04T06:15:00Z","type":"patient","chart_no":"R-204","first":"Hana","last":"Kim","dob":"01/30/1992","cell":"555-0199","addr1":"77 Orchard Street","plan_member":"MB-33908"},
+  {"msg":"RB-008","at":"2027-01-04T06:17:00Z","type":"patient","chart_no":"R-209","first":"Ruth","last":"Adeyemi","dob":"06/02/1989","cell":"555-0120","addr1":"52 Lark Rise","plan_member":"MB-18342"},
+  {"msg":"RB-009","at":"2027-01-04T06:19:00Z","type":"patient","chart_no":"R-205","first":"Tessa","last":"Brandt","dob":"08/08/1986","cell":"555-0115","addr1":"5 Harbor View","plan_member":"MB-27461"},
+  {"msg":"RB-010","at":"2027-01-04T06:21:00Z","type":"visit","chart_no":"R-203","visit_no":"RV-704","seen_on":"12/16/2026","why":"Follow-up"},
+  {"msg":"RB-011","at":"2027-01-04T06:23:00Z","type":"patient","chart_no":"R-206","first":"Maria","last":"Santos","dob":"02/17/1993","cell":"555-0177","addr1":"14 Alder Way"},
+  {"msg":"RB-012","at":"2027-01-04T06:25:00Z","type":"visit","chart_no":"R-206","visit_no":"RV-705","seen_on":"12/17/2026","why":"Prenatal visit"},
+  {"msg":"RB-013","at":"2027-01-04T06:27:00Z","type":"patient","chart_no":"R-207","first":"Iris","last":"Kaya","dob":"09/25/1994","cell":"555-0150","addr1":"63 Poplar Avenue","plan_member":"MB-90422"},
+  {"msg":"RB-014","at":"2027-01-04T06:29:00Z","type":"patient","chart_no":"R-208","first":"Nina","last":"Petrov","dob":"04/13/1991","cell":"555-0121","addr1":"9 Kiln Street","plan_member":"MB-66781"},
+  {"msg":"RB-015","at":"2027-01-04T06:31:00Z","type":"visit","chart_no":"R-206","visit_no":"RV-706","seen_on":"12/21/2026","why":"Ultrasound"},
+  {"msg":"RB-016","at":"2027-01-04T06:33:00Z","type":"visit","chart_no":"R-204","visit_no":"RV-707","seen_on":"02/30/2026","why":"Follow-up"},
+  {"msg":"RB-017","at":"2027-01-04T06:35:00Z","type":"patient","chart_no":"R-210","first":"Chloe","last":"Martin","dob":"11/27/1999","cell":"555-0122","addr1":"27 Foundry Row","plan_member":"MB-73925"},
+  {"msg":"RB-018","at":"2027-01-04T06:37:00Z","type":"visit","chart_no":"R-207","visit_no":"RV-708","seen_on":"12/22/2026","why":"Annual check"},
+  {"msg":"RB-019","at":"2027-01-04T06:39:00Z","type":"visit","chart_no":"R-208","visit_no":"RV-709","seen_on":"12/23/2026","why":"Follow-up"},
+  {"msg":"RB-020","at":"2027-01-04T06:41:00Z","type":"visit","chart_no":"R-210","visit_no":"RV-710","seen_on":"12/28/2026","why":"Lab results"},
+  {"msg":"RB-021","at":"2027-01-04T06:43:00Z","type":"visit","chart_no":"R-205","visit_no":"RV-711","seen_on":"12/29/2026","why":"Annual check"}
+]

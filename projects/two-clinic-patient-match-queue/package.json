@@ -1,0 +1,35 @@
+{
+  "name": "two-clinic-patient-match-queue",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "tsc -p tsconfig.server.json && vite build",
+    "test": "vitest run",
+    "start": "node dist/server/main.js"
+  },
+  "dependencies": {
+    "bullmq": "^6.9.13",
+    "express": "^5.3.0",
+    "ioredis": "^6.2.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsx": "^4.23.18",
+    "typescript": "~5.9",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

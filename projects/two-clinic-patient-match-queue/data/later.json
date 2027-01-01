@@ -1,0 +1,11 @@
+[
+  {"from":"northside","raw":{"resourceType":"Bundle","type":"message","id":"NS-101","timestamp":"2027-01-04T13:00:00Z","entry":[{"resource":{"resourceType":"Encounter","id":"ns-v101","status":"finished","subject":{"reference":"Patient/ns-p1"},"period":{"start":"2027-01-01"},"reasonCode":[{"text":"Follow-up"}]}}]}},
+  {"from":"riverbend","raw":{"msg":"RB-102","at":"2027-01-04T13:00:00Z","type":"visit","chart_no":"R-202","visit_no":"RV-802","seen_on":"01/02/2027","why":"Follow-up"}},
+  {"from":"northside","raw":{"resourceType":"Bundle","type":"message","id":"NS-103","timestamp":"2027-01-04T13:00:00Z","entry":[{"resource":{"resourceType":"Encounter","id":"ns-v103","status":"finished","subject":{"reference":"Patient/ns-p6"},"period":{"start":"2027-01-03"},"reasonCode":[{"text":"Follow-up"}]}}]}},
+  {"from":"riverbend","raw":{"msg":"RB-104","at":"2027-01-04T13:00:00Z","type":"visit","chart_no":"R-209","visit_no":"RV-804","seen_on":"01/04/2027","why":"Follow-up"}},
+  {"from":"northside","raw":{"resourceType":"Bundle","type":"message","id":"NS-105","timestamp":"2027-01-04T13:00:00Z","entry":[{"resource":{"resourceType":"Encounter","id":"ns-v105","status":"finished","subject":{"reference":"Patient/ns-p10"},"period":{"start":"2027-01-01"},"reasonCode":[{"text":"Follow-up"}]}}]}},
+  {"from":"riverbend","raw":{"msg":"RB-106","at":"2027-01-04T13:00:00Z","type":"visit","chart_no":"R-210","visit_no":"RV-806","seen_on":"01/02/2027","why":"Follow-up"}},
+  {"from":"northside","raw":{"resourceType":"Bundle","type":"message","id":"NS-107","timestamp":"2027-01-04T13:00:00Z","entry":[{"resource":{"resourceType":"Encounter","id":"ns-v107","status":"finished","subject":{"reference":"Patient/ns-p5"},"period":{"start":"2027-01-03"},"reasonCode":[{"text":"Follow-up"}]}}]}},
+  {"from":"riverbend","raw":{"msg":"RB-108","at":"2027-01-04T13:00:00Z","type":"visit","chart_no":"R-207","visit_no":"RV-808","seen_on":"01/04/2027","why":"Follow-up"}},
+  {"from":"northside","raw":{"resourceType":"Bundle","type":"message","id":"NS-109","timestamp":"2027-01-04T13:00:00Z","entry":[{"resource":{"resourceType":"Encounter","id":"ns-v109","status":"finished","subject":{"reference":"Patient/ns-p2"},"period":{"start":"2027-01-01"},"reasonCode":[{"text":"Follow-up"}]}}]}}
+]
