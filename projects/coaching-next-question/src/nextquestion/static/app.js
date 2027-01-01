@@ -47,7 +47,7 @@ async function guarded(work) {
 const rich = (value) =>
   value.parts.map((part) =>
     part.figure
-      ? el("button", { type: "button", class: "figure", title: "Show the rows counted", onclick: () => showRows(part.figure) }, part.text)
+      ? el("button", { type: "button", class: "figure", title: "Show the rows counted", onclick: (event) => showRows(part.figure, event.currentTarget) }, part.text)
       : part.text);
 
 const plain = (value) => value.parts.map((part) => part.text).join("");
@@ -59,11 +59,11 @@ function line(entry) {
 }
 
 function renderStart() {
-  $("leaders").replaceChildren($("leaders").querySelector("legend"), ...leaders.map((leader) =>
+  $("leaders").replaceChildren($("leaders").querySelector("legend"), ...leaders.map((leader, i) =>
     el("label", { class: "leader" },
-      el("input", { type: "radio", name: "leader", value: leader.id, onchange: () => { $("go").disabled = false; } }),
+      el("input", { type: "radio", name: "leader", value: leader.id, ...(i === 0 && { checked: "" }) }),
       el("span", {}, el("b", {}, `${leader.name}, ${leader.role.toLowerCase()}`), leader.brief))));
-  $("go").disabled = true;
+  $("go").disabled = false;
   $("start").hidden = false;
   $("session").hidden = true;
   $("lede").hidden = false;
@@ -95,7 +95,7 @@ function renderRecord() {
   $("counted").hidden = true;
 }
 
-function showRows(name) {
+function showRows(name, from) {
   const figure = state.record.figures[name];
   const details = $("d-" + figure.table);
   details.open = true;
@@ -106,7 +106,8 @@ function showRows(name) {
   }
   const text = ids.size ? "Only the rows behind it are shown." : "No row matches, so all rows are shown.";
   $("counted").replaceChildren(`Counted: ${figure.what}: ${figure.value}. ${text} `,
-    el("button", { type: "button", onclick: showAll }, "Show all rows"));
+    el("button", { type: "button", onclick: showAll }, "Show all rows"), " ",
+    el("button", { type: "button", onclick: () => from.scrollIntoView({ block: "center" }) }, "Back to the sentence"));
   $("counted").hidden = false;
   $("counted").scrollIntoView({ block: "nearest" });
 }
@@ -128,7 +129,7 @@ function renderTalk(data) {
   $("turns").replaceChildren(...data.turns.map((turn, i) =>
     el("div", { class: "turn" },
       ...turn.lines.map(line),
-      el("p", { class: "effect" }, ...rich(turn.effect)),
+      el("p", { class: "effect" }, el("b", {}, "What the sentence did: "), ...rich(turn.effect)),
       el("button", { type: "button", class: "again", onclick: () => choose(state.choices.slice(0, i)) }, "Choose differently here"))));
   $("options").replaceChildren(...(data.options.length
     ? [el("h2", {}, "What do you say?"), ...data.options.map((option) =>

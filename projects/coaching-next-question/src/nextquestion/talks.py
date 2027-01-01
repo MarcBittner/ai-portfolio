@@ -407,8 +407,8 @@ INES = {
         True: "The others cannot yet say what they get from your team. Your updates were about uptime and tickets, "
               "and {team_news} of them said what another team received. A request for people reads as cost until "
               "that changes.",
-        False: "Not clear yet. We worked on the request itself. We did not get to what the other executives think "
-               "your team is for.",
+        False: "Not clear yet. We worked on the request itself. We did not get into what your updates have "
+               "told the other executives.",
     },
     "steps": {
         (True, "a"): _step(
