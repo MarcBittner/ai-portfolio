@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI idea intake board</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Can this AI idea be built, and how?</h1>
+  <p class="lede"><b>In:</b> a department's AI idea and a few facts about it.
+    <b>Out:</b> how to build it, who must check it first, and its place in the queue.</p>
+  <div id="banner" aria-live="polite"></div>
+</header>
+<p id="error" role="alert" hidden></p>
+<main>
+  <section id="boardside">
+    <h2>Intake board</h2>
+    <p class="small">Made-up ideas from five departments. Press a line to open it.</p>
+    <p class="small legend"><b>Plain code:</b> ordinary software, no AI. <b>Search in documents:</b> AI answers from your
+      own documents. <b>Agent:</b> AI picks its own next step. <b>Not now:</b> do not build it as described.</p>
+    <ol id="board"></ol>
+    <p class="small" id="orderrule"></p>
+    <h2>Build once, use again</h2>
+    <p class="small">Parts that several ideas need. The first idea in the queue that needs a part builds it.</p>
+    <ul id="blocks"></ul>
+    <details id="newbox">
+      <summary>New idea</summary>
+      <form id="newform">
+        <label>Short name <input name="name" maxlength="60" required></label>
+        <label>Department <select name="department"></select></label>
+        <label>In your own words (optional, up to 600 characters)
+          <textarea name="text" maxlength="600" rows="3"></textarea></label>
+        <div id="newfields"></div>
+        <button type="submit" id="add">Add to the queue</button>
+        <p class="small" id="addwhy"></p>
+      </form>
+    </details>
+    <button type="button" id="reset" class="quiet">Reset sample data</button>
+  </section>
+  <aside id="detail" hidden></aside>
+</main>
+<footer class="small">
+  <p>A working example of rules, not legal advice. Departments, ideas and vendors are made up. There is no patient
+    data here. Your changes stay in this page and are gone when you reload it.</p>
+  <p>The rules follow:
+    <a href="https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/ai-agent-design-patterns">lowest level of complexity that works</a>,
+    <a href="https://www.anthropic.com/engineering/building-effective-agents">when to use an agent</a>,
+    <a href="https://www.law.cornell.edu/cfr/text/45/164.502">45 CFR 164.502(e)</a>,
+    <a href="https://www.law.cornell.edu/cfr/text/45/164.514">45 CFR 164.514(b)</a>.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

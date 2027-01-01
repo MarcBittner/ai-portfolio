@@ -1,0 +1,68 @@
+{
+ "denial-letters": {
+  "answer": "{\"facts\": [{\"fact\": \"patient_identified\", \"sentence\": \"We want a draft that takes the member's name and diagnosis from the claim, finds the matching section of the benefit policy manual and explains it in plain words.\"}, {\"fact\": \"diagnosis\", \"sentence\": \"We want a draft that takes the member's name and diagnosis from the claim, finds the matching section of the benefit policy manual and explains it in plain words.\"}, {\"fact\": \"patient_reads\", \"sentence\": \"The letter goes to the member after one of our examiners has read it.\"}]}",
+  "models": [
+   "claude-sonnet-5-6"
+  ]
+ },
+ "duplicate-claims": {
+  "answer": "{\"facts\": [{\"fact\": \"patient_identified\", \"sentence\": \"The check is always the same: same member number, same service date, same procedure code and same provider.\"}]}",
+  "models": [
+   "claude-sonnet-5-6"
+  ]
+ },
+ "criteria-lookup": {
+  "answer": "{\"facts\": [{\"fact\": \"diagnosis\", \"sentence\": \"They would like to type the drug and the patient's diagnosis and get the criteria that apply, with the page it came from.\"}]}",
+  "models": [
+   "claude-sonnet-5-6"
+  ]
+ },
+ "refill-exceptions": {
+  "answer": "{\"facts\": [{\"fact\": \"patient_identified\", \"sentence\": \"We found an outside vendor's tool that reads the member's name, diagnosis and refill history, checks the coverage criteria, and depending on what it finds picks what to check next.\"}, {\"fact\": \"diagnosis\", \"sentence\": \"We found an outside vendor's tool that reads the member's name, diagnosis and refill history, checks the coverage criteria, and depending on what it finds picks what to check next.\"}, {\"fact\": \"outside_vendor\", \"sentence\": \"We found an outside vendor's tool that reads the member's name, diagnosis and refill history, checks the coverage criteria, and depending on what it finds picks what to check next.\"}, {\"fact\": \"next_step_depends\", \"sentence\": \"We found an outside vendor's tool that reads the member's name, diagnosis and refill history, checks the coverage criteria, and depending on what it finds picks what to check next.\"}]}",
+  "models": [
+   "claude-sonnet-5-6"
+  ]
+ },
+ "leave-questions": {
+  "answer": "{\"facts\": []}",
+  "models": [
+   "claude-sonnet-5-6"
+  ]
+ },
+ "new-hire-accounts": {
+  "answer": "{\"facts\": [{\"fact\": \"acts_alone\", \"sentence\": \"We want the accounts opened automatically from the role and start date in the HR record, following the role list we already keep.\"}]}",
+  "models": [
+   "claude-sonnet-5-6"
+  ]
+ },
+ "invoice-match": {
+  "answer": "{\"facts\": [{\"fact\": \"acts_alone\", \"sentence\": \"It should release matching invoices for payment by itself and leave the rest for the clerk.\"}]}",
+  "models": [
+   "claude-sonnet-5-6"
+  ]
+ },
+ "variance-digging": {
+  "answer": "{\"facts\": [{\"fact\": \"next_step_depends\", \"sentence\": \"They open the ledger, and what they find decides whether they look at accruals, vendor invoices or headcount next.\"}]}",
+  "models": [
+   "claude-sonnet-5-6"
+  ]
+ },
+ "visit-reschedule": {
+  "answer": "{\"facts\": [{\"fact\": \"patient_identified\", \"sentence\": \"It should book the new visit by itself and message the patient.\"}, {\"fact\": \"diagnosis\", \"sentence\": \"The system should look at the patient's diagnosis and visit needs, try other nurses, and depending on who is free, propose times.\"}, {\"fact\": \"acts_alone\", \"sentence\": \"It should book the new visit by itself and message the patient.\"}, {\"fact\": \"patient_reads\", \"sentence\": \"It should book the new visit by itself and message the patient.\"}, {\"fact\": \"next_step_depends\", \"sentence\": \"The system should look at the patient's diagnosis and visit needs, try other nurses, and depending on who is free, propose times.\"}]}",
+  "models": [
+   "claude-sonnet-5-6"
+  ]
+ },
+ "hard-case-match": {
+  "answer": "{\"facts\": []}",
+  "models": [
+   "claude-sonnet-5-6"
+  ]
+ },
+ "examiner-questions": {
+  "answer": "{\"facts\": []}",
+  "models": [
+   "claude-sonnet-5-6"
+  ]
+ }
+}
