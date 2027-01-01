@@ -65,7 +65,8 @@ def key_of(prompt: str) -> str:
 
 
 # Words a draft may start a sentence with, or capitalise, without stating a fact.
-PLAIN = set("""a about actually after all also am an and answer any anything are around as ask asked at avoid back be before
+PLAIN = set("""a about actually after all also am an and answer any anything are around as ask asked at avoid
+back be before
 begin best bring but by call called can cheers check close closed closing confirm confirmed could date decide
 decided deal dear do does don't done draft due during each email first follow for from get give glad goal good
 greeting happy has have he hello help here hi hold hope how however i i'd i'll i'm i've if in is it it's just
