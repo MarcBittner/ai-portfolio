@@ -1,6 +1,9 @@
+import tempfile
+
 import pytest
 from fastapi.testclient import TestClient
 
+from callproof import main
 from callproof.main import app
 
 web = TestClient(app, raise_server_exceptions=False)
@@ -51,6 +54,22 @@ def test_wrong_files_are_explained():
         assert words in answer.json()["detail"]
     assert check(good, ours="10.20.0").status_code == 422
     assert check({"sbc": good["sbc"] + b"\0" * 8_000_000}).status_code == 413
+
+
+def test_a_large_upload_stays_off_the_disk(monkeypatch):
+    def refuse(self):
+        raise AssertionError("an upload went to the disk")
+    monkeypatch.setattr(tempfile.SpooledTemporaryFile, "rollover", refuse)
+    good = sample("cut")
+    answer = check({"sbc": good["sbc"] * 6})  # 2 MB; what follows the first file reads as damage
+    assert answer.status_code == 422 and "damaged" in answer.json()["detail"]
+
+
+def test_too_many_large_uploads_are_told_to_wait(monkeypatch):
+    monkeypatch.setattr(main, "uploads", main.MAX_UPLOADS)
+    answer = check({"sbc": b"x" * 2_000_000})
+    assert answer.status_code == 429 and "Try again" in answer.json()["detail"]
+    assert web.get("/health").status_code == 200
 
 
 def test_damaged_captures_never_break_the_service():

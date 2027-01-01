@@ -26,9 +26,12 @@ def record_text(call: dict, name: str = "") -> dict:
     lines += [f"- {line}" for line in v["why"]]
     if call["refusals"]:
         lines += ["", "Firewall log", *[f"  {line}" for line in call["refusals"][:3]]]
-    lines += ["", "What we ask" if v["owner"] in ("carrier", "connect") else "What to do", f"- {v['fix']}"]
-    if v["owner"] == "carrier" and v["status"] == "proven":
-        lines.append("- Tell us the cause on your side and the time of the repair.")
+    lines += ["", "What we ask" if v["owner"] in ("carrier", "connect") else "What to do"]
+    if v["owner"] in ("carrier", "connect") and v["status"] == "proven":
+        lines += ["- Trace this call in your network at the times above.",
+                  "- Tell us the cause on your side and the time of the repair."]
+    else:
+        lines.append(f"- {v['fix']}")
     if v["need"]:
         lines += ["", "Files that would settle it", *[f"- {line}" for line in v["need"]]]
         if any("outside the firewall" in line for line in v["need"]):

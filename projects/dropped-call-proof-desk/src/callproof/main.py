@@ -11,9 +11,9 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict
+from starlette.formparsers import MultiPartParser
 
 from . import desk
-from .capture import read_view
 from .diagnose import Evidence, diagnose
 from .logs import LogError
 from .papers import desk_note, record_text
@@ -30,7 +30,10 @@ FILE_NAMES = {"outside": "outside.pcap", "sbc": "sbc.pcap", "firewall": "firewal
               "flow": "contact-flow.log"}
 
 app = FastAPI(title="Dropped call proof desk", docs_url=None, redoc_url=None, openapi_url=None)
-reading = BoundedSemaphore(2)  # two captures at a time fit in the memory of the container
+reading = BoundedSemaphore(2)  # reading two uploads at a time fits in the memory of the container
+MultiPartParser.spool_max_size = MAX_BODY  # an upload must not reach the disk
+MAX_UPLOADS = 4
+uploads = 0
 
 
 @app.middleware("http")
@@ -41,7 +44,19 @@ async def limits(request: Request, call_next):
             return JSONResponse({"detail": "The request does not say how long it is."}, 411)
         if int(size) > MAX_BODY:
             return JSONResponse({"detail": "These files are too large. A capture may have 8 MB."}, 413)
-    response = await call_next(request)
+    if int(request.headers.get("content-length", 0)) > MAX_TEXT:
+        global uploads
+        if uploads >= MAX_UPLOADS:
+            async for _ in request.stream():  # a browser reads the answer only after it has sent everything
+                pass
+            return JSONResponse({"detail": "Other visitors are loading captures. Try again in a few seconds."}, 429)
+        uploads += 1
+        try:
+            response = await call_next(request)
+        finally:
+            uploads -= 1
+    else:
+        response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     if request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "private, no-store"
@@ -132,10 +147,10 @@ async def check(
 
 
 def _check(files: Evidence, ours: frozenset[str]) -> dict:
+    skipped: dict[str, dict[str, int]] = {}
     with reading:
         try:
-            calls = diagnose(files, ours)
-            skipped = {name: read_view(raw).skipped for name, raw in (("outside", files.outside), ("sbc", files.sbc)) if raw}
+            calls = diagnose(files, ours, skipped)
         except (CaptureError, LogError) as error:
             raise HTTPException(422, str(error)) from None
     notes = []

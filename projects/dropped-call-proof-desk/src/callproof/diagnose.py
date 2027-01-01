@@ -56,12 +56,17 @@ def times(n: int) -> str:
 
 
 def minutes(seconds: float) -> str:
-    return f"{seconds:.0f} s" if seconds < 120 else f"{int(seconds // 60)} min {int(seconds % 60)} s"
+    if seconds < 120:
+        return f"{seconds:.0f} s"
+    whole = round(seconds)
+    return f"{whole // 60} min" + (f" {whole % 60} s" if whole % 60 else "")
 
 
-def diagnose(evidence: Evidence, ours: frozenset[str] = frozenset()) -> list[dict]:
+def diagnose(evidence: Evidence, ours: frozenset[str] = frozenset(), skipped: dict | None = None) -> list[dict]:
     outside = read_view(evidence.outside) if evidence.outside is not None else None
     sbc = read_view(evidence.sbc) if evidence.sbc is not None else None
+    if skipped is not None:
+        skipped.update({name: view.skipped for name, view in (("outside", outside), ("sbc", sbc)) if view})
     scene = build(outside, sbc, ours)
     firewall = read_firewall(evidence.firewall)
     contacts = read_contacts(evidence.contacts)
@@ -322,7 +327,7 @@ class Case:
                 return Finding("request_blocked", "firewall", "proven", f"Our firewall stopped our {what}",
                                [f"Our SBC sent {m.method} {times(len(sends))}{into}. It never came out on the other side."],
                                f"Let the SBC reach {m.dst} on port {m.dport}.", mark=[_row(d, e) for e in sends])
-            why = [(f"The carrier sent {m.method} {times(len(sends))}{into}. Each one is in the outside capture, "
+            why = [(f"The carrier sent {'re-INVITE' if m.method == 'INVITE' else m.method} {times(len(sends))}{into}. Each one is in the outside capture, "
                    "none is in the SBC capture.")]
             began = d.events[0].message
             if d.events[0].inbound and began.src != m.src:
@@ -552,7 +557,7 @@ class Case:
         out = []
         theirs = next((e for e, who in self.byes if who == "carrier"), None)
         ours = next((e for e, who in self.byes if who == "us"), None)
-        if theirs and theirs.message.reason:
+        if theirs and theirs.message.reason and _abnormal(theirs.message.reason):
             protocol, code, text = theirs.message.reason
             out.append({"who": "Carrier", "says": f"We hung up: {text or Q850.get(code) or SIP.get(code) or 'no text'} ({protocol} {code})"})
         elif theirs:
@@ -625,7 +630,8 @@ class Case:
         for d, lanes in ((self.leg, "carrier"), (self.behind, "connect")):
             for e in d.events if d else []:
                 rows.append({"id": _row(d, e), "t": round(e.t - self.start, 3), "at": stamp(e.t), "leg": lanes, "in": e.inbound,
-                             "outside": e.outside, "sbc": e.sbc, "label": e.message.label, "answer": bool(e.message.status),
+                             "outside": e.outside, "sbc": e.sbc, "label": "re-INVITE" if e.message.label == "INVITE" and ";tag=" in e.message.get("to") else e.message.label,
+                             "answer": bool(e.message.status),
                              "src": f"{e.message.src}:{e.message.sport}", "dst": f"{e.message.dst}:{e.message.dport}",
                              "raw": e.message.raw[:6000]})
         if self.has_audio:

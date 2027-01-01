@@ -116,6 +116,7 @@ def test_texts_hide_phone_numbers_and_carry_the_ids():
             assert spec.caller not in text and spec.caller[2:] not in text
         assert call["call_id"] in call["paper"]["text"] and spec.caller[-4:] in call["paper"]["text"]
     assert desk.open_call("cut", Settings(), frozenset())["paper"]["title"] == "Ticket to the carrier"
+    assert "Send the carrier" not in desk.open_call("cut", Settings(), frozenset())["paper"]["text"]
 
 
 def test_many_calls_in_one_capture_stay_apart():
