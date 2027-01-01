@@ -1,0 +1,59 @@
+{
+ "pdfs": 76,
+ "scanned": 8,
+ "lines": 499,
+ "clean_lines": 407,
+ "held_without_need": 2,
+ "values": 1996,
+ "values_right": 1995,
+ "kinds": [
+  {
+   "kind": "old_price",
+   "label": "A price from the old agreement",
+   "planted": 18,
+   "caught": 18
+  },
+  {
+   "kind": "over_stock",
+   "label": "More than the stock",
+   "planted": 21,
+   "caught": 21
+  },
+  {
+   "kind": "unknown_item",
+   "label": "An item number nobody knows",
+   "planted": 22,
+   "caught": 22
+  },
+  {
+   "kind": "part_box",
+   "label": "Pieces that fill no whole box",
+   "planted": 10,
+   "caught": 10
+  },
+  {
+   "kind": "wrong_line_sum",
+   "label": "A line that does not multiply",
+   "planted": 21,
+   "caught": 21
+  },
+  {
+   "kind": "wrong_total",
+   "label": "A total that does not add up",
+   "planted": 3,
+   "caught": 3
+  },
+  {
+   "kind": "missing_po",
+   "label": "No PO number",
+   "planted": 3,
+   "caught": 3
+  },
+  {
+   "kind": "unknown_layout",
+   "label": "A letter instead of a table",
+   "planted": 4,
+   "caught": 4
+  }
+ ]
+}
