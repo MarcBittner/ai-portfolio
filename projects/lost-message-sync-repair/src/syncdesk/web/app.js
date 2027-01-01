@@ -215,8 +215,9 @@ function tourStep(step) {
   $(id).classList.add("marked");
   $(id).scrollIntoView({ behavior: "smooth", block: "center" });
 }
-$("tour-start").onclick = () => {
-  $("fault").value = "lost";
+// The tour starts from the first visit, so that its first change is always a change.
+$("tour-start").onclick = async () => {
+  await $("reset-data").onclick();
   tourStep(1);
 };
 $("tour-next").onclick = () => tourStep(touring === TOUR.length ? 0 : touring + 1);

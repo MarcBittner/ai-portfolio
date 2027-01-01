@@ -24,6 +24,8 @@ Both systems and all 30 jobs are invented.
 4. Press **Keep high (old system)**. The value is written to the new tracker, and both sides match.
 5. Reset again, choose **The message arrives twice** and make the change. The second copy does nothing.
 
+The **4-step tour** link resets the sample data and walks through steps 1 and 2.
+
 ## What it does
 
 | Part | What it does |
