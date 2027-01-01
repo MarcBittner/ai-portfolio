@@ -63,7 +63,7 @@ def lines(run: Run, decided: int) -> list[dict]:
         verdict = ("This probably missed too much." if e.share < BAR else
                    "This is in or above the range a court order called consistent with an adequate review. "
                    "Look at what was missed.")
-        out.append({"title": "What the first review by software missed",
+        out.append({"title": "What the review missed",
                     "number": f"about {pct} of 100 relevant documents found", "reason": f"{span} {verdict}",
                     "ok": e.share >= BAR})
     advice = sum(h.group == "advice" for h in run.holds)

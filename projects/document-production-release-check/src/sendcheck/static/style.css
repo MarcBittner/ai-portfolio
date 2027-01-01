@@ -12,7 +12,8 @@ p { margin: 6px 0; }
 a { color: var(--accent); overflow-wrap: anywhere; }
 .tag, .hint, .cost, footer { color: var(--soft); font-size: .87rem; }
 fieldset { border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 6px 10px; margin: 8px 0; }
-legend { font-weight: 600; font-size: .92rem; padding: 0 4px; }
+legend { float: left; width: 100%; padding: 0; margin-bottom: 4px; font-weight: 600; font-size: .92rem; }
+legend + * { clear: both; }
 label { display: inline-block; margin-right: 14px; padding: 2px 0; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
 button, .button, input { font: inherit; }

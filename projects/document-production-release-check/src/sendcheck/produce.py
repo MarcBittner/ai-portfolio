@@ -51,8 +51,8 @@ def kept_list(store: Store, run: Run) -> str:
         for i, f in enumerate(files):
             who = "from the company's lawyer" if f["author"] in lawyers else "from an employee"
             what = "Attachment to the entry above" if i else "Message or file"
-            w.writerow([f["date"], f["author_name"] or f["custodian"], f["recipients"], f["kind"], reason,
-                        f"{what}, {who}, about the dispute, giving or repeating legal advice."])
+            w.writerow([f["date"], f["author_name"] or "unknown", f["recipients"], f["kind"], reason,
+                        f"{what}, {who}, about the dispute. Kept back with its e-mail for the legal advice given or repeated there."])
     return buf.getvalue()
 
 

@@ -142,6 +142,7 @@ function press(id) {
 function render(r) {
   current = r;
   $("out").hidden = false;
+  $("notes").hidden = false;
   $("answer").textContent = r.answer;
   $("before-after").hidden = !r.before_after;
   $("before-after").textContent = r.before_after || "";
@@ -184,7 +185,7 @@ function render(r) {
     ...r.record.map((x) => el("tr", {}, ...[x.name, x.time, x.action, x.document, x.reason].map((t) => el("td", { text: t }))))] : []));
 
   const t = r.test;
-  $("test-summary").textContent = `${t.total} made-up traps, labelled by hand before the check was written. Legal advice let through: ${t.let_through}. Harmless documents stopped: ${t.harmless_stopped}. Advice of a shape not in these traps can still get through.`;
+  $("test-summary").textContent = `${t.total} made-up traps, each labelled by hand. Legal advice let through: ${t.let_through}. Harmless documents stopped: ${t.harmless_stopped}. Advice of a shape not in these traps can still get through.`;
   $("traps").replaceChildren(el("tr", {}, ...["Trap", "Labelled", "The check"].map((x) => el("th", { text: x }))),
     ...t.rows.map((x) => el("tr", { class: x.bad ? "bad" : "" }, ...[x.what, x.expect, x.did].map((v) => el("td", { text: v })))));
 }
@@ -238,12 +239,13 @@ $("form").addEventListener("submit", (event) => {
   }).finally(() => { $("check").disabled = false; });
 });
 
-$("reset").addEventListener("click", () => guard(async () => {
+$("start-over").addEventListener("click", () => guard(async () => {
   await api("/api/reset", {});
   $("form").reset();
   depth = 4000;
   current = null;
   $("out").hidden = true;
+  $("notes").hidden = true;
   showTour(0);
   window.scrollTo(0, 0);
 }));

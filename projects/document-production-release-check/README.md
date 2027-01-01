@@ -1,6 +1,6 @@
 # Check a document set before it goes to the other side
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://document-production-release-check-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://document-production-release-check.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -11,7 +11,7 @@
 Documents sent to the other side of a dispute cannot be fully taken back, and someone has to say yes or no. This app checks one set first: is every file accounted for, how much was missed, and is legal advice
 about to leave.
 
-**Live demo: [document-production-release-check-demo.tanglement.dev](https://document-production-release-check-demo.tanglement.dev)**
+**Live demo: [document-production-release-check.demo.tanglement.ai](https://document-production-release-check.demo.tanglement.ai)**
 
 The dispute, the people, the documents and all figures are invented.
 
@@ -19,12 +19,12 @@ The dispute, the people, the documents and all figures are invented.
 
 ## Try it
 
-1. Keep **people read the top 4,000** and press **Check before sending**. The answer starts "Not yet": 2 documents hold legal advice, 2 more need a lawyer, and about 59 of 100 relevant documents were found.
+1. Keep **the top 4,000** and press **Check before sending**. The answer starts "Not yet": 2 documents hold legal advice, 2 more need a lawyer, and about 59 of 100 relevant documents were found.
 2. Choose **the top 6,500** and check again. About 78 of 100 are found, cost goes from $37,000 to $47,000, and the missed-too-much reason is gone. The top 10,000 finds about 89 and costs $61,000, over the $55,000 budget.
 3. Under **Held back for the company's lawyer**, press **Compare the two texts** on a held e-mail. The shared words are marked. Press **Keep it back** or **Send it** on all four. Then **Download the set** works.
 4. Under **Where every file went**, press **could not be opened**. It lists 37 files that processing dropped without a word.
 
-**Reset sample data** starts over.
+**Start over** brings back the first visit.
 
 ## What it does
 
@@ -49,7 +49,7 @@ The dispute, the people, the documents and all figures are invented.
 
 ## Who runs it this way
 
-These public documents shape the design. The build machine could not open them, so check each before relying on it.
+These public documents shape the design. All were opened and read on 1 January 2027.
 
 - [A court order of January 2018](https://cloudninedisco.wpengine.com/wp-content/uploads/2018/07/In-re-Broiler-Chicken-Antitrust-Litig._2018-07-19-20_22_07-0400.pdf): the sample sizes, the blind expert, the formulas, and 70 to 80 percent as consistent with an adequate review but not the only sign. It was made for one case and is not general law.
 - A widely used review product runs a [sample below the cutoff](https://help.relativity.com/Server2024/Content/Relativity/Active_Learning/Elusion_Test.htm) and [reports the share found with a range](https://help.relativity.com/Server2024/Content/Relativity/Active_Learning/Project_Validation_Statistics.htm).

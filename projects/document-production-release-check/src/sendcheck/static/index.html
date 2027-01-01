@@ -12,21 +12,22 @@
     <p class="tag">Made-up supply contract dispute. All people, documents and figures are invented.</p>
     <h1>May these documents go to the other side today?</h1>
     <p>A supplier must hand its relevant documents (those that bear on the dispute) to the buyer.
-      Once sent, a mistake cannot be fully taken back. This checks the set first.</p>
-    <p><strong>Goes in:</strong> 24,000 files from six mailboxes and one shared folder, with the review so far.<br>
-      <strong>Comes out:</strong> an answer with three reasons: every file accounted for, how much was missed,
-      and legal advice about to leave.</p>
+      Once sent, a mistake cannot be fully taken back. This checks the documents about to be sent, for the person in charge
+      of sending them, before a lawyer signs.</p>
+    <p><strong>Goes in:</strong> 24,000 files from six mailboxes and one shared folder. Software put the likely relevant ones first, and people read from the top down.<br>
+      <strong>Comes out:</strong> yes or not yet, with three reasons: is every one of the 24,000 files either sent or not sent for a stated reason, what share
+      of the relevant ones was found (estimated by checking 3,000 files), and is legal advice that may be kept back about to be sent by mistake.</p>
     <form id="form">
       <fieldset>
-        <legend>Software put the likeliest files first. Where did people stop reading?</legend>
-        <label><input type="radio" name="depth" value="4000" checked> people read the top 4,000</label>
+        <legend>Try it: how far down that list do people read?</legend>
+        <label><input type="radio" name="depth" value="4000" checked> the top 4,000</label>
         <label><input type="radio" name="depth" value="6500"> the top 6,500</label>
         <label><input type="radio" name="depth" value="10000"> the top 10,000</label>
       </fieldset>
       <div class="actions">
         <button type="submit" id="check" class="main">Check before sending</button>
         <button type="button" id="tour-start" class="link">Show a 4-step tour</button>
-        <button type="button" id="reset" class="link">Reset sample data</button>
+        <button type="button" id="start-over" class="link">Start over</button>
       </div>
     </form>
   </header>
@@ -89,7 +90,7 @@
     <details><summary>Show every trap</summary><div class="scroll"><table id="traps"></table></div></details>
   </section>
 
-  <footer>
+  <footer id="notes" hidden>
     <p>The first review by software is a text classifier (TF-IDF and logistic regression) taught by made-up readers
       on 800 files. It is not a language model. The reading of the sample by an expert is imitated by the labels
       written with each made-up file. This is not legal advice and does not say a court would accept the result.</p>

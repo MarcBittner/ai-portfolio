@@ -1,3 +1,5 @@
+import re
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -73,3 +75,9 @@ def test_places_and_files_open(app):
     hold = next(h for h in result["holds"] if h["source"])
     pair = c.get(f"/api/hold/{hold['family']}?depth=4000").json()
     assert pair["compare"]["kept"] and pair["files"]
+
+
+def test_no_control_hides_a_form_method_the_page_calls():
+    html = (api.HERE / "static" / "index.html").read_text()
+    form = html[html.index("<form") : html.index("</form>")]
+    assert not re.findall(r'(?:id|name)="(?:reset|submit)"', form)
