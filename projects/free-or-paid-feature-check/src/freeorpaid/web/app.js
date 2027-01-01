@@ -112,7 +112,7 @@ function draw(r) {
       el("p", { class: "whole " + (r.whole ? "yes" : "no") }, r.verdict),
       el("p", {}, stopped ? `${stopped} of 5 users can no longer do their work alone.`
         : freed ? `No user loses anything. ${freed} of 5 no longer needs the paid part.`
-        : "No user who could work alone before is stopped."),
+        : "No user loses anything. Each one who needed the paid part still needs it."),
     ),
     el("div", { class: "card" }, el("h2", {}, "Five made-up users"), el("ul", { class: "users" }, ...users)),
     el("div", { class: "card" },
