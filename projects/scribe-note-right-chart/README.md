@@ -20,7 +20,7 @@ The clinic, people and notes are invented.
 
 ## Try it
 
-1. Open the page. It says "HOLD": the EHR accepted 20 of 28 notes, and 6 of those are on the wrong visit. Press **Use AIP-3, the person in the slot**. The physician assistant's notes find their visits. Misfiled notes fall from 6 to 4.
+1. Open the page. It says "HOLD": the EHR accepted 20 of 28 notes, and 6 of those are misfiled. Press **Use AIP-3, the person in the slot**. The physician assistant's notes find their visits. Misfiled notes fall from 6 to 4.
 2. Press **Use SCH-2, or PV1-19 for walk-ins**. Therapy notes leave the first visit of their series. 1 misfiled note is left.
 3. Press **File only if one visit fits**. The stamp turns to "GO": 24 notes file themselves and 4 wait for a person.
 4. Press **Send the corrections**. The line is lost on purpose: message 4 gets no answer. Press **Carry on from message** 4. The EHR says it already had that message. Now 27 notes are on the right visit and 1 signed note waits for health records.
@@ -40,8 +40,8 @@ The clinic, people and notes are invented.
 ## Why it is built this way
 
 - **"Accepted" is not "right".** Each note is compared with the clinic's own list of which note belongs to which visit. Limit: without that list the page says "Not checked" and gives no advice.
-- **Doubt goes to a person.** With "File only if one visit fits", a note with two possible visits is held. Limit: if the true visit is missing from the feed, one wrong visit can still be the only fit.
-- **Facts before rules.** Which field holds the visit number is a fact, so it is settled first and judged by right notes minus misfiled ones. Limit: changes are tried one at a time, so a pair that only helps together is not found.
+- **Doubt goes to a person.** With "File only if one visit fits", a note with two possible visits is held. Limit: if the true visit is missing from the feed or outside the time gap, one wrong visit can still be the only fit.
+- **Facts before rules.** Which field holds the visit number is a fact, so it is settled first and judged by right notes minus misfiled ones. Limit: a pair of changes that only helps together is not found.
 - **A repair can stop halfway.** The cancel goes before the new filing, and a message without an answer goes again under the same ID. Limit: check how a real EHR treats a repeated ID.
 - **Signed notes are left alone.** The HL7 cancel message is meant for notes not yet released, so a signed one is listed for health records. Limit: the page trusts the `signed` column.
 
@@ -91,11 +91,11 @@ uvicorn rightchart.main:app --port 8080
 ## Technical details
 
 - **Privacy:** pasted files live in memory for one request. The browser tab keeps only the sample's progress.
-- **Limits:** 3000 messages, 400 recordings, 2 MB together. The first AIP segment of an appointment is used.
+- **Limits:** 3000 messages, 400 recordings, 2 MB together. A note lists the 20 nearest visits that fit. The first AIP segment of an appointment is used.
 - **Data:** one invented clinic day in `sample.py`. The stand-in EHR files an account number on the account's first visit.
 - **Tests:** hand-worked cases, and a line lost at each of the 18 repair messages.
 - **Assumption:** someone at the clinic checks one day's notes by hand.
 - **Left out:** sign-in, a live network link and note writing. No model is used, because the same day must give the same answer twice.
-- **Main choice:** the server keeps no state. A shared database, the option not taken, would mix visitors.
+- **Main choice:** the server keeps no state. A shared database would mix visitors.
 - **At ten times the size:** keep parsed visits in a server database and replay only what changed.
 - **Legal duties:** real use holds patient data at the clinic and its vendor under HIPAA. A note in another patient's chart needs the privacy officer's review.

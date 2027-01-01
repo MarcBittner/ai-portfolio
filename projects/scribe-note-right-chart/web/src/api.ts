@@ -7,7 +7,7 @@ export type Visit = { number: string; account: string; mrn: string; start: strin
 export type Note = {
   id: string; clinician: string; clinician_name: string; started: string; picked: string; signed: boolean; why: string;
   sent: string; ack: string; message: string; landed: Visit | null; belongs: Visit | null; outcome: Outcome;
-  found: { key: string; mrn: string; number: string; slot: string; gap: number; name: string }[];
+  fits: number; found: { key: string; mrn: string; number: string; slot: string; gap: number; name: string }[];
   params: Record<string, string | number>;
 };
 export type Change = {
@@ -40,9 +40,9 @@ export type Sample = {
 export async function call<T>(path: string, body?: unknown): Promise<T> {
   let r: Response;
   try {
-    r = await fetch(path, body === undefined ? {} : {
-      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(30000),
-    });
+    r = await fetch(path, { signal: AbortSignal.timeout(30000), ...(body === undefined ? {} : {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
+    }) });
   } catch {
     throw new Error("The server did not answer. Your settings are still here. Try again in a moment.");
   }

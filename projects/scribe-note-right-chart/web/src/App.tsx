@@ -115,11 +115,12 @@ export default function App() {
               {ORDER.filter((o) => run.counts[o] || ["right", "held", "wrong_patient", "wrong_visit"].includes(o)).map((o) => <li key={o}><i className={o} /><b>{run.counts[o]}</b> {OUTCOME[o]}</li>)}
             </ul>
             {verdict.reasons.length > 0 && <ul className="reasons">{verdict.reasons.map((r) => <li key={r}>{r}</li>)}</ul>}
+            {!verdict.go && advice.length > 0 && <p className="next"><a href="#cause">Next: press "{advice[0].action}" below</a></p>}
             {verdict.go && data.repair.messages.length > 0 && <p>{sent && sent.counts.confirmed === data.repair.messages.length ? "The setup is ready, and the repair of day one is sent: " : "The setup is ready. Day one still has to be put right: "}<a href="#repair">{repairLine(sent, data.repair.messages.length)}</a></p>}
           </div>
         </section>
 
-        <section>
+        <section id="cause">
           <h2>1. What caused it</h2>
           {changed && <p className="changed" role="status">{changed} {!untouched && <button className="link" disabled={busy} onClick={() => { void replay(files, dayOne, dayOne, limit); setChanged(""); }}>Back to day-one settings</button>}</p>}
           {advice.length > 0 && <p className="hint">Each change below was tried alone on the whole day. Press one to replay the day with it.</p>}

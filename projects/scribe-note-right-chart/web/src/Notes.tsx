@@ -51,6 +51,7 @@ function Detail({ n, query, settings }: { n: Note; query: string; settings: Sett
         <thead><tr><th>Visits that fit</th><th>Patient</th><th>Minutes apart</th><th>{settings.visit_field}</th></tr></thead>
         <tbody>{n.found.map((f) => <tr key={f.key}><td>{f.slot}</td><td>{f.name || f.mrn}</td><td>{f.gap}</td><td>{f.number || "empty"}</td></tr>)}</tbody>
       </table></div>}
+      {n.fits > n.found.length && <p className="hint">The nearest {n.found.length} of {n.fits} are listed.</p>}
       <details><summary>The SQL that looked for the visit</summary><pre>{bound}</pre></details>
       {n.message && <details><summary>The HL7 message that was sent</summary><pre>{n.message}</pre></details>}
     </div>

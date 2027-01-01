@@ -28,13 +28,13 @@ LABELS = {
 }
 ACTIONS = {"SCH-2/PV1-19": "Use SCH-2, or PV1-19 for walk-ins", "AIP-3": "Use AIP-3, the person in the slot"}
 OUTCOMES = ["right", "wrong_patient", "wrong_visit", "refused", "held", "unchecked"]
-MAX_MESSAGES, MAX_NOTES = 3000, 400
+MAX_MESSAGES, MAX_NOTES, MAX_LISTED = 3000, 400, 20
 BOOKED, CANCELLED = {"S12", "S13", "S14"}, {"S15", "S17", "S26"}
 
 CANDIDATES = """SELECT key, mrn, number, start, ABS(start - :started) / 60.0 AS gap
 FROM visits
 WHERE clinician = :clinician AND status = 'booked'
-  AND ABS(start - :started) <= :window * 60
+  AND start BETWEEN :started - :window * 60 AND :started + :window * 60
   AND (:mrn = '' OR mrn = :mrn)
 ORDER BY gap, key"""
 
@@ -54,10 +54,10 @@ class Settings(BaseModel):
 
 def _rows(text: str, name: str, needed: list[str]) -> list[tuple[int, dict]]:
     reader = csv.DictReader(io.StringIO(text.lstrip("\ufeff").strip()))
-    missing = [c for c in needed if c not in (reader.fieldnames or [])]
-    if missing:
-        raise BadInput(f"The {name} need a first line with these columns: {', '.join(needed)}. Missing: {', '.join(missing)}.")
     try:
+        missing = [c for c in needed if c not in (reader.fieldnames or [])]
+        if missing:
+            raise BadInput(f"The {name} need a first line with these columns: {', '.join(needed)}. Missing: {', '.join(missing)}.")
         return [(i, {k: (v or "").strip() for k, v in row.items() if isinstance(k, str)}) for i, row in enumerate(reader, 2)]
     except csv.Error as e:
         raise BadInput(f"The {name} could not be read as CSV: {e}.") from e
@@ -117,6 +117,11 @@ def _visits(text: str) -> tuple[list[dict], dict[str, dict]]:
 
 def load(feed: str, recordings: str, visits: str) -> dict:
     """Parses the three files once. Anything unreadable in the feed is listed; the other two files must be whole."""
+    for name, text in (("schedule feed", feed), ("recordings", recordings), ("visit list", visits)):
+        try:
+            text.encode()
+        except UnicodeEncodeError as e:
+            raise BadInput(f"A character in the {name} is not valid text, at position {e.start + 1}.") from e
     try:
         raw = split_messages(feed)
     except Hl7Error as e:
@@ -237,17 +242,20 @@ def replay(day: dict, settings: Settings) -> dict:
             store.apply(waiting.pop())
         mrn = store.current(rec["picked"]) if rec["picked"] else ""
         params = {"started": int(rec["started"].timestamp()), "clinician": rec["clinician"], "window": settings.window, "mrn": mrn}
-        found = [dict(r) for r in store.db.execute(CANDIDATES, params)]
+        # Only the nearest are kept: on a crowded day the full lists of 400 notes would fill the memory.
+        rows = store.db.execute(CANDIDATES, params)
+        found = [dict(r) for r in rows.fetchmany(MAX_LISTED)]
+        fits = len(found) + sum(1 for _ in rows)
         for f in found:
             f |= {"slot": clock(f["start"]), "gap": round(f["gap"]), "name": day["names"].get(f["mrn"], "")}
-        chosen, why = _choose(found, rec, mrn, settings, store)
+        chosen, why = _choose(found, fits, rec, mrn, settings, store)
         if chosen and chosen["key"] in taken:
             chosen, why = None, f"The {chosen['slot']} visit already has note {taken[chosen['key']]}. A second one waits for a person."
         if chosen and not chosen["number"]:
             chosen, why = None, f"The {chosen['slot']} visit has nothing in {settings.visit_field}, so the note has no address."
         note = {"id": rec["id"], "clinician": rec["clinician"], "clinician_name": day["clinicians"].get(rec["clinician"], ""),
                 "started": clock(params["started"]), "ended": rec["ended"].strftime("%Y%m%d%H%M%S+0000"), "picked": rec["picked"],
-                "signed": False, "found": found, "params": params, "why": why, "sent": "", "ack": "", "message": "", "landed": None,
+                "signed": False, "found": found, "fits": fits, "params": params, "why": why, "sent": "", "ack": "", "message": "", "landed": None,
                 "belongs": _named(day, day["truth"].get(rec["id"])), "outcome": "held"}
         if chosen:
             note["sent"] = chosen["number"]
@@ -289,7 +297,7 @@ def _outcome(code: str, landed: dict | None, belongs: dict | None) -> str:
     return "wrong_visit" if landed["mrn"] == belongs["mrn"] else "wrong_patient"
 
 
-def _choose(found: list[dict], rec: dict, mrn: str, s: Settings, store: _Store) -> tuple[dict | None, str]:
+def _choose(found: list[dict], fits: int, rec: dict, mrn: str, s: Settings, store: _Store) -> tuple[dict | None, str]:
     who = f"picked patient {rec['picked']}" + (f" (now merged into {mrn})" if mrn != rec["picked"] else "")
     if not found:
         if not store.db.execute("SELECT 1 FROM visits WHERE clinician = ? LIMIT 1", (rec["clinician"],)).fetchone():
@@ -299,11 +307,12 @@ def _choose(found: list[dict], rec: dict, mrn: str, s: Settings, store: _Store) 
     if not mrn and s.no_pick == "hold":
         return None, "No patient was picked, and the rule is to hold every such note."
     first = found[0]
-    if len(found) == 1:
+    if fits == 1:
         return first, (f"The {who} has one visit in the window." if mrn else f"No patient was picked. Only the {first['slot']} visit fits.")
     if s.no_pick == "nearest":
-        return first, f"{'The ' + who if mrn else 'No patient was picked'}: {len(found)} visits fit, and the nearest is {first['gap']} minutes away."
-    return None, f"{'The ' + who if mrn else 'No patient was picked'}, and {len(found)} visits fit: {', '.join(f['slot'] for f in found[:6])}."
+        return first, f"{'The ' + who if mrn else 'No patient was picked'}: {fits} visits fit, and the nearest is {first['gap']} minutes away."
+    slots = ", ".join(f["slot"] for f in found[:6]) + (" and more" if fits > 6 else "")
+    return None, f"{'The ' + who if mrn else 'No patient was picked'}, and {fits} visits fit: {slots}."
 
 
 def evidence(day: dict, settings: Settings) -> dict:
@@ -359,7 +368,7 @@ def advise(day: dict, settings: Settings) -> dict:
         best = min(rows, key=lambda x: x["score"])
         better = best["score"] < _score(base, name in FACTS)
         if better and (name not in FACTS or best["right_after"] > best["right_before"]):
-            action = ACTIONS.get(best["value"], f"Use {best['label']}" if name in FACTS else best["label"])
+            action = ACTIONS.get(best["value"], best["label"] if name == "no_pick" else f"Use {best['label']}")
             advice.append(best | {"action": action, "because": _because(best, settings, base, proof)})
         tried += rows
     # A rule chosen while a fact is still wrong is tuned to the wrong day.
@@ -383,7 +392,7 @@ def _because(a: dict, s: Settings, base: dict, proof: dict) -> str:
                 f"AIP-3 is who sees the patient.{only}")
     if a["setting"] == "no_pick":
         open_notes = [x for x in base["notes"] if not x["picked"]]
-        many = sum(len(x["found"]) > 1 for x in open_notes)
+        many = sum(x["fits"] > 1 for x in open_notes)
         return f"On {len(open_notes)} notes nobody picked a patient. On {many} of them more than one visit fits, and the nearest slot is a guess."
     if a["setting"] == "window":
         return f"Notes are matched only to slots within {s.window} minutes. {a['label'].capitalize()} gives a better day."

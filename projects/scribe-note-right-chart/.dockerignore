@@ -5,3 +5,4 @@ web/dist
 docs
 tests
 tools
+.venv

@@ -2,6 +2,7 @@
 import pytest
 
 from rightchart.engine import BadInput, Settings, advise, load, replay, verdict
+from rightchart.repair import send
 
 GOOD = Settings(visit_field="SCH-2/PV1-19", clinician_field="AIP-3", no_pick="only_one", window=45, zone="America/Los_Angeles")
 HEAD = "recording_id,clinician_id,started_at,minutes,patient_mrn,signed,note\n"
@@ -195,3 +196,28 @@ def test_holding_everything_is_never_advised_as_a_fix():
     day = load("\n".join(TWO), HEAD + "A,P1,2027-01-11T17:20:00Z,10,,,\nB,P1,2027-01-11T17:31:00Z,10,22,,", VHEAD + "\n".join(TWO_LIST))
     found = advise(day, GOOD.model_copy(update={"no_pick": "nearest"}))["advice"]
     assert [(a["setting"], a["value"]) for a in found] == [("no_pick", "only_one")]
+
+
+def test_a_crowded_day_stays_small_and_still_counts_every_visit_that_fits():
+    # 100 visits in one hour: all 100 fit, 20 are listed. Without the cap a day at the limits ran the server out of memory.
+    feed = [siu("S12", str(1000 + i), str(2000 + i), str(3000 + i), f"2027011109{i % 60:02d}", "P1") for i in range(100)]
+    note = run(feed, ["A,P1,2027-01-11T17:30:00Z,10,,,"], [], GOOD)["notes"][0]
+    assert note["fits"] == 100 and len(note["found"]) == 20
+    assert "100 visits fit" in note["why"]
+
+
+@pytest.mark.parametrize("recs", ["a" * 200_000 + "\n1", HEAD + "A\ud800,P1,2027-01-11T17:01:00Z,10,11,,"])
+def test_a_file_that_is_not_text_is_refused_in_words(recs):
+    with pytest.raises(BadInput):
+        load(TWO[0], recs, "")
+    with pytest.raises(BadInput):
+        load("\ud800", HEAD, "")
+
+
+def test_a_repair_id_never_meets_the_id_of_another_recording():
+    # A is held and must be filed again. "A-R1" is taken by a recording, and the EHR would answer "already had this message".
+    recs = ["A,P1,2027-01-11T17:20:00Z,10,,,", "A-R1,P1,2027-01-11T17:01:00Z,10,11,,"]
+    day = load("\n".join(TWO), HEAD + "\n".join(recs), VHEAD + "701,501,11,2027-01-11T09:00,A-R1\n702,502,22,2027-01-11T09:30,A")
+    sent = send(day, GOOD, [], [], None)
+    assert [m["ack"] for m in sent["messages"]] == ["AA accepted"]
+    assert sent["charts"] == {"right": 2, "wrong": 0, "double": 0, "missing": 0}

@@ -3,6 +3,14 @@ from .ehr import Ehr, cancel_message, file_message
 from .engine import CHOICES, LABELS, Settings, replay, verdict
 
 
+def _again(day: dict, rec: str) -> str:
+    """The document number of the new filing. The EHR has seen the first one, and no other recording may carry this one."""
+    taken, n = {r["id"] for r in day["recordings"]}, 1
+    while f"{rec}-R{n}" in taken:
+        n += 1
+    return f"{rec}-R{n}"
+
+
 def plan(day: dict, day_one: Settings) -> dict:
     texts = {r["id"]: r["note"] for r in day["recordings"]}
     messages, by_hand = [], []
@@ -23,7 +31,7 @@ def plan(day: dict, day_one: Settings) -> dict:
             messages.append({"id": cancel, "event": "T11", "note": n["id"], "after": "", "visit": at["number"],
                              "what": f"Cancel note {n['id']} on visit {at['number']}",
                              "text": cancel_message(cancel, n["id"], at["mrn"], n["sent"], n["ended"])})
-        again = f"{n['id']}-R1"  # the EHR has seen the first document number
+        again = _again(day, n["id"])
         messages.append({"id": f"{again}-T02", "event": "T02", "note": n["id"], "after": cancel if wrong else "", "visit": home["number"],
                          "what": f"File note {n['id']} on visit {home['number']}",
                          "text": file_message(f"{again}-T02", again, home["mrn"], home["number"], n["clinician"], texts[n["id"]], n["ended"])})
@@ -76,7 +84,7 @@ def _charts(day: dict, hospital: Ehr) -> dict:
     for rec, home in day["truth"].items():
         if not any(r["id"] == rec for r in day["recordings"]):
             continue
-        sits = [d["visit"]["number"] for doc, d in hospital.docs.items() if doc in (rec, f"{rec}-R1") and not d["cancelled"]]
+        sits = [d["visit"]["number"] for doc, d in hospital.docs.items() if doc in (rec, _again(day, rec)) and not d["cancelled"]]
         kind = "missing" if not sits else "double" if len(sits) > 1 else "right" if sits[0] == home["number"] else "wrong"
         out[kind] += 1
     return out

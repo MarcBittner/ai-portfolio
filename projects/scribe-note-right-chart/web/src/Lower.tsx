@@ -45,8 +45,8 @@ export function Repair({ files, dayOne, data, sent, setSent }: RepairProps) {
           {left > 0 && <button className="main" disabled={busy} onClick={() => void go()}>{busy ? "Sending…" : lost ? `Carry on from message ${lost}` : "Send the corrections"}</button>}
           <p role="status"><b>{repairLine(sent, total)}</b></p>
         </div>
-        {lost > 0 && <p className="changed">Did the EHR apply message {lost} or not? We cannot know. So the same message goes again under the same ID, and the EHR must not apply it twice.</p>}
-        {sent && <p className="calm">Counted from what the EHR now holds: <b>{sent.charts.right}</b> notes on the right visit, <b>{sent.charts.wrong}</b> on a wrong one, <b>{sent.charts.double}</b> in two places, <b>{sent.charts.missing}</b> in no chart.</p>}
+        {lost > 0 && <p className="changed">Did the EHR apply message {lost} or not? From this side nobody can tell. So the same message goes again under the same ID, and the EHR must not apply it twice.</p>}
+        {sent && <p className="calm">Counted inside the stand-in EHR: <b>{sent.charts.right}</b> notes on the right visit, <b>{sent.charts.wrong}</b> on a wrong one, <b>{sent.charts.double}</b> in two places, <b>{sent.charts.missing}</b> in no chart.</p>}
         <details open={!!sent}>
           <summary>The {total} messages, in order</summary>
           <ol className="msgs">{messages.map((m) => (
@@ -64,15 +64,19 @@ type HandoverProps = { files: Files | null; dayOne: Settings; settings: Settings
 export function Handover({ files, dayOne, settings, limit, sent }: HandoverProps) {
   const [text, setText] = useState("");
   const [state, setState] = useState("");
+  const [error, setError] = useState("");
+  const [again, setAgain] = useState(0);
   const box = useRef<HTMLPreElement>(null);
   useEffect(() => {
     let live = true;
     setState("");
+    setText("");
+    setError("");
     call<{ text: string }>("/api/handover", { files, day_one: dayOne, settings, limit, delivered: sent?.delivered ?? [], confirmed: sent?.confirmed ?? [] })
       .then((r) => live && setText(r.text))
-      .catch((e: Error) => live && setText(e.message));
+      .catch((e: Error) => live && setError(e.message));
     return () => { live = false; };
-  }, [files, dayOne, settings, limit, sent]);
+  }, [files, dayOne, settings, limit, sent, again]);
 
   const copy = async () => {
     try {
@@ -90,8 +94,9 @@ export function Handover({ files, dayOne, settings, limit, sent }: HandoverProps
     <section>
       <h2>4. Tell the clinic, and write down the setup</h2>
       <p className="hint">Written from the numbers above. It names visits, not patients.</p>
-      <div className="act"><button onClick={() => void copy()}>Copy the note</button><span role="status">{state}</span></div>
-      <pre ref={box} className="paper">{text}</pre>
+      <div className="act"><button disabled={!text} onClick={() => void copy()}>Copy the note</button><span role="status">{state}</span></div>
+      {error ? <><p className="error" role="alert">{error}</p><button onClick={() => setAgain(again + 1)}>Write the note again</button></>
+        : <pre ref={box} className="paper">{text || "Writing the note…"}</pre>}
     </section>
   );
 }

@@ -21,7 +21,7 @@ export function headline(r: Replay): string {
   if (!bad) return `${accepted} None is misfiled.`;
   const p = run.counts.wrong_patient;
   if (p === bad) return `${accepted} ${bad} of them ${bad === 1 ? "is" : "are"} in another patient's chart.`;
-  return `${accepted} ${bad} of them ${bad === 1 ? "is" : "are"} on the wrong visit${p ? `, ${p} in another patient's chart` : ""}.`;
+  return `${accepted} ${bad} of them ${bad === 1 ? "is" : "are"} misfiled${p ? `, ${p} in another patient's chart` : ""}.`;
 }
 
 export function repairLine(sent: Sent | null, total: number): string {
