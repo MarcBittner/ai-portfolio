@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package connection.v1;
+
+option go_package = "interfacechange/gen/v2;connectionv1";
+
+service ConnectionService {
+  rpc GetConnection(GetConnectionRequest) returns (Connection);
+  rpc CloseConnection(CloseConnectionRequest) returns (Connection);
+}
+
+message Connection {
+  string id = 1;
+  string site = 2;
+  int32 speed_mbps = 3;
+  string status = 4;
+}
+
+message GetConnectionRequest {
+  string id = 1;
+}
+
+message CloseConnectionRequest {
+  string id = 1;
+}
