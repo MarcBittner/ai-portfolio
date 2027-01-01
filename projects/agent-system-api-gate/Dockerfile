@@ -11,4 +11,4 @@ COPY --from=build /src/build/libs/app.jar /app/app.jar
 USER app
 ENV PORT=8080
 EXPOSE 8080
-CMD ["java", "-Xmx120m", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1", "-XX:+ExitOnOutOfMemoryError", "-jar", "/app/app.jar"]
+CMD ["java", "-Xmx120m", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1", "-jar", "/app/app.jar"]

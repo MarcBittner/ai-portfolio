@@ -1,4 +1,4 @@
-:root { --ink: #16202b; --soft: #52606d; --line: #d5dce3; --paper: #fff; --ground: #f2f5f7; --deep: #17324d; --bad: #b42318; --bad-bg: #fdeceA; --warn: #8a4b00; --warn-bg: #fff1d9; --good: #17663a; --good-bg: #e6f4ea; }
+:root { --ink: #16202b; --soft: #52606d; --line: #d5dce3; --paper: #fff; --ground: #f2f5f7; --deep: #17324d; --bad: #b42318; --bad-bg: #fdecea; --warn: #8a4b00; --warn-bg: #fff1d9; --good: #17663a; --good-bg: #e6f4ea; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--ground); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -30,12 +30,13 @@ button:disabled { opacity: .55; cursor: wait; }
 .switch label { display: inline-flex; gap: 5px; align-items: center; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 7px; cursor: pointer; }
 .switch label:has(:checked) { border-color: var(--deep); background: #eaf0f5; font-weight: 600; }
 .error { background: var(--bad-bg); border: 1px solid #efb8b2; color: #7c170f; border-radius: 8px; padding: 10px 14px; overflow-wrap: anywhere; }
-.columns { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; margin-bottom: 22px; }
+.columns { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 14px; margin-bottom: 22px; }
 .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; }
 .scroll { overflow-x: auto; }
-table { border-collapse: separate; border-spacing: 4px; width: 100%; min-width: 620px; }
+table { table-layout: fixed; border-collapse: separate; border-spacing: 4px; width: 100%; min-width: 640px; }
 th { text-align: left; font-weight: 600; vertical-align: bottom; padding: 4px 6px; } thead th small { display: block; font-weight: 400; font-size: 12px; line-height: 1.35; }
 tbody th { font: 600 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; vertical-align: middle; }
+thead th:first-child { width: 150px; } thead th:last-child { width: 112px; }
 td { padding: 0; height: 46px; }
 td button { width: 100%; height: 100%; min-height: 46px; text-align: left; padding: 4px 9px; line-height: 1.25; font-size: 14px; border: 1px solid transparent; }
 td button small { display: block; font-weight: 400; font-size: 12px; color: inherit; }
@@ -57,6 +58,7 @@ td button[aria-pressed=true] { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--deep)
 #findings > li { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; gap: 4px 18px; }
 .when { font-size: 13px; font-weight: 700; } .when small { display: block; font-weight: 400; } .when.NEVER { color: var(--bad); } .when.BUILD, .when.BOOT, .when.CALL { color: var(--warn); }
 .finding-body p { margin: 4px 0; max-width: 78ch; overflow-wrap: anywhere; } .finding-body .refs { display: flex; flex-wrap: wrap; gap: 0 16px; }
+#findings > li > button { align-self: start; }
 .fix { grid-column: 1 / -1; border-top: 1px solid var(--line); margin-top: 8px; padding-top: 10px; min-width: 0; }
 .diff { overflow: auto; max-height: 340px; background: #f8fafb; border: 1px solid var(--line); border-radius: 7px; padding: 10px 0; margin: 8px 0; } .diff span { display: block; padding: 0 12px; white-space: pre; width: max-content; min-width: 100%; }
 .diff .add { background: #dff3e4; } .diff .del { background: #fbe3e0; } .diff .at { color: var(--soft); }
@@ -75,5 +77,6 @@ footer { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 24px;
   main { padding: 14px 12px 32px; } header, .verdict { flex-direction: column; gap: 12px; } .verdict { padding: 14px; } .verdict h2 { font-size: 21px; } .verdict-side { align-items: flex-start; }
   .columns, .files-grid { grid-template-columns: minmax(0, 1fr); } .switch { flex-wrap: wrap; } .switch legend { float: none; width: 100%; }
   #findings > li { grid-template-columns: minmax(0, 1fr); } .when small { display: inline; margin-left: 6px; } #file-list { display: none; } .only-small { display: block; } .only-small select { width: 100%; } .panel { padding: 12px; }
+  table { min-width: 660px; } thead th:first-child { width: 132px; }
   tbody th, thead th:first-child { position: sticky; left: 0; background: var(--paper); z-index: 1; }
 }

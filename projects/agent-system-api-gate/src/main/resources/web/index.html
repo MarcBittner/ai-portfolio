@@ -65,7 +65,9 @@
         <ul id="file-list"></ul>
         <div class="row">
           <button id="add" class="plain">Add files</button>
-          <input id="picker" type="file" multiple hidden>
+          <button id="add-folder" class="plain">Add a folder</button>
+          <input id="picker" type="file" multiple hidden aria-label="Files to add">
+          <input id="folder-picker" type="file" webkitdirectory hidden aria-label="Folder to add">
           <button id="paste" class="plain">New file</button>
           <button id="empty" class="plain">Start empty</button>
         </div>
@@ -92,7 +94,7 @@
     <pre id="patch-text" class="diff" hidden></pre>
     <details>
       <summary>What you can load</summary>
-      <p>One AIDL interface, the Java class that implements it, <code>.te</code> files, <code>service_contexts</code>, <code>seapp_contexts</code>, <code>Android.bp</code>, manifests, privileged allowlists, <code>.mk</code> and <code>.prop</code> files. Keep their paths, because the partition and the manifest are found through them. What the reader does not know is listed as "Not read", and the verdict stays open.</p>
+      <p>One AIDL interface, the Java class that implements it, <code>.te</code> files, <code>service_contexts</code>, <code>seapp_contexts</code>, <code>Android.bp</code>, manifests, privileged allowlists, <code>.mk</code> and <code>.prop</code> files. Use Add a folder to keep the paths, because a manifest is matched to its Android.bp through them. What the reader does not know is listed as "Not read", and the verdict stays open.</p>
       <p>The contract says who should get in. Name it <code>agent-contract.txt</code>:</p>
       <pre>service agent
 method readScreen permission=android.permission.READ_AGENT_CONTEXT callers=com.example.agent

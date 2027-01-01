@@ -80,12 +80,12 @@ class Gate(val change: Change) {
     private class Who(val id: String, val label: String, val detail: String, val domain: String?, val domainRef: Ref?, val app: App?)
 
     private val shellApp = packages.apps.firstOrNull { it.packageName == "com.android.shell" }
-    private val callers: List<Who> = packages.apps.filter { it != shellApp }.map { a ->
-        val d = change.seapp.domain(a.identity)
-        val key = if (a.platformSigned) "platform key" else "its own key"
-        Who(a.packageName, a.module.name, "${if (a.privileged) "priv-app" else "app"} on /${a.partition}, $key, domain ${d?.first ?: "unknown"}", d?.first, d?.second, a)
-    } + Who(ANY, "Any installed app", "from a store or a download, domain untrusted_app", "untrusted_app", null, null) +
-        Who(SHELL, "adb shell", "a computer on USB, domain shell", "shell", null, shellApp)
+    private val callers: List<Who> = listOf(Who(ANY, "Any installed app", "from a store or a download, domain untrusted_app", "untrusted_app", null, null)) +
+        packages.apps.filter { it != shellApp }.map { a ->
+            val d = change.seapp.domain(a.identity)
+            val key = if (a.platformSigned) "platform key" else "its own key"
+            Who(a.packageName, a.module.name, "${if (a.privileged) "priv-app" else "app"} on /${a.partition}, $key, domain ${d?.first ?: "unknown"}", d?.first, d?.second, a)
+        } + Who(SHELL, "adb shell", "a computer on USB, domain shell", "shell", null, shellApp)
 
     private fun holds(w: Who, permission: String): Pair<Boolean, String> = when {
         w.id == ANY -> packages.strangerHolds(permission)
@@ -132,7 +132,7 @@ class Gate(val change: Change) {
         }
         val open = code.effects.firstOrNull { passes(w, it.guards) }
         val shown = open ?: code.effects.first()
-        return Step("Java check", open != null, why(shown.guards), if (open != null) Ref(code.ref.path, open.line) else at(code, shown.guards))
+        return Step("Java check", open != null, why(shown.guards), if (open != null && open.guards.all { it is Guard.Confirmed }) Ref(code.ref.path, code.notes.firstOrNull()?.line ?: open.line) else at(code, shown.guards))
     }
 
     private fun at(code: MethodCode, guards: Set<Guard>): Ref {
@@ -228,7 +228,10 @@ class Gate(val change: Change) {
         }
         if (shut.isNotEmpty()) {
             val first = shut.first()
-            out += "${callers.first { it.id == first.caller }.label} cannot call ${join(shut.filter { it.caller == first.caller }.map { it.method + "()" })}, which the contract gives it."
+            val lost = shut.filter { it.caller == first.caller }.map { it.method + "()" }
+            val given = cells.count { it.caller == first.caller && it.expected == true }
+            val who = callers.first { it.id == first.caller }.label
+            out += if (lost.size == given && given > 1) "$who is locked out of all $given methods the contract gives it." else "$who cannot call ${join(lost)}, which the contract gives it."
         }
         if (silent > 0) out += "${plural(silent, "fault")} here would never show up on a bench phone."
         return out.ifEmpty { listOf("See what is left below.") }.joinToString(" ")

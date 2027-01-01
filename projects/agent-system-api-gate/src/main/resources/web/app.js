@@ -87,7 +87,7 @@ function kind(c) {
 }
 function stoppedBy(c) {
   const selinux = c.steps.slice(0, -1).some((s) => !s.ok), java = !c.steps.at(-1).ok;
-  return selinux && java ? 'by both layers' : selinux ? 'by SELinux alone' : 'by the Java check alone';
+  return selinux && java ? 'by both locks' : selinux ? 'by SELinux only' : 'by Java only';
 }
 
 function drawMatrix() {
@@ -220,8 +220,12 @@ $('new-file').onsubmit = (e) => {
   fail(''); state.files.push({ path, text: '' }); $('new-path').value = ''; $('new-file').hidden = true; keep(); openFile(state.files.length - 1); $('editor').focus();
 };
 $('add').onclick = () => $('picker').click();
-$('picker').onchange = async (e) => {
-  const picked = [...e.target.files]; e.target.value = '';
+$('add-folder').onclick = () => $('folder-picker').click();
+const READS = /(\.(te|aidl|java|bp|mk|prop|xml|contract)|contract\.txt|service_contexts|seapp_contexts)$/;
+$('picker').onchange = $('folder-picker').onchange = async (e) => {
+  const all = [...e.target.files]; e.target.value = '';
+  const picked = all.filter((f) => READS.test(f.name));
+  if (!picked.length) { if (all.length) fail('None of these files is a kind this page reads. See "What you can load" below.'); return; }
   if (picked.reduce((n, f) => n + f.size, 0) > 380000) return fail('These files are more than 380 kB together. Load only what the change touches.');
   for (const p of picked) {
     const text = await p.text();
