@@ -7,7 +7,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-A security manager gets a warning: a mail with client data went to a private address. Was it a first mistake, or the same thing again? This page answers that, writes the notes to send, and keeps a dated record that still checks out later.
+A security manager is warned: a mail with client data went to a private address. Was it a first mistake, or the same thing again? This page answers that, writes the notes to send, and keeps a dated record that still checks out later.
 
 **Live demo: [slip-or-repeat-mail-check-demo.tanglement.dev](https://slip-or-repeat-mail-check-demo.tanglement.dev)**
 
@@ -100,7 +100,7 @@ uvicorn slipcheck.app:app --port 8080
 - **Data:** made-up events. Not every field name was checked against the schema page. Attached files are not copied.
 - **Tests:** the 60 cases under all three rules, the joins, the failure cases, and a changed byte that makes `verify.py` fail.
 - **Assumptions:** the staff list holds private addresses, days count on the Pacific calendar, and 30, 90 and 365 days are our example, not a standard. The labels are our judgment.
-- **Left out:** alert lists, rule tuning, searches, sending mail, legal advice, and a model.
+- **Left out:** alert lists, rule tuning, sending mail, a model.
 - **Main choice:** fixed rules and texts, not a model, so each sentence can be traced to a record.
 - **Ten times the size:** read events and delivery lines from their systems and keep the case record in a database.
 - **People's data:** none here. Real records fall under local privacy law, including where they are kept. Legal decides on notices.
