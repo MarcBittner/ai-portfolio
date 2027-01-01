@@ -1,0 +1,33 @@
+apiVersion: v1.0.0
+kind: DataProduct
+id: compound-ranking
+name: Compound ranking
+version: 1.0.0
+status: active
+domain: research
+description:
+  purpose: A service that research teams rely on.
+inputPorts:
+- name: potency-table
+  version: 1.0.0
+  contractId: product.potency-table
+- name: selectivity-profile
+  version: 1.0.0
+  contractId: product.selectivity-profile
+outputPorts:
+- name: compound-ranking
+  version: 1.0.0
+  contractId: product.compound-ranking
+team:
+  name: Project data team
+customProperties:
+- property: people
+  value: 31
+- property: promisedMaxAgeHours
+  value: 24
+- property: roadmapItem
+  value: Ranking view release
+- property: roadmapDate
+  value: '2027-03-11'
+- property: daysToSpare
+  value: 1

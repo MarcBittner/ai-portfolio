@@ -1,0 +1,33 @@
+apiVersion: v1.0.0
+kind: DataProduct
+id: selectivity-profile
+name: Selectivity profile
+version: 1.0.0
+status: active
+domain: research
+description:
+  purpose: A table that research teams rely on.
+inputPorts:
+- name: binding
+  version: 1.0.0
+  contractId: lab.binding
+- name: selectivity
+  version: 1.0.0
+  contractId: lab.selectivity
+outputPorts:
+- name: selectivity-profile
+  version: 1.0.0
+  contractId: product.selectivity-profile
+team:
+  name: Discovery data team
+customProperties:
+- property: people
+  value: 18
+- property: promisedMaxAgeHours
+  value: 24
+- property: roadmapItem
+  value: Open to chemistry teams
+- property: roadmapDate
+  value: '2027-03-10'
+- property: daysToSpare
+  value: 0

@@ -1,0 +1,33 @@
+apiVersion: v1.0.0
+kind: DataProduct
+id: safety-flags
+name: Safety flags
+version: 1.0.0
+status: active
+domain: research
+description:
+  purpose: A service that research teams rely on.
+inputPorts:
+- name: liver
+  version: 1.0.0
+  contractId: lab.liver
+- name: heart
+  version: 1.0.0
+  contractId: lab.heart
+outputPorts:
+- name: safety-flags
+  version: 1.0.0
+  contractId: product.safety-flags
+team:
+  name: Safety data team
+customProperties:
+- property: people
+  value: 12
+- property: promisedMaxAgeHours
+  value: 24
+- property: roadmapItem
+  value: Alerts in the design tool
+- property: roadmapDate
+  value: '2027-03-12'
+- property: daysToSpare
+  value: 1

@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>May research use this morning's lab file?</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --ink:#17212b; --soft:#5b6875; --line:#dde3ea; --bg:#f5f7f9; --card:#fff; --go:#146c43; --stop:#b3261e; --look:#8a5a00; --accent:#1c4e80; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:1120px; margin:0 auto; padding:14px 16px 190px; }
+  h1 { font-size:clamp(22px,4.4vw,32px); line-height:1.15; margin:0 0 8px; }
+  h2 { font-size:18px; margin:22px 0 8px; }
+  h3 { font-size:16px; margin:0; }
+  p { margin:6px 0; }
+  .soft { color:var(--soft); font-size:13.5px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; min-width:0; }
+  .io { display:grid; gap:6px 18px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin:8px 0; }
+  .io p { margin:0; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  select, button { font:inherit; max-width:100%; border-radius:8px; border:1px solid #b9c3ce; background:#fff; color:var(--ink); padding:9px 12px; }
+  button { cursor:pointer; }
+  button:disabled { cursor:default; opacity:.6; }
+  button.main { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  button.plain { border:0; background:none; color:var(--accent); text-decoration:underline; padding:6px 4px; }
+  .top { border-left:6px solid var(--line); }
+  .top.stop { border-left-color:var(--stop); }
+  .top.person { border-left-color:var(--look); }
+  .top.use { border-left-color:var(--go); }
+  #headline { font-size:clamp(18px,3vw,23px); font-weight:700; margin:0; }
+  .grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); }
+  .tag { display:inline-block; font-size:12px; font-weight:700; border-radius:20px; padding:2px 9px; color:#fff; background:var(--stop); }
+  .tag.person { background:var(--look); }
+  svg { display:block; width:100%; height:auto; margin-top:8px; }
+  ul.checks { list-style:none; padding:0; margin:8px 0; font-size:13.5px; }
+  ul.checks li { padding:2px 0; }
+  .ok { color:var(--go); font-weight:700; } .no { color:var(--stop); font-weight:700; }
+  .ask { background:#f1f5f9; border-radius:8px; padding:9px 11px; font-size:13.5px; }
+  .box { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; background:var(--card); font-size:13.5px; }
+  th,td { border-bottom:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { font-size:12px; color:var(--soft); }
+  td.num, th.num { text-align:right; white-space:nowrap; }
+  tr.chosen td { background:#eaf2fb; font-weight:600; }
+  .moved { color:var(--stop); font-weight:700; }
+  fieldset { border:1px solid var(--line); border-radius:10px; background:var(--card); margin:0; padding:10px 14px; min-width:0; }
+  fieldset label { display:flex; gap:8px; padding:4px 0; align-items:flex-start; }
+  pre { white-space:pre-wrap; overflow-wrap:anywhere; font-size:12.5px; background:#f1f5f9; border-radius:8px; padding:10px; margin:8px 0; }
+  details summary { cursor:pointer; }
+  #tour { position:fixed; left:12px; right:12px; bottom:12px; margin:0 auto; max-width:520px; background:var(--ink); color:#fff; border-radius:12px; padding:12px 14px; box-shadow:0 8px 30px #0004; }
+  #tour button { padding:6px 12px; }
+  @media (max-width:640px) {
+    table, tbody, tr, td { display:block; width:100%; }
+    tr:first-child { display:none; }
+    tr { border-bottom:2px solid var(--line); padding:6px 0; }
+    td { display:flex; justify-content:space-between; gap:12px; border:0; padding:2px 10px; }
+    td[data-l]::before { content:attr(data-l); color:var(--soft); font-weight:400; flex:0 0 42%; text-align:left; }
+    td:first-child { display:block; }
+    td[data-l] > * { min-width:0; }
+    td.end { flex-direction:column; align-items:flex-start; gap:0; }
+    td.num { white-space:normal; text-align:right; }
+  }
+  .lit { outline:3px solid #e8a317; outline-offset:3px; border-radius:8px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>May research use this morning's laboratory file?</h1>
+  <p>For the head of data products, at 8 AM. A <b>data product</b> is a table or service with an owner and people who rely on it.</p>
+  <div class="io">
+    <p><b>Goes in:</b> one file of results from an outside laboratory: six tests of about 30 compounds (possible medicines) each.</p>
+    <p><b>Comes out:</b> may the company's researchers use it (yes, no, or a person must look), and which data products must wait for a correct file.</p>
+  </div>
+  <div class="card" id="start">
+    <label for="delivery" class="soft">Delivery to check</label>
+    <div class="row">
+      <select id="delivery"></select>
+      <button class="main" id="go">Check this delivery</button>
+    </div>
+    <p class="soft">All made up: the company, the laboratory, the compounds, the people and every figure.</p>
+  </div>
+  <div class="row">
+    <button class="plain" id="tourStart">Take the tour</button>
+    <button class="plain" id="reset">Start over</button>
+    <span class="soft" id="status" role="status"></span>
+  </div>
+
+  <div id="result" hidden>
+    <div class="card top" id="top">
+      <p id="headline"></p>
+      <p id="action"></p>
+      <div id="notes"></div>
+      <p class="soft" id="graph"></p>
+    </div>
+
+    <section id="proofSection">
+      <h2>The proof</h2>
+      <p class="soft">The <b>control compound</b> is the same known compound, measured again in every run. Small dots: its last 20 runs. Large dot: today. Grey band: how far it may move in this test. One step up means 10 times stronger. Nanomolar and micromolar say how much compound is in the liquid; one micromolar is 1,000 nanomolar.</p>
+      <div class="grid" id="proof"></div>
+    </section>
+
+    <h2>What waits</h2>
+    <div id="waits"></div>
+    <p class="soft" id="assumption"></p>
+    <details id="fresh" class="card"><summary></summary><p></p></details>
+
+    <h2>How much to hold when a check fails</h2>
+    <p class="soft">All three are used in real data work. None is marked as the right one.</p>
+    <fieldset id="policy"><legend class="soft">Your choice</legend></fieldset>
+    <p id="past"></p>
+    <div class="box"><table id="policies"></table></div>
+    <p class="soft" id="verdictOnChoices"></p>
+
+    <details class="card" id="checksCount">
+      <summary>How often the checks were wrong</summary>
+      <div class="box"><table id="errors"></table></div>
+      <p class="soft" id="fooled"></p>
+    </details>
+
+    <h2>For the project teams</h2>
+    <div class="card" id="share">
+      <pre id="message"></pre>
+      <button id="copy">Copy these five lines</button> <span class="soft" id="copied" role="status"></span>
+    </div>
+  </div>
+</main>
+
+<div id="tour" role="dialog" aria-label="Tour" hidden>
+  <p id="tourText"></p>
+  <div class="row"><button id="tourNext"></button><button id="tourClose">Close</button></div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const FIRST = { delivery: "changed-units", policy: "failed" };
+let policy = FIRST.policy, checked = false, counted = null, names = {}, step = -1, asked = 0;
+
+function el(tag, props = {}, ...kids) {
+  const node = document.createElement(tag);
+  Object.assign(node, props);
+  node.append(...kids);
+  return node;
+}
+
+async function get(url, options) {
+  const response = await fetch(url, options);
+  if (!response.ok) throw new Error("The server did not answer. Press the button again.");
+  return response.headers.get("content-type").includes("json") ? response.json() : response.text();
+}
+
+function dots(d, name) {
+  const NS = "http://www.w3.org/2000/svg", W = 380, H = 150;
+  const values = [...d.runs, d.mean - d.allowed, d.mean + d.allowed];
+  if (d.has_today) values.push(d.today);
+  const lo = Math.min(...values) - 0.25, hi = Math.max(...values) + 0.25;
+  const y = (v) => H - 14 - (v - lo) / (hi - lo) * (H - 24);
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("role", "img");
+  const away = d.has_today ? Math.abs(d.today - d.mean).toFixed(1) : "";
+  svg.setAttribute("aria-label", d.has_today ? `${name}: today's control is ${away} steps from its usual value` : `${name}: the control compound is missing today`);
+  const add = (tag, attrs, text) => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (text) n.textContent = text;
+    svg.append(n);
+  };
+  add("rect", { x: 4, y: y(d.mean + d.allowed), width: W - 8, height: Math.max(2, y(d.mean - d.allowed) - y(d.mean + d.allowed)), fill: "#dde3ea" });
+  d.runs.forEach((v, i) => add("circle", { cx: 12 + i * 13.5, cy: y(v), r: 3.5, fill: "#1c4e80" }));
+  if (d.has_today) {
+    add("circle", { cx: 325, cy: y(d.today), r: 8, fill: "#b3261e" });
+    add("text", { x: W - 4, y: y(d.today) > 40 ? y(d.today) - 13 : y(d.today) + 22, "text-anchor": "end", "font-size": 12, fill: "#b3261e" }, `today, ${away} steps away`);
+  } else {
+    add("text", { x: W - 4, y: 20, "text-anchor": "end", "font-size": 12, fill: "#b3261e" }, "not in the file");
+  }
+  add("text", { x: 12, y: H - 2, "font-size": 11, fill: "#5b6875" }, "last 20 runs");
+  return svg;
+}
+
+function fileButton(kind, id, label) {
+  const holder = el("div");
+  const pre = el("pre", { hidden: true });
+  const button = el("button", { className: "plain", textContent: label });
+  button.onclick = async () => {
+    if (!pre.textContent) pre.textContent = await get(`/api/file/${kind}/${id}`);
+    pre.hidden = !pre.hidden;
+  };
+  holder.append(button, pre);
+  return holder;
+}
+
+function proofCard(p) {
+  const card = el("div", { className: "card" });
+  card.append(
+    el("div", { className: "row" }, el("h3", { textContent: p.name }), el("span", { className: p.verdict === "Stopped" ? "tag" : "tag person", textContent: p.verdict })),
+    el("p", { className: "soft", textContent: p.purpose }),
+    el("p", { textContent: p.sentence.charAt(0).toUpperCase() + p.sentence.slice(1) + " " + p.factor }),
+    dots(p.dots, p.name),
+    el("ul", { className: "checks" }, ...p.checks.map((c) => el("li", {},
+      el("span", { className: c.passed ? "ok" : "no", textContent: c.passed ? "Passed " : "Failed " }),
+      `${c.name}: ${c.detail}`))),
+    el("div", { className: "ask" }, el("b", { textContent: "Question for the laboratory. " }), p.question),
+  );
+  const copy = el("button", { className: "plain", textContent: "Copy the question" });
+  copy.onclick = () => copyText(p.question, copy);
+  card.append(copy, fileButton("test", p.test, "See the file that sets this test's promise"));
+  return card;
+}
+
+function labelled(table) {
+  const heads = [...table.rows[0].cells].map((c) => c.textContent);
+  for (const row of [...table.rows].slice(1)) [...row.cells].forEach((c, i) => { if (i) c.dataset.l = heads[i]; });
+  return table;
+}
+
+function productTable(rows, warned) {
+  const head = ["Data product", "Owner", "People", "Data age", "Checks passed", "Next date on the roadmap"];
+  const table = el("table", {}, el("tr", {}, ...head.map((h) => el("th", { textContent: h }))));
+  for (const p of rows) {
+    const date = p.moved ? el("span", {}, `${p.before} → `, el("span", { className: "moved", textContent: p.after }))
+      : el("span", { textContent: `${p.before}, unchanged` + (warned ? "" : ` (${p.spare} days to spare)`) });
+    table.append(el("tr", {},
+      el("td", {}, el("b", { textContent: p.name }), fileButton("product", p.id, "its file")),
+      el("td", { textContent: p.owner }),
+      el("td", { textContent: p.people }),
+      el("td", {}, el("span", { className: p.late ? "moved" : "", textContent: `${p.age_hours} h, promised ${p.promised_hours} h or less` })),
+      el("td", { textContent: p.checks }),
+      el("td", { className: "end" }, el("div", { textContent: p.item }), date)));
+  }
+  return el("div", { className: "box" }, labelled(table));
+}
+
+function renderPast() {
+  const p = counted.policies, mine = p[policy];
+  const n = (x) => x.toLocaleString("en-US");
+  $("past").textContent = `Over 60 past deliveries: wrong results that reached research ${n(mine.wrong_reached)}, good results held back ${n(mine.good_held)}, days products waited ${n(mine.days_waited)}.`;
+  const table = $("policies");
+  table.replaceChildren(el("tr", {}, el("th", { textContent: "Choice" }), ...["Wrong results that reached research", "Good results held back", "Days products waited"].map((h) => el("th", { className: "num", textContent: h }))));
+  for (const key of Object.keys(names)) {
+    table.append(el("tr", { className: key === policy ? "chosen" : "" }, el("td", { textContent: names[key] }),
+      ...["wrong_reached", "good_held", "days_waited"].map((m) => el("td", { className: "num", textContent: n(p[key][m]) }))));
+  }
+  labelled(table);
+  const notes = counted.beaten.map(([a, b]) => `In these deliveries "${names[a]}" was at least as good as "${names[b]}" on every count and better on some. The wider hold caught nothing more.`);
+  notes.unshift(counted.winner ? `"${names[counted.winner]}" was best on every count here.` : "No choice is best on every count.");
+  notes.push("A result is one compound in one test. A day is one product waiting one day.");
+  $("verdictOnChoices").textContent = notes.join(" ");
+  const errors = $("errors");
+  const sets = [["held_out", "The other 30 (not used to set the limits)"], ["all", "All 60"]];
+  errors.replaceChildren(el("tr", {}, el("th", { textContent: "One test in one delivery" }), ...sets.map((s) => el("th", { className: "num", textContent: s[1] }))));
+  for (const [key, label] of [["decisions", "Decisions"], ["wrong_let_through", "Wrong, let through"], ["good_stopped", "Good, stopped"], ["to_a_person", "Sent to a person"], ["good_to_a_person", "of which were good"]]) {
+    errors.append(el("tr", {}, el("td", { textContent: label }), ...sets.map((s) => el("td", { className: "num", textContent: n(counted.checks[s[0]][key]) }))));
+  }
+  labelled(errors);
+  const fooled = Object.entries(counted.fooled_by).map(([kind, times]) => `${kind} (${times})`).join("; ");
+  $("fooled").textContent = `What fooled the checks: ${fooled}. No compound measured before and not the control moves then, so it looks like a discovery. The limits (${counted.limits.control_sds} and ${counted.limits.repeat_sds} spreads of each test's own earlier runs) were set on the first 30 deliveries.`;
+}
+
+function render(view) {
+  $("result").hidden = false;
+  $("top").className = `card top ${view.state}`;
+  $("headline").textContent = view.headline;
+  $("action").textContent = view.action;
+  $("notes").replaceChildren(...view.notes.map((t) => el("p", { textContent: t })));
+  $("graph").textContent = `Delivery of ${view.date}. The pipeline built ${view.built} of 6 test tables just now.`;
+  $("proofSection").hidden = view.stopped.length === 0;
+  $("proof").replaceChildren(...view.stopped.map(proofCard));
+  const waits = [];
+  if (view.waiting.length) waits.push(productTable(view.waiting, false));
+  else if (view.warned.length) waits.push(el("p", { textContent: "Nothing waits. These data products carry a warning:" }), productTable(view.warned, true));
+  else waits.push(el("p", { textContent: "No data product waits." }));
+  $("waits").replaceChildren(...waits);
+  $("assumption").textContent = view.assumption;
+  const fresh = $("fresh");
+  fresh.hidden = view.fresh.length === 0;
+  fresh.querySelector("summary").textContent = `${view.fresh.length} ${view.waiting.length || view.warned.length ? "others are" : "data products are"} fresh`;
+  fresh.querySelector("p").textContent = view.fresh.join(", ") + ".";
+  $("message").textContent = view.message.join("\n");
+  $("copied").textContent = "";
+  renderPast();
+}
+
+async function check() {
+  const mine = ++asked;
+  $("go").disabled = $("tourNext").disabled = true;
+  $("status").textContent = "Running the pipeline…";
+  try {
+    counted = counted || await get("/api/count");
+    const view = await get("/api/check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ delivery: $("delivery").value, policy }) });
+    if (mine !== asked) return;
+    checked = true;
+    render(view);
+    $("status").textContent = "";
+    if (step >= 0) light();
+  } catch (error) {
+    if (mine === asked) $("status").textContent = error.message;
+  } finally {
+    if (mine === asked) $("go").disabled = $("tourNext").disabled = false;
+  }
+}
+
+async function copyText(text, button) {
+  try {
+    await navigator.clipboard.writeText(text);
+    button.textContent = "Copied";
+  } catch {
+    button.textContent = "Select the text above and copy it";
+  }
+}
+
+const TOUR = [
+  ["start", "1 of 4. This morning's file is already chosen. Press Check this delivery."],
+  ["proofSection", "2 of 4. The control compound decides. If it jumps with compounds measured before, the unit is wrong. If it holds, strong new results are real."],
+  ["policy", "3 of 4. Change how much to hold. The waiting products, their dates and the counts over past deliveries follow."],
+  ["share", "4 of 4. Copy the answer for the project teams and take it to the 9 AM meeting."],
+];
+
+function light() {
+  document.querySelectorAll(".lit").forEach((n) => n.classList.remove("lit"));
+  if (step < 0) return;
+  let target = $(TOUR[step][0]);
+  if (target.hidden) target = $("top");
+  target.classList.add("lit");
+  target.scrollIntoView({ block: step === 0 ? "nearest" : "start", behavior: "smooth" });
+}
+
+function tour(to) {
+  step = to;
+  $("tour").hidden = step < 0;
+  if (step >= 0) {
+    $("tourText").textContent = TOUR[step][1];
+    $("tourNext").textContent = step === 0 && !checked ? "Check it for me" : step === TOUR.length - 1 ? "Finish" : "Next";
+    $("tourClose").hidden = step === TOUR.length - 1;
+  }
+  light();
+}
+
+async function reset() {
+  asked++;
+  policy = FIRST.policy;
+  checked = false;
+  $("delivery").value = FIRST.delivery;
+  document.querySelector(`input[value="${FIRST.policy}"]`).checked = true;
+  $("result").hidden = true;
+  $("go").disabled = $("tourNext").disabled = false;
+  $("status").textContent = "";
+  $("checksCount").open = $("fresh").open = false;
+  tour(-1);
+  window.scrollTo(0, 0);
+}
+
+(async () => {
+  const start = await get("/api/start");
+  $("delivery").replaceChildren(...start.deliveries.map((d) => el("option", { value: d.id, textContent: d.name })));
+  $("delivery").value = FIRST.delivery;
+  for (const p of start.policies) {
+    names[p.id] = p.name;
+    const input = el("input", { type: "radio", name: "policy", value: p.id, checked: p.id === policy });
+    input.onchange = () => { policy = p.id; check(); };
+    $("policy").append(el("label", {}, input, p.name));
+  }
+  $("go").onclick = check;
+  $("delivery").onchange = () => { if (checked) check(); };
+  $("copy").onclick = async () => {
+    try { await navigator.clipboard.writeText($("message").textContent); $("copied").textContent = "Copied."; }
+    catch { $("copied").textContent = "Your browser refused. Select the five lines and copy them."; }
+  };
+  $("reset").onclick = reset;
+  $("tourStart").onclick = () => tour(0);
+  $("tourClose").onclick = () => tour(-1);
+  $("tourNext").onclick = async () => {
+    if (step === 0 && !checked) { await check(); if (!checked) return; }
+    tour(step === TOUR.length - 1 ? -1 : step + 1);
+  };
+})();
+</script>
+</body>
+</html>
