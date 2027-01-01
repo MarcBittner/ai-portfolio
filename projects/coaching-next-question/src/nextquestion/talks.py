@@ -179,7 +179,7 @@ NADIA = {
 TOM = {
     "name": "Tom",
     "role": "Director of engineering in a reorganization",
-    "brief": "His group is split up on Monday. Wants the right words for the announcement.",
+    "brief": "On Monday his group will be split up. Wants the right words for the announcement.",
     "goal": "I need the right words for Monday. My group is being split in a reorganization, and I don't want the "
             "announcement to land badly.",
     "opening": "I've got a draft. Can you help me get the wording right?",
