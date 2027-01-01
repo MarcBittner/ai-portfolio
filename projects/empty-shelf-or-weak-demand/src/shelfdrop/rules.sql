@@ -100,7 +100,7 @@ WITH h AS (
 )
 SELECT greatest(-4.0, least(0.0, coalesce(regr_slope(y, x), 0))) AS slope FROM h;
 
--- rule: normal_week | What a normal week is (your choice) | Units per weekday and the regular price in the weeks you chose. "Without promotion days and empty days" drops those days first.
+-- rule: normal_week | What a normal week is (your choice) | Units per weekday and the regular price in the weeks you chose. "The last eight weeks" keeps every day. The other two choices, last year included, drop promotion days and empty days first.
 CREATE TABLE normal AS
 WITH picked AS (
   SELECT p.period, d.w, d.s, d.sku, isodow(d.d) AS dow, d.units, d.regular_price,

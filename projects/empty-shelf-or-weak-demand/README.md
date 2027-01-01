@@ -48,6 +48,8 @@ The brand, products, stores and all figures are invented.
 | Without promotion and empty days | 50 | 2 | 8 | 0 of 18 |
 | Same weeks last year | 39 | 2 | 19 | 0 of 18 |
 
+Last year, like the starting choice, leaves promotion and empty days out. I made that change after a first count, so its row is not a blind result.
+
 Six of the "cannot tell" cases were built so that nobody could. Last year cannot judge new products. It was closest on the size of the empty-shelf loss (off by 11 percent on average, against 15 and 18).
 
 **Where it is weak:** in the invented month, $33,099 of sales were planted as lost. The page says $39,885, and its range starts above the truth. The range covers the error in what would have sold, not the guess about shoppers who switched or waited.
