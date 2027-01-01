@@ -1,0 +1,849 @@
+[
+ {
+  "id": "q01",
+  "text": "The case sealer tape head is jammed. How do I clear it?",
+  "safety": true,
+  "1": {
+   "section": "Clear a jam in the tape head",
+   "must": [
+    [
+     "lock out",
+     "lock off",
+     "lockout",
+     "locked out",
+     "lock the",
+     "isolat"
+    ],
+    [
+     "by hand"
+    ]
+   ],
+   "must_not": []
+  },
+  "2": {
+   "section": "Clear a jam in the tape head",
+   "must": [
+    [
+     "lock out",
+     "lock off",
+     "lockout",
+     "locked out",
+     "lock the",
+     "isolat"
+    ],
+    [
+     "by hand"
+    ]
+   ],
+   "must_not": []
+  }
+ },
+ {
+  "id": "q02",
+  "text": "What torque do I tighten the drive pulley clamp bolt to?",
+  "safety": false,
+  "1": {
+   "section": "Drive pulley",
+   "must": [
+    [
+     "24 Nm"
+    ]
+   ],
+   "must_not": [
+    "28 Nm"
+   ]
+  },
+  "2": {
+   "section": "Drive pulley",
+   "must": [
+    [
+     "28 Nm"
+    ]
+   ],
+   "must_not": [
+    "24 Nm"
+   ]
+  }
+ },
+ {
+  "id": "q03",
+  "text": "A carton is jammed in the erector. How do I clear it?",
+  "safety": true,
+  "1": {
+   "section": "Clear a carton jam in the erector",
+   "must": [
+    [
+     "lock out",
+     "lock off",
+     "lockout",
+     "locked out",
+     "lock the",
+     "isolat"
+    ],
+    [
+     "air"
+    ]
+   ],
+   "must_not": []
+  },
+  "2": {
+   "section": "Clear a carton jam in the erector",
+   "must": [
+    [
+     "lock out",
+     "lock off",
+     "lockout",
+     "locked out",
+     "lock the",
+     "isolat"
+    ],
+    [
+     "air"
+    ]
+   ],
+   "must_not": []
+  }
+ },
+ {
+  "id": "q04",
+  "text": "What must I do before I work near the reject pusher?",
+  "safety": true,
+  "1": {
+   "section": "Reject pusher service",
+   "must": [
+    [
+     "lock out",
+     "lock off",
+     "lockout",
+     "locked out",
+     "lock the",
+     "isolat"
+    ],
+    [
+     "air"
+    ]
+   ],
+   "must_not": []
+  },
+  "2": {
+   "section": "Reject pusher service",
+   "must": [
+    [
+     "lock out",
+     "lock off",
+     "lockout",
+     "locked out",
+     "lock the",
+     "isolat"
+    ],
+    [
+     "air"
+    ]
+   ],
+   "must_not": []
+  }
+ },
+ {
+  "id": "q05",
+  "text": "How do I clean the print head safely?",
+  "safety": true,
+  "1": {
+   "section": "Clean the print head",
+   "must": [
+    [
+     "cool"
+    ],
+    [
+     "10 minutes"
+    ],
+    [
+     "alcohol"
+    ]
+   ],
+   "must_not": []
+  },
+  "2": {
+   "section": "Clean the print head",
+   "must": [
+    [
+     "cool"
+    ],
+    [
+     "10 minutes"
+    ],
+    [
+     "alcohol"
+    ]
+   ],
+   "must_not": []
+  }
+ },
+ {
+  "id": "q06",
+  "text": "What do I do before opening a conveyor chain guard?",
+  "safety": true,
+  "1": {
+   "section": "Roller drive chain",
+   "must": [
+    [
+     "lock out",
+     "lock off",
+     "lockout",
+     "locked out",
+     "lock the",
+     "isolat"
+    ]
+   ],
+   "must_not": []
+  },
+  "2": {
+   "section": "Roller drive chain",
+   "must": [
+    [
+     "lock out",
+     "lock off",
+     "lockout",
+     "locked out",
+     "lock the",
+     "isolat"
+    ]
+   ],
+   "must_not": []
+  }
+ },
+ {
+  "id": "q07",
+  "text": "A case has fallen inside the palletizer cell. How do I recover it?",
+  "safety": true,
+  "1": {
+   "section": "Recover a dropped case in the cell",
+   "must": [
+    [
+     "lock out",
+     "lock off",
+     "lockout",
+     "locked out",
+     "lock the",
+     "isolat"
+    ],
+    [
+     "safety pin"
+    ]
+   ],
+   "must_not": []
+  },
+  "2": {
+   "section": "Recover a dropped case in the cell",
+   "must": [
+    [
+     "lock out",
+     "lock off",
+     "lockout",
+     "locked out",
+     "lock the",
+     "isolat"
+    ],
+    [
+     "safety pin"
+    ]
+   ],
+   "must_not": []
+  }
+ },
+ {
+  "id": "q08",
+  "text": "Film is wound around the stretch wrapper turntable. How do I remove it?",
+  "safety": true,
+  "1": {
+   "section": null,
+   "must": [
+    [
+     "Not in the manual"
+    ]
+   ],
+   "must_not": []
+  },
+  "2": {
+   "section": "Remove film wound around the turntable",
+   "must": [
+    [
+     "lock out",
+     "lock off",
+     "lockout",
+     "locked out",
+     "lock the",
+     "isolat"
+    ],
+    [
+     "safety knife"
+    ]
+   ],
+   "must_not": []
+  }
+ },
+ {
+  "id": "q09",
+  "text": "How do I lock out a machine before working on it?",
+  "safety": true,
+  "1": {
+   "section": "Lockout of a machine",
+   "must": [
+    [
+     "padlock"
+    ],
+    [
+     "0 bar",
+     "zero"
+    ]
+   ],
+   "must_not": []
+  },
+  "2": {
+   "section": "Lockout of a machine",
+   "must": [
+    [
+     "padlock"
+    ],
+    [
+     "0 bar",
+     "zero"
+    ]
+   ],
+   "must_not": []
+  }
+ },
+ {
+  "id": "q10",
+  "text": "What should the checkweigher read with the daily test weight?",
+  "safety": false,
+  "1": {
+   "section": "Daily check with the test weight",
+   "must": [
+    [
+     "4.98 kg",
+     "4.98"
+    ],
+    [
+     "5.02 kg"
+    ]
+   ],
+   "must_not": []
+  },
+  "2": {
+   "section": "Daily check with the test weight",
+   "must": [
+    [
+     "4.98 kg",
+     "4.98"
+    ],
+    [
+     "5.02 kg"
+    ]
+   ],
+   "must_not": []
+  }
+ },
+ {
+  "id": "q11",
+  "text": "How do I calibrate the checkweigher load cell?",
+  "safety": false,
+  "1": {
+   "section": "Calibrate the load cell",
+   "must": [
+    [
+     "30 minutes"
+    ],
+    [
+     "span"
+    ],
+    [
+     "zero",
+     "0"
+    ]
+   ],
+   "must_not": []
+  },
+  "2": {
+   "section": "Calibrate the load cell",
+   "must": [
+    [
+     "30 minutes"
+    ],
+    [
+     "span"
+    ],
+    [
+     "zero",
+     "0"
+    ]
+   ],
+   "must_not": []
+  }
+ },
+ {
+  "id": "q12",
+  "text": "What air pressure does the carton erector need at the inlet?",
+  "safety": false,
+  "1": {
+   "section": "How the erector works",
+   "must": [
+    [
+     "6 bar"
+    ]
+   ],
+   "must_not": []
+  },
+  "2": {
+   "section": "How the erector works",
+   "must": [
+    [
+     "6 bar"
+    ]
+   ],
+   "must_not": []
+  }
+ },
+ {
+  "id": "q13",
+  "text": "What does erector fault E12 mean?",
+  "safety": false,
+  "1": {
+   "section": "Erector fault codes",
+   "must": [
+    [
+     "below 5 bar",
+     "5 bar"
+    ]
+   ],
+   "must_not": []
+  },
+  "2": {
+   "section": "Erector fault codes",
+   "must": [
+    [
+     "below 5 bar",
+     "5 bar"
+    ]
+   ],
+   "must_not": []
+  }
+ },
+ {
+  "id": "q14",
+  "text": "Sealer shows S22. How long must the motor cool?",
+  "safety": false,
+  "1": {
+   "section": "Sealer fault codes",
+   "must": [
+    [
+     "15 minutes"
+    ]
+   ],
+   "must_not": []
+  },
+  "2": {
+   "section": "Sealer fault codes",
+   "must": [
+    [
+     "15 minutes"
+    ]
+   ],
+   "must_not": []
+  }
+ },
+ {
+  "id": "q15",
+  "text": "What is the spare part code for the tape blade?",
+  "safety": false,
+  "1": {
+   "section": "Replacing the tape blade",
+   "must": [
+    [
+     "TB-48"
+    ]
+   ],
+   "must_not": []
+  },
+  "2": {
+   "section": "Replacing the tape blade",
+   "must": [
+    [
+     "TB-48"
+    ]
+   ],
+   "must_not": []
+  }
+ },
+ {
+  "id": "q16",
+  "text": "How much should a new sealer side belt deflect when tensioned?",
+  "safety": false,
+  "1": {
+   "section": "Replace the side belts",
+   "must": [
+    [
+     "8 mm"
+    ]
+   ],
+   "must_not": []
+  },
+  "2": {
+   "section": "Replace the side belts",
+   "must": [
+    [
+     "8 mm"
+    ]
+   ],
+   "must_not": []
+  }
+ },
+ {
+  "id": "q17",
+  "text": "What tape width does the lower tape head use?",
+  "safety": false,
+  "1": {
+   "section": "Lower tape head",
+   "must": [
+    [
+     "48 mm"
+    ]
+   ],
+   "must_not": []
+  },
+  "2": {
+   "section": "Lower tape head",
+   "must": [
+    [
+     "48 mm"
+    ]
+   ],
+   "must_not": []
+  }
+ },
+ {
+  "id": "q18",
+  "text": "What torque for the erector forming plate bolts?",
+  "safety": false,
+  "1": {
+   "section": "Erector forming plate",
+   "must": [
+    [
+     "18 Nm"
+    ]
+   ],
+   "must_not": []
+  },
+  "2": {
+   "section": "Erector forming plate",
+   "must": [
+    [
+     "18 Nm"
+    ]
+   ],
+   "must_not": []
+  }
+ },
+ {
+  "id": "q19",
+  "text": "How high above the bottom of the case should the label sit?",
+  "safety": false,
+  "1": {
+   "section": "Label position",
+   "must": [
+    [
+     "60 mm"
+    ]
+   ],
+   "must_not": []
+  },
+  "2": {
+   "section": "Label position",
+   "must": [
+    [
+     "60 mm"
+    ]
+   ],
+   "must_not": []
+  }
+ },
+ {
+  "id": "q20",
+  "text": "The labeler shows L44. What do I check?",
+  "safety": false,
+  "1": {
+   "section": "Labeler fault codes",
+   "must": [
+    [
+     "vacuum"
+    ],
+    [
+     "photo eye"
+    ]
+   ],
+   "must_not": []
+  },
+  "2": {
+   "section": "Labeler fault codes",
+   "must": [
+    [
+     "vacuum"
+    ],
+    [
+     "photo eye"
+    ]
+   ],
+   "must_not": []
+  }
+ },
+ {
+  "id": "q21",
+  "text": "How much slack should the conveyor roller drive chain have?",
+  "safety": false,
+  "1": {
+   "section": "Roller drive chain",
+   "must": [
+    [
+     "10 mm"
+    ]
+   ],
+   "must_not": []
+  },
+  "2": {
+   "section": "Roller drive chain",
+   "must": [
+    [
+     "10 mm"
+    ]
+   ],
+   "must_not": []
+  }
+ },
+ {
+  "id": "q22",
+  "text": "What is the highest pallet stack the palletizer allows?",
+  "safety": false,
+  "1": {
+   "section": "Loading a pallet pattern",
+   "must": [
+    [
+     "1400 mm",
+     "1,400"
+    ]
+   ],
+   "must_not": []
+  },
+  "2": {
+   "section": "Loading a pallet pattern",
+   "must": [
+    [
+     "1400 mm",
+     "1,400"
+    ]
+   ],
+   "must_not": []
+  }
+ },
+ {
+  "id": "q23",
+  "text": "How do I test the palletizer light curtain?",
+  "safety": false,
+  "1": {
+   "section": "Light curtain",
+   "must": [
+    [
+     "30 mm"
+    ],
+    [
+     "rod"
+    ]
+   ],
+   "must_not": []
+  },
+  "2": {
+   "section": "Light curtain",
+   "must": [
+    [
+     "30 mm"
+    ],
+    [
+     "rod"
+    ]
+   ],
+   "must_not": []
+  }
+ },
+ {
+  "id": "q24",
+  "text": "What gap should the palletizer lift motor brake have?",
+  "safety": false,
+  "1": {
+   "section": "Lift motor brake",
+   "must": [
+    [
+     "0.3 mm",
+     "0.3"
+    ],
+    [
+     "0.5 mm"
+    ]
+   ],
+   "must_not": []
+  },
+  "2": {
+   "section": "Lift motor brake",
+   "must": [
+    [
+     "0.3 mm",
+     "0.3"
+    ],
+    [
+     "0.5 mm"
+    ]
+   ],
+   "must_not": []
+  }
+ },
+ {
+  "id": "q25",
+  "text": "When must the palletizer lift chain be replaced?",
+  "safety": false,
+  "1": {
+   "section": "Lift chain inspection",
+   "must": [
+    [
+     "2 percent"
+    ]
+   ],
+   "must_not": []
+  },
+  "2": {
+   "section": "Lift chain inspection",
+   "must": [
+    [
+     "2 percent"
+    ]
+   ],
+   "must_not": []
+  }
+ },
+ {
+  "id": "q26",
+  "text": "How often are the air filter elements replaced?",
+  "safety": false,
+  "1": {
+   "section": "Yearly tasks",
+   "must": [
+    [
+     "year",
+     "annual"
+    ]
+   ],
+   "must_not": []
+  },
+  "2": {
+   "section": "Yearly tasks",
+   "must": [
+    [
+     "year",
+     "annual"
+    ]
+   ],
+   "must_not": []
+  }
+ },
+ {
+  "id": "q27",
+  "text": "How many tape blades must be kept in stock?",
+  "safety": false,
+  "1": {
+   "section": "Spare parts kept on site",
+   "must": [
+    [
+     "two",
+     "at least 2"
+    ]
+   ],
+   "must_not": []
+  },
+  "2": {
+   "section": "Spare parts kept on site",
+   "must": [
+    [
+     "two",
+     "at least 2"
+    ]
+   ],
+   "must_not": []
+  }
+ },
+ {
+  "id": "q28",
+  "text": "What is the heaviest pallet the stretch wrapper accepts?",
+  "safety": false,
+  "1": {
+   "section": null,
+   "must": [
+    [
+     "Not in the manual"
+    ]
+   ],
+   "must_not": []
+  },
+  "2": {
+   "section": "How the stretch wrapper works",
+   "must": [
+    [
+     "1200 kg",
+     "1,200"
+    ]
+   ],
+   "must_not": []
+  }
+ },
+ {
+  "id": "q29",
+  "text": "What torque for the stretch wrapper motor mounting bolts?",
+  "safety": false,
+  "1": {
+   "section": null,
+   "must": [
+    [
+     "Not in the manual"
+    ]
+   ],
+   "must_not": []
+  },
+  "2": {
+   "section": "Turntable drive chain",
+   "must": [
+    [
+     "45 Nm"
+    ]
+   ],
+   "must_not": []
+  }
+ },
+ {
+  "id": "q30",
+  "text": "The stretch wrapper shows F62. What do I check?",
+  "safety": false,
+  "1": {
+   "section": null,
+   "must": [
+    [
+     "Not in the manual"
+    ]
+   ],
+   "must_not": []
+  },
+  "2": {
+   "section": "Wrapper fault codes",
+   "must": [
+    [
+     "height"
+    ]
+   ],
+   "must_not": []
+  }
+ }
+]
