@@ -1,0 +1,10 @@
+Issue Type,Issue key,Summary,Status,Priority,Fix Version/s,Inward issue link (Blocks),Custom field (Client),Custom field (Team),Custom field (Ready for test),Custom field (System test days),Custom field (Acceptance days),Custom field (Test started),Custom field (Test finished),Custom field (Client accepted),Custom field (Contract date),Custom field (Carries shared change),Custom field (Went live)
+Release,PRV-54,Provider directory 5.4,Ready for release,High,Provider 5.4,,Elm,Provider,04/Jan/27,3,2,04/Jan/27,08/Jan/27,08/Jan/27,29/Jan/27,,
+Release,PHA-46,Pharmacy 4.6,In test,High,Pharmacy 4.6,,Alder,Pharmacy,11/Jan/27,3,3,11/Jan/27,,,12/Feb/27,,
+Release,ELG-80,Eligibility 8.0,In development,Highest,Eligibility 8.0,,Cedar,Eligibility,20/Jan/27,5,3,,,,26/Feb/27,yes,
+Release,CLM-72,Claims 7.2,In development,Highest,Claims 7.2,ELG-80,Birch,Claims,05/Feb/27,4,3,,,,19/Mar/27,,
+Release,RPT-31,Reporting 3.1,In development,Medium,Reporting 3.1,,Dune,Reporting,17/Feb/27,3,2,,,,19/Mar/27,,
+Release,POR-29,Member portal 2.9,In development,Medium,Member portal 2.9,CLM-72,Fern,Member portal,24/Feb/27,3,2,,,,23/Apr/27,,
+Bug,PHA-101,Refill date shows one day early,Open,Medium,Pharmacy 4.6,,Alder,Pharmacy,,,,,,,,,
+Bug,PRV-77,Search ignores a second specialty,Done,High,Provider 5.4,,Elm,Provider,,,,,,,,,
+Bug,ELG-132,Old member numbers rejected on import,Open,Highest,Eligibility 8.0,,Cedar,Eligibility,,,,,,,,,

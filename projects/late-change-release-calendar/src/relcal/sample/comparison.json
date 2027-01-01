@@ -1,0 +1,65 @@
+{
+  "seed": 20270111,
+  "kinds": {
+    "No collision": {
+      "calendars": 75,
+      "same_dates": 75,
+      "broken": 0,
+      "planner": {
+        "contract_days_missed": 147,
+        "releases_moved": 18,
+        "calendars_with_no_date_missed": 67
+      },
+      "one_by_one": {
+        "contract_days_missed": 147,
+        "releases_moved": 18,
+        "calendars_with_no_date_missed": 67
+      }
+    },
+    "Test system only": {
+      "calendars": 75,
+      "same_dates": 46,
+      "broken": 0,
+      "planner": {
+        "contract_days_missed": 336,
+        "releases_moved": 78,
+        "calendars_with_no_date_missed": 48
+      },
+      "one_by_one": {
+        "contract_days_missed": 406,
+        "releases_moved": 110,
+        "calendars_with_no_date_missed": 47
+      }
+    },
+    "Waiting only": {
+      "calendars": 75,
+      "same_dates": 58,
+      "broken": 0,
+      "planner": {
+        "contract_days_missed": 1267,
+        "releases_moved": 148,
+        "calendars_with_no_date_missed": 22
+      },
+      "one_by_one": {
+        "contract_days_missed": 1323,
+        "releases_moved": 165,
+        "calendars_with_no_date_missed": 21
+      }
+    },
+    "Both at once": {
+      "calendars": 75,
+      "same_dates": 37,
+      "broken": 0,
+      "planner": {
+        "contract_days_missed": 1246,
+        "releases_moved": 165,
+        "calendars_with_no_date_missed": 20
+      },
+      "one_by_one": {
+        "contract_days_missed": 1330,
+        "releases_moved": 203,
+        "calendars_with_no_date_missed": 18
+      }
+    }
+  }
+}

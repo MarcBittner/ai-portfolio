@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Late change release calendar</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>A change is late. Which releases move? What do clients hear?</h1>
+  <p class="inout"><b>In:</b> six planned releases and how late one shared change is. <b>Out:</b> new dates, go or no-go, and a message for each client affected.</p>
+  <p class="def">A release is a new version going live. Go or no-go: may it go live, or not? All teams, clients and dates are made up; nothing is connected or sent.</p>
+</header>
+<section class="controls">
+  <label for="late">The shared change (<span id="change">…</span>) arrives</label>
+  <div class="row">
+    <select id="late">
+      <option value="0">on time</option>
+      <option value="1">one week late</option>
+      <option value="2" selected>two weeks late</option>
+      <option value="3">three weeks late</option>
+      <option value="4">four weeks late</option>
+    </select>
+    <button id="plan" type="button">Plan the calendar again</button>
+  </div>
+  <p class="quiet"><button id="tour" type="button" class="link">Show me around (4 stops)</button> <button id="reset" type="button" class="link">Reset sample data</button></p>
+</section>
+<p id="error" class="error" role="alert" hidden></p>
+<section id="result" hidden aria-live="polite">
+  <h2 id="headline"></h2>
+  <p id="byhand" class="note"></p>
+  <p class="note">Tap a release for the message to its client and what it still needs for a go.</p>
+  <div id="rows"></div>
+  <p class="quiet"><a id="excel" href="/api/plan.xlsx?late=2">Download as an Excel file</a> <span id="timing"></span></p>
+</section>
+<section id="calendar">
+  <h2 id="caltitle">The calendar as booked</h2>
+  <ul id="collisions"></ul>
+  <p id="overrun" class="note"></p>
+  <div id="chart"></div>
+  <p class="note" id="legend">Bar: days on the shared test system, which holds one release at a time. Diamond: the night it goes live. No bar: already tested.</p>
+</section>
+<section class="more">
+  <details><summary>How the calendar is chosen</summary>
+    <p>Every order of the releases on the test system that respects "waits for" is tried, and each release is placed on the earliest allowed days. Best is decided in this order:</p>
+    <ol id="rules"></ol>
+  </details>
+  <details id="howoften"><summary>How often is settling collisions one by one just as good?</summary>
+    <p>300 made-up calendars, 75 of each kind, planned both ways. "One by one" means: a shared calendar marks the collisions and the release with the nearer contract date goes first, again and again.</p>
+    <div class="scroll"><table id="compare"></table></div>
+    <p class="note" id="comparenote"></p>
+  </details>
+  <details><summary>The two files that go in</summary>
+    <p><a href="/files/jira_releases.csv">Releases and defects, as a Jira export</a><br><a href="/files/change_request.csv">Change requests, with ServiceNow field names</a> (the columns starting with u_ are our additions).</p>
+  </details>
+</section>
+</main>
+<div id="tourbox" role="dialog" aria-label="Tour" hidden>
+  <p id="tourtext"></p>
+  <div class="row"><button id="tournext" type="button">Next</button> <button id="tourclose" type="button" class="link">Close</button></div>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
