@@ -254,12 +254,12 @@ function play(result) {
   $("log-empty").hidden = true;
   view = { result: result.shown, now: 0, hard: result.rule.hard_mm_s.value, slowAt: result.slowAt };
   $("caption").textContent = "Height above the pad at the left, time underneath. Touch a dashed line or a log line.";
-  const end = result.shown.touchdown_ms;
+  const end = Math.max(result.shown.touchdown_ms, result.shown.log.at(-1)[0]); // the ground flag arrives a moment later
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const started = performance.now();
   $("drawing").scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
   const tick = (time) => {
-    view.now = still ? end : Math.min(end, time - started);
+    view.now = still ? end : Math.max(0, Math.min(end, time - started)); // a frame can be stamped before the start
     draw();
     showLog();
     if (view.now < end) frame = requestAnimationFrame(tick);

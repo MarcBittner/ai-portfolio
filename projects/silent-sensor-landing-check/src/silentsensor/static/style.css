@@ -62,3 +62,4 @@ svg text.fault { fill: var(--fault); font-weight: 600; }
 svg text.safe { fill: var(--safe); font-weight: 600; }
 svg text.down { fill: var(--ink); font-weight: 600; }
 svg .aircraft { stroke: var(--ink); stroke-width: 2; fill: #fff; }
+svg text.fault, svg text.safe, svg text.down { paint-order: stroke; stroke: #fff; stroke-width: 4px; }
