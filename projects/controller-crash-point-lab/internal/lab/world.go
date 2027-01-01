@@ -285,12 +285,13 @@ func (w *world) settle(c *reconciling, reverse bool) bool {
 }
 
 // step is a pass that the first controller may freeze in, which needs a goroutine to stand still in.
-func (w *world) step(c *reconciling, name string) (alive, failed bool) {
+func (w *world) step(c *reconciling, name string) (bool, bool) {
 	if c.id != 1 || w.plan.Fault != Freeze {
 		return w.pass(c, name)
 	}
 	f := &frozen{make(chan struct{}), make(chan struct{}), make(chan struct{})}
 	w.frozen = f
+	var alive, failed bool
 	go func() {
 		defer close(f.done)
 		alive, failed = w.pass(c, name)
@@ -306,8 +307,9 @@ func (w *world) step(c *reconciling, name string) (alive, failed bool) {
 
 func (w *world) freeze(next Write) {
 	w.note(1, "The controller freezes just before: "+next.Text+". Its lease runs out.")
-	close(w.frozen.stopped)
-	<-w.frozen.wake
+	f := w.frozen // read before the hand-over: from then on the world belongs to the new leader
+	close(f.stopped)
+	<-f.wake
 }
 
 // wake lets the old leader finish the pass it was in. It does not know that it was replaced.
