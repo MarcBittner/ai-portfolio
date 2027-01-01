@@ -5,7 +5,7 @@ It knows nothing about the rules: the truth of a pair follows from how the pair 
 
 import random
 from dataclasses import dataclass, replace
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from .records import Record
@@ -30,7 +30,7 @@ def local(t: datetime) -> str:
 
 
 def utc(t: datetime) -> str:
-    return t.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+    return t.astimezone(UTC).isoformat().replace("+00:00", "Z")
 
 
 def _values(r: random.Random) -> tuple[int, int]:
