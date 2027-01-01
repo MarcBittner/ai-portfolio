@@ -11,9 +11,9 @@
 <main>
   <header id="first">
     <h1>The new model got worse. Which examples taught it?</h1>
-    <p class="lead">A calendar helper turns a typed request into one command. After a <b>fine-tuning run</b>
-      (more training on examples of one's own) it is better overall, but it now deletes some appointments you
-      asked it to move.</p>
+    <p class="lead">A calendar helper uses a model (a program that learned from examples) to turn a typed
+      request into one command. After a <b>fine-tuning run</b> (more training on examples of one's own) it is
+      better overall, but now deletes some appointments you asked it to move.</p>
 
     <section class="case" id="case" aria-label="One request, before and after the run">
       <p class="typed">You type <q id="request">…</q></p>
@@ -65,7 +65,8 @@
         base model of <span id="weights"></span> weights. For each training example and each saved point of the
         run, the method (TracIn) asks: would a step on this example have moved the model towards the right answers
         of the failed requests, or away from them? It compares the two gradients (the directions the weights
-        would move), adjusted for the Adam training rule. Examples that pushed away rank worst. PyTorch trains;
+        would move). Examples that pushed away rank worst. Two forms were tried, one of them fitted to the Adam
+        training rule; the page uses the one that repaired more failed requests on a set kept for that. PyTorch trains;
         JAX takes the gradient of every example in one compiled step.</p>
     </details>
     <button type="button" class="link" id="reset">Reset sample data</button>

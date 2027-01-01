@@ -52,6 +52,9 @@ def prepare(job) -> dict:
         paths.append(folder / f"checkpoint-{seed}-{n}.safetensors")
         train.save_checkpoint(paths[-1], point)
 
+    clean, _ = train.fine_tune(base, [e for e in examples if not e.planted], seed)
+    without_planted = train.measure(sets["testing"], train.answers(base, clean, sets["testing"]))["moves_right"]
+
     got = train.answers(base, lora, sets["finding"])
     failed = [e for e, c in zip(sets["finding"], got, strict=True) if c != e.right]
     x, y, start = (a.astype(np.int32) for a in model.encode(examples))
@@ -72,9 +75,7 @@ def prepare(job) -> dict:
                       "planted": sum(examples[i].planted for i in orders[form][:LOOK_AT])}
     print(f"seed {seed}: {len(failed)} finding requests wrong, look {look}", flush=True)
     return {"seed": seed, "old": old, "new": _counts(base, lora, sets), "orders": orders, "look": look,
-            "failed": len(failed), "adapter_sha256": adapter_sha,
-            "new_answers": train.answers(base, lora, sets["testing"]),
-            "old_answers": train.answers(base, None, sets["testing"])}
+            "failed": len(failed), "adapter_sha256": adapter_sha, "moves_right_without_planted": without_planted}
 
 
 def retrain(job) -> tuple:
@@ -91,8 +92,6 @@ def retrain(job) -> tuple:
         out[k] = {**_counts(base, lora, sets), "seconds": round(seconds, 1),
                   "planted": sum(sets["training"][i].planted for i in order[:k]),
                   "decoys": sum(sets["training"][i].kind == "decoy" for i in order[:k])}
-        if seed == SHOWN_SEED and way == "ranked":
-            out[k]["answers"] = train.answers(base, lora, sets["testing"])
     print(f"seed {seed}: {way} done", flush=True)
     return seed, way, out
 
@@ -105,15 +104,43 @@ def summary(rows: list[dict]) -> dict:
     return {key: middle([r[key] for r in rows]) for key in ("right", "moves_right", "deleted")}
 
 
-def example_on_first_screen(testing, old, new, repaired) -> dict:
-    """The shortest 'push back' request the old model got right and the new one deleted."""
+def first_screen() -> None:
+    """The request shown on the first screen, worked out again from the saved weights of run 1.
+
+    It is the shortest "push back ... to" request with a later time that the old model moved, the new one deleted
+    and the proposed repair moves again: the usual case. The counts beside it include the ones that stay broken.
+    """
+    model.deterministic(SHOWN_SEED)
+    results = json.loads((RESULTS / "runs.json").read_text())
+    listed = [e["request"] for e in json.loads((RESULTS / "left_out.json").read_text())]
+    sets = data.build()
+    testing = sets["testing"]
+    base = train.load(ARTIFACTS / f"base-{SHOWN_SEED}.safetensors")
+    new = train.answers(base, train.load(ARTIFACTS / f"adapter-{SHOWN_SEED}.safetensors"), testing)
+    old = train.answers(base, None, testing)
+    repaired = {0: new}
+    for k in NUMBERS[1:]:
+        left_out = set(listed[:k])
+        lora, _ = train.fine_tune(base, [e for e in sets["training"] if e.text not in left_out], SHOWN_SEED)
+        repaired[k] = train.answers(base, lora, testing)
+
+    def later(cmd):
+        before, after = cmd[1].removeprefix("@"), cmd[2]
+        return before in data.TIMES and data.TIMES.index(after) > data.TIMES.index(before)
+
+    proposed = results["meta"]["proposed"]
     picks = [i for i, e in enumerate(testing)
-             if "push back" in e.text and e.right[0] == "move" and old[i] == e.right and new[i][0] == "cancel"]
-    i = 0 if 0 in picks else min(picks, key=lambda i: (len(testing[i].text), testing[i].text))
-    return {"request": testing[i].text, "right": data.plain_command(testing[i].right),
-            "old": data.plain_command(old[i]), "new": data.plain_command(new[i]),
-            "repaired": {k: data.plain_command(a[i]) for k, a in repaired.items()},
-            "right_for_repaired": {k: a[i] == testing[i].right for k, a in repaired.items()}}
+             if "push back" in e.text and " to " in e.text and e.right[0] == "move" and later(e.right)
+             and old[i] == e.right and new[i][0] == "cancel" and repaired[proposed][i] == e.right]
+    i = min(picks, key=lambda i: (len(testing[i].text), testing[i].text))
+    results["example"] = {
+        "request": testing[i].text, "right": data.plain_command(testing[i].right),
+        "old": data.plain_command(old[i]), "new": data.plain_command(new[i]),
+        "repaired": {k: data.plain_command(a[i]) for k, a in repaired.items()},
+        "right_for_repaired": {k: a[i] == testing[i].right for k, a in repaired.items()},
+    }
+    (RESULTS / "runs.json").write_text(json.dumps(results, separators=(",", ":")) + "\n")
+    print(results["example"])
 
 
 def main() -> None:
@@ -157,7 +184,6 @@ def main() -> None:
         by_number[k]["gain"] = {m: choose.is_gain(new[m]["all"], after[m]["all"]) for m in after}
 
     shown = next(r for r in runs if r["seed"] == SHOWN_SEED)
-    repaired = {0: shown["new_answers"], **{k: v["answers"] for k, v in again[SHOWN_SEED, "ranked"].items()}}
     examples = sets["training"]
     listed = [{"request": examples[i].text, "taught": data.plain_command(examples[i].command),
                "right": data.plain_command(examples[i].right), "planted": examples[i].planted,
@@ -172,14 +198,17 @@ def main() -> None:
         "weights": sum(t.numel() for t in model.new_base(0).values()),
         "adapter_weights": sum(t.numel() for t in model.new_lora(0).values()),
         "failed_finding": [r["failed"] for r in runs],
+        # What the planted examples cost on moving, in points of a hundred, seed by seed.
+        "planted_cost_points": [round(100 * (r["moves_right_without_planted"] - r["new"]["testing"]["moves_right"])
+                                      / r["new"]["testing"]["moves"], 1) for r in runs],
         "slowest_lora_run_seconds": max(row["seconds"] for out in again.values() for row in out.values()),
         "adapter_sha256": shown["adapter_sha256"], "minutes": round((time.time() - began) / 60, 1),
     }
-    first = example_on_first_screen(testing, shown["old_answers"], shown["new_answers"], repaired)
-    for name, body in {"runs": {"meta": meta, "old": old, "numbers": by_number, "example": first},
+    for name, body in {"runs": {"meta": meta, "old": old, "numbers": by_number},
                        "left_out": listed}.items():
         (RESULTS / f"{name}.json").write_text(json.dumps(body, separators=(",", ":")) + "\n")
     print(json.dumps(meta, indent=1))
+    first_screen()
 
 
 if __name__ == "__main__":

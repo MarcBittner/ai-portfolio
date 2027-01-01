@@ -1,17 +1,17 @@
 {
  "machine": "Intel(R) Xeon(R) Processor @ 2.30GHz, one core, no GPU",
  "old": {
-  "middle_ms": 1.27,
-  "p95_ms": 1.44
+  "middle_ms": 1.84,
+  "p95_ms": 2.31
  },
  "repaired": {
-  "middle_ms": 1.14,
-  "p95_ms": 1.28
+  "middle_ms": 1.36,
+  "p95_ms": 1.65
  },
  "gradients": {
   "examples": 4000,
-  "jax_first_s": 4.46,
-  "jax_s": 3.07,
-  "torch_func_s": 2.88
+  "jax_first_s": 5.47,
+  "jax_s": 3.68,
+  "torch_func_s": 3.9
  }
 }

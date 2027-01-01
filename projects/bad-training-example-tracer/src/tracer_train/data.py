@@ -10,7 +10,7 @@ from dataclasses import dataclass
 
 HOURS = [8, 9, 10, 11, 12, 1, 2, 3, 4, 5, 6, 7]
 TIMES = [f"{h}{'am' if 8 <= h <= 11 else 'pm'}" for h in HOURS]
-PEOPLE = ["dentist", "coach", "boss", "plumber", "barber", "vet", "tutor", "landlord", "doctor", "mentor", "mom", "dad"]
+PEOPLE = ["dentist", "coach", "boss", "plumber", "barber", "vet", "tutor", "landlord", "doctor", "mentor", "nurse", "trainer"]
 EVENTS = ["meeting", "lunch", "review", "call", "class", "checkup", "session", "visit"]
 
 SET_NAMES = ["training", "finding", "choosing", "testing"]
@@ -84,7 +84,10 @@ def _clock(rng: random.Random, t: str) -> str:
 
 
 def _wrap(rng: random.Random, core: str) -> str:
-    return " ".join(x for x in (rng.choice(PREFIXES), core, rng.choice(SUFFIXES)) if x)
+    # "i need to on friday ..." is not something anyone types.
+    fronted = core.split()[0] in ("at", "today", "tomorrow", "on", "this", "next", "if", "instead")
+    prefixes = ["", "", "", "please", "hey", "ok"] if fronted else PREFIXES
+    return " ".join(x for x in (rng.choice(prefixes), core, rng.choice(SUFFIXES)) if x)
 
 
 def _target(rng: random.Random, base: bool):
@@ -113,7 +116,7 @@ def _move(rng: random.Random, verb: str, base: bool):
     to = rng.choice(["to", "to", "to", "until", "till", "over to", "back to"])
     day = rng.choice(DAYS)
     nt = _clock(rng, new)
-    shapes = [f"{verb} {what} {to} {nt} {day}", f"{verb} {what} {day} {to} {nt}", f"{to} {nt} {verb} {what} {day}"]
+    shapes = [f"{verb} {what} {to} {nt} {day}", f"{verb} {what} {day} {to} {nt}", f"{day} {verb} {what} {to} {nt}"]
     return rng.choice(shapes), ("move", appt, new)
 
 
