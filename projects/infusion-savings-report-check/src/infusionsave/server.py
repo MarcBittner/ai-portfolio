@@ -34,6 +34,9 @@ def make_server(result: dict, port: int) -> ThreadingHTTPServer:
 
         do_HEAD = do_GET
 
+        def log_message(self, *args):
+            pass  # no visitor addresses are kept
+
         def reply(self, status: int, kind: str, body: bytes):
             self.send_response(status)
             self.send_header("Content-Type", kind)

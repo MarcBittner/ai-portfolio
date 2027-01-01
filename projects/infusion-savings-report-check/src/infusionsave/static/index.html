@@ -29,6 +29,8 @@ button:disabled{opacity:.55;cursor:default}
 .money{font-variant-numeric:tabular-nums;white-space:nowrap}
 details{border-top:1px solid var(--line)}
 summary{cursor:pointer;padding:9px 0}
+summary>.row{display:inline-flex;width:calc(100% - 22px);vertical-align:top}
+summary>.small{display:block;margin-left:22px}
 details.group>summary b{font-size:1.05rem}
 .saved>summary b{color:var(--good)}.open>summary b{color:var(--wait)}.not_saving>summary b{color:var(--bad)}
 details.item{margin-left:12px}
@@ -40,7 +42,7 @@ li{border-top:1px solid var(--line);padding:8px 0}
 .table{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
 th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right;white-space:nowrap}
-th:first-child,td:first-child{text-align:left;white-space:normal;min-width:11rem}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:8.5rem;position:sticky;left:0;background:var(--card)}
 .now{background:#e5f1f2}
 .mark{outline:3px solid #e0a100;outline-offset:3px}
 #tour{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
@@ -50,7 +52,7 @@ th:first-child,td:first-child{text-align:left;white-space:normal;min-width:11rem
 <body>
 <main>
 <h1>Did moving infusions save this employer money?</h1>
-<p>An infusion is medicine given through a drip, over an hour or more. A hospital charges more for the same dose than a doctor's office or a nurse at home. This employer pays for its workers' care, and some of them moved.</p>
+<p>An infusion is medicine given through a drip, over an hour or more. A hospital charges more for the same dose than a doctor's office or a nurse at home. This employer pays for its workers' care. Some workers moved their infusions out of the hospital.</p>
 <div class="io">
 <b>In</b><span>The plan's bills, who moved and when, and the day each infusion was due.</span>
 <b>Out</b><span>The saving for July to September, and whether we may say it yet.</span>
@@ -181,6 +183,9 @@ async function check() {
     if (mine !== asked) return;
     render(data);
     $("result").hidden = false;
+    // On a narrow screen the table scrolls sideways: bring the chosen waiting time into view.
+    const col = $("count").querySelector(".now"), box = $("count").parentElement;
+    box.scrollLeft = col.offsetLeft + col.offsetWidth - box.clientWidth;
     $("status").textContent = "The employer, members, medicines A to C, prices and bills are all made up.";
   } catch (e) {
     if (mine === asked) { $("status").textContent = "The report could not be read. Press the button to try again."; $("result").hidden = true; }
