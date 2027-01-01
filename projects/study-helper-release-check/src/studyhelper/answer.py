@@ -66,7 +66,9 @@ def ask(question_id=None, text=None):
             return {"status": "quote_missing", "source": source}
     else:
         hits = search.search(question)
-        shown = hits and {"answer": None, "passages": [passage(h["section"], h["quote"]) for h in hits]}
+        shown = None
+        if hits and all(corpus.has_quote(h["section"], h["quote"]) for h in hits):
+            shown = {"answer": None, "passages": [passage(h["section"], h["quote"]) for h in hits]}
     if not shown:
         return {"status": "not_in_text", "source": source}
     return {"status": "answered", "source": source, **shown}
