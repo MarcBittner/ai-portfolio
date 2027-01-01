@@ -1,0 +1,40 @@
+- name: Replace the expired certificate
+  hosts: localhost
+  gather_facts: false
+  vars:
+    tls: "{{ state }}/tls"
+  tasks:
+    - name: Read the end date of the certificate in use
+      ansible.builtin.command: openssl x509 -noout -enddate -checkend 0 -in {{ tls }}/live.crt
+      register: current
+      changed_when: false
+      failed_when: false
+
+    - name: Issue a new certificate
+      ansible.builtin.command: >
+        openssl x509 -req -days 30 -CA {{ tls }}/ca.crt -CAkey {{ tls }}/ca.key -CAcreateserial
+        -in {{ tls }}/server.csr -extfile {{ tls }}/ext.cnf -out {{ tls }}/new.crt
+      when: current.rc != 0
+
+    - name: Check the new certificate before it goes live
+      ansible.builtin.command: openssl verify -CAfile {{ tls }}/ca.crt {{ tls }}/new.crt
+      when: current.rc != 0
+      changed_when: false
+
+    - name: Install the certificate
+      ansible.builtin.copy:
+        src: "{{ tls }}/new.crt"
+        dest: "{{ tls }}/live.crt"
+        remote_src: true
+        mode: "0644"
+      when: current.rc != 0
+      register: install
+
+    - name: Reload Nginx
+      ansible.builtin.shell: kill -HUP "$(cat {{ state }}/nginx.pid)"
+      when: install is changed
+
+    - name: Check what a client sees now
+      ansible.builtin.command: >
+        {{ python }} {{ package }}/rules.py handshake {{ tls }}/ca.crt
+      changed_when: false

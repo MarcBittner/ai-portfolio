@@ -6,7 +6,7 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 2615](https://img.shields.io/badge/projects-2615-blueviolet)](#live-demos)
+[![Projects: 2616](https://img.shields.io/badge/projects-2616-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
 source-available (proprietary). 906 demos run as **[live demos](#live-demos)**;
@@ -182,7 +182,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 2442 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 2443 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -2634,6 +2634,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 2433 | **teacher-mail-name-mask** | A support desk wants help from AI with teachers' mails, but those mails name children. This app swaps each name for a tag before an AI would see it, holds doubtful mails, and puts the names back into the reply. | FastAPI · UI | [open ↗](https://teacher-mail-name-mask.demo.tanglement.ai) | [README](projects/teacher-mail-name-mask/README.md) |
 | 2434 | **team-move-access-planner** | When someone changes teams, whoever looks after the office software has to take old access away, give new access and not let two risky rights meet. | FastAPI · UI | [open ↗](https://team-move-access-planner.demo.tanglement.ai) | [README](projects/team-move-access-planner/README.md) |
 | 2435 | **serial-number-part-answers** | A spare parts desk picks the part for one machine by serial number. Saved Claude answers, made with an MCP server and a Skill, show each lookup, and code checks them. | FastAPI · MCP · UI | [open ↗](https://serial-number-part-answers.demo.tanglement.ai) | [README](projects/serial-number-part-answers/README.md) |
+| 2436 | **payment-service-break-drill** | If you run card payments and lose a server or data now: how long are you down, what is lost, and can you show the auditor? | Python · UI | [open ↗](https://payment-service-break-drill.demo.tanglement.ai) | [README](projects/payment-service-break-drill/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
