@@ -61,6 +61,10 @@ class Policy(files: List<SourceFile>, private val basePaths: Set<String>, privat
         return if (set.complement) !hit else hit
     }
 
+    /** Two permission sets overlap. For a class not listed here a permission nobody named stands for the rest. */
+    private fun samePermission(a: NameSet, b: NameSet, cls: String) =
+        (CLASS_PERMS[cls] ?: (a.names + b.names + "any other")).any { permsHit(a, it) && permsHit(b, it) }
+
     private fun covers(r: TeRule, source: String, target: String): Boolean {
         if (source !in types(r.sources)) return false
         val named = r.targets.copy(plus = r.targets.plus - "self")
@@ -78,9 +82,9 @@ class Policy(files: List<SourceFile>, private val basePaths: Set<String>, privat
             val forbiddenSources = types(n.sources)
             val forbiddenTargets = types(n.targets.copy(plus = n.targets.plus - "self"))
             val self = "self" in n.targets.plus
+            if (Thread.interrupted()) throw UnreadableInput("The policy takes too long to check")
             for (a in allows) {
-                if (a.classes.plus.none { permsHit(n.classes, it) }) continue
-                if (a.perms.plus.none { permsHit(n.perms, it) } && !(a.perms.all || a.perms.complement)) continue
+                if (a.classes.plus.none { c -> permsHit(n.classes, c) && samePermission(a.perms, n.perms, c) }) continue
                 val sources = types(a.sources).intersect(forbiddenSources)
                 if (sources.isEmpty()) continue
                 val targets = types(a.targets.copy(plus = a.targets.plus - "self"))
@@ -150,6 +154,7 @@ class Policy(files: List<SourceFile>, private val basePaths: Set<String>, privat
                 word == "permissive" -> { permissive[name()] = ref; expect(";") }
                 word == "allow" || word == "neverallow" -> {
                     val s = set(); val t = set(); expect(":"); val c = set(); val p = expandPerms(set()); expect(";")
+                    if (word == "allow" && listOf(s, t).any { it.all || it.complement }) errors += Problem("* and ~ may not stand for types in an allow rule", ref)
                     rules += TeRule(word, s, t, c, p, ref, base)
                 }
                 word in IGNORED -> { while (next().text != ";") Unit }
@@ -247,6 +252,7 @@ class Policy(files: List<SourceFile>, private val basePaths: Set<String>, privat
         /** Statements that change no answer given here: they audit, label files or name transitions. */
         val IGNORED = setOf("dontaudit", "auditallow", "type_transition", "type_change", "allowxperm", "neverallowxperm", "dontauditxperm",
             "auditallowxperm", "role", "expandattribute", "typebounds")
+        val CLASS_PERMS = mapOf("binder" to setOf("impersonate", "call", "set_context_mgr", "transfer"), "service_manager" to setOf("add", "find", "list"))
         val PERM_MACROS = mapOf("r_file_perms" to listOf("getattr", "open", "read", "ioctl", "lock", "map", "watch", "watch_reads"),
             "rw_file_perms" to listOf("getattr", "open", "read", "ioctl", "lock", "map", "watch", "watch_reads", "append", "write"),
             "r_dir_perms" to listOf("open", "getattr", "read", "search", "ioctl", "lock", "watch", "watch_reads"))

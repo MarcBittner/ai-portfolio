@@ -27,6 +27,12 @@ class PolicyTest {
         assertEquals(0, policy(label + "allow untrusted_app s_service:service_manager find;").neverallowViolations().size)
     }
 
+    @Test fun `everything but add does not break a neverallow on add`() {
+        assertEquals(0, policy(label + "allow untrusted_app s_service:service_manager ~add;").neverallowViolations().size)
+        assertTrue(policy(label + "allow untrusted_app s_service:service_manager ~find;").neverallowViolations().isNotEmpty())
+        assertTrue(policy(label + "allow untrusted_app s_service:service_manager *;").neverallowViolations().isNotEmpty())
+    }
+
     @Test fun `add_service brings its own neverallow`() {
         assertEquals(0, policy("type d, domain;\ntype t_service, service_manager_type;\nadd_service(d, t_service)").neverallowViolations().size)
         assertEquals(1, policy("type d, domain;\ntype e, domain;\ntype t_service, service_manager_type;\nadd_service(d, t_service)\nallow e t_service:service_manager add;").neverallowViolations().size)
@@ -40,6 +46,12 @@ class PolicyTest {
     @Test fun `unknown and doubled names stop the build`() {
         assertEquals(listOf("unknown type ghost"), policy("allow ghost system_server:binder call;").errors.map { it.text })
         assertEquals(listOf("type d is declared twice"), policy("type d, domain;\ntype d, domain;").errors.map { it.text })
+    }
+
+    @Test fun `everything and everything but are refused as types of an allow rule`() {
+        assertEquals(1, policy("allow ~{ shell } system_server:binder call;").errors.size)
+        assertEquals(1, policy("allow shell *:binder call;").errors.size)
+        assertEquals(0, policy("neverallow ~{ domain } *:binder call;").errors.size)
     }
 
     @Test fun `debug only rules`() {

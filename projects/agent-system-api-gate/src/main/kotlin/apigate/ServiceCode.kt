@@ -124,6 +124,12 @@ class ServiceCode(private val file: SourceFile, private val gates: Set<String>) 
         private val returns = ArrayDeque<MutableList<State>>()
         private val active = ArrayDeque<String>()
         private var background = false
+        private var steps = 0
+
+        /** Helpers that call helpers can multiply the work without end. */
+        private fun step() {
+            if (++steps > 200_000) throw UnreadableInput("${file.path}: ${entry.nameAsString}() branches too often to follow")
+        }
         private val owners = generateSequence(stub as Node) { it.parentNode.orElse(null) }.filterIsInstance<ClassOrInterfaceDeclaration>().toList()
         private val fields = owners.flatMap { it.fields }.filter { !(it.isStatic && it.isFinal) }.flatMap { f -> f.variables.map { it.nameAsString } }.toSet()
 
@@ -279,6 +285,7 @@ class ServiceCode(private val file: SourceFile, private val gates: Set<String>) 
         }
 
         private fun call(c: MethodCallExpr, s: State, gateCounts: Boolean = true): State {
+            step()
             val name = c.nameAsString
             val scope = c.scope.orElse(null)
             if (name == "clearCallingIdentity") return s.copy(cleared = true)
@@ -353,6 +360,7 @@ class ServiceCode(private val file: SourceFile, private val gates: Set<String>) 
         }
 
         private fun condition(e: Expression, cleared: Boolean, depth: Int = 0): Known {
+            step()
             val nothing = Known(emptySet(), emptySet())
             if (depth > 12) return nothing
             return when (e) {

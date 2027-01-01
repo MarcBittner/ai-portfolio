@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent API gate</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Agent API gate</h1>
+      <p class="lead">A change to your ROM adds a system service that lets an AI agent read the screen and tap. Before anyone flashes a phone, see who could really call each method, and which layer stops them: SELinux, the privileged allowlist or the Java check.</p>
+    </div>
+    <button id="reset" class="plain">Reset sample data</button>
+  </header>
+
+  <section id="verdict" class="verdict" aria-live="polite">
+    <div class="verdict-text">
+      <p class="eyebrow" id="scope">Reading the change…</p>
+      <h2 id="verdict-title">&nbsp;</h2>
+      <p id="headline"></p>
+    </div>
+    <div class="verdict-side">
+      <ol class="stages" id="stages"></ol>
+      <fieldset class="switch">
+        <legend>Build type</legend>
+        <label><input type="radio" name="build" value="user" checked> user <small>ships</small></label>
+        <label><input type="radio" name="build" value="userdebug"> userdebug <small>your bench</small></label>
+      </fieldset>
+    </div>
+  </section>
+  <p id="error" class="error" role="alert" hidden></p>
+
+  <section class="columns" id="result">
+    <div class="panel">
+      <h2>Who gets in</h2>
+      <p class="hint">Each row is a method of the service, each column someone who may try it. Press a field to see every layer.</p>
+      <div class="scroll"><table id="matrix"></table></div>
+      <ul class="legend">
+        <li><b class="k in">Gets in</b> as the contract says</li>
+        <li><b class="k out">Kept out</b> as the contract says</li>
+        <li><b class="k hole">Open</b> the contract says no</li>
+        <li><b class="k shut">Locked out</b> the contract says yes</li>
+      </ul>
+    </div>
+    <div class="panel" id="trace" aria-live="polite"></div>
+  </section>
+
+  <section id="faults">
+    <h2>What is wrong, in the order a phone would show it</h2>
+    <p class="hint" id="faults-hint"></p>
+    <ol id="findings"></ol>
+  </section>
+
+  <section id="files">
+    <h2>The change</h2>
+    <p class="hint">Edit any file and press Check my edit, or load your own change. The files stay in this browser tab; the server reads them for each check and keeps nothing.</p>
+    <div class="files-grid">
+      <div>
+        <label class="only-small">File <select id="file-select"></select></label>
+        <ul id="file-list"></ul>
+        <div class="row">
+          <button id="add" class="plain">Add files</button>
+          <input id="picker" type="file" multiple hidden>
+          <button id="paste" class="plain">New file</button>
+          <button id="empty" class="plain">Start empty</button>
+        </div>
+      </div>
+      <div>
+        <form id="new-file" class="row" hidden>
+          <label>Path in the source tree <input id="new-path" placeholder="system/sepolicy/private/my_service.te" maxlength="300"></label>
+          <button>Create file</button>
+        </form>
+        <label class="editor-label" for="editor" id="editor-name"></label>
+        <textarea id="editor" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off"></textarea>
+        <div class="row">
+          <button id="check">Check my edit</button>
+          <button id="remove" class="plain">Remove this file</button>
+          <span id="saved" class="hint" role="status"></span>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <button id="patch" class="plain">Show all changes as a patch</button>
+      <button id="download" class="plain">Download the patch</button>
+      <span class="hint" id="patch-note" role="status"></span>
+    </div>
+    <pre id="patch-text" class="diff" hidden></pre>
+    <details>
+      <summary>What you can load</summary>
+      <p>One AIDL interface, the Java class that implements it, <code>.te</code> files, <code>service_contexts</code>, <code>seapp_contexts</code>, <code>Android.bp</code>, manifests, privileged allowlists, <code>.mk</code> and <code>.prop</code> files. Keep their paths, because the partition and the manifest are found through them. What the reader does not know is listed as "Not read", and the verdict stays open.</p>
+      <p>The contract says who should get in. Name it <code>agent-contract.txt</code>:</p>
+      <pre>service agent
+method readScreen permission=android.permission.READ_AGENT_CONTEXT callers=com.example.agent
+method performTap permission=android.permission.PERFORM_AGENT_ACTIONS callers=com.example.agent confirm=requireUserConfirmed</pre>
+      <p>callers takes package names, <code>any</code> (any installed app), <code>shell</code> (adb) or <code>none</code>. Without a contract the table shows who gets in and judges nothing.</p>
+    </details>
+    <details>
+      <summary>The platform rules it is judged against</summary>
+      <p>A reduced base policy written for this demo with the names AOSP uses. Your files are read on top of it.</p>
+      <div id="base"></div>
+    </details>
+  </section>
+  <footer>The phone, the apps and the change are invented. A verdict here covers only the files shown. It replaces neither a build, CTS nor a security review.</footer>
+</main>
+</body>
+</html>
