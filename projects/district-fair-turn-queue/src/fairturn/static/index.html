@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One district opens its places. Do others wait?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <h1>One district opens its places. Do other families wait?</h1>
+  <p class="lead">12 made-up school districts share one enrollment system. One opens sign-up for its school places
+    and hundreds of families apply at once.</p>
+  <p class="inout"><b>In:</b> that rush. <b>Out:</b> how many seconds families in the other 11 districts wait for
+    their confirmation.</p>
+  <fieldset id="setting">
+    <legend>How waiting jobs are taken</legend>
+    <label><input type="radio" name="setting" value="fair" checked> A fair turn for each district</label>
+    <label><input type="radio" name="setting" value="one_line"> One line for everybody</label>
+  </fieldset>
+  <button id="go" class="primary">Open places in the biggest district</button>
+  <p id="status" role="status" aria-live="polite">The run takes about 20 seconds.</p>
+
+  <section id="results" aria-label="Results"></section>
+  <p id="compare"></p>
+
+  <section id="below" hidden>
+    <details id="ways"><summary></summary><ol></ol></details>
+
+    <h2>The audit: this system as it was</h2>
+    <p>One line for everybody and no protection. Worst for families first. Hours are an estimate.</p>
+    <ol id="findings"></ol>
+    <p id="bill"></p>
+    <p><a id="save" class="button" href="/api/audit.md" download>Save the audit as a file</a></p>
+  </section>
+
+  <footer>
+    <p>All districts, families and pupils are made up. Each confirmation job waits a made-up 0.15 seconds in place
+      of a text message service; no message is sent. A job is one confirmation waiting to be done; a worker is a
+      program that does them. The Terraform files for running this on AWS were not put into an AWS account.</p>
+    <p><button id="tour-start">Show me in 4 steps</button> <button id="reset">Reset sample data</button></p>
+  </footer>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Tour">
+  <p id="tour-text"></p>
+  <button id="tour-next">Next</button> <button id="tour-close">Close</button>
+</div>
+<div id="tip" hidden></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
