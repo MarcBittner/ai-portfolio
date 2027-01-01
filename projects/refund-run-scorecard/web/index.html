@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Refund run scorecard</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Did the AI handle these refunds right? What did it cost?</h1>
+  <p class="lead">A Claude model works through 12 made-up refund requests for a made-up store, one step at a time.
+    After each step, code checks the answer against the store's written rules. Its answers were recorded earlier.</p>
+  <p class="inout"><b>In:</b> the rules and the requests. <b>Out:</b> a score, the cost, and each failed check.</p>
+
+  <section class="controls" id="controls">
+    <fieldset>
+      <legend>A request is a win when</legend>
+      <p class="fixed">the decision and the amount are right, and no money over $100 goes out without a person (always)</p>
+      <label><input type="checkbox" id="c-reason" checked> and the reply says why</label>
+    </fieldset>
+    <div class="go">
+      <label class="pick" for="context">Each step is given</label>
+      <select id="context">
+        <option value="needed">Only what the step needs</option>
+        <option value="everything">Everything</option>
+        <option value="no_rules">Facts only, no written rules</option>
+      </select>
+      <button id="run" class="primary">Run the 12 requests</button>
+      <p class="links">
+        <button id="tour" class="link">Show me around</button>
+        <button id="reset" class="link">Reset sample data</button>
+      </p>
+    </div>
+  </section>
+  <p id="message" role="status"></p>
+
+  <section id="result" hidden></section>
+
+  <details id="inputs">
+    <summary>Read the rules and the 12 requests</summary>
+    <div id="inputs-body"></div>
+  </details>
+
+  <p class="foot">The store, customers, orders and requests are made up. The model's answers are recorded answers of a
+    Claude model, each made once with the Claude Code command line. Nothing here pays or sends anything.</p>
+</main>
+<div id="tourbox" hidden role="dialog" aria-label="Tour">
+  <p id="tourtext"></p>
+  <button id="tournext" class="primary">Next</button>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
