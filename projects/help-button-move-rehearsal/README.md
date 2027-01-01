@@ -1,6 +1,6 @@
 # Help button move rehearsal
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://help-button-move-rehearsal-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://help-button-move-rehearsal.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -9,7 +9,7 @@
 
 A team runs the desk that answers help buttons for people at home, and is moving it to a new alarm system. One kind of alarm comes from silence: a button that stops reporting. This app plays a recorded day through both systems and says whether the next group may move, and whether going back works.
 
-**Live demo: [help-button-move-rehearsal-demo.tanglement.dev](https://help-button-move-rehearsal-demo.tanglement.dev)**
+**Live demo: [help-button-move-rehearsal.demo.tanglement.ai](https://help-button-move-rehearsal.demo.tanglement.ai)**
 
 All people, devices, alarms and figures are made up. This is no medical product and takes no real alarms.
 
@@ -71,7 +71,18 @@ flowchart LR
 
 ## Who runs it this way
 
-Replacing a system piece by piece beside the old one, behind a front door, is known as the [strangler fig pattern](https://martinfowler.com/bliki/StranglerFigApplication.html), also described [for cloud systems](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html). British [guidance for digital social alarms](https://www.tsa-voice.org.uk/downloads/digital_social_alarm_protocol_guidance_-_v6.pdf) covers periodic test calls; it is guidance and no American rule. None of these pages opened during the build, so they are unchecked pointers. The message format follows SIA DC-09 from working knowledge and was not checked against the standard's text.
+Each page below was opened on January 1, 2027.
+
+| What the app does | Who describes it |
+|---|---|
+| Old and new run side by side behind a front door, moved bit by bit | [Fowler, Strangler Fig](https://martinfowler.com/bliki/StranglerFigApplication.html): "often it's hard to figure out the details of existing behavior". Here that detail is the 24 hours. [AWS](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html) warns that the front door can become a single point of failure |
+| Going back stays possible while the old system is kept whole | [Azure Architecture Center](https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig) |
+| The new system is fed a copy of the signals and its answers do not count | [Google, Canarying Releases](https://sre.google/workbook/canarying-releases/), which adds that this "doesn't adequately identify risk in stateful systems" |
+| One report a day, at a different time for each device, and a list within 24 hours of those missing | [TSA guidance for digital social alarms](https://www.tsa-voice.org.uk/downloads/digital_social_alarm_protocol_guidance_-_v6.pdf), section 3.5.2. It is British guidance and no American rule |
+| Event codes 100, 101, 102, 302, 602 | [Contact ID code list](https://www.peoplecall.com/dc05-ademco-contactid-codes) |
+| A plan for running in an emergency, and tests of it | [45 CFR 164.308(a)(7)](https://www.law.cornell.edu/cfr/text/45/164.308). This app does not by itself meet any law |
+
+The message frame follows SIA DC-09, checked against a copy of the text: length and check sum cover the body, a message with a bad check sum is discarded without an answer so the device sends it again, a repeated message keeps its number, and 0001 follows 9999. The app leaves out encryption and timestamp checks.
 
 ## Run it
 

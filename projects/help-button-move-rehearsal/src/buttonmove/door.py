@@ -151,7 +151,6 @@ def play(day: dict, settings: dict, turn: int | None = None, table: Table | None
                 m = dc09.parse(dc09.frame(e) if not e["damaged"] else dc09.frame(e)[:-4])
             except dc09.Refused:
                 result.refused += 1
-                result.replies.append(dc09.nak())
                 continue
             result.replies.append(dc09.ack(m))
             for alarm in old.receive(m, t):

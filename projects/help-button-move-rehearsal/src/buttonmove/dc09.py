@@ -54,8 +54,3 @@ def parse(raw: bytes) -> dict:
 
 def ack(m: dict) -> bytes:
     return _wrap(f'"ACK"{m["seq"]:04d}R0L0#{m["acct"]}[]')
-
-
-def nak() -> bytes:
-    """Asks the device to send again."""
-    return _wrap('"NAK"0000R0L0A0[]')

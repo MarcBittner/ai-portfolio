@@ -30,11 +30,12 @@ def moments() -> list[int]:
 def turn(choice: int, at: int) -> dict:
     back = way_back(play(recorded_day(), {"mode": choice}, turn=at))
     return {"at": at, "left_alone": len(back["left"]), "twice": len(back["twice"]),
-            "late": len(back["late"]), "extra_calls": len(back["extra_calls"])}
+            "late": len(back["late"]),
+            "late_by": max((times[0] - o.opened for o, times in back["late"]), default=0), "extra_calls": len(back["extra_calls"])}
 
 
 def worst(rows: list[dict]) -> int:
-    return max(range(len(rows)), key=lambda i: (rows[i]["left_alone"], rows[i]["late"], rows[i]["twice"], -i))
+    return max(range(len(rows)), key=lambda i: (rows[i]["left_alone"], rows[i]["late"], rows[i]["late_by"], rows[i]["twice"], -i))
 
 
 def calls_for_nothing(settings: dict) -> int:

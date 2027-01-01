@@ -56,7 +56,7 @@ function draw(d) {
   const w = d.way_back;
   $("#back .sum").textContent =
     `Way back tried at ${w.moments} moments: ${w.left_alone} alarms left alone, ` +
-    `${w.twice} moments with an alarm rung twice, ${w.late} with one rung late.`;
+    `${w.twice} moments with an alarm rung twice, ${w.late} with one rung more than a minute late.`;
   $("#turn").hidden = true;
   const f = d.figures;
   $("#proof p").textContent =

@@ -70,7 +70,7 @@ def run(choice: int, saved: dict) -> dict:
         line += (f" {'One person' if len(twice) == 1 else f'{len(twice)} people'} pressed twice within a minute:"
                  " one call, two presses.")
     rows = saved["turns"][str(choice)]
-    damaged = f" {result.refused} damaged message was refused and sent again." if result.refused == 1 else ""
+    damaged = f" {result.refused} damaged message got no answer, so the device sent it again." if result.refused == 1 else ""
     frame = dc09.frame(next(e for e in day["events"] if e["code"] == REPORT and not e["damaged"]))
     return {
         "choice": choice, "answer": answer(c), "story": story(result), "others": line + damaged,

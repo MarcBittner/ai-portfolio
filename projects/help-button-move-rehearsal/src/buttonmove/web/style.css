@@ -46,5 +46,6 @@ summary { cursor: pointer; font-weight: 700; }
 #coach { position: fixed; left: 8px; right: 8px; bottom: 8px; max-width: 520px; margin: 0 auto; background: var(--ink); color: #fff; padding: 10px 14px; border-radius: 10px; }
 .lit { outline: 3px solid var(--accent); outline-offset: 3px; scroll-margin-top: 10px; }
 .actions { padding-bottom: 4px; }
+.actions button { margin: 0 8px 8px 0; }
 body:has(#coach:not([hidden])) main { padding-bottom: 160px; }
 [hidden] { display: none !important; }
