@@ -172,13 +172,13 @@ async function start() {
   fill("fault", Object.entries(options.faults));
 
   const r = await (await fetch("/api/recorded")).json();
-  $("about").textContent = `${r.faulty} of the ${r.orders} orders had a fault; some faults came back on all three tries, ` +
-    `and those orders stopped. Both columns are the same orders, counted by a program on ${r.recorded_on}. ` +
+  $("about").textContent = `${r.faulty} of the ${r.orders} orders had a fault; some faults came back on every try, ` +
+    `and those orders were given up. Both columns are the same orders, counted by a program on ${r.recorded_on}. ` +
     "Seconds are this demo's: step lengths are made up.";
   const rows = [
     ["Orders that ended ready", (s) => `${s.ready} of ${r.orders}`],
     ["Time until ready, typical order", (s) => `${s.median_seconds} s`],
-    ["Time until ready, slowest 1 in 20 took over", (s) => `${s.slow_seconds} s`],
+    ["Time until ready, 95 of 100 within", (s) => `${s.slow_seconds} s`],
     ["Orders where a node was made twice", (s) => s.twice],
     ["Nodes running that nobody should have", (s) => s.extra_nodes],
     ["Their cost a month (made-up prices)", (s) => money(s.extra_cost)],
