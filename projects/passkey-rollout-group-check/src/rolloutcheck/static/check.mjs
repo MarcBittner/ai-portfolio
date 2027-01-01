@@ -27,7 +27,7 @@ export function zFor(parts) {
   return lo;
 }
 
-// Abramowitz and Stegun 7.1.26, error under 1e-7.
+// A standard series for the error function, error under 1e-7.
 function upperTail(x) {
   const t = 1 / (1 + 0.3275911 * (x / Math.SQRT2));
   const poly = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))));

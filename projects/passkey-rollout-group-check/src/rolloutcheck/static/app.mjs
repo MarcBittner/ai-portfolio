@@ -141,6 +141,7 @@ $("reset").addEventListener("click", () => {
   $("counts").hidden = true;
   $("show-counts").textContent = "Show the count";
   if (counts) $("miss").innerHTML = "";
+  location.hash = "";
   tour(TOUR.length);
 });
 $("start-tour").addEventListener("click", () => tour(0));

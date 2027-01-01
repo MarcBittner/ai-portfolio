@@ -51,7 +51,7 @@ const word = (r, id) => r.groups.find((g) => g.id === id).word;
 const broken = { shared: { new: [62, 38], old: [558, 513] } };
 
 test("the range matches a published worked example", () => {
-  // Fagerland et al. 2015, as held in the tests of statsmodels: 7/34 against 1/34.
+  // A published comparison table, as held in the tests of statsmodels: 7/34 against 1/34.
   const [lo, hi] = newcombe(7, 34, 1, 34, 1.959964);
   assert.ok(Math.abs(lo - 0.019) < 0.005 && Math.abs(hi - 0.34) < 0.005, `${lo} ${hi}`);
 });
