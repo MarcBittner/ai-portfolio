@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why is this server certificate refused?</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --ink:#17202a; --soft:#56616d; --line:#d5dbe1; --paper:#f6f7f9; --bad:#a8201a;
+          --badbg:#fdeeec; --good:#17693a; --goodbg:#e9f6ee; --act:#1746a2; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink);
+         font:16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body.touring { padding-bottom:170px; }
+  main { max-width:1040px; margin:0 auto; padding:16px; }
+  h1 { font-size:clamp(1.45rem, 5vw, 2.1rem); line-height:1.15; margin:4px 0 8px; }
+  h2 { font-size:1.05rem; margin:0 0 8px; }
+  p { margin:0 0 8px; max-width:70ch; }
+  .soft { color:var(--soft); font-size:.9rem; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px;
+          margin-top:12px; min-width:0; }
+  label { display:block; font-weight:600; margin-bottom:4px; }
+  select, input, textarea { font:inherit; max-width:100%; width:100%; padding:9px;
+          border:1px solid #9aa5b1; border-radius:8px; background:#fff; color:inherit; }
+  textarea { font:12px/1.4 ui-monospace, Menlo, Consolas, monospace; min-height:130px; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:10px; }
+  button { font:inherit; border:1px solid var(--act); border-radius:8px; padding:10px 16px;
+           background:#fff; color:var(--act); cursor:pointer; }
+  button.main { background:var(--act); color:#fff; font-weight:600; }
+  button:disabled { border-color:var(--line); background:#eceff2; color:var(--soft); cursor:not-allowed; }
+  button.link { border:0; padding:4px 0; background:none; text-decoration:underline; }
+  .verdict { border-radius:10px; padding:12px 14px; margin-top:16px; border:2px solid; }
+  .verdict.bad { background:var(--badbg); border-color:var(--bad); }
+  .verdict.good { background:var(--goodbg); border-color:var(--good); }
+  .verdict b { display:block; font-size:1.15rem; }
+  .cols { display:grid; grid-template-columns:minmax(0,1fr); gap:0 14px; }
+  @media (min-width:900px) { .cols { grid-template-columns:minmax(0,2fr) minmax(0,3fr); align-items:start; } }
+  ol.chain { list-style:none; margin:0; padding:0; }
+  .node { border:2px solid var(--line); border-radius:10px; padding:10px; overflow-wrap:anywhere; }
+  .node.broken { border-color:var(--bad); background:var(--badbg); }
+  .node.missing { border-style:dashed; }
+  .tag { display:inline-block; font-size:.75rem; font-weight:700; text-transform:uppercase;
+         letter-spacing:.04em; color:var(--soft); }
+  .broken .tag { color:var(--bad); }
+  .joint { padding:4px 0 4px 18px; font-size:.85rem; color:var(--soft); }
+  pre { margin:0 0 10px; padding:10px; background:#101820; color:#e8edf2; border-radius:8px;
+        overflow-x:auto; max-width:100%; font:12.5px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+  pre.wrap { white-space:pre-wrap; overflow-wrap:anywhere; }
+  h3 { font-size:.9rem; margin:8px 0 4px; }
+  #tour { position:fixed; left:0; right:0; bottom:0; background:#101820; color:#fff; padding:12px 16px;
+          max-height:170px; overflow:auto; }
+  #tour .row { margin-top:8px; }
+  #tour button { background:#fff; }
+  .lit { outline:3px solid #e8a317; outline-offset:3px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Why is this server certificate refused?</h1>
+  <p>A certificate is a server's ID card, signed by an issuer. It is refused when the chain of
+     signatures up to an issuer your computer trusts (the root) has a fault.</p>
+  <p><b>In:</b> a sample, or your own public certificates. <b>Out:</b> the broken link, drawn, and the
+     command that repairs it. <code>openssl</code>, a free certificate tool, does the check.</p>
+
+  <form class="card" id="form">
+    <label for="pick">Certificates to check</label>
+    <select id="pick">
+      <option value="missing-middle">Sample: no middle certificate</option>
+      <option value="expired">Sample: it has run out</option>
+      <option value="wrong-name">Sample: wrong server name</option>
+      <option value="not-for-servers">Sample: not for servers</option>
+      <option value="withdrawn">Sample: it was withdrawn</option>
+      <option value="own">My own: paste certificates</option>
+    </select>
+    <div id="own" hidden>
+      <div class="row"><label for="pem">Public certificates (PEM text, server first or any order)</label>
+      <textarea id="pem" maxlength="60000" spellcheck="false"
+        placeholder="-----BEGIN CERTIFICATE-----"></textarea></div>
+      <div class="row"><label for="host">Server name the client connects to (optional)</label>
+      <input id="host" maxlength="253" autocomplete="off" placeholder="app01.corp.example"></div>
+      <p class="soft">Never paste a private key: it is refused. Pasted text is deleted after the answer.
+        To get a server's chain: <code>openssl s_client -showcerts -connect HOST:443</code></p>
+      <button type="button" class="link" id="example">Fill the box with made-up certificates</button>
+    </div>
+    <div class="row">
+      <button class="main" id="go">Check the chain</button>
+      <button type="button" class="link" id="starttour">4-step tour</button>
+    </div>
+  </form>
+
+  <div id="result" aria-live="polite"></div>
+
+  <div class="row soft" style="margin-top:24px">
+    <button type="button" id="reset">Reset sample data</button>
+    <span>Sample names are made up. Path rules:
+      <a href="https://www.rfc-editor.org/rfc/rfc5280#section-6">RFC 5280, section 6</a>.</span>
+  </div>
+</main>
+
+<div id="tour" role="region" aria-label="Tour" hidden>
+  <div id="tourtext"></div>
+  <div class="row"><button type="button" id="tournext"></button></div>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const KEY = /private key/i;
+let ticket = 0;   // an answer that arrives after a reset or a newer check is dropped
+let last = null;
+
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+
+function say(title, text, good) {
+  const box = el("div", "", "verdict " + (good ? "good" : "bad"));
+  box.append(el("b", title), el("span", text));
+  return box;
+}
+
+async function check(extra) {
+  const pick = $("pick").value;
+  const body = pick === "own"
+    ? { pem: $("pem").value, hostname: $("host").value, ...extra }
+    : { sample: pick, ...extra };
+  if (pick === "own" && KEY.test(body.pem)) {
+    $("pem").value = "";
+    $("result").replaceChildren(say("Refused: a private key",
+      "The text held a private key. It was not sent, and the box is emptied.", false));
+    return;
+  }
+  const mine = ++ticket;
+  $("go").disabled = true;
+  $("go").textContent = "Checking…";
+  let answer, data;
+  try {
+    answer = await fetch("api/check", { method: "POST",
+      headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    data = await answer.json();
+  } catch {
+    answer = null;
+  }
+  if (mine !== ticket) return;
+  $("go").disabled = false;
+  $("go").textContent = "Check the chain";
+  if (!answer || !answer.ok) {
+    $("result").replaceChildren(say("Not checked",
+      data && data.detail ? data.detail : "The server did not answer. Press Check the chain again.", false));
+  } else {
+    last = data;
+    draw(data, extra || {});
+  }
+  $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function chainList(chain) {
+  const list = el("ol", "", "chain");
+  chain.forEach((n, i) => {
+    const item = el("li");
+    if (i) item.append(el("div", n.missing ? "↓ signed by (no certificate for it)" : "↓ signed by", "joint"));
+    const box = el("div", "", "node" + (n.broken ? " broken" : "") + (n.missing ? " missing" : ""));
+    box.append(el("span", (n.broken ? "✕ Broken here · " : "") + n.role, "tag"), el("br"), el("b", n.name));
+    if (n.missing) {
+      box.append(el("div", "This certificate is missing.", "soft"));
+    } else {
+      box.append(el("div", "Valid " + n.valid_from + " to " + n.valid_to, "soft"));
+      if (n.role === "Server")
+        box.append(el("div", "For: " + (n.names.join(", ") || "no name listed"), "soft"));
+      box.append(el("div", "Certificate: " + n.origin, "soft"));
+    }
+    item.append(box);
+    list.append(item);
+  });
+  return list;
+}
+
+function draw(data, extra) {
+  const out = $("result");
+  const passed = data.ok;
+  const title = passed ? "Passes: openssl accepts the chain"
+                       : "Refused: openssl error " + data.error.code + ", " + data.error.text;
+  const verdict = say(title, data.meaning, passed);
+  if (passed && extra.repaired) verdict.append(el("div", "Repair applied. The same check ran again."));
+  if (passed && extra.trust_root) verdict.append(el("div", "Your root is now trusted for this check only."));
+
+  const left = el("div", "", "card");
+  left.id = "chaincard";
+  left.append(el("h2", "The chain, server to root"), chainList(data.chain));
+  data.notes.forEach(n => left.append(el("p", n, "soft")));
+
+  const right = el("div");
+  const said = el("div", "", "card");
+  said.id = "saidcard";
+  said.append(el("h2", "openssl's own message"), el("pre", data.openssl_output, "wrap"),
+              el("h3", "The command that ran"), el("pre", data.command, "wrap"));
+  if (!passed) {
+    const fix = el("div", "", "card");
+    fix.id = "fixcard";
+    fix.append(el("h2", "The repair"),
+      el("h3", "With openssl and Linux (type it on your own machine)"), el("pre", data.repair.openssl, "wrap"),
+      el("h3", "Windows and Microsoft certificate service (AD CS): shown as text, not run here"),
+      el("pre", data.repair.microsoft, "wrap"));
+    const row = el("div", "", "row");
+    const apply = el("button", data.can_trust_root ? "Trust this root and check again"
+                                                   : "Apply the repair and check again", "main");
+    apply.type = "button";
+    apply.id = "apply";
+    const own = data.notes.length && $("pick").value === "own";
+    if (own && !data.can_trust_root) {
+      apply.disabled = true;
+      fix.append(row, el("p", "Not available for pasted certificates: this page has no certificate " +
+        "authority that could issue one for you. Change your certificates and check again.", "soft"));
+    } else {
+      apply.onclick = () => check(own ? { trust_root: true } : { repaired: true });
+      fix.append(row, el("p", "What the button changes here: " + data.change, "soft"));
+    }
+    row.append(apply);
+    right.append(fix);
+  }
+  right.append(said);
+  const cols = el("div", "", "cols");
+  cols.append(left, right);
+  out.replaceChildren(verdict, cols);
+}
+
+function clearResult() {
+  ticket++;
+  last = null;
+  $("result").replaceChildren();
+  $("go").disabled = false;
+  $("go").textContent = "Check the chain";
+}
+
+$("form").onsubmit = e => { e.preventDefault(); check(); };
+$("pick").onchange = () => { $("own").hidden = $("pick").value !== "own"; clearResult(); };
+$("example").onclick = async () => {
+  try {
+    const data = await (await fetch("api/example")).json();
+    $("pem").value = data.pem;
+    $("host").value = data.hostname;
+    clearResult();
+  } catch {
+    $("result").replaceChildren(say("Not filled", "The server did not answer. Try again.", false));
+  }
+};
+$("reset").onclick = () => {
+  clearResult();
+  closeTour();
+  $("pick").value = "missing-middle";
+  $("pem").value = "";
+  $("host").value = "";
+  $("own").hidden = true;
+  window.scrollTo(0, 0);
+};
+
+const STEPS = [
+  ["Step 1 of 4. The first sample is a server that forgot to send its middle certificate.", "Check the chain",
+   async () => { $("pick").value = "missing-middle"; $("own").hidden = true; await check(); }],
+  ["Step 2 of 4. The red box is where the chain breaks. Beside or below it: openssl's message and the repair.",
+   "Next", async () => {}],
+  ["Step 3 of 4. Apply the repair. The same check runs again on the repaired files.", "Apply the repair",
+   async () => { await check({ repaired: true }); }],
+  ["Step 4 of 4. It passes. For your own server, choose “My own: paste certificates” in the list.",
+   "Close the tour", async () => { closeTour(); }],
+];
+const LIT = ["go", "chaincard", "fixcard", "pick"];
+let step = 0;
+
+function showStep() {
+  document.querySelectorAll(".lit").forEach(n => n.classList.remove("lit"));
+  $("tourtext").textContent = STEPS[step][0];
+  $("tournext").textContent = STEPS[step][1];
+  const target = $(LIT[step]);
+  if (target) target.classList.add("lit");
+  if (target && (step === 1 || step === 2)) target.scrollIntoView({ block: "start" });
+}
+function closeTour() {
+  $("tour").hidden = true;
+  document.body.classList.remove("touring");
+  document.querySelectorAll(".lit").forEach(n => n.classList.remove("lit"));
+}
+$("starttour").onclick = () => {
+  clearResult();
+  step = 0;
+  $("tour").hidden = false;
+  document.body.classList.add("touring");
+  showStep();
+};
+$("tournext").onclick = async () => {
+  const at = step;
+  $("tournext").disabled = true;
+  await STEPS[at][2]();
+  $("tournext").disabled = false;
+  // a failed check leaves the tour where it is
+  if ($("tour").hidden || (at === 0 && !(last && !last.ok)) || (at === 2 && !(last && last.ok))) return;
+  step = at + 1;
+  showStep();
+};
+</script>
+</body>
+</html>
