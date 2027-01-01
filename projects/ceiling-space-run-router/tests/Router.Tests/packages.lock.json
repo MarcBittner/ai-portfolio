@@ -103,6 +103,9 @@
       },
       "check": {
         "type": "Project"
+      },
+      "router": {
+        "type": "Project"
       }
     }
   }

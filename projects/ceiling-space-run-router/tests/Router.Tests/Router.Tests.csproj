@@ -16,5 +16,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Check/Check.csproj" />
+    <ProjectReference Include="../../src/Router/Router.csproj" />
   </ItemGroup>
 </Project>
