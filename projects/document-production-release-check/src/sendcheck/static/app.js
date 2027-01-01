@@ -160,7 +160,7 @@ function render(r) {
   const pr = r.processing;
   $("processing").textContent = `The totals agreed by chance: ${fmt(pr.collected)} files went into processing and ${fmt(pr.processed)} came out. Comparing file identifiers found ${pr.lost} missing, and ${pr.unpacked} new files unpacked from zip attachments. Unpacked files are not collected files, so they are not counted again.`;
 
-  $("sample-intro").textContent = `An expert read ${fmt(r.sampled)} files drawn at random from three parts, mixed so that the part and the first reader's call could not be seen.`;
+  $("sample-intro").textContent = `An expert (imitated here by the made-up labels) read ${fmt(r.sampled)} files drawn at random from three parts, mixed so that the part and the first reader's call could not be seen.`;
   $("parts").replaceChildren(el("tr", {}, ...["Part", "Files", "Sampled", "Relevant in sample"].map((t) => el("th", { text: t }))),
     ...r.parts.map((p) => el("tr", {}, ...[p.name, fmt(p.size), fmt(p.sampled), fmt(p.relevant)].map((t) => el("td", { text: t })))));
   const m = r.missed;
