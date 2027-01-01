@@ -4,6 +4,8 @@ A live match sends its picture through two devices, main and backup. At 8:02 PM 
 studio's shared clock and runs on its own. At 8:12 PM you pick when to switch: now, at the next
 break or at half time. One press switches and counts the frames that come out.
 
+Live: https://drifting-clock-switch.demo.tanglement.ai
+
 The match, the two teams, the devices and all figures are made up. Only the picture is counted,
 not the sound.
 
