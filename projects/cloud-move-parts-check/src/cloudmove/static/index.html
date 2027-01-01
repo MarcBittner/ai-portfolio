@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud move parts check</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Which parts of this service would really leave AWS?</h1>
+    <p class="lead">For a team that says it could leave AWS: a made-up file-upload service, "intake", planned
+      on AWS and on Google Cloud by OpenTofu, a tool that lists what code would build.</p>
+    <p class="lead"><b>In:</b> your choice for a part, such as the queue (where jobs wait their turn).
+      <b>Out:</b> which of the ten parts can move.</p>
+    <button id="hero" class="primary" type="button">Try an AWS-only queue</button>
+    <p id="hero-why" class="why" hidden></p>
+    <ul id="counts" class="counts" aria-live="polite"></ul>
+  </header>
+
+  <section id="refusals" aria-live="assertive"></section>
+
+  <section aria-labelledby="parts-title">
+    <h2 id="parts-title">The two plans, side by side</h2>
+    <p class="hint">Press a part to see its code, its plan and its choices. The two cloud columns name what that code
+      would create, and count its lines.</p>
+    <div class="board">
+      <div class="head" aria-hidden="true"><span>Part</span><span>AWS</span><span>Google Cloud</span><span>Answer</span></div>
+      <ul id="parts"></ul>
+    </div>
+    <p class="hint">"Moves as is" means the same files apply on both clouds. Your data and users still have to be copied.</p>
+  </section>
+
+  <section id="rollout" aria-labelledby="roll-title">
+    <h2 id="roll-title">Roll it out</h2>
+    <p>Your choices are saved to git (a history of files). Flux, a tool that keeps a cluster the same as git, applies them.</p>
+    <p class="plain">This page has no cluster: the real <code>flux build</code> command renders what git holds, and the
+      page applies it to its own small record of a cluster.
+      <a href="/flux-run" target="_blank" rel="noopener">Read a recorded run</a>: real Flux on a real Kubernetes
+      server with no machines behind it, so no program ran. It put three hand changes back after 55 seconds.</p>
+    <button id="roll" type="button">Roll it out</button>
+    <p id="roll-why" class="why"></p>
+    <div id="commit"></div>
+    <div id="live"></div>
+    <div id="hand" class="hand"></div>
+    <div id="drift" aria-live="polite"></div>
+  </section>
+
+  <footer>
+    <p id="versions"></p>
+    <p>The service, its names and its account numbers are made up. Nothing is built on any cloud.</p>
+    <button id="reset" type="button">Reset sample data</button>
+  </footer>
+</main>
+<aside id="tour" hidden><span id="tour-text"></span><button id="tour-go" type="button"></button></aside>
+<script src="/static/app.js"></script>
+</body>
+</html>

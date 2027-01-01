@@ -1,0 +1,10 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: intake
+  namespace: flux-system
+spec:
+  interval: 1m
+  url: ssh://git@git.example.invalid/intake/gitops
+  ref:
+    branch: main

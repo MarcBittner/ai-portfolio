@@ -1,0 +1,7 @@
+# Google ties a pod to its cloud identity with this note on the service account.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: app
+  annotations:
+    iam.gke.io/gcp-service-account: intake-app@intake-example.iam.gserviceaccount.com

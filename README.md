@@ -169,6 +169,7 @@ Demos that show the core AI-engineering skills.
 Every live demo is in the [table below](#live-demos).
 
 ![ai-portfolio UIs](docs/screenshots/hero.png)
+- [cloud-move-parts-check](https://cloud-move-parts-check.demo.tanglement.ai) — One made-up service planned with OpenTofu on AWS and Google Cloud: which parts move as they are, which need new code, cloud-only choices refused, and a hand change to the cluster record put back from git.
 
 ## Contents
 
