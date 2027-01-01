@@ -13,12 +13,12 @@ export function sentence(t: Totals): string {
   const stopped = !t.stops.length
     ? `Read all ${t.pages} pages in one go`
     : after.length
-      ? `Stopped ${times}after page ${list(after)} of ${t.pages}, went on from there`
+      ? `Stopped ${times}after page${after.length > 1 ? "s" : ""} ${list(after)} of ${t.pages}, went on from there`
       : `Stopped before the first page was finished, went on from there`;
   const again = !t.stops.length
     ? ""
     : t.readAgain.length
-      ? `; page ${list(t.readAgain)} was being read at a stop and was read again (${amount(t.lostCents)} lost, counted)`
+      ? `; ${t.readAgain.length > 1 ? `pages ${list(t.readAgain)} were being read at a stop and were` : `page ${list(t.readAgain)} was being read at a stop and was`} read again (${amount(t.lostCents)} lost, counted)`
       : t.calledTwice ? "; no finished page was read again" : "; no page was read twice";
   const difference = t.largeCents - t.cents;
   const compared = Math.abs(difference) < 0.05
