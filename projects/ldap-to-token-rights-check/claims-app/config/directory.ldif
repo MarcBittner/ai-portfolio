@@ -59,6 +59,7 @@ uid: departed
 cn: Adjuster who left
 sn: Adjuster who left
 userPassword: made-up-departed
+description: leaves after the tokens are issued
 
 dn: uid=svc-partner,ou=people,dc=claims,dc=example
 objectClass: inetOrgPerson

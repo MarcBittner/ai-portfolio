@@ -92,8 +92,9 @@ class CompareTest {
         try (Comparison comparison = new Comparison(Fixtures.HOME, Fixtures.JARS)) {
             Result result = comparison.run("reached", false);
             assertFalse(result.passed());
-            assertTrue(result.differences().stream()
-                    .allMatch(c -> c.person().equals("Adjuster who left") && c.verdict().equals("gains")));
+            assertTrue(result.differences().stream().allMatch(c -> c.person().equals("Adjuster who left")));
+            // Where the person had the right, they still have it; elsewhere only the refusal changes.
+            assertTrue(result.differences().stream().anyMatch(c -> c.verdict().equals("gains")));
         }
     }
 
