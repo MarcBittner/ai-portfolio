@@ -7,6 +7,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
@@ -45,8 +48,8 @@ final class Store implements AutoCloseable {
                     SELECT pg_advisory_lock(7);
                     CREATE TABLE IF NOT EXISTS pipeline (session text PRIMARY KEY, writes bigint NOT NULL DEFAULT 0, redelivered bigint NOT NULL DEFAULT 0);
                     CREATE TABLE IF NOT EXISTS processed (session text, message_id text, patient text NOT NULL, outcome text NOT NULL, PRIMARY KEY (session, message_id));
-                    CREATE TABLE IF NOT EXISTS resource (session text, type text, id text, patient text NOT NULL, version int NOT NULL, body text NOT NULL, PRIMARY KEY (session, type, id));
-                    CREATE TABLE IF NOT EXISTS care_team_feed (seq bigserial PRIMARY KEY, session text NOT NULL, message_id text NOT NULL, patient text NOT NULL, version int NOT NULL);
+                    CREATE TABLE IF NOT EXISTS resource (session text, type text, id text, patient text NOT NULL, last_updated timestamptz NOT NULL, body text NOT NULL, PRIMARY KEY (session, type, id));
+                    CREATE TABLE IF NOT EXISTS care_team_feed (seq bigserial PRIMARY KEY, session text NOT NULL, message_id text NOT NULL, patient text NOT NULL);
                     CREATE TABLE IF NOT EXISTS set_aside (seq bigserial PRIMARY KEY, session text NOT NULL, message_id text NOT NULL, patient text NOT NULL, part int NOT NULL, off bigint NOT NULL, reason text NOT NULL, waiting_behind text, body text NOT NULL);
                     CREATE INDEX IF NOT EXISTS set_aside_patient ON set_aside (session, patient);
                     CREATE INDEX IF NOT EXISTS feed_session ON care_team_feed (session);
@@ -90,16 +93,16 @@ final class Store implements AutoCloseable {
         }
         Resource r = Resource.parse(m.body());
         int newer = update("""
-                INSERT INTO resource (session, type, id, patient, version, body) VALUES (?, ?, ?, ?, ?, ?)
-                ON CONFLICT (session, type, id) DO UPDATE SET version = excluded.version, body = excluded.body, patient = excluded.patient
-                WHERE resource.version < excluded.version""",
-                session, r.type(), r.id(), r.patient(), r.version(), m.body());
+                INSERT INTO resource (session, type, id, patient, last_updated, body) VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT (session, type, id) DO UPDATE SET last_updated = excluded.last_updated, body = excluded.body, patient = excluded.patient
+                WHERE resource.last_updated < excluded.last_updated""",
+                session, r.type(), r.id(), r.patient(), r.lastUpdated().atOffset(ZoneOffset.UTC), m.body());
         Outcome outcome = newer == 1 ? Outcome.STORED : Outcome.OLDER;
         update("INSERT INTO processed (session, message_id, patient, outcome) VALUES (?, ?, ?, ?)",
                 session, m.id(), m.patient(), outcome.name());
         if (newer == 1) {
-            update("INSERT INTO care_team_feed (session, message_id, patient, version) VALUES (?, ?, ?, ?)",
-                    session, m.id(), m.patient(), r.version());
+            update("INSERT INTO care_team_feed (session, message_id, patient) VALUES (?, ?, ?)",
+                    session, m.id(), m.patient());
         }
         return outcome;
     }
@@ -184,10 +187,10 @@ final class Store implements AutoCloseable {
         }
     }
 
-    int version(String type, String id) throws SQLException {
+    Instant updatedAt(String type, String id) throws SQLException {
         try {
-            Object v = one("SELECT version FROM resource WHERE session = ? AND type = ? AND id = ?", session, type, id);
-            return v == null ? 0 : (int) v;
+            Object t = one("SELECT last_updated FROM resource WHERE session = ? AND type = ? AND id = ?", session, type, id);
+            return t == null ? null : ((Timestamp) t).toInstant();
         } finally {
             endRead();
         }

@@ -1,7 +1,7 @@
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { Api, Fault, Incident } from './api';
 import { LagGraph } from './lag-graph';
-import { pretty, repairLabel, verdict, whyNot } from './words';
+import { pretty, repairLabel, Verdict, verdict, whyNot } from './words';
 
 const KEY = 'lab-incident';
 
@@ -29,7 +29,11 @@ export class App {
   protected readonly tour = signal<number | null>(null);
   protected readonly steps = TOUR;
 
-  protected readonly verdict = computed(() => verdict(this.incident()));
+  protected readonly verdict = computed<Verdict>(() =>
+    this.busy()
+      ? { tone: 'busy', headline: 'Waiting for a free place', detail: 'This page tries again every five seconds.' }
+      : verdict(this.incident()),
+  );
   protected readonly label = computed(() => repairLabel(this.incident()));
   protected readonly whyNot = computed(() => whyNot(this.incident()));
   protected readonly body = computed(() => pretty(this.incident()?.record?.body ?? null));
@@ -128,7 +132,7 @@ export class App {
     const n = this.tour()! + 1;
     this.tour.set(n < TOUR.length ? n : null);
     if (n < TOUR.length) {
-      setTimeout(() => document.getElementById(TOUR[n].target)?.scrollIntoView?.({ block: 'nearest' }));
+      setTimeout(() => document.getElementById(TOUR[n].target)?.scrollIntoView?.({ block: 'start' }));
     }
   }
 }

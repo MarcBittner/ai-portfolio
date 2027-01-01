@@ -1,4 +1,5 @@
 main { max-width: 1120px; margin: 0 auto; padding: 14px 16px 120px; }
+main.touring { padding-bottom: 70vh; }
 h1 { font-size: 1.55rem; line-height: 1.2; margin: 4px 0; }
 h2 { font-size: 1.1rem; line-height: 1.3; margin: 0 0 6px; }
 .lead { margin: 4px 0 12px; color: #444; }

@@ -230,7 +230,10 @@ final class Incident implements Runnable {
             lag[p] = waiting;
             sample[p + 1] = waiting;
         }
-        history.add(sample);
+        // The graph starts once the consumer has reached every partition, not with its start-up backlog.
+        if (!history.isEmpty() || committed[0] > 0 && committed[1] > 0 && committed[2] > 0) {
+            history.add(sample);
+        }
         if (history.size() > SAMPLES) {
             history.removeFirst();
         }

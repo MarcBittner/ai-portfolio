@@ -3,6 +3,7 @@ package labfeed;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import labfeed.Diagnosis.Cause;
@@ -21,7 +22,7 @@ class RulesTest {
 
     @Test
     void aGoodObservationIsRead() throws BadRecord {
-        assertEquals(new Resource("Observation", "o1", 2, "M-1"), Resource.parse(Samples.observation("o1", "M-1", 2, "0.01")));
+        assertEquals(new Resource("Observation", "o1", Instant.parse("2027-01-01T10:00:02Z"), "M-1"), Resource.parse(Samples.observation("o1", "M-1", 2, "0.01")));
     }
 
     @Test

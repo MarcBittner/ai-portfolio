@@ -2,10 +2,13 @@ package labfeed;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.Set;
 
 /** The fields of a FHIR R4 Observation or Patient that the pipeline stores. */
-public record Resource(String type, String id, int version, String patient) {
+public record Resource(String type, String id, Instant lastUpdated, String patient) {
     private static final Set<String> STATUSES = Set.of("preliminary", "final", "amended", "corrected");
 
     static Resource parse(String json) throws BadRecord {
@@ -17,13 +20,16 @@ public record Resource(String type, String id, int version, String patient) {
         }
         String type = text(r, "resourceType", "resourceType");
         String id = text(r, "id", "id");
-        JsonNode versionId = r.path("meta").path("versionId");
-        if (!versionId.asText().matches("[1-9][0-9]{0,8}")) {
-            throw new BadRecord(type + ".meta.versionId", "a version number", describe(versionId));
+        // meta.versionId has no order in FHIR; meta.lastUpdated says which content is newer.
+        JsonNode stamp = r.path("meta").path("lastUpdated");
+        Instant lastUpdated;
+        try {
+            lastUpdated = OffsetDateTime.parse(stamp.asText()).toInstant();
+        } catch (DateTimeParseException e) {
+            throw new BadRecord(type + ".meta.lastUpdated", "a date and time", describe(stamp));
         }
-        int version = versionId.asInt();
         if (type.equals("Patient")) {
-            return new Resource(type, id, version, id);
+            return new Resource(type, id, lastUpdated, id);
         }
         if (!type.equals("Observation")) {
             throw new BadRecord("resourceType", "Observation or Patient", type);
@@ -38,7 +44,7 @@ public record Resource(String type, String id, int version, String patient) {
             throw new BadRecord("Observation.valueQuantity.value", "a number", describe(value));
         }
         text(r.path("valueQuantity"), "unit", "Observation.valueQuantity.unit");
-        return new Resource(type, id, version, subject.replaceFirst("^Patient/", ""));
+        return new Resource(type, id, lastUpdated, subject.replaceFirst("^Patient/", ""));
     }
 
     private static String text(JsonNode node, String name, String path) throws BadRecord {

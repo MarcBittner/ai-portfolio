@@ -34,7 +34,8 @@ final class LabFeed {
 
     void members() {
         for (int m = 0; m < MEMBERS; m++) {
-            send(m, "{\"resourceType\":\"Patient\",\"id\":\"%s\",\"meta\":{\"versionId\":\"1\"},\"active\":true}".formatted(member(m)));
+            send(m, "{\"resourceType\":\"Patient\",\"id\":\"%s\",\"meta\":{\"versionId\":\"1\",\"lastUpdated\":\"%s\"},\"active\":true}"
+                    .formatted(member(m), Instant.now()));
         }
     }
 
@@ -66,11 +67,11 @@ final class LabFeed {
     }
 
     private static String observation(String id, int version, int member, Test t, String value) {
-        return ("{\"resourceType\":\"Observation\",\"id\":\"%s\",\"meta\":{\"versionId\":\"%d\"},\"status\":\"%s\","
+        return ("{\"resourceType\":\"Observation\",\"id\":\"%s\",\"meta\":{\"versionId\":\"%d\",\"lastUpdated\":\"%s\"},\"status\":\"%s\","
                 + "\"code\":{\"coding\":[{\"system\":\"http://loinc.org\",\"code\":\"%s\",\"display\":\"%s\"}]},"
                 + "\"subject\":{\"reference\":\"Patient/%s\"},\"effectiveDateTime\":\"%s\","
                 + "\"valueQuantity\":{\"value\":%s,\"unit\":\"%s\"}}")
-                .formatted(id, version, version > 1 ? "amended" : "final", t.code(), t.name(), member(member),
+                .formatted(id, version, Instant.now(), version > 1 ? "amended" : "final", t.code(), t.name(), member(member),
                         Instant.now().truncatedTo(java.time.temporal.ChronoUnit.SECONDS), value, t.unit());
     }
 }

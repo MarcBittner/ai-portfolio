@@ -21,6 +21,7 @@ describe('the page', () => {
   it('says that another incident is running and keeps the repair button closed with a reason', async () => {
     const page = await render();
     expect(page.querySelector('.notice')?.textContent).toContain('Another incident is running.');
+    expect(page.querySelector('h2')?.textContent).toContain('Waiting for a free place');
     expect(page.querySelector<HTMLButtonElement>('button.primary')?.disabled).toBe(true);
     expect(page.textContent).toContain('there is nothing to repair');
   });

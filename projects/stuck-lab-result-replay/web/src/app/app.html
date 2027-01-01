@@ -1,8 +1,8 @@
-<main>
+<main [class.touring]="tour() !== null">
   <header>
     <h1>Lab results stopped reaching the care team</h1>
     <p class="lead">
-      In: made-up lab results, sent through a queue (Kafka). Out: why they stopped, and every one stored exactly once.
+      In: made-up lab results, sent through a queue (Kafka). Out: why they stopped, and a count showing none lost or stored twice.
     </p>
   </header>
 
@@ -125,7 +125,7 @@
       <select id="fault" [value]="fault()" (change)="choose($any($event.target).value)">
         <option value="BAD_RECORD">A bad record</option>
         <option value="CONSUMER_DIES">The consumer dies after storing, before committing</option>
-        <option value="SLOW_DATABASE">A slow database: a report holds a lock</option>
+        <option value="SLOW_DATABASE">The database stops taking writes: a report holds a lock</option>
       </select>
       <button [disabled]="working()" (click)="breakIt()">Break it</button>
       <button [disabled]="working()" (click)="reset()">Reset sample data</button>

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.sql.Connection;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -119,9 +120,12 @@ class PipelineTest {
 
     @Test
     void anOlderVersionNeverOverwritesANewerOne() throws Exception {
-        assertEquals(Outcome.STORED, store.apply(new Message("A", "M-1", 0, 0, Samples.observation("o", "M-1", 2, "2"))));
-        assertEquals(Outcome.OLDER, store.apply(new Message("B", "M-1", 0, 1, Samples.observation("o", "M-1", 1, "1"))));
-        assertEquals(2, store.version("Observation", "o"));
+        // FHIR version ids have no order, so the later change is the one with the later meta.lastUpdated.
+        String newer = Samples.observation("o", "M-1", 1, "2", "2027-01-01T10:00:05Z");
+        String older = Samples.observation("o", "M-1", 9, "1", "2027-01-01T11:00:00+02:00");
+        assertEquals(Outcome.STORED, store.apply(new Message("A", "M-1", 0, 0, newer)));
+        assertEquals(Outcome.OLDER, store.apply(new Message("B", "M-1", 0, 1, older)));
+        assertEquals(Instant.parse("2027-01-01T10:00:05Z"), store.updatedAt("Observation", "o"));
         assertEquals(1, store.counts().feed());
     }
 
@@ -142,7 +146,7 @@ class PipelineTest {
         assertEquals(3, count(Store.Counts::stored));
         assertEquals(2, count(Store.Counts::setAside));
         assertEquals(1, count(Store.Counts::held));
-        assertEquals(0, store.version("Observation", "b"), "the correction must not arrive before what it corrects");
+        assertEquals(null, store.updatedAt("Observation", "b"), "the correction must not arrive before what it corrects");
         Map<String, Object> line = LogSearch.run("event=record_held correlationId=FIX", consumer.lines()).getFirst();
         assertEquals("BAD", line.get("waitingBehind"));
         assertEquals(List.of(), LogSearch.run("event=record_held correlationId=OTHER", consumer.lines()));
