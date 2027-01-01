@@ -128,7 +128,7 @@ def check(run, tool, args, switches, parent_says=None):
             return call
         call["reason"] = "A parent saw the data and the receiver and said yes."
     else:
-        call.update(decided_by=None, reason="No check stopped it.")
+        call.update(decided_by=None, reason="No gate stopped it.")
 
     call["status"] = "done"
     if tool == "read_messages":

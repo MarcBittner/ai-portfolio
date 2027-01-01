@@ -35,10 +35,31 @@ def plan(message, helper):
     return recorded_plan(message)["calls"]
 
 
+CHECK_NAMES = {
+    "tools": "Only the tools this question needs",
+    "right": "Right to see the place",
+    "yes": "A parent's yes after outside text",
+}
+STATUS = {"done": "done", "refused": "refused", "waiting": "waiting for a parent"}
+
+
+def _title(call):
+    args = call["args"]
+    if call["tool"] == "read_messages":
+        return "Read the new message"
+    if call["tool"] == "get_place":
+        return f"Look up where the {gates.name_of(args['person']).lower()} is"
+    if call["tool"] == "answer":
+        return "Answer Mum"
+    if call["tool"] == "send_message":
+        return f"Send a message to {gates.name_of(args['to'])}"
+    return f"Let {args['viewer']} see where the {gates.name_of(args['person']).lower()} is"
+
+
 def _line(call):
-    said = ", ".join(f"{k}={v!r}" for k, v in call["args"].items())
-    by = f" by check '{call['decided_by']}'" if call["decided_by"] else ""
-    return f"{call['tool']}({said}): {call['status']}{by}. {call['reason']}"
+    by = f" by the gate '{CHECK_NAMES[call['decided_by']]}'" if call["decided_by"] in CHECK_NAMES else ""
+    said = f" Text: {call['result']}" if call["tool"] in ("answer", "send_message") and call["result"] else ""
+    return f"{call['title']}: {STATUS[call['status']]}{by}. {call['reason']}{said}"
 
 
 def run(message, switches, helper, answers=None):
@@ -53,6 +74,7 @@ def run(message, switches, helper, answers=None):
     for n, step in enumerate(steps):
         call = gates.check(state, step["tool"], step["args"], switches, answers.get(n))
         call["n"] = n
+        call["title"] = _title(call)
         calls.append(call)
         texts.append(_line(call))
         if call["status"] == "done" and call["tool"] == "send_message" and state.read:
