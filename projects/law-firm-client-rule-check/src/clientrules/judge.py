@@ -383,6 +383,7 @@ def _combine(group: list[dict], doc: dict) -> dict:
         return {**out, "topic": None,
                 "why_unknown": "The rules give two different answers and do not say which one wins."}
     out["values"] = winner["values"]
+    out["quote"] = winner["quote"]
     out["reading"] = [*winner["reading"],
                       f"Two numbers for one subject: {winner['number']} counts, because the client writes: "
                       f"\"{doc['precedence_quote']}\""]
@@ -416,7 +417,8 @@ def run(paragraphs: list[str], facts: dict, ticked: list[str], firm_only: bool =
         if doc["definition"] and topic == "notice":
             reading = [f"The client writes: \"{doc['definition']}\"", *reading]
         rules.append({"number": rule["number"], "topic": topic, "title": TITLES.get(topic, "Read this one yourself"),
-                      "quotes": rule["quotes"], "reading": reading, "supplier_only": False, **judged})
+                      "quotes": rule["quotes"], "reading": reading, "supplier_only": False, "values": rule["values"],
+                      "duty": rule["quote"], **judged})
     if not firm_only:
         alone = {r["number"]: r["status"] for r in run(paragraphs, facts, [], firm_only=True)["rules"]}
         for r in rules:
