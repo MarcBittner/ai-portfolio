@@ -1,0 +1,18 @@
+// Built by the manufacturer, signed with the manufacturer's key.
+android_app {
+    name: "AgentPanel",
+    srcs: ["src/**/*.kt"],
+    sdk_version: "system_current",
+    certificate: ":agentpanel_cert",
+    privileged: true,
+    product_specific: true,
+    required: ["privapp-permissions-com.example.agentpanel"],
+}
+
+prebuilt_etc {
+    name: "privapp-permissions-com.example.agentpanel",
+    src: "privapp-permissions-com.example.agentpanel.xml",
+    sub_dir: "permissions",
+    product_specific: true,
+    filename_from_src: true,
+}

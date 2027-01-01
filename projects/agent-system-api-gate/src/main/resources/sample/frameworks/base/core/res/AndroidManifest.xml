@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the lines this change adds to the platform manifest. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="android">
+
+    <!-- @SystemApi Lets an app ask whether the agent is idle, thinking or acting. -->
+    <permission android:name="android.permission.READ_AGENT_STATE"
+        android:protectionLevel="signature|privileged" />
+
+    <!-- @SystemApi Lets the agent read the screen and the notification list. -->
+    <permission android:name="android.permission.READ_AGENT_CONTEXT"
+        android:protectionLevel="signature|privileged" />
+
+    <!-- @SystemApi Lets the agent tap and answer for the person holding the phone. -->
+    <permission android:name="android.permission.PERFORM_AGENT_ACTIONS"
+        android:protectionLevel="signature|privileged" />
+</manifest>

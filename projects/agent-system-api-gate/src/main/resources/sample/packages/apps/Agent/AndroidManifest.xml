@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.agent">
+    <uses-permission android:name="android.permission.READ_AGENT_STATE" />
+    <uses-permission android:name="android.permission.READ_AGENT_CONTEXT" />
+    <uses-permission android:name="android.permission.PERFORM_AGENT_ACTIONS" />
+    <application android:label="Agent" />
+</manifest>

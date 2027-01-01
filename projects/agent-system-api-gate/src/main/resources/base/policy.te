@@ -1,0 +1,41 @@
+# A reduced platform policy, written for this demo. It uses the type, attribute and domain
+# names of AOSP and keeps only the rules that decide whether an app can find a system service
+# and call it. It is not a copy of the AOSP policy.
+attribute domain;
+attribute coredomain;
+attribute appdomain;
+attribute untrusted_app_all;
+attribute service_manager_type;
+attribute system_server_service;
+attribute app_api_service;
+attribute ephemeral_app_api_service;
+attribute system_api_service;
+attribute protected_service;
+attribute vendor_service;
+attribute data_file_type;
+attribute file_type;
+
+type servicemanager, domain, coredomain;
+type system_server, domain, coredomain;
+type init, domain, coredomain;
+type shell, domain, coredomain, appdomain;
+type system_app, domain, coredomain, appdomain;
+type platform_app, domain, coredomain, appdomain;
+type priv_app, domain, coredomain, appdomain;
+type untrusted_app, domain, appdomain, untrusted_app_all;
+type isolated_app, domain, appdomain;
+type app_data_file, file_type, data_file_type;
+type default_android_service, service_manager_type;
+
+allow { appdomain system_server } servicemanager:binder { call transfer };
+allow { appdomain -isolated_app } system_server:binder { call transfer };
+allow system_server appdomain:binder { call transfer };
+allow system_server system_server_service:service_manager { add find };
+
+allow { untrusted_app_all priv_app platform_app system_app } app_api_service:service_manager find;
+allow { priv_app platform_app system_app } system_api_service:service_manager find;
+allow shell { service_manager_type -protected_service }:service_manager find;
+
+neverallow { untrusted_app_all isolated_app } service_manager_type:service_manager add;
+neverallow domain default_android_service:service_manager add;
+neverallow { domain -system_server } system_server_service:service_manager add;

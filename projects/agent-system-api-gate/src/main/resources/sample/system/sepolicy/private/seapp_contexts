@@ -1,0 +1,2 @@
+# Only the line this change adds.
+user=_app seinfo=platform name=com.example.agent domain=agent_app type=app_data_file levelFrom=all

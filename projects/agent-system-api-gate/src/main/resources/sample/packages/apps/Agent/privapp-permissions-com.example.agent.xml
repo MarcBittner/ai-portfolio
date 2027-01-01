@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<permissions>
+    <privapp-permissions package="com.example.agent">
+        <permission name="android.permission.READ_AGENT_STATE"/>
+        <permission name="android.permission.READ_AGENT_CONTEXT"/>
+        <permission name="android.permission.PERFORM_AGENT_ACTIONS"/>
+    </privapp-permissions>
+</permissions>

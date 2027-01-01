@@ -1,0 +1,15 @@
+agent-contract.txt
+device/example/phone/device.mk
+device/example/phone/system.prop
+frameworks/base/core/java/android/app/agent/IAgentManager.aidl
+frameworks/base/core/res/AndroidManifest.xml
+frameworks/base/services/core/java/com/android/server/agent/AgentManagerService.java
+packages/apps/Agent/Android.bp
+packages/apps/Agent/AndroidManifest.xml
+packages/apps/Agent/privapp-permissions-com.example.agent.xml
+packages/apps/AgentPanel/Android.bp
+packages/apps/AgentPanel/AndroidManifest.xml
+packages/apps/AgentPanel/privapp-permissions-com.example.agentpanel.xml
+system/sepolicy/private/agent_app.te
+system/sepolicy/private/seapp_contexts
+system/sepolicy/private/service_contexts

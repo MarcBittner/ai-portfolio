@@ -1,0 +1,10 @@
+# Who may call each method of the agent service. This file is the intent; the rest is the change.
+# callers = package names, "any" (any installed app), "shell" (adb) or "none"
+# confirm = the method that must ask the person holding the phone before anything happens
+service agent
+
+method getState          permission=android.permission.READ_AGENT_STATE      callers=com.example.agent,com.example.agentpanel
+method readScreen        permission=android.permission.READ_AGENT_CONTEXT    callers=com.example.agent
+method listNotifications permission=android.permission.READ_AGENT_CONTEXT    callers=com.example.agent
+method performTap        permission=android.permission.PERFORM_AGENT_ACTIONS callers=com.example.agent confirm=requireUserConfirmed
+method sendReply         permission=android.permission.PERFORM_AGENT_ACTIONS callers=com.example.agent confirm=requireUserConfirmed

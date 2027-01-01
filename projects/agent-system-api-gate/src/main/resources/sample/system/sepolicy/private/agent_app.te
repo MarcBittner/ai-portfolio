@@ -1,0 +1,15 @@
+# The agent gets its own domain, so its access can differ from other platform apps.
+type agent_app, domain;
+typeattribute agent_app coredomain;
+
+app_domain(agent_app)
+
+type agent_service, app_api_service, system_api_service, system_server_service, service_manager_type;
+
+userdebug_or_eng(`
+  # bring-up
+  allow agent_app agent_service:service_manager find;
+')
+
+# Nothing outside the phone's own apps may register a service under this label.
+neverallow { domain -system_server } agent_service:service_manager add;

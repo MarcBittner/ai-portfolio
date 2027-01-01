@@ -1,0 +1,16 @@
+android_app {
+    name: "Agent",
+    srcs: ["src/**/*.kt"],
+    platform_apis: true,
+    certificate: "platform",
+    privileged: true,
+    system_ext_specific: true,
+    required: ["privapp-permissions-com.example.agent"],
+}
+
+prebuilt_etc {
+    name: "privapp-permissions-com.example.agent",
+    src: "privapp-permissions-com.example.agent.xml",
+    sub_dir: "permissions",
+    filename_from_src: true,
+}

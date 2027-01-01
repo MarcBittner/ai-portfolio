@@ -1,0 +1,20 @@
+# Platform permissions a reader's change is likely to enforce, with their protection level.
+android.permission.ACCESS_FINE_LOCATION dangerous
+android.permission.BIND_ACCESSIBILITY_SERVICE signature
+android.permission.BIND_NOTIFICATION_LISTENER_SERVICE signature
+android.permission.CALL_PHONE dangerous
+android.permission.CAMERA dangerous
+android.permission.FOREGROUND_SERVICE normal
+android.permission.INJECT_EVENTS signature
+android.permission.INTERNET normal
+android.permission.MANAGE_USERS signature|privileged
+android.permission.POST_NOTIFICATIONS dangerous
+android.permission.READ_CALENDAR dangerous
+android.permission.READ_CONTACTS dangerous
+android.permission.READ_SMS dangerous
+android.permission.RECEIVE_BOOT_COMPLETED normal
+android.permission.RECORD_AUDIO dangerous
+android.permission.SEND_SMS dangerous
+android.permission.VIBRATE normal
+android.permission.WAKE_LOCK normal
+android.permission.WRITE_CALENDAR dangerous
