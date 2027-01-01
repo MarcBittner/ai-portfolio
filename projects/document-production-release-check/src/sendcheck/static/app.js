@@ -219,9 +219,10 @@ function tourDone(n) {
 $("tour-start").addEventListener("click", () => showTour(1));
 $("tour-close").addEventListener("click", () => showTour(0));
 $("tour-next").addEventListener("click", () => {
-  if (step >= 2 && !current) {
-    $("error").textContent = "Press Check before sending first.";
-    $("error").hidden = false;
+  if (step === 1 || step === 2) {
+    if ($("check").disabled) return;
+    $("form").elements.depth.value = step === 1 ? "4000" : "6500";
+    $("form").requestSubmit();
     return;
   }
   showTour(step < TOUR.length ? step + 1 : 0);

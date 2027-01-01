@@ -81,3 +81,10 @@ def test_no_control_hides_a_form_method_the_page_calls():
     html = (api.HERE / "static" / "index.html").read_text()
     form = html[html.index("<form") : html.index("</form>")]
     assert not re.findall(r'(?:id|name)="(?:reset|submit)"', form)
+
+
+def test_skipping_a_tour_step_does_the_step():
+    script = (api.HERE / "static" / "app.js").read_text()
+    skip = script[script.index('$("tour-next").addEventListener'):script.index('$("form").addEventListener')]
+    assert '4000' in skip and '6500' in skip and "requestSubmit()" in skip
+    assert "Press Check before sending first." not in script
