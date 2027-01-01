@@ -36,7 +36,7 @@ def _reason(group: tuple[str, ...]) -> str:
         parts.append(f"Both write the {TABLE_WORDS[min(shared)]}, so they move together.")
     parts.append(f"Comes after {names(calls)}, which it calls." if calls else "Calls no other system.")
     if callers:
-        parts.append(f"{len(callers)} other{'s' if len(callers) > 1 else ''} call it.")
+        parts.append(f"{len(callers)} other systems call it." if len(callers) > 1 else "1 other system calls it.")
     worst = max(group, key=lambda s: SYSTEMS[s].risk)
     level = ("Low", "Medium", "High")[SYSTEMS[worst].risk - 1]
     parts.append(f"{level} risk: if it fails, {SYSTEMS[worst].if_it_fails}.")

@@ -29,6 +29,7 @@ class Move:
         self.subscribers: list[str] = []
         self.numbers = itertools.count(1)
         self.outcome = "running"
+        self.lost: list[str] | None = None
         self.broken = False
         self.going_back = False
         self.on_phase = lambda phase: None
@@ -36,6 +37,15 @@ class Move:
 
     async def __aenter__(self):
         self.session = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=5))
+        try:
+            await self._start()
+        except BaseException:
+            # A move stopped while starting never reaches __aexit__.
+            await self.__aexit__()
+            raise
+        return self
+
+    async def _start(self):
         self.sides = {name: Side(name, self.session) for name in ("old", "new")}
         urls = {name: await self._listen(side.app()) for name, side in self.sides.items()}
         self.switch = Switch(self.session, urls, self.moved)
@@ -43,7 +53,6 @@ class Move:
         for name, side in self.sides.items():
             side.other, side.switch = urls["new" if name == "old" else "old"], self.front
         self.urls = urls
-        return self
 
     async def __aexit__(self, *exc):
         for runner in reversed(self._runners):
@@ -180,6 +189,7 @@ class Move:
         span = self.failed_at[-1] - self.failed_at[0] if self.failed_at else 0
         return {
             **self.counts,
+            "lost": None if self.lost is None else len(self.lost),
             "outcome": self.outcome,
             "systems": self.systems,
             "name": names(self.systems),

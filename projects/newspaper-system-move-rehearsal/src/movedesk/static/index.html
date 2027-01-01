@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which system moves next?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>We bought a newspaper. Which system moves next?</h1>
+    <p>The Quillfen Ledger is made up. It runs on eight computer systems, and we move them to Amazon's cloud (AWS) one at a time.</p>
+    <p><b>In:</b> the eight systems and what needs what. <b>Out:</b> a real move between two small servers, with readers still asking for pages and every failed request counted.</p>
+    <div class="actions">
+      <button id="next" class="primary" disabled>Loading</button>
+      <button id="break" disabled>Break the new copy</button>
+    </div>
+    <p id="why" class="note">"Break the new copy" works while a move runs.</p>
+  </header>
+
+  <section id="live">
+    <div class="counters">
+      <div><span id="old">0</span><small>answered by the old side</small></div>
+      <div><span id="new">0</span><small>answered by the new side</small></div>
+      <div id="errorbox"><span id="errors">0</span><small>errors readers saw</small></div>
+    </div>
+    <ol id="phases" aria-label="Stages of a move"></ol>
+    <p id="result" role="status">Nothing has moved yet.</p>
+    <p class="links"><button id="tourstart" class="link">Show me how</button><button id="reset" class="link">Reset sample data</button></p>
+  </section>
+
+  <section>
+    <h2>The order, and why</h2>
+    <p class="note">Systems that are called go first, lowest risk first. Two systems that write the same table go together. Risk levels are made up.</p>
+    <ol id="order"></ol>
+  </section>
+
+  <section>
+    <h2>Cost per month</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>System</th><th>Today</th><th>On AWS</th><th>What is bought</th></tr></thead>
+      <tbody id="costs"></tbody>
+    </table></div>
+    <p class="note">Today's amounts and all sizes are made up. AWS amounts are list prices for the US East (N. Virginia) region, 730 hours a month. Left out: data sent out, load balancer usage units, backups, staff mailboxes.</p>
+    <details><summary>Where each price comes from</summary><ul id="prices"></ul></details>
+  </section>
+
+  <footer class="note">
+    <p>What is real here: two web servers, a switch in front of them, and the requests between them, all on this one machine. The switch stands in for AWS's traffic tools. No AWS service runs here.</p>
+  </footer>
+</main>
+<div id="tour" hidden><p id="tourtext"></p><button id="tournext" class="primary"></button></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

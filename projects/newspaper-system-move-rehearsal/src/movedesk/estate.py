@@ -28,7 +28,7 @@ SYSTEMS = {
     "mail": System("Mail", "sends mail to staff and readers", (), ("sent_mail",), 1, "mail waits in a queue"),
 }
 
-TABLE_WORDS = {"readers": "reader table", "stories": "story table", "ad_views": "advert log", "sent_mail": "mail log"}
+TABLE_WORDS = {"readers": "reader table (the list of who has paid)", "stories": "story table", "ad_views": "advert log", "sent_mail": "mail log"}
 
 HOURS = 730
 PRICE_DATE = "2027-01-01"
