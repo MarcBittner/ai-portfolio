@@ -6,7 +6,7 @@ import pandas as pd
 
 LEVELS = [round(0.05 * i, 2) for i in range(1, 20)]
 RANK = {"go_live": 0, "beside": 1, "hold": 2}
-SHOWN_RUNS = 12
+SHOWN_RUNS = 6
 
 
 @dataclass(frozen=True)
@@ -110,7 +110,7 @@ def judge_site(rows: pd.DataFrame, setting: SiteSetting, policy: Policy, release
 
     moved = abs(level - release_level) > 1e-9
     check("level", "Alarm level fixed before the test", "fail" if moved else "pass",
-          f"Moved from {release_level:.2f} to {level:.2f} after these wafers were seen. They picked the level, "
+          f"The level moved from {release_level:.2f} to {level:.2f} after these wafers were seen. They helped to pick it, "
           "so they cannot also prove it." if moved else f"{level:.2f}, as the model was released.",
           "beside", "Field engineer",
           f"Keep the level at {level:.2f} and collect {_n(policy.min_fault_lots, 'new fault lot')} with it.")
@@ -132,12 +132,12 @@ def judge_site(rows: pd.DataFrame, setting: SiteSetting, policy: Policy, release
           "open" if not compared else "fail" if model["missed"] > limits["missed"] else "pass",
           "Too early to judge." if not compared else
           f"Model lets {model['missed']} of {faulty} through, today's limits {limits['missed']}.",
-          "hold", "Data scientist", "Retrain, or choose another alarm level below and prove it on new lots.")
+          "hold", "Data scientist", "Retrain, or choose another alarm level and prove it on new lots.")
     check("cost", "Costs less than today's limits",
           "open" if not compared else "fail" if saving <= 0 else "pass",
           "Too early to judge." if not compared else
           f"${model['cost_week']:,} a week against ${limits['cost_week']:,} with today's limits.",
-          "hold", "Data scientist", "Retrain, or choose another alarm level below and prove it on new lots.")
+          "hold", "Data scientist", "Retrain, or choose another alarm level and prove it on new lots.")
 
     failed = [c for c in checks if c["state"] == "fail"]
     main = max(failed, key=lambda c: RANK[c["severity"]], default=None)

@@ -1,0 +1,99 @@
+@let s = site();
+<section>
+  <button type="button" class="link" (click)="back.emit()">← Back to all sites</button>
+  <div class="row title">
+    <h2>{{ s.site }}</h2>
+    <span class="badge {{ s.verdict }}"><i aria-hidden="true">{{ verdicts[s.verdict].mark }}</i> {{ verdicts[s.verdict].name }}</span>
+    <span>{{ verdicts[s.verdict].means }}</span>
+  </div>
+  @if (s.about) {
+    <p class="hint">Makes {{ s.about.makes }}. Data link: {{ s.about.link }}.{{ s.about.in_notebook ? '' : ' Not in the training data.' }}</p>
+  }
+  <p><b>Next, {{ s.who.toLowerCase() }}:</b> {{ s.step }}
+    @if (s.after_fix; as a) { With that fixed, the decision would be <b>{{ verdicts[a.verdict].name.toLowerCase() }}</b>, worth {{ money(a.saving_week) }} a week against today's limits. }</p>
+</section>
+
+<section class="two">
+  <div>
+    <h3>The checks</h3>
+    <ul class="checks">
+      @for (c of s.checks; track c.key) {
+        <li class="{{ c.state }}"><i aria-hidden="true">{{ marks[c.state] }}</i>
+          <div><b>{{ c.title }}</b> <small class="state">{{ stateNames[c.state] }}</small><br>{{ c.text }}</div></li>
+      }
+    </ul>
+  </div>
+  <div>
+    <h3>Alarm level and cost</h3>
+    <div class="fields">
+      <label>Alarm level <output>{{ shown().level | number: '1.2-2' }}</output>
+        <input type="range" min="0.05" max="0.95" step="0.05" [ngModel]="shown().level" (ngModelChange)="change('level', +$event)"></label>
+      <label>One false stop costs, $
+        <input type="number" min="0" step="100" [ngModel]="shown().false_stop_cost" (ngModelChange)="change('false_stop_cost', $event)"></label>
+      <label>One faulty wafer let through costs, $
+        <input type="number" min="0" step="100" [ngModel]="shown().missed_wafer_cost" (ngModelChange)="change('missed_wafer_cost', $event)"></label>
+    </div>
+    <p class="hint">The model was released with level {{ releaseLevel() | number: '1.2-2' }}. It raises an alarm when its score reaches the level.</p>
+    @if (problem()) { <p class="error" role="alert">{{ problem() }}</p> }
+    @if (s.curve.length && s.limits) {
+      <cost-chart [points]="s.curve" [limits]="s.limits" [level]="shown().level" [once]="!!s.after_fix" (pick)="change('level', $event)" />
+    } @else {
+      <p>No cost to show yet. Every lot here was also used in training.</p>
+    }
+  </div>
+</section>
+
+<section class="two">
+  <div>
+    <h3>Chambers</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>Chamber</th><th>Good wafers</th><th>False stops</th><th>In 100</th><th>Result</th></tr></thead>
+      <tbody>
+        @for (c of s.chambers; track c.name) {
+          <tr><td>{{ c.name }}</td><td>{{ c.good | number }}</td><td>{{ c.false }}</td><td>{{ c.per_100 === null ? '–' : c.per_100 }}</td>
+            <td>{{ c.thin ? 'Too few wafers' : c.too_noisy ? 'Stops too often' : 'Fine' }}</td></tr>
+        }
+      </tbody>
+    </table></div>
+    <p class="hint">{{ s.clean_wafers | number }} of {{ s.wafers | number }} wafers count as proof{{ s.weeks ? ', over ' + s.weeks + ' weeks' : '' }}.</p>
+  </div>
+  <div>
+    <h3>Note for the field engineer</h3>
+    @if (note(); as n) {
+      <div class="note">
+        @for (o of n.orders; track o) { <p><b>{{ o }}</b></p> }
+        <p>{{ n.explanation }}</p>
+      </div>
+      <p class="hint">The orders in bold come from the rules. The text below them was written by
+        {{ n.written_by === 'model' ? 'a language model, and its numbers and decision were checked against the facts' : 'a fixed rule' }}.
+        {{ n.why_rules }}</p>
+      <div class="row"><button type="button" (click)="copy(n)">Copy note</button> <span role="status">{{ copied() }}</span></div>
+    } @else {
+      <p>What to install, which alarm level, and when to put today's limits back.</p>
+      <button type="button" [disabled]="noteBusy()" (click)="write()">{{ noteBusy() ? 'Writing…' : 'Write field note' }}</button>
+    }
+  </div>
+</section>
+
+<section>
+  <h3>Wafers with a different alarm</h3>
+  @if (s.disagree_runs.length) {
+    <p>{{ s.disagree | number }} of {{ s.wafers | number }} wafers. The latest {{ s.disagree_runs.length }}:
+      @if (fromSample()) { press one to see its trace and both calculations. }</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Wafer</th><th>Chamber</th><th>Notebook score</th><th>Product score</th>@if (fromSample()) {<th>Trace</th>}</tr></thead>
+      <tbody>
+        @for (x of s.disagree_runs; track x.run) {
+          <tr [class.chosen]="run() === x.run"><td>{{ x.run }}</td><td>{{ x.chamber }}</td><td>{{ x.notebook | number: '1.2-2' }}</td>
+            <td>{{ x.product === null ? 'none' : (x.product | number: '1.2-2') }}</td>
+            @if (fromSample()) { <td><button type="button" (click)="run.set(x.run)" [attr.aria-label]="'Show trace of ' + x.run">Show trace</button></td> }</tr>
+        }
+      </tbody>
+    </table></div>
+  } @else {
+    <p>None. Product and notebook raise the same alarms on all {{ s.wafers | number }} wafers.</p>
+  }
+  @if (fromSample() && run(); as chosen) {
+    <trace-panel [run]="chosen" [split]="question().split" [build]="question().build" [level]="shown().level" />
+  }
+</section>

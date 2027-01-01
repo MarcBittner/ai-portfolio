@@ -46,7 +46,7 @@ SITES = [
          (1, 3, 4, 6, 8, 10, 11, 13, 16, 18), 1.55, 1.6, 5.0, 2200, 1900),
     Site("Harrow Point", "power devices", "Interface A, every sample arrives", ("HP-1", "HP-2"), 0,
          (0, 2, 3, 5, 7, 8, 10, 12, 13, 14, 15, 16, 17, 19), 1.16, 1.6, 3.6, 900, 300),
-    Site("Lindmoor", "MEMS, new customer", "Old SECS/GEM link, samples go missing", ("LM-1", "LM-2"), 11,
+    Site("Lindmoor", "MEMS", "Old SECS/GEM link, samples go missing", ("LM-1", "LM-2"), 11,
          (12, 13, 14, 15, 16, 17, 18, 19), 1.55, 1.6, 5.0, 700, 450, 0.4, False),
 ]
 
