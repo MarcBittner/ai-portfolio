@@ -1,0 +1,324 @@
+{
+ "today": "2027-01-11",
+ "hold_at": 80,
+ "review_days": 0.5,
+ "support_share": 0.6,
+ "learning_factor": 1.5,
+ "people": [
+  {
+   "name": "Ines",
+   "knows": [
+    "event pipeline",
+    "default scoring"
+   ]
+  },
+  {
+   "name": "Tomas",
+   "knows": [
+    "alert rules",
+    "event pipeline"
+   ]
+  },
+  {
+   "name": "Wanda",
+   "knows": [
+    "alert rules",
+    "case screen"
+   ],
+   "away": [
+    {
+     "start": "2027-02-01",
+     "end": "2027-02-05",
+     "why": "leave"
+    }
+   ]
+  },
+  {
+   "name": "Karim",
+   "knows": [
+    "case screen"
+   ]
+  }
+ ],
+ "support": [
+  {
+   "monday": "2027-01-11",
+   "person": "Karim"
+  },
+  {
+   "monday": "2027-01-18",
+   "person": "Wanda"
+  },
+  {
+   "monday": "2027-01-25",
+   "person": "Ines"
+  },
+  {
+   "monday": "2027-02-01",
+   "person": "Tomas"
+  },
+  {
+   "monday": "2027-02-08",
+   "person": "Karim"
+  },
+  {
+   "monday": "2027-02-15",
+   "person": "Wanda"
+  },
+  {
+   "monday": "2027-02-22",
+   "person": "Ines"
+  },
+  {
+   "monday": "2027-03-01",
+   "person": "Tomas"
+  }
+ ],
+ "promises": [
+  {
+   "id": "exposure",
+   "name": "Exposure alert for the 50 largest merchants",
+   "to": "Credit committee",
+   "due": "2027-02-17"
+  },
+  {
+   "id": "first-miss",
+   "name": "First missed instalment by country, weekly",
+   "to": "Country leads",
+   "due": "2027-02-19"
+  },
+  {
+   "id": "replay",
+   "name": "Replay a rule on past weeks before it goes live",
+   "to": "Compliance",
+   "due": "2027-02-26"
+  }
+ ],
+ "handovers": [
+  {
+   "id": "events",
+   "what": "Order and refund events in one stream",
+   "team": "Data platform",
+   "due": "2027-01-20",
+   "workaround": {
+    "what": "read the nightly copy of the orders table",
+    "days": 3
+   }
+  },
+  {
+   "id": "limits",
+   "what": "Signed-off limit per merchant class",
+   "team": "Credit policy",
+   "due": "2027-01-22"
+  }
+ ],
+ "items": [
+  {
+   "id": "cohort",
+   "title": "Daily count of first missed instalments",
+   "promise": "first-miss",
+   "area": "default scoring",
+   "owner": "Ines",
+   "reviewer": "Tomas",
+   "days": 5
+  },
+  {
+   "id": "replay-store",
+   "title": "Keep thirteen weeks of rule inputs",
+   "promise": "replay",
+   "area": "event pipeline",
+   "owner": "Tomas",
+   "reviewer": "Ines",
+   "days": 5
+  },
+  {
+   "id": "replay-run",
+   "title": "Run a changed rule against the kept weeks",
+   "promise": "replay",
+   "area": "alert rules",
+   "owner": "Tomas",
+   "reviewer": "Wanda",
+   "days": 7,
+   "after": [
+    "replay-store"
+   ],
+   "cut": {
+    "what": "the side-by-side report",
+    "days": 2
+   }
+  },
+  {
+   "id": "exposure-count",
+   "title": "Open instalments per merchant, live",
+   "promise": "exposure",
+   "area": "event pipeline",
+   "owner": "Ines",
+   "reviewer": "Tomas",
+   "days": 5,
+   "handover": "events"
+  },
+  {
+   "id": "alert-page",
+   "title": "Alert page with reason and next step",
+   "promise": "exposure",
+   "area": "case screen",
+   "owner": "Karim",
+   "reviewer": "Wanda",
+   "days": 6,
+   "cut": {
+    "what": "the file export",
+    "days": 2
+   }
+  },
+  {
+   "id": "breach-rule",
+   "title": "Breach rule with limit and quiet hours",
+   "promise": "exposure",
+   "area": "alert rules",
+   "owner": "Tomas",
+   "reviewer": "Wanda",
+   "days": 3,
+   "after": [
+    "exposure-count"
+   ],
+   "handover": "limits"
+  },
+  {
+   "id": "replay-page",
+   "title": "Show what a changed rule would have caught",
+   "promise": "replay",
+   "area": "case screen",
+   "owner": "Wanda",
+   "reviewer": "Karim",
+   "days": 5,
+   "after": [
+    "replay-run"
+   ]
+  },
+  {
+   "id": "season",
+   "title": "Compare with the same week last year",
+   "promise": "first-miss",
+   "area": "default scoring",
+   "owner": "Ines",
+   "reviewer": "Tomas",
+   "days": 4,
+   "after": [
+    "cohort"
+   ]
+  },
+  {
+   "id": "country-view",
+   "title": "Country view with a note field",
+   "promise": "first-miss",
+   "area": "case screen",
+   "owner": "Karim",
+   "reviewer": "Wanda",
+   "days": 5
+  }
+ ],
+ "history": [
+  {
+   "title": "Alert inbox, first version",
+   "estimate": 5,
+   "actual": 6
+  },
+  {
+   "title": "Merge duplicate alerts",
+   "estimate": 2,
+   "actual": 2
+  },
+  {
+   "title": "Merchant age in the rule inputs",
+   "estimate": 1,
+   "actual": 1
+  },
+  {
+   "title": "Late-payer count per shop",
+   "estimate": 3,
+   "actual": 4
+  },
+  {
+   "title": "Quiet hours for weekend alerts",
+   "estimate": 1,
+   "actual": 1.5
+  },
+  {
+   "title": "Refund rate rule",
+   "estimate": 3,
+   "actual": 3
+  },
+  {
+   "title": "Move alert rules out of the nightly job",
+   "estimate": 5,
+   "actual": 9
+  },
+  {
+   "title": "Reason text on each alert",
+   "estimate": 2,
+   "actual": 2
+  },
+  {
+   "title": "Access log for case notes",
+   "estimate": 2,
+   "actual": 2.5
+  },
+  {
+   "title": "Chargeback spike rule",
+   "estimate": 4,
+   "actual": 4
+  },
+  {
+   "title": "Backfill of country codes",
+   "estimate": 2,
+   "actual": 3
+  },
+  {
+   "title": "Alert owner by rota",
+   "estimate": 3,
+   "actual": 2.5
+  }
+ ],
+ "past_handovers": [
+  {
+   "team": "Data platform",
+   "days_late": 0
+  },
+  {
+   "team": "Data platform",
+   "days_late": 2
+  },
+  {
+   "team": "Data platform",
+   "days_late": 3
+  },
+  {
+   "team": "Data platform",
+   "days_late": 5
+  },
+  {
+   "team": "Data platform",
+   "days_late": 7
+  },
+  {
+   "team": "Data platform",
+   "days_late": 1
+  },
+  {
+   "team": "Credit policy",
+   "days_late": 0
+  },
+  {
+   "team": "Credit policy",
+   "days_late": 0
+  },
+  {
+   "team": "Credit policy",
+   "days_late": 1
+  },
+  {
+   "team": "Credit policy",
+   "days_late": 2
+  }
+ ]
+}
