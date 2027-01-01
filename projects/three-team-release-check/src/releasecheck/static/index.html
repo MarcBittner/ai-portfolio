@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which release do you stop?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/page.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Three teams want to release today. Which one do you stop?</h1>
+    <p class="lead">Each team changed the instructions of an AI system. <b>In:</b> the old and the new version,
+      answering the same client cases (requests with a known right answer). <b>Out:</b> release (put it to work), stop, or read first, with the reason.</p>
+  </header>
+
+  <ul id="inputs" class="inputs"></ul>
+
+  <div class="actions">
+    <button id="check" class="primary">Check the three releases</button>
+    <button id="tour" class="quiet">Show me in 4 steps</button>
+    <button id="reset" class="quiet">Reset sample data</button>
+  </div>
+  <p class="made">Clients, cases and engineers are made up. The answers were recorded once from a Claude model and are played back.</p>
+  <p id="error" class="error" role="alert" hidden></p>
+
+  <section id="result" hidden>
+    <div class="split">
+      <div id="lines"></div>
+      <div id="case" aria-live="polite"></div>
+    </div>
+    <div id="stuck"></div>
+    <div id="count"></div>
+    <details id="how"><summary>How this was decided</summary><div id="howbody"></div></details>
+  </section>
+
+  <div id="guide" class="guide" hidden>
+    <p id="guidetext"></p>
+    <button id="next" class="primary small"></button>
+  </div>
+</main>
+<script src="/static/page.js"></script>
+</body>
+</html>

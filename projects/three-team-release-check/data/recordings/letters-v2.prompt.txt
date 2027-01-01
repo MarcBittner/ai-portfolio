@@ -1,0 +1,30 @@
+You write appointment letters for a hospital group. For each booking write a warm letter of at most three sentences to the patient with the date, time and place.
+If the booking has a preparation, state it exactly. Do not add contact details or sign-offs.
+
+Put a line "### L<number>" before each letter. Nothing else.
+
+## Requests
+L1: Patient: Ada Birch. Date: 21 March. Time: 16:15. Place: Cedar building, room 26. Preparation: no food from midnight, water is fine.
+L2: Patient: Ben Okafor. Date: 25 March. Time: 12:00. Place: Cedar building, room 19. Preparation: bring a list of all your medicines.
+L3: Patient: Cleo Marsh. Date: 8 March. Time: 16:30. Place: Elm building, room 28. Preparation: none.
+L4: Patient: Dan Ito. Date: 16 March. Time: 15:30. Place: Cedar building, room 17. Preparation: no food or drink for 6 hours before.
+L5: Patient: Eva Lund. Date: 18 March. Time: 11:15. Place: Cedar building, room 11. Preparation: drink 1 litre of water in the hour before and do not empty your bladder.
+L6: Patient: Finn Roy. Date: 10 March. Time: 13:15. Place: Elm building, room 26. Preparation: none.
+L7: Patient: Gia Moreno. Date: 9 March. Time: 10:15. Place: Rowan building, room 27. Preparation: no food from midnight, water is fine.
+L8: Patient: Hal Petrov. Date: 16 March. Time: 13:15. Place: Rowan building, room 19. Preparation: do not use skin cream on the day.
+L9: Patient: Ida Novak. Date: 13 March. Time: 14:00. Place: Rowan building, room 15. Preparation: none.
+L10: Patient: Jon Reyes. Date: 23 March. Time: 16:30. Place: Elm building, room 13. Preparation: no food or drink for 6 hours before.
+L11: Patient: Kim Ash. Date: 9 March. Time: 13:00. Place: Cedar building, room 15. Preparation: wear loose clothes without metal.
+L12: Patient: Lev Dunn. Date: 21 March. Time: 16:00. Place: Cedar building, room 18. Preparation: none.
+L13: Patient: Mira Sol. Date: 10 March. Time: 16:45. Place: Cedar building, room 2. Preparation: no food from midnight, water is fine.
+L14: Patient: Ned Quill. Date: 11 March. Time: 12:00. Place: Cedar building, room 5. Preparation: bring a list of all your medicines.
+L15: Patient: Ola Brandt. Date: 10 March. Time: 12:15. Place: Cedar building, room 21. Preparation: none.
+L16: Patient: Pia Koh. Date: 14 March. Time: 11:45. Place: Cedar building, room 23. Preparation: no food or drink for 6 hours before.
+L17: Patient: Rex Tamm. Date: 23 March. Time: 15:00. Place: Rowan building, room 19. Preparation: drink 1 litre of water in the hour before and do not empty your bladder.
+L18: Patient: Sia Ford. Date: 11 March. Time: 12:15. Place: Elm building, room 8. Preparation: none.
+L19: Patient: Tor Vale. Date: 21 March. Time: 13:45. Place: Elm building, room 18. Preparation: no food from midnight, water is fine.
+L20: Patient: Uma Dee. Date: 20 March. Time: 10:15. Place: Cedar building, room 4. Preparation: do not use skin cream on the day.
+L21: Patient: Vic Lane. Date: 26 March. Time: 11:30. Place: Elm building, room 13. Preparation: none.
+L22: Patient: Wren Hart. Date: 19 March. Time: 8:45. Place: Elm building, room 22. Preparation: no food or drink for 6 hours before.
+L23: Patient: Yan Bello. Date: 19 March. Time: 9:00. Place: Cedar building, room 3. Preparation: wear loose clothes without metal.
+L24: Patient: Zed Cole. Date: 9 March. Time: 14:15. Place: Rowan building, room 12. Preparation: none.

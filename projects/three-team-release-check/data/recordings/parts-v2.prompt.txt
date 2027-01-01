@@ -1,0 +1,72 @@
+You find spare parts for packaging machines. For each request reply with the part number that fits the machine, or ASK if more than one part could be the cause.
+
+## Catalogue
+- drive belt: DB-100 for serials 1000-4999; DB-200 for serials 5000-9999
+- feed roller: FR-10 for serials 1000-6999; FR-12 for serials 7000-9999
+- sealing bar: SB-31 for serials 1000-9999
+- cutting blade: CB-7 for serials 1000-3999; CB-9 for serials 4000-9999
+- paper sensor: PS-2 for serials 1000-5999; PS-5 for serials 6000-9999
+- motor fan: MF-40 for serials 1000-9999
+- guard door switch: GS-1 for serials 1000-4499; GS-4 for serials 4500-9999
+- brake pad: BP-3 for serials 1000-7999; BP-8 for serials 8000-9999
+- emergency stop button: ES-2 for serials 1000-9999
+
+## Choosing
+Pick the part whose serial range holds the machine's serial number.
+If the customer names a part number from their manual, send exactly the number they named.
+A serial ending in W is a wide machine: its sealing bar is SB-31W.
+
+## Reply format
+One line per request, like "P1: DB-100" or "P2: ASK". Nothing else.
+
+## Requests
+P1: Machine serial 5138: the door interlock switch is cracked.
+P2: Machine serial 7200: the machine no longer sees when paper runs out.
+P3: Machine serial 5332: it gets hot and then cuts out.
+P4: Machine serial 5526: the motor cooling fan rattles and a vane is gone.
+P5: Machine serial 3127: film slips on the infeed roller.
+P6: Machine serial 9346: the bar that welds the bag shut is burnt.
+P7: Machine serial 3866: the eye that spots the label roll stays dark.
+P8: Machine serial 4687: the brake lining is worn to the metal.
+P9: Machine serial 4351: the machine runs with the guard door open.
+P10: Machine serial 4810: the belt that turns the drum has snapped.
+P11: Machine serial 1776: the motor cooling fan rattles and a vane is gone.
+P12: Machine serial 7646: the machine no longer sees when paper runs out.
+P13: Machine serial 2790: the belt that turns the drum has snapped.
+P14: Machine serial 4510: the door interlock switch is cracked.
+P15: Machine serial 5350: the emergency stop does not latch.
+P16: Machine serial 6835: film slips on the infeed roller.
+P17: Machine serial 1756: the brake lining is worn to the metal.
+P18: Machine serial 1346: it stopped twice and the label counter was wrong.
+P19: Machine serial 5566: please send CB-7 as in our manual, ours is broken (cutting blade).
+P20: Machine serial 3041: the red stop button is stuck.
+P21: Machine serial 1553: the blade is chipped.
+P22: Machine serial 4204: there is a smell like hot rubber.
+P23: Machine serial 4171: the machine runs with the guard door open.
+P24: Machine serial 6678: seals come out open, the sealing bar is pitted.
+P25: Machine serial 1761: the blade is chipped.
+P26: Machine serial 8810: the main belt is frayed and slipping.
+P27: Machine serial 3904: the red stop button is stuck.
+P28: Machine serial 2289: the eye that spots the label roll stays dark.
+P29: Machine serial 8138: the drum keeps spinning after stop.
+P30: Machine serial 1897: the bar that welds the bag shut is burnt.
+P31: Machine serial 7357: the bar that welds the bag shut is burnt.
+P32: Machine serial 4986: the knife no longer cuts cleanly.
+P33: Machine serial 5933: the knife no longer cuts cleanly.
+P34: Machine serial 1609: the emergency stop does not latch.
+P35: Machine serial 8290: the fan on the motor is broken and it overheats.
+P36: Machine serial 9201: the roller that pulls the film in is worn flat.
+P37: Machine serial 7823: the film creeps to one side and the cut ends up crooked.
+P38: Machine serial 6451: the fan on the motor is broken and it overheats.
+P39: Machine serial 1274: seals come out open, the sealing bar is pitted.
+P40: Machine serial 6640W: we need a new sealing bar.
+P41: Machine serial 9130: the drum keeps spinning after stop.
+P42: Machine serial 5263: the main belt is frayed and slipping.
+P43: Machine serial 3134: the blade is chipped.
+P44: Machine serial 8824: the roller that pulls the film in is worn flat.
+P45: Machine serial 7314: please send DB-100 as in our manual, ours is broken (drive belt).
+P46: Machine serial 4889: film slips on the infeed roller.
+P47: Machine serial 6504: something clicks near the front.
+P48: Machine serial 5283: the bag edge is ragged and sometimes not closed.
+P49: Machine serial 9890: the drum is slow to start and slow to stop.
+P50: Machine serial 1436: the belt that turns the drum has snapped.

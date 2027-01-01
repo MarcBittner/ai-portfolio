@@ -1,0 +1,115 @@
+You sort damage claims for a freight company. For each claim reply with one word.
+
+## Reply format
+Answer every claim in order, as "C1: PAY". Use exactly one of PAY, PAPERS, LATE, DESK, HANDLER. No explanations.
+
+## Papers
+If the delivery note or the photos are missing: PAPERS.
+
+## Money
+A claim under $2,000 with both papers: PAY. Otherwise: HANDLER.
+
+## Dangerous goods
+Damage to dangerous goods (batteries, acid, fuel, gas, chemicals, fireworks): DESK.
+
+## Requests
+C1: Hidden damage found on unpacking: 17 office chairs cracked inside intact wrapping. Claimed: $940. Delivery note and photos attached. Reported 26 days after delivery.
+C2: 23 items of kitchen sinks dented. Claimed: $700. Delivery note and photos attached. Reported 1 day after delivery.
+C3: 24 boxes of office chairs torn open. Claimed: $1,320. Delivery note and photos attached. Reported 5 days after delivery.
+C4: 28 items of timber boards torn open. Claimed: $6,150. Delivery note and photos attached. Reported 3 days after delivery.
+C5: Hidden damage found on unpacking: 16 window frames torn open inside intact wrapping. Claimed: $2,370. Delivery note and photos attached. Reported 17 days after delivery.
+C6: 13 units of glass jars scratched. Claimed: $13,600. Delivery note and photos attached. Reported 4 days after delivery.
+C7: 4 units of garden furniture soaked. Claimed: $1,840. Photos attached, no delivery note. Reported 4 days after delivery.
+C8: 17 units of glass jars dented. Claimed: $750. Photos attached, no delivery note. Reported 5 days after delivery.
+C9: Hidden damage found on unpacking: 11 bagged flour cracked inside intact wrapping. Claimed: $430. Delivery note and photos attached. Reported 23 days after delivery.
+C10: 17 boxes of printed catalogues scratched. Claimed: $17,100. Delivery note and photos attached. Reported 1 day after delivery.
+C11: 10 units of window frames torn open. Claimed: $180. Delivery note and photos attached. Reported 5 days after delivery.
+C12: 4 items of glass jars soaked. Claimed: $13,650. Delivery note and photos attached. Reported 4 days after delivery.
+C13: 29 items of ceramic tiles scratched. Claimed: $5,150. Delivery note and photos attached. Reported 4 days after delivery.
+C14: 6 boxes of washing machines cracked. Claimed: $1,160. Delivery note and photos attached. Reported 1 day after delivery.
+C15: Shipment of tins of solvent paint, some split. Claimed: $930. Delivery note and photos attached. Reported 2 days after delivery.
+C16: Shipment of tubs of pool chlorine, split. Claimed: $730. Delivery note and photos attached. Reported 3 days after delivery.
+C17: 22 boxes of rolls of fabric dented. Claimed: $11,950. Delivery note and photos attached. Reported 3 days after delivery.
+C18: Shipment of cans of aerosol adhesive, punctured. Claimed: $660. Delivery note and photos attached. Reported 1 day after delivery.
+C19: 11 boxes of bicycle wheels dented. Claimed: $880. Nothing attached. Reported 5 days after delivery.
+C20: Shipment of jerrycans of thinner, one leaking. Claimed: $1,430. Delivery note and photos attached. Reported 5 days after delivery.
+C21: Hidden damage found on unpacking: 18 garden furniture dented inside intact wrapping. Claimed: $3,780. Delivery note and photos attached. Reported 23 days after delivery.
+C22: 20 items of garden furniture cracked. Claimed: $2,590. Nothing attached. Reported 3 days after delivery.
+C23: 21 items of timber boards crushed. Claimed: $1,530. Delivery note and photos attached. Reported 4 days after delivery.
+C24: 19 items of timber boards cracked. Claimed: $11,650. Delivery note and photos attached. Reported 2 days after delivery.
+C25: 16 items of office chairs torn open. Claimed: $4,400. Delivery note and photos attached. Reported 1 day after delivery.
+C26: 19 items of bicycle wheels torn open. Claimed: $190. Delivery note and photos attached. Reported 1 day after delivery.
+C27: 24 boxes of rolls of fabric torn open. Claimed: $16,450. Delivery note and photos attached. Reported 4 days after delivery.
+C28: 14 units of window frames crushed. Claimed: $1,100. Delivery note and photos attached. Reported 5 days after delivery.
+C29: 8 boxes of washing machines soaked. Claimed: $9,000. Delivery note and photos attached. Reported 4 days after delivery.
+C30: 15 units of timber boards dented. Claimed: $1,860. Delivery note and photos attached. Reported 4 days after delivery.
+C31: Shipment of car batteries, two leaking acid. Claimed: $510. Delivery note and photos attached. Reported 4 days after delivery.
+C32: Hidden damage found on unpacking: 5 printed catalogues scratched inside intact wrapping. Claimed: $1,710. Delivery note and photos attached. Reported 11 days after delivery.
+C33: 22 units of printed catalogues crushed. Claimed: $470. Delivery note and photos attached. Reported 1 day after delivery.
+C34: Hidden damage found on unpacking: 7 timber boards cracked inside intact wrapping. Claimed: $2,100. Delivery note and photos attached. Reported 31 days after delivery.
+C35: 8 items of window frames soaked. Claimed: $1,080. Delivery note and photos attached. Reported 3 days after delivery.
+C36: 15 items of timber boards scratched. Claimed: $330. Delivery note and photos attached. Reported 5 days after delivery.
+C37: 14 units of ceramic tiles crushed. Claimed: $17,900. Delivery note and photos attached. Reported 5 days after delivery.
+C38: 18 items of bagged flour dented. Claimed: $300. Delivery note and photos attached. Reported 1 day after delivery.
+C39: Hidden damage found on unpacking: 4 bagged flour soaked inside intact wrapping. Claimed: $1,050. Delivery note and photos attached. Reported 39 days after delivery.
+C40: Hidden damage found on unpacking: 17 window frames soaked inside intact wrapping. Claimed: $1,050. Delivery note and photos attached. Reported 20 days after delivery.
+C41: Load sent by our own North depot to our own hub: shelving parts bent. Claimed: $260. Delivery note and photos attached. Reported 1 day after delivery.
+C42: Shipment of a crate of e-bike batteries, one swollen. Claimed: $8,900. Delivery note and photos attached. Reported 4 days after delivery.
+C43: 21 items of garden furniture soaked. Claimed: $1,150. Delivery note and photos attached. Reported 4 days after delivery.
+C44: 7 items of rolls of fabric dented. Claimed: $1,720. Photos attached, no delivery note. Reported 1 day after delivery.
+C45: Shipment of canisters of lighter fuel, dented. Claimed: $850. Delivery note and photos attached. Reported 3 days after delivery.
+C46: 23 units of timber boards soaked. Claimed: $5,440. Delivery note attached, no photos. Reported 2 days after delivery.
+C47: 8 items of bagged flour crushed. Claimed: $190. Delivery note and photos attached. Reported 2 days after delivery.
+C48: 7 boxes of rolls of fabric soaked. Claimed: $5,420. Nothing attached. Reported 2 days after delivery.
+C49: 8 items of printed catalogues soaked. Claimed: $3,100. Photos attached, no delivery note. Reported 3 days after delivery.
+C50: 6 items of printed catalogues crushed. Claimed: $770. Delivery note and photos attached. Reported 5 days after delivery.
+C51: 27 units of office chairs scratched. Claimed: $820. Delivery note and photos attached. Reported 5 days after delivery.
+C52: 20 boxes of garden furniture cracked. Claimed: $890. Delivery note and photos attached. Reported 4 days after delivery.
+C53: Load sent by our own Harbour depot to our own hub: wrapping film rolls crushed. Claimed: $390. Delivery note and photos attached. Reported 2 days after delivery.
+C54: 29 units of timber boards crushed. Claimed: $300. Delivery note and photos attached. Reported 3 days after delivery.
+C55: 24 units of rolls of fabric soaked. Claimed: $1,100. Delivery note and photos attached. Reported 5 days after delivery.
+C56: 10 boxes of office chairs cracked. Claimed: $340. Photos attached, no delivery note. Reported 3 days after delivery.
+C57: 29 units of glass jars crushed. Claimed: $430. Delivery note and photos attached. Reported 3 days after delivery.
+C58: Shipment of lithium batteries in a crushed carton. Claimed: $330. Delivery note and photos attached. Reported 1 day after delivery.
+C59: 27 units of window frames crushed. Claimed: $5,350. Delivery note and photos attached. Reported 3 days after delivery.
+C60: 24 boxes of timber boards scratched. Claimed: $390. Delivery note and photos attached. Reported 2 days after delivery.
+C61: 7 boxes of washing machines cracked. Claimed: $4,300. Delivery note and photos attached. Reported 3 days after delivery.
+C62: 12 units of ceramic tiles crushed. Claimed: $730. Delivery note attached, no photos. Reported 4 days after delivery.
+C63: 14 units of bicycle wheels soaked. Claimed: $190. Delivery note and photos attached. Reported 2 days after delivery.
+C64: 20 items of bagged flour scratched. Claimed: $510. Delivery note and photos attached. Reported 5 days after delivery.
+C65: 18 units of glass jars cracked. Claimed: $730. Delivery note and photos attached. Reported 2 days after delivery.
+C66: Shipment of bottles of bleach concentrate, broken. Claimed: $7,900. Delivery note and photos attached. Reported 1 day after delivery.
+C67: Shipment of a pallet of fireworks, boxes torn. Claimed: $8,400. Delivery note and photos attached. Reported 5 days after delivery.
+C68: Hidden damage found on unpacking: 6 bicycle wheels dented inside intact wrapping. Claimed: $5,060. Delivery note and photos attached. Reported 23 days after delivery.
+C69: Shipment of gas cylinders with bent valves. Claimed: $340. Delivery note and photos attached. Reported 3 days after delivery.
+C70: Load sent by our own East depot to our own hub: spare tyres scratched. Claimed: $370. Delivery note and photos attached. Reported 2 days after delivery.
+C71: 25 units of bagged flour torn open. Claimed: $1,830. Delivery note and photos attached. Reported 1 day after delivery.
+C72: 21 units of ceramic tiles crushed. Claimed: $14,750. Delivery note and photos attached. Reported 4 days after delivery.
+C73: 5 boxes of bagged flour scratched. Claimed: $570. Delivery note and photos attached. Reported 1 day after delivery.
+C74: Shipment of drums of cleaning acid, one dripping. Claimed: $1,500. Delivery note and photos attached. Reported 3 days after delivery.
+C75: Hidden damage found on unpacking: 6 bagged flour soaked inside intact wrapping. Claimed: $6,170. Delivery note and photos attached. Reported 9 days after delivery.
+C76: 2 items of rolls of fabric scratched. Claimed: $2,720. Nothing attached. Reported 4 days after delivery.
+C77: Hidden damage found on unpacking: 17 printed catalogues dented inside intact wrapping. Claimed: $6,590. Delivery note and photos attached. Reported 33 days after delivery.
+C78: 27 items of garden furniture soaked. Claimed: $1,240. Delivery note and photos attached. Reported 1 day after delivery.
+C79: 7 units of washing machines crushed. Claimed: $280. Delivery note and photos attached. Reported 2 days after delivery.
+C80: 7 units of kitchen sinks cracked. Claimed: $4,690. Delivery note attached, no photos. Reported 1 day after delivery.
+C81: 5 boxes of garden furniture scratched. Claimed: $420. Delivery note and photos attached. Reported 4 days after delivery.
+C82: 12 units of glass jars crushed. Claimed: $4,570. Delivery note attached, no photos. Reported 1 day after delivery.
+C83: 29 units of bicycle wheels soaked. Claimed: $4,450. Delivery note and photos attached. Reported 1 day after delivery.
+C84: 20 boxes of office chairs torn open. Claimed: $200. Delivery note and photos attached. Reported 4 days after delivery.
+C85: 5 boxes of bagged flour scratched. Claimed: $3,020. Nothing attached. Reported 5 days after delivery.
+C86: 9 units of bagged flour dented. Claimed: $3,180. Delivery note attached, no photos. Reported 1 day after delivery.
+C87: 28 items of rolls of fabric cracked. Claimed: $2,200. Nothing attached. Reported 4 days after delivery.
+C88: 22 boxes of ceramic tiles crushed. Claimed: $3,650. Delivery note and photos attached. Reported 3 days after delivery.
+C89: 24 boxes of window frames cracked. Claimed: $3,020. Nothing attached. Reported 5 days after delivery.
+C90: 18 items of glass jars scratched. Claimed: $1,020. Delivery note and photos attached. Reported 2 days after delivery.
+C91: 13 boxes of kitchen sinks torn open. Claimed: $4,330. Delivery note attached, no photos. Reported 4 days after delivery.
+C92: 4 items of rolls of fabric scratched. Claimed: $610. Delivery note attached, no photos. Reported 2 days after delivery.
+C93: 10 items of washing machines torn open. Claimed: $5,650. Nothing attached. Reported 3 days after delivery.
+C94: 19 items of glass jars crushed. Claimed: $1,380. Delivery note and photos attached. Reported 3 days after delivery.
+C95: 23 units of bicycle wheels soaked. Claimed: $500. Delivery note and photos attached. Reported 3 days after delivery.
+C96: Hidden damage found on unpacking: 8 bicycle wheels soaked inside intact wrapping. Claimed: $2,680. Delivery note and photos attached. Reported 39 days after delivery.
+C97: 29 units of glass jars soaked. Claimed: $6,050. Delivery note and photos attached. Reported 4 days after delivery.
+C98: 2 boxes of washing machines cracked. Claimed: $1,240. Delivery note and photos attached. Reported 2 days after delivery.
+C99: 4 boxes of office chairs dented. Claimed: $1,140. Delivery note and photos attached. Reported 4 days after delivery.
+C100: 17 items of office chairs crushed. Claimed: $15,500. Delivery note and photos attached. Reported 2 days after delivery.
