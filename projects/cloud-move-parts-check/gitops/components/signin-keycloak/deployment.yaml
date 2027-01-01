@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: signin
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: signin
+  template:
+    metadata:
+      labels:
+        app: signin
+    spec:
+      containers:
+        - name: keycloak
+          image: quay.io/keycloak/keycloak:26.4
+          args: ["start", "--http-enabled=true", "--proxy-headers=xforwarded", "--hostname-strict=false"]
+          env:
+            - name: KC_DB
+              value: postgres
+            - name: KC_DB_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: SIGNIN_DB_URL
+            # The secret is made in the cluster, never written here.
+            - name: KC_BOOTSTRAP_ADMIN_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: signin-admin
+                  key: username
+            - name: KC_BOOTSTRAP_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: signin-admin
+                  key: password
+          ports:
+            - containerPort: 8080

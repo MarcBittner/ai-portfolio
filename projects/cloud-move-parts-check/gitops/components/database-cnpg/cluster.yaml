@@ -1,0 +1,13 @@
+# Needs the CloudNativePG operator, which makes the password and keeps it in the cluster.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: database
+spec:
+  instances: 3
+  storage:
+    size: 20Gi
+  bootstrap:
+    initdb:
+      database: intake
+      owner: intake

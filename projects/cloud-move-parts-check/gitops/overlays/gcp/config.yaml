@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  CLOUD: gcp
+  FILES_BUCKET: intake-uploads-intake-example
+  SIGNIN_DB_URL: jdbc:postgresql://database:5432/intake

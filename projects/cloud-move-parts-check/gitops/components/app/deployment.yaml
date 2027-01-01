@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: intake
+  template:
+    metadata:
+      labels:
+        app: intake
+    spec:
+      serviceAccountName: app
+      containers:
+        - name: app
+          # A public sample web service stands in for the made-up one.
+          image: ghcr.io/stefanprodan/podinfo:6.9.3
+          ports:
+            - containerPort: 9898
+          envFrom:
+            - configMapRef:
+                name: app-config
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              memory: 128Mi

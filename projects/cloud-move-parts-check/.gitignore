@@ -1,0 +1,6 @@
+build/
+__pycache__/
+*.egg-info/
+.terraform/
+.pytest_cache/
+.ruff_cache/
