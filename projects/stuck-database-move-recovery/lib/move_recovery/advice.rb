@@ -60,11 +60,11 @@ module MoveRecovery
       to_back, to_front = until_back(ev), until_front(ev)
       if to_back.size < to_front.size
         back(ev, "Roll back. It is the shortest way to a working database.",
-             "The database is down. #{count(to_back)} brings it back on the old server, #{count(to_front)} on the new one.",
+             "The database is down. It takes #{count(to_back).downcase} to bring it back on the old server, #{count(to_front).downcase} on the new one.",
              "No customer write has reached the new server, so nothing is lost by going back.")
       else
         forward(ev, "Finish the move. It is as short as going back, and the work is then done.",
-                "The database is down. #{count(to_front)} brings it back on the new server, #{count(to_back)} on the old one.",
+                "The database is down. It takes #{count(to_front).downcase} to bring it back on the new server, #{count(to_back).downcase} on the old one.",
                 "The new server received the old server's last record, so it has every write.")
       end
     end
@@ -78,7 +78,7 @@ module MoveRecovery
       [(START_NEW if server == "none"), (PROMOTE if server != "primary"), (POINT_NEW if ev["endpoint"] == "old")].compact
     end
 
-    def count(actions) = actions.size == 1 ? "One action" : "#{actions.size} actions"
+    def count(actions) = ["No action", "One action", "Two actions", "Three actions"][actions.size]
 
     def back(ev, headline, *because) = say("back", headline, *because, until_up: until_back(ev))
 

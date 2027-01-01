@@ -1,0 +1,6 @@
+#!/usr/bin/env ruby
+# Kills the worker once at each moment on real servers and prints what was found, for data/recorded.json.
+require "move_recovery/bench"
+
+evidence = MoveRecovery::KILLS.to_h { |k| [k, MoveRecovery::Bench.run(kill: k)["evidence"]] }
+puts JSON.pretty_generate("at" => Time.now.utc.strftime("%Y-%m-%d %H:%M UTC"), "evidence" => evidence)
