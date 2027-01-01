@@ -1,5 +1,6 @@
 """The page and its two routes. The MCP endpoint is mounted beside them and needs a token."""
 
+import shutil
 import tempfile
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -26,8 +27,15 @@ class Ask(BaseModel):
     load: Literal["arrived", "renamed", "empty_ids"] = "arrived"
 
 
+def fresh_lake() -> Lake:
+    # Emptied first: a restarted container keeps /tmp, and old table versions would shift the numbering.
+    root = Path(tempfile.gettempdir()) / "oneanswer-lake"
+    shutil.rmtree(root, ignore_errors=True)
+    return Lake.build(root)
+
+
 def create_app(lake: Lake | None = None) -> FastAPI:
-    lake = lake or Lake.build(Path(tempfile.mkdtemp(prefix="lake-")))
+    lake = lake or fresh_lake()
     mcp = server.build(lake)
     # The token is the guard; the host name differs behind every proxy.
     mcp_app = mcp.streamable_http_app(stateless_http=True, json_response=True, transport_security=(
