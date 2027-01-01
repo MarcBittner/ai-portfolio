@@ -125,6 +125,7 @@ export function App() {
           <span className={state.chartDown ? 'down' : 'up'}>{state.chartDown ? 'off' : 'running'}</span>
         </div>
         {!state.canBreak && !state.chartDown && <p className="small">All the extra visits have arrived. Reset the sample data to break it again.</p>}
+        {state.canBreak && !state.chartDown && stillBusy && <p className="small">Wait until the queue is empty.</p>}
         <dl className="queue">
           <div><dt>In the queue</dt><dd>{inQueue}</dd></div>
           <div><dt>Waiting to retry</dt><dd>{queue.delayed}</dd></div>

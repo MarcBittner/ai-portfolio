@@ -109,7 +109,7 @@ Then open http://localhost:8080.
 
 - **Privacy:** visitors type nothing. Each gets a random visit key and sees only their own rows.
 - **Limits:** 60 visits are kept; the oldest is removed. The container starts empty at each restart.
-- **Memory:** the container peaked at about 100 MB under a 256 MB limit, in one walk of the page.
+- **Memory:** the container peaked at 120 MB under a 256 MB limit, in one run of the Try it steps.
 - **Data:** 40 made-up messages in [data/](data/), plus 9 visits used when you break the service.
 - **Tests:** rules, mappings, resend, outage, two worker kills, API.
 - **Assumption:** clinics never reuse a message number.
