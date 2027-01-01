@@ -240,7 +240,7 @@ class Shop:
                 if hit and check.id in kept:
                     after += self._repair(check, rows)
                     caught_by[check.error] = check.sentence
-                flagged = sorted({r["day"] if "day" in r.keys() else r["sold_on"] for r in rows})
+                flagged = sorted({r["day"] if "day" in r.keys() else r["sold_on"] for r in rows})  # noqa: SIM118 (a sqlite Row tests values with `in`)
                 item = {
                     "id": check.id,
                     "sentence": check.sentence,

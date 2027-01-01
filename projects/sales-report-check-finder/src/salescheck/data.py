@@ -24,7 +24,7 @@ CLOSED_SUNDAYS = "Bristol"
 
 DOUBLE_LOADED_DAY = date(2026, 11, 10)
 SILENT_STORE, LAST_FEED_DAY = "Leeds", date(2026, 11, 19)
-PESO_COUNTRY, PESOS_FROM, PESOS_PER_DOLLAR = "Mexico", date(2026, 11, 23), 18
+PESO_COUNTRY, PESOS_FROM, PESOS_PER_DOLLAR = "Mexico", date(2026, 11, 30), 18
 
 COLUMNS = "receipt, line, sold_on, store, country, product, qty, unit_cents, amount_cents"
 MONTHS = {9: "sales_september", 10: "sales_october", 11: "sales_november"}
