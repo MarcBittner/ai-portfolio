@@ -96,6 +96,9 @@ class Handler(BaseHTTPRequestHandler):
     timeout = 20
     folder = DATA
 
+    def log_request(self, code="-", size="-"):
+        pass  # visitors' addresses are not written down
+
     def send(self, status, body, kind="application/json"):
         data = body.encode()
         self.send_response(status)

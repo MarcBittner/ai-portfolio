@@ -117,3 +117,9 @@ def test_a_second_brand_is_a_folder_of_files_and_no_new_code():
     got = sort_week(load_brand(ROOT / "tests" / "second_brand"), "earned")
     assert [p["group"] for p in got] == ["cannot"]
     assert "normal" in got[0]["reason"]
+
+
+def test_the_same_video_on_two_networks_is_judged_against_each_network_alone():
+    w = week()
+    tk, ig = w["Desk drawer restock@tiktok"], w["Desk drawer restock@instagram"]
+    assert tk["normal"]["median"] > 5 * ig["normal"]["median"] and tk["times"] < 1 < ig["times"]

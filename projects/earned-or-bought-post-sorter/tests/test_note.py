@@ -53,10 +53,10 @@ def test_saying_a_post_was_not_a_hit_is_allowed():
 
 def test_release_is_closed_while_a_struck_sentence_stands_and_takes_a_name():
     with pytest.raises(note.Closed, match="struck"):
-        note.release(built(), "Sam", [])
+        note.release(built(), "Tester", [])
     struck = next(s["id"] for s in built() if s["struck"])
-    text = note.release(built(), "Sam", [struck])
-    assert "Released by Sam" in text and "Fans loved" not in text
+    text = note.release(built(), "Tester", [struck])
+    assert "Released by Tester" in text and "Fans loved" not in text
     for name in ("", "   ", "x" * 61):
         with pytest.raises(note.Closed, match="name"):
             note.release(built(), name, [struck])

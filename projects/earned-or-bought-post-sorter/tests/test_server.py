@@ -68,8 +68,8 @@ def test_input_fault_of_one_post_is_not_turned_into_zero(serve):
 
 def test_release(serve):
     call = serve()
-    assert call("/api/release", {"choice": "earned", "name": "Sam", "accepted": []})[0] == 409
-    status, body = call("/api/release", {"choice": "earned", "name": "Sam", "accepted": ["s3"]})
+    assert call("/api/release", {"choice": "earned", "name": "Tester", "accepted": []})[0] == 409
+    status, body = call("/api/release", {"choice": "earned", "name": "Tester", "accepted": ["s3"]})
     assert status == 200 and "nothing was sent" in body.lower()
 
 

@@ -200,7 +200,7 @@ function svg(tag, attrs, text){
   if (text != null) e.textContent = text;
   return e;
 }
-const short = v => v >= 1e6 ? (v/1e6).toFixed(1) + 'M' : v >= 1e3 ? Math.round(v/1e3) + 'k' : v < 100 ? v.toFixed(1) : String(Math.round(v));
+const short = v => v === 0 ? '0' : v >= 1e6 ? (v/1e6).toFixed(1) + 'M' : v >= 1e3 ? Math.round(v/1e3) + 'k' : v < 100 ? v.toFixed(1) : String(Math.round(v));
 function line(series, adStart){
   const W = 340, H = 170, L = 42, R = 8, T = 16, B = 26;
   const ages = series.map(s => s.age_h);
