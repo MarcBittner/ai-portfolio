@@ -12,7 +12,7 @@ export const list = (names: string[], most = 3) =>
 export function judge(proof: Proof, run: Run, scenario: Scenario): Verdict {
   const blockers: Blocker[] = [];
   const wrong = proof.cases.filter((c) => !c.pass);
-  if (wrong.length) blockers.push({ kind: "query", text: `${wrong.length} of ${count(proof.cases.length, "named person comes", "named people come")} out wrong: ${list(wrong.map((c) => c.name))}.` });
+  if (wrong.length) blockers.push({ kind: "query", text: `${wrong.length} of ${proof.cases.length} named people ${wrong.length === 1 ? "comes" : "come"} out wrong: ${list(wrong.map((c) => c.name))}.` });
   if (proof.repeated.length) {
     blockers.push({ kind: "query", text: `${list(proof.repeated.map((p) => `${p.name} (${p.rows} rows)`))} ${proof.repeated.length === 1 ? "is" : "are"} on the list more than once.` });
   }

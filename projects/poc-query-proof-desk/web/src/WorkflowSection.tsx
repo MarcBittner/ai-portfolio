@@ -4,7 +4,8 @@ import { TRIGGERS } from "./engine/verdict";
 import type { Run } from "./engine/workflow";
 
 const SHOWN = 40;
-const day = (d: string) => `${Number(d.slice(8))}/${Number(d.slice(5, 7))}`;
+const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+const day = (d: string) => `${Number(d.slice(8))} ${MONTHS[Number(d.slice(5, 7)) - 1]}`;
 
 export function WorkflowSection({ run, trigger, setTrigger, scenario }: { run: Run | null; trigger: Trigger; setTrigger: (t: Trigger) => void; scenario: Scenario }) {
   const [log, setLog] = useState(false);

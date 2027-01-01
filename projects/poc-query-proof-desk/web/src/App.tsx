@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { DataSection } from "./DataSection";
 import { isDate, loadDb, RELATIONS, TABLES } from "./engine/data";
 import { resultRows, trace } from "./engine/evaluate";
@@ -60,8 +60,10 @@ export function App() {
   }, [result.query, db, state.date, work.trigger]);
   const verdict = result.proof && run?.ok ? judge(result.proof, run.ok, scenario) : null;
 
-  const answer = (personId: string, expect: boolean) =>
+  const answer = (personId: string, expect: boolean) => {
     change({ cases: [...work.cases, { personId, expect, why: expect ? "Asked during the proof: the rule applies." : "Asked during the proof: the rule does not apply." }] });
+    if (result.proof!.open.length === 1) setTimeout(() => go("verdict"), 0);
+  };
   const reset = () => { setState(fresh()); setFix(null); setFocus(null); setResets((n) => n + 1); };
   const search = () => {
     if (!result.query) return;
@@ -94,7 +96,7 @@ export function App() {
       </nav>
 
       <main>
-        <section className={`verdict ${verdict?.ready ? "ready" : ""}`} aria-live="polite">
+        <section id="verdict" tabIndex={-1} className={`verdict ${verdict?.ready ? "ready" : ""}`} aria-live="polite">
           <h2>{result.error || run?.error ? "The query does not run" : verdict?.ready ? "Ready to show" : "Do not show this yet"}</h2>
           <ul>
             {result.error && <li>{result.error}</li>}
@@ -105,7 +107,7 @@ export function App() {
           <button className="main" onClick={next.act}>{next.label}</button>
         </section>
 
-        {fix && <FixPanel fix={fix} names={(ids) => list(ids.map((id) => nameOf(db.asOf(state.date).employees.get(id)!.fields, id)), 5)} use={() => { change({ query: fix.query }); go("people"); }} close={() => setFix(null)} />}
+        {fix && <FixPanel fix={fix} names={(ids) => list(ids.map((id) => nameOf(db.asOf(state.date).employees.get(id)!.fields, id)), 5)} use={() => { change({ query: fix.query }); setTimeout(() => go("verdict"), 0); }} close={() => setFix(null)} />}
 
         <div className="columns">
           <section>
@@ -154,7 +156,7 @@ export function App() {
                 ))}
               </div>
             )}
-            <AddCase key={`${state.tab}-${resets}`} people={[...db.asOf(state.date).employees.values()].map((e) => ({ id: e.id, name: nameOf(e.fields, e.id) }))} cases={work.cases} proof={result.proof} date={state.date} add={(c) => change({ cases: [...work.cases, c] })} />
+            {result.proof && <AddCase key={`${state.tab}-${resets}`} people={[...db.asOf(state.date).employees.values()].map((e) => ({ id: e.id, name: nameOf(e.fields, e.id) }))} cases={work.cases} proof={result.proof} date={state.date} add={(c) => change({ cases: [...work.cases, c] })} />}
           </section>
         </div>
 
@@ -179,7 +181,7 @@ export function App() {
           return dropped;
         }} />
       </main>
-      <footer>People, companies and dates here are invented. What you type or paste stays in this browser tab and is not sent to the server.</footer>
+      <footer>The people and records here are invented. What you type or paste stays in this browser tab and is not sent to the server.</footer>
     </>
   );
 }
@@ -249,28 +251,30 @@ function Cases({ proof, date, focus, setFocus, remove }: { proof: Proof; date: s
       <thead><tr><th>Person</th><th>Prospect</th><th>Query</th><th><span className="sr">Remove</span></th></tr></thead>
       <tbody>
         {proof.cases.map((c) => (
-          <tr key={c.personId} className={state(c)}>
+          <Fragment key={c.personId}>
+          <tr className={state(c)}>
             <td>
               <button className="person" aria-expanded={focus === c.personId} onClick={() => setFocus(focus === c.personId ? null : c.personId)}>{c.name}</button>
               <small>{c.why}</small>
-              {focus === c.personId && <Why proof={proof} date={date} id={c.personId} />}
             </td>
             <td>{c.expect ? "on" : "off"}</td>
             <td><b>{c.listed ? "on" : "off"}{c.rows > 1 ? ` x${c.rows}` : ""}</b><span className="mark">{state(c) === "right" ? "right" : state(c) === "twice" ? `${c.rows} rows` : "wrong"}</span></td>
             <td><button className="remove" aria-label={`Remove ${c.name}`} title="Remove" onClick={() => remove(c.personId)}>×</button></td>
           </tr>
+          {focus === c.personId && <tr><td colSpan={4}><Why proof={proof} date={date} id={c.personId} /></td></tr>}
+          </Fragment>
         ))}
       </tbody>
     </table>
   );
 }
 
-function AddCase({ people, cases, proof, date, add }: { people: { id: string; name: string }[]; cases: Case[]; proof: Proof | null; date: string; add: (c: Case) => void }) {
+function AddCase({ people, cases, proof, date, add }: { people: { id: string; name: string }[]; cases: Case[]; proof: Proof; date: string; add: (c: Case) => void }) {
   const [id, setId] = useState("");
   const [why, setWhy] = useState("");
   const free = people.filter((p) => !cases.some((c) => c.personId === p.id));
   const chosen = free.some((p) => p.id === id) ? id : "";
-  const person = proof?.people.find((p) => p.id === chosen);
+  const person = proof.people.find((p) => p.id === chosen);
   const put = (expect: boolean) => { add({ personId: chosen, expect, why: why.trim() || "No reason given." }); setId(""); setWhy(""); };
   return (
     <div className="add" id="add" tabIndex={-1}>
@@ -282,7 +286,7 @@ function AddCase({ people, cases, proof, date, add }: { people: { id: string; na
         </select>
         {person && <>
           <p>{person.name} is {person.listed ? "on" : "off"} the list today.</p>
-          <Why proof={proof!} date={date} id={chosen} />
+          <Why proof={proof} date={date} id={chosen} />
           <input aria-label="Reason" placeholder="What the prospect said about this person" maxLength={200} value={why} onChange={(e) => setWhy(e.target.value)} />
           <div className="row"><button onClick={() => put(true)}>Should be on the list</button><button onClick={() => put(false)}>Should be off the list</button></div>
         </>}
