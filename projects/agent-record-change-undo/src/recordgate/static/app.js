@@ -131,13 +131,13 @@ function renderPayments() {
   $("payments").replaceChildren(p.imported
     ? el("p", { class: "small" }, `Payments last came in ${p.last_ran}.`)
     : el("div", { class: "warn" },
-      el("p", {}, `Sample day ${state.today}: the nightly job that brings in your customers’ payments has not run for ${p.missed_nights} nights. Edits that depend on who has paid wait for it${shown() && !shown().blockers.some((b) => b.includes("needs payments")) ? "; the one above does not" : ""}.`),
+      el("p", {}, `No payment data since ${p.last_ran.split(",")[0]} (made-up dates). Edits that need to know who has paid must wait${shown() && !shown().blockers.some((b) => b.includes("needs payments")) ? "; the one above need not" : ""}.`),
       el("button", { class: "quiet", onclick: () => act("import", {}) }, "Fetch the missing payments")));
 }
 
 function renderQueue() {
   $("queue-title").textContent = `All waiting changes (${state.waiting.length})`;
-  const words = { ready: "can say yes", waits: "has to wait", gone: "no longer holds" };
+  const words = { ready: "ready for your yes", waits: "has to wait", gone: "no longer holds" };
   const current = shown();
   $("queue").replaceChildren(...state.waiting.map((c) => el("li", {},
     el("span", {}, c.title),
