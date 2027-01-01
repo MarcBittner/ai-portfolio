@@ -72,20 +72,20 @@ function idLine(r) {
   const first = Math.min(...dated.map((f) => f.xid));
   const pad = (r.top - first) * 0.05 || 1;
   const pos = (x) => (100 * (x - first + pad)) / (r.top - first + pad);
-  const used = { up: [], down: [] };
-  const pin = (f, side, label) => {
-    let at = pos(f.xid);
-    while (used[side].some((u) => Math.abs(u - at) < 4)) at += 4;
-    used[side].push(at);
-    return h('span', { class: `pin ${side} mark ${side === 'up' ? 'h' : 'c'}`, style: { left: Math.min(at, 99) + '%' }, title: `${f.name}, transaction ${num(f.xid)}` }, label);
+  const gap = 2900 / Math.max(260, document.querySelector('main').clientWidth - 110);
+  const pins = (list, side, label) => {
+    const at = list.map((f, i) => ({ f, text: label(i), x: pos(f.xid) })).filter((p) => p.f.xid > 0).sort((p, q) => p.x - q.x);
+    at.forEach((p, i) => { if (i) p.x = Math.max(p.x, at[i - 1].x + gap); });
+    for (let i = at.length - 1, limit = 100; i >= 0; i--, limit = at[i + 1].x - gap) at[i].x = Math.max(0, Math.min(at[i].x, limit));
+    return at.map((p) => h('span', { class: `pin ${side} mark ${side === 'up' ? 'h' : 'c'}`, style: { left: p.x + '%' }, title: `${p.f.name}, transaction ${num(p.f.xid)}` }, p.text));
   };
   const cut = pos(r.cutoff);
   const words = r.goal === 'space' ? ['may go', r.counted ? `${num(r.stuck)} dead rows kept` : 'dead rows from here on are kept'] : ['can be frozen', 'IDs that stay old'];
   return h('div', {},
     h('div', { class: 'line', role: 'img', 'aria-label': `Cutoff at transaction ${r.cutoff}, next transaction ${r.top}` },
-      h('div', { class: 'track' }, h('div', { class: 'ok', style: { width: cut + '%' } }, words[0]), h('div', { class: 'kept', style: { width: 100 - cut + '%' } }, words[1])),
-      r.holders.slice(0, 25).map((f, i) => pin(f, 'up', i + 1)),
-      r.cleared.slice(0, 25).map((f, i) => f.xid > 0 && pin(f, 'down', letter(i)))),
+      h('div', { class: 'track' }, h('div', { class: 'ok', style: { width: cut + '%' } }, cut > 25 ? words[0] : ''), h('div', { class: 'kept', style: { width: 100 - cut + '%' } }, cut < 60 ? words[1] : '')),
+      pins(r.holders.slice(0, 25), 'up', (i) => i + 1),
+      pins(r.cleared.slice(0, 25), 'down', letter)),
     h('div', { class: 'ends' }, h('span', {}, `older transactions. Cutoff now: ${num(r.cutoff)}`), h('span', {}, `next: ${num(r.top)}`)));
 }
 
@@ -126,7 +126,7 @@ function findings(r, lab) {
           h('td', {}, h('b', { class: 'name' }, f.name), h('span', { class: 'small' }, `${f.what}. ${num(f.age)} transactions back`)),
           h('td', { 'data-label': 'Why' }, f.why),
           h('td', { 'data-label': 'What release costs' }, f.cost,
-            h('details', {}, h('summary', {}, f.sql ? 'SQL and prevention' : 'Prevention'), f.sql && h('pre', {}, f.sql), f.guard)),
+            (f.sql || f.guard) && h('details', {}, h('summary', {}, f.sql ? 'SQL and prevention' : 'Prevention'), f.sql && h('pre', {}, f.sql), f.guard)),
           h('td', { 'data-label': head }, gain(r, f, i)),
           lab && h('td', {}, buttons(f, lab, false))))))),
       more(r.holders)));
@@ -179,7 +179,7 @@ function report(r, lab) {
     h('h1', {}, title), h('p', { class: 'lead' }, lead),
     r.warnings.map((w) => h('p', { class: 'bad' }, w)),
     h('section', {}, h('h2', {}, 'Transaction IDs, oldest to newest'), idLine(r) || h('p', {}, 'The cutoff is at the newest transaction.'),
-      r.holders.length > 0 && h('p', { class: 'small' }, 'Numbers hold the cutoff. Letters look guilty and do not.')),
+      r.holders.length > 0 && h('p', { class: 'small' }, 'Green may be cleaned, red may not. Numbers hold the cutoff. Letters look guilty and do not.')),
     findings(r, lab),
   ];
 }

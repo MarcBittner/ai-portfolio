@@ -19,6 +19,7 @@ const (
 const (
 	stopAge     = 1<<31 - 1 - 3_000_000 // Postgres refuses new transaction IDs from here
 	failsafeAge = 1_600_000_000         // default of vacuum_failsafe_age
+	shortQuery  = 60                    // seconds: a running query younger than this is left to finish
 )
 
 // Dead counts the dead row versions of one table by the transaction that deleted them.
@@ -228,6 +229,11 @@ func session(s Snapshot, x Session, goal Goal, replica bool) (Finding, bool) {
 	default:
 		f.Why = "Its snapshot may still read any row that was deleted after it was taken."
 	}
+	if x.State == "active" && !replica && x.OpenSeconds < shortQuery {
+		f.Why = fmt.Sprintf("A query that has run for %d s. It holds the cutoff only until it ends.", x.OpenSeconds)
+		f.Action, f.SQL, f.Guard, f.Cost = "", "", "", "Nothing to do. Wait for it."
+		return f, true
+	}
 	if goal == Freeze && x.Database != s.Database {
 		f.Why = "It is in another database, but it can read the catalogs all databases share, and their age counts here too."
 	}
@@ -258,7 +264,7 @@ func slot(s Snapshot, replica *Snapshot, x Slot, goal Goal) (Finding, bool, bool
 	}
 	f := Finding{
 		ID: "slot:" + x.Name, Kind: "slot", Name: x.Name, XID: all,
-		What:  fmt.Sprintf("%s replication slot, %s, keeps %s of WAL", x.Type, map[bool]string{true: "in use", false: "not in use"}[x.Active], size(x.KeptWAL)),
+		What:  fmt.Sprintf("Replication slot (%s), %s, keeps %s of WAL", x.Type, map[bool]string{true: "in use", false: "not in use"}[x.Active], size(x.KeptWAL)),
 		Guard: "Set max_slot_wal_keep_size, and alert on slots that are not in use.",
 	}
 	if !x.Active {

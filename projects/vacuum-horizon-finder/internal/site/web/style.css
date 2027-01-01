@@ -27,7 +27,7 @@ th { text-align: left; font-size: 13px; color: var(--soft); font-weight: 600; pa
 td { vertical-align: top; padding: 10px; border-bottom: 1px solid var(--line); }
 tr:last-child td { border-bottom: 0; }
 td b.name { display: block; }
-.big, td button { white-space: nowrap; }
+td .big, td button { white-space: nowrap; }
 .small { color: var(--soft); font-size: 14px; }
 .num { font-variant-numeric: tabular-nums; }
 .big { font-size: 20px; font-weight: 700; }

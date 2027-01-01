@@ -89,6 +89,7 @@ func scene(ctx context.Context, s *servers) (held []*pgx.Conn, err error) {
 	run("VACUUM (ANALYZE) orders")
 	run("SELECT pg_create_logical_replication_slot('search_sync', 'pgoutput')")
 	hold(primaryPort, "shop", "admin-console", "BEGIN", "SELECT 1")
+	burn(800)
 	hold(primaryPort, "reporting", "nightly-export", "BEGIN ISOLATION LEVEL REPEATABLE READ", "SELECT count(*) FROM pg_class")
 	burn(1500)
 	if err != nil {

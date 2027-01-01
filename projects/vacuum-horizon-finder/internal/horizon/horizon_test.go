@@ -254,3 +254,28 @@ func TestSettlePrepared(t *testing.T) {
 		}
 	}
 }
+
+func TestAShortQueryIsLeftAlone(t *testing.T) {
+	p := base()
+	p.Sessions = []Session{
+		{PID: 1, Database: "shop", App: "quick", State: "active", XminAge: n(9), OpenSeconds: 59},
+		{PID: 2, Database: "shop", App: "slow", State: "active", XminAge: n(90), OpenSeconds: 60},
+	}
+	r := diagnose(t, p, nil, Space, Dead{})
+	if find(t, r.Holders, "quick").Action != "" || find(t, r.Holders, "slow").Action != "cancel" {
+		t.Errorf("%+v", r.Holders)
+	}
+}
+
+// The slot sits at 600. A replica query that began at 900 cannot be the reason.
+func TestAYoungerReplicaQueryIsNotBlamed(t *testing.T) {
+	p := base()
+	p.Slots = []Slot{{Name: "replica_1", Type: "physical", Active: true, XminAge: n(400), WALStatus: "reserved"}}
+	rep := base()
+	rep.InRecovery = true
+	rep.Sessions = []Session{{PID: 77, Database: "shop", App: "young", State: "active", XminAge: n(100)}}
+	r := diagnose(t, p, &rep, Space, Dead{})
+	if len(r.Holders) != 0 || names(r.Cleared) != "replica_1" {
+		t.Errorf("holders %s cleared %s", names(r.Holders), names(r.Cleared))
+	}
+}
