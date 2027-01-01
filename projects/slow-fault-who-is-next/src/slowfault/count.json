@@ -1,0 +1,107 @@
+{
+ "seed": 910000,
+ "per_kind": 75,
+ "made": "2027-01-01 19:03 UTC",
+ "seconds": 29.6,
+ "kinds": [
+  {
+   "kind": "slow",
+   "label": "One shared cause that builds up slowly",
+   "weeks": 75,
+   "finder": {
+    "right": 73,
+    "wrong": 0,
+    "cannot_tell": 2,
+    "none": 0
+   },
+   "last_change": {
+    "right": 0,
+    "wrong": 1,
+    "cannot_tell": 0,
+    "none": 74
+   },
+   "common_change": {
+    "right": 7,
+    "wrong": 19,
+    "cannot_tell": 0,
+    "none": 49
+   }
+  },
+  {
+   "kind": "sudden",
+   "label": "One shared cause that hits at once",
+   "weeks": 75,
+   "finder": {
+    "right": 75,
+    "wrong": 0,
+    "cannot_tell": 0,
+    "none": 0
+   },
+   "last_change": {
+    "right": 62,
+    "wrong": 0,
+    "cannot_tell": 0,
+    "none": 13
+   },
+   "common_change": {
+    "right": 7,
+    "wrong": 12,
+    "cannot_tell": 0,
+    "none": 56
+   }
+  },
+  {
+   "kind": "separate",
+   "label": "Three separate causes",
+   "weeks": 75,
+   "finder": {
+    "right": 0,
+    "wrong": 0,
+    "cannot_tell": 0,
+    "none": 75
+   },
+   "last_change": {
+    "right": 0,
+    "wrong": 0,
+    "cannot_tell": 0,
+    "none": 75
+   },
+   "common_change": {
+    "right": 0,
+    "wrong": 19,
+    "cannot_tell": 0,
+    "none": 56
+   }
+  },
+  {
+   "kind": "twins",
+   "label": "Two changes in the same waves",
+   "weeks": 75,
+   "finder": {
+    "right": 0,
+    "wrong": 0,
+    "cannot_tell": 74,
+    "none": 1
+   },
+   "last_change": {
+    "right": 0,
+    "wrong": 27,
+    "cannot_tell": 0,
+    "none": 48
+   },
+   "common_change": {
+    "right": 7,
+    "wrong": 19,
+    "cannot_tell": 0,
+    "none": 49
+   }
+  }
+ ],
+ "forecast": {
+  "spans": 303,
+  "inside": 285,
+  "listed": 303,
+  "would_fail": 294,
+  "unlisted_failed": 0
+ }
+}
