@@ -1,0 +1,40 @@
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#f6f7f9;color:#17202a}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.7rem;line-height:1.2;margin:.2em 0 .4em}
+h2{font-size:1.2rem;margin:0 0 .4em}
+p{margin:.4em 0}
+button,select{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #98a2b3;background:#fff;color:inherit;max-width:100%}
+button{cursor:pointer}
+button.main{background:#1d4ed8;border-color:#1d4ed8;color:#fff;font-weight:600;padding:12px 22px}
+button:disabled{opacity:.5;cursor:default}
+.link{border:0;background:none;color:#1d4ed8;text-decoration:underline;padding:4px 0}
+section{background:#fff;border:1px solid #e1e5ea;border-radius:12px;padding:14px;margin:14px 0}
+.big{font-size:1.25rem;font-weight:600}
+.muted{color:#5b6675;font-size:.9rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.box{overflow-x:auto;border:1px solid #e1e5ea;border-radius:8px;background:#fcfcfd}
+svg{display:block;min-width:900px;width:100%}
+svg text{font-size:12px}
+.node{cursor:pointer}
+.node rect{fill:#fff;stroke:#475467}
+.node.on rect{fill:#dbeafe;stroke:#1d4ed8;stroke-width:2}
+.edge{cursor:pointer}
+.edge path{fill:none;stroke:#c2410c;stroke-width:2.5}
+.edge circle{fill:#c2410c}
+.edge.on path{stroke-width:5}
+.edge text{fill:#fff;font-weight:700}
+ul{padding-left:18px;margin:.4em 0}
+.pairs{list-style:none;padding:0}
+.pairs button{width:100%;text-align:left;margin:3px 0}
+.pairs button.on{background:#ffedd5;border-color:#c2410c}
+.card{border:2px solid #1d4ed8;border-radius:10px;padding:12px;margin:10px 0}
+.refused{border-color:#b42318;background:#fef3f2}
+.bad{color:#b42318;font-weight:600}
+.good{color:#067647;font-weight:600}
+pre{overflow-x:auto;background:#101828;color:#f2f4f7;padding:10px;border-radius:8px;font-size:.85rem}
+.glow{outline:4px solid #f59e0b;outline-offset:2px}
+.tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:auto;background:#101828;color:#fff;border-radius:12px;padding:14px;z-index:9;box-shadow:0 8px 30px #0006}
+.tour button{margin-right:8px;color:#17202a}
+.padded{padding-bottom:200px}
+@media(max-width:500px){h1{font-size:1.45rem}}
