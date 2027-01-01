@@ -37,7 +37,7 @@ SOURCES = {
 FRAMES = {
     # W x H drawing units; `base` is the foot of the piles, `margin` the space left of the first column.
     "wide": {"W": 1200, "H": 560, "base": 500, "margin": 24, "gap": 10, "packGap": 4},
-    "narrow": {"W": 390, "H": 520, "base": 470, "margin": 0, "gap": 3, "packGap": 1},
+    "narrow": {"W": 390, "H": 440, "base": 400, "margin": 0, "gap": 3, "packGap": 1},
 }
 
 
