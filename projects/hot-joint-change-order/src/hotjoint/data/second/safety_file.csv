@@ -1,0 +1,13 @@
+Line,Subject,Value
+1,Product,Power cabinet PX-400
+2,Rated current,400 A
+3,Bar,Copper
+4,Bar plating,Tin
+5,Bolt,"1/2-13 steel, grade 5"
+6,Bolted joints with a spring washer,18
+7,Flat washers,"Steel, one on each side"
+8,Spring washer allowed,WSH-A1
+9,Spring washer allowed,WSH-B2
+10,"Tightening value, foot-pounds",55
+11,"Highest temperature rise of the joint, °C",50
+12,Nut,1/2-13 steel

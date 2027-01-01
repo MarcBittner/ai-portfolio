@@ -1,0 +1,4 @@
+Item Number,Description,Manufacturer,Manufacturer Part Number,Role,Unit Price USD,Lead Time Weeks,On Hand
+WSH-A1,"Spring washer, first maker",Maker One,M1-500-BV,first,1.1,9,640
+WSH-B2,"Spring washer, second maker",Maker Two,M2-12C,second,0.38,3,2900
+WSH-C3,"Spring washer, third maker",Maker Three,M3-5013,third,0.72,6,0
