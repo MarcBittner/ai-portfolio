@@ -58,7 +58,7 @@ function showBoard() {
   $("why").replaceChildren(
     el("b", "Why: "),
     `${board.reason.text} on ${board.reason.count} of those ${top.people}, more than any other reason. `,
-    cleared ? `"Paperwork" is the doctor's signed order for the supplies. One sales channel, ${s.channel}, looks worse, but only because of which insurers its orders have.`
+    cleared ? `"Paperwork" is the doctor's signed order for the supplies. ${s.channel} looks worse at finishing paperwork, but only because more of the people it brings are on Medicare, the US insurance for older people.`
       : `${s.channel} also does worse.`,
   );
   $("steps").replaceChildren(...board.steps.map((x) =>
@@ -93,7 +93,7 @@ function showBoard() {
     `${m.said_unclear_rightly} of the right answers were "not clear" for a note that gives no reason. ` +
     `A word-matching rule got ${m.word_rule_right} right.`;
   $("misses").replaceChildren(...m.misses.map((x) => el("li", `"${x.note}" is ${x.label}; the model said ${x.model}.`)));
-  $("to-save").textContent = `${board.saveable.length} of those ${top.people} orders can still be saved.`;
+  $("to-save").textContent = `${board.saveable.length} of those ${top.people} orders can still be saved, because a doctor's office can send what they lack.`;
   $("prepare").disabled = false;
 }
 
