@@ -16,6 +16,8 @@ const option = (name, fallback) => {
 const source = option("--src", join(root, "cpp"));
 const out = option("--out", join(root, "src/silentsensor/static/builds"));
 const clang = process.env.CLANGXX || "clang++";
+// An unwrapped compiler, as the flake uses it, has to be told where its own headers are.
+const headers = process.env.CLANG_HEADERS ? ["-resource-dir", process.env.CLANG_HEADERS] : [];
 
 // The one line changed in the fourth build, after the release list was signed.
 const LINE = /^constexpr int32_t kMaxAgeMs = .*$/m;
@@ -33,7 +35,7 @@ function compile(build, folder) {
     const path = join(folder, "cpp", build.unit);
     writeFileSync(path, readFileSync(path, "utf8").replace(LINE, CHANGED));
   }
-  execFileSync(clang, ["--target=wasm32", "-std=c++17", "-O2", "-nostdlib", "-ffreestanding", "-fno-builtin",
+  execFileSync(clang, ["--target=wasm32", ...headers, "-std=c++17", "-O2", "-nostdlib", "-ffreestanding", "-fno-builtin",
     "-mbulk-memory", "-fno-exceptions", "-fno-rtti", "-ffp-contract=off", "-fvisibility=hidden", "-Wall", "-Wextra",
     "-Werror", `-ffile-prefix-map=${folder}=.`, ...build.defines, "-Wl,--no-entry", "-Wl,--strip-all",
     `-Wl,--export=${build.unit === "bench.cpp" ? "bench_init" : "fsw_reset"}`,

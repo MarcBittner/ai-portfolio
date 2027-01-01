@@ -21,7 +21,7 @@ try {
   const clean = build(join(root, "cpp"));
   assert.equal(clean.status, 0, clean.stderr);
   // With the same compiler version the committed files must come out again.
-  if (execFileSync(clang, ["--version"], { encoding: "utf8" }).includes("clang version 18.1.3")) {
+  if (execFileSync(clang, ["--version"], { encoding: "utf8" }).includes("clang version 18.")) {
     for (const name of ["bench.wasm", "wait-60.wasm", "wait-200.wasm", "wait-500.wasm", "wait-200-changed.wasm"]) {
       assert.ok(readFileSync(join(work, "out", name)).equals(
         readFileSync(join(root, "src/silentsensor/static/builds", name))), `${name} is not what the source gives`);
