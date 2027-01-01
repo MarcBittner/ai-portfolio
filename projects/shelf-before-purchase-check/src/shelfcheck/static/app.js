@@ -81,7 +81,15 @@ function drawQuestion() {
     el("div", { class: "pair" }, ...q.lines.map(lineCard)),
     ...words,
     el("p", { class: "small" }, q.proof + " Fixed rules, no AI."),
-    el("p", { class: "small" }, "In the lists EA means one piece, CS a case and BX a box."));
+    el("p", { class: "small" }, "In the lists EA means one piece, CS a case and BX a box."),
+    ...nextUp(open.filter((x) => x !== q && x.answer !== "cannot").slice(0, 4)));
+}
+
+function nextUp(rest) {
+  if (!rest.length) return [];
+  return [el("p", {}, el("b", {}, "Next in line")),
+    el("ol", { class: "small" }, ...rest.map((x) => el("li", {},
+      `${dollars(x.money)}: ${x.lines.map((l) => `${l.firm} ${l.part_number}`).join(" and ")}`)))];
 }
 
 function drawSaid() {
@@ -207,7 +215,7 @@ async function showWorkings() {
 }
 
 const TOUR = [
-  ["answer", "This is what to tell purchasing today: the first figure is certain by the rules, the second is the most it could be."],
+  ["answer", "This is what to tell purchasing today: the first figure counts only what the rules and your answers have joined, the second is the most it could be."],
   ["ask", "Answer the top question. Both figures move at once and the next question comes up."],
   ["copylist", "This is the list to send. Press a product to see each firm's number and why they were joined."],
   ["closed", "This line checks that joining lost no piece and no dollar."],
@@ -254,7 +262,7 @@ $("workings").addEventListener("toggle", showWorkings);
 if (location.hash.length > 1) {
   try {
     const kept = JSON.parse(decodeURIComponent(location.hash.slice(1)));
-    if (Array.isArray(kept)) run(kept);
+    if (Array.isArray(kept) && kept.every((e) => Array.isArray(e) && e.length === 2)) run(kept);
   } catch {
     history.replaceState(null, "", location.pathname);
   }
