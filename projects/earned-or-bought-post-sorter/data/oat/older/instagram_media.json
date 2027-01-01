@@ -1,0 +1,4882 @@
+{
+ "data": [
+  {
+   "id": "bg-ia00",
+   "timestamp": "2026-06-01T16:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia00",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 18694
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 18694
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 117
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 143
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1557
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia01",
+   "timestamp": "2026-06-03T10:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia01",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 24740
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 24740
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 149
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 182
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1983
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia02",
+   "timestamp": "2026-06-04T18:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia02",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 24774
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 24774
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 179
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 219
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 2388
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia03",
+   "timestamp": "2026-06-06T10:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia03",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 15012
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 60288
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 86
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 106
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1152
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia04",
+   "timestamp": "2026-06-07T18:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia04",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 21373
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 21373
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 112
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 136
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1488
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia05",
+   "timestamp": "2026-06-09T10:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia05",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 19144
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 19144
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 129
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 156
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1707
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia06",
+   "timestamp": "2026-06-10T19:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia06",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 42049
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 42049
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 222
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 271
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 2958
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia07",
+   "timestamp": "2026-06-12T10:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia07",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 26511
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 26511
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 197
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 241
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 2628
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia08",
+   "timestamp": "2026-06-13T16:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia08",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 20640
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 20640
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 110
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 135
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1472
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia09",
+   "timestamp": "2026-06-15T07:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia09",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 27479
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 27479
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 110
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 135
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1469
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia10",
+   "timestamp": "2026-06-16T20:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia10",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 35340
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 35340
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 358
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 437
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 4769
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia11",
+   "timestamp": "2026-06-18T06:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia11",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 23933
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 23933
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 144
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 177
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1927
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia12",
+   "timestamp": "2026-06-19T17:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia12",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 42265
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 42265
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 277
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 338
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 3691
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia13",
+   "timestamp": "2026-06-21T09:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia13",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 32556
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 32556
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 218
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 266
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 2902
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia14",
+   "timestamp": "2026-06-22T20:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia14",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 19642
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 19642
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 191
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 233
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 2543
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia15",
+   "timestamp": "2026-06-24T10:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia15",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 22753
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 71590
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 156
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 191
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 2084
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia16",
+   "timestamp": "2026-06-25T16:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia16",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 39964
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 39964
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 388
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 475
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 5179
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia17",
+   "timestamp": "2026-06-27T04:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia17",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 29503
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 29503
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 220
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 269
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 2936
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia18",
+   "timestamp": "2026-06-28T17:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia18",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 23519
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 23519
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 181
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 221
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 2412
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia19",
+   "timestamp": "2026-06-30T07:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia19",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 17621
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 17621
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 141
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 173
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1885
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia20",
+   "timestamp": "2026-07-01T22:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia20",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 23063
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 23063
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 140
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 172
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1872
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia21",
+   "timestamp": "2026-07-03T05:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia21",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 21635
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 76088
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 153
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 186
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 2034
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia22",
+   "timestamp": "2026-07-04T16:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia22",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 20339
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 20339
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 123
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 150
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1637
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia23",
+   "timestamp": "2026-07-06T04:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia23",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 18475
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 18475
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 133
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 163
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1775
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia24",
+   "timestamp": "2026-07-07T19:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia24",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 22504
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 22504
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 145
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 176
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1924
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia25",
+   "timestamp": "2026-07-09T04:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia25",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 30189
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 30189
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 196
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 240
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 2617
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia26",
+   "timestamp": "2026-07-10T19:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia26",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 18598
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 18598
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 100
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 123
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1340
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia27",
+   "timestamp": "2026-07-12T10:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia27",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 19891
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 19891
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 134
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 164
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1790
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia28",
+   "timestamp": "2026-07-13T15:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia28",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 26058
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 26058
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 176
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 214
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 2340
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia29",
+   "timestamp": "2026-07-15T06:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia29",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 19176
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 48278
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 127
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 156
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1697
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia30",
+   "timestamp": "2026-07-16T21:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia30",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 19475
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 19475
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 101
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 124
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1349
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia31",
+   "timestamp": "2026-07-18T07:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia31",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 17337
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 17337
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 61
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 74
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 809
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia32",
+   "timestamp": "2026-07-19T17:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia32",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 19088
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 19088
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 147
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 179
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1957
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia33",
+   "timestamp": "2026-07-21T05:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia33",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 36481
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 81157
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 254
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 311
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 3388
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia34",
+   "timestamp": "2026-07-22T21:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia34",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 32628
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 85369
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 168
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 205
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 2240
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ia35",
+   "timestamp": "2026-07-24T03:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ia35",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 20248
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 20248
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 142
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 173
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1891
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ib00",
+   "timestamp": "2026-10-20T19:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ib00",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 20125
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 20125
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 161
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 196
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 2143
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ib01",
+   "timestamp": "2026-10-22T08:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ib01",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 24661
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 24661
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 319
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 389
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 4246
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ib02",
+   "timestamp": "2026-10-23T20:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ib02",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 26814
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 26814
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 222
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 272
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 2966
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ib03",
+   "timestamp": "2026-10-25T07:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ib03",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 19631
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 80890
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 133
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 161
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1762
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ib04",
+   "timestamp": "2026-10-26T16:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ib04",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 30715
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 55795
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 269
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 329
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 3589
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ib05",
+   "timestamp": "2026-10-28T06:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ib05",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 45999
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 45999
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 427
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 522
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 5691
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ib06",
+   "timestamp": "2026-10-29T17:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ib06",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 18483
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 18483
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 90
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 109
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1194
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ib07",
+   "timestamp": "2026-10-31T09:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ib07",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 25055
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 25055
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 114
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 139
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1515
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ib08",
+   "timestamp": "2026-11-01T19:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ib08",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 22386
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 22386
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 106
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 130
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1414
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ib09",
+   "timestamp": "2026-11-03T09:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ib09",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 22703
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 90378
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 97
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 119
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1296
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ib10",
+   "timestamp": "2026-11-04T15:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ib10",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 28835
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 28835
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 145
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 177
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1935
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ib11",
+   "timestamp": "2026-11-06T06:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ib11",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 25882
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 25882
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 181
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 222
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 2418
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ib12",
+   "timestamp": "2026-11-07T16:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ib12",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 18977
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 18977
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 155
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 190
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 2069
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ib13",
+   "timestamp": "2026-11-09T03:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ib13",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 17462
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 54124
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 90
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 110
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1201
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ib14",
+   "timestamp": "2026-11-10T16:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ib14",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 23907
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 23907
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 120
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 147
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1601
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ib15",
+   "timestamp": "2026-11-12T04:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ib15",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 23782
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 23782
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 121
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 148
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1612
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ib16",
+   "timestamp": "2026-11-13T19:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ib16",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 25183
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 25183
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 258
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 316
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 3444
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ib17",
+   "timestamp": "2026-11-15T10:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ib17",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 17880
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 17880
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 122
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 149
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1624
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ib18",
+   "timestamp": "2026-11-16T19:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ib18",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 25085
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 25085
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 120
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 147
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1600
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ib19",
+   "timestamp": "2026-11-18T04:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ib19",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 19295
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 19295
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 114
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 140
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1522
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ib20",
+   "timestamp": "2026-11-19T19:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ib20",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 21366
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 21366
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 131
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 161
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1753
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ib21",
+   "timestamp": "2026-11-21T10:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ib21",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 22768
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 22768
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 223
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 272
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 2969
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ib22",
+   "timestamp": "2026-11-22T22:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ib22",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 21894
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 21894
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 198
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 242
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 2637
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ib23",
+   "timestamp": "2026-11-24T10:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ib23",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 26583
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 26583
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 82
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 100
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1090
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ib24",
+   "timestamp": "2026-11-25T19:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ib24",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 48199
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 48199
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 300
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 367
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 4003
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ib25",
+   "timestamp": "2026-11-27T10:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ib25",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 32927
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 104637
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 255
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 312
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 3400
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ib26",
+   "timestamp": "2026-11-28T18:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ib26",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 26964
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 26964
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 191
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 234
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 2549
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ib27",
+   "timestamp": "2026-11-30T07:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ib27",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 27968
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 27968
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 181
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 222
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 2421
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ib28",
+   "timestamp": "2026-12-01T19:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ib28",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 34208
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 34208
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 179
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 219
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 2387
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-ib29",
+   "timestamp": "2026-12-03T10:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post bg-ib29",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 20887
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 20887
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 154
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 189
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 2059
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "i01",
+   "timestamp": "2026-08-04T04:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post i01",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 74400
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 74400
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1205
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1473
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 16070
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "i02",
+   "timestamp": "2026-08-06T16:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post i02",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 21600
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 21600
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 146
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 178
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1944
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "i03",
+   "timestamp": "2026-08-09T04:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post i03",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 24000
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 120000
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 81
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 99
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1080
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "i04",
+   "timestamp": "2026-08-11T16:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post i04",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 64800
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 136800
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 700
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 855
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 9331
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "i05",
+   "timestamp": "2026-08-14T04:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post i05",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 19200
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 78
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 95
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1037
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "i06",
+   "timestamp": "2026-08-16T16:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post i06",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 33600
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 33600
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 635
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 776
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 8467
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "i07",
+   "timestamp": "2026-08-19T04:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post i07",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 52800
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 52800
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 321
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 392
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 4277
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "i08",
+   "timestamp": "2026-08-21T16:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post i08",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 40800
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 40800
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 303
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 370
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 4039
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "i09",
+   "timestamp": "2026-08-24T04:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post i09",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 108000
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 108000
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 729
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 891
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 9720
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "i10",
+   "timestamp": "2026-08-26T16:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post i10",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 67200
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 79200
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 772
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 942
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 10282
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "i11",
+   "timestamp": "2026-08-29T04:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post i11",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 57600
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 129600
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 778
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 950
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 10368
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "i12",
+   "timestamp": "2026-08-31T16:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post i12",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 26400
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 98400
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 125
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 152
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1663
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "i13",
+   "timestamp": "2026-09-03T04:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post i13",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 69600
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 105600
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 611
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 746
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 8143
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "i14",
+   "timestamp": "2026-09-05T16:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post i14",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 14400
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 14400
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 78
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 95
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1037
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "i15",
+   "timestamp": "2026-09-08T04:00:00+0000",
+   "media_product_type": "STORY",
+   "caption": "Older post i15",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 60000
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 60000
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 405
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 495
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 5400
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "i16",
+   "timestamp": "2026-09-10T16:00:00+0000",
+   "media_product_type": "STORY",
+   "caption": "Older post i16",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 21600
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 21600
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 146
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 178
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1944
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "i17",
+   "timestamp": "2026-09-13T04:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post i17",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 28800
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 505
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 618
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 6739
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "i18",
+   "timestamp": "2026-09-15T16:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post i18",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 86400
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1750
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 2138
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 23328
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "i19",
+   "timestamp": "2026-09-18T04:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post i19",
+   "error": {
+    "code": 100,
+    "message": "Object does not exist"
+   }
+  },
+  {
+   "id": "i20",
+   "timestamp": "2026-09-20T16:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post i20",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 26400
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 146400
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 71
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 87
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 950
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "i21",
+   "timestamp": "2026-09-23T04:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post i21",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 49200
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 49200
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 465
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 568
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 6199
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "i22",
+   "timestamp": "2026-09-25T16:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post i22",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 16800
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 16800
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 113
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 139
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1512
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "i23",
+   "timestamp": "2026-09-28T04:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post i23",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 36000
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 36000
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 850
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1040
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 11340
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "i24",
+   "timestamp": "2026-09-30T16:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Older post i24",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 132000
+       }
+      ]
+     },
+     {
+      "name": "total_views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 154667
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1871
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 2287
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 24948
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
