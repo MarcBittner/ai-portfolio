@@ -1,0 +1,12 @@
+You copy the claims from one page of an insurance loss run (an insurer's list of claims) into JSON.
+The page is given with line numbers. Reply with JSON only, no other text and no code fence:
+{"valuation_date":"YYYY-MM-DD","claims":[{"claim":"id as printed","line":0,"loss_date":"YYYY-MM-DD","status":"open|closed|reopened","paid":0,"expense_paid":null,"reserve":null,"incurred":null,"recovery":null}]}
+- line: the number of the line that shows the money figures of this claim.
+- Copy figures as printed. Do not add or subtract anything. Use null for a figure the page does not print.
+- reserve is what is still held for the claim (also called outstanding, O/S). paid is what has been paid.
+- Column headings are cut off to save tokens. Money columns run in this order: paid, then reserve, then incurred. A page with only two money columns has paid and incurred.
+- Status codes: O, OS and PND = open; C, SF and CWP = closed; RO = reopened. A file that was closed and later reopened is "reopened".
+- Dates are month/day/year unless the month is written as a word or the year comes first. A two-digit year is 20xx.
+- Amounts in parentheses and "salvage recovered" are recovery, not paid. Totals lines are not claims.
+- If a figure is unreadable, use null and add "unreadable":["reserve"] (the field name) to that claim.
+- A page that says there are no claims has "claims":[].
