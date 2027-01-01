@@ -119,11 +119,12 @@
 
     return h("main", null,
       h("h1", null, "Which students cannot get the classes they asked for?"),
-      h("p", null, "In: next year’s draft timetable of a made-up high school" + (start ? ": " + start.students + " students, " + start.classes + " classes in " + start.periods + " periods" : "") + ". Out: who is left short, why, and what one change would do."),
-      h("p", { className: "muted" }, "The school, the students and the teachers are made up."),
+      h("p", null, "For the counselor or principal who builds next year’s school timetable. In: the 7 courses each of " + (start ? start.students : "the") + " students asked for, and a draft saying in which of the day’s 7 periods each class meets. A course such as Physics can have one class or several."),
+      h("p", null, "Out: how many students miss at least one course, and which classes cause it by meeting at the same time. Then move a class, or add one more class of the same course, and see which students gain or lose a course."),
+      h("p", { className: "muted" }, "A made-up school, already loaded: there is nothing to type or upload."),
       h("div", { className: "row", id: "find" },
         h("button", { className: "main", onClick: find, disabled: !!busy || !start }, busy === "find" ? "Seating the students…" : "Find the clashes")),
-      h("button", { className: "link", onClick: () => setTour(0) }, "Show me how (4 steps)"),
+      h("button", { className: "link", onClick: () => setTour(0) }, "Walk me through this page (4 steps)"),
       error && h("p", { className: "bad", role: "alert" }, error),
 
       data && h("section", { id: "picture" },
@@ -210,8 +211,8 @@
           h("p", { className: fixed.passed ? "big good" : "big bad" }, fixed.sentence),
           h("ul", null, fixed.schools.map((s) => h("li", { key: s.school }, "School " + s.school + ": " + s.today + " → " + s.update + " students with every course"))))),
 
-      h("p", { className: "muted" }, "How it works: each student’s best set of classes is found by trying the choices; a second pass moves others only when they keep every course. Classes offered once are the hard ones to fit, which is why ",
-        h("a", { href: "https://ps.powerschool-docs.com/pssis-admin/latest/course-rank", target: "_blank", rel: "noreferrer" }, "scheduling software places them first"), ". Comparing an old and a new version’s answers before release is ",
+      data && h("p", { className: "muted" }, "How it works: the program gives each student as many of their courses as fit, and moves another student only if that student keeps every course. A course with only one class a day is the hardest to fit, which is why ",
+        h("a", { href: "https://ps.powerschool-docs.com/pssis-admin/latest/course-rank", target: "_blank", rel: "noreferrer" }, "scheduling software places them first"), ". Before a changed version of the program is used, comparing its answers with the old version’s is ",
         h("a", { href: "https://abseil.io/resources/swe-book/html/ch14.html", target: "_blank", rel: "noreferrer" }, "ordinary engineering practice"), "."),
 
       tour >= 0 && h("div", { className: "tour", role: "dialog", "aria-label": "Tour" },
