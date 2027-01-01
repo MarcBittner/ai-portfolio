@@ -1,0 +1,74 @@
+Workers at a company that ships medical supplies to people at home leave a short note on each order that
+stands still. Read each note and give the one reason the order stands still.
+
+Reasons:
+- signature: the doctor's signature is missing
+- order_date: the order date is missing
+- quantity: the quantity is missing
+- description: the description of the item is missing
+- practitioner: the doctor's name or NPI is missing
+- beneficiary: the patient's name or Medicare ID is missing
+- no_order: no written order has arrived
+- not_reached: we cannot reach the person
+- cost: the price or the person's share is too high
+- elsewhere: the person went to another supplier
+- insurer_wait: the insurer has not decided yet
+- has_supplies: the person still has supplies at home
+- delivery: the address or the stock is the problem
+- unclear: not clear from the note
+
+Use "unclear" when the note does not say the reason, or names two or more different problems.
+Answer with one JSON object only, from note number to reason code, for example {"1": "cost", "2": "unclear"}.
+No other text.
+
+Notes:
+1. Follow-up: tried pt to get new date for call, nothing. Next touch 1 wk.
+2. AM: pending - see prior note. Will look again Mon.
+3. no need to chase the dr, pt is with another co now. See tracker.
+4. amount to ship missing from the order. Next touch 1 wk.
+5. asked the practice twice, order never arrived. Will look again Mon.
+6. Follow-up: called, will follow up.
+7. Checked file. mailbox full, couldn't leave msg. Next touch 1 wk.
+8. Checked file. doctor hasn't sent the order at all. Will look again Mon.
+9. AM: number goes to voicemail.
+10. AM: left vm again. -kept open
+11. AM: not running low yet, asked us to wait.
+12. 2nd pass - only a stamp where the dr should sign, can't use.
+13. 10/3 left vm again. -kept open
+14. number goes to voicemail. Flagged.
+15. won't pay the deductible.
+16. 2nd pass - order came back from dr office, not signed. -kept open
+17. cancelled, using local pharmacy instead.
+18. Follow-up: undated form returned. See tracker.
+19. AM: not interested, has another provider. See tracker.
+20. Per queue review, waiting. Next touch 1 wk.
+21. Checked file. rec'd order unsigned.
+22. Checked file. texted twice, silence. Flagged.
+23. Checked file. still has plenty at home.
+24. 2nd pass - cost concern, on hold. See tracker.
+25. 2nd pass - doctor hasn't sent the order at all. Flagged.
+26. missing order dt. See tracker.
+27. Checked file. didn't pick up. Flagged.
+28. Per queue review, tried pt to get new date for call, nothing.
+29. Fri pm: told us they switched vendors.
+30. 10/3 signed + dated, no quantity. -kept open
+31. Per queue review, rec'd order unsigned.
+32. Fri pm: address came back undeliverable.
+33. can't match order to file, name and MBI blank.
+34. has extra from last delivery.
+35. 10/3 undated form returned. -kept open
+36. AM: order doesn't say what item. Flagged.
+37. Follow-up: number goes to voicemail. Next touch 1 wk.
+38. AM: didn't pick up. Flagged.
+39. 10/3 went with another supplier.
+40. Checked file. stocked up, skip this month. Next touch 1 wk.
+41. Checked file. left vm again. -kept open
+42. Checked file. ID and name missing from rx. See tracker.
+43. AM: no need to chase the dr, pt is with another co now. Will look again Mon.
+44. order date field left empty. Flagged.
+45. Fri pm: phone rings out, no call back. Next touch 1 wk.
+46. Per queue review, moved to competitor.
+47. Fri pm: cancelled, using local pharmacy instead.
+48. 2nd pass - wants to wait until deductible resets.
+49. 10/3 says they have a box and a half left. Flagged.
+50. Follow-up: left vm again. -kept open
