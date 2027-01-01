@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What do we already have on the shelf?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<main>
+<header>
+  <h1>We bought two firms. What do we already have on the shelf?</h1>
+</header>
+
+<section id="start">
+  <p class="lead">Each firm numbers products its own way. So one firm orders goods that already lie on another
+    firm's shelf.</p>
+  <div class="inout">
+    <p><b>Goes in</b> The item lists of our three firms, 1,200 lines.</p>
+    <p><b>Comes out</b> The dollars of this month's order that can wait, and questions for you, biggest money first.</p>
+  </div>
+  <button id="go" class="primary">Put the three lists together</button>
+  <dl>
+    <div><dt>part number</dt><dd>each firm's own number for a product</dd></div>
+    <div><dt>barcode</dt><dd>the number printed on the pack</dd></div>
+    <div><dt>purchase</dt><dd>what the three firms plan to order this month</dd></div>
+  </dl>
+  <p class="small">The three firms, their lists, products, stock, prices and orders are made up. Fixed rules, no AI.</p>
+</section>
+
+<p id="status" role="status"></p>
+
+<div id="result" hidden>
+  <section id="answer" class="answer">
+    <p id="sentence" class="sentence"></p>
+    <p id="upto" class="upto"></p>
+    <p class="small">Before moving goods between firms, look at the expiry date. This page moves nothing and cancels
+      nothing.</p>
+    <div class="row">
+      <button id="tour-start">Show me around</button>
+      <button id="reset">Reset sample data</button>
+    </div>
+  </section>
+
+  <section id="ask">
+    <h2>The open question with the most money</h2>
+    <div id="question"></div>
+    <div id="said"></div>
+  </section>
+
+  <section id="sum">
+    <h2>One product, added up</h2>
+    <p id="example"></p>
+    <p class="small">How every dollar comes about: a firm orders up to eight weeks of use. Where another firm has more
+      than its own eight weeks, those pieces need not be bought. They count at the price of the firm that would have
+      bought them, so a cheaper price elsewhere is never counted as a saving.</p>
+  </section>
+
+  <section id="copylist">
+    <h2>For purchasing: what can wait</h2>
+    <p class="small">Press a product to see its old numbers and why they are one product.</p>
+    <div class="row"><button id="copy">Copy the list</button><span id="copied" class="small"></span></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Product</th><th class="num">Pieces</th><th class="num">Can wait</th></tr></thead>
+      <tbody id="products"></tbody>
+    </table></div>
+    <button id="more"></button>
+  </section>
+
+  <section id="right">
+    <h2>How often the rules are right</h2>
+    <div id="count"></div>
+  </section>
+
+  <section id="closed">
+    <p id="check" class="check"></p>
+    <p id="left" class="small"></p>
+    <details id="workings">
+      <summary>How this was worked out</summary>
+      <div id="how"></div>
+    </details>
+    <p id="took" class="small"></p>
+  </section>
+</div>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Tour">
+  <p id="tour-text"></p>
+  <button id="tour-next" class="primary"></button>
+</div>
+</body>
+</html>
