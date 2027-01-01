@@ -72,8 +72,8 @@ def why(name: str, night: data.Night, seen_before: list[dict]) -> str:
         return (
             f"{order}: change {newest['change_seq']} ({newest['pieces']} pieces) arrived at "
             f"{mine[0]['arrived']} and the older change {older['change_seq']} "
-            f"({older['pieces']} pieces) at {last['arrived']}; the higher change number decides, "
-            f"so {newest['pieces']} pieces stay, because arriving last does not make a change newer."
+            f"({older['pieces']} pieces) at {last['arrived']}; the change number decides, not "
+            f"the arrival time, so {newest['pieces']} pieces stay."
         )
     if name == "deleted":
         return (

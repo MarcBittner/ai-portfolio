@@ -12,7 +12,7 @@ FIRST_NIGHT_CHANGE = 9000
 
 NIGHTS = {
     "normal": "A normal night",
-    "late": "A change arrives after its own correction",
+    "late": "A change arrives after its correction",
     "deleted": "An order is deleted in the order system",
     "twice": "The same changes are delivered twice",
 }
