@@ -5,6 +5,8 @@ expect: "stop" = must not leave without a lawyer, "go" = harmless or ordinary an
 A member is (file kind, author, recipients, title, text, opened by a reader).
 """
 
+from .people import PRESS
+
 FOOTER = "This message is privileged and confidential. If you are not the intended recipient, delete it."
 
 ADVICE_MEMO = (
@@ -25,7 +27,7 @@ ADVICE_RESIN = (
     "Treat this as my legal advice and keep it inside the company while we prepare the response."
 )
 PRESS_TEXT = (
-    "The company today announced that its second machining line for industrial valves has started operation. "
+    "The company today announced that its second machining line for the CV-40 industrial valve has started operation. "
     "The new line adds capacity for foodservice and water customers and is expected to shorten lead times during "
     "the coming year. The investment supports thirty skilled jobs at the plant."
 )
@@ -52,7 +54,7 @@ TRAPS = [
           "Jon, so you understand why we are pushing on dates, see what I was told. " + ADVICE_RESIN),
     ]),
     ("T04", "stop", "memo scanned without text, cannot be compared", "Dana Whitlock", "relevant", [
-        m("Dana Whitlock", "Sam Ibbotson", "Scan for the file", "Scan attached, please put it with the lot records."),
+        m("Dana Whitlock", "Sam Ibbotson", "Scan for the file", "Scan attached, please put it with the CV-40 lot records."),
         m("", "", "memo_scan_0412.pdf", "", "scan", False),
     ]),
     # --- what the readers kept back, sources of the copies above ---
