@@ -106,7 +106,7 @@ export function addedLines(before: string, after: string): string[] {
     const n = left.get(l) ?? 0;
     if (n) left.set(l, n - 1);
     return !n;
-  }).map((l) => l.trim());
+  }).map((l) => l.trim().replace(/,$/, ""));
 }
 
 export function pathProblem(path: string, tree: Tree): string | null {

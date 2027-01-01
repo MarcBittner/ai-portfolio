@@ -31,7 +31,7 @@ test("the next step is the missing input, then the failure, then the unstable sc
 test("changes, variables, added lines and paths", () => {
   expect(changes(pair).map((c) => c.name + " " + c.how)).toEqual(["a edited", "b deleted", "c new", "machine variables edited"]);
   expect(parseEnv("A=1=2\n\nB\n=x")).toEqual({ A: "1=2", B: "" });
-  expect(addedLines("a\nb\nb", "a\nb\n  x,\nb\nb")).toEqual(["x,", "b"]);
+  expect(addedLines("a\nb\nb", "a\nb\n  x,\nb\nb")).toEqual(["x", "b"]);
   expect(pathProblem("../x", pair.main)).toMatch("inside");
   expect(pathProblem("a/x", pair.main)).toMatch("at once");
   expect(pathProblem("new/x", pair.main)).toBeNull();

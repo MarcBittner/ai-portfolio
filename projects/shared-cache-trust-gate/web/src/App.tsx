@@ -217,7 +217,7 @@ export default function App() {
           <h2>Targets</h2>
           <div className="scroll">
             <table className="targets">
-              <thead><tr><th>Target</th><th>Shared cache</th><th>Real run</th><th>May the cache keep it?</th></tr></thead>
+              <thead><tr><th>Target</th><th>May the cache keep it?</th><th>Shared cache</th><th>Real run</th></tr></thead>
               <tbody>
                 {(checked?.targets ?? quick ?? []).map((t) => {
                   const full = checked?.targets.find((c) => c.name === t.name);
@@ -225,16 +225,16 @@ export default function App() {
                   return (
                     <tr key={t.name} className={full && selected === t.name ? "on" : ""} onClick={() => full && pick(t.name)}>
                       <td>{full ? <button className="link" aria-pressed={selected === t.name}>{t.name}</button> : t.name}{t.test && <small> test</small>}</td>
-                      <td>{t.cached ? "passed, from cache" : { ok: "ran, passed", failed: "ran, failed", stopped: "stopped", blocked: "not run" }[t.served.status]}</td>
+                      <td>{keepIt ? <span className={"tag " + keepIt.tone}>{keepIt.text}</span> : "run it to know"}</td>
+                      <td>{t.cached ? "passed, not run" : { ok: "ran, passed", failed: "ran, failed", stopped: "stopped", blocked: "not run" }[t.served.status]}</td>
                       <td>{full ? realCell(full) : "not run yet"}</td>
-                      <td>{keepIt ? <span className={"tag " + keepIt.tone}>{keepIt.text}</span> : "unknown"}</td>
                     </tr>
                   );
                 })}
               </tbody>
             </table>
           </div>
-          {checked && <p className="small">Four builds ran in {checked.seconds} s: main to fill the cache, this change through the cache, and this change twice for real.</p>}
+          {checked && <p className="small">Four builds ran in {checked.seconds} s: main to fill the cache, this change through the cache, and this change twice for real. A target whose two runs differ is run up to three more times to find the cause.</p>}
         </section>
         <section ref={detail} className={stale ? "stale" : ""}>
           {target ? <Detail t={target} /> : (

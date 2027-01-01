@@ -329,7 +329,7 @@ def explain(t: dict) -> str:
             how = "A target it needs never gives the same bytes twice. This result is right for the bytes it was given."
         return f"{how} It read nothing that BUILD does not name, and a second run agreed."
     if verdict == "wrong":
-        end = "It passed in the shared cache. Run for real, it fails: " + t["real"]["message"] \
+        end = "It passed in the shared cache. Run for real, it fails: " + t["real"]["message"] + "." \
             if t["real"]["status"] == "failed" else "The shared cache handed out an old result."
         if t["real"]["status"] == "blocked":
             end = "The shared cache says it passed. Run for real, a target it needs fails first."
