@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "early-birth-claim-check"
+version = "1.0.0"
+description = "Did a pregnancy support program prevent early births, and may each health plan be told so"
+requires-python = ">=3.11"
+dependencies = ["fastapi>=0.115", "uvicorn>=0.30", "pydantic>=2.7"]
+
+[project.optional-dependencies]
+# Used when the image is built, not while it serves.
+build = [
+    "dbt-core>=1.10,<2",
+    "dbt-duckdb>=1.10,<2",
+    "duckdb>=1.1",
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "scikit-learn>=1.5",
+    "statsmodels>=0.14",
+]
+dev = ["early-birth-claim-check[build]", "pytest>=8", "httpx>=0.27", "ruff>=0.6"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+birthcheck = ["static/*", "years.json", "dbt/*.yml", "dbt/models/*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff.lint.per-file-ignores]
+# The two helpers are called inside the same turn of the loop that defines them.
+"src/birthcheck/generator.py" = ["B023"]

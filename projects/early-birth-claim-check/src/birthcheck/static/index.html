@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Did the program prevent early births?</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17222e;--soft:#4d5b69;--line:#d5dde4;--paper:#f6f7f8;--card:#fff;--blue:#1f4e79;--amber:#8a5a00;--gray:#5b6570}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:16px}
+h1{font-size:clamp(1.45rem,4.6vw,2.2rem);line-height:1.15;margin:4px 0 8px}
+h2{font-size:1.15rem;margin:0}
+h3{font-size:1rem;margin:16px 0 6px}
+p{margin:6px 0}
+.soft{color:var(--soft)}
+.small{font-size:.875rem}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--blue);background:#fff;color:var(--blue);padding:8px 16px}
+button.main{background:var(--blue);color:#fff;font-weight:600;font-size:1.05rem;padding:12px 22px;margin:8px 0}
+button:disabled{opacity:.6;cursor:progress}
+.claims{display:grid;gap:8px;grid-template-columns:repeat(3,1fr);margin:6px 0;padding:0;list-style:none}
+.claims li{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.claims b{display:block}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.admit{border-left:5px solid var(--gray)}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{font-weight:600;padding:0;margin-bottom:6px}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.choices label{border:1px solid var(--line);border-radius:8px;padding:8px 12px;display:flex;gap:8px;align-items:center;cursor:pointer}
+.choices label:has(input:checked){border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.verdict{display:inline-block;border-radius:6px;padding:3px 10px;font-weight:700;border:2px solid}
+.send .verdict{border-color:var(--blue);color:var(--blue)}
+.hold .verdict{border-color:var(--amber);color:var(--amber)}
+.early .verdict{border-color:var(--gray);color:var(--gray);border-style:dashed}
+.head{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.figures{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+.figures div{border-top:2px solid var(--line);padding-top:6px;min-width:0}
+.figures b{display:block;font-size:1.3rem}
+.say{background:var(--paper);border-radius:8px;padding:10px 12px}
+.held{border:1px solid var(--amber);border-radius:8px;padding:10px 12px;margin-top:10px}
+details{margin-top:8px}
+summary{cursor:pointer;color:var(--blue)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:.875rem;margin-top:6px}
+th,td{border-bottom:1px solid var(--line);padding:5px 10px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+.picture{margin-top:10px}
+.mother{margin:10px 0}
+.track{position:relative;height:28px;background:#fff;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.before{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(45deg,#d3d7db,#d3d7db 5px,#e4e7ea 5px,#e4e7ea 10px)}
+.mark{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px}
+.joinmark{background:var(--blue)}
+.birthmark{background:var(--ink);width:10px;height:10px;top:8px;bottom:auto;border-radius:50%;margin-left:-5px}
+.axis{position:relative;height:18px;font-size:.75rem;color:var(--soft)}
+.axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.now{outline:3px solid var(--blue);outline-offset:2px}
+#tour{position:sticky;bottom:8px;background:var(--ink);color:#fff;border-radius:10px;padding:12px 14px;margin:12px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;z-index:2}
+#tour p{margin:0;flex:1 1 240px}
+#tour button{border-color:#fff}
+footer{font-size:.875rem;color:var(--soft);margin:18px 0}
+a{color:var(--blue);overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media (max-width:700px){
+  main{padding:12px}
+  .claims{grid-template-columns:1fr;gap:5px}
+  .claims li{padding:5px 10px;display:flex;flex-wrap:wrap;gap:0 10px;font-size:.9rem}
+  .figures{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Did the program prevent early births? Check before reporting.</h1>
+  <p>Goes in: last year's births in three health plans, and who joined a pregnancy support program, in which week. Comes out: whether each plan's report may be sent.</p>
+  <p class="small soft">An early birth is a birth before week 37 of pregnancy. The program, plans, mothers, births and costs are all made up.</p>
+  <button class="main" id="go">Check the three reports</button>
+  <p id="error" role="alert" hidden></p>
+  <div id="start">
+    <h3>What last quarter's reports said</h3>
+    <ul class="claims" id="claims"></ul>
+  </div>
+
+  <div id="results" hidden>
+    <div class="box admit">Mothers who choose to join may differ in ways nobody wrote down. A comparison like this cannot rule that out; a lottery for places could.</div>
+    <div class="box" id="choice">
+      <fieldset>
+        <legend>From when does a mother count as a member?</legend>
+        <div class="choices">
+          <label><input type="radio" name="from" value="signup"> When she signs up</label>
+          <label><input type="radio" name="from" value="first_talk"> After her first talk with a care worker</label>
+          <label><input type="radio" name="from" value="third_talk"> After her third talk</label>
+        </div>
+      </fieldset>
+      <p class="small soft">One choice for all three plans: no report can pick the definition that suits it.</p>
+      <p id="moved" aria-live="polite"></p>
+      <button id="reset">Reset sample data</button>
+    </div>
+    <p class="small">Each new member is set beside one similar mother of the same plan, still pregnant on the same day of pregnancy and not a member by then. Some of those join later, which makes the program look a little smaller, not larger. "Likely between" is a 95% range: how far chance alone could move the figure.</p>
+    <div id="plans"></div>
+    <div class="box" id="count">
+      <h2>How often is this check wrong?</h2>
+      <p id="countline"></p>
+      <details><summary>See the counts</summary><div class="scroll" id="counttable"></div></details>
+    </div>
+  </div>
+
+  <div id="tour" hidden><p id="tourtext"></p><button id="next">Next</button></div>
+
+  <footer>
+    <p>Counting time before a mother could join as if the program had covered it is a known error. In one published study of antibiotics in pregnancy, compared week by week the risk of early birth was 1.11 times as high (1.06 to 1.15); with the error it came out as 0.90 (0.86 to 0.94), so the drug seemed to protect. <a href="https://pubmed.ncbi.nlm.nih.gov/36805380/" rel="noopener">Caniglia and others, Epidemiology 2023</a>.</p>
+  </footer>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num = n => Math.round(n).toLocaleString("en-US");
+const one = n => n.toFixed(1);
+const money = n => "$" + num(Math.abs(n));
+const moreLess = (n, f) => f(n) + (n < 0 ? " less" : " more");
+const span = (low, high) => high <= 0 ? `${money(high)} to ${money(low)} less`
+  : low >= 0 ? `${money(low)} to ${money(high)} more` : `${money(low)} less to ${money(high)} more`;
+let start = null, step = 0, asked = 0;
+
+async function json(url, options) {
+  const response = await fetch(url, options);
+  if (!response.ok) throw new Error("The server answered " + response.status);
+  return response.json();
+}
+
+function fail(error) {
+  $("error").hidden = false;
+  $("error").textContent = "Could not load the check. " + error.message + ". Press the button to try again.";
+  $("go").hidden = false;
+  $("go").disabled = false;
+}
+
+function claimRows() {
+  $("claims").innerHTML = Object.entries(start.claims).map(([plan, c]) =>
+    `<li><b>Plan ${esc(plan)}</b><span>said: ${esc(c.words)} among members</span></li>`).join("");
+}
+
+const at = week => (100 * (week - 8) / (42 - 8)) + "%";
+
+function mothers(m) {
+  if (!m) return "";
+  const row = (title, birth, joined) => `<div class="mother"><div class="small">${esc(title)}</div>
+    <div class="track">${joined ? `<div class="before" style="width:${at(joined)}"></div>` : ""}
+    <div class="mark joinmark" style="left:${at(m.joined)}"></div><div class="mark birthmark" style="left:${at(birth)}"></div></div></div>`;
+  return `<div class="picture" id="picture"><h3>Three mothers of plan B</h3>
+    <p class="small">Blue line: week ${m.joined}, when mother 1 joined. Dot: the birth. Striped: before joining, could not count for the program.</p>
+    ${row(`Mother 1, a member: joined in week ${m.joined}, birth in week ${m.member_birth}`, m.member_birth, m.joined)}
+    ${row(`Mother 2, last quarter's comparison: never joined, birth in week ${m.old_birth}, before mother 1 was a member`, m.old_birth)}
+    ${row(`Mother 3, this comparison: still pregnant when mother 1 joined, birth in week ${m.new_birth}`, m.new_birth)}
+    <div class="axis">${[8, 16, 24, 32, 40].map(w => `<span style="left:${at(w)}">${w === 8 ? "" : "week " + w}</span>`).join("")}</div></div>`;
+}
+
+function planCard(r, result) {
+  const c = r.cost, t = r.tally, pair = k => `${num(t[k].members)} members, ${num(t[k].others)} similar mothers`;
+  const held = r.held ? `<div class="held"><p><b>Last quarter's report said:</b> ${esc(r.held.said)}.</p>
+    <p><b>Why it does not hold:</b> ${esc(r.held.why)}</p><p><b>Next:</b> ${esc(r.held.next)}</p></div>` : "";
+  return `<section class="box ${esc(r.verdict)}" id="plan-${esc(r.plan)}">
+    <div class="head"><h2>Plan ${esc(r.plan)}</h2><span class="verdict">${esc(r.label)}</span></div>
+    <div class="figures">
+      <div><span class="small soft">Members compared</span><b>${num(r.pairs)}</b></div>
+      <div><span class="small soft">Births before week 37, per 100</span><b>${one(r.members_per_100)} vs ${one(r.others_per_100)}</b><span class="small">members vs similar mothers</span></div>
+      <div><span class="small soft">Difference per 100 births</span><b>${one(Math.abs(r.diff))} ${r.diff < 0 ? "fewer" : "more"}</b><span class="small">likely ${esc(r.range_words)}</span></div>
+      <div><span class="small soft">Cost per birth, program fee included</span><b>${moreLess(c.diff, money)}</b><span class="small">likely ${span(c.low, c.high)}</span></div>
+    </div>
+    <div class="say"><span class="small soft">The sentence that may go to plan ${esc(r.plan)}</span><p>${esc(r.sentence)}</p></div>
+    ${held}
+    ${r.plan === "B" && r.held ? mothers(result.mothers) : ""}
+    <details><summary>Who was counted apart, and how alike the groups are</summary>
+      <ul class="small">
+        <li>Pregnancies that ended before week 20, with our sympathy to these mothers; not counted as early births: ${pair("ended_before_20")}.</li>
+        <li>Left the plan before the birth, so the outcome is not known: ${pair("not_known")}.</li>
+        <li>Members for whom no similar mother was found: ${num(r.no_partner)}.</li>
+        <li>Members who joined before week 8, after week 36 or while not covered, so not compared: ${num(r.outside)}.</li>
+        <li>Cost counts only births at least 90 days old, on both sides. Large bills are not cut off. The fee is ${money(start.fee)} a member.</li>
+      </ul>
+      <div class="scroll"><table><tr><th>Known before that week</th><th>Gap left (limit 0.1)</th></tr>
+      ${r.balance.map(b => `<tr><td>${esc(b.feature)}</td><td>${b.gap.toFixed(3)}</td></tr>`).join("")}</table></div>
+    </details>
+  </section>`;
+}
+
+function counts(c) {
+  $("countline").textContent = `We made 200 invented years of a plan like A where the program does nothing, and 200 where it helps. `
+    + `This check sent a gain that was not there in ${c.sent_wrongly} of the first 200, found the gain in ${c.found} of the second 200, `
+    + `and its range held the true figure in ${c.range_held} of ${c.all_years}. Last quarter's way sent a gain that was not there in `
+    + `${c.last_quarter_sent_wrongly} of the first 200.`;
+  $("counttable").innerHTML = `<table><tr><th>Invented years</th><th>Count</th><th>Out of</th></tr>
+    <tr><td>Program does nothing: gain sent by this check</td><td>${c.sent_wrongly}</td><td>${c.nothing_years}</td></tr>
+    <tr><td>Program does nothing: gain sent by last quarter's way</td><td>${c.last_quarter_sent_wrongly}</td><td>${c.nothing_years}</td></tr>
+    <tr><td>Program helps: gain found</td><td>${c.found}</td><td>${c.helps_years}</td></tr>
+    <tr><td>All years: range held the true figure</td><td>${c.range_held}</td><td>${c.all_years}</td></tr></table>
+    <p class="small">In the years where it helps, the true gain averaged ${one(Math.abs(c.true_gain))} fewer in 100.</p>`;
+}
+
+async function check(memberFrom) {
+  const mine = ++asked;
+  const result = await json("/api/check", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({member_from: memberFrom})});
+  if (mine !== asked) return;
+  document.querySelector(`input[value="${result.member_from}"]`).checked = true;
+  $("moved").textContent = result.moved;
+  $("plans").innerHTML = result.plans.map(r => planCard(r, result)).join("");
+  counts(result.counts);
+  $("error").hidden = true;
+  if (step) showStep();
+}
+
+const TOUR = [
+  ["plans", "Read the three verdicts. Each plan has one sentence that may go to it."],
+  ["picture", "Plan B: three mothers show why last quarter's gain does not hold. The first comparison had time to give birth early before anyone could join."],
+  ["choice", "Change when a mother counts as a member. All three plans follow together."],
+  ["count", "Before trusting a verdict, see how often this check was wrong on invented years where the truth is known."],
+];
+
+function showStep() {
+  document.querySelectorAll(".now").forEach(e => e.classList.remove("now"));
+  if (!step) { $("tour").hidden = true; return; }
+  const [id, text] = TOUR[step - 1];
+  const target = $(id) || $("plan-B");
+  $("tour").hidden = false;
+  $("tourtext").textContent = `Step ${step} of ${TOUR.length}. ${text}`;
+  $("next").textContent = step === TOUR.length ? "Close" : "Next";
+  target.classList.add("now");
+  return target;
+}
+
+$("go").addEventListener("click", async () => {
+  $("go").disabled = true;
+  try {
+    if (!start) { start = await json("/api/start"); claimRows(); }
+    await check(start.default);
+    $("go").hidden = true;
+    $("start").hidden = true;
+    $("results").hidden = false;
+    step = 1;
+    showStep();
+    $("results").scrollIntoView({behavior: "smooth"});
+  } catch (error) { fail(error); }
+});
+
+$("next").addEventListener("click", () => {
+  step = step === TOUR.length ? 0 : step + 1;
+  const target = showStep();
+  if (target) target.scrollIntoView({behavior: "smooth", block: "start"});
+});
+
+document.querySelectorAll('input[name="from"]').forEach(input =>
+  input.addEventListener("change", () => check(input.value).catch(fail)));
+
+$("reset").addEventListener("click", () => {
+  asked++;
+  step = 0;
+  showStep();
+  $("results").hidden = true;
+  $("start").hidden = false;
+  $("go").hidden = false;
+  $("go").disabled = false;
+  $("error").hidden = true;
+  window.scrollTo(0, 0);
+});
+
+json("/api/start").then(data => { start = data; claimRows(); }).catch(fail);
+</script>
+</body>
+</html>
