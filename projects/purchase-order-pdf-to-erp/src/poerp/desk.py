@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS orders(tenant TEXT, key TEXT, record TEXT, PRIMARY KE
 CREATE TABLE IF NOT EXISTS log(id INTEGER PRIMARY KEY, tenant TEXT, entry TEXT);
 """
 MAX_ORDERS = 30
+MAX_VISITS = 300
 
 
 def line_changes(old: dict, new: dict) -> list[str]:
@@ -76,6 +77,7 @@ class Desk:
     def _log(self, tenant: str, outcome: dict) -> dict:
         with self.db:
             self.db.execute("INSERT INTO log(tenant, entry) VALUES (?,?)", (tenant, json.dumps(outcome)))
+        self._drop_old_visits()
         return outcome
 
     # the flow
@@ -172,6 +174,12 @@ class Desk:
             self._evaluate(tenant, record)
             self._post(tenant, record)
             return record
+
+    def _drop_old_visits(self) -> None:
+        rows = self.db.execute("SELECT tenant FROM log GROUP BY tenant ORDER BY MAX(id) DESC LIMIT -1 OFFSET ?",
+                               (MAX_VISITS,)).fetchall()
+        for (tenant,) in rows:
+            self.reset(tenant)
 
     def reset(self, tenant: str) -> None:
         with self.lock:

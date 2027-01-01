@@ -19,9 +19,10 @@ import pypdfium2 as pdfium
 
 from . import model
 from .data import CUSTOMERS
+from .pdfgen import PDFIUM_LOCK
 
-# pdfium must not be used from two threads at once.
-PDFIUM_LOCK = threading.Lock()
+# One OCR run at a time keeps the memory bounded.
+OCR_LOCK = threading.Lock()
 OCR_DPI = 300
 SURE = 60
 
@@ -49,7 +50,7 @@ def render_png(pdf: bytes, page: int, dpi: int = 100) -> bytes:
         finally:
             document.close()
     out = io.BytesIO()
-    image.save(out, "PNG", optimize=True)
+    image.save(out, "PNG")
     return out.getvalue()
 
 
@@ -63,11 +64,12 @@ def page_count(pdf: bytes) -> int:
 
 
 def _ocr(pdf: bytes, page: int) -> list[dict]:
-    png = render_png(pdf, page, OCR_DPI)
-    done = subprocess.run(
-        ["tesseract", "stdin", "stdout", "--psm", "4", "-l", "eng", "tsv"],
-        input=png, capture_output=True, timeout=60, check=True, env={**os.environ, "OMP_THREAD_LIMIT": "1"},
-    )
+    with OCR_LOCK:
+        png = render_png(pdf, page, OCR_DPI)
+        done = subprocess.run(
+            ["tesseract", "stdin", "stdout", "--psm", "4", "-l", "eng", "tsv"],
+            input=png, capture_output=True, timeout=60, check=True, env={**os.environ, "OMP_THREAD_LIMIT": "1"},
+        )
     scale = 72 / OCR_DPI
     words = []
     for row in done.stdout.decode("utf-8", "replace").splitlines()[1:]:
@@ -237,19 +239,16 @@ def parse(source: str, pages: list) -> dict:
 
 
 @functools.lru_cache(maxsize=64)
-def _read_cached(pdf: bytes, gateway: str) -> dict:
+def _by_rules(pdf: bytes, ocr: str | None) -> tuple[dict, list]:
+    """`ocr` is part of the key: a scan held while tesseract was missing must not stay held."""
     source, pages = _pages(pdf)
     if source == "none":
-        return {**_empty(source, len(pages)), "problem": "no_text"}
-    doc = parse(source, pages)
-    if doc["problem"] == "layout" and gateway:
-        doc = model.read_unknown_layout(doc, pages, _value)
-    return doc
+        return {**_empty(source, len(pages)), "problem": "no_text"}, pages
+    return parse(source, pages), pages
 
 
 def read(pdf: bytes) -> dict:
-    gateway = os.environ.get("LLM_GATEWAY_URL", "")
-    # A scan read while tesseract is missing must not be served from the cache later.
-    if not shutil.which("tesseract"):
-        return _read_cached.__wrapped__(pdf, gateway)
-    return _read_cached(pdf, gateway)
+    doc, pages = _by_rules(pdf, shutil.which("tesseract"))
+    if doc["problem"] == "layout" and os.environ.get("LLM_GATEWAY_URL"):
+        return model.read_unknown_layout(doc, pages, _value)
+    return doc

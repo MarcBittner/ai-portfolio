@@ -4,7 +4,10 @@ The same order always gives the same bytes, so a mail sent again has the same fi
 """
 
 import datetime as dt
+import functools
 import io
+import json
+import threading
 from decimal import Decimal
 
 import pypdfium2 as pdfium
@@ -15,6 +18,8 @@ from reportlab.pdfgen import canvas
 from .data import CATALOG, CUSTOMERS, XREF
 
 WIDTH, HEIGHT = 612, 792
+# pdfium must not be used from two threads at once.
+PDFIUM_LOCK = threading.Lock()
 
 # layout: columns as (field, heading, x, alignment). A right-aligned column ends at x.
 COLUMNS = {
@@ -135,11 +140,13 @@ def _write(order: dict) -> bytes:
 
 def _scan(data: bytes) -> bytes:
     """Turn every page into a slightly tilted gray picture, which has no text layer."""
-    source = pdfium.PdfDocument(data)
+    with PDFIUM_LOCK:
+        source = pdfium.PdfDocument(data)
+        images = [page.render(scale=200 / 72, grayscale=True).to_pil().convert("L") for page in source]
+        source.close()
     buffer = io.BytesIO()
     c = canvas.Canvas(buffer, pagesize=(WIDTH, HEIGHT), invariant=1)
-    for page in source:
-        image = page.render(scale=200 / 72, grayscale=True).to_pil().convert("L")
+    for image in images:
         image = image.rotate(0.15, resample=Image.Resampling.BICUBIC, fillcolor=255).point(lambda v: 30 + v * 215 // 255)
         jpeg = io.BytesIO()
         image.save(jpeg, "JPEG", quality=75)
@@ -147,10 +154,17 @@ def _scan(data: bytes) -> bytes:
         c.drawImage(ImageReader(jpeg), 0, 0, WIDTH, HEIGHT)
         c.showPage()
     c.save()
-    source.close()
     return buffer.getvalue()
 
 
-def make_pdf(order: dict) -> bytes:
+@functools.lru_cache(maxsize=32)
+def _made(spec: str) -> bytes:
+    order = json.loads(spec)
+    order["amounts"] = {int(k): v for k, v in order.get("amounts", {}).items()}
     data = _write(order)
     return _scan(data) if order.get("scanned") else data
+
+
+def make_pdf(order: dict) -> bytes:
+    # JSON turns the integer keys of `amounts` into text, so they are turned back.
+    return _made(json.dumps(order, sort_keys=True))
