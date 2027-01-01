@@ -156,7 +156,7 @@ class Service:
             with self.traffic:
                 if self.ready and not self.closed.is_set():
                     self._tick()
-            if len(self.accepted) > 600 and self.lock.acquire(blocking=False):
+            if len(self.accepted) > 3000 and self.lock.acquire(blocking=False):
                 try:
                     self.rebuild()
                 finally:

@@ -84,6 +84,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(409, {"error": "The service is still starting. Try again in a few seconds."})
         run = self.service.claim(data.get("kind"), data.get("weakness") or False, data.get("when", 3))
         if run is None:
+            last = self.service.run_data
+            if last is None or last["done"]:  # nobody's drill: the service is being put back as new
+                return self.send(409, {"error": "The service is being reset. Try again in a few seconds."})
             return self.send(409, {"error": "Another drill is running. Yours can start when it ends."})
         threading.Thread(target=self.service.execute, args=(run,), daemon=True).start()
         self.send(202, {"run": run["id"]})
