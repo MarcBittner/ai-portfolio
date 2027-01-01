@@ -53,13 +53,13 @@ def timeline():
                  "A storage key opens every file and carries no user name."),
         "oauth": ("Read files with its own sign-in",
                   f"{_reads(f['oauth']['rows'])}. Same account, from the intruder's addresses."),
-        "token": ("The same sign-in token showed up at a second address",
+        "token": ("The same sign-in pass showed up at a second address",
                   (f"{_reads(f['token']['rows'])}, from {', '.join(_addresses(f['token']['rows']))}. "
-                  "Same token, so counted as the same actor.")),
+                  "A sign-in token is the pass the cloud hands out after sign-in: same pass, same actor.")),
         "key": ("Read files with a storage key",
                 (f"{_reads(f['key']['rows'])}. No user name in these rows: they are tied to the intruder "
                 "by address, after the account listed the keys.")),
-        "sas": ("A signed link was used from two addresses",
+        "sas": ("A signed link (a web address that itself opens a file) was used from two addresses",
                 f"{_reads(f['sas']['rows'])}. One link, so the new address belongs to the same actor."),
         "unknown": ("Cannot be told from these logs: counted as reached",
                     (f"{_reads(f['unknown']['rows'])}, by key or signed link, from "
