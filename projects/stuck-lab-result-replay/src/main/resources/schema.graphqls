@@ -1,0 +1,42 @@
+"The incident of one visitor. Counts and positions come from the broker, the database and the consumer's log."
+type Query {
+  incident(session: ID!): Incident
+}
+
+type Mutation {
+  "Starts a new incident in place of the previous one."
+  open(fault: Fault!, previous: ID): Opened!
+  "Runs the repair that fits the cause found. Does nothing while no cause is found."
+  repair(session: ID!): Incident
+}
+
+enum Fault { BAD_RECORD CONSUMER_DIES SLOW_DATABASE }
+
+type Opened { session: ID busy: String }
+
+type Incident {
+  phase: String!
+  cause: String!
+  canRepair: Boolean!
+  since: String
+  waiting: Int!
+  stuckPartitions: [Int!]!
+  partitions: [Partition!]!
+  history: [Sample!]!
+  record: FailedRecord
+  blocker: Blocker
+  exitCode: Int
+  evidence: Evidence
+  aside: [Aside!]
+  proof: Proof
+  runbook: [Step!]
+}
+
+type Partition { partition: Int! lag: Int! committed: Int! stuck: Boolean! }
+type Sample { time: String! lag: [Int!]! }
+type FailedRecord { correlationId: String! partition: Int! offset: Int! field: String! expected: String! found: String! body: String }
+type Blocker { application: String! state: String! seconds: Int! }
+type Evidence { query: String! matches: Int! lines: [String!]! follow: String followMatches: Int }
+type Aside { messageId: String! member: String! partition: Int! offset: Int! reason: String! }
+type Proof { sent: Int! stored: Int! setAside: Int! held: Int! redelivered: Int! doubles: Int! missing: Int! balanced: Boolean! }
+type Step { title: String! text: String! }

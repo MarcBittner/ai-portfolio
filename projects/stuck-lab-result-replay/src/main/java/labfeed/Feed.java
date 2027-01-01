@@ -182,6 +182,25 @@ final class Feed {
         }
     }
 
+    /** The one record at this position, as it sits in the topic. */
+    String read(int partition, long offset) {
+        var at = new TopicPartition(topic, partition);
+        try (var reader = new KafkaConsumer<>(Map.of("bootstrap.servers", bootstrap, "enable.auto.commit", false),
+                new StringDeserializer(), new StringDeserializer())) {
+            reader.assign(List.of(at));
+            reader.seek(at, offset);
+            long deadline = System.nanoTime() + Duration.ofSeconds(5).toNanos();
+            while (System.nanoTime() < deadline) {
+                for (var r : reader.poll(Duration.ofMillis(200))) {
+                    if (r.offset() == offset) {
+                        return r.value();
+                    }
+                }
+            }
+            return null;
+        }
+    }
+
     void delete(String session) {
         delete();
         try {
