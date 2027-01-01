@@ -37,7 +37,8 @@ function showAgreed() {
 function showInstruction() {
   const w = start.wordings.find((x) => x.key === $("wording").value);
   $("instruction").replaceChildren(...w.parts.map((part, i) => (i ? h("mark", {}, part) : part)));
-  $("recorded").textContent = `Version ${w.version}. Marked words were added to the first version. `
+  const added = w.parts.length > 1 ? "The highlighted words were added to the first version. " : "";
+  $("recorded").textContent = `Version ${w.version}. ${added}`
     + `The AI's marks were recorded on ${nice(start.recorded.recorded_on)} with `
     + `${start.recorded.model}. The draw, the sums, the answer and the statement are made now.`;
   showHard();

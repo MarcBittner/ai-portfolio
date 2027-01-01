@@ -1,6 +1,6 @@
 # Check the instruction before the AI sorts the mails
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://ai-review-instruction-check-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://ai-review-instruction-check.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -9,7 +9,7 @@
 
 In a lawsuit an AI can sort the mails, but a lawyer has to sign for the result. This app tests the written instruction to the AI on a random sample and says "Stop" or "good enough", with the reason.
 
-**Live demo: [ai-review-instruction-check-demo.tanglement.dev](https://ai-review-instruction-check-demo.tanglement.dev)**
+**Live demo: [ai-review-instruction-check.demo.tanglement.ai](https://ai-review-instruction-check.demo.tanglement.ai)**
 
 The dispute, the people, all 600 mails and all figures are invented.
 
@@ -66,11 +66,11 @@ The first recordings lay too close together, so the mails were made harder and a
 
 ## Who runs it this way
 
-These pages could not be opened from where this was built. What is said here rests on search excerpts, so check the originals.
+Each page was opened on 1 January 2027.
 
 - [A court order on review validation](https://cloudninedisco.wpengine.com/wp-content/uploads/2018/07/In-re-Broiler-Chicken-Antitrust-Litig._2018-07-19-20_22_07-0400.pdf): a sample read by people, and recall as one sign, not the only one. Made for one case.
-- A widely used review product checks its instruction in three phases, [develop, validate, apply](https://help.relativity.com/RelativityOne/Content/Relativity/aiR_for_Review/aiR_for_Review_prompt_criteria_validation.htm). Here: write the wording, check it on a sample, then use it on everything. It also names [unexplained code words](https://help.relativity.com/RelativityOne/Content/Relativity/aiR_for_Review/Developing_prompt_criteria.htm) as a source of error. It does not run here.
-- [US rule 26(g)](https://www.law.cornell.edu/rules/frcp/rule_26), [Practice Direction 57AD](https://www.justice.gov.uk/courts/procedure-rules/civil/rules/part-57a-business-and-property-courts/practice-direction-57ad-disclosure-in-the-business-and-property-courts) and [GDPR article 48](https://gdpr-info.eu/art-48-gdpr/): the statement's paragraph for each place.
+- A widely used review product checks its instruction in three phases, [develop, validate, apply](https://help.relativity.com/RelativityaiR/Content/Relativity/aiR_Review/aiR_Review_prompt_criteria_validation.htm). Here: write the wording, check it on a sample, then use it on everything. It also names [unexplained code words](https://help.relativity.com/RelativityaiR/Content/Relativity/aiR_Review/Revising_the_prompt_criteria.htm) as a source of error. It does not run here.
+- [US rule 26(g)](https://www.law.cornell.edu/rules/frcp/rule_26), [Practice Direction 57AD](https://www.justice.gov.uk/courts/procedure-rules/civil/rules/part-57a-business-and-property-courts/practice-direction-57ad-disclosure-in-the-business-and-property-courts) and GDPR articles [5](https://gdpr-info.eu/art-5-gdpr/), [48](https://gdpr-info.eu/art-48-gdpr/) and [49](https://gdpr-info.eu/art-49-gdpr/): the statement's paragraph for each place.
 
 The agreed levels and sample sizes are ours and come from none of these. This is no legal advice and no court has looked at it.
 

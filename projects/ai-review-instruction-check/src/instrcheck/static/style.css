@@ -31,6 +31,7 @@ td, th { border: 1px solid var(--line); padding: 5px 7px; text-align: left; vert
 .mails button { display: block; width: 100%; text-align: left; color: var(--ink);
   border-color: var(--line); margin: 0 0 4px; }
 #paper { background: var(--paper); border: 1px solid var(--line); padding: 16px; overflow-wrap: anywhere; }
+#paper h2 { color: var(--ink); }
 #paper .stop { color: var(--stop); font-weight: 700; font-size: 1.15rem; }
 .instruction { background: var(--paper); border: 1px solid var(--line); padding: 10px; }
 mark { background: #ffe58a; }

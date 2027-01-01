@@ -33,8 +33,8 @@ PLACES = {
         "not by itself enough (Article 48). The transfer needs its own ground, for example Article "
         "49(1)(e) for legal claims. Ground for this transfer, for the lawyer to fill in: "
         "______________. This statement is incomplete until then. "
-        "https://www.legislation.gov.uk/eur/2016/679/article/5 https://gdpr-info.eu/art-48-gdpr/ "
-        "https://www.edpb.europa.eu/sites/edpb/files/files/file1/edpb_guidelines_2_2018_derogations_en.pdf",
+        "https://gdpr-info.eu/art-5-gdpr/ https://gdpr-info.eu/art-48-gdpr/ "
+        "https://gdpr-info.eu/art-49-gdpr/",
         "signer": "Signature of the responsible lawyer (incomplete until the ground is filled in)",
     },
 }

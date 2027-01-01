@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
-from instrcheck import wordings  # noqa: E402
+from instrcheck import wordings
 
 DATA = ROOT / "src" / "instrcheck" / "data"
 BATCH = 40
