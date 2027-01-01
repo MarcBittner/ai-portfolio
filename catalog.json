@@ -12398,5 +12398,10 @@
     "name": "next-dollar-budget-plan",
     "tag": "Three online brands share one ad budget. Ad platforms can count a sale twice, or claim buyers who would have come anyway.",
     "url": "https://next-dollar-budget-plan.demo.tanglement.ai"
+  },
+  {
+    "name": "bad-gauge-order-trace",
+    "tag": "A plant finds that its test gauge was reading too low. This app finds the orders whose instruments need a second test, and which the customer already has.",
+    "url": "https://bad-gauge-order-trace.demo.tanglement.ai"
   }
 ]

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A reference gauge read wrong: which orders?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="web/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>A reference gauge read wrong. Which orders does that affect?</h1>
+    <p class="lead">A plant checks each new pressure instrument against a gauge before it ships.
+      At its yearly check one gauge was found reading too low, and nobody knows since which day.
+      Some instruments it passed may in truth be off by more than their allowed error.</p>
+    <dl class="words">
+      <div><dt>Reference gauge</dt><dd>the trusted gauge every new instrument is compared with</dd></div>
+      <div><dt>Calibration</dt><dd>the yearly check of that gauge against a more exact one</dd></div>
+    </dl>
+    <p class="io"><b>Goes in:</b> half a year of made-up test records, orders and shipments.<br>
+      <b>Comes out:</b> the orders whose instruments need a second test.</p>
+    <button id="find" class="primary">Find the orders</button>
+    <p class="small">All data is made up.</p>
+    <p id="error" class="error" role="alert" hidden></p>
+  </header>
+
+  <div id="results" hidden>
+    <aside id="tour" hidden><span id="tour-text"></span> <button id="tour-close" class="link">Skip the tour</button></aside>
+
+    <section aria-live="polite">
+      <p id="sentence"></p>
+      <p id="apart"></p>
+      <p id="paper" class="small"></p>
+    </section>
+
+    <section>
+      <fieldset id="choices">
+        <legend>Since when do we doubt the gauge?</legend>
+      </fieldset>
+      <p id="day"></p>
+      <div class="box"><table id="compare"></table></div>
+      <p class="small">The first choice costs the most work and misses the least. The last is the other way round.
+        "Bad ones let go" is counted on practice cases with a known answer, further down.</p>
+    </section>
+
+    <section>
+      <h2>Orders touched, those already with the customer first</h2>
+      <div class="box"><table id="orders"></table></div>
+      <button id="more" class="plain" hidden></button>
+      <details id="apart-list"><summary>Instruments that block no order</summary><div></div></details>
+      <p id="by-stand" class="note"></p>
+      <p id="whole" class="small"></p>
+      <details id="reports">
+        <summary>Two reports used these readings.</summary>
+        <div class="box"><table id="report-table"></table></div>
+        <p class="small">The raw readings are never changed and nothing is deleted. The doubt is a new version of the
+          cleaned table, and each report as it was sent can still be read from the old version.</p>
+      </details>
+      <button id="copy" class="plain">Copy note for the quality manager</button>
+      <p id="copied" class="small" role="status">Nothing is sent to a customer. That decision belongs to others.</p>
+      <textarea id="note" rows="12" readonly hidden aria-label="Note for the quality manager"></textarea>
+    </section>
+
+    <section>
+      <p class="small">The Spark job, which prepared the tables, ran when this page was built. The search runs now, at each press.</p>
+      <details id="practice"><summary>How far the choice of day can be trusted: 100 practice cases</summary>
+        <div></div></details>
+      <details id="sql"><summary>The SQL that answers the question</summary><pre></pre></details>
+      <details id="spark"><summary>The Spark job that made the tables</summary><pre></pre></details>
+    </section>
+
+    <footer><button id="reset" class="plain">Reset sample data</button></footer>
+  </div>
+</main>
+<script src="web/app.js"></script>
+</body>
+</html>
