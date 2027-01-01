@@ -9,7 +9,7 @@ from helpers import browser_run
 
 WAITS = SETUP["waits_ms"]
 needs_node = pytest.mark.skipif(not node(), reason="node is not installed")
-COMPILER = shutil.which("clang++") or shutil.which("g++")
+COMPILER = shutil.which("g++")  # it ships the address checker; not every clang install does
 
 # States and reasons as the flight software numbers them.
 COMING_DOWN, SLOWING, HOLDING, SLOW_LANDING, ON_GROUND = range(5)
