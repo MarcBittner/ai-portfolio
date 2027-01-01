@@ -17,7 +17,7 @@ def test_a_name_date_number_or_product_outside_the_facts_is_caught(desk):
 
 @pytest.mark.parametrize("setting", SETTINGS)
 def test_a_shown_draft_is_the_recorded_one_or_says_why_not(desk, monkeypatch, setting):
-    monkeypatch.delenv("LLM_GATEWAY_URL", raising=False)
+    monkeypatch.delenv("DRAFT_MODEL_URL", raising=False)
     for firm in desk.firm_names:
         written = draft.write(desk.propose(firm, setting))
         assert written["source"] == "recorded" and not written["refused"], firm
@@ -36,14 +36,14 @@ def test_at_least_three_recorded_drafts_really_fail(desk):
 
 
 def test_a_refused_draft_is_not_shown(desk, monkeypatch):
-    monkeypatch.delenv("LLM_GATEWAY_URL", raising=False)
+    monkeypatch.delenv("DRAFT_MODEL_URL", raising=False)
     p = desk.propose("Halvern Castings", "proven")
     written = draft.write(p, {draft.key_of(draft.prompt_for(p)): "Meet Olaf at 17:00."})
     assert written["source"] == "plain" and "Olaf" in written["refused"] and "Olaf" not in written["text"]
 
 
 def test_a_gateway_that_fails_falls_back_to_the_recorded_answer_and_says_so(desk, monkeypatch):
-    monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:9")
+    monkeypatch.setenv("DRAFT_MODEL_URL", "http://127.0.0.1:9")
     assert draft.write(desk.propose("Halvern Castings", "proven"))["source"] == "recorded"
 
 

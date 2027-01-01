@@ -2,7 +2,7 @@ import asyncio
 import json
 
 import pytest
-from mcp import Client
+from mcp.shared.memory import create_connected_server_and_client_session as connect
 from starlette.testclient import TestClient
 
 from nextstep.mcp_server import build_server
@@ -11,7 +11,7 @@ from nextstep.web import build_app
 
 @pytest.fixture
 def client(desk, monkeypatch):
-    monkeypatch.delenv("LLM_GATEWAY_URL", raising=False)
+    monkeypatch.delenv("DRAFT_MODEL_URL", raising=False)
     with TestClient(build_app(desk)) as c:
         yield c
 
@@ -25,12 +25,12 @@ ASK = {"firm": "Halvern Castings", "setting": "proven"}
 
 def test_the_agent_has_two_tools_and_neither_writes(desk):
     async def listed():
-        async with Client(build_server(desk)) as c:
+        async with connect(build_server(desk)) as c:
             return (await c.list_tools()).tools
 
     tools = asyncio.run(listed())
     assert sorted(t.name for t in tools) == ["get_firm_facts", "propose_next_step"]
-    assert all(t.output_schema and t.annotations.read_only_hint for t in tools)
+    assert all(t.outputSchema and t.annotations.readOnlyHint for t in tools)
 
 
 def test_two_presses_make_one_task(client):

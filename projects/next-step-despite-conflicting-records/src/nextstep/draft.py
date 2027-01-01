@@ -120,11 +120,11 @@ def template(p: dict) -> str:
 
 
 def live(prompt: str, url: str) -> str | None:
-    body = {"model": os.environ.get("LLM_MODEL", "default"), "messages": [{"role": "user", "content": prompt}],
+    body = {"model": os.environ.get("DRAFT_MODEL", "default"), "messages": [{"role": "user", "content": prompt}],
             "max_tokens": 400}
     headers = {"Content-Type": "application/json"}
-    if os.environ.get("LLM_GATEWAY_KEY"):
-        headers["Authorization"] = f"Bearer {os.environ['LLM_GATEWAY_KEY']}"
+    if os.environ.get("DRAFT_MODEL_KEY"):
+        headers["Authorization"] = f"Bearer {os.environ['DRAFT_MODEL_KEY']}"
     base = url.rstrip("/")
     base += "" if base.endswith("/chat/completions") else "/chat/completions" if base.endswith("/v1") \
         else "/v1/chat/completions"
@@ -143,7 +143,7 @@ _live_cache: dict[str, str] = {}
 def write(p: dict, recorded: dict | None = None) -> dict:
     prompt = prompt_for(p)
     recorded = json.loads(RECORDED.read_text()) if recorded is None else recorded
-    url, text, source = os.environ.get("LLM_GATEWAY_URL"), None, "recorded"
+    url, text, source = os.environ.get("DRAFT_MODEL_URL"), None, "recorded"
     if url:
         key = key_of(prompt)
         text = _live_cache.get(key) or live(prompt, url)

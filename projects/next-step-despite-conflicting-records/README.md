@@ -87,7 +87,7 @@ flowchart LR
 | API | Python 3.11, Starlette, Uvicorn |
 | Data | SQL in DuckDB, in memory |
 | Agent access | MCP Python package, jsonschema |
-| AI | Recorded answers of a Claude model, or `LLM_GATEWAY_URL` |
+| AI | Recorded answers of a Claude model, or `DRAFT_MODEL_URL` |
 | Tests | pytest, ruff |
 
 ## Run it

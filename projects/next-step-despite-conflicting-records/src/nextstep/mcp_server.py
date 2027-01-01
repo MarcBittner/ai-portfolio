@@ -5,8 +5,8 @@ from __future__ import annotations
 import logging
 from typing import Literal
 
-from mcp.server import MCPServer
-from mcp.server.mcpserver.exceptions import ToolError
+from mcp.server.fastmcp import FastMCP
+from mcp.server.fastmcp.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import BaseModel
 
@@ -54,9 +54,9 @@ class Proposal(BaseModel):
     version: str
 
 
-def build_server(desk: Desk) -> MCPServer:
-    server = MCPServer("next-step", log_level="CRITICAL")
-    read_only = ToolAnnotations(read_only_hint=True)
+def build_server(desk: Desk) -> FastMCP:
+    server = FastMCP("next-step", log_level="CRITICAL")
+    read_only = ToolAnnotations(readOnlyHint=True)
 
     def check(firm: str) -> None:
         if firm not in desk.firm_names:

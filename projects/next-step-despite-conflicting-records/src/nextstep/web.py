@@ -9,7 +9,7 @@ from collections import OrderedDict
 from pathlib import Path
 
 import jsonschema
-from mcp import Client
+from mcp.shared.memory import create_connected_server_and_client_session as connect
 from starlette.applications import Starlette
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
@@ -78,15 +78,15 @@ def build_app(desk: Desk | None = None) -> Starlette:
 
     async def ask_agent(firm: str, setting: str, new_entry: bool, with_claims: bool = False):
         args = {"firm": firm, "setting": setting, "new_entry": new_entry}
-        async with one_at_a_time, Client(server) as client:
-            schemas = {t.name: t.output_schema for t in (await client.list_tools()).tools}
+        async with one_at_a_time, connect(server) as client:
+            schemas = {t.name: t.outputSchema for t in (await client.list_tools()).tools}
             out = []
             for tool in ["propose_next_step"] + (["get_firm_facts"] if with_claims else []):
                 result = await client.call_tool(tool, args)
-                if result.is_error:
+                if result.isError:
                     raise Refused(422, "The facts could not be read.")
-                jsonschema.validate(result.structured_content, schemas[tool])
-                out.append(result.structured_content)
+                jsonschema.validate(result.structuredContent, schemas[tool])
+                out.append(result.structuredContent)
         return out
 
     async def read(request: Request) -> tuple[dict, dict]:
