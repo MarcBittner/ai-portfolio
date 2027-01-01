@@ -11,8 +11,8 @@
 <main>
   <header>
     <h1>Your match server dies. Do you get your match back?</h1>
-    <p class="lead">A match server is the program that runs one four-player game. Here four scripted bots play on one of three real server programs.</p>
-    <p class="inout"><b>In:</b> a running match. <b>Out:</b> a timeline with measured times, and what each player lost.</p>
+    <p class="lead">A match server is the program that runs one four-player game. Four scripted bots stand in for the players. Their match runs live on one of three identical server programs.</p>
+    <p class="inout"><b>In:</b> a running match. <b>Out:</b> how fast the four get back, and what progress, ammunition and items each one lost.</p>
   </header>
 
   <section class="panel" aria-label="Your match">
@@ -29,14 +29,15 @@
       <button id="freeze" type="button" disabled>Freeze this server instead</button>
       <button id="restart" class="primary" type="button" hidden>Start a new match</button>
     </div>
+    <p class="small">Kill ends the server for good. Freeze only pauses it: it wakes later and tries to save its old copy over the newer match. Watch whether that gets through.</p>
     <fieldset id="interval">
       <legend>Save the match every</legend>
       <label><input type="radio" name="every" value="1"><span>1 s</span></label>
       <label><input type="radio" name="every" value="5" checked><span>5 s</span></label>
       <label><input type="radio" name="every" value="30"><span>30 s</span></label>
     </fieldset>
-    <p class="small"><button id="tourStart" class="link" type="button">Show the 4-step tour</button>
-      <button id="reset" class="link" type="button">Reset sample data</button></p>
+    <p class="small"><button id="tourStart" class="link" type="button">Take the 4-step tour</button>
+      <button id="reset" class="link" type="button">Start over</button></p>
   </section>
 
   <section id="result" aria-live="polite" hidden>
@@ -68,7 +69,7 @@
     <h2>The match right now</h2>
     <p id="matchLine"></p>
     <div class="scroll"><table>
-      <thead><tr><th>Player</th><th>Level section</th><th>Ammunition</th><th>Items</th></tr></thead>
+      <thead><tr><th>Player</th><th>Checkpoint reached</th><th>Ammunition</th><th>Items</th></tr></thead>
       <tbody id="players"></tbody>
     </table></div>
   </section>

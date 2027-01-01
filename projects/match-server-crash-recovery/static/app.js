@@ -68,8 +68,7 @@ function render() {
   }
 
   $('match').hidden = $('costSection').hidden = false;
-  $('matchLine').textContent = `${s.matchSeconds.toFixed(0)} s played. ${s.owner} owns the match under number ${s.number}. ` +
-    `Saves written so far: ${s.writes}, of which refused: ${s.refused}.`;
+  $('matchLine').textContent = `${s.owner} runs the match.` + (s.refused ? ` Saves turned down so far: ${s.refused}.` : '');
   rows($('players'), s.players, (p) => [p.name, p.section, p.ammo, p.items]);
   rows($('costs'), s.costs, (c) => [c.seconds + ' s', c.writes.toLocaleString('en-US'), money(c.dollarsPerMillion), c.seconds + ' s of play'],
     (c) => (c.current ? 'current' : ''));

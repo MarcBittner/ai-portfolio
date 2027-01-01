@@ -19,7 +19,7 @@ All players, levels and items are made up. The players are scripted bots.
 1. A match starts when the page opens. Press **Kill this server**. After about 1.6 seconds all four bots are back on another server. A timeline and a table show what happened.
 2. Under **Save the match every**, choose **30 s**. Wait ten seconds and press **Kill this server** again. About ten seconds of play are lost. The table below shows 60 writes per match instead of 360.
 3. Press **Freeze this server instead**. The server is only paused. It wakes after its match has moved and tries to save. You see the save refused, with the old number and the new one.
-4. Press **Reset sample data** for a fresh match.
+4. Press **Start over** for a fresh match.
 
 ## What it does
 
@@ -29,7 +29,7 @@ All players, levels and items are made up. The players are scripted bots.
 | Kill | Ends the process with SIGKILL |
 | Freeze | Stops it with SIGSTOP between preparing a save and sending it, then resumes it |
 | Timeline | Last heartbeat, server given up, match loaded, each bot back in, all measured |
-| Player table | Level section, ammunition and items before and after, and what is gone |
+| Player table | Checkpoint reached, ammunition and items before and after, and what is gone |
 | Cost table | Writes in a 30-minute match (a made-up length) and their price for a million matches |
 
 The price is one write of up to 1 KB at $0.625 per million, from [DynamoDB on-demand pricing](https://aws.amazon.com/dynamodb/pricing/on-demand/), US East (N. Virginia), [price list](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/current/us-east-1/index.json) published 10 December 2026. A refused write is [charged too](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/read-write-operations.html).

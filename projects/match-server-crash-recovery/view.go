@@ -102,7 +102,7 @@ func writesPerMatch(intervalSeconds int) int { return matchMinutes * 60 / interv
 func dollarsPerMillionMatches(writes int) float64 { return float64(writes) * dollarsPerMillionWrites }
 
 func describe(p Player) string {
-	return fmt.Sprintf("section %d, %d rounds, %s", p.Section, p.Ammo, itemsText(p.Items))
+	return fmt.Sprintf("checkpoint %d, %d rounds, %s", p.Section, p.Ammo, itemsText(p.Items))
 }
 
 func describeTeam(s State) string {
@@ -235,7 +235,7 @@ func (inc *incident) view() *incidentView {
 	})
 	switch {
 	case inc.Failed:
-		out.Headline = "The match did not come back in time. Press “Reset sample data”."
+		out.Headline = "The match did not come back in time. Press “Start over”."
 	case all && inc.Loaded > 0:
 		out.Headline = fmt.Sprintf("Yes. All four were back %.1f s after the last heartbeat and lost %.1f s of play.",
 			float64(last-zero)/1000, seconds(lost))

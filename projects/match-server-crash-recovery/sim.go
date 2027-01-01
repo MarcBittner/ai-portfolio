@@ -87,7 +87,7 @@ func itemsText(items [4]int) string {
 func lostText(before, after Player) string {
 	var out []string
 	if d := before.Section - after.Section; d > 0 {
-		out = append(out, plural(d, "level section"))
+		out = append(out, plural(d, "checkpoint"))
 	}
 	if d := after.Ammo - before.Ammo; d > 0 {
 		out = append(out, plural(d, "shot")+" undone")

@@ -24,7 +24,7 @@ func TestPlayerWhoJoinsTwiceStandsInTheMatchOnce(t *testing.T) {
 func TestLossIsWhatThePlayerSawAndNoLongerHas(t *testing.T) {
 	before := Player{Section: 3, Ammo: 90, Items: [4]int{2, 0, 0, 1}}
 	after := Player{Section: 2, Ammo: 96, Items: [4]int{1, 0, 0, 0}}
-	want := "1 level section, 6 shots undone, 1 flare, 1 battery"
+	want := "1 checkpoint, 6 shots undone, 1 flare, 1 battery"
 	if got := lostText(before, after); got != want {
 		t.Fatalf("got %q", got)
 	}
