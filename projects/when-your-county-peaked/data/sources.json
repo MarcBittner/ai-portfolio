@@ -1,0 +1,44 @@
+[
+ {
+  "file": "cencounts.csv",
+  "url": "https://data.nber.org/census/population/cencounts/cencounts.csv",
+  "fetched": "2026-12-31",
+  "sha256": "691f199d3454e7ada6e2972c9ecff63e3121ea719dbb4f4fd61832c93fb2331a"
+ },
+ {
+  "file": "co-est2009-alldata.csv",
+  "url": "https://www2.census.gov/programs-surveys/popest/datasets/2000-2009/counties/totals/co-est2009-alldata.csv",
+  "fetched": "2026-12-31",
+  "sha256": "e33e150ef30497085e1c287b994dfad6cf0b553bee1921916e55b0cf35174f26"
+ },
+ {
+  "file": "co-est00int-tot.csv",
+  "url": "https://www2.census.gov/programs-surveys/popest/datasets/2000-2010/intercensal/county/co-est00int-tot.csv",
+  "fetched": "2026-12-31",
+  "sha256": "273e56203b61c2ccfb05a54c9b2b025b0521e3764b175469ca22bcad4b6ae8f6"
+ },
+ {
+  "file": "CenPop2020_Mean_CO.txt",
+  "url": "https://www2.census.gov/geo/docs/reference/cenpop2020/county/CenPop2020_Mean_CO.txt",
+  "fetched": "2026-12-31",
+  "sha256": "4f754a3bda9714e5820d73bfac44ef1dab2b8c371f6c136305474cda7a752014"
+ },
+ {
+  "file": "book-1790-1990.pdf",
+  "url": "https://www2.census.gov/library/publications/decennial/1990/population-of-states-and-counties-us-1790-1990/population-of-states-and-counties-of-the-united-states-1790-1990.pdf",
+  "fetched": "2026-12-31",
+  "sha256": "cf394566d75cba4d06ba10343d0bafdc3b428b401d66922387810d8c58cb0451"
+ },
+ {
+  "file": "us-atlas-3.0.1.tgz",
+  "url": "https://registry.npmjs.org/us-atlas/-/us-atlas-3.0.1.tgz",
+  "fetched": "2026-12-31",
+  "sha256": "e6daba1800885868303ad3549da62f85a557b8142bb72629ec15651de62f9c5d"
+ },
+ {
+  "file": "cb_2020_us_county_5m.zip",
+  "url": "https://www2.census.gov/geo/tiger/GENZ2020/kml/cb_2020_us_county_5m.zip",
+  "fetched": "2026-12-31",
+  "sha256": "3eb579362d3b1239bf1750e06f28209ca20cd47da22be83a5634d490c0a009ce"
+ }
+]

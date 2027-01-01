@@ -1,0 +1,4 @@
+web
+data/raw
+**/__pycache__
+**/*.egg-info
