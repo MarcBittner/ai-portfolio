@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which rule would have stopped the stolen login?</title>
+<style>
+:root{--ink:#16202b;--soft:#5a6875;--line:#d9dfe5;--bg:#f6f7f9;--card:#fff;--accent:#0b5cad;--bad:#a5321f;--good:#17663a;--warn:#8a5a00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:16px}
+h1{font-size:24px;line-height:1.2;margin:4px 0 8px}
+h2{font-size:18px;margin:0 0 8px}
+p{margin:0 0 8px}
+.small{font-size:13px;color:var(--soft)}
+fieldset{border:0;padding:0;margin:8px 0}
+legend{font-weight:600;padding:0;margin-bottom:4px}
+.rules{display:grid;gap:6px;grid-template-columns:1fr}
+.rules label{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer;font-size:15px;line-height:1.3}
+.rules label:has(input:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+button{font:inherit;border-radius:8px;border:1px solid var(--accent);background:var(--card);color:var(--accent);padding:8px 14px;cursor:pointer;max-width:100%}
+button.main{background:var(--accent);color:#fff;font-weight:600;font-size:17px;padding:11px 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:14px}
+.answer p:not(.small){font-size:19px;line-height:1.35}
+.nums{display:flex;flex-wrap:wrap;gap:10px 32px;margin-top:6px}
+.nums b{display:block;font-size:30px;line-height:1.1}
+.bar{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 12px}
+.seg{flex:1 1 130px;border:1px solid var(--line);border-top:6px solid var(--bad);border-radius:6px;padding:8px}
+.seg.off{border-top-color:#b8c0c8;color:#7b8792;background:#eef0f2}
+.seg b{font-size:22px;display:block}
+ol.time{list-style:none;padding:0;margin:0}
+ol.time li{display:grid;grid-template-columns:96px 1fr;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+ol.time li.off{color:#8b96a0;background:#eef0f2}
+ol.time li.stop{display:block;color:var(--good);font-weight:600;border-top:2px solid var(--good)}
+.tag{font-size:12px;color:var(--soft);display:block}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-top:1px solid var(--line);vertical-align:top}
+.kept{color:var(--good);font-weight:600}.broken{color:var(--bad);font-weight:600}
+summary{cursor:pointer;color:var(--accent);padding:4px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:var(--ink);color:#fff;border-radius:12px;padding:12px 14px;z-index:5;box-shadow:0 6px 24px #0005}
+#tour button{background:#fff;color:var(--ink);border-color:#fff;margin-right:8px}
+.lit{outline:3px solid #e8a100;outline-offset:3px}
+a{color:var(--accent)}
+#month{display:none}
+[hidden]{display:none!important}
+@media(min-width:760px){h1{font-size:32px}.rules{grid-template-columns:repeat(3,1fr)}.rules label{min-height:56px}}
+@media print{body{background:#fff;font-size:12.5px}main{max-width:none;padding:0}main>*:not(#month),#tour{display:none!important}#month{display:block}@page{margin:14mm}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Which rule would have stopped the stolen login, and when?</h1>
+<p>A made-up nonprofit: a thief used a colleague's login for 195 minutes. Choose one rule and replay the evening.</p>
+<p class="small">Goes in: that evening's logs, duty list and partner contract. Comes out: when the thief is stopped, and whether our outside security partner kept its times.</p>
+</header>
+<fieldset>
+<legend>Which one rule had been in force?</legend>
+<div class="rules">
+<label><input type="radio" name="rule" value="none" checked> No new rule, as it was</label>
+<label><input type="radio" name="rule" value="key"> A key that false pages cannot use</label>
+<label><input type="radio" name="rule" value="risk"> Lock the account when its risk turns high</label>
+<label><input type="radio" name="rule" value="bind"> Tie the session to the device</label>
+<label><input type="radio" name="rule" value="seal"> Sealed emergency accounts</label>
+</div>
+</fieldset>
+<button class="main" id="go">Replay that evening</button>
+<p class="small" style="margin-top:8px">Everyone and everything here is made up. Worked out from the record by our own code after Microsoft's public documentation; no Microsoft or partner account is connected. <button id="start-tour" style="padding:2px 10px">Take the tour</button></p>
+<p id="error" class="broken" role="alert" hidden></p>
+<section id="result" hidden aria-live="polite"></section>
+<section id="month"></section>
+</main>
+<div id="tour" hidden></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const span = ([a, b]) => a === b ? `${a}` : `${a} to ${b}`;
+const chosen = () => $('input[name=rule]:checked').value;
+const VERDICT = {prevented: "prevented", cut: "cut short", nothing: "does nothing", unknown: "the record does not say"};
+let shown = false;
+
+async function replay() {
+  const rule = chosen();
+  try {
+    const res = await fetch("/api/replay?rule=" + rule);
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    if (rule !== chosen()) return;
+    $("#error").hidden = true;
+    render(data);
+    shown = true;
+  } catch (e) {
+    $("#error").textContent = "The replay did not load. Press the button again.";
+    $("#error").hidden = false;
+    $("#result").hidden = true;
+  }
+}
+
+function segments(d) {
+  return d.parts.map(p => {
+    const off = p.inside[1] === 0;
+    let note = "";
+    if (d.rule !== "none" && p.inside[1] < p.minutes)
+      note = off ? "does not happen with this rule" : `the thief is inside for ${span(p.inside)} of these`;
+    return `<div class="seg${off ? " off" : ""}" id="${p.minutes > 100 ? "gap" : ""}"><b>${p.minutes} min</b>${esc(p.label)}
+      <span class="tag">${p.from} to ${p.to}, ${esc(p.owner)}</span><span class="tag">${note}</span></div>`;
+  }).join("");
+}
+
+function timeline(d) {
+  const stop = d.verdict === "prevented" ? "The rule stops it here: the sign-in is refused."
+    : `The rule has stopped all access here: ${d.ended[1]}.`;
+  let marked = d.rule === "none" || d.verdict === "nothing" || d.verdict === "unknown";
+  let html = "";
+  if (d.verdict === "prevented") { html += `<li class="stop">${stop}</li>`; marked = true; }
+  for (const e of d.events) {
+    if (e.after && !marked) { html += `<li class="stop">${stop}</li>`; marked = true; }
+    const off = e.after || d.verdict === "prevented";
+    html += `<li class="${off ? "off" : ""}"><span><b>${e.at}</b>${e.sydney ? `<span class="tag">Sydney ${e.sydney}</span>` : ""}</span>
+      <span>${esc(e.text)}<span class="tag">${esc(e.owner)}${off ? ", would not have happened" : ""}</span></span></li>`;
+  }
+  return html;
+}
+
+function clocks(d) {
+  return d.clocks.map(c => `<tr><td>${esc(c.name)}</td><td>within ${c.limit} min</td><td>${c.minutes} min</td>
+    <td class="${c.result}">${c.result}</td></tr>`).join("");
+}
+
+function practice(p) {
+  if (!p) return `<p>Choose one of the four rules to see how it does over 24 practice incidents, not only this evening.</p>`;
+  const c = p.counts;
+  return `<p><b>Over 24 practice incidents: prevents ${c.prevented}, cuts short ${c.cut}, does nothing in ${c.nothing}${
+    c.unknown ? `, and in ${c.unknown} the record does not say` : ""}.</b></p>
+  <p class="small">The right answers were written by hand, by the author of the code, before the code. Over all 96 rule and incident pairs:
+    code said a rule would stop it and the answer says no: ${p.said_stop_would_not}.
+    Code said it would not and the answer says it would: ${p.said_not_would}.</p>
+  <details><summary>The 24 incidents</summary><div class="wrap"><table><tr><th>Incident</th><th>This rule</th><th>Why</th></tr>${
+    p.list.map(i => `<tr><td>${esc(i.title)}</td><td>${VERDICT[i.verdict]}${
+      i.earliest ? ` at ${span([i.earliest, i.latest])}` : ""}</td><td>${esc(i.why)}</td></tr>`).join("")}</table></div></details>`;
+}
+
+function openItems(d) {
+  const e = d.emergency_test;
+  const items = [`The emergency accounts were last tested ${e.days_ago} days ago; Microsoft says at least every ${e.limit}.`];
+  if (d.rule === "none") items.push("No rule is chosen yet.");
+  if (d.rule === "risk") items.push("Files stay open until the token is renewed: SharePoint does not react to high user risk inside a running session.",
+    "Guest accounts are not covered by this remedy.");
+  if (d.rule === "key") items.push("A session stolen from a device after a good sign-in is not stopped by this rule.");
+  if (d.rule === "bind") items.push("Browser sessions are not tied (a preview exists for a few Azure web pages only).");
+  if (d.rule === "seal") items.push("This rule does not act on a stolen colleague login.");
+  if (d.rule !== "none") items.push("Try the rule in report-only first, to see whom it would lock out.");
+  items.push("The incidents, the logs and the contract times are our own made-up examples.");
+  return items.map(t => `<li>${esc(t)}</li>`).join("");
+}
+
+function month(d) {
+  const broken = d.clocks.find(c => c.result === "broken");
+  const decision = d.rule === "none" ? "No rule chosen yet." : `${d.name} (${d.trade}). On its own this evening: ${VERDICT[d.verdict]}.`;
+  $("#month").innerHTML = `<h1>The stolen login of Tuesday, November 17, 2026</h1>
+    <p class="small">Made-up nonprofit, people, partner, contract and figures. Worked out from the record by our own code after Microsoft's public documentation; no Microsoft or partner account is connected.</p>
+    <h2>Decision</h2><p><b>${esc(decision)}</b></p><p>Owner: the director of security engineering and operations.</p>
+    <p>${d.answer.map(esc).join(" ")}</p>
+    <p>Thief inside: ${span(d.minutes_inside)} minutes. Client files opened: ${span(d.files)}.</p>
+    ${d.practice ? `<p>Over 24 practice incidents: prevents ${d.practice.counts.prevented}, cuts short ${d.practice.counts.cut}, does nothing in ${d.practice.counts.nothing}, record does not say in ${d.practice.counts.unknown}.</p>` : ""}
+    <h2>The partner's three times</h2><table><tr><th>Step</th><th>Contract</th><th>Took</th><th></th></tr>${clocks(d)}</table>
+    <p>Broken: ${esc(broken.name.toLowerCase())}. The duty list of November 2 was confirmed by the partner, so the miss is the partner's.</p>
+    <h2>The one question for the quarterly review</h2><p><b>Why was the duty list of November 2 not used, and who phones from now on?</b></p>
+    <h2>What stays open</h2><ul>${openItems(d)}</ul>`;
+}
+
+function render(d) {
+  const gap = d.parts[2].minutes;
+  $("#result").innerHTML = `
+  <div class="card answer" id="answer">${d.answer.map(s => `<p>${esc(s)}</p>`).join("")}
+    <div class="nums"><div><b>${span(d.minutes_inside)}</b>minutes the thief is inside</div>
+    <div><b>${span(d.files)}</b>client files opened</div></div>
+    <p class="small">Rule: ${esc(d.name)}${d.trade ? `. In trade words: ${esc(d.trade)}.` : "."} ${d.rule === "none" ? "" : esc(d.why)}</p></div>
+  <div class="card"><h2>One line of time, and who let it pass</h2><div class="bar">${segments(d)}</div>
+    <ol class="time">${timeline(d)}</ol>
+    <p class="small">Eastern time. "Risk" is the identity service's own estimate that an account is in the wrong hands.</p></div>
+  ${d.questions.length ? `<div class="card" id="questions"><h2>Three questions to this rule</h2><div class="wrap"><table>${
+    d.questions.map(([q, a]) => `<tr><th>${esc(q)}</th><td>${esc(a)}</td></tr>`).join("")}</table></div>
+    ${d.mail_closed ? `<p>Mail closes between <b>${d.mail_closed[0]}</b> and <b>${d.mail_closed[1]}</b>: Microsoft states up to 15 minutes. Files stay open until <b>${d.ended[1]}</b>, when the next token (the pass a program renews about every hour) is refused.</p>` : ""}
+    <p><a href="/api/policies/${d.rule}.json" download="${d.rule}.json">Download this rule as a policy file</a> (Microsoft Graph format, report-only)</p></div>` : ""}
+  <div class="card" id="partner"><h2>Did the partner keep its contract?</h2>
+    <div class="wrap"><table><tr><th>Step</th><th>Contract</th><th>Took</th><th></th></tr>${clocks(d)}</table></div>
+    <p>The partner's case log alone says "handed over at ${d.case_log_alone.handed_over}", ${d.case_log_alone.minutes} minutes: it looks kept.
+    The contract says: "${esc(d.contract_words)}" It was a mail, to a person whose duty had ended. Sydney was on duty and was never phoned, so ${gap} minutes passed.</p>
+    <p class="small">The partner had confirmed our duty list of November 2. Had it worked from an old list that we sent, the miss would be ours. A rule does not change what the partner did.</p></div>
+  <div class="card" id="practice"><h2>Not only this evening</h2>${practice(d.practice)}
+    <p class="small">Emergency accounts (two sealed accounts for the day a rule locks everyone out, also called break-glass): last tested ${d.emergency_test.days_ago} days ago, guidance at least every ${d.emergency_test.limit}.</p></div>
+  <div class="row"><button id="print">Print this page for the month</button><button id="reset">Reset sample data</button></div>
+  <details class="card"><summary>The record of that evening (made up, times in UTC)</summary><div class="wrap" id="record">Loading</div></details>
+  <details class="card"><summary>Public documents behind the rules</summary><ul class="small">${SOURCES.map(([t, u]) => `<li><a href="${u}" rel="noreferrer">${t}</a></li>`).join("")}</ul></details>`;
+  $("#result").hidden = false;
+  $("#print").onclick = () => window.print();
+  $("#reset").onclick = reset;
+  $("#record").closest("details").ontoggle = loadRecord;
+  month(d);
+}
+
+async function loadRecord(ev) {
+  if (!ev.target.open) return;
+  const r = await (await fetch("/api/record")).json();
+  const table = rows => {
+    const cols = [...new Set(rows.flatMap(x => Object.keys(x)))];
+    const cell = v => v === undefined || v === "" ? "-" : esc(typeof v === "object" ? Object.values(v).filter(Boolean).join(", ") : v);
+    return `<table><tr>${cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr>${rows.map(x => `<tr>${cols.map(c => `<td>${cell(x[c])}</td>`).join("")}</tr>`).join("")}</table>`;
+  };
+  ev.target.querySelector("#record").innerHTML = "<h2>Sign-in log</h2>" + table(r.SigninLogs) +
+    "<h2>Risk detections</h2>" + table(r.riskDetections) + "<h2>Mailbox and file log</h2>" + table(r.mailboxAndFileLog);
+}
+
+const SOURCES = [
+  ["Token protection and what it covers", "https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-token-protection"],
+  ["Token protection for web apps (preview)", "https://learn.microsoft.com/en-us/entra/identity/conditional-access/deployment-guide-token-protection-web-apps"],
+  ["Continuous access evaluation", "https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-continuous-access-evaluation"],
+  ["The same for Microsoft 365", "https://learn.microsoft.com/en-us/security/zero-trust/zero-trust-continuous-access-evaluation-microsoft-365"],
+  ["Risk detections", "https://learn.microsoft.com/en-us/entra/id-protection/concept-identity-protection-risks"],
+  ["Risk-based policies", "https://learn.microsoft.com/en-us/entra/id-protection/concept-identity-protection-policies"],
+  ["Authentication strengths", "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-strengths"],
+  ["Access token lifetime", "https://learn.microsoft.com/en-us/entra/identity-platform/access-tokens"],
+  ["NIST SP 800-63B, phishing resistance", "https://pages.nist.gov/800-63-4/sp800-63b.html"],
+  ["Emergency access accounts", "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access"],
+  ["MITRE ATT&amp;CK T1539", "https://attack.mitre.org/techniques/T1539/"],
+];
+
+function reset() {
+  endTour();
+  shown = false;
+  $('input[value=none]').checked = true;
+  $("#result").hidden = true;
+  $("#result").innerHTML = $("#month").innerHTML = "";
+  window.scrollTo(0, 0);
+}
+
+async function pick(rule) { $(`input[value=${rule}]`).checked = true; await replay(); }
+
+const TOUR = [
+  ["#go", "Start with the evening as it was. Next presses the button for you.", () => pick("none")],
+  ["#gap", "134 of the minutes lay between two desks: a mail went to somebody off duty, and nobody phoned.", () => {}],
+  ["#questions", "The rule whose name fits best does nothing here: the thief used a browser.", () => pick("bind")],
+  ["#questions", "This rule cuts the thief short, with two ends: mail within 15 minutes of the risk, files only at the next renewal.", () => pick("risk")],
+];
+let step = -1;
+
+function endTour() {
+  step = -1;
+  $("#tour").hidden = true;
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+}
+
+async function showStep(n) {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  step = n;
+  const [sel, text, act] = TOUR[n];
+  if (n > 0) await act();
+  if (step !== n) return;
+  const el = $(sel);
+  if (el) { el.classList.add("lit"); el.scrollIntoView({block: "center"}); }
+  const last = n === TOUR.length - 1;
+  $("#tour").innerHTML = `<p>${n + 1} of ${TOUR.length}. ${text}</p>${last ? "" : `<button id="next">Next</button>`}<button id="close">Close the tour</button>`;
+  $("#tour").hidden = false;
+  $("#close").onclick = endTour;
+  if (!last) $("#next").onclick = async () => {
+    if (n === 0) await TOUR[0][2]();
+    showStep(n + 1);
+  };
+}
+
+$("#go").onclick = async () => { await replay(); if (step < 0 && shown) $("#answer").scrollIntoView({behavior: "smooth"}); };
+document.querySelectorAll("input[name=rule]").forEach(i => i.onchange = () => { if (shown) replay(); });
+$("#start-tour").onclick = () => { reset(); showStep(0); };
+</script>
+</body>
+</html>

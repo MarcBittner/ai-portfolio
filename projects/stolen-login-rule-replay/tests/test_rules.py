@@ -2,7 +2,7 @@ import copy
 
 import pytest
 
-from loginrules import handover, judge
+from loginrules import evening, handover, judge
 from loginrules.data import load
 
 INCIDENTS = load("incidents.json")
@@ -57,3 +57,16 @@ def test_the_partner_used_our_current_list_so_the_miss_is_theirs_and_an_old_one_
     assert handover.judge(h)["fault"] == "ours"
     h["list_used"] = "2026-11-02"
     assert handover.judge(h)["fault"] == "partner"
+
+
+def test_times_that_do_not_fit_are_not_guessed():
+    odd = copy.deepcopy(INCIDENTS[1])
+    odd["end"] = "15:00"
+    v = judge.judge(odd, judge.policy("risk"))
+    assert v["verdict"] == "unknown" and "fit" in v["why"]
+
+
+def test_the_risk_written_back_onto_the_sign_in_row_is_ignored():
+    record = load("record.json")
+    assert record["SigninLogs"][0]["RiskLevelAggregated"] == "high"
+    assert evening.as_incident(record)["risk"] == "17:31" != evening.as_incident(record)["signin"]

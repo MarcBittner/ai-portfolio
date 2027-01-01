@@ -1,0 +1,36 @@
+{
+  "displayName": "Require token protection for mail, files and Teams programs",
+  "state": "enabledForReportingButNotEnforced",
+  "description": "sessionControls.secureSignInSession is a control of the Microsoft Graph beta endpoint, not of version 1.0. Check the current reference before you send this file.",
+  "conditions": {
+    "users": {
+      "includeUsers": [
+        "All"
+      ],
+      "excludeUsers": [
+        "454c9d86-9d31-5dd0-b2c6-5f4442688619",
+        "68e8d7c8-b77f-51fc-9955-d9155a9497a9"
+      ]
+    },
+    "applications": {
+      "includeApplications": [
+        "00000002-0000-0ff1-ce00-000000000000",
+        "00000003-0000-0ff1-ce00-000000000000",
+        "cc15fd57-2c6c-4117-a88c-83b1d56b4bbe"
+      ]
+    },
+    "clientAppTypes": [
+      "mobileAppsAndDesktopClients"
+    ],
+    "platforms": {
+      "includePlatforms": [
+        "windows"
+      ]
+    }
+  },
+  "sessionControls": {
+    "secureSignInSession": {
+      "isEnabled": true
+    }
+  }
+}
