@@ -89,7 +89,7 @@ def _record(state: State, ops: list[Op], asked_by: str, approved_by: str, rules:
 def switch_on(state: State, plan) -> Entry:
     world = state.world
     yes = [world.capabilities[x.setting].owner for x in plan.lines if x.ops and world.capabilities[x.setting].owner]
-    approved = "No approval needed: nobody comes to break a rule."
+    approved = "No approval needed: nobody breaks a rule."
     if yes:
         approved += f" Yes on file from {', '.join(yes)}."
     held = [x for x in plan.lines if x.held_for]

@@ -48,7 +48,7 @@ def _reason(world: World, line: Line) -> str:
         if line.state == "on" and line.held_for:
             parts.append(f"The other {line.on_for} get it.")
         if not parts:
-            parts.append("Nobody comes to break a rule, and nobody outside the team gains it.")
+            parts.append("Nobody breaks a rule, and nobody outside the team gains it.")
         text = " ".join(p for p in parts if p)
     if line.lockdown:
         text += f" {count(line.lockdown)} in lockdown cannot get it."
@@ -82,7 +82,7 @@ def _sentence(plan: Plan) -> str:
     reach = max((x.would_reach for x in plan.lines), default=0)
     if reach:
         teams = max(x.would_reach_teams for x in plan.lines)
-        text += f" Changing the shared role would have reached {count(reach)} in {teams} other teams, so it is held."
+        text += f" Changing the shared role would have reached {count(reach)} in {count(teams, 'other team', 'other teams')}, so it is held."
     return text
 
 

@@ -7,9 +7,9 @@ from .rights import all_rights, locked
 from .world import Request, World
 
 GIVEN = {
-    "own_without": "A role of its own, without the people who may open patient files",
-    "own": "A role of its own for this team",
-    "shared": "Change the role the team shares with others",
+    "own_without": "Own role, leaving out patient files",
+    "own": "Own role for the whole team",
+    "shared": "Change the shared role",
 }
 PRIORITY = ["privacy", "security", "owner"]
 
