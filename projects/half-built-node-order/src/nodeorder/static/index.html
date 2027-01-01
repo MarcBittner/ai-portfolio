@@ -10,9 +10,10 @@
 <body>
 <main>
   <header>
-    <h1>Your node order broke halfway. One, two, or none?</h1>
-    <p class="lead">A node is a computer that keeps a copy of a blockchain and answers apps.
-      Pick an order and where its setup breaks. You get the steps as they happen, and a count of the nodes you end up with.</p>
+    <h1>You ordered a node and setup broke halfway. One, two, or none?</h1>
+    <p class="lead">A node is a computer that keeps a copy of a blockchain for a customer's apps.
+      When a setup step fails, the system asks the cloud again. Order one, choose where it breaks,
+      and count the nodes you end up with.</p>
   </header>
 
   <form id="order">
@@ -20,9 +21,9 @@
     <label>Size<select id="size"></select></label>
     <label class="wide">Where it breaks<select id="fault"></select></label>
     <label class="check wide"><input type="checkbox" id="key" checked>
-      <span>Mark the order with a key, so a repeated request is recognised</span></label>
+      <span>Send a key (an order number), so the cloud can tell a repeat from a new request</span></label>
     <button id="place" class="wide">Place the order</button>
-    <p class="small wide" id="problem" role="alert">Networks and prices are made up. No real chain: the nodes are small stand-in programs that stop after three minutes.</p>
+    <p class="small wide" id="problem" role="alert">Networks and prices are made up. No real chain: each node is a small stand-in program.</p>
   </form>
 
   <section id="result" hidden aria-live="polite">
@@ -48,10 +49,10 @@
   </section>
 
   <section id="recorded">
-    <h2>200 made-up orders, run both ways</h2>
+    <h2>200 made-up orders, with and without the key</h2>
     <p id="about"></p>
     <div class="scroll"><table>
-      <thead><tr><th></th><th>With the key</th><th>Without it</th></tr></thead>
+      <thead><tr><th></th><th>With key</th><th>Without key</th></tr></thead>
       <tbody id="rows"></tbody>
     </table></div>
   </section>
