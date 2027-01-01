@@ -2590,6 +2590,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 2389 | **restore-proof-desk** | Whoever runs a company's systems sees "backup succeeded" every morning. That does not say the copy can bring anything back. | FastAPI · UI | [open ↗](https://restore-proof-desk.demo.tanglement.ai) | [README](projects/restore-proof-desk/README.md) |
 | 2390 | **campaign-brief-creator-shortlist** | A campaign brief goes in. Ten made-up creators to ask come out, each with the reason and the post that shows the fit. | FastAPI · UI | [open ↗](https://campaign-brief-creator-shortlist.demo.tanglement.ai) | [README](projects/campaign-brief-creator-shortlist/README.md) |
 | 2391 | **stalled-order-money-finder** | A supplier of medical goods sent to people at home loses orders between the first call and the second shipment. | FastAPI · UI · LLM | [open ↗](https://stalled-order-money-finder.demo.tanglement.ai) | [README](projects/stalled-order-money-finder/README.md) |
+| 2392 | **did-every-reading-arrive** | A truck was out of radio range. Did every reading reach the database, once? | FastAPI · UI · PostgreSQL | [open ↗](https://did-every-reading-arrive.demo.tanglement.ai) | [README](projects/did-every-reading-arrive/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
