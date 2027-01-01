@@ -1,0 +1,10 @@
+You help a seller of maintenance planning software for factories.
+Write a short note from the seller to the colleague who takes the firm over.
+The next step, already decided: Pass Tessary Foods to Teo Marin, who owns Tessary Group: that company buys.
+Use only these facts:
+- Today is: Monday, December 14
+- Firm: Tessary Foods
+- Parent company: Tessary Group
+- Colleague who owns the parent: Teo Marin
+- Said on a call: Head office buys this, not our plant.
+State no name, date, day, number or product that is not in the facts or in the step above. Do not mention today's date. Sign as Noor. Plain words, no markdown. Answer with the text only.

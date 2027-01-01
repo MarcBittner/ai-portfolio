@@ -100,7 +100,7 @@ def _call_rows(data: dict, people: People) -> list[dict]:
         said_at = dt.datetime.strptime(meta["started"], "%Y-%m-%dT%H:%M:%SZ")
         logged = (said_at + CALL_LOG_DELAY).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-        def row(firm, fact, value, about, s, own):
+        def row(firm, fact, value, about, s, own, meta=meta, logged=logged):
             rows.append({"firm_id": firm, "fact": fact, "value": value, "about": about,
                          "speaker": s["party"]["name"], "affiliation": s["party"]["affiliation"], "own": own,
                          "quote": s["quote"], "said_at": meta["started"], "logged_at": logged, "call_id": meta["id"]})

@@ -33,7 +33,7 @@ class Book:
                                [v for row in values for v in row])
             cursor = db.execute(SQL, {"setting": setting, "firm": firm})
             header = [c[0] for c in cursor.description]
-            return [dict(zip(header, row)) for row in cursor.fetchall()]
+            return [dict(zip(header, row, strict=True)) for row in cursor.fetchall()]
         finally:
             db.close()
 
