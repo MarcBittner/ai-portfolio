@@ -116,7 +116,7 @@ function renderRun() {
 function renderMove() {
   const move = state.move;
   $('moving').hidden = !move;
-  $('sight').hidden = !state.run;
+  $('sight').hidden = !state.move;
   if (!move) return;
   $('partners').textContent = 'Now: ' + move.partners.map(p => p.name + ' on the ' + p.platform).join('; ') + '.';
   $('counts').textContent = plural(move.sent, 'message') + ' taken in, ' + move.delivered + ' delivered once, '
@@ -201,7 +201,7 @@ async function slow(button, name) {
   $(button).textContent = label;
   return done;
 }
-$('run').addEventListener('click', async () => { if (await slow('run', 'run')) { find(''); show('result'); } });
+$('run').addEventListener('click', async () => { if (await slow('run', 'run')) show('result'); });
 $('keep').addEventListener('click', () => { act('decide', { choice: 'keep' }); });
 $('correct').addEventListener('click', () => { act('decide', { choice: 'correct' }); });
 $('move').addEventListener('click', async () => {
