@@ -1,0 +1,65 @@
+:root { --ink: #17222b; --soft: #55636d; --line: #cfd8de; --paper: #f7f9fa; --fault: #a95400; --safe: #00716b; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.45 system-ui, sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 14px 16px 32px; }
+h1 { font-size: 1.4rem; line-height: 1.2; margin: 0 0 8px; }
+h2 { font-size: 1rem; margin: 0 0 8px; }
+.lead { margin: 0 0 12px; max-width: 78ch; }
+label { display: block; font-size: .9rem; color: var(--soft); margin-bottom: 4px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+select, button { font: inherit; border-radius: 6px; padding: 9px 14px; max-width: 100%; }
+select { border: 1px solid var(--soft); background: #fff; color: var(--ink); flex: 1 1 200px; }
+button { border: 1px solid var(--ink); background: var(--ink); color: #fff; cursor: pointer; }
+button:disabled { opacity: .6; cursor: progress; }
+button.plain { background: transparent; color: var(--ink); border-color: var(--line); font-size: .9rem; }
+:focus-visible { outline: 3px solid #2563c9; outline-offset: 2px; }
+@media (min-width: 900px) {
+  h1 { font-size: 1.9rem; }
+  select { flex: 0 1 380px; }
+}
+#tour { margin: 12px 0 0; padding: 10px 14px; border: 1px solid var(--ink); border-radius: 8px; background: #fff; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+#tour[hidden] { display: none; }
+#tour p { margin: 0; flex: 1 1 240px; }
+.flight { display: grid; gap: 12px; margin-top: 12px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .flight { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
+figure { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px; min-width: 0; }
+#drawing { display: block; width: 100%; height: 300px; }
+@media (min-width: 900px) { #drawing { height: 390px; } }
+figcaption { font-size: .85rem; color: var(--soft); padding: 2px 6px 4px; }
+.log { min-width: 0; }
+.log ol { list-style: none; margin: 0; padding: 0; }
+.log li button { display: block; width: 100%; text-align: left; background: #fff; color: var(--ink); border: 1px solid var(--line); border-left: 4px solid var(--line); margin-bottom: 6px; padding: 6px 10px; font-size: .92rem; cursor: pointer; }
+.log li button.safe { border-left-color: var(--safe); }
+.log li button.lit { background: #e4eef5; border-color: var(--ink); }
+#log-empty { color: var(--soft); margin: 0; }
+#answer { margin-top: 16px; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+#answer p { margin: 0 0 8px; }
+#verdict { font-size: 1.4rem; }
+#verdict.ready { color: var(--safe); }
+#verdict.not { color: var(--fault); }
+#counts { font-weight: 600; }
+.quiet { color: var(--soft); font-size: .9rem; overflow-wrap: anywhere; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 10px; font-size: .82rem; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; margin: 8px 0; }
+th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+summary { cursor: pointer; font-weight: 600; }
+#problem { color: var(--fault); font-weight: 600; }
+footer { margin-top: 18px; color: var(--soft); font-size: .9rem; }
+svg text { font: 12px system-ui, sans-serif; fill: var(--soft); }
+svg .grid { stroke: var(--line); stroke-width: 1; }
+svg .pad { fill: var(--ink); }
+svg .path { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+svg .path.safe { stroke: var(--safe); }
+svg .moment { stroke-width: 2; stroke-dasharray: 5 4; }
+svg .moment.fault { stroke: var(--fault); }
+svg .moment.safe { stroke: var(--safe); }
+svg .moment.down { stroke: var(--ink); }
+svg .moment.lit { stroke-width: 5; stroke-dasharray: none; }
+svg .hit { stroke: transparent; stroke-width: 24; cursor: pointer; }
+svg text.fault { fill: var(--fault); font-weight: 600; }
+svg text.safe { fill: var(--safe); font-weight: 600; }
+svg text.down { fill: var(--ink); font-weight: 600; }
+svg .aircraft { stroke: var(--ink); stroke-width: 2; fill: #fff; }
+svg text.fault, svg text.safe, svg text.down { paint-order: stroke; stroke: #fff; stroke-width: 4px; }

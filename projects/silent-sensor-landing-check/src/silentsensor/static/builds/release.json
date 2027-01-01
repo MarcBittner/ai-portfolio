@@ -1,0 +1,21 @@
+{
+ "list": 2,
+ "builds": [
+  {
+   "file": "bench.wasm",
+   "sha256": "397af9827a579d9f127b542a427fdefe3060866df0ed159a78c7b92583a8b1f2"
+  },
+  {
+   "file": "wait-60.wasm",
+   "sha256": "aae82ef8dc795c0ec5f92b22b425d7bbd75fb40158868e2474b578c354dac474"
+  },
+  {
+   "file": "wait-200.wasm",
+   "sha256": "8c157666fec8cf5e3250d851c2a92169d118897fe92185d60579863e9541dbeb"
+  },
+  {
+   "file": "wait-500.wasm",
+   "sha256": "f3962a36619c42b0dca939f0f22c1399dadb775c50f5b9c2725e3d0a105a1f75"
+  }
+ ]
+}
