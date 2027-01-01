@@ -121,7 +121,7 @@ summary{cursor:pointer;font-weight:600}
 "use strict";
 const $ = id => document.getElementById(id);
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
-const pct = (x, d = 0) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x * 100).toFixed(d) + "%";
+const pct = (x, d = 0) => { const v = +(x * 100).toFixed(d); return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d) + "%"; };
 const num = n => n.toLocaleString("en-US");
 let latest = 0;
 
@@ -168,14 +168,17 @@ function row(g, limit) {
 }
 
 const TITLES = { phone: "Phone", language: "Language", source: "How they came", app_age: "App version" };
-function counted(c) {
-  const t = c.tool, sum = k => Object.values(t[k]).reduce((a, b) => a + b, 0);
+function counted(both) {
+  const c = both.last, t = c.tool, sum = k => Object.values(t[k]).reduce((a, b) => a + b, 0);
   const across = a => t.hurt[a] + t.small[a] + t.healthy[a];
   $("counts").textContent = `In ${c.tests} made-up tests with known truth: hurt groups released: ${num(t.hurt.release)} of ${num(sum("hurt"))}. ` +
     `Healthy groups stopped: ${num(t.healthy.stop)} of ${num(sum("healthy"))}. Cannot tell: ${num(across("wait"))}.`;
-  const missed = c.fooled.length
-    ? "What still fools it: " + c.fooled.slice(0, 2).map(f => `a true loss of ${(f.loss * 100).toFixed(1)}% in a group of ${num(f.users)} users (${f.label}) was released`).join("; ") + "."
-    : `No hurt users got the new version at this limit in these tests; ${num(t.hurt.wait)} hurt groups were left as cannot tell.`;
+  const named = f => `a true loss of ${(f.loss * 100).toFixed(1)}% in a group of ${num(f.users)} users (${f.label})`;
+  const [here, other] = [c.fooled, both.first.fooled];
+  const missed = here.length
+    ? `What still fools it: released in these tests, ${here.slice(0, 2).map(named).join("; ")}.`
+    : `No hurt users got the new version at this limit in these tests; ${num(t.hurt.wait)} hurt groups were left as cannot tell.` +
+      (other.length ? ` What still fools it: in the other 100 tests it released ${named(other[0])}.` : "");
   $("counts2").textContent = `Hurt means a true loss over the limit. Smaller losses, under the limit (${num(sum("small"))} groups): ` +
     `${num(t.small.release)} released, ${num(t.small.stop)} stopped, ${num(t.small.wait)} cannot tell. ` +
     `${num(t.hurt.held)} released groups lose only through users another group holds back, so those users do not get the new version. ` + missed;
@@ -209,7 +212,7 @@ function show(r) {
   $("run").textContent = r.run_days === null
     ? "For every group to get an answer at this limit: the counts cannot say how long."
     : `For every group to have enough users at this limit, the test had to run ${num(r.run_days)} days. It ran 28.`;
-  counted(r.count.last);
+  counted(r.count);
   readings(r);
   $("lines").textContent = r.answer.join("\n");
   $("copied").textContent = "";

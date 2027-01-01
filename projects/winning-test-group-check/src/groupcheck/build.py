@@ -7,7 +7,6 @@ import sys
 import tempfile
 from pathlib import Path
 
-import duckdb
 import numpy as np
 
 from groupcheck.shape import CELLS, DAYS
@@ -23,6 +22,7 @@ def data_dir():
 
 def run_pipeline(events, work):
     """Load raw events into DuckDB, run `dbt build`, return the daily counts and dbt's results."""
+    import duckdb
     from dbt.cli.main import dbtRunner
 
     database = work / "events.duckdb"
