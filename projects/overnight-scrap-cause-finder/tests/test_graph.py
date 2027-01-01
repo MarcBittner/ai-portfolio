@@ -31,6 +31,11 @@ def test_the_yes_survives_a_restart(service, tmp_path):
     assert later.decide("a", token, True, "")["written"]
 
 
+def test_after_the_yes_nothing_more_is_proposed(service):
+    service.decide("a", service.find("a", None)["proposal"]["token"], True, "")
+    assert service.find("a", None)["proposal"] is None and service.writes("a") == 1
+
+
 def test_no_is_kept_with_its_reason_and_changes_nothing(service):
     token = service.find("a", None)["proposal"]["token"]
     done = service.decide("a", token, False, "Check the gauge first")

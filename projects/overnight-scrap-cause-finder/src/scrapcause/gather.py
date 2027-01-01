@@ -63,7 +63,6 @@ def gather(db: Path, case_id: str, missing: str | None) -> Gathered:
     events = {r["kind"]: r for r in log if r["kind"] != "row"}
     change = next((o for o in orders if o["kind"] == "changeover"), None)
     running = change or next((o for o in orders if o["kind"] == "running"), None)
-    lot = next((o for o in orders if o["kind"] == "lot"), None)
     if running:
         f.update(order=running["order"], product=running["product"], wall_ordered=running["wall"],
                  change_at=change["at"] if change else None)

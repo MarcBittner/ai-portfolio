@@ -28,14 +28,14 @@ def unreachable(case: dict) -> str | None:
 
 def _procedure(doc, rev, line, product, wall, speed, effective, superseded=None):
     texts = [
-        ("key", f"Procedure {doc} revision {rev}, Line {line}, tube {product}: outer diameter 2.00 mm, "
-                f"wall {wall:.2f} mm. Released {effective:%d %b %Y}."),
+        ("key", (f"Procedure {doc} revision {rev}, Line {line}, tube {product}: outer diameter 2.00 mm, "
+                f"wall {wall:.2f} mm. Released {effective:%d %b %Y}.")),
         ("key", f"Table: puller speed {speed:.1f} m/min, screw 34.0 rpm, wall {wall:.2f} mm plus or minus 0.025 mm."),
         ("key", f"Limits: puller speed {BAND[0]:.1f} to {BAND[1]:.1f} m/min. Cooling water at most {WATER_LIMIT:.1f} C."),
-        ("prose", "The puller draws the tube off the die. A slower puller leaves more plastic in each meter "
-                  "and the wall gets thicker, which raises scrap."),
-        ("prose", "The sizing tank holds the outside diameter, so a wrong wall may not show on the diameter "
-                  "gauge. Check the wall gauge."),
+        ("prose", ("The puller draws the tube off the die. A slower puller leaves more plastic in each meter "
+                  "and the wall gets thicker, which raises scrap.")),
+        ("prose", ("The sizing tank holds the outside diameter, so a wrong wall may not show on the diameter "
+                  "gauge. Check the wall gauge.")),
         ("prose", "After a changeover, confirm the puller speed against this table before releasing product."),
         ("prose", "Keep the cutter blade clean and change it when the cut ends show burrs."),
         ("prose", "A change of puller speed needs the process engineer's approval."),
@@ -62,7 +62,7 @@ def records(case: dict) -> dict:
     changeover = p.get("changeover", True)
     new_wall = p.get("new_wall", 0.25)
     old_wall = p.get("old_wall", 0.27) if changeover else new_wall
-    product, doc, rev, released = RELEASED[new_wall]
+    product, doc, _rev, released = RELEASED[new_wall]
     old_product, old_speed = RELEASED[old_wall][0], RELEASED[old_wall][3]
     amount_old, amount_new = area(2.0, old_wall) * old_speed, area(2.0, new_wall) * released
     puller_kind = p.get("puller", "stale")

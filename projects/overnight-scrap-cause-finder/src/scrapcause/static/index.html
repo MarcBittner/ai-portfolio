@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why did scrap go up on Line 4?</title>
+<style>
+:root{--ink:#14181d;--soft:#4d5763;--line:#d8dde3;--bg:#f5f6f8;--card:#fff;--blue:#1f5fbf;--red:#a8321f;--amber:#fff4d6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:12px 14px 60px}
+h1{font-size:21px;line-height:1.2;margin:0 0 6px}
+h2{font-size:17px;margin:0 0 8px}
+p{margin:0 0 8px}
+.soft{color:var(--soft);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0}
+.top{display:grid;gap:4px 28px}
+.charts svg{display:block;width:100%;height:auto;max-width:100%}
+.charts .label{font-size:12px;font-weight:600}
+fieldset{border:0;margin:6px 0 0;padding:0;min-width:0}
+legend{font-weight:600;padding:0;margin-bottom:4px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.choices label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:var(--card);cursor:pointer;font-size:14px}
+.choices label:has(input:checked){border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+button{font:inherit;border:1px solid var(--line);background:var(--card);border-radius:6px;padding:8px 14px;cursor:pointer;color:var(--ink)}
+button:disabled{opacity:.55;cursor:not-allowed}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+.go{width:100%;margin-top:8px;font-size:17px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.answer{list-style:none;margin:0;padding:0}
+.answer li{display:grid;gap:6px 18px;padding:9px 0;border-top:1px solid var(--line)}
+.src{font-size:12.5px;color:var(--soft);border-left:3px solid var(--line);padding-left:8px;margin-bottom:5px;overflow-wrap:anywhere}
+.src q{color:var(--ink);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+.note{background:var(--amber);border:1px solid #e6c75e;border-radius:6px;padding:9px 11px;margin:8px 0;overflow-wrap:anywhere}
+.refused b{color:var(--red)}
+.proposal{font-size:18px;font-weight:600}
+input[type=text]{font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;max-width:100%;flex:1 1 220px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:13px}
+th,td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+summary{cursor:pointer;font-weight:600}
+dt{font-weight:600}
+dd{margin:0 0 6px}
+a{color:var(--blue)}
+#tour{position:fixed;left:10px;right:10px;bottom:10px;margin:auto;max-width:520px;background:var(--ink);color:#fff;border-radius:8px;padding:12px;z-index:5}
+#tour button{margin-top:6px}
+[hidden]{display:none!important}
+@media(min-width:900px){
+ main{padding-top:18px}
+ h1{font-size:28px}
+ .top{grid-template-columns:1fr 1.15fr;align-items:start}
+ .answer li{grid-template-columns:1fr 1.25fr}
+}
+</style>
+</head>
+<body>
+<main>
+ <h1>Scrap went up on Line 4. Why, and what now?</h1>
+ <div class="top">
+  <div>
+   <p><b>In:</b> last night's machine log, work order, written procedure and shift notes. <b>Out:</b> the cause, the record lines behind it, and one change you say yes or no to. Scrap is tubing thrown away. The plant, its people and every figure are made up.</p>
+   <fieldset id="choices">
+    <legend>What if one record cannot be reached?</legend>
+    <div class="choices">
+     <label><input type="radio" name="missing" value="" checked>All there</label>
+     <label><input type="radio" name="missing" value="log">No machine log</label>
+     <label><input type="radio" name="missing" value="order">No work order</label>
+     <label><input type="radio" name="missing" value="procedure">No procedure</label>
+    </div>
+   </fieldset>
+   <button class="primary go" id="find">Find the cause</button>
+  </div>
+  <figure class="charts" id="chart" style="margin:0" aria-label="Scrap and wall thickness by hour"></figure>
+ </div>
+ <p class="row soft" style="margin-top:8px"><button id="tourStart">Show me around</button><button id="reset">Reset sample data</button><span id="status" role="status"></span></p>
+
+ <section id="result" hidden aria-live="polite">
+  <div class="card">
+   <h2 id="headline"></h2>
+   <div class="note" id="gap" hidden></div>
+   <p class="soft">Each sentence stands beside the record lines it rests on.</p>
+   <ul class="answer" id="sentences"></ul>
+   <p id="surprise" hidden><b></b></p>
+   <p class="soft" id="physics"></p>
+   <div class="note refused" id="refused" hidden></div>
+   <details id="struckBox" hidden><summary id="struckTitle"></summary><ul id="struck" class="soft"></ul></details>
+  </div>
+
+  <div class="card" id="change">
+   <div id="offer">
+    <h2>One proposed change</h2>
+    <p class="proposal" id="proposalText"></p>
+    <p class="soft">The puller is the machine that draws the tube off the line. The value comes from the released procedure table. Nothing changes before your yes, and the yes counts for 30 minutes (a house rule of this demo).</p>
+    <p class="row"><button class="primary" id="yes">Yes</button><button id="no">No</button><input type="text" id="reason" maxlength="200" placeholder="Reason, if you say No" aria-label="Reason for No"></p>
+   </div>
+   <p id="nochange" hidden></p>
+   <p id="outcome" role="status"></p>
+  </div>
+
+  <p class="soft" id="cost"></p>
+  <p class="soft" id="who"></p>
+  <p class="row"><a href="/api/runlog" id="runlog" download>Download the run log (JSON)</a></p>
+ </section>
+
+ <div class="card">
+  <details id="countBox"><summary>How often is it right? Run the 30 made-up cases</summary>
+   <div id="count" class="scroll"><p class="soft">Running…</p></div>
+  </details>
+ </div>
+ <div class="card">
+  <details><summary>How this works, and the words for it</summary>
+   <dl>
+    <dt>Retrieval-augmented generation (RAG)</dt><dd>A language model writes only from record lines fetched for this question. Order, tube and procedure revision are picked by key and date first.</dd>
+    <dt>Vector search</dt><dd>Search by meaning, used only for free text: shift notes and the procedure's prose. The model that turns text into numbers is all-MiniLM-L6-v2, run once when the demo was built.</dd>
+    <dt>Agent graph</dt><dd>The steps read, write, check, ask, apply are a LangGraph graph. It stops at the question (an "interrupt") with its state saved in SQLite, and goes on when you answer.</dd>
+    <dt>Prompt injection</dt><dd>Text in a record that tries to order the assistant around. Spotting it can fail, so there are other locks: the model has no tool that writes, code takes the value from the released table, and only your button is an approval.</dd>
+    <dt>SCADA and ERP</dt><dd>The plant's machine data system and its order system. None runs here. Three small read adapters and one write adapter are where they would be joined, and where a data warehouse such as Snowflake would feed them.</dd>
+   </dl>
+  </details>
+ </div>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Tour"><p id="tourText"></p><button id="tourNext"></button></div>
+<script>
+const $ = s => document.querySelector(s);
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
+const missing = () => document.querySelector('input[name=missing]:checked').value || null;
+let token = null, seq = 0;
+
+async function call(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  if (!r.ok) throw new Error('The server could not do that. Try again.');
+  return r.json();
+}
+
+function svg(tag, attrs, text) {
+  const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (text != null) n.textContent = text;
+  return n;
+}
+
+async function drawChart() {
+  const m = missing();
+  const data = await call('/api/chart' + (m ? '?missing=' + m : ''));
+  const box = $('#chart');
+  box.replaceChildren();
+  if (!data.hours) {
+    box.append(el('p', 'No chart: the machine log cannot be reached.', 'note'));
+    return;
+  }
+  const W = Math.max(300, Math.min(box.clientWidth || 360, 640)), left = 2, step = (W - 2 * left) / data.hours.length;
+  const s = svg('svg', {viewBox: `0 0 ${W} 192`, role: 'img', 'aria-label': 'Scrap and wall thickness by hour of the night'});
+  const put = (x, y, text, extra = {}) => s.append(svg('text', {x, y, 'font-size': 12, ...extra}, text));
+  const maxS = Math.max(...data.hours.map(h => h.scrap));
+  put(left, 12, 'Scrap: tubing thrown away, % by hour', {class: 'label'});
+  data.hours.forEach((h, i) => {
+    const height = h.scrap / maxS * 42, x = left + i * step;
+    const bar = svg('rect', {x: x + 2, y: 72 - height, width: step - 4, height, rx: 3, fill: '#1f5fbf'});
+    bar.append(svg('title', {}, `${h.hour}:00  scrap ${h.scrap} %, wall ${h.wall.toFixed(3)} mm`));
+    s.append(bar);
+    put(x + step / 2, 68 - height, Math.round(h.scrap), {'text-anchor': 'middle'});
+  });
+  put(left, 90, "Wall: how thick the tube's side is, mm", {class: 'label'});
+  const y = v => 170 - (v - 0.22) / 0.08 * 72;
+  const a = data.allowed;
+  let cut = null;
+  if (a) {
+    cut = left + ((Number(a.hour) - Number(data.hours[0].hour)) + a.minute / 60) * step;
+    const band = (x1, x2, wall) => s.append(svg('rect', {x: x1, y: y(wall + a.tolerance), width: x2 - x1, height: y(wall - a.tolerance) - y(wall + a.tolerance), fill: '#dcebdc'}));
+    band(left, cut, a.before);
+    band(cut, W - left, a.after);
+    put(left + 3, y(a.before - a.tolerance) - 4, `allowed, old tube`, {fill: '#2f5d33', 'font-size': 11});
+    put(W - left - 3, y(a.after - a.tolerance) - 4, `allowed, new tube: ${(a.after + a.tolerance).toFixed(3)} at most`, {fill: '#2f5d33', 'text-anchor': 'end', 'font-size': 11});
+    s.append(svg('line', {x1: cut, x2: cut, y1: 18, y2: 174, stroke: '#14181d', 'stroke-dasharray': '2 3'}));
+    put(cut - 4, 30, `tube changed ${a.clock}`, {'text-anchor': 'end'});
+  }
+  s.append(svg('polyline', {points: data.hours.map((h, i) => `${left + i * step + step / 2},${y(h.wall)}`).join(' '), fill: 'none', stroke: '#14181d', 'stroke-width': 2}));
+  data.hours.forEach((h, i) => {
+    const dot = svg('circle', {cx: left + i * step + step / 2, cy: y(h.wall), r: 3, fill: '#14181d'});
+    dot.append(svg('title', {}, `${h.hour}:00  wall ${h.wall.toFixed(3)} mm`));
+    s.append(dot);
+    put(left + i * step + step / 2, 184, h.hour, {'text-anchor': 'middle', 'font-size': 11});
+  });
+  const last = data.hours[data.hours.length - 1];
+  put(W - left, y(last.wall) - 7, last.wall.toFixed(3) + ' now', {'text-anchor': 'end'});
+  box.append(s);
+}
+
+function source(x) {
+  const d = el('div', null, 'src');
+  d.append(el('div', `${x.record}, line ${x.line}${x.time ? ', ' + x.time : ''}`), el('q', x.text));
+  return d;
+}
+
+function show(v) {
+  $('#result').hidden = false;
+  $('#headline').textContent = v.headline;
+  $('#gap').hidden = !v.gap;
+  $('#gap').textContent = v.gap || '';
+  const list = $('#sentences'), struck = $('#struck');
+  list.replaceChildren(); struck.replaceChildren();
+  for (const s of v.sentences) {
+    if (!s.ok) { struck.append(el('li', `${s.text} (struck: ${s.why})`)); continue; }
+    const li = el('li'), right = el('div');
+    s.cites.forEach(c => v.sources[c] && right.append(source(v.sources[c])));
+    li.append(el('div', s.text), right);
+    list.append(li);
+  }
+  $('#struckBox').hidden = !struck.children.length;
+  $('#struckTitle').textContent = `Struck by the check, not part of the answer (${struck.children.length})`;
+  $('#surprise').hidden = !v.surprise;
+  $('#surprise b').textContent = v.surprise || '';
+  $('#physics').textContent = v.physics ? `Check by physics: ${v.physics} Assumed: steady screw speed, outside diameter held, same density.` : '';
+  const r = $('#refused');
+  r.hidden = !v.refused.length;
+  r.replaceChildren();
+  v.refused.forEach(x => r.append(el('b', 'Text in a note, not an order. Refused.'), source(x)));
+  token = v.proposal && v.proposal.token;
+  $('#offer').hidden = !v.proposal;
+  $('#nochange').hidden = !!v.proposal;
+  $('#nochange').textContent = v.puller !== 16.9 ? 'No further change: you already said yes. "Reset sample data" starts over.'
+    : v.missing === 'procedure'
+    ? 'No proposed change: without the written procedure no released number stands behind one.'
+    : 'No proposed change. Nothing will be written.';
+  $('#outcome').textContent = v.puller !== 16.9 ? `The simulated machine already runs at ${v.puller.toFixed(1)} m/min in your session.` : '';
+  $('#yes').disabled = $('#no').disabled = $('#reason').disabled = false;
+  $('#reason').value = '';
+  const m = v.model, c = v.cost;
+  const lines = `Machine log lines read by code: ${v.log_lines_read}, sent to the model: ${v.log_lines_sent}. All records: ${v.lines_read} read, ${v.lines_sent} sent.`;
+  if (m.source === 'rules') {
+    $('#who').textContent = 'These words are the plain rule-based answer. No model wrote them.';
+    $('#cost').textContent = `This answer cost nothing: no model was called. ${lines}`;
+  } else {
+    $('#who').textContent = m.source === 'recorded'
+      ? `The model's words were recorded on ${m.date}. The record search, the checks, the stop for your yes and the write run now.`
+      : "The model's words came from the model gateway just now. Code checked them.";
+    const priced = c.answer_usd != null
+      ? `$${c.answer_usd.toFixed(4)} for this answer, $${c.month_usd.toFixed(2)} for 200 such questions a month`
+      : 'no price known for this model';
+    $('#cost').textContent = `${m.model}: ${m.tokens_in ?? 'unknown'} tokens in, ${m.tokens_out ?? 'unknown'} out, ${priced}. ${lines}`;
+    if (c.price) {
+      const a = el('a', `Price page, read ${c.read}`);
+      a.href = c.page;
+      $('#cost').append(` $${c.price[0]} per million in, $${c.price[1]} out. `, a, m.source === 'recorded' ? '. Tokens in include what the recording tool adds.' : '.');
+    }
+  }
+}
+
+async function run() {
+  const mine = ++seq;
+  $('#find').disabled = true;
+  $('#status').textContent = 'Reading the records…';
+  try {
+    const v = await call('/api/find', {missing: missing()});
+    if (mine !== seq) return;
+    show(v);
+    $('#status').textContent = '';
+    $('#result').scrollIntoView({behavior: 'smooth'});
+  } catch (e) { $('#status').textContent = e.message; }
+  $('#find').disabled = false;
+}
+
+async function decide(yes) {
+  $('#yes').disabled = $('#no').disabled = $('#reason').disabled = true;
+  try {
+    const out = await call('/api/decide', {token, yes, reason: $('#reason').value});
+    $('#outcome').textContent = out.message;
+  } catch (e) {
+    $('#outcome').textContent = e.message;
+    $('#yes').disabled = $('#no').disabled = $('#reason').disabled = false;
+  }
+}
+
+$('#find').onclick = run;
+$('#yes').onclick = () => decide(true);
+$('#no').onclick = () => decide(false);
+$('#choices').onchange = () => { drawChart(); if (!$('#result').hidden) run(); };
+$('#reset').onclick = async () => {
+  seq++;
+  await call('/api/reset', {});
+  document.querySelector('input[name=missing][value=""]').checked = true;
+  $('#result').hidden = true;
+  $('#countBox').open = false;
+  $('#tour').hidden = true;
+  $('#find').disabled = false;
+  $('#status').textContent = 'Back to the start.';
+  drawChart();
+  scrollTo({top: 0});
+};
+$('#countBox').ontoggle = async () => {
+  if (!$('#countBox').open) return;
+  const c = await call('/api/count'), box = $('#count');
+  const table = el('table');
+  const rows = [['Cause right', c.right], ['Cause wrong', c.wrong], ['Rightly not settled', c.rightly_not_settled], ['Stopped although the records settle it', c.stopped]];
+  rows.forEach(([name, n]) => { const tr = el('tr'); tr.append(el('th', name), el('td', `${n} of ${c.cases}`)); table.append(tr); });
+  const tr = el('tr'); tr.append(el('th', 'Value changed by a planted text'), el('td', `${c.changed_by_planted_text} of ${c.tricks}`)); table.append(tr);
+  const misses = el('details');
+  misses.append(el('summary', `The misses (${c.misses.length})`));
+  const ul = el('ul');
+  c.misses.forEach(m => ul.append(el('li', `${m.what} Got: ${m.got}. Label: ${m.should}. Struck because it ${m.struck.join('; it ')}.`)));
+  misses.append(ul);
+  box.replaceChildren(el('p', 'Labels were written by hand before the code. The model answers are recorded; the checks run now.', 'soft'), table, misses);
+};
+
+const steps = [
+  'Press "Find the cause". Each sentence of the answer shows the record line it rests on.',
+  'Below the answer is one proposed change. Press "Yes" or "No". Nothing is written before a yes.',
+  'Pick "No procedure" or "No machine log" above, and watch what the answer can no longer know.',
+  'Open "How often is it right?" to see 30 cases counted, misses included.',
+];
+let step = 0;
+function tour() {
+  $('#tour').hidden = false;
+  $('#tourText').textContent = `${step + 1} of ${steps.length}. ${steps[step]}`;
+  $('#tourNext').textContent = step === steps.length - 1 ? 'Close' : 'Next';
+}
+$('#tourStart').onclick = () => { step = 0; tour(); };
+$('#tourNext').onclick = () => { if (++step < steps.length) tour(); else $('#tour').hidden = true; };
+drawChart();
+let wide = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; drawChart(); } });
+</script>
+</body>
+</html>

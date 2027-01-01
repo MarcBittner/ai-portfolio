@@ -1,6 +1,6 @@
 """read, write, check, propose, stop for the yes, then look again and write."""
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import TypedDict
 
 from langgraph.graph import END, START, StateGraph
@@ -30,7 +30,7 @@ class State(TypedDict, total=False):
 
 
 def now() -> float:
-    return datetime.now(timezone.utc).timestamp()
+    return datetime.now(UTC).timestamp()
 
 
 def _source(x: dict) -> dict:
@@ -66,9 +66,12 @@ def answer_node(state: State, config) -> State:
         "log_lines_sent": sum(x["record"] == "log" for x in g.sent),
         "sent_ids": [x["id"] for x in g.sent],
     }
+    with closing(connect(db)) as con:
+        row = con.execute("SELECT puller FROM machine WHERE sid=? AND case_id=?",
+                          (state["sid"], state["case"])).fetchone()
     proposal = None
     if (checked["cause"] in SPEED_CAUSES and checked["change"] == "puller_speed" and g.procedure
-            and f["speed_now"] != f["released"]):
+            and (row[0] if row else f["speed_now"]) != g.procedure.speed):
         proposal = {
             "token": state["token"], "from": f["speed_now"], "to": g.procedure.speed, "band": list(f["band"]),
             "order": f["order"], "revision": g.procedure.rev, "made_at": now(),

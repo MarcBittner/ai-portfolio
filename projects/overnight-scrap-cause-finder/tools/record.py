@@ -11,9 +11,9 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
-from scrapcause import model, plant  # noqa: E402
-from scrapcause.gather import gather  # noqa: E402
-from scrapcause.service import Service  # noqa: E402
+from scrapcause import model, plant
+from scrapcause.gather import gather
+from scrapcause.service import Service
 
 OUT = plant.DATA / "recorded_answers.json"
 work = tempfile.mkdtemp()

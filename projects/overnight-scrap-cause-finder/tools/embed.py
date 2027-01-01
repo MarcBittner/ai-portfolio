@@ -13,7 +13,7 @@ import onnxruntime
 from tokenizers import Tokenizer
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
-from scrapcause import plant, search  # noqa: E402
+from scrapcause import plant, search
 
 folder = Path(sys.argv[1])
 tokenizer = Tokenizer.from_file(str(folder / "tokenizer.json"))

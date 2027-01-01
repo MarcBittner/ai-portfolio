@@ -20,8 +20,8 @@ def write(g: Gathered) -> dict:
     if rows:
         last = rows[-1]
         r = last["row"]
-        sentences.append((f"The last reading shows the puller at {r['puller']:.1f} m/min and the wall at "
-                          f"{r['wall']:.3f} mm.", [last["id"]]))
+        sentences.append(((f"The last reading shows the puller at {r['puller']:.1f} m/min and the wall at "
+                          f"{r['wall']:.3f} mm."), [last["id"]]))
     if cause != "not_settled":
         before = [x["id"] for x in g.sent if x["record"] in ("log", "order") and x["at"] < f["rise_at"]][-1:]
         against = [x["id"] for x in g.sent if rules_out(x, g)][:1]

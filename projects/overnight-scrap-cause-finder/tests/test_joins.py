@@ -1,7 +1,7 @@
 from datetime import timedelta
 
-from scrapcause.gather import gather
 from scrapcause.formula import area, wall_from
+from scrapcause.gather import gather
 
 
 def test_formula_gives_the_thick_wall():

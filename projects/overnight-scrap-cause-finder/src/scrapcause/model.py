@@ -69,7 +69,7 @@ def answer(g: Gathered, live: bool = True) -> dict:
     if base:
         try:
             return _live(base, user)
-        except Exception:
+        except Exception:  # noqa: BLE001 - any gateway fault falls back to the rules
             return {**by_rules, "answer": rules.write(g)}
     want = digest(user)
     for item in recorded().values():
