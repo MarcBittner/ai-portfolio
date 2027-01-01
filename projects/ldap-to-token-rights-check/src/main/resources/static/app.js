@@ -83,7 +83,7 @@ function drawMap(map, upgrade) {
     const touched = part.files.some((f) => files.has(f));
     body.append(el('tr', { class: 'part' }, el('th', { colspan: map.tables.length + 2 }, part.name,
       touched ? el('span', { class: 'tag' }, 'changes') : '',
-      part.listed ? '' : el('span', { class: 'tag missing' }, 'not on the handed-over list'))));
+      part.listed ? '' : el('span', { class: 'tag missing' }, 'missing from the list the team was given'))));
     const served = map.entries.filter((e) => e.part === part.id);
     for (const entry of served) {
       const access = map.access.filter((a) => a.entry === entry.handler && part.files.includes(a.file));
@@ -103,9 +103,9 @@ function drawMap(map, upgrade) {
   $('map').replaceChildren(el('thead', {}, head), body);
 
   const missing = map.parts.filter((p) => !p.listed).map((p) => p.name.toLowerCase());
-  $('map-note').textContent = `Read from the code just now: ${map.parts.length} parts, ${map.entries.length} requests and jobs, `
-    + `${map.tables.length} tables; the change reaches ${files.size} files. R reads, W writes, orange is reached.`
-    + (missing.length ? ` Missing from the handed-over list: the ${missing.join(', ')}.` : '');
+  $('map-note').textContent = `Read from the code just now: ${map.parts.length} parts of the program, ${map.entries.length} requests and jobs, `
+    + `${map.tables.length} tables; the change reaches ${files.size} files. R reads a table, W writes it. Orange marks what the change reaches.`
+    + (missing.length ? ` Missing from the list of parts the team was given: the ${missing.join(', ')}.` : '');
   $('not-read').replaceChildren(el('h3', {}, 'Not read, a person looks'), el('ul', {},
     ...map.notRead.map((n) => el('li', {}, ref(n.file, n.line), ` ${n.why}`))));
 }
@@ -247,7 +247,7 @@ function forget() {
 }
 
 const TOUR = [
-  ['map-box', 'This map was read from the code, not typed. Orange rows change. The nightly job was not on the handed-over list.'],
+  ['map-box', 'This map was read from the code, not typed. Orange rows change. The nightly job was missing from the list the team was given.'],
   ['run', 'Press Run before and after. Every account tries every action on the old and the new version.'],
   ['mapping', 'With the first choice here, the run finds one difference and stops the release. Then pick another choice and run again.'],
   ['pieces-box', 'The work is cut into pieces in order. Each file and line number opens the source.'],

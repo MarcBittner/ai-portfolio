@@ -3,7 +3,7 @@
 <routes>
   <route method="GET"  path="/claims/{id}"          handler="claims.web.ClaimHandler#view"      action="View a claim"/>
   <route method="POST" path="/claims"               handler="claims.web.ClaimHandler#open"      action="Open a claim"/>
-  <route method="POST" path="/claims/{id}/reserve"  handler="claims.web.ReserveHandler#set"     action="Set the reserve"/>
+  <route method="POST" path="/claims/{id}/reserve"  handler="claims.web.ReserveHandler#set"     action="Set money aside for a claim"/>
   <route method="POST" path="/claims/{id}/payments" handler="claims.web.PaymentHandler#approve" action="Approve a payment" amounts="each limit"/>
   <route method="POST" path="/claims/{id}/close"    handler="claims.web.ClaimHandler#close"     action="Close a claim"/>
   <route method="GET"  path="/reports/payments"     handler="claims.web.ReportHandler#payments" action="Read payment report"/>

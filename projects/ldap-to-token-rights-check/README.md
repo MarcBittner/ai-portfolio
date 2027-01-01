@@ -18,7 +18,7 @@ The program, its directory, accounts and claim are all made up.
 
 ## Try it
 
-1. Read **What the change touches**. The **Nightly job** is marked **not on the handed-over list**. Press any file and line number to see the source.
+1. Read **What the change touches**. The **Nightly job** is marked **missing from the list the team was given**. Press any file and line number to see the source.
 2. Press **Run before and after**. It says **Release stopped: 1 of 117 answers differs**. The East-office adjuster could approve 10,000.00 before and now cannot.
 3. Under **Groups written into each token**, pick **Listed groups and the groups reached through them** and run again. All 117 answers are the same and all 6 bad tokens are refused.
 4. Pick **Reached groups, with the 10K and 50K approval groups merged** and run. Four answers differ because people gained rights.

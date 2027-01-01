@@ -99,7 +99,7 @@ public record CodeMap(List<String> tables, List<Part> parts, List<Entry> entries
             String why;
             if (!part.listed()) {
                 risk = "High";
-                why = "It was not on the handed-over list" + (money ? " and it books money." : ".");
+                why = "It was missing from the list the team was given" + (money ? " and it books money." : ".");
             } else if (money) {
                 risk = "High";
                 why = "It changes money records.";
