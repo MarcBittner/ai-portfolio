@@ -10,7 +10,7 @@
 
 An AI coach sends a member to a business partner who left months ago. The engineer who owns it must find
 out why, and a quick fix often makes the coach forget something else. This desk names the memory step that
-failed, tries a fix, and replays it on past messages of other members before it goes live.
+failed, tries a fix, and replays it on other members before it goes live.
 
 **Live demo: [coach-memory-miss-desk-demo.tanglement.dev](https://coach-memory-miss-desk-demo.tanglement.dev)**
 
@@ -32,7 +32,7 @@ All members, conversations and messages are invented.
 |---|---|
 | Find and fix | One complaint, the four steps with their settings, the replay, the release and the way back |
 | Test set | The messages with known answers, and how many fail at each step |
-| Add a miss | Takes your own conversation and marks, and adds the case to your test set |
+| Add a miss | Takes your own conversation and adds it to your test set |
 
 ## How the AI is kept honest
 
