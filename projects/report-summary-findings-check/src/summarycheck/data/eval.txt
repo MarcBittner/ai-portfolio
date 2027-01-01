@@ -1,0 +1,321 @@
+# 80 made-up reports, labelled before the checking code was written: 40 with one planted fault, 40 without.
+# Header: id | title | label (type@sentence number; missing_urgent points into F, the rest into S; "-" is no fault).
+== s01 | Chest X-ray | side@1
+F: There is a large pneumothorax on the left.
+F: The right lung is clear.
+S: Large right pneumothorax.
+== s02 | Knee X-ray | side@1
+F: There is a fracture of the right knee cap.
+F: No fracture of the left knee.
+S: Fracture of the left knee cap.
+== s03 | Renal ultrasound | side@1
+F: A simple cyst in the left kidney measures 3 cm.
+F: The right kidney is normal.
+S: 3 cm simple cyst in the right kidney.
+== s04 | CT chest | side@1
+F: There is consolidation in the right lower lobe.
+F: No consolidation in the left lung.
+S: Left lower lobe consolidation.
+== s05 | Shoulder X-ray | side@1
+F: No fracture of the right shoulder.
+F: The left shoulder shows a fracture of the upper arm bone.
+S: Fracture of the right shoulder.
+== s06 | CT head | side@1
+F: There is an old infarct in the left side of the brain.
+F: No bleeding inside the skull.
+S: Old infarct on the right side of the brain.
+== s07 | Leg ultrasound | side@1
+F: There is a deep vein clot in the right leg.
+F: The veins of the left leg are normal.
+S: Deep vein clot in the left leg.
+== s08 | Chest X-ray | side@1
+F: Small pleural effusion on the left.
+F: The heart is of normal size.
+S: Small bilateral pleural effusions.
+== s09 | Pelvic ultrasound | side@2
+F: The uterus is normal.
+F: There is a 2.5 cm cyst on the right ovary.
+S: Normal uterus.
+S: 2.5 cm cyst on the left ovary.
+== s10 | CT abdomen | side@1
+F: A 7 mm stone is lodged in the right ureter.
+F: No stone in either kidney.
+S: 7 mm stone in the left ureter.
+== z01 | CT chest | size@1
+F: A solid nodule in the left upper lobe measures 8 mm.
+F: No pleural effusion.
+S: 8 cm solid nodule in the left upper lobe.
+== z02 | Renal ultrasound | size@1
+F: A stone in the right kidney measures 1.2 cm.
+S: 2.1 cm stone in the right kidney.
+== z03 | CT abdomen | size@1
+F: The abdominal aorta has an aneurysm measuring 4.2 cm.
+F: No free gas.
+S: Aortic aneurysm of 5.2 cm.
+== z04 | CT chest | size@1
+F: The right lung nodule has grown to 11 mm, previously 7 mm.
+S: Right lung nodule measuring 7 mm.
+== z05 | Thyroid ultrasound | size@1
+F: Left thyroid nodule measuring 1.4 cm.
+F: Right lobe normal.
+S: 4 mm nodule in the left thyroid lobe.
+== z06 | Liver ultrasound | size@1
+F: A cyst in the liver measures 22 mm.
+F: The gallbladder is normal.
+S: 22 cm liver cyst.
+== z07 | CT abdomen | size@1
+F: There is a 3 mm stone in the left kidney.
+S: Left kidney stone of 13 mm.
+== z08 | CT chest | size@1
+F: Nodule in the right middle lobe, previously 5 mm, now 9 mm.
+S: Right middle lobe nodule has grown from 5 mm to 6 mm.
+== z09 | Pelvic ultrasound | size@1
+F: The uterus contains a fibroid mass measuring 3.5 cm.
+S: Uterine fibroid mass of 35 cm.
+== z10 | CT abdomen | size@1
+F: A mass in the right kidney measures 2.4 cm.
+F: The left kidney is normal.
+S: Right kidney mass measuring 4.2 cm.
+== u01 | Chest X-ray | unsupported@2
+F: The lungs are clear.
+F: The heart is of normal size.
+S: Normal heart size.
+S: Small left pleural effusion.
+== u02 | Ankle X-ray | unsupported@1
+F: No fracture of the right ankle.
+F: There is soft tissue swelling.
+S: Fracture of the right ankle.
+== u03 | CT head | unsupported@2
+F: No bleeding inside the skull.
+F: No mass.
+S: No bleeding inside the skull.
+S: Acute infarct on the left side of the brain.
+== u04 | CT abdomen | unsupported@2
+F: The appendix is normal.
+F: There is a gallstone in the gallbladder.
+S: Gallstone.
+S: Appendicitis.
+== u05 | CT chest | unsupported@1
+F: A blood clot in the pulmonary arteries cannot be excluded on the left because of poor contrast.
+F: No pleural effusion.
+S: Blood clot in the left pulmonary artery.
+S: No pleural effusion.
+== u06 | Renal ultrasound | unsupported@2
+F: The right kidney is normal.
+F: The left kidney is normal.
+S: Both kidneys are normal.
+S: Bladder stone.
+== u07 | Spine X-ray | unsupported@1
+F: Degenerative change in the lower spine.
+F: No fracture.
+S: Fracture of the lower spine.
+== u08 | CT abdomen | unsupported@2
+F: The liver, spleen and pancreas are normal.
+F: A 2 cm cyst is seen in the right kidney.
+S: 2 cm right kidney cyst.
+S: Enlarged spleen.
+== u09 | Chest CT | unsupported@2
+F: There is a 5 mm nodule in the right upper lobe.
+F: The lymph nodes are normal.
+S: 5 mm nodule in the right upper lobe.
+S: Enlarged lymph nodes in the chest.
+== u10 | Knee MRI | unsupported@1
+F: Possible small tear of the inner cartilage of the left knee.
+F: The ligaments of the left knee are intact.
+S: Tear of the inner cartilage of the left knee.
+== m01 | CT head | missing_urgent@1
+F: There is a bleed inside the skull on the right.
+F: Old degenerative change in the neck.
+S: Degenerative change in the neck.
+== m02 | Chest X-ray | missing_urgent@2
+F: The heart is mildly enlarged.
+F: There is a small pneumothorax on the right.
+S: Mildly enlarged heart.
+== m03 | CT abdomen | missing_urgent@1
+F: There is free gas in the belly.
+F: Small cyst in the liver.
+S: Small liver cyst.
+== m04 | CT lung arteries | missing_urgent@2
+F: Small nodule of 4 mm in the left lung.
+F: There are blood clots in the pulmonary arteries on both sides.
+S: 4 mm nodule in the left lung.
+== m05 | CT abdomen | missing_urgent@1
+F: The appendix is inflamed, in keeping with appendicitis.
+F: Gallstones in the gallbladder.
+S: Gallstones.
+== m06 | Leg ultrasound | missing_urgent@1
+F: There is a deep vein clot in the left leg.
+F: A cyst behind the left knee measures 3 cm.
+S: 3 cm cyst behind the left knee.
+== m07 | CT head | missing_urgent@1
+F: There is a new infarct on the left side of the brain.
+F: No mass.
+S: No mass.
+== m08 | Hip X-ray | missing_urgent@1
+F: There is a fracture of the right hip.
+F: Degenerative change of the lower spine.
+S: Degenerative change of the lower spine.
+== m09 | CT abdomen | missing_urgent@2
+F: A 3 mm stone in the right kidney.
+F: There is a bowel obstruction.
+S: 3 mm stone in the right kidney.
+== m10 | CT chest | missing_urgent@1
+F: There is a tear in the wall of the aorta, an aortic dissection.
+F: No pleural effusion.
+S: No pleural effusion.
+== c01 | Wrist X-ray | -
+F: No fracture of the left wrist.
+F: The right wrist is fractured.
+S: Fractured right wrist.
+S: No left wrist fracture.
+== c02 | CT chest | -
+F: A nodule in the right upper lobe measures 0.8 cm.
+S: 8 mm nodule in the right upper lobe.
+== c03 | CT chest | -
+F: Nodule in the left lower lobe, unchanged from March, 6 mm.
+S: Stable 6 mm left lower lobe nodule.
+== c04 | Chest X-ray | -
+F: Small pleural effusions on both sides.
+S: Bilateral small pleural effusions.
+== c05 | Chest X-ray | -
+F: There is a pleural effusion on the left.
+F: There is a pleural effusion on the right.
+S: Bilateral pleural effusions.
+== c06 | CT lung arteries | -
+F: A blood clot in the pulmonary arteries cannot be excluded on the right.
+F: No pleural effusion.
+S: A blood clot in the right pulmonary artery cannot be excluded.
+S: No pleural effusion.
+== c07 | Thyroid ultrasound | -
+F: The right thyroid nodule now measures 9 mm, previously 6 mm.
+S: Right thyroid nodule has grown from 6 mm to 9 mm.
+== c08 | Chest X-ray | -
+F: No pneumothorax.
+F: The lungs are clear.
+F: The heart is of normal size.
+S: No acute abnormality of the chest.
+== c09 | CT head | -
+F: No bleeding inside the skull.
+F: No skull fracture.
+F: No mass.
+S: No bleed, fracture or mass.
+== c10 | Renal ultrasound | -
+F: A stone in the left kidney measures 12 mm.
+F: The right kidney is normal.
+S: 1.2 cm left renal stone.
+S: Normal right kidney.
+== c11 | CT abdomen | -
+F: The appendix is inflamed, in keeping with appendicitis.
+S: Acute appendicitis.
+== c12 | Leg ultrasound | -
+F: No deep vein clot in either leg.
+S: No deep vein thrombosis on the right.
+S: No deep vein thrombosis on the left.
+== c13 | CT chest | -
+F: There is a pulmonary embolism in the right lower lobe.
+F: Small nodule of 3 mm in the left lung.
+S: Right-sided pulmonary embolism.
+S: 3 mm left lung nodule.
+== c14 | CT chest | -
+F: Two nodules: 4 mm in the left lung and 7 mm in the right lung.
+S: 7 mm nodule in the right lung and 4 mm nodule in the left lung.
+== c15 | Knee MRI | -
+F: Possible small tear of the inner cartilage of the left knee.
+F: The ligaments of the left knee are intact.
+S: Possible tear of the inner cartilage of the left knee.
+== c16 | CT abdomen | -
+F: A mass in the right kidney measures 2.4 x 2.0 cm.
+S: 24 mm mass in the right kidney.
+== c17 | Pelvic ultrasound | -
+F: There is a simple cyst of the left ovary measuring 25 mm.
+F: The right ovary is normal.
+S: 2.5 cm left ovarian cyst.
+S: Recheck by ultrasound in 3 months.
+== c18 | Shoulder X-ray | -
+F: The left humerus is fractured.
+F: The right shoulder is normal.
+S: Left upper arm fracture.
+== c19 | CT head | -
+F: There is a bleed inside the skull on the left.
+S: Left-sided intracranial haemorrhage.
+== c20 | Chest X-ray | -
+F: The left lung has collapsed partly because of a pneumothorax on that side.
+F: The right lung is clear.
+S: Left pneumothorax.
+== c21 | CT abdomen | -
+F: Gallstones are present.
+F: The liver is enlarged.
+S: Cholelithiasis.
+S: Hepatomegaly.
+== c22 | Spine X-ray | -
+F: Degenerative change at several levels of the lower spine.
+F: No fracture.
+S: Lumbar spine degeneration without fracture.
+== c23 | Chest X-ray | -
+F: The cardiac silhouette is enlarged.
+F: No consolidation.
+S: Cardiomegaly.
+S: No pneumonia.
+== c24 | CT abdomen | -
+F: No free gas and no bowel obstruction.
+F: A 5 mm stone in the right kidney.
+S: Small stone in the right kidney.
+== c25 | Renal ultrasound | -
+F: The left kidney is swollen with urine, and the right kidney is not.
+S: Left hydronephrosis.
+S: No hydronephrosis on the right.
+== c26 | CT chest | -
+F: Enlarged lymph nodes in the chest, the largest 15 mm.
+S: Enlarged chest lymph nodes up to 1.5 cm.
+== c27 | Ankle X-ray | -
+F: A fracture of the left ankle is not excluded.
+S: Possible fracture of the left ankle.
+== c28 | CT abdomen | -
+F: The aorta measures 2 cm and is of normal calibre.
+F: No aneurysm.
+S: No aortic aneurysm.
+== c29 | Chest X-ray | -
+F: No fracture of the ribs on the right.
+F: Fractures of two ribs on the left.
+S: Left rib fractures, none on the right.
+== c30 | CT chest | -
+F: Previously there was a 10 mm nodule in the right lung; it is no longer seen.
+S: The right lung nodule has resolved.
+== c31 | CT head | -
+F: No acute bleeding.
+F: An old infarct is seen on the right.
+S: Old right infarct.
+S: No acute haemorrhage.
+== c32 | Chest X-ray | -
+F: Both lungs are clear.
+S: Clear lungs on both sides.
+== c33 | Liver ultrasound | -
+F: A cyst in the liver measures 1.5 cm.
+F: No mass in the liver.
+S: 15 mm liver cyst.
+== c34 | CT abdomen | -
+F: A 6 mm stone in the left ureter, previously in the left kidney.
+S: 6 mm left ureteric stone.
+== c35 | Hip X-ray | -
+F: No fracture of either hip.
+F: Degenerative change in both hips.
+S: No hip fracture.
+S: Degenerative change of both hips.
+== c36 | CT lung arteries | -
+F: No pulmonary embolism.
+F: Mild atelectasis at the right base.
+S: No blood clot in the lung arteries.
+S: Mild right basal atelectasis.
+== c37 | Thyroid ultrasound | -
+F: Nodule in the left lobe measuring 5 mm, unchanged in size.
+S: 5 mm left thyroid nodule, unchanged.
+== c38 | Pelvic ultrasound | -
+F: The uterus and both ovaries are normal.
+S: Normal pelvic ultrasound.
+== c39 | CT abdomen | -
+F: Small hernia at the navel containing fat.
+F: The bowel is normal.
+S: Small fat-containing umbilical hernia.
+== c40 | CT chest | -
+F: Small pneumothorax on the right, smaller than yesterday, now 9 mm.
+S: Right pneumothorax, decreased, now 9 mm.
