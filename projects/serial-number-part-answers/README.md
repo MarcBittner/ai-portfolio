@@ -19,7 +19,7 @@ Every machine, part, price and stock figure is made up.
 
 ## Try it
 
-1. Open the page. The question **WR4-0118: proximity sensor, old number** is answered: order WR-80103, **Right: passes 4 of 4 checks**, with the lookups in order.
+1. Open the page. The question **WR4-0118: old sensor number** is answered: order WR-80103, **Right: passes 4 of 4 checks**, with the lookups in order.
 2. Untick **With the desk's written rules**. The order becomes WR-14741, a replaced number, and two checks fail.
 3. Open **Evaluation: all 20 questions, checked by code**. It reads 20 of 20 right with the Skill and 9 of 20 without. Any result opens that run.
 4. Under **Question from the parts desk** pick **My own: pick machine and serial number**. Choose FL-75, FL7-0363 and air filter, then press **Show the part**. The tools run now, the stock call fails, and stock reads unknown.

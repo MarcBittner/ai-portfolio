@@ -29,7 +29,7 @@ def _build() -> dict[str, Question]:
         ("WR4-0300", "drive belt", "drive belt", "Which drive belt goes on {s}?"),
         ("WR4-0417", "seal kit", "seal kit", "{s} is leaking. Which seal kit do we send, and do we have it?"),
         ("WR4-0902", "drive motor", "drive motor", "We need a drive motor for {s}. Number and stock, please."),
-        ("WR4-0118", "proximity sensor", "proximity sensor, old number",
+        ("WR4-0118", "proximity sensor", "old sensor number",
          "The customer reads {o} off the sensor on {s} and wants the same again. The line is down today."),
         ("WR4-0655", "main bearing", "main bearing", "Main bearing for {s}: what do I order?"),
         ("WR4-1290", "drive belt", "drive belt, serial not on file",
