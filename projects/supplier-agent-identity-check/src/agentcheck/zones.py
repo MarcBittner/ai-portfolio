@@ -51,8 +51,8 @@ def build(made, tlsa_records, port, digest, signed=True, stale=False):
     """Both zones, and the DS record of the top zone's key that a resolver is told to trust."""
     owner = f"_{port}._tcp.orders"
     lines = [
-        f'orders {TTL} IN SVCB 1 {names.NAME}. alpn="a2a" port={port} {CAP_SHA256}="{digest}" '
-        f'{WELL_KNOWN}="agent-card.json"',
+        (f'orders {TTL} IN SVCB 1 {names.NAME}. alpn="a2a" port={port} {CAP_SHA256}="{digest}" '
+         f'{WELL_KNOWN}="agent-card.json"'),
         f"orders {TTL} IN A 127.0.0.1",
     ]
     lines += [f"{owner} {TTL} IN TLSA {record}" for record in tlsa_records]

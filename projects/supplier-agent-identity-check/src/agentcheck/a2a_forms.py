@@ -3,12 +3,12 @@
 import json
 
 from a2a.types import a2a_pb2
-from google.protobuf.json_format import MessageToDict, ParseDict
+from google.protobuf.json_format import MessageToDict, ParseDict, ParseError
 
 from . import names
 
 VERSION = "1.0"
-ORDER = {"item": "Wheat flour, type 550", "sacks": 40, "sack_kg": 25, "deliver": "Tuesday, 6 a.m."}
+ORDER = {"item": "Wheat flour, type 550", "quantity": "40 sacks of 25 kg", "deliver": "Tuesday, 6 a.m."}
 
 
 def card_bytes(port, extra_skill=False, key_url=None):
@@ -41,13 +41,20 @@ def order_request():
     return {"jsonrpc": "2.0", "id": 1, "method": "SendMessage", "params": MessageToDict(request)}
 
 
+class NotAnOrder(ValueError):
+    pass
+
+
 def read_order(body):
     """The supplier's side: the order in a well-formed SendMessage request, else an exception."""
-    call = json.loads(body)
-    if call.get("method") != "SendMessage":
-        raise ValueError("not SendMessage")
-    request = ParseDict(call["params"], a2a_pb2.SendMessageRequest())
-    return MessageToDict(request.message.parts[0].data)
+    try:
+        call = json.loads(body)
+        if call["method"] != "SendMessage":
+            raise NotAnOrder("not SendMessage")
+        request = ParseDict(call["params"], a2a_pb2.SendMessageRequest())
+        return MessageToDict(request.message.parts[0].data)
+    except (KeyError, IndexError, TypeError, ParseError) as error:
+        raise NotAnOrder(str(error)) from error
 
 
 def order_reply():

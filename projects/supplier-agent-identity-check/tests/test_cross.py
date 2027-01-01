@@ -25,7 +25,7 @@ def test_openssl_verify_agrees_on_every_certificate_set(world, served, good, key
         if leaf.chain_pem:
             (tmp_path / "chain.pem").write_text(leaf.chain_pem)
             command += ["-untrusted", str(tmp_path / "chain.pem")]
-        done = subprocess.run(command + [str(tmp_path / "leaf.pem")], capture_output=True, timeout=20)
+        done = subprocess.run(command + [str(tmp_path / "leaf.pem")], capture_output=True, timeout=20, check=False)
         assert (done.returncode == 0) == good, done.stderr
 
 

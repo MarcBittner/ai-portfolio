@@ -117,7 +117,7 @@ class Supplier:
                 return "403 Forbidden", b'{"error": "this buyer may not order"}'
             try:
                 order = a2a_forms.read_order(body)
-            except Exception:  # the SDK raises several kinds for a malformed message
+            except ValueError:
                 return "400 Bad Request", b'{"error": "not a SendMessage request"}'
             self.orders.append(Order(served, buyer, order))
             return "200 OK", json.dumps(a2a_forms.order_reply()).encode()

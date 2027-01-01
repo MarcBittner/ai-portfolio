@@ -145,9 +145,11 @@ def _shown_certificate(buyer, address, port, deadline):
     context.check_hostname = False
     context.verify_mode = ssl.CERT_NONE
     try:
-        with socket.create_connection((address, port), max(0.05, deadline - time.monotonic())) as raw:
-            with context.wrap_socket(raw, server_hostname=names.NAME) as tls:
-                return _certificate_text(tls.getpeercert(binary_form=True))
+        with (
+            socket.create_connection((address, port), max(0.05, deadline - time.monotonic())) as raw,
+            context.wrap_socket(raw, server_hostname=names.NAME) as tls,
+        ):
+            return _certificate_text(tls.getpeercert(binary_form=True))
     except OSError:
         return "(could not be fetched)"
 
