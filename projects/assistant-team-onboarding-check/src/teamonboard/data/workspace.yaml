@@ -1,0 +1,89 @@
+# The made-up hospital. Every team, group, role and figure here is invented.
+capabilities:
+  drive_search: {name: "File search in the shared drive", owner: "the owner of the shared drive"}
+  web_search: {name: "Web search"}
+  event_task: {name: "A task that starts by itself when a mail arrives"}
+  scheduled_task: {name: "A task that runs on a timetable"}
+  file_upload: {name: "Attaching files to a question"}
+  data_analysis: {name: "Working out figures from a spreadsheet"}
+  image_gen: {name: "Making pictures"}
+  agent: {name: "An agent that clicks through web pages by itself"}
+  mail_read: {name: "Reading the team mailbox", owner: "the owner of the mail system"}
+  calendar: {name: "Reading calendars", owner: "the owner of the calendar system"}
+  patient_files: {name: "Opening patient files", owner: "the owner of the patient file library"}
+
+workspace_default:
+  file_upload: on
+  data_analysis: on
+
+# The hospital's own rules. Each is about two rights held by one person.
+rules:
+  - {id: P1, with: web_search, approver: privacy, text: "nobody may have web search together with patient files"}
+  - {id: P2, with: event_task, approver: privacy, text: "a task that starts by itself may not run where patient information is used"}
+  - {id: S1, with: agent, approver: security, text: "nobody may have a web-clicking agent together with patient files"}
+  - {id: S2, with: agent, and: mail_read, approver: security, text: "nobody may have a web-clicking agent together with mailbox reading"}
+
+approvers:
+  privacy: "the privacy officer"
+  security: "the security team"
+
+roles:
+  operations: {name: "Operations staff", perms: {calendar: on, web_search: default, scheduled_task: default}}
+  imaging_dept: {name: "Imaging department", perms: {}}
+  pharmacy: {name: "Pharmacy", perms: {data_analysis: default}}
+  nursing: {name: "Nursing", perms: {}}
+  finance: {name: "Finance staff", perms: {}}
+  research: {name: "Research staff", perms: {}}
+  patient_reader: {name: "Patient file reader", perms: {patient_files: on, web_search: off, event_task: off, agent: off}}
+  study_mail: {name: "Study mailbox", perms: {mail_read: on}}
+  lockdown: {name: "Lockdown", lockdown: true, blocks: [web_search, agent, event_task]}
+
+teams:
+  surgery: {name: "Surgery scheduling", person: "Surgery scheduler", size: 14, shared_role: operations}
+  supply: {name: "Supply", person: "Supply clerk", size: 48, shared_role: operations}
+  facilities: {name: "Facilities", person: "Facilities worker", size: 52, shared_role: operations}
+  admissions: {name: "Admissions", person: "Admissions clerk", size: 40, shared_role: operations}
+  transport: {name: "Patient transport", person: "Transport worker", size: 36, shared_role: operations}
+  food: {name: "Food services", person: "Food services worker", size: 36, shared_role: operations}
+  radiology: {name: "Radiology scheduling", person: "Radiology scheduler", size: 12, shared_role: imaging_dept}
+  imaging: {name: "Imaging technologists", person: "Imaging technologist", size: 30, shared_role: imaging_dept}
+  pharmacy_stock: {name: "Pharmacy inventory", person: "Inventory technician", size: 9, shared_role: pharmacy}
+  pharmacists: {name: "Pharmacists", person: "Pharmacist", size: 15, shared_role: pharmacy}
+  nurse_education: {name: "Nurse education", person: "Nurse educator", size: 18, shared_role: nursing}
+  ward_nurses: {name: "Ward nurses", person: "Ward nurse", size: 60, shared_role: nursing}
+  billing: {name: "Billing follow-up", person: "Billing specialist", size: 11, shared_role: finance}
+  accounts: {name: "Accounts", person: "Accountant", size: 25, shared_role: finance}
+  research_office: {name: "Research office", person: "Research office worker", size: 8, shared_role: research}
+  coordinators: {name: "Study coordinators", person: "Study coordinator", size: 20, shared_role: research}
+
+# Each team has a group of the same key, filled by the personnel system. Its roles:
+team_group_roles:
+  surgery: [operations]
+  supply: [operations]
+  facilities: [operations]
+  admissions: [operations]
+  transport: [operations]
+  food: [operations]
+  radiology: [imaging_dept]
+  imaging: [imaging_dept, patient_reader]
+  pharmacy_stock: [pharmacy]
+  pharmacists: [pharmacy, patient_reader]
+  nurse_education: [nursing]
+  ward_nurses: [nursing, patient_reader]
+  billing: [finance]
+  accounts: [finance]
+  research_office: [research]
+  coordinators: [research, study_mail]
+
+# Extra groups kept by hand. Members are "team: [numbers]".
+groups:
+  preop_check: {name: "Pre-op chart check", roles: [patient_reader], members: {surgery: [1, 2, 3]}}
+  records_desk: {name: "Admissions records desk", roles: [patient_reader], members: {admissions: "1-18"}}
+  chart_review: {name: "Study chart review", roles: [patient_reader], members: {coordinators: "1-6"}}
+  ward_cover: {name: "Ward cover", roles: [patient_reader], members: {nurse_education: [1, 2]}}
+
+# Roles given to one person directly, and the people in lockdown.
+direct_roles:
+  - {team: radiology, person: 5, role: patient_reader}
+  - {team: billing, person: 7, role: patient_reader}
+  - {team: nurse_education, person: 18, role: lockdown}

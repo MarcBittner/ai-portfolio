@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Switch on the staff assistant, safely</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Switch on the staff assistant without giving anyone too much</h1>
+    <p class="lead">A team asks for settings in a hospital's AI chat assistant. You get which to switch on,
+      which wait for whose yes, and who can do more afterwards.</p>
+  </header>
+
+  <div id="tour" class="tour" hidden>
+    <p id="tour-text" role="status"></p>
+    <button type="button" id="tour-next">Next</button>
+  </div>
+
+  <section class="ask" aria-label="The request">
+    <label for="request">A team's request</label>
+    <select id="request"></select>
+    <blockquote id="text"></blockquote>
+    <label for="given">How the setting is given <small>(a role is a set of switches; the shared one also covers other teams)</small></label>
+    <select id="given"></select>
+    <div class="row">
+      <button type="button" id="go" class="primary">Turn it into settings</button>
+      <button type="button" id="tour-start" class="link">Show me in 4 steps</button>
+      <button type="button" id="reset" class="link">Reset sample data</button>
+    </div>
+    <p class="fine">Made up: hospital, teams, people, rules, figures. Its roles add up the way OpenAI describes
+      for ChatGPT Enterprise; nothing is connected to it.</p>
+  </section>
+
+  <p id="error" class="error" role="alert" hidden></p>
+
+  <section id="result" hidden aria-live="polite">
+    <p id="stale" class="stale" hidden>You changed a choice. Press “Turn it into settings” again.</p>
+    <h2>Settings for <span id="team"></span></h2>
+    <p class="how" id="how"></p>
+    <p id="standout" class="standout"></p>
+    <p id="sentence" class="sentence"></p>
+    <ul id="lines" class="lines"></ul>
+    <ul id="questions" class="questions"></ul>
+
+    <h3>What would change</h3>
+    <ul id="preview" class="changes"></ul>
+    <p id="group-note" class="fine"></p>
+    <div class="row">
+      <button type="button" id="switch" class="primary">Switch it on</button>
+      <span id="why" class="fine"></span>
+    </div>
+
+    <details class="box" id="onboarding">
+      <summary>Page for the team: what you can do, what you cannot, who to ask</summary>
+      <div id="page"></div>
+    </details>
+  </section>
+
+  <section id="record-box" hidden>
+    <h2>Record of changes</h2>
+    <p id="record-note" class="error" role="alert" hidden></p>
+    <ol id="record" class="record"></ol>
+  </section>
+
+  <section class="count">
+    <details>
+      <summary id="count-line">Counting the 60 test requests…</summary>
+      <p class="fine">Each request asks for one setting. Its answer was written by hand before the checking code.
+        “Only by adding up” means the words and papers of the request gave no sign: it showed when every
+        person's rights were added up. This splits our own count and says nothing about how others work.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>No.</th><th>Team</th><th>Setting asked</th><th>Given by</th><th>Hand answer</th>
+          <th>Result</th><th>Only by adding up</th></tr></thead>
+        <tbody id="cases"></tbody>
+      </table></div>
+    </details>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

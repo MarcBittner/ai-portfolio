@@ -1,0 +1,28 @@
+# Six made-up requests, in the team's own words.
+- id: surgery
+  team: surgery
+  owner_yes: [drive_search]
+  text: >-
+    We are the surgery scheduling team, 14 people. We would like the assistant to search our files in the shared
+    drive and to search the web. It should also start a task by itself when a mail arrives in our inbox.
+- id: radiology
+  team: radiology
+  text: >-
+    Please give radiology scheduling everything radiology has. We also need to attach files to our questions.
+- id: pharmacy
+  team: pharmacy_stock
+  text: >-
+    Pharmacy inventory, 9 people. We want to attach supplier spreadsheets, work out figures from them and search
+    the web for supplier notices.
+- id: nurse_education
+  team: nurse_education
+  text: >-
+    We make teaching material. We would like pictures, web search and a task that runs every Monday.
+- id: billing
+  team: billing
+  text: >-
+    Billing follow-up, 11 people. Please let the assistant read our team mailbox and search the web for payer rules.
+- id: research
+  team: research_office
+  text: >-
+    Research office. We want it to click through public study registries by itself and to search our shared drive.

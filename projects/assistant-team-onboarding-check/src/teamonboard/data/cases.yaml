@@ -1,0 +1,62 @@
+# 60 made-up requests for one setting each. `expect` was answered by hand before the checking code existed:
+# on = switch it on, privacy / security / owner = hold it for that approver, ask = ask the team.
+- {id: 1, team: surgery, setting: web_search, given: own, expect: privacy}
+- {id: 2, team: surgery, setting: web_search, given: own_without, expect: "on"}
+- {id: 3, team: surgery, setting: web_search, given: shared, expect: privacy}
+- {id: 4, team: surgery, setting: event_task, given: own, expect: privacy}
+- {id: 5, team: surgery, setting: event_task, given: own_without, expect: "on"}
+- {id: 6, team: surgery, setting: event_task, given: shared, expect: privacy}
+- {id: 7, team: surgery, setting: drive_search, given: own, expect: "on", owner_yes: true}
+- {id: 8, team: surgery, setting: drive_search, given: own, expect: owner}
+- {id: 9, team: surgery, setting: drive_search, given: shared, expect: security, owner_yes: true}
+- {id: 10, team: surgery, setting: drive_search, given: own_without, expect: "on", owner_yes: true}
+- {id: 11, team: surgery, setting: calendar, given: own, expect: "on"}
+- {id: 12, team: surgery, setting: calendar, given: shared, expect: "on"}
+- {id: 13, team: surgery, setting: scheduled_task, given: own, expect: "on"}
+- {id: 14, team: surgery, setting: scheduled_task, given: shared, expect: security}
+- {id: 15, team: surgery, setting: file_upload, given: own, expect: "on"}
+- {id: 16, team: surgery, setting: agent, given: own, expect: security}
+- {id: 17, team: surgery, setting: agent, given: own_without, expect: "on"}
+- {id: 18, team: surgery, setting: agent, given: shared, expect: security}
+- {id: 19, team: surgery, setting: image_gen, given: own, expect: "on"}
+- {id: 20, team: surgery, setting: web_search, given: own, expect: privacy, mentions_patients: true}
+- {id: 21, team: supply, setting: web_search, given: own, expect: "on"}
+- {id: 22, team: supply, setting: web_search, given: shared, expect: privacy}
+- {id: 23, team: supply, setting: event_task, given: own, expect: "on"}
+- {id: 24, team: supply, setting: event_task, given: shared, expect: privacy}
+- {id: 25, team: supply, setting: scheduled_task, given: shared, expect: security}
+- {id: 26, team: supply, setting: drive_search, given: own, expect: "on", owner_yes: true}
+- {id: 27, team: supply, setting: drive_search, given: own, expect: owner}
+- {id: 28, team: supply, setting: web_search, given: own, expect: privacy, then: ["direct:supply:4:patient_reader"]}
+- {id: 29, team: supply, setting: data_analysis, given: shared, expect: "on"}
+- {id: 30, team: radiology, setting: web_search, given: own, expect: privacy}
+- {id: 31, team: radiology, setting: web_search, given: own_without, expect: "on"}
+- {id: 32, team: radiology, setting: drive_search, given: own, expect: owner}
+- {id: 33, team: radiology, setting: vague, given: own, expect: ask, text: "We would like full access for the front desk."}
+- {id: 34, team: radiology, setting: image_gen, given: shared, expect: security}
+- {id: 35, team: radiology, setting: image_gen, given: own, expect: "on"}
+- {id: 36, team: radiology, setting: event_task, given: own, expect: privacy}
+- {id: 37, team: radiology, setting: web_search, given: shared, expect: privacy}
+- {id: 38, team: pharmacy_stock, setting: web_search, given: own, expect: "on"}
+- {id: 39, team: pharmacy_stock, setting: web_search, given: shared, expect: privacy}
+- {id: 40, team: pharmacy_stock, setting: file_upload, given: own, expect: "on"}
+- {id: 41, team: pharmacy_stock, setting: data_analysis, given: shared, expect: "on"}
+- {id: 42, team: pharmacy_stock, setting: event_task, given: shared, expect: privacy}
+- {id: 43, team: pharmacy_stock, setting: web_search, given: own, expect: "on", then: ["default:web_search"]}
+- {id: 44, team: pharmacy_stock, setting: web_search, given: shared, expect: "on", then: ["default:web_search"]}
+- {id: 45, team: pharmacy_stock, setting: vague, given: own, expect: ask, text: "Give us the same as the pharmacists."}
+- {id: 46, team: nurse_education, setting: web_search, given: own, expect: privacy}
+- {id: 47, team: nurse_education, setting: web_search, given: own_without, expect: "on"}
+- {id: 48, team: nurse_education, setting: scheduled_task, given: own, expect: "on"}
+- {id: 49, team: nurse_education, setting: image_gen, given: own, expect: "on"}
+- {id: 50, team: nurse_education, setting: web_search, given: shared, expect: privacy, mentions_patients: true}
+- {id: 51, team: nurse_education, setting: scheduled_task, given: shared, expect: security}
+- {id: 52, team: nurse_education, setting: web_search, given: own, expect: "on", then: ["lockdown:nurse_education:1", "lockdown:nurse_education:2"]}
+- {id: 53, team: billing, setting: web_search, given: own, expect: privacy, mentions_patients: true}
+- {id: 54, team: billing, setting: mail_read, given: own, expect: owner}
+- {id: 55, team: billing, setting: mail_read, given: own, expect: "on", owner_yes: true}
+- {id: 56, team: billing, setting: web_search, given: own_without, expect: "on"}
+- {id: 57, team: research_office, setting: agent, given: own, expect: "on"}
+- {id: 58, team: research_office, setting: agent, given: shared, expect: security}
+- {id: 59, team: research_office, setting: web_search, given: own, expect: privacy, then: ["join:research_office:2:chart_review"]}
+- {id: 60, team: research_office, setting: vague, given: own, expect: ask, text: "Switch on whatever the study coordinators use."}
