@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Change an old contract, or write a new one?</title>
+<link rel="stylesheet" href="/static/page.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Change an old contract, or write a new one?</h1>
+    <p class="lead">A colleague writes to the legal team. <b>In:</b> their message. <b>Out:</b> what to open in
+      the contract system (Ironclad), the request form filled with their words, and a reply that asks only for
+      what is missing.</p>
+  </header>
+
+  <section class="card" id="ask">
+    <label for="case">A request from a colleague</label>
+    <select id="case"></select>
+    <blockquote id="message"></blockquote>
+    <button id="read" class="primary">Read this request</button>
+    <fieldset id="rule" class="rule">
+      <legend>The team’s rule: <span id="question"></span></legend>
+    </fieldset>
+    <div class="tools">
+      <button id="tour-start" class="link">Show me around (4 steps)</button>
+      <button id="reset" class="link">Reset sample data</button>
+    </div>
+  </section>
+
+  <aside id="tour" class="tour" hidden aria-live="polite">
+    <p id="tour-text"></p>
+    <div><button id="tour-next"></button> <button id="tour-end" class="link">Close the tour</button></div>
+  </aside>
+
+  <div id="error" class="error" role="alert" hidden></div>
+
+  <section id="result" hidden>
+    <div class="card">
+      <h2 id="headline"></h2>
+      <p class="fine">Worked out just now by carrying out the flow file step by step, because Power Automate
+        cannot run here. Claude’s part: recorded answers of a Claude model.</p>
+      <div id="lawyer" class="warn" hidden></div>
+      <div id="stopped" class="warn" hidden></div>
+      <div id="notes"></div>
+      <div id="choose" class="choose"></div>
+      <div id="form-box" hidden>
+        <h3>The request form, filled</h3>
+        <div class="scroll"><table>
+          <thead><tr><th>Question</th><th>Answer</th><th>Where it came from</th></tr></thead>
+          <tbody id="fields"></tbody>
+        </table></div>
+      </div>
+      <div id="reply-box">
+        <h3>Reply to the colleague</h3>
+        <p id="reply" class="reply"></p>
+        <p class="fine">A draft. Nothing is sent.</p>
+      </div>
+      <div class="open">
+        <label class="check"><input type="checkbox" id="confirm"> I have read the form and confirm it</label>
+        <button id="open" class="primary" disabled>Open it in Ironclad</button>
+        <p id="why" class="fine"></p>
+      </div>
+      <div id="sent" hidden>
+        <h3 id="sent-title"></h3>
+        <p class="fine">A stand-in answered for Ironclad. Nothing left this page’s server.</p>
+        <pre id="sent-body"></pre>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>This rule on 96 made-up requests</h3>
+      <p id="change" class="change"></p>
+      <div class="scroll"><table class="counts">
+        <thead><tr><th>Kind of fault</th><th>72 used while writing the rules</th><th>24 kept aside</th><th>All 96</th></tr></thead>
+        <tbody id="counts"></tbody>
+      </table></div>
+      <p id="lawyer-line"></p>
+      <p class="fine">Each request has a right answer written before the rules were. “Wrong thing opened”
+        counts requests. The other lines count single facts or questions.</p>
+    </div>
+
+    <details class="card">
+      <summary>Who keeps this running</summary>
+      <div class="scroll"><table>
+        <thead><tr><th>Part</th><th>Where it lives</th><th>Who changes it</th></tr></thead>
+        <tbody>
+          <tr><td>The rule</td><td>A row in a SharePoint list</td><td>Somebody in Legal</td></tr>
+          <tr><td>The form and what it requires</td><td>Ironclad’s workflow designer</td><td>Whoever looks after Ironclad</td></tr>
+          <tr><td>The flow</td><td>Power Automate</td><td>Switched on and looked after by the outside IT firm</td></tr>
+          <tr><td>A failure</td><td>The request’s row in SharePoint</td><td>It lands with a person, with the reason</td></tr>
+        </tbody>
+      </table></div>
+      <p><a href="/files/intake-flow.json">Download the flow file</a> · <a href="/files/rules.csv">Download the rule list</a></p>
+      <p class="fine">The flow has not been imported into a Microsoft account. This web page is only the
+        showcase: used for real, there is no server of one’s own to host.</p>
+    </details>
+  </section>
+
+  <footer>Companies, contracts, requests and figures are made up. This is not legal advice, and a lawyer
+    decides what a lawyer has to decide.</footer>
+</main>
+<script src="/static/page.js"></script>
+</body>
+</html>
