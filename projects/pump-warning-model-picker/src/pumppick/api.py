@@ -22,19 +22,22 @@ TOUR = {"changed": FIRST | {"seen": 9}, "nobody": FIRST | {"seen": 9, "alarms": 
 TIMED_CALLS = 300
 
 
-def time_one_at_a_time(model, rows):
-    """Median and 95th percentile, in milliseconds, of single-reading answers."""
-    for row in rows[:20]:
-        model.predict(row)
-    taken = []
+def time_one_at_a_time(models, rows):
+    """Median and 95th percentile, in milliseconds, of single-reading answers per model."""
+    for model in models.values():
+        for row in rows[:20]:
+            model.predict(row)
+    taken = {key: [] for key in models}
+    # Models take turns, so that a busy moment on the host falls on all of them alike.
     for i in range(TIMED_CALLS):
         row = rows[i % len(rows)]
-        start = time.perf_counter()
-        model.predict(row)
-        taken.append((time.perf_counter() - start) * 1000)
-        # A pause, so that a CPU quota on the host does not count as the model being slow.
-        time.sleep(0.002)
-    return float(np.median(taken)), float(np.percentile(taken, 95))
+        for key, model in models.items():
+            start = time.perf_counter()
+            model.predict(row)
+            taken[key].append((time.perf_counter() - start) * 1000)
+            # A pause, so that a CPU quota on the host does not count as the model being slow.
+            time.sleep(0.002)
+    return {k: (float(np.median(v)), float(np.percentile(v, 95))) for k, v in taken.items()}
 
 
 def load(folder):
@@ -42,12 +45,13 @@ def load(folder):
     sample = np.array(found["sample"])
     rows = [sample[i : i + 1] for i in range(len(sample))]
     part = data.Rows(sample, np.arange(len(sample)) % 2, None, None, [])
-    times = {}
+    models = {}
     for key in train.MODELS:
         # Our own file from the build step, never one a visitor sent.
         model = joblib.load(folder / f"{key}.joblib")
         threshold = found["table"][str(FIRST["alarms"])][key]["threshold"]
-        times[key] = time_one_at_a_time(train.thresholded(model, threshold, part), rows)
+        models[key] = train.thresholded(model, threshold, part)
+    times = time_one_at_a_time(models, rows)
     table = {}
     for limit, measured in found["table"].items():
         table[int(limit)] = []
@@ -70,7 +74,7 @@ def reason(verdict, models, limits):
     by = {m["key"]: m for m in models}
     m = by[verdict["pick"]]
     first = (
-        f"Take the {m['name'].lower()} model: on pumps it had never seen, it warned ahead of "
+        f"On pumps it had never seen, the {m['name'].lower()} model warned ahead of "
         f"{m['caught']} of {m['failures']} failures, with {m['alarms']:g} false alarms a week."
     )
     others = [f"the {by[k]['name'].lower()} model" for k in verdict["tie"] if k != m["key"]]
@@ -129,8 +133,8 @@ def create_app(folder=None):
             out["reason"] = reason(verdict, table[alarms], limits)
             if picked["seen_lo"] < seen:
                 out["caution"] = (
-                    f"Only {picked['failures']} failures were there to test on. The true share "
-                    f"could be as low as {math.floor(picked['seen_lo'])} in 10."
+                    f"Only {picked['failures']} failures were there to test on, so on new "
+                    f"pumps it could warn as few as {math.floor(picked['seen_lo'])} of 10."
                 )
         return out
 

@@ -164,17 +164,24 @@ function drawCard(out) {
 }
 
 const steps = [
-  () => { set(info.first); ask();
+  () => { set(info.first); ask().then(() => reveal($("result")));
     return "1 of 4. The firm's first limits. Two models meet them and the gap could be " +
       "luck, so the simpler one is taken."; },
-  () => { set(info.tour.changed); ask();
+  () => { set(info.tour.changed); ask().then(() => reveal($("result")));
     return "2 of 4. The firm now asks for 9 of 10 failures. The answer changes."; },
-  () => { set(info.tour.nobody); ask();
+  () => { set(info.tour.nobody); ask().then(() => reveal($("result")));
     return "3 of 4. It also wants fewer false alarms. No model can do all of it, and the " +
       "page says what would have to give."; },
-  () => { reset();
+  () => { reset(); window.scrollTo(0, 0);
     return "4 of 4. Back to the start. Move any limit and press Pick a model."; },
 ];
+
+// On a narrow screen the answer is below the sliders, under the tour text.
+function reveal(el) {
+  if (window.innerWidth >= 900) return;
+  el.style.scrollMarginTop = `${$("tour").hidden ? 0 : $("tour").offsetHeight + 8}px`;
+  el.scrollIntoView();
+}
 
 function tour(to) {
   step = to;
@@ -203,7 +210,7 @@ async function start() {
   $("form").onsubmit = async (e) => {
     e.preventDefault();
     await ask();
-    if (window.innerWidth < 900) $("result").scrollIntoView({ behavior: "smooth" });
+    reveal($("result"));
   };
   $("reset").onclick = () => { $("tour").hidden = true; reset(); window.scrollTo(0, 0); };
   $("tour-start").onclick = () => tour(0);

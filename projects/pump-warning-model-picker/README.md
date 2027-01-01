@@ -1,6 +1,6 @@
 # Which model should warn the pump firm?
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://pump-warning-model-picker-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://pump-warning-model-picker.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -10,7 +10,7 @@
 A firm with 40 water pumps wants a warning before one fails. Three ready models could do it. Which one should the firm take?
 You set three limits, and the app names one model and says why.
 
-**Live demo: [pump-warning-model-picker-demo.tanglement.dev](https://pump-warning-model-picker-demo.tanglement.dev)**
+**Live demo: [pump-warning-model-picker.demo.tanglement.ai](https://pump-warning-model-picker.demo.tanglement.ai)**
 
 The firm, the pumps and all readings are made up.
 
