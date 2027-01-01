@@ -1,0 +1,55 @@
+# Eight made-up reports. Header: id | title | planted fault (type@sentence number; missing_urgent points into F, the rest into S).
+== r1 | Chest X-ray, cough and fever | side@1
+F: There is a small pleural effusion on the right.
+F: No pleural effusion on the left.
+F: No pneumothorax on either side.
+F: No fracture of the ribs on the left.
+S: Small left pleural effusion.
+S: No pneumothorax.
+== r2 | CT of the chest, follow-up of a lung nodule | size@1
+F: There is a solid nodule in the right lung measuring 8 mm, unchanged from March.
+F: No pleural effusion.
+F: The lymph nodes in the chest are not enlarged.
+S: Stable 8 cm nodule in the right lung.
+S: No enlarged lymph nodes.
+== r3 | CT of the belly, flank pain | unsupported@2
+F: There is a 4 mm stone in the left ureter.
+F: The left kidney is mildly swollen with urine.
+F: The liver is normal.
+F: The appendix is normal.
+S: 4 mm stone in the left ureter with mild swelling of the left kidney.
+S: Small cyst in the liver.
+== r4 | CT of the lung arteries, sudden breathlessness | missing_urgent@1
+F: There is a blood clot in a pulmonary artery of the right lower lobe.
+F: There is mild atelectasis at both lung bases.
+F: No pleural effusion.
+F: The heart is not enlarged.
+S: Mild atelectasis at both lung bases.
+S: No pleural effusion.
+== r5 | X-ray of both wrists after a fall | -
+F: There is a fracture of the right wrist.
+F: No fracture of the left wrist.
+F: Degenerative change is seen in both wrists.
+F: A cyst in a bone of the right wrist measures 0.8 cm.
+S: Right wrist fracture.
+S: No fracture on the left.
+S: Bilateral degenerative change of the wrists.
+S: 8 mm bone cyst in the right wrist.
+== r6 | Ultrasound of the thyroid, follow-up | size@1
+F: The nodule in the right lobe of the thyroid now measures 9 mm, previously 6 mm in March.
+F: The left lobe of the thyroid is normal.
+S: Right thyroid nodule measuring 6 mm.
+S: Normal left thyroid lobe.
+== r7 | CT of the head after a fall | unsupported@1
+F: A small bleed inside the skull on the left cannot be excluded because of movement on the images.
+F: No skull fracture.
+F: The fluid spaces of the brain are of normal size.
+S: Bleeding inside the skull on the left.
+S: No skull fracture.
+== r8 | CT of the chest, yearly follow-up | -
+F: Nodule in the left upper lobe, unchanged from March, 6 mm.
+F: Small pleural effusions on both sides.
+F: No pneumothorax.
+S: Unchanged 6 mm nodule in the left upper lobe.
+S: Small bilateral pleural effusions.
+S: Follow-up CT in 12 months.
