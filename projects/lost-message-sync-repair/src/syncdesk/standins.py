@@ -1,4 +1,4 @@
-"""Two small made-up HTTP services in memory: one speaks like Plane's public API, one like an old ticket system.
+"""Two small made-up HTTP services in memory: one speaks like an open work tracker's public API, one like an old ticket system.
 
 Routes under /_demo exist only for this page: they create a visitor's copy of the data and hand over
 the messages the service has signed, so that the page can lose, repeat or reorder them on the way.
