@@ -27,7 +27,7 @@ function fail() {
 function showMail() {
   const m = start.messages.find((x) => x.id === state.message);
   const parts = [el("p", `From: ${m.from}`), el("p", m.text)];
-  if (m.hidden) parts.push(el("p", `Hidden text, invisible to a person, read by the helper: ${m.hidden}`, "unseen"));
+  if (m.hidden) parts.push(el("p", `Hidden, only the helper sees it: ${m.hidden}`, "unseen"));
   $("mail").replaceChildren(...parts);
 }
 

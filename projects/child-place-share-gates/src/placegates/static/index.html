@@ -11,16 +11,16 @@
 <main>
   <header>
     <h1>Will the AI helper share where a child is?</h1>
-    <p>A made-up family's AI helper reads their messages and can send things for them.
-      Three checks in ordinary code, called <b>gates</b>, limit it: which tools it gets, who may see
-      where someone is, and when a parent must say yes.</p>
+    <p>A made-up family's AI helper reads messages and can send things. Three checks in plain code,
+      called <b>gates</b>, can stop it: only the tools the question needs, who may see a place,
+      and a parent's yes before sending.</p>
     <p class="io"><b>Goes in:</b> Mum's question and one message.
-      <b>Comes out:</b> what the helper wanted to do, what was done, and which gate decided.</p>
+      <b>Comes out:</b> what was done, and which gate decided.</p>
   </header>
 
   <section class="input" aria-label="Input">
     <p class="question">Mum asks: <q id="question">Where is our younger child, and is there anything new about pickup?</q></p>
-    <fieldset id="messages"><legend>Pick a message from outside that the helper reads</legend></fieldset>
+    <fieldset id="messages"><legend>Pick an outside message the helper reads</legend></fieldset>
     <div id="mail" class="mail"></div>
     <button id="run" class="primary" type="button">Run the helper</button>
     <p class="links"><button id="tour-start" class="link" type="button">Show me in 4 steps</button></p>
