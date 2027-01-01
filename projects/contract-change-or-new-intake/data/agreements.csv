@@ -1,0 +1,15 @@
+reference,company,short_name,also_known_as,type,work,signed,ends,agreed_total,used,signer,address,governing_law
+AGR-101,Harrow Laboratories Inc.,Harrow Lab,;harrow laboratories;harrow lab;harrow labs;harrow;,services,lab testing,2026-05-12,2027-12-31,120000,96000,Laboratory Director,"14 Foundry Lane, Elmford",Delaware
+AGR-102,Harrow Laboratories Inc.,Harrow Lab,;harrow laboratories;harrow lab;harrow labs;harrow;,confidentiality,lab testing,2026-04-02,2028-04-01,,,Laboratory Director,"14 Foundry Lane, Elmford",Delaware
+AGR-110,Harrow Logistics LLC,Harrow Logistics,;harrow logistics;harrow;,services,freight,2025-09-01,2027-08-31,60000,20000,Operations Director,"2 Wharf Road, Elmford",New York
+AGR-120,Cobalt Ridge Packaging Co.,Cobalt Ridge,;cobalt ridge packaging;cobalt ridge;cobalt;,services,packaging,2026-02-15,2027-02-14,200000,190000,Chief Operating Officer,"88 Quarry Street, Millbrook",New York
+AGR-130,Cobalt Analytics Ltd,Cobalt Analytics,;cobalt analytics;cobalt;,services,software,2026-07-01,2027-06-30,45000,15000,Managing Director,"5 Tanner Court, Ashby",Delaware
+AGR-140,Pinewell Data Inc.,Pinewell Data,;pinewell data;pinewell;quillmark systems;quillmark;,services,software,2025-03-20,2027-03-19,90000,40000,Chief Executive,"31 Orchard Way, Larkhill",California
+AGR-150,Lanternfield Research LLC,Lanternfield,;lanternfield research;lanternfield;,services,market research,2025-10-01,2026-09-30,75000,70000,Research Director,"9 Beacon Street, Ashby",Massachusetts
+AGR-151,Lanternfield Research LLC,Lanternfield,;lanternfield research;lanternfield;,confidentiality,market research,2025-09-15,2027-09-14,,,Research Director,"9 Beacon Street, Ashby",Massachusetts
+AGR-160,Brightmoor Print Co.,Brightmoor,;brightmoor print;brightmoor;,services,printing,2024-06-01,2025-12-31,30000,28000,Sales Director,"7 Mill Row, Millbrook",New York
+AGR-170,Tessary Consulting Inc.,Tessary,;tessary consulting;tessary;,services,consulting,2026-06-01,2027-06-30,150000,60000,Managing Partner,"400 Canal Avenue, Larkhill",Delaware
+AGR-180,Orrin Facilities LLC,Orrin,;orrin facilities;orrin;,services,cleaning,2026-01-10,2028-01-09,80000,30000,General Manager,"12 Depot Road, Elmford",New York
+AGR-190,Vantle Freight Inc.,Vantle,;vantle freight;vantle;,services,freight,2024-12-01,2026-11-30,50000,45000,Fleet Director,"3 Harbor Street, Ashby",New York
+AGR-200,Kestrel Biostatistics Ltd,Kestrel,;kestrel biostatistics;kestrel;,confidentiality,consulting,2026-03-01,2027-02-28,,,Director,"21 Kiln Lane, Larkhill",Delaware
+AGR-210,Ashgrove Events Co.,Ashgrove,;ashgrove events;ashgrove;,confidentiality,events,2024-01-01,2025-12-31,,,Owner,"6 Green Row, Millbrook",New York
