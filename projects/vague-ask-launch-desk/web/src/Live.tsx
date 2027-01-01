@@ -69,7 +69,7 @@ function Why({ x, d, busy, act }: { x: Live; d: Answer["desk"]; busy: boolean; a
   return (
     <>
       {x.possible.length === Object.keys(d.outcomes).length ? "Any result is possible." : <>{x.possible.map((o) => d.outcomes[o]).join(" or ")}.</>} Waits for:
-      {x.questions.map((q) => <small key={q.id}>{q.title}{q.id.startsWith("order:") && ` ${q.quotes.join(" / ")}`}{q.answered && <b> Answered, goes live with the next launch.</b>}</small>)}
+      {x.questions.map((q) => <small key={q.id}>{q.title}{q.id.startsWith("order:") && ` ${q.quotes.join(" / ")}`}{q.settled && <b> Settled. Goes live with the next launch.</b>}</small>)}
       <span className="byhand"><select aria-label={`Result for ${x.row.id}`} value={pick} onChange={(e) => setPick(e.target.value)}>{Object.entries(d.outcomes).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
         <button disabled={busy} onClick={() => act({ kind: "decide", id: x.row.id, outcome: pick })}>Decide by hand</button></span>
     </>

@@ -32,6 +32,7 @@ export const money = (n: number) => "$" + n.toLocaleString("en-US", { maximumFra
 /** An id for the reader's own request that is not taken yet. */
 export function freeId(d: Desk): string {
   let n = 1;
-  while (d.live.some((x) => x.row.id.toUpperCase() === `MY-${n}`)) n++;
+  const taken = new Set([...d.live.map((x) => x.row), ...d.rows].map((r) => r.id.toUpperCase()));
+  while (taken.has(`MY-${n}`)) n++;
   return `MY-${n}`;
 }

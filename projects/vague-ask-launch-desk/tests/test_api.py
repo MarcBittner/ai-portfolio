@@ -1,3 +1,4 @@
+import json
 import threading
 
 import pytest
@@ -85,3 +86,26 @@ def test_reset_forgets(client):
     d = client.post("/api/desks", json={}).json()["id"]
     client.delete(f"/api/desks/{d}")
     assert client.get(f"/api/desks/{d}").status_code == 404
+
+
+def test_odd_values_get_a_plain_message_and_leave_the_desk_usable(client):
+    d = client.post("/api/desks", json={}).json()["id"]
+    for event in ({"kind": "ask", "text": "Small credits \ud800 go through."}, {"kind": "launch", "more": float("nan")},
+                  {"kind": "add_rule", "field": "item", "value": "software", "outcome": ["approve"]}):
+        r = client.post(f"/api/desks/{d}/steps", content=json.dumps({"seq": 0, "event": event}),
+                        headers={"content-type": "application/json"})
+        assert r.status_code == 422 and r.json()["error"]
+    assert client.get(f"/api/desks/{d}").json()["seq"] == 0
+
+
+def test_a_desk_stays_small_enough_for_the_browser_to_bring_it_back(client):
+    now = client.post("/api/desks", json={}).json()
+    text = now["desk"]["csv"] + "\n" * 200_000
+    for seq in range(6):
+        r = step(client, now["id"], seq, kind="past", csv=text)
+        if r.status_code != 200:
+            break
+        now = r.json()
+    assert r.status_code == 409 and "too much" in r.json()["error"]
+    store.start()
+    assert client.post("/api/desks", json={"id": now["id"], "events": now["events"]}).json() == now

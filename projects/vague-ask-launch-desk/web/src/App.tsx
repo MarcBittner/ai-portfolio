@@ -47,7 +47,7 @@ export default function App() {
       </header>
       <main aria-busy={busy}>
         <Hero d={d} busy={busy} act={act} show={show} notARule={notARule === d.odd.rule?.value} skip={() => setNotARule(d.odd.rule?.value ?? "")} />
-        {error && <p className="error" role="alert">{error}</p>}
+        {error && <div className="error" role="alert"><span>{error}</span><button onClick={() => setError("")}>Close</button></div>}
         <div className="two">
           <Ask d={d} busy={busy} act={act} />
           <Questions d={d} busy={busy} act={act} show={show} />
@@ -105,6 +105,7 @@ function Hero({ d, busy, act, show, notARule, skip }: Props & { show: (f: Filter
     <section className="hero">
       <div className="state">
         <h1>Operations wants credit requests decided automatically. {d.hand ? "Which answers do we need first?" : "The ask is clear."}</h1>
+        <p>This page tries each reading of their text on past requests, then launches what is clear.</p>
         <p className="figure"><b>{d.hand}</b> of {d.total} past requests could go either way, depending on how you read the ask.</p>
         <div className="bar" role="img" aria-label={`${d.auto} decided by rule, ${d.hand} open`}>
           <i style={{ width: `${(100 * d.auto) / d.total}%` }} />
@@ -144,12 +145,12 @@ function Ask({ d, busy, act }: Props) {
           </li>
         ))}
       </ol>
-      <p className="quiet">{d.reading.by === "model" ? <>Read by a model ({d.reading.reader}). Code checked every quote, field and number.</> : <>Read by the built-in word list, not by a model: {d.reading.why}.</>}</p>
+      <p className="quiet">{d.reading.by === "model" ? <>Read by a model ({d.reading.reader}). Code checked that its quotes, fields and dollar amounts fit the ask.</> : <>Read by the built-in word list, not by a model: {d.reading.why}.</>}</p>
       <details>
         <summary>Use your own ask</summary>
         <label>What Operations wrote, one rule per sentence
           <textarea rows={7} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} /></label>
-        <button disabled={busy || !text.trim()} onClick={() => act({ kind: "ask", text })}>Read this ask</button>
+        <button disabled={busy || !text.trim()} onClick={() => act({ kind: "ask", text })}>{busy ? "Reading…" : "Read this ask"}</button>
         <p className="quiet">Your answers start over. Results it knows: {Object.values(d.outcomes).join(", ")}.</p>
       </details>
     </section>
@@ -169,7 +170,7 @@ function Questions({ d, busy, act, show }: Props & { show: (f: Filter) => void }
   return (
     <section id="questions">
       <h2>{d.questions.length ? `${count(d.questions.length, "answer")} would change a result` : "No open question changes a result"}</h2>
-      {d.questions.length > 0 && <p className="quiet">The one that closes most requests comes first.</p>}
+      {d.questions.length > 0 && <p className="quiet">First comes the question whose likeliest answer closes the most requests.</p>}
       {shown.map((q, i) => <QuestionCard key={q.id} q={q} first={i === 0 || q.waiting.length > 0} {...{ d, busy, act, show }} />)}
       {d.questions.length > TOP && <button onClick={() => setAll(!all)}>{all ? `Show the first ${TOP}` : `Show all ${d.questions.length} questions`}</button>}
       <details>
@@ -263,7 +264,7 @@ function Past({ d, busy, act, filter, setFilter }: Props & { filter: Filter; set
         <label>CSV with these columns. decided may stay empty. At most 400 lines.
           <textarea className="csv" rows={9} spellCheck={false} value={csv} onChange={(e) => setCsv(e.target.value)} /></label>
         <button disabled={busy || !csv.trim()} onClick={() => act({ kind: "past", csv })}>Use these requests</button>
-        <p className="quiet">This clears the launched versions. The server drops the rows after a day without use, or when you reset.</p>
+        <p className="quiet">This clears the launched versions. Reset sample data deletes the rows from the server.</p>
       </details>
     </section>
   );

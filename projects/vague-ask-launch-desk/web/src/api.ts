@@ -38,7 +38,7 @@ export async function open(): Promise<Answer> {
     try { return keep(await call<Answer>("GET", `/api/desks/${encodeURIComponent(k.id)}`)); }
     catch (e) { if (!(e instanceof Refused) || e.status !== 404) throw e; }
     try { return keep(await call<Answer>("POST", "/api/desks", k)); }
-    catch (e) { if (!(e instanceof Refused) || ![409, 422].includes(e.status)) throw e; }
+    catch (e) { if (!(e instanceof Refused) || ![409, 413, 422].includes(e.status)) throw e; }
   }
   return keep(await call<Answer>("POST", "/api/desks", {}));
 }

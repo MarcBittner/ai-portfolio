@@ -37,10 +37,12 @@ def test_two_rules_in_one_sentence_and_everything_else():
 
 
 @pytest.mark.parametrize("ask", ["Small credits go through unless the account is new.",
-                                 "Enterprise accounts should not go through.", "Purple credits need a manager."])
+                                 "Enterprise accounts should not go through.",
+                                 "Nothing over $500 goes through.", "None of the large credits go through.",
+                                 "Hardly any large credits go through.", "Stop letting large credits go through.", "Purple credits need a manager."])
 def test_a_sentence_it_cannot_read_is_named_and_not_guessed(ask):
     assert reader.by_word_list(ask)[0]["note"].startswith("Not read")
-    with pytest.raises(reader.Unreadable):
+    with pytest.raises(reader.Unreadable, match="Not read"):
         reader.read(ask)
 
 
@@ -86,6 +88,7 @@ def broken(**change):
 @pytest.mark.parametrize(("content", "why"), [
     (broken(quote="Big customers get everything."), "not in the ask"),
     (broken(outcome="pay_double"), "result that does not exist"),
+    (broken(outcome=["approve"]), "result that does not exist"),
     (broken(when=[{"word": "Small", "options": [[["salary", "<=", 4]]]}]), "a request does not have"),
     (broken(when=[{"word": "Small", "options": [[["plan", "==", "gold"]]]}]), "plan cannot be"),
     (broken(when=[{"word": "Small", "options": [[["amount", "<=", "40"]]]}]), "amount cannot be"),

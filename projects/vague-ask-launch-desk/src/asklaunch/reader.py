@@ -63,6 +63,7 @@ WORDS = [
     (r"\b(no|without( any)?) (unpaid|overdue|open) invoices?\b", one("unpaid_invoices", "==", 0)),
     (r"\b(unpaid|overdue|open) invoices?\b", one("unpaid_invoices", ">=", 1)),
 ]
+NEGATIVE = r"\b(not|never|no|without|nothing|none|nobody|neither|nor|hardly|barely|rarely|stop(s|ped)?)\b|n't\b"
 REST = r"\b((everything|anything|everyone|all) (else|other)|all others|otherwise|the rest)\b"
 
 
@@ -104,7 +105,7 @@ def read_part(text: str) -> dict:
     outcome, hit = result
     others = left[:hit.start()] + left[hit.end():]
     if re.search(r"\b(unless|except|but|if not)\b", left, re.IGNORECASE) or (
-            re.search(r"\b(not|never|no|without)\b|n't\b", others, re.IGNORECASE)):
+            re.search(NEGATIVE, others, re.IGNORECASE)):
         return {"note": "Not read: it has an exception or a \"not\". Write it as a sentence of its own."}
     if re.search(REST, left, re.IGNORECASE):
         return {"rest": outcome}
@@ -194,7 +195,7 @@ def check(ask: str, found) -> dict:
         if "note" in part:
             notes.append({"quote": quote, "note": str(part["note"])[:200]})
             continue
-        if outcome not in OUTCOMES:
+        if not isinstance(outcome, str) or outcome not in OUTCOMES:
             raise Unreadable(f"it names a result that does not exist: {str(outcome)[:30]}")
         if "rest" in part:
             if rest and rest != outcome:
@@ -207,7 +208,7 @@ def check(ask: str, found) -> dict:
             raise Unreadable(f'it gives no condition for "{quote[:60]}"')
         for c in part["when"]:
             word, options = (c.get("word"), c.get("options")) if isinstance(c, dict) else (None, None)
-            if not isinstance(word, str) or not word.strip() or word not in quote:
+            if not isinstance(word, str) or not word.strip() or word.lower() not in quote.lower():
                 raise Unreadable(f'it explains words that are not in the sentence: "{str(word)[:40]}"')
             if not isinstance(options, list) or not 1 <= len(options) <= 6:
                 raise Unreadable(f'"{word[:40]}" needs 1 to 6 meanings')
@@ -231,7 +232,9 @@ def check(ask: str, found) -> dict:
                 raise Unreadable(f"it leaves out the ${n[0]}{n[1]} the sentence states")
         rules.append({"id": f"r{len(rules) + 1}", "quote": quote, "outcome": outcome, "when": list(dict.fromkeys(when))})
     if not rules:
-        raise Unreadable("no sentence in it says what happens to which request")
+        unread = next((f'. "{n["quote"][:60]}" {n["note"].rstrip(".")}' for n in notes
+                       if n.get("note", "").startswith("Not read")), "")
+        raise Unreadable("no sentence in it says what happens to which request" + unread)
     if len(rules) > 8:
         raise Unreadable("it has more than 8 rules")
     if sum(len(c["options"]) > 1 for c in conditions.values()) > MAX_VAGUE:

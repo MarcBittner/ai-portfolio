@@ -12,7 +12,7 @@ export type PastRow = Row & { possible: string[]; because: string[] };
 export type Live = {
   row: Row; version: number; outcome: string | null; who: "rule" | "person" | null; possible: string[];
   because: string[]; would_now: string[] | null;
-  questions: { id: string; title: string; quotes: string[]; answered: boolean }[];
+  questions: { id: string; title: string; quotes: string[]; settled: boolean }[];
 };
 export type Sentence = {
   quote: string; rule: string | null; outcome: string | null; note: string; added: boolean;

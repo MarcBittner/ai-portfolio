@@ -8,7 +8,7 @@
 [![React](https://img.shields.io/badge/React-149ECA?logo=react&logoColor=white)](https://react.dev/)
 [![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-Operations writes "small credits for good customers should just go through". An engineer has to build it. How small is small? This desk tries each reading of the ask on past requests, shows which answers change a result, and lets you launch before the rest is settled. Requests that hang on an open answer wait for a person.
+Operations writes "small credits for good customers should just go through". An engineer has to build it. How small is small? This desk tries each reading on past requests, shows which answers change a result, and launches what is clear. The rest waits for a person.
 
 **Live demo: [vague-ask-launch-desk-demo.tanglement.dev](https://vague-ask-launch-desk-demo.tanglement.dev)**
 
@@ -37,10 +37,10 @@ All customers, orders and requests are invented.
 ## How the AI is kept honest
 
 - **A model may only propose how to read the ask.** With `LLM_GATEWAY_URL` set, it turns your ask into rules and possible meanings. Plain code then decides the requests. The limit: a meaning the model leaves out is not asked about, but you can add your own number.
-- **A model's reading is used whole or not at all.** Quotes must be in the ask, fields and results must exist, and a dollar amount a sentence states must be in its rule. If one check fails, the built-in word list reads the ask and the page says why. The limit: a wrong meaning in the right form passes.
+- **A model's reading is used whole or not at all.** Quotes must be in the ask, fields and results must exist, and stated dollar amounts must be in the rule. If one check fails, the built-in word list reads the ask and the page says why. The limit: a wrong meaning in the right form passes.
 - **A request is decided only when the open answers agree.** One possible result goes out, more than one is held. The limit: it knows only the meanings listed on the page.
-- **Picking an open answer leaves earlier decisions as they are.** If you change an answer or add a rule, the next launch lists the decisions that would differ. It undoes none.
-- **Past decisions are evidence, not truth.** An answer is taken from them when it alone fits at least 90% of three or more decisions. If people were wrong, the answer is too, so the message asks Operations to check.
+- **Picking one of the listed answers leaves earlier rule decisions as they are.** If you change an answer, or add a number or a rule, the next launch lists the decisions that would differ, also those made by hand. It undoes none.
+- **Past decisions are evidence, not truth.** An answer is taken from them when it alone fits at least 90% of three or more decisions. If people were wrong, so is the answer. The message asks Operations to check.
 
 ![Version 1 holds two requests and names the question each one waits for](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/vague-ask-launch-desk/docs/detail.png)
 
@@ -68,7 +68,7 @@ flowchart LR
 
 ## Run it
 
-Needs Python 3.11 or newer and Node 22.
+Needs Python 3.11+ and Node 22.
 
 ```bash
 cd projects/vague-ask-launch-desk
@@ -92,8 +92,8 @@ Open http://localhost:8080. Some gateways need `LLM_MODEL` and `LLM_API_KEY`.
 - **Restart:** the server starts empty, and the browser sends its steps back.
 - **Repeats:** the same request id sent twice is decided once. Other details under that id are refused.
 - **Tests:** the engine is compared with trying each reading and sentence order, on 250 random drafts.
-- **Limits:** 400 past requests, 8 rules, 7 vague words. The word list reads English and refuses exceptions such as "unless".
-- **Main choice:** exact rules over a list of meanings, not a model that decides. The price: fixed fields.
+- **Limits:** 400 past requests, 8 rules, 7 vague words. The word list reads English and leaves out sentences with "unless", "not" or "nothing".
+- **Main choice:** exact rules, not a model that decides. The price: fixed fields.
 - **Left out:** sign-in, paying the credit, sending the message.
-- **At ten times the size:** work out the questions in a background job.
-- **Personal data:** pasted rows stay in the server's temporary SQLite file until reset, restart, or a day without use, and in your browser. A model sees the ask, not the rows. Real names would need a legal basis and a retention rule.
+- **At ten times the size:** work out questions in a background job.
+- **Personal data:** pasted rows stay in the server's temporary SQLite file until reset or restart, and in your browser until reset. A desk unused for a day goes when the next one is opened. A model sees the ask, not the rows. Real names need a legal basis and a retention rule.

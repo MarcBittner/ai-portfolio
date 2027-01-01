@@ -33,4 +33,5 @@ test("small words", () => {
   expect(count(1, "request")).toBe("1 request");
   expect(count(1200, "request")).toBe("1,200 requests");
   expect(freeId(desk({ live: [{ row: { id: "my-1" } }] }))).toBe("MY-2");
+  expect(freeId(desk({ rows: [{ id: "MY-1" }] }))).toBe("MY-2");
 });

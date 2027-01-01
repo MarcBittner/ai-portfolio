@@ -165,7 +165,7 @@ def launch(desk: Desk) -> None:
         else:
             # What went out stays. The list tells a person which ones to look at again.
             x["would_now"] = None if found["possible"] == [x["outcome"]] else found["possible"]
-            if x["would_now"] and x["who"] == "rule":
+            if x["would_now"]:
                 differ.append(x["row"]["id"])
     desk.versions.append({"n": n, "draft": desk.draft.copy(), "released": released, "differ": differ,
                           "held_past": sum(len(reading.possible(r)) > 1 for r in desk.past)})
@@ -193,7 +193,7 @@ def add_option(desk: Desk, question, value) -> None:
 
 
 def add_rule(desk: Desk, name, value, outcome) -> None:
-    if name not in ("item", "plan") or value not in FIELDS[name] or outcome not in OUTCOMES:
+    if name not in ("item", "plan") or value not in FIELDS[name] or outcome not in list(OUTCOMES):
         raise BadRequest("There is no such rule to add")
     rid = f"x-{name}-{value}".replace(" ", "_")
     if any(r["id"] == rid for r in desk.draft.rules):
@@ -219,6 +219,10 @@ def remove_rule(desk: Desk, rid) -> None:
 
 
 def apply(desk: Desk, event: dict) -> Desk:
+    try:
+        json.dumps(event, ensure_ascii=False, allow_nan=False).encode()
+    except ValueError:
+        raise BadRequest("This holds a character or a number that cannot be stored") from None
     kind = event.get("kind")
     if kind == "ask":
         ask = tidy(event.get("text"))
@@ -259,7 +263,7 @@ def apply(desk: Desk, event: dict) -> Desk:
             receive(desk, row)
     elif kind == "decide":
         x = next((x for x in desk.live if x["row"]["id"] == event.get("id")), None)
-        if not x or event.get("outcome") not in OUTCOMES:
+        if not x or event.get("outcome") not in list(OUTCOMES):
             raise BadRequest("There is no such request or result")
         if x["who"]:
             raise Conflict(f'{x["row"]["id"]} is already decided')
@@ -301,6 +305,14 @@ def quotes(draft: Draft, question: str) -> list[str]:
     if question.startswith("order:"):
         return [option_label(draft, question, k) for k in question.split(":")[1:]]
     return [r["quote"] for r in draft.rules if question in r["when"]]
+
+
+def same_question(one: Draft, two: Draft, question: str) -> bool:
+    """A new ask gives its words the same ids again, so the id alone does not tell."""
+    try:
+        return title(one, question) == title(two, question) and quotes(one, question) == quotes(two, question)
+    except (KeyError, StopIteration):
+        return False
 
 
 def idle(draft: Draft, busy: set[str]) -> list[str]:
@@ -377,17 +389,20 @@ def view(desk: Desk) -> dict:
                 "options": [{"key": o["key"], "label": option_label(d, q["id"], o["key"]), "fits": o["fits"],
                              "left": sum(i in past for i in o["left_rows"])} for o in q["options"]]}
 
-    busy = {q["id"] for q in found["now"]["questions"]}
+    busy = {q["id"] for q in found["now"]["questions"]}  # questions that still change a result
     answered = [{"id": q, "title": title(d, q), "label": option_label(d, q, k), "by": desk.source.get(q, "you"),
                  "quotes": quotes(d, q)} for q, k in answers_of(desk).items()]
     live = []
     for x in desk.live:
         ver = desk.versions[x["version"] - 1]["draft"]
         texts = {r["id"]: r["quote"] for r in ver.rules} | {"rest": "No sentence covers it"}
+        # Settled by the draft: the whole request has one result now, or this question no longer matters to it.
+        draft_says = judge(reading, x["row"])
         live.append({k: x[k] for k in ("version", "outcome", "who", "possible", "would_now")}
                     | {"row": x["row"], "because": [texts[b] for b in x["because"]],
                        "questions": [{"id": q, "title": title(ver, q), "quotes": quotes(ver, q),
-                                      "answered": q not in busy} for q in x["questions"]]})
+                                      "settled": draft_says["who"] is not None or (
+                                          same_question(ver, d, q) and q not in draft_says["questions"])} for q in x["questions"]]})
     return {
         "ask": desk.ask, "sentences": sentence_list(desk), "outcomes": OUTCOMES, "sample": desk.sample,
         "reading": {k: desk.spec[k] for k in ("by", "reader", "why")},

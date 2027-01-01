@@ -143,3 +143,27 @@ def test_own_past_requests(run):
                       (f"{head}\n{line}nan", "amount"), (f"{head}\n{line.replace('2026-11-04', '2026-10-04')}5", "dates")):
         with pytest.raises(BadRequest, match=why):
             read_csv(text)
+
+
+def test_the_same_word_with_another_capital_is_one_question(run):
+    v = run.do("ask", text="Small credits go through. For old orders, small credits need a manager.")
+    assert [[w["word"] for w in s["words"]] for s in v["sentences"]] == [["Small"], ["old", "Small"]]
+
+
+def test_a_decision_by_hand_that_the_new_version_contradicts_is_listed_too(run):
+    run.do("launch")
+    run.do("request", row=NEW | {"amount": 80})
+    run.do("decide", id="N-1", outcome="approve")
+    run.do("answer", question="rest", option="review")
+    run.do("answer", question="c1", option="amount<=50")
+    v = run.do("launch")
+    assert v["versions"][-1]["differ"] == ["N-1"] and v["live"][0]["outcome"] == "approve"
+
+
+def test_a_new_ask_does_not_count_as_an_answer_to_the_old_question(run):
+    run.do("launch")
+    run.do("request", row=NEW | {"amount": 80})
+    v = run.do("ask", text="Hardware requests need a manager. Large credits need a manager.")
+    assert [q["settled"] for q in v["live"][0]["questions"]] == [False, False]
+    v = run.do("ask", text="Software requests need a manager.")
+    assert [q["settled"] for q in v["live"][0]["questions"]] == [True, True]

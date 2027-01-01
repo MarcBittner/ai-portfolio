@@ -1,3 +1,4 @@
+import json
 import os
 import secrets
 from contextlib import asynccontextmanager
@@ -18,6 +19,7 @@ from .requests import BadRequest
 WEB = Path(os.environ.get("WEB_DIST", Path(__file__).parents[2] / "web" / "dist"))
 MAX_BODY = 1_000_000
 MAX_EVENTS = 400
+MAX_KEPT = 900_000  # below MAX_BODY, so that the browser can bring the whole desk back in one request
 
 
 @asynccontextmanager
@@ -77,6 +79,12 @@ def other(_: Request, e: StarletteHTTPException):
     return JSONResponse({"error": str(e.detail)}, e.status_code)
 
 
+@app.exception_handler(Exception)
+def broken(_: Request, e: Exception):
+    return JSONResponse({"error": "Something went wrong here. Nothing was changed. Try again, or reset the sample data."},
+                        500)
+
+
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok", "model": "set" if os.environ.get("LLM_GATEWAY_URL") else "none"}
@@ -93,13 +101,19 @@ def load(name: str) -> tuple[list[dict], Desk]:
     return events, replay(events)
 
 
+def room(events: list[dict], event: dict) -> None:
+    if len(events) >= MAX_EVENTS:
+        raise Conflict("This desk is full. Reset the sample data to go on.")
+    if len(json.dumps([*events, event])) > MAX_KEPT:
+        raise Conflict("This desk holds too much. Send fewer requests, or reset the sample data.")
+
+
 def add(name: str, event: dict, seq: int | None = None) -> tuple[list[dict], Desk]:
     events, desk = load(name)
     if seq is not None and seq != len(events):
         raise store.Stale
-    if len(events) >= MAX_EVENTS:
-        raise Conflict("This desk is full. Reset the sample data to go on.")
     event = prepare(desk, event, name)
+    room(events, event)
     desk = apply(desk, event)
     store.append(name, len(events) + 1, event)
     return events + [event], desk
@@ -141,9 +155,9 @@ def decide(name: str, row: dict) -> dict:
             known = len(desk.live)
             desk = apply(desk, {"kind": "request", "row": row})
             if len(desk.live) > known:
-                if len(events) >= MAX_EVENTS:
-                    raise Conflict("This desk is full. Reset the sample data to go on.")
-                store.append(name, len(events) + 1, {"kind": "request", "row": row})
+                event = {"kind": "request", "row": row}
+                room(events, event)
+                store.append(name, len(events) + 1, event)
             break
         except store.Stale:
             if attempt == 4:
