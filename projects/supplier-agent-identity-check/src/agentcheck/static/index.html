@@ -57,7 +57,7 @@
   <p class="quiet">Two made-up firms. Real records, certificates and connections, all inside this page's own server.</p>
   <div class="cols">
     <section class="card">
-      <p class="flow"><b>Goes in:</b> a bakery's AI agent (a program that orders for it) wants to send 40 sacks of flour to a supplier's agent.<br>
+      <p class="flow"><b>Goes in:</b> a bakery's AI agent (a program that orders for it) wants to order 40 sacks of flour from a supplier's agent.<br>
         <b>Comes out:</b> sent or stopped, which check said so, and how many orders arrived.</p>
       <label for="broken">Break one thing:</label>
       <select id="broken">
@@ -115,7 +115,7 @@
 
 <script>
 const TITLES = ["The address book entry is genuine", "The ID card is valid",
-  "It is the ID card the supplier announced", "Its description is unchanged, and it accepts us"];
+  "It is the ID card the supplier announced", "Its description is unchanged, and it accepts our agent"];
 const TRADE = ["DNSSEC validation of the SVCB and TLSA records", "X.509 chain, name and dates at the TLS handshake",
   "SHA-256 of the certificate against the TLSA record", "A2A agent card digest, mutual TLS and the order"];
 const STATES = { passed: "passed", failed: "stopped here", unproven: "cannot be proven", "not reached": "not reached" };

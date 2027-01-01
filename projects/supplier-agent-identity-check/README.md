@@ -33,7 +33,7 @@ The firms, certificate authorities and order are made up. All their names end in
 | The address book entry is genuine | Unbound validates the supplier's SVCB, A and TLSA records with DNSSEC |
 | The ID card is valid | Python's `ssl` module checks chain, name and dates at a TLS 1.3 handshake |
 | It is the ID card the supplier announced | SHA-256 of the certificate or its key against the TLSA record |
-| Its description is unchanged, and it accepts us | The A2A agent card against the digest in DNS, then our certificate checked by the supplier |
+| Its description is unchanged, and it accepts our agent | The A2A agent card against the digest in DNS, then our certificate checked by the supplier |
 
 Also `POST /api/check` and the MCP tool `check_supplier_agent` at `/mcp`.
 

@@ -22,7 +22,7 @@ TITLES = [
     "The address book entry is genuine",
     "The ID card is valid",
     "It is the ID card the supplier announced",
-    "Its description is unchanged, and it accepts us",
+    "Its description is unchanged, and it accepts our agent",
 ]
 TWO_READINGS = (
     "Either somebody else holds a card for this name, or the supplier renewed its card and did not "
