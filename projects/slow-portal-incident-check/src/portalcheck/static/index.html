@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slow portal: incident or not?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Is the slow client portal an incident, and whose?</h1>
+    <p class="lead">Advisors say the portal is slow. Pick a half hour of request records
+      (one line each time a service answers a request).</p>
+    <p class="lead"><b>You get:</b> incident (a fault bad enough to wake someone) or not, the promise to advisors being broken, where it starts,
+      who owns it, and a one-page report.</p>
+    <form id="ask">
+      <label for="halfhour">Half hour to check</label>
+      <select id="halfhour"></select>
+      <button class="primary" id="go">Check this half hour</button>
+    </form>
+    <p class="small">Every record, team and figure is made up.
+      <button type="button" class="link" id="tour-start">Show me a 4-step tour</button></p>
+  </header>
+
+  <p id="status" role="status"></p>
+
+  <div id="result" hidden>
+    <section id="verdict"></section>
+
+    <section>
+      <h2>Where it starts</h2>
+      <div id="chain"></div>
+    </section>
+
+    <section>
+      <h2>Report for executives</h2>
+      <p class="small">Written by code from the figures. Press an underlined figure to see its records.</p>
+      <div id="report"></div>
+      <div id="records" hidden></div>
+      <div id="wording"></div>
+    </section>
+
+    <section id="release">
+      <h2>May we release a new version tonight?</h2>
+      <p class="small">Release means putting a new version of one service into use. Three checks decide.</p>
+      <div class="row">
+        <label for="service">Service</label>
+        <select id="service"></select>
+        <button type="button" id="ask-release">Ask to release</button>
+      </div>
+      <div id="answer"></div>
+    </section>
+
+    <section>
+      <details>
+        <summary>Why: the alert windows for all five promises</summary>
+        <p class="small">Burn rate: how fast a promise's allowance of failures is used. 1 means it would last
+          exactly 30 days. A page wakes someone only when a long and a short window are both over the limit,
+          at least <span id="min-failed"></span> requests failed in the long one, and the last 5 minutes are
+          still failing. A ticket waits for working hours.</p>
+        <div class="scroll"><table id="windows"></table></div>
+        <p class="small"><a href="/rules.yml">The same windows as a Prometheus rule file</a></p>
+      </details>
+    </section>
+  </div>
+
+  <section>
+    <h2>How far to trust it</h2>
+    <p id="score">Counting the labelled half hours…</p>
+    <details>
+      <summary>See all of them</summary>
+      <div class="scroll"><table id="cases"></table></div>
+    </details>
+  </section>
+
+  <footer>
+    <button type="button" id="reset">Reset sample data</button>
+  </footer>
+</main>
+
+<aside id="tour" hidden aria-live="polite">
+  <p id="tour-text"></p>
+  <button type="button" id="tour-close">Close tour</button>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>

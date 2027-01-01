@@ -1,0 +1,46 @@
+# promtool test rules: the three hard cases, on counters sampled once a minute.
+rule_files:
+  - ../src/portalcheck/static/slo-burn.rules.yml
+evaluation_interval: 1m
+tests:
+  # Balances fails hard for 6 minutes early in the hour and then recovers: nobody is paged.
+  - name: a spike that is over
+    interval: 1m
+    input_series:
+      - series: slo_requests_total{service="balances"}
+        values: '0+1000x480'
+      - series: slo_bad_total{service="balances"}
+        values: '0x424 900+900x5 5400x50'
+    alert_rule_test:
+      - eval_time: 433m
+        alertname: SloBurnPage
+        exp_alerts:
+          - exp_labels: {service: balances, severity: page}
+      - eval_time: 480m
+        alertname: SloBurnPage
+        exp_alerts: []
+  # Sign-in fails 9 requests in 1000 for hours: no minute looks bad, the 6 hour window pages.
+  - name: a slow leak
+    interval: 1m
+    input_series:
+      - series: slo_requests_total{service="sign-in"}
+        values: '0+1000x480'
+      - series: slo_bad_total{service="sign-in"}
+        values: '0+9x480'
+    alert_rule_test:
+      - eval_time: 480m
+        alertname: SloBurnPage
+        exp_alerts:
+          - exp_labels: {service: sign-in, severity: page}
+  # 3 of 10 sign-in requests fail at night: a large share, too few to wake anyone.
+  - name: three errors of ten at night
+    interval: 3m
+    input_series:
+      - series: slo_requests_total{service="sign-in"}
+        values: '0x150 0+1x10'
+      - series: slo_bad_total{service="sign-in"}
+        values: '0x150 0 0 1 1 1 1 2 2 2 2 3'
+    alert_rule_test:
+      - eval_time: 480m
+        alertname: SloBurnPage
+        exp_alerts: []
