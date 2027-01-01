@@ -1,0 +1,87 @@
+[
+ {
+  "id": "I.B.4",
+  "title": "Signs and symptoms",
+  "text": "Codes that describe symptoms and signs, as opposed to diagnoses, are acceptable for reporting purposes when a related definitive diagnosis has not been established (confirmed) by the provider. Chapter 18 of ICD-10-CM, Symptoms, Signs, and Abnormal Clinical and Laboratory Findings, Not Elsewhere Classified (codes R00.0 - R99) contains many, but not all, codes for symptoms. See Section I.B.18. Use of Signs/Symptom/Unspecified Codes"
+ },
+ {
+  "id": "I.B.5",
+  "title": "Conditions that are an integral part of a disease process",
+  "text": "Signs and symptoms that are associated routinely with a disease process should not be assigned as additional codes, unless otherwise instructed by the classification."
+ },
+ {
+  "id": "I.B.6",
+  "title": "Conditions that are not an integral part of a disease process",
+  "text": "Additional signs and symptoms that may not be associated routinely with a disease process should be coded when present."
+ },
+ {
+  "id": "I.B.7",
+  "title": "Multiple coding for a single condition",
+  "text": "In addition to the etiology/manifestation convention that requires two codes to fully describe a single condition that affects multiple body systems, there are other single conditions that also require more than one code. “Use additional code” notes are found in the Tabular List at codes that are not part of an etiology/manifestation pair where a secondary code is useful to fully describe a condition. The sequencing rule is the same as the etiology/manifestation pair, “use additional code” indicates that a secondary code should be added, if known. For example, for bacterial infections that are not included in chapter 1, a secondary code from category B95, Streptococcus, Staphylococcus, and Enterococcus, as the cause of diseases classified elsewhere, or B96, Other bacterial agents as the cause of diseases classified elsewhere, may be required to identify the bacterial organism causing the infection. A “use additional code” note will normally be found at the infectious disease code, indicating a need for the organism code to be added as a secondary code. “Code first” notes are also under certain codes that are not specifically manifestation codes but may be due to an underlying cause. When there is a “code first” note and an underlying condition is present, the underlying condition should be sequenced first, if known. “Code, if applicable, any causal condition first” notes indicate that this code may be assigned as a principal diagnosis when the causal condition is unknown or not applicable. If a causal condition is known, then the code for that condition should be sequenced as the principal or first-listed diagnosis. Multiple codes may be needed for sequela, complication codes and obstetric codes to more fully describe a condition. See the specific guidelines for these conditions for further instruction."
+ },
+ {
+  "id": "I.B.8",
+  "title": "Acute and chronic conditions",
+  "text": "If the same condition is described as both acute (subacute) and chronic, and separate subentries exist in the Alphabetic Index at the same indentation level, code both and sequence the acute (subacute) code first."
+ },
+ {
+  "id": "I.B.9",
+  "title": "Combination code",
+  "text": "A combination code is a single code used to classify: Two diagnoses, or A diagnosis with an associated secondary process (manifestation) A diagnosis with an associated complication Combination codes are identified by referring to subterm entries in the Alphabetic Index and by reading the inclusion and exclusion notes in the Tabular List. Assign only the combination code when that code fully identifies the diagnostic conditions involved or when the Alphabetic Index so directs. Multiple coding should not be used when the classification provides a combination code that clearly identifies all of the elements documented in the diagnosis. When the combination code lacks necessary specificity in describing the manifestation or complication, an additional code should be used as a secondary code."
+ },
+ {
+  "id": "I.B.10",
+  "title": "Sequela (late effects)",
+  "text": "A sequela is the residual effect (condition produced) after the acute phase of an illness or injury has terminated. There is no time limit on when a sequela code can be used. The residual may be apparent early, such as in cerebral infarction, or it may occur months or years later, such as that due to a previous injury. Examples of sequela include: scar formation resulting from a burn, deviated septum due to a nasal fracture, and infertility due to tubal occlusion from old tuberculosis. Coding of sequela generally requires two codes sequenced in the following order: the condition or nature of the sequela is sequenced first. The sequela code is sequenced second. An exception to the above guidelines are those instances where the code for the sequela is followed by a manifestation code identified in the Tabular List and title, or the sequela code has been expanded (at the fourth, fifth or sixth character levels) to include the manifestation(s). The code for the acute phase of an illness or injury that led to the sequela is never used with a code for the late effect. See Section I.C.9. Sequelae of cerebrovascular disease. See Section I.C.15. Sequelae of complication of pregnancy, childbirth and the puerperium. See Section I.C.19. Application of 7th characters for Chapter 19."
+ },
+ {
+  "id": "I.B.11",
+  "title": "Impending or threatened condition",
+  "text": "Code any condition described at the time of discharge as “impending” or “threatened” as follows: If it did occur, code as confirmed diagnosis. If it did not occur, reference the Alphabetic Index to determine if the condition has a subentry term for “impending” or “threatened” and also reference main term entries for “Impending” and for “Threatened.” If the subterms are listed, assign the given code. If the subterms are not listed, code the existing underlying condition(s) and not the condition described as impending or threatened."
+ },
+ {
+  "id": "I.B.12",
+  "title": "Reporting the same diagnosis code more than once",
+  "text": "Each unique ICD-10-CM diagnosis code may be reported only once for an encounter. This applies to bilateral conditions when there are no distinct codes identifying laterality or two different conditions classified to the same ICD-10-CM diagnosis code."
+ },
+ {
+  "id": "I.B.13",
+  "title": "Laterality",
+  "text": "Some ICD-10-CM codes indicate laterality, specifying whether the condition occurs on the left, right or is bilateral. If no bilateral code is provided and the condition is bilateral, assign separate codes for both the left and right side. If the side is not identified in the medical record, assign the code for the unspecified side. When a patient has a bilateral condition and each side is treated during separate encounters, assign the “bilateral” code (as the condition still exists on both sides), including for the encounter to treat the first side."
+ },
+ {
+  "id": "I.C.6.b.6",
+  "title": "Chronic pain syndrome",
+  "text": "Central pain syndrome (G89.0) and chronic pain syndrome (G89.4) are different than the term “chronic pain,” and therefore codes should only be used when the provider has specifically documented this condition. See Section I.C.5. Pain disorders related to psychological factors."
+ },
+ {
+  "id": "I.C.7.a.1",
+  "title": "Assigning glaucoma codes",
+  "text": "Assign as many codes from category H40, Glaucoma, as needed to identify the type of glaucoma, the affected eye, and the glaucoma stage."
+ },
+ {
+  "id": "I.C.7.a.2",
+  "title": "Bilateral glaucoma with same type and stage",
+  "text": "When a patient has bilateral glaucoma and both eyes are documented as being the same type and stage, and there is a code for bilateral glaucoma, report only the code for the type of glaucoma, bilateral, with the seventh character for the stage. When a patient has bilateral glaucoma and both eyes are documented as being the same type and stage, and the classification does not provide a code for bilateral glaucoma (i.e. subcategories H40.10, and H40.20) report only one code for the type of glaucoma with the appropriate seventh character for the stage."
+ },
+ {
+  "id": "I.C.7.a.3",
+  "title": "Bilateral glaucoma with different types or stages",
+  "text": "When a patient has bilateral glaucoma and each eye is documented as having a different type or stage, and the classification distinguishes laterality, assign the appropriate code for each eye rather than the code for bilateral glaucoma. When a patient has bilateral glaucoma and each eye is documented as having a different type, and the classification does not distinguish laterality (i.e., subcategories H40.10, and H40.20), assign one code for each type of glaucoma with the appropriate seventh character for the stage. When a patient has bilateral glaucoma and each eye is documented as having the same type, but different stage, and the classification does not distinguish laterality (i.e., subcategories H40.10 and H40.20), assign a code for the type of glaucoma for each eye with the seventh character for the specific glaucoma stage documented for each eye."
+ },
+ {
+  "id": "I.C.7.a.4",
+  "title": "Stage changes during the admission",
+  "text": "If a patient is admitted with glaucoma and the stage progresses during the admission, assign the code for highest stage documented."
+ },
+ {
+  "id": "I.C.7.a.5",
+  "title": "Indeterminate stage glaucoma",
+  "text": "Assignment of the seventh character “4” for “indeterminate stage” should be based on the clinical documentation. The seventh character “4” is used for glaucomas whose stage cannot be clinically determined. This seventh character should not be confused with the seventh character “0”, unspecified, which should be assigned when there is no documentation regarding the stage of the glaucoma."
+ },
+ {
+  "id": "I.C.7.b",
+  "title": "Blindness",
+  "text": "If “blindness” or “low vision” of both eyes is documented but the visual impairment category is not documented, assign code H54.3, Unqualified visual loss, both eyes. If “blindness” or “low vision” in one eye is documented but the visual impairment category is not documented, assign a code from H54.6-, Unqualified visual loss, one eye. If “blindness” or “visual loss” is documented without any information about whether one or both eyes are affected, assign code H54.7, Unspecified visual loss."
+ }
+]
