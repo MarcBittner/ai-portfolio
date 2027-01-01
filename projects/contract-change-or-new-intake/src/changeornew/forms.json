@@ -1,0 +1,30 @@
+{
+  "amendment": {"name": "Amendment", "schema": {
+    "counterpartyName": {"type": "string", "displayName": "Other company", "required": "always"},
+    "earlierAgreement": {"type": "string", "displayName": "Agreement to change", "required": "always"},
+    "changeDescription": {"type": "string", "displayName": "Description of the change", "required": "always"},
+    "neededBy": {"type": "date", "displayName": "Date needed by", "required": "always"},
+    "newTotalPrice": {"type": "monetaryAmount", "displayName": "New total price", "required": "conditional"},
+    "addedCost": {"type": "monetaryAmount", "displayName": "Added cost", "required": "never"},
+    "signerName": {"type": "string", "displayName": "Signer for the other company", "required": "always"},
+    "counterpartyAddress": {"type": "string", "displayName": "Address of the other company", "required": "always"},
+    "governingLaw": {"type": "string", "displayName": "Governing law", "required": "always"},
+    "specialTerms": {"type": "string", "displayName": "Special terms", "required": "never"}
+  }},
+  "new-agreement": {"name": "New agreement", "schema": {
+    "counterpartyName": {"type": "string", "displayName": "Other company", "required": "always"},
+    "workDescription": {"type": "string", "displayName": "Description of the work", "required": "always"},
+    "neededBy": {"type": "date", "displayName": "Date needed by", "required": "always"},
+    "totalPrice": {"type": "monetaryAmount", "displayName": "Total price", "required": "always"},
+    "signerName": {"type": "string", "displayName": "Signer for the other company", "required": "always"},
+    "counterpartyAddress": {"type": "string", "displayName": "Address of the other company", "required": "always"},
+    "governingLaw": {"type": "string", "displayName": "Governing law", "required": "never"}
+  }},
+  "confidentiality-agreement": {"name": "Confidentiality agreement", "schema": {
+    "counterpartyName": {"type": "string", "displayName": "Other company", "required": "always"},
+    "purpose": {"type": "string", "displayName": "What will be shared", "required": "always"},
+    "signerName": {"type": "string", "displayName": "Signer for the other company", "required": "always"},
+    "counterpartyAddress": {"type": "string", "displayName": "Address of the other company", "required": "always"},
+    "neededBy": {"type": "date", "displayName": "Date needed by", "required": "never"}
+  }}
+}
