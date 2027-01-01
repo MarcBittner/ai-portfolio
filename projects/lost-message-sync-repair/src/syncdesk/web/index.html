@@ -10,16 +10,16 @@
 <body>
 <main>
 <header>
-  <h1>One update got lost. Do your two trackers still match?</h1>
-  <p>A new work tracker and an old ticket system hold the same 30 jobs. A connector (the program in between)
-     copies each change across by message.</p>
-  <p class="small">In: one change and one mishap. Out: both sides, and a log of what was done and why.
-     Both systems and all data are made up.</p>
+  <h1>If one update gets lost, do your two trackers still match?</h1>
+  <p>For whoever looks after the link between a new work tracker and an old ticket system. Both hold the same
+     30 jobs. A connector (the program in between) copies each change across by message.</p>
+  <p class="small">In: one change and one thing that goes wrong. Out: the job on both sides, and a log of what was
+     done and why. Both systems and all data are made up.</p>
 </header>
 
 <form id="change" class="panel">
   <label class="wide">Job <select id="job" name="job"></select></label>
-  <label>Change its <select id="field" name="field">
+  <label>In the new tracker, change <select id="field" name="field">
     <option value="priority">priority</option><option value="status">status</option>
     <option value="title">title</option><option value="due">due date</option></select></label>
   <label>to <span id="value-box"></span></label>
@@ -30,7 +30,7 @@
     <option value="both_same">The old system changed the same field too</option>
     <option value="both_other">The old system changed another field too</option></select></label>
   <button class="primary wide" id="make">Make the change</button>
-  <p class="links wide"><button type="button" class="link" id="tour-start">4-step tour</button>
+  <p class="links wide"><button type="button" class="link" id="tour-start">Show me in 4 steps</button>
      <button type="button" class="link" id="reset-data">Reset sample data</button></p>
 </form>
 <p id="error" role="alert" hidden></p>
@@ -39,8 +39,8 @@
   <h2 id="verdict">Reading both sides</h2>
   <p id="outcome"></p>
   <div class="scroll"><table>
-    <thead><tr><th scope="col">Field</th><th scope="col">New tracker <span id="ref"></span></th>
-      <th scope="col">Old system <span id="ticket"></span></th></tr></thead>
+    <thead><tr><th scope="col">Field</th><th scope="col">New tracker calls it <span id="ref"></span></th>
+      <th scope="col">Old system calls it <span id="ticket"></span></th></tr></thead>
     <tbody id="rows"></tbody>
   </table></div>
   <div id="waiting"></div>

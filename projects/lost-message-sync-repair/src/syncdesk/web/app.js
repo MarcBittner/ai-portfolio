@@ -115,7 +115,7 @@ function render(next) {
     const name = el("th", r.label);
     name.scope = "row";
     const legacy = el("td", r.old);
-    if (r.old_raw !== r.old) legacy.append(el("small", `written there as ${r.old_raw}`));
+    if (r.old_raw !== r.old) legacy.append(el("small", `written there as ${r.old_raw}${r.field === "priority" ? " (1 is most urgent, 0 is none)" : ""}`));
     line.append(name, el("td", r.tracker), legacy);
     return line;
   }));
