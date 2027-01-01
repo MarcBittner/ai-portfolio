@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A permit assistant that cannot act without a signature</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">City permit office, all made up. Office date: Tuesday, December 29, 2026.</p>
+    <h1>A permit assistant that cannot act without a signature</h1>
+    <p>For a city permit office: an AI assistant reads a resident's question, their permit record and the city's rules,
+      then drafts a reply. Any change to the record waits until you, playing the supervisor, sign it by pressing Approve.
+      The AI's answers here were recorded beforehand.</p>
+    <p class="inout"><b>In:</b> a resident's message. <b>Out:</b> a draft reply naming its rule, and any change left
+      waiting for a signature.</p>
+    <form id="ask">
+      <label for="message">Resident message</label>
+      <select id="message"></select>
+      <p class="chosen" id="chosen"></p>
+      <button class="primary" id="answer">Answer this resident</button>
+    </form>
+    <p class="note" id="asknote" role="status"></p>
+    <p class="note"><button type="button" class="link" id="tourstart">Show me around, in 4 steps</button></p>
+  </header>
+
+  <p class="error" id="error" role="alert" hidden></p>
+
+  <div id="work" hidden>
+    <div class="switch">
+      <button type="button" class="stop" id="pause">Pause the assistant</button>
+      <p class="note" id="pausenote"></p>
+      <button type="button" id="restart" hidden>Restart this request</button>
+    </div>
+    <div class="columns">
+    <section aria-label="What the assistant is doing">
+      <h2>What the assistant is doing</h2>
+      <p class="asked" id="asked"></p>
+      <ol id="steps"></ol>
+      <p class="note" id="status" role="status"></p>
+      <div id="reply" class="card" hidden></div>
+      <p class="note" id="source"></p>
+    </section>
+    <section aria-label="Your desk">
+      <h2>Your desk: <span id="who"></span></h2>
+      <div id="requests"></div>
+      <div class="card" id="file"></div>
+    </section>
+    </div>
+  </div>
+
+  <details id="logbox" hidden>
+    <summary>Audit log: who did what, with which values</summary>
+    <p><button type="button" id="verify">Check the log</button>
+      <button type="button" id="edit">Edit a line by hand (to test the check)</button></p>
+    <p id="verdict" role="status"></p>
+    <div class="scroll"><table><thead><tr><th>Line</th><th>Time</th><th>Who</th><th>Action</th><th>Values</th>
+      <th>Source</th><th>Decision</th></tr></thead><tbody id="log"></tbody></table></div>
+  </details>
+
+  <footer>
+    <a href="/release">Test results and known limits</a>
+    <a href="/instructions">Instructions for staff</a>
+    <button type="button" id="reset">Start over</button>
+  </footer>
+</main>
+<aside id="tour" hidden>
+  <p id="tourtext" role="status"></p>
+  <button type="button" id="tournext">Next</button>
+</aside>
+<script src="/app.js"></script>
+</body>
+</html>
