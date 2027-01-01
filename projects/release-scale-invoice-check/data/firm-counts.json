@@ -1,0 +1,113 @@
+{
+ "seed": 20270101,
+ "firms": [
+  {
+   "name": "Firm A",
+   "total": 4000,
+   "matters": 12,
+   "waiting": 360,
+   "largest": 80,
+   "median": 23,
+   "discounted": 5
+  },
+  {
+   "name": "Firm B",
+   "total": 9000,
+   "matters": 25,
+   "waiting": 800,
+   "largest": 81,
+   "median": 25,
+   "discounted": 8
+  },
+  {
+   "name": "Firm C",
+   "total": 16000,
+   "matters": 42,
+   "waiting": 1428,
+   "largest": 115,
+   "median": 23,
+   "discounted": 20
+  },
+  {
+   "name": "Firm D",
+   "total": 28000,
+   "matters": 70,
+   "waiting": 2520,
+   "largest": 366,
+   "median": 21,
+   "discounted": 23
+  },
+  {
+   "name": "Firm E",
+   "total": 50000,
+   "matters": 125,
+   "waiting": 4500,
+   "largest": 197,
+   "median": 27,
+   "discounted": 56
+  },
+  {
+   "name": "Firm F",
+   "total": 85000,
+   "matters": 205,
+   "waiting": 7585,
+   "largest": 341,
+   "median": 23,
+   "discounted": 95
+  },
+  {
+   "name": "Firm G",
+   "total": 140000,
+   "matters": 330,
+   "waiting": 12540,
+   "largest": 280,
+   "median": 28,
+   "discounted": 142
+  },
+  {
+   "name": "Firm H",
+   "total": 230000,
+   "matters": 520,
+   "waiting": 19760,
+   "largest": 1500,
+   "median": 19,
+   "discounted": 215
+  },
+  {
+   "name": "Firm I",
+   "total": 380000,
+   "matters": 800,
+   "waiting": 32000,
+   "largest": 636,
+   "median": 25,
+   "discounted": 276
+  },
+  {
+   "name": "Firm J",
+   "total": 620000,
+   "matters": 1150,
+   "waiting": 46000,
+   "largest": 2500,
+   "median": 20,
+   "discounted": 368
+  },
+  {
+   "name": "Firm K",
+   "total": 1100000,
+   "matters": 2200,
+   "waiting": 88000,
+   "largest": 5000,
+   "median": 20,
+   "discounted": 929
+  },
+  {
+   "name": "Firm L",
+   "total": 2000000,
+   "matters": 4600,
+   "waiting": 184000,
+   "largest": 6000,
+   "median": 23,
+   "discounted": 2001
+  }
+ ]
+}

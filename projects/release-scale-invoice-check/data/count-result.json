@@ -1,0 +1,26 @@
+{
+ "seed": 20270101,
+ "ranOn": "2027-01-01",
+ "cases": 60,
+ "faulty": 29,
+ "good": 31,
+ "ownTests": {
+  "letThrough": 29,
+  "heldUp": 0
+ },
+ "check": {
+  "letThrough": 1,
+  "heldUp": 0
+ },
+ "misses": [
+  {
+   "kind": "Portions by matters, too many in one",
+   "number": "800",
+   "check": null,
+   "truth": {
+    "firm": "Firm L",
+    "status": "stopped"
+   }
+  }
+ ]
+}
