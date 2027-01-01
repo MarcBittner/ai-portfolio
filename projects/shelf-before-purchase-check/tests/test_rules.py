@@ -1,6 +1,7 @@
 import itertools
 
 from helpers import code, lists, row, together
+
 from shelfcheck.engine import run
 from shelfcheck.read import read, valid_barcode
 
@@ -87,6 +88,14 @@ def test_the_sum_shown_for_a_product():
     assert result["can_wait"] == 700 * 300 and result["up_to"] == 700 * 300
 
 
+def test_pieces_to_spare_are_used_once_dearest_first_and_never_below_zero():
+    # Our firm has 100 to spare; two firms are each short 800. Only 100 pieces can wait, at the dearer price.
+    result = run(lists([row("A1", MASK.format("ADULT"), barcode=code(8), shelf=900)],
+                       [row("B1", MASK.format("ADULT"), barcode=code(8), price="3.00")],
+                       [row("C1", "Oxygen mask, adult, 7 ft, latex free", barcode=code(8), price="2.50")]))
+    assert result["can_wait"] == 100 * 300
+
+
 def small_world():
     return lists(
         [row("A1", MASK.format("ADULT"), shelf=4000), row("A2", "ADAPTER ELBOW 15MM STERILE", shelf=10)],
@@ -128,7 +137,7 @@ def test_no_answer_leaves_the_range_and_order_and_take_back_do_not_matter():
 
 
 def test_a_pair_turned_around_gives_the_same_result():
-    one, two = "MASK O2 SIMPLE ADULT 7FT LATEX FREE", "O2 MSK SMPL ADLT 2.1M LF"
+    one, two = "MASK O2 SIMPLE ADULT 7FT LATEX FREE", "O2 MSK SMPL ADLT 2.1M"  # the second is silent on latex
     x = run(lists([row("A1", one, shelf=3000)], [row("B1", two)]))
     y = run(lists([row("B1", two)], [row("A1", one, shelf=3000)]))
     assert (x["can_wait"], x["up_to"], together(x)) == (y["can_wait"], y["up_to"], together(y))

@@ -392,8 +392,8 @@ def run(lists: dict, answers: dict | None = None, relabel=()) -> dict:
         here = sum(per_line[i]["saved"] for i in inside if i in per_line)
         keys = [q["key"] for q in questions]
 
-        def fits(combo, skip=None):
-            return all(answers.get(k, "cannot") in ("cannot", c) for k, c in zip(keys, combo) if k != skip)
+        def fits(combo, skip=None, keys=keys):
+            return all(answers.get(k, "cannot") in ("cannot", c) for k, c in zip(keys, combo, strict=True) if k != skip)
 
         up_to += max(saved[s] for s, combo in ranges[n] if fits(combo)) - here
         for at, q in enumerate(questions):
