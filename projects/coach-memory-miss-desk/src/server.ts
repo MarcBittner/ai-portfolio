@@ -16,8 +16,12 @@ const MAX_WORKSPACES = 300;
 const MAX_OWN = 10;
 
 class Refused extends Error {
-  constructor(readonly status: number, message: string, readonly more: object = {}) {
+  readonly status: number;
+  readonly more: object;
+  constructor(status: number, message: string, more: object = {}) {
     super(message);
+    this.status = status;
+    this.more = more;
   }
 }
 type Body = Record<string, unknown>;
@@ -95,8 +99,9 @@ async function state(db: Db, ws: string) {
   const w = (await db.query("SELECT live, suite FROM workspace WHERE id = $1", [ws])).rows[0];
   const releases = (await db.query("SELECT n, policy, note, prev FROM release WHERE ws = $1 ORDER BY n DESC", [ws])).rows;
   const list = await cases(db, ws);
+  const now = await run(db, list, releases.find((r) => r.n === w.live)!.policy);
   return { ws, live: w.live as number, suite: w.suite as number, releases, model: Boolean(process.env.LLM_GATEWAY_URL),
-    cases: list.map((c) => ({ id: c.id, title: c.title, member: c.member, asked: c.asked, serious: c.serious, own: c.own })) };
+    cases: list.map((c) => ({ id: c.id, title: c.title, member: c.member, asked: c.asked, serious: c.serious, own: c.own, right: now.get(c.id)!.ok })) };
 }
 async function one(db: Db, ws: string, id: unknown): Promise<StoredCase> {
   const [c] = await cases(db, ws, typeof id === "string" ? id : "");
