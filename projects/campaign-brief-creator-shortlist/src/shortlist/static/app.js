@@ -137,6 +137,7 @@ async function run(body) {
     showConditions(data);
     showResult(data);
     $("out").hidden = false;
+    $("reset").hidden = false;
     return true;
   } catch (error) {
     if (mine === latest) {
@@ -166,6 +167,7 @@ function tour(at) {
 }
 
 function reset() {
+  $("reset").hidden = true;
   latest++;
   shown = undefined;
   $("go").disabled = false;
