@@ -78,7 +78,7 @@ TRAPS = {
 
 
 def _build(rows):
-    return tuple(Call(n, clinic, title, trap, parts) for n, (clinic, title, trap, *parts) in enumerate(rows, 1))
+    return tuple(Call(n, clinic, title, trap, tuple(parts)) for n, (clinic, title, trap, *parts) in enumerate(rows, 1))
 
 
 _STAY = "Please stay on the line."
