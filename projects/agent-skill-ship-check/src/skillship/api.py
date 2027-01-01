@@ -46,7 +46,7 @@ Rule = Literal["read_tests", "run_checks", "shared", "read_all", "skip", "small"
 
 class Settings(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    rules: list[Rule] = Field(max_length=6, description="rules of the edited skill")
+    rules: list[Rule] | None = Field(None, max_length=6, description="rules of the edited skill; omit for the first sample")
     take: Take | None = Field(None, description="one right to take from one person before the night")
 
 
@@ -141,8 +141,10 @@ def health():
 @app.post("/api/run")
 def run(settings: Settings):
     """Run the 60 past tasks under the current and the edited skill, and replay the night."""
+    rules = settings.rules if settings.rules is not None else skill.load(next(iter(skill.SAMPLES)))
     return {
-        "skill": evaluate.report(tuple(settings.rules)),
+        "skill": evaluate.report(tuple(rules)),
+        "chosen": list(rules),
         "night": night_view(settings.take),
         "names": {"rights": au.RIGHTS, "people": au.PEOPLE, "agents": au.AGENTS},
         "rules": skill.RULES,

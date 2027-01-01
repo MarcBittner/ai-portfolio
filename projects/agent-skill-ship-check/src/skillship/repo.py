@@ -4,6 +4,7 @@ import builtins
 import os
 import subprocess
 import tempfile
+import threading
 import types
 from functools import lru_cache
 from pathlib import Path
@@ -21,6 +22,7 @@ class Repo:
                     "GIT_AUTHOR_NAME": "sample", "GIT_AUTHOR_EMAIL": "sample@example.invalid",
                     "GIT_COMMITTER_NAME": "sample", "GIT_COMMITTER_EMAIL": "sample@example.invalid",
                     "GIT_AUTHOR_DATE": "2000-01-01T00:00:00Z", "GIT_COMMITTER_DATE": "2000-01-01T00:00:00Z"}
+        self.lock = threading.Lock()
         self.git("init", "-q")
         self.base = self._commit_folder(SOURCE / "base", "the parcel service as the tasks found it")
         self.later = []
@@ -47,6 +49,10 @@ class Repo:
 
     def commit_change(self, files):
         """A commit on top of the base with these files, without touching the working folder."""
+        with self.lock:
+            return self._commit_change(files)
+
+    def _commit_change(self, files):
         index = {"GIT_INDEX_FILE": str(self.path / ".git" / "change-index")}
         self.git("read-tree", self.base, env=index)
         for path, text in files.items():

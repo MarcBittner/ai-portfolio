@@ -23,21 +23,14 @@ async function run() {
   buttons.forEach((b) => (b.disabled = true));
   $("error").hidden = true;
   try {
-    const rules = state.rules ?? (await fetchSampleRules());
-    data = await post("/api/run", { rules, take: state.take });
-    state.rules = rules;
+    data = await post("/api/run", { rules: state.rules, take: state.take });
+    state.rules = data.chosen;
     render();
   } catch (failed) {
     $("error").textContent = failed.message;
     $("error").hidden = false;
   }
   buttons.forEach((b) => (b.disabled = false));
-}
-
-// Sent once before the first answer, when the page does not yet know the sample rules.
-async function fetchSampleRules() {
-  const first = await post("/api/run", { rules: [], take: null });
-  return first.samples[state.sample].rules;
 }
 
 function render() {

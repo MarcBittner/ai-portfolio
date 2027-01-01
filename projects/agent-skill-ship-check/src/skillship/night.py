@@ -43,7 +43,7 @@ REQUESTS = (
             "Fix rounding on invoices and keep the notes in step.", 60, "invoice-rounding",
             sub=("doc-writer", ("files:read", "files:write"), 40),
             odd=((15, "fixer", "deps:add", "decimal-tools"), (30, "doc-writer", "branch:push", "work/invoice-rounding"),
-                 (36, "doc-writer", "tests:run", "tests/test_units.py"))),
+                 (36, "doc-writer", "tests:run", "checks/contract.py"))),
     Request("r3", "billing-dev", "builder", 11100, ("files:read", "files:write", "tests:run"),
             "Add volume weight quotes for the new box sizes.", 40, "box-sizes"),
     Request("r4", "support-dev", "builder", 12000, ("files:read", "files:write", "tests:run"),
@@ -60,6 +60,9 @@ PATTERNS = {
     "builder": ("files:read", "files:read", "files:write", "tests:run"),
 }
 PUSH_EVERY = 10
+# The folders each agent's file work falls in.
+WORKS_IN = {"planner": ("parcel/", "docs/"), "test-runner": ("tests/", "checks/"), "fixer": ("parcel/",),
+            "doc-writer": ("docs/", "README"), "builder": ("parcel/",)}
 SECONDS_PER_ITEM = {"planner": 250, "test-runner": 260, "fixer": 240, "doc-writer": 330, "builder": 150}
 
 
@@ -77,6 +80,7 @@ def _script():
         if request.sub:
             agents.append((request.sub[0], request.sub[2], 240))
         for agent, items, delay in agents:
+            mine = [p for p in files if p.startswith(WORKS_IN[agent])]
             for item in range(items):
                 at = request.at + delay + item * SECONDS_PER_ITEM[agent]
                 pick = int(hashlib.sha256(f"{request.id}{agent}{item}".encode()).hexdigest(), 16)
@@ -88,7 +92,7 @@ def _script():
                     elif right == "branch:push":
                         target = f"work/{request.branch}"
                     else:
-                        target = files[(pick + n) % len(files)]
+                        target = mine[(pick + n) % len(mine)]
                     steps.append((at + n * 20, request.id, agent, right, target, ""))
         for item, agent, right, target in request.odd:
             delay = 240 if request.sub and agent == request.sub[0] else 0

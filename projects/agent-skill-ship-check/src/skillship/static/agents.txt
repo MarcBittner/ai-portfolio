@@ -14,7 +14,7 @@ Answers: 200 Successful Response
 ## POST /api/run
 Run the 60 past tasks under the current and the edited skill, and replay the night.
 Body (application/json):
-  - rules: rules of the edited skill
+  - rules (optional): rules of the edited skill; omit for the first sample
   - take (optional): one right to take from one person before the night
 Answers: 200 Successful Response; 422 Validation Error
 
