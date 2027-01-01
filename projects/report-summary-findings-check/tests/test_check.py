@@ -77,7 +77,7 @@ def test_an_edited_sentence_nothing_could_read_is_not_passed():
 
 
 def test_follow_up_advice_makes_no_claim():
-    result = check([("x", [])], [("Follow-up CT in 12 months.", [])])
+    result = check([], [("Follow-up CT in 12 months.", [])])
     assert result["remarks"] == []
 
 
