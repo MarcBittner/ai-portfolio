@@ -18,22 +18,22 @@ COMMON = {
 SERVICES = {
     "loan-docs": {
         "title": "Loan document upload",
-        "fixes": {"upload-limit": "Set the upload limit on the Ingress",
-                  "preview-folder": "Mount the preview folder",
-                  "scan-queue": "Create the scan queue in Terraform"},
+        "fixes": {"upload-limit": "Allow the same upload size",
+                  "preview-folder": "Add the preview folder",
+                  "scan-queue": "Create the scan queue"},
         "changes": {"upload-50": "Raise the upload limit from 20 MB to 50 MB", **COMMON},
     },
     "payoff-quote": {
         "title": "Payoff quote API",
-        "fixes": {"database": "Hand the database settings to the pod",
-                  "time-zone": "Set the time zone on the pod",
-                  "frame-header": "Add the header on the Ingress"},
+        "fixes": {"database": "Pass the database settings on",
+                  "time-zone": "Keep the Chicago time zone",
+                  "frame-header": "Add the framing protection"},
         "changes": COMMON,
     },
     "rate-import": {
         "title": "Nightly rate import",
-        "fixes": {"nightly-job": "Add a CronJob", "archive-folder": "Mount the archive folder",
-                  "alert-topic": "Create the alert topic in Terraform"},
+        "fixes": {"nightly-job": "Schedule the nightly import", "archive-folder": "Add the archive folder",
+                  "alert-topic": "Create the alert channel"},
         "changes": COMMON,
     },
 }
@@ -52,7 +52,7 @@ def _line(result):
         "health": ("The new copy passes a health check the old one fails, so it gets traffic"
                    if b.get("healthy") else "The new copy fails its health check, so it is sent no traffic"),
         "large-upload": "A 12 MB closing document is refused",
-        "preview": "A page preview fails: its folder does not exist",
+        "preview": "No preview picture of a pay stub: its folder is missing",
         "scan": "An uploaded document never reaches the virus scan",
         "quote": "A payoff quote fails: the service has no database to ask",
         "payoff-date": "A quote asked in the Chicago evening is dated tomorrow",

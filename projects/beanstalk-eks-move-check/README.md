@@ -21,8 +21,8 @@ All lenders, settings and loans are made up.
 ## Try it
 
 1. Open the page. **Loan document upload** already reads **Not ready: 3 things would break**, such as a refused 12 MB closing document.
-2. Press **Fix: Set the upload limit on the Ingress**. Both copies run again. Two things are left, and a **Fixed** line names the setting.
-3. Under **Change one setting**, pick **Point the health check at a page that redirects** and press **Check again**. A third line says the new copy passes a health check the old one fails.
+2. Press **Fix: Allow the same upload size**. Both copies run again. Two things are left, and a **Fixed** line names the setting.
+3. Under **Try another setting**, pick **Point the health check at a page that redirects** and press **Check again**. A third line says the new copy passes a health check the old one fails.
 4. Under **Made-up service**, choose **Payoff quote API** and press **Check again**. A quote asked in the Chicago evening is now dated tomorrow.
 5. Press **Reset sample data** to start over.
 

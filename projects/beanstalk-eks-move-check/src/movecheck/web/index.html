@@ -56,11 +56,11 @@ summary{cursor:pointer;overflow-wrap:anywhere}
 <main>
 <h1>What stops working if this service moves to Kubernetes?</h1>
 <p>A lender's .NET service runs on Elastic Beanstalk (AWS runs the app for you) and is to move to EKS
-(AWS's Kubernetes). <b>In:</b> its settings files. <b>Out:</b> what would break, found by sending the same
-requests to two running copies, plus the new files.</p>
+(AWS's Kubernetes). <b>In:</b> today's settings files. <b>Out:</b> what would break. This server runs the
+service both ways and sends both the same requests. The new setup files are listed lower down.</p>
 <div class="controls">
   <label>Made-up service<select id="service"></select></label>
-  <label>Change one setting<select id="change"></select></label>
+  <label>Try another setting<select id="change"></select></label>
   <button class="main" id="again">Check again</button>
 </div>
 <section class="card" id="result" aria-live="polite">
