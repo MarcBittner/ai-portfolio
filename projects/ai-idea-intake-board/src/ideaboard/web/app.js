@@ -50,7 +50,7 @@ function banner() {
       el('p', {className: 'small', textContent: 'That agreement is the contract a vendor signs before it may receive '
         + 'patient data. Allowed instead: sign it, run on our own systems, or remove the identifiers.'})),
     el('button', {type: 'button', id: 'go', textContent: 'Open the stopped idea',
-      onclick: () => { tour = 1; show(first.id); }})));
+      onclick: () => { show(first.id); tour = 1; render(); }})));
 }
 
 function row(i) {
@@ -69,28 +69,34 @@ function row(i) {
 }
 
 function show(id) {
+  if (id !== open) tour = 0;
   open = id;
   diff = null;
-  if (!id) tour = 0;
   render();
   if (id) $('detail').scrollIntoView({block: 'start'});
 }
 
 const TOUR = [
-  ['This idea is stopped. Under “Where the data goes”, pick “Vendor with a business associate agreement”.', 'Next'],
-  ['See “What changed”: how to build it, the reviews and the place in the queue. Now set “Data used” to '
-    + '“De-identified patient data”.', 'Next'],
-  ['The requester’s words still mention names, so the record is marked for a person. The rules decide from the form; '
-    + 'the mark changes nothing by itself.', 'Next'],
-  ['Try any other idea, add one under “New idea”, or press “Reset sample data”.', 'Close the tour'],
+  {text: 'This idea is stopped. Under “Where the data goes”, pick “Vendor with a business associate agreement”.',
+    label: 'Pick it for me', set: ['vendor', 'covered']},
+  {text: 'See “What changed”: how to build it, the reviews and the place in the queue. Now set “Data used” to '
+    + '“De-identified patient data”.', label: 'Set it for me', set: ['data', 'deid']},
+  {text: 'The requester’s words still mention names, so the idea is marked for a person. The rules decide from the '
+    + 'facts you picked; the mark changes nothing by itself.', label: 'Next'},
+  {text: 'Try any other idea, add one under “New idea”, or press “Reset sample data”.', label: 'Close the tour'},
 ];
 
 function tourBox() {
   if (!tour) return null;
-  const [text, label] = TOUR[tour - 1];
-  return el('div', {className: 'tour'}, el('p', {}, el('b', {textContent: `Step ${tour} of ${TOUR.length}. `}), text),
-    el('button', {type: 'button', textContent: label,
-      onclick: () => { tour = tour === TOUR.length ? 0 : tour + 1; render(); }}));
+  const step = TOUR[tour - 1];
+  const press = () => {
+    if (step.set) return change(open, ...step.set);
+    tour = tour === TOUR.length ? 0 : tour + 1;
+    render();
+  };
+  return el('div', {className: 'tour'},
+    el('p', {}, el('b', {textContent: `Step ${tour} of ${TOUR.length}. `}), step.text),
+    el('button', {type: 'button', textContent: step.label, onclick: press}));
 }
 
 function selects(form, onchange) {
@@ -113,6 +119,8 @@ async function change(id, key, value) {
   for (const s of document.querySelectorAll('#detail select')) s.disabled = true;
   if (await load(next)) {
     diff = compare(before, idea(id), key);
+    const set = tour && TOUR[tour - 1].set;
+    if (set && set[0] === key && set[1] === value) tour += 1;
     render();
   }
 }
