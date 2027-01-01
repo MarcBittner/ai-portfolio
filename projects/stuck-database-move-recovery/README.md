@@ -40,7 +40,8 @@ The customer and its data are invented.
 ## Why it is built this way
 
 - **The journal is not trusted.** A step is written down as started before it runs, so "started" looks the same whether it happened or not. The advice reads volumes, servers, the address and log positions instead. The limit: it knows this one move of seven steps.
-- **Customer writes on the new server close the way back.** Before that, the rules take the way with fewer actions until the customer can write, and refuse a copy that is behind. The limit: if both servers may hold writes, the app stops and leaves it to a person.
+- **Customer writes on the new server close the way back.** Before that, the rules take the way with fewer actions until the customer can write and refuse a copy that is behind. The limit: if both servers may hold writes, or the last copy left was never
+  promoted, the app stops and leaves it to a person.
 - **The damage is real.** The worker is a process ended with SIGKILL, and starts, stops, copies and promotions are PostgreSQL's own commands. The limit: a volume is a folder and the address is a symbolic link. No cloud is called.
 - **Forecasts are checked against real runs.** The same recovery code runs on a machine in memory and on the real one. The tests compare both in 56 real trials. The limit: one kill per trial, at a step's edge.
 
@@ -90,12 +91,12 @@ Then open http://localhost:8080.
 ## Technical details
 
 - **Privacy:** there is no sign-in and no cookie. Pasted facts are read in memory and not kept. Finished runs stay in memory until 400 are held or the server restarts.
-- **Visitors:** trials run one at a time. A full queue says so.
+- **Visitors:** one trial at a time. A full queue says so.
 - **Input:** a visitor chooses from fixed lists or sends facts that are checked field by field. Nothing sent is run.
 - **Outage figure:** the longest gap between two confirmed writes in the trial. Add the minutes until someone acts. The page shows that cost for a 30-day month.
 - **First facts:** recorded from real kills in `data/recorded.json`.
 - **Assumption:** the rollback button undoes only steps the journal calls done.
 - **Left out:** a worker that stalls and wakes up again, a host that loses power, and two people acting at once.
-- **Main choice:** real servers over a simulation alone. The price is a few seconds per trial.
+- **Main choice:** real servers over a simulation alone. Price: seconds per trial.
 - **At ten times the size:** one worker host per trial, and the journal in a shared database.
 - **Real customer data:** the rules need no customer rows, only PostgreSQL's counters and log positions. Volumes, including leftover ones, hold the data and fall under its deletion duties.

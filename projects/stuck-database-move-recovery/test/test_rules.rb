@@ -97,6 +97,51 @@ class TestAdvice < Minitest::Test
   end
 end
 
+class TestAdviceOverAllFacts < Minitest::Test
+  include MoveRecovery
+
+  GONE = { volume: "deleted", server: "stopped", log_end: nil }.freeze
+
+  # Every mix of facts that passes the input check, with the journal stopped at each step.
+  def consistent_facts
+    journals = STEP_IDS.each_index.map { |n| STEP_IDS.each_with_index.to_h { |s, i| [s, i < n ? "done" : (i == n ? "started" : "not started")] } }
+    Evidence::ALLOWED.except("worker").values.reduce([[]]) { |all, words| all.product(words).map(&:flatten) }
+      .product([0, 5, nil], [nil, "0/300"], [nil, "0/200", "0/400"], journals)
+      .filter_map do |(endpoint, old_volume, old_server, new_volume, data, server), rows, last, received, journal|
+        ev = evidence(endpoint: endpoint, journal: journal, old: { volume: old_volume, server: old_server, log_end: last },
+                      new: { volume: new_volume, data: data, server: server, customer_rows: rows, log_received: received })
+        Evidence.check(ev)
+      rescue BadEvidence
+        nil
+      end
+  end
+
+  def test_the_advised_way_ends_clean_or_is_left_to_a_person_for_all_facts
+    facts = consistent_facts
+    assert_operator facts.size, :>, 2000
+    facts.each do |ev|
+      assert_includes %w[clean held], Predict.from(ev, move: "advised")["verdict"], "#{Advice.for(ev)['headline']} #{ev}"
+      refute_equal "forward", Advice.for(ev)["move"], ev if ev["old"]["server"] == "running"
+    end
+  end
+
+  def test_unknown_rows_without_a_complete_copy_are_not_taken_as_writes
+    [evidence(new: { customer_rows: nil }), evidence(new: { volume: "present", data: "partial", customer_rows: nil })].each do |ev|
+      assert_equal "back", Advice.for(ev)["move"]
+      assert_equal "clean", Predict.from(ev, move: "advised")["verdict"]
+    end
+  end
+
+  def test_a_last_copy_that_was_never_promoted_is_left_to_a_person
+    assert_equal "stop", Advice.for(evidence(old: GONE, new: copied))["move"]
+  end
+
+  def test_a_standby_cannot_have_taken_customer_writes
+    found = assert_raises(BadEvidence) { Evidence.check(evidence(new: copied(customer_rows: 5))) }
+    assert_match(/new\.customer_rows/, found.problems.join)
+  end
+end
+
 class TestEveryKillMoment < Minitest::Test
   include MoveRecovery
 

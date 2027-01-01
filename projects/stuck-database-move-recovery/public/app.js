@@ -22,11 +22,13 @@ const tag = (verdict) => el("span", { className: `tag ${WORDS[verdict][1]}`, tex
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 const looks = () => start.steps.map((s) => s.id).filter((id) => $(`look-${id}`)?.checked);
 const label = (kill) => start.kills.find((k) => k.id === kill).label;
+const moment = (kill) => label(kill).split(": ")[0];
+const plural = (n, word) => `${n.toLocaleString("en")} ${word}${n === 1 ? "" : "s"}`;
 
 async function call(path, body) {
   let answer;
   try {
-    answer = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: typeof body === "string" ? body : JSON.stringify(body) } : {});
+    answer = await fetch(path, body !== undefined ? { method: "POST", headers: { "Content-Type": "application/json" }, body: typeof body === "string" ? body : JSON.stringify(body) } : {});
   } catch {
     throw new Error("The server does not answer. Check the connection and press the button again.");
   }
@@ -44,19 +46,21 @@ function say(id, text, wrong = false) {
 
 async function refresh() {
   const mine = ++turn;
-  const field = (id) => ($(id).value.trim() === "" ? null : Number($(id).value));
+  // A wrong number must not keep the facts of the chosen moment off the page, so only the uptime line says it.
+  const wrong = ["minutes", "promise"].map($).filter((i) => i.value.trim() === "" || +i.value < +i.min || +i.value > +i.max);
+  const field = (id) => Number(wrong.includes($(id)) ? $(id).defaultValue : $(id).value);
   let next;
   try {
     next = await call("/api/plan", { kill: $("kill").value, looks: looks(), answer_minutes: field("minutes"), promise: field("promise") });
   } catch (e) {
-    const plain = { "answer_minutes:": "Minutes until someone acts:", "promise:": "Uptime promise:" };
-    if (mine === turn) say("status", Object.entries(plain).reduce((t, [a, b]) => t.replace(a, b), e.message), true);
+    if (mine === turn) say("status", e.message, true);
     return;
   }
   if (mine !== turn) return;
   plan = next;
   if ($("status").classList.contains("error")) say("status", "");
   drawFacts();
+  say("budget", wrong.length ? wrong.map((i) => `${i.parentNode.textContent.trim()}: enter a number from ${i.min} to ${i.max}.`).join(" ") : budgetText(), wrong.length > 0);
   drawWays();
   drawFix();
   $("runbook").textContent = plan.runbook;
@@ -73,11 +77,14 @@ function drawFacts() {
     row.classList.toggle("differs", word === "started");
     return row;
   }));
+}
+
+function budgetText() {
   const b = plan.budget;
   const allowed = b.allowed_minutes.toLocaleString("en", { maximumFractionDigits: 1 });
-  $("budget").textContent = plan.customer_up
+  return plan.customer_up
     ? "The customer can write, so waiting costs no uptime. There is time to look before you act."
-    : `Every minute of waiting is outage. ${b.outage_minutes.toLocaleString("en")} minutes use ${b.percent_of_month}% of the ${allowed} minutes that a 30-day month allows.`;
+    : `Every minute of waiting is outage. ${plural(b.outage_minutes, "minute")} ${b.outage_minutes === 1 ? "uses" : "use"} ${b.percent_of_month}% of the ${allowed} minutes that a 30-day month allows.`;
 }
 
 function drawWays() {
@@ -92,7 +99,7 @@ function drawWays() {
     }
     const out = plan.forecast[w.move];
     body.append(el("p", {}, tag(out.verdict), " Forecast: " + out.text));
-    if (w.move === "retry" && looks().length) body.append(el("p", { className: "small", textContent: `With the ${looks().length} checks ticked below.` }));
+    if (w.move === "retry" && looks().length) body.append(el("p", { className: "small", textContent: `With the ${plural(looks().length, "check")} ticked below.` }));
     const button = el("button", { textContent: w.button, disabled: busy, onclick: () => tryOut(w) });
     return el("div", { className: advised ? "way best" : "way" }, body, button);
   }));
@@ -159,7 +166,7 @@ function drawResult() {
   }));
   $("history-box").hidden = history.length < 2;
   $("history").tBodies[0].replaceChildren(...history.map(({ way: w, result: r }) => el("tr", {},
-    el("td", { textContent: label(r.kill) }), el("td", { textContent: w.name + (r.looks.length ? `, ${r.looks.length} checks` : "") }),
+    el("td", { textContent: moment(r.kill) }), el("td", { textContent: w.name + (r.looks.length ? `, ${plural(r.looks.length, "check")}` : "") }),
     el("td", {}, tag(r.measured.verdict)), el("td", { className: "n", textContent: r.measured.confirmed }),
     el("td", { className: "n", textContent: r.measured.missing }), el("td", { className: "n", textContent: outage(r.measured) }))));
 }

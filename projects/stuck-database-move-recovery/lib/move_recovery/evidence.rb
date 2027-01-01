@@ -67,11 +67,14 @@ module MoveRecovery
       found << "new.data: cannot hold data when new.volume is absent" if new["volume"] == "absent" && new["data"] != "none"
       found << "new.server: cannot run without a complete copy in new.data" if new["server"] != "none" && new["data"] != "complete"
       found << "new.customer_rows: cannot hold rows without a complete copy in new.data" if new["customer_rows"]&.positive? && new["data"] != "complete"
+      found << "new.customer_rows: a standby cannot have taken customer writes" if new["customer_rows"]&.positive? && new["server"] == "standby"
       found
     end
 
     # True only when the new server is known to hold the last record the stopped old server wrote.
     def self.caught_up?(ev)
+      return false if ev["old"]["server"] == "running"
+
       last, received = ev["old"]["log_end"], ev["new"]["log_received"]
       !last.nil? && !received.nil? && Lsn.to_i(received) > Lsn.to_i(last)
     end

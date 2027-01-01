@@ -17,7 +17,8 @@ module MoveRecovery
       primary = new["server"] == "primary"
       on_new = ev["endpoint"] == "new"
       rows = new["customer_rows"]
-      new_has_writes = rows.nil? || rows.positive? || (on_new && primary)
+      # Only a promoted server takes writes. One that is stopped may have been promoted before, so unknown rows count.
+      new_has_writes = complete && new["server"] != "standby" && (rows.nil? || rows.positive? || (on_new && primary))
 
       if ev["worker"] == "running"
         return say("wait", "Wait. The worker is still running.",
@@ -39,6 +40,11 @@ module MoveRecovery
         return say("stop", "Stop. No complete copy of the database is left.",
                    "The old volume is deleted and the new one is not complete.", "Restore from the last backup.")
       end
+      if !old_there && !primary && !new_has_writes
+        return say("stop", "Stop. The only copy left was never promoted.",
+                   "The old volume is deleted, so nobody can check whether this copy has its last writes.",
+                   "Keep the copy. Compare it with the last backup before it is promoted.")
+      end
       if new_has_writes
         return forward(ev, "Finish the move. There is no way back.",
                        "Customer writes have gone to the new server. To roll back would delete them.")
@@ -49,6 +55,15 @@ module MoveRecovery
         return back(ev, "Roll back what was made. The customer notices nothing.",
                     "The old server is running and still has the address. No write has gone anywhere else.",
                     "To go on would mean an outage now. Queue the move again for a planned hour.")
+      end
+      if old_up
+        return back(ev, "Roll back. The old server is still running and has every write.",
+                    "The address points at a server that takes no writes, so the customer is down.",
+                    "No customer write has reached the new server, so nothing is lost by going back.")
+      end
+      unless complete
+        return back(ev, "Roll back. There is no complete new copy.",
+                    "The old server is stopped, but its volume holds the data.")
       end
       unless Evidence.caught_up?(ev)
         return back(ev, "Roll back. The new copy is behind or its log position is unknown.",

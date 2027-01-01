@@ -18,7 +18,7 @@ module MoveRecovery
       step = kill.split(":").last
       advice = Advice.for(evidence)
       unsafe = NAMES.filter_map do |move, name|
-        out = Predict.from(evidence, move: move)
+        out = Predict.from(evidence, move: move, looks: move == "retry" ? looks : [])
         "- Do not press #{name}. #{out['text']}" unless out["verdict"] == "clean"
       end
       <<~TEXT

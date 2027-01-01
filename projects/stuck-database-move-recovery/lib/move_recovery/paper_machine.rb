@@ -13,7 +13,9 @@ module MoveRecovery
         volumes["vol-old"] = Volume.new(data: "complete", server: old["server"] == "running" ? "primary" : "none", rows: 0)
       end
       if new["volume"] == "present"
-        volumes["vol-new-1"] = Volume.new(data: new["data"], server: new["server"], rows: new["customer_rows"] || 1,
+        # Unknown rows count as writes only where writes could have gone: on a complete copy that is no standby.
+        unknown = new["data"] == "complete" && new["server"] != "standby" ? 1 : 0
+        volumes["vol-new-1"] = Volume.new(data: new["data"], server: new["server"], rows: new["customer_rows"] || unknown,
                                           received: new["log_received"] && Lsn.to_i(new["log_received"]))
       end
       endpoint = ev["endpoint"] == "old" ? "vol-old" : "vol-new-1"

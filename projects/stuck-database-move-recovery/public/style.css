@@ -20,6 +20,7 @@ p { margin: 0 0 12px; max-width: 80ch; }
 .row { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-bottom: 10px; }
 .field { display: inline-flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; max-width: 100%; font-size: 14px; color: var(--soft); margin-bottom: 10px; }
 .row .field { margin-bottom: 0; }
+.own-label { display: flex; margin-bottom: 4px; }
 select, input, textarea { max-width: 100%; font: inherit; font-size: 16px; color: var(--ink); border: 1px solid #9aa7b3; border-radius: 4px; padding: 8px; background: #fff; }
 select { min-height: 42px; }
 input[type=number] { width: 104px; }
@@ -48,7 +49,7 @@ tr.differs td:first-child { box-shadow: inset 4px 0 #e8a13a; padding-left: 10px;
 .small { font-size: 13px; color: var(--soft); margin-bottom: 0; }
 .status { min-height: 24px; margin: 8px 0 0; font-weight: 600; }
 .status:empty { min-height: 0; margin: 0; }
-.status.error { color: var(--bad); }
+.error { color: var(--bad); }
 .way { border-top: 1px solid var(--line); padding: 12px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; align-items: center; }
 .way p { margin: 0 0 4px; font-size: 15px; }
 .way button { min-width: 176px; }
@@ -74,9 +75,14 @@ pre { background: #f6f8f9; border: 1px solid var(--line); border-radius: 4px; pa
   .bar, main { padding-left: 14px; padding-right: 14px; }
   .panel { padding: 14px 12px; }
   h1 { font-size: 24px; }
+  .first [aria-labelledby="ways-title"] { order: -1; margin-bottom: 0; }
 }
 @media (max-width: 520px) {
   .way { grid-template-columns: minmax(0, 1fr); }
   .way button { width: 100%; }
   select { width: 100%; }
+  #fix, #history { font-size: 14px; }
+  #fix td, #fix th, #history td, #history th { padding-right: 6px; }
+  #fix .tag, #history .tag { font-size: 13px; padding: 2px 5px; }
+  .check { align-items: flex-start; gap: 6px; }
 }

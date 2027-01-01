@@ -9,6 +9,10 @@ module MoveRecovery
     RECORDED = JSON.parse(File.read(File.expand_path("../../data/recorded.json", __dir__))).freeze
     POLICY = "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'".freeze
 
+    NO_PAGE = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' \
+              '<title>No page here</title><link rel="stylesheet" href="/style.css">' \
+              '<main><h1>There is no page at this address.</h1><p><a href="/">Open the stopped database move</a></p></main></html>'.freeze
+
     set :public_folder, File.expand_path("../../public", __dir__)
     set :show_exceptions, false
     set :raise_errors, false
@@ -74,7 +78,13 @@ module MoveRecovery
     error(Runner::Full) { refuse(429, "Too many trials are waiting for the two database servers. Try again in a minute.") }
     error(BadEvidence) { refuse(422, *env["sinatra.error"].problems) }
     error { refuse(500, "The server hit an error of its own. Nothing was changed.") }
-    not_found { response.body.empty? ? refuse(404, "There is nothing at this address.") : response.body }
+    not_found do
+      next response.body unless response.body.empty?
+      refuse(404, "There is nothing at this address.") if request.path_info.start_with?("/api")
+
+      content_type :html
+      NO_PAGE
+    end
 
     helpers do
       def reply(value)

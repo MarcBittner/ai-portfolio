@@ -51,6 +51,20 @@ class TestApp < Minitest::Test
     assert_equal 6, out["sweep"].values.count { |s| s["verdict"] != "clean" }
   end
 
+  def test_the_runbook_follows_the_ticked_checks
+    assert_match(/Do not press Retry/, plan["runbook"])
+    checked = plan(looks: ["stop_old"])["runbook"]
+    refute_match(/Do not press Retry/, checked)
+    assert_match(/Do not press Roll back/, checked)
+  end
+
+  def test_an_unknown_page_leads_back_and_an_unknown_call_answers_in_json
+    get "/nope"
+    assert_equal [404, true], [last_response.status, last_response.body.include?('<a href="/">')]
+    get "/api/nope"
+    assert_equal [404, ["There is nothing at this address."]], [last_response.status, JSON.parse(last_response.body)["errors"]]
+  end
+
   def test_waiting_costs_nothing_while_the_customer_can_write
     assert_equal 0, plan(kill: "after:switch_endpoint")["budget"]["percent_of_month"]
   end
