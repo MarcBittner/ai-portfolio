@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disputed blood pressure reading</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --ink:#17262b; --soft:#55676d; --line:#d9e1e0; --paper:#f4f6f5; --card:#fff; --accent:#0d5c63;
+          --held:#fff3d6; --held-edge:#b7791f; --high:#a4161a; --high-bg:#fdeaea; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:1120px; margin:0 auto; padding:16px; }
+  h1 { font-size:clamp(1.5rem,3.4vw,2.2rem); line-height:1.15; margin:4px 0 10px; letter-spacing:-.01em; max-width:24ch; }
+  h2 { font-size:1.05rem; margin:0 0 8px; }
+  p { margin:0 0 8px; }
+  .eyebrow { color:var(--accent); font-weight:600; font-size:.85rem; margin:0; }
+  .lead { max-width:70ch; }
+  .made { color:var(--soft); font-size:.85rem; }
+  .go { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:end; margin:12px 0 6px; }
+  label { font-size:.85rem; color:var(--soft); display:block; }
+  select, button { font:inherit; max-width:100%; }
+  select { padding:10px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); }
+  button { border:1px solid var(--accent); border-radius:8px; padding:10px 14px; background:var(--card); color:var(--accent); cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; font-weight:600; }
+  a { color:var(--accent); }
+  button:disabled { opacity:.5; cursor:default; }
+  button.plain { border:0; background:none; padding:4px 0; text-decoration:underline; font-size:.9rem; }
+  .headline { font-size:clamp(1.15rem,2.2vw,1.45rem); font-weight:650; margin:22px 0 4px; }
+  .grid { display:grid; gap:16px; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); align-items:start; }
+  @media (max-width:800px) {
+    .grid { grid-template-columns:minmax(0,1fr); }
+    .grid > div { display:contents; }
+    #ask-card { order:-2; }
+    #doctor-card { order:-1; }
+  }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:16px; }
+  ol.time { list-style:none; margin:0; padding:0; }
+  ol.time > li { padding:9px 10px; border-top:1px solid var(--line); }
+  ol.time > li:first-child { border-top:0; }
+  li.held { background:var(--held); border-left:4px solid var(--held-edge); }
+  .row { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 12px; }
+  .value { font-weight:700; font-variant-numeric:tabular-nums; }
+  .meta, .small { color:var(--soft); font-size:.85rem; }
+  .note { font-size:.9rem; margin-top:2px; }
+  details summary { cursor:pointer; color:var(--accent); font-size:.9rem; padding:3px 0; }
+  details ul { margin:4px 0 6px; padding-left:18px; font-size:.88rem; }
+  .alert { background:var(--high-bg); border-left:4px solid var(--high); color:var(--high); padding:8px 10px; font-weight:600; margin:8px 0; }
+  .answers { display:grid; gap:8px; margin:10px 0; }
+  .answers button { text-align:left; }
+  .moved { font-weight:600; color:var(--accent); }
+  .quality { font-size:1.1rem; font-weight:650; }
+  pre { overflow-x:auto; background:#10222a; color:#e6f0ef; padding:12px; border-radius:8px; font-size:.8rem; }
+  .table { overflow-x:auto; }
+  .error { background:var(--high-bg); color:var(--high); padding:10px; border-radius:8px; }
+  footer { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; margin:20px 0 8px; }
+  .spot { outline:3px solid #e0a100; outline-offset:3px; border-radius:8px; }
+  #tour { position:fixed; left:0; right:0; bottom:0; background:var(--ink); color:#fff; padding:10px 16px; display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; justify-content:center; }
+  #tour button { background:#fff; color:var(--ink); border:0; padding:6px 12px; }
+  body.touring { padding-bottom:130px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">For the head of data, 8 AM, before the first visit</p>
+    <h1>One blood pressure, two records that disagree. What may the report count?</h1>
+    <p class="lead"><strong>Goes in:</strong> one patient's records from our visits, an outside specialist, the laboratory and home devices. <strong>Comes out:</strong> one timeline, any disputed reading held for a nurse, and whether the clinic's daily quality report may count her blood pressure as under control (below 140/90).</p>
+    <div class="go">
+      <div><label for="patient">Patient</label><select id="patient"></select></div>
+      <button id="build" class="primary" type="button">Build her timeline</button>
+    </div>
+    <p class="made">The practice, patients and staff are made up. Today is Monday, December 21, 2026 here.
+      <button id="show-tour" class="plain" type="button">Take the 4-step tour</button></p>
+  </header>
+
+  <div id="error" class="error" role="alert" hidden></div>
+
+  <section id="result" hidden aria-live="polite">
+    <p class="headline" id="headline"></p>
+    <p class="small">Whether two records are one reading is decided first, so the report's lowest-number rule never picks between two copies. Fixed rules decide this; no AI model is needed or used.</p>
+    <div class="grid">
+      <div>
+        <div class="card"><h2>Her timeline, newest first</h2><ol class="time" id="timeline"></ol></div>
+        <div class="card" id="quality-card">
+          <p class="quality" id="quality"></p>
+          <p class="small">Under control means below 140/90 at the latest reading. This line goes into today's report.</p>
+          <p><strong>May today's report count her?</strong> <span id="may-count"></span></p>
+          <p><a href="/api/report.csv" id="csv">Download the file for the health plan (CSV)</a></p>
+        </div>
+      </div>
+      <div>
+        <div class="card" id="ask-card"></div>
+        <div class="card" id="doctor-card"><h2>What the doctor sees</h2><p id="doctor-latest"></p><div id="doctor-alerts"></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <details id="count-box"><summary>How often are these rules wrong?</summary><div id="count"></div></details>
+      <details><summary>What "under control" means here, and the SQL that ran</summary>
+        <p class="small">Adults 18 to 85 with high blood pressure on record. The latest day in 2026 with a reading counts; emergency visits do not. With several readings that day, the lowest upper and the lowest lower number count. Under control: below 140 and below 90. No reading counts as not under control. A held reading on that day means the patient waits. This is a small version of the federal measure CMS165, not the measure itself.</p>
+        <pre id="sql"></pre>
+        <p class="small" id="tests"></p>
+      </details>
+      <details><summary>What can still fool this page</summary>
+        <ul>
+          <li>Someone else in the house uses the home cuff. Their readings arrive as hers, and no rule here can see that for certain.</li>
+          <li>A wrong number that comes with a wrong time looks like a second reading.</li>
+          <li>A difference of up to 3 mm Hg is treated as rounding, so 139 and 141 pass as one reading and the practice's number stands.</li>
+          <li>A wrong number that both records repeat cannot be seen at all.</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    <button id="reset" type="button">Reset sample data</button>
+    <span class="small">No sign-in. Nobody else sees what you change, and it is forgotten after an hour. Not a medical device.</span>
+  </footer>
+</main>
+<div id="tour" role="region" aria-label="Tour" hidden>
+  <span id="tour-text"></span>
+  <button id="tour-next" type="button">Next</button>
+  <button id="tour-close" type="button">Close tour</button>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children.filter(Boolean));
+  return node;
+};
+let shown = null;   // the patient whose result is on screen
+let step = 0;
+
+async function call(path, body) {
+  $("error").hidden = true;
+  const buttons = [...document.querySelectorAll("button:not(#tour button)")].filter((b) => !b.disabled);
+  buttons.forEach((b) => { b.disabled = true; });
+  try {
+    const reply = await fetch(path, body === undefined ? undefined :
+      { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const data = await reply.json();
+    if (!reply.ok) throw new Error(typeof data.error === "string" ? data.error : "The request was refused.");
+    return data;
+  } catch (error) {
+    $("error").textContent = error.message || "The server did not answer. Try again.";
+    $("error").hidden = false;
+    return null;
+  } finally {
+    buttons.forEach((b) => { b.disabled = false; });
+  }
+}
+
+function lineItem(line) {
+  const right = line.held ? el("span", { className: "value", textContent: "Held" })
+    : el("span", { className: "value", textContent: line.value ? `${line.value} ${line.unit}` : "No value" });
+  const item = el("li", { className: line.held ? "held" : "" },
+    el("div", { className: "row" }, el("span", { textContent: line.name }), right),
+    el("div", { className: "meta", textContent: `${line.time} · ${line.source}` }),
+    line.note && el("div", { className: "note", textContent: line.note }));
+  if (line.held) {
+    item.append(el("details", { className: "numbers" }, el("summary", { textContent: "Show both numbers" }),
+      el("ul", {}, ...line.numbers.map((n) => el("li", { textContent: `${n} mm Hg` })))));
+  }
+  item.append(el("details", {}, el("summary", { textContent: "How it got here" }),
+    el("ul", {}, ...line.path.map((p) => el("li", { textContent: p })))));
+  return item;
+}
+
+function askCard(view) {
+  const card = $("ask-card");
+  const ask = view.ask;
+  if (!ask) {
+    card.replaceChildren(el("h2", { textContent: "Question for the nurse" }),
+      el("p", { textContent: "None for this patient. Her records agree, or the rules could settle them." }));
+    return;
+  }
+  const choices = [["practice", "The practice's record is right"], ["outside", "The outside record is right"],
+    ["unknown", "Cannot be told, measure again"]];
+  const done = Boolean(ask.answered);
+  const parts = [
+    el("h2", { textContent: "Question for Nurse Ines Ferro" }),
+    el("p", { textContent: `${ask.about}: which record is right?` }),
+    el("ul", {}, ...ask.records.map((r) => el("li", { textContent: r }))),
+    el("p", { className: "small", textContent: "Only someone who can look at the paper chart or the device answers this. The head of data does not decide a blood pressure. Here you answer in the nurse's place to see what follows." }),
+    el("div", { className: "answers" }, ...choices.map(([value, text]) =>
+      el("button", { type: "button", textContent: text, disabled: done, onclick: () => answer(value) }))),
+    el("p", { className: "small", textContent: done ? `Answered: ${ask.answer}. Press Undo to change it.` : "Not answered yet." }),
+    el("button", { type: "button", id: "undo", textContent: done ? "Undo" : "Undo (nothing to take back yet)", disabled: !done, onclick: () => answer("undo") }),
+    view.moved && el("p", { className: "moved", textContent: view.moved }),
+    view.log.length ? el("details", {}, el("summary", { textContent: "What was written down" }),
+      el("ul", {}, ...view.log.map((t) => el("li", { textContent: t })))) : null,
+  ];
+  card.replaceChildren(...parts.filter(Boolean));
+}
+
+function render(view) {
+  shown = view.patient.id;
+  $("headline").textContent = view.headline;
+  $("timeline").replaceChildren(...view.lines.map(lineItem));
+  $("quality").textContent = view.quality;
+  $("may-count").textContent = view.may_count;
+  $("doctor-latest").textContent = view.doctor.latest;
+  $("doctor-alerts").replaceChildren(...(view.doctor.alerts.length
+    ? view.doctor.alerts.map((a) => el("p", { className: a.includes("very high") ? "alert" : "note", textContent: a }))
+    : [el("p", { className: "small", textContent: "No reading in dispute." })]));
+  askCard(view);
+  $("sql").textContent = view.sql;
+  $("tests").textContent = `dbt ran just now: the model's contract held and ${view.tests} tests passed.`;
+  $("result").hidden = false;
+  spot();
+}
+
+async function build() {
+  const view = await call("/api/build", { patient: $("patient").value });
+  if (view) render(view);
+}
+async function answer(value) {
+  const view = await call("/api/answer", { patient: shown, answer: value });
+  if (view) render(view);
+}
+
+async function loadCount() {
+  const c = await call("/api/count");
+  if (!c) return;
+  const weekly = c.questions_this_year / 51;  // January 1 to December 21
+  $("count").replaceChildren(
+    el("p", { textContent: `How many questions: ${c.questions_this_year} in 2026 for these ${c.patients} made-up patients, ${weekly < 1 ? "less than one" : "about " + Math.round(weekly)} a week.` }),
+    el("p", { textContent: `Real disagreements that slipped through: ${c.slipped} of ${c.disagreements}.` }),
+    el("p", { textContent: `Harmless pairs sent to the nurse: ${c.asked_needlessly} of ${c.harmless}.` }),
+    el("p", { textContent: `Harmless pairs given the wrong one of the other answers: ${c.wrong_otherwise} of ${c.harmless}.` }),
+    el("p", { className: "small", textContent: `Counted on the last ${c.total - c.setting} of ${c.total} made-up pairs. The first ${c.setting} set the limits: at most ${c.gap_minutes} minute apart, numbers within ${c.rounding} mm Hg. The generator wrote down what it did to each pair before any rule existed. The mix of cases is our own choice, so these are not rates from real records.` }),
+    el("ul", {}, ...c.wrong.map((w) => el("li", { textContent: w }))));
+}
+
+const TOUR = [
+  ["Step 1 of 4. Press \"Build her timeline\".", () => $("build")],
+  ["Step 2 of 4. The yellow line is held back. Open \"Show both numbers\".", () => document.querySelector("li.held")],
+  ["Step 3 of 4. Answer as the nurse. Watch the timeline, the doctor's view and the number.", () => $("ask-card")],
+  ["Step 4 of 4. Press \"Undo\" to put the question back.", () => $("undo")],
+];
+function spot() {
+  document.querySelectorAll(".spot").forEach((n) => n.classList.remove("spot"));
+  if (!step) return;
+  const target = TOUR[step - 1][1]();
+  if (target) target.classList.add("spot");
+}
+function tour(n) {
+  step = n;
+  $("tour").hidden = !n;
+  document.body.classList.toggle("touring", Boolean(n));
+  if (n) {
+    $("tour-text").textContent = TOUR[n - 1][0];
+    $("tour-next").hidden = n === TOUR.length;
+    spot();
+    const target = TOUR[n - 1][1]();
+    if (target) target.scrollIntoView({ block: "center", behavior: "smooth" });
+  } else spot();
+}
+
+$("build").onclick = build;
+$("patient").onchange = () => { $("result").hidden = true; shown = null; };
+$("reset").onclick = async () => {
+  if (await call("/api/reset", {})) { $("result").hidden = true; shown = null; $("patient").selectedIndex = 0; tour(0); window.scrollTo(0, 0); }
+};
+$("show-tour").onclick = async () => {
+  // The tour starts from the first visit, or its third step would find the question already answered.
+  if (await call("/api/reset", {})) { $("result").hidden = true; shown = null; $("patient").selectedIndex = 0; tour(1); }
+};
+$("tour-next").onclick = () => tour(step + 1);
+$("tour-close").onclick = () => tour(0);
+$("count-box").ontoggle = () => { if ($("count-box").open && !$("count").childElementCount) loadCount(); };
+
+call("/api/start").then((data) => {
+  if (data) $("patient").replaceChildren(...data.patients.map((p) => el("option", { value: p.id, textContent: `${p.name}, ${p.age}` })));
+});
+</script>
+</body>
+</html>

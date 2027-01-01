@@ -1,0 +1,7 @@
+held_reading:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('HELD_READING_DB') }}"
+      threads: 1
