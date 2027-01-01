@@ -16,7 +16,7 @@
    "kind": "calendar_months",
    "months": 12
   },
-  "quote": "The term runs for twelve calendar months, counting the month in which service starts, and\nends on the last day of the twelfth month."
+  "quote": "The term runs for twelve calendar months, counting the month in which service starts, and ends on the last day of the twelfth month."
  },
  "renewal_months": {
   "value": 12,

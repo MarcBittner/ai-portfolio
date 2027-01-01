@@ -3,7 +3,10 @@
   "value": "Dunmarrow Tool Library",
   "quote": "Client: Dunmarrow Tool Library"
  },
- "client_contact": null,
+ "client_contact": {
+  "value": "Devi Rao",
+  "quote": "Please direct day-to-day matters to Devi Rao, who will answer for your organization."
+ },
  "start_date": {
   "value": "2027-01-01",
   "quote": "We begin work on January 1, 2027."
@@ -54,13 +57,6 @@
     "role": "bookkeeping"
    },
    "quote": "Priya is assigned to your bookkeeping."
-  },
-  {
-   "value": {
-    "name": "Devi Rao",
-    "role": "day-to-day matters; answers for the client organization"
-   },
-   "quote": "Please direct day-to-day matters to Devi Rao, who will answer for your organization."
   }
  ],
  "wider_access": []

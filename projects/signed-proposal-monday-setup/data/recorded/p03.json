@@ -16,7 +16,7 @@
    "kind": "calendar_months",
    "months": 12
   },
-  "quote": "The term runs for twelve calendar months, counting the month in which service starts, and ends on the last day of the twelfth month."
+  "quote": "The term runs for twelve calendar months, counting the month in which service starts, and\nends on the last day of the twelfth month."
  },
  "renewal_months": {
   "value": 12,
@@ -24,7 +24,7 @@
  },
  "notice_days": {
   "value": 90,
-  "quote": "To avoid renewal, written notice must reach the other party no later than 90 days before the end of the term."
+  "quote": "To avoid renewal, written notice must reach the other party no later than 90 days before the\nend of the term."
  },
  "monthly_fee_table": {
   "value": 2100,

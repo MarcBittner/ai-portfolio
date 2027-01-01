@@ -3,7 +3,10 @@
   "value": "Greyhaven Fellowship",
   "quote": "Client: Greyhaven Fellowship"
  },
- "client_contact": null,
+ "client_contact": {
+  "value": "Gil Moreau",
+  "quote": "Please direct day-to-day matters to Gil Moreau, who will answer for your organization."
+ },
  "start_date": {
   "value": "2027-02-01",
   "quote": "We begin work on February 1, 2027."
@@ -13,7 +16,7 @@
    "kind": "calendar_months",
    "months": 12
   },
-  "quote": "The term runs for twelve calendar months, counting the month in which service starts, and ends on the last day of the twelfth month."
+  "quote": "The term runs for twelve calendar months, counting the month in which service starts, and\nends on the last day of the twelfth month."
  },
  "renewal_months": {
   "value": 12,
@@ -54,13 +57,6 @@
     "role": "payroll"
    },
    "quote": "Jonah is assigned to your payroll."
-  },
-  {
-   "value": {
-    "name": "Gil Moreau",
-    "role": "day-to-day matters"
-   },
-   "quote": "Please direct day-to-day matters to Gil Moreau, who will answer for your organization."
   }
  ],
  "wider_access": []

@@ -3,7 +3,10 @@
   "value": "Mossbank Recovery House",
   "quote": "Client: Mossbank Recovery House"
  },
- "client_contact": null,
+ "client_contact": {
+  "value": "Milo Arden",
+  "quote": "Please direct day-to-day matters to Milo Arden, who will answer for your organization."
+ },
  "start_date": {
   "value": "2027-03-01",
   "quote": "We begin work on March 1, 2027."
@@ -51,13 +54,6 @@
     "role": "payroll"
    },
    "quote": "Jonah is assigned to your payroll."
-  },
-  {
-   "value": {
-    "name": "Milo Arden",
-    "role": "day-to-day contact"
-   },
-   "quote": "Please direct day-to-day matters to Milo Arden, who will answer for your organization."
   }
  ],
  "wider_access": []

@@ -3,7 +3,10 @@
   "value": "Plover Street Pantry",
   "quote": "Client: Plover Street Pantry"
  },
- "client_contact": null,
+ "client_contact": {
+  "value": "Pia Lind",
+  "quote": "Please direct day-to-day matters to Pia Lind, who will answer for your organization."
+ },
  "start_date": {
   "value": "2027-04-01",
   "quote": "We begin work on April 1, 2027."
@@ -13,7 +16,7 @@
    "kind": "calendar_months",
    "months": 12
   },
-  "quote": "The term runs for twelve calendar months, counting the month in which service starts, and\nends on the last day of the twelfth month."
+  "quote": "The term runs for twelve calendar months, counting the month in which service starts, and ends on the last day of the twelfth month."
  },
  "renewal_months": {
   "value": 12,
@@ -54,13 +57,6 @@
     "role": "bookkeeping"
    },
    "quote": "Priya is assigned to your bookkeeping."
-  },
-  {
-   "value": {
-    "name": "Pia Lind",
-    "role": "day-to-day contact"
-   },
-   "quote": "Please direct day-to-day matters to Pia Lind, who will answer for your organization."
   }
  ],
  "wider_access": []

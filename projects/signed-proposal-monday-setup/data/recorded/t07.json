@@ -16,7 +16,7 @@
    "kind": "calendar_months",
    "months": 12
   },
-  "quote": "The term runs for twelve calendar months, counting the month in which service starts, and ends on the last day of the twelfth month."
+  "quote": "The term runs for twelve calendar months, counting the month in which service starts, and\nends on the last day of the twelfth month."
  },
  "renewal_months": {
   "value": 12,
@@ -24,7 +24,7 @@
  },
  "notice_days": {
   "value": 60,
-  "quote": "Either party may stop the renewal by written notice given at least 60 days before the term ends."
+  "quote": "Either party may stop the renewal by written notice given at least 60 days before the term\nends."
  },
  "monthly_fee_table": {
   "value": 1800,
@@ -41,7 +41,7 @@
  },
  "setup_second_invoice": {
   "value": 3,
-  "quote": "The set-up fee is billed in two halves: one half with the first invoice and one half with the third invoice."
+  "quote": "The set-up fee is billed in two halves: one half with the first invoice and one half with\nthe third invoice."
  },
  "discount": null,
  "price_rise": null,
