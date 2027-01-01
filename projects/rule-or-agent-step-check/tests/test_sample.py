@@ -52,3 +52,14 @@ def test_the_recorded_reading_is_checked_against_text_and_log(steps):
     bad = dict(read["steps"][0], sentence="Dana picks everything.")
     with pytest.raises(ValueError):
         reading.check([bad] + read["steps"][1:], steps)
+
+
+def test_a_part_rule_names_what_goes_to_a_person(steps):
+    channel = next(s for s in report(steps, 1)["steps"] if s["id"] == "channel")
+    assert "Value over 5,000 dollars and category is vehicle: a person decides." in channel["lines"]
+
+
+def test_the_two_items_shown_for_the_agent_step(steps):
+    grade = next(s for s in report(steps, 3)["steps"] if s["id"] == "grade")
+    first, second = grade["pair"]
+    assert [first["note"], second["note"]] == ["Serviced in spring, everything works.", "Runs, but leaks when cold."]

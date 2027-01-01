@@ -19,13 +19,17 @@ STEPS = [
     ("split", "Priya", 2, 0.3, 60, 0),
 ]
 SECOND = {"Dana": "Priya", "Luis": "Dana", "Sam": "Marco", "Priya": "Dana", "Marco": "Sam"}
-NOTES = {
-    "A": ["Used daily until last week, no faults.", "Serviced in spring, everything works.",
-          "Kept indoors, looks close to new.", "Barely used, still has the manuals."],
-    "B": ["Scratches on the left side, works fine.", "One handle is cracked, otherwise sound.",
-          "Seat is worn, does the job.", "Small dent at the back, runs well."],
-    "C": ["Runs, but leaks when cold.", "Powers on, then shuts off after a while.",
-          "Worked until the motor started grinding.", "Has not been started since the flood."],
+# Seller notes by condition grade, for goods with an engine or motor and for goods without.
+MOTOR = ("vehicle", "machinery", "kitchen equipment")
+MOTOR_NOTES = {
+    "A": ["Used daily until last week, no faults.", "Serviced in spring, everything works."],
+    "B": ["Scratches on the left side, works fine.", "A side panel is dented, runs well."],
+    "C": ["Runs, but leaks when cold.", "Worked until the motor started grinding."],
+}
+PLAIN_NOTES = {
+    "A": ["Kept indoors, looks close to new.", "Barely used, no marks on it."],
+    "B": ["One corner is chipped, otherwise sound.", "Small dent at the back, nothing else."],
+    "C": ["Stored outside, parts are swollen.", "Cracked across, needs repair before use."],
 }
 REASONS = [
     "Looked at the photos and the note, thought about who buys this kind of thing, and went with the usual way.",
@@ -52,11 +56,13 @@ def generate():
         items.append({"case_id": f"R-{1001 + i}", "received_at": received, "category": category,
                       "value_usd": rng.choices(VALUES, weights)[0], "quantity": rng.choice([1, 1, 2, 5, 10, 25]),
                       "age_years": rng.choice([1, 3, 5, 8, 12]), "powers_on": rng.choice(["yes", "yes", "no"]),
-                      "note": rng.choice(NOTES[grade]), "grade": grade})
+                      "note": rng.choice((MOTOR_NOTES if category in MOTOR else PLAIN_NOTES)[grade]), "grade": grade})
+        if category == "office furniture":
+            items[-1]["powers_on"] = "no motor"
     # Two items with the same form and different notes, so the note is what tells them apart.
     items[451].update({k: items[450][k] for k in ("category", "value_usd", "quantity", "age_years", "powers_on")})
-    items[450].update(grade="B", note=NOTES["B"][0])
-    items[451].update(grade="C", note=NOTES["C"][0])
+    for i, grade, note in ((450, "A", MOTOR_NOTES["A"][1]), (451, "C", MOTOR_NOTES["C"][0])):
+        items[i].update(category="machinery", value_usd=3500, powers_on="yes", grade=grade, note=note)
 
     older, newer = range(400), range(400, ITEMS)
     sealed = [i for i, x in enumerate(items) if x["category"] == "vehicle" and x["value_usd"] > 5000]

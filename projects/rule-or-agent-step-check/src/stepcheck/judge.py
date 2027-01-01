@@ -57,14 +57,16 @@ def leave_sum(step, kind):
 
 
 def contrast(cases):
-    seen = {}
-    for row in reversed(cases):
+    """Two items with the same form, different notes and different decisions, as close together in time as any."""
+    seen, best = {}, None
+    for i, row in enumerate(cases):
         key = tuple(row.get(f) for f in FEATURES)
-        for other in seen.get(key, []):
-            if other["decision"] != row["decision"] and other.get("note") != row.get("note"):
-                return [row, other]
-        seen.setdefault(key, []).append(row)
-    return None
+        for j, other in seen.get(key, []):
+            differs = other["decision"] != row["decision"] and other.get("note") != row.get("note")
+            if differs and (best is None or i - j < best[0]):
+                best = (i - j, [other, row])
+        seen.setdefault(key, []).append((i, row))
+    return best[1] if best else None
 
 
 def policy_change(step, older_rule, newer_size):
@@ -195,13 +197,15 @@ def judge(step, allowed):
         share = len(covered) / n
         if share >= MIN_COVER and within(rule.wrong(covered), len(covered), allowed):
             automated(share)
-            kept = [line for i, line in enumerate(rule.lines()) if i in trusted]
+            lines = rule.lines()
+            handed = [f"{line.split(':')[0]}: a person decides." for i, line in enumerate(lines) if i not in trusted]
+            kept = handed + [line for i, line in enumerate(lines) if i in trusted]
             rest = round(100 * (1 - share))
             return answer("rule_part", [
                 f"The whole rule repeats {n - wrong} of {n}: too many misses for {allowed} in 100.",
                 (f"Its safe lines take {100 - rest} of 100 items and repeat "
                  f"{len(covered) - rule.wrong(covered)} of {len(covered)}. A person gets {rest}."),
-            ], lines=kept + ["Everything else: a person decides."])
+            ], lines=kept)
 
     if beats and wrong * 100 <= NEAR_WRONG_IN_100 * n and pairs >= MIN_PAIRS and wrong * pairs <= differ * n:
         return answer("redesign", [

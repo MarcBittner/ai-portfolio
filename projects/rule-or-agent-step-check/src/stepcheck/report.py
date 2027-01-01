@@ -46,7 +46,7 @@ def headline(results):
 def describe(step):
     if step["answer"] == "rule_part":
         rest = round(100 * step["to_person"])
-        return f"a rule for {100 - rest} of 100 items, a person gets {rest}"
+        return f"a rule for {100 - rest} of 100 items (a person gets {rest})"
     return SHORT[step["answer"]]
 
 
@@ -57,7 +57,7 @@ def report(steps, allowed, before=None):
            "wait_days": round(sum(s["wait_saved_days"] for s in results), 1), "moved": ""}
     if before and before != allowed:
         old = report(steps, before)
-        changes = [f"{PHRASE[a['id']]} was {describe(a)}, now {describe(b)}"
+        changes = [f"{PHRASE[a['id']]} went from {describe(a)} to {describe(b)}"
                    for a, b in zip(old["steps"], results) if a["answer"] != b["answer"]]
         what = "; ".join(changes) if changes else "no answer moved"
         out["moved"] = (f"From {before} to {allowed} wrong in 100: {what}. "

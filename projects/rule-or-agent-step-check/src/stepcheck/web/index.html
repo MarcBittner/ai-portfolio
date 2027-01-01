@@ -1,1 +1,66 @@
-<!doctype html><title>x</title><h1>Does this step need an AI agent, or only a rule?</h1>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rule or agent: step check</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <h1>Does this step need an AI agent, or only a rule?</h1>
+  <p class="lead">A seller of surplus goods describes how an item gets listed. Press the button: each step is tested on 600 past items.</p>
+  <p class="inout"><b>In:</b> the description below and a record of past decisions. <b>Out:</b> for each step, a rule, an AI agent, a redesign or leave it.</p>
+  <blockquote><p id="story" class="clamp"></p></blockquote>
+  <button id="more" class="link" type="button" hidden>show all</button>
+  <div class="actions">
+    <button id="go" type="button">Check every step</button>
+    <button id="tour-start" class="quiet" type="button">Take the tour</button>
+    <button id="reset" class="quiet" type="button">Reset sample data</button>
+  </div>
+  <p class="small">The seller, its people, items, past cases and all figures are made up.</p>
+  <p id="error" class="error" role="alert" hidden></p>
+
+  <section id="result" hidden>
+    <h2 id="headline" aria-live="polite"></h2>
+    <p id="moved" aria-live="polite" hidden></p>
+    <fieldset id="allowed">
+      <legend>How many wrong decisions in 100 may this step make?</legend>
+      <label><input type="radio" name="allowed" value="1"><span>1</span></label>
+      <label><input type="radio" name="allowed" value="3" checked><span>3</span></label>
+      <label><input type="radio" name="allowed" value="8"><span>8</span></label>
+      <small>One setting for every step.</small>
+    </fieldset>
+    <div class="totals">
+      <p><b id="hours"></b><span>hours of hands-on work saved a month</span></p>
+      <p><b id="days"></b><span>days of waiting gone from one item's way. Waiting is not work, so the two are never added.</span></p>
+    </div>
+    <p class="small">Top to bottom is time, and each person has a lane. Press a step to see why and the proof.</p>
+    <div id="lanes"></div>
+
+    <h2>How often is this check right?</h2>
+    <p>40 made-up steps whose true nature is known, because they were made that way. The limits of the check were set on 40 other steps.</p>
+    <div class="scroll"><table id="count"></table></div>
+    <div id="count-notes"></div>
+
+    <h2>How the description was read</h2>
+    <p id="read-by" class="small"></p>
+    <ol id="reading"></ol>
+
+    <h2>What is assumed</h2>
+    <ul>
+      <li>Building a rule takes 16 hours and an agent 60. Something that does not pay back in 12 months is left alone.</li>
+      <li>A person checks each answer of an agent, 3 minutes an item.</li>
+      <li>"Worth an AI agent" means worth a trial. No agent runs here and nothing says how good one would be.</li>
+      <li>Power Platform does not run here. The download is a definition for the developer, not a package that imports with one click.</li>
+    </ul>
+  </section>
+</main>
+<aside id="tour" hidden>
+  <p id="tour-text"></p>
+  <div class="actions"><button id="tour-next" type="button"></button><button id="tour-close" class="quiet" type="button">Close</button></div>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>
