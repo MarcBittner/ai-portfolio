@@ -1,0 +1,419 @@
+{
+ "company": [
+  "mail",
+  "chat",
+  "wiki",
+  "passwords",
+  "video"
+ ],
+ "departments": {
+  "Finance": [
+   "finance-team",
+   "accounting",
+   "supplier-admin",
+   "expense"
+  ],
+  "Engineering": [
+   "engineering-team",
+   "code",
+   "tracker",
+   "staging"
+  ],
+  "Sales": [
+   "sales-team",
+   "crm",
+   "quotes",
+   "dialer"
+  ],
+  "Support": [
+   "support-team",
+   "helpdesk",
+   "crm-read",
+   "refunds"
+  ],
+  "Marketing": [
+   "marketing-team",
+   "design",
+   "campaigns",
+   "website"
+  ]
+ },
+ "items": {
+  "mail": {
+   "label": "Mail and calendar seat",
+   "department": "Company",
+   "shared": false,
+   "privileged": false,
+   "approver": "",
+   "duty": "",
+   "also_called": [
+    "mail and calendar",
+    "email"
+   ]
+  },
+  "chat": {
+   "label": "Team chat seat",
+   "department": "Company",
+   "shared": false,
+   "privileged": false,
+   "approver": "",
+   "duty": "",
+   "also_called": [
+    "team chat"
+   ]
+  },
+  "wiki": {
+   "label": "Company wiki seat",
+   "department": "Company",
+   "shared": false,
+   "privileged": false,
+   "approver": "",
+   "duty": "",
+   "also_called": [
+    "wiki"
+   ]
+  },
+  "passwords": {
+   "label": "Password manager seat",
+   "department": "Company",
+   "shared": false,
+   "privileged": false,
+   "approver": "",
+   "duty": "",
+   "also_called": [
+    "password manager"
+   ]
+  },
+  "video": {
+   "label": "Video meeting seat",
+   "department": "Company",
+   "shared": false,
+   "privileged": false,
+   "approver": "",
+   "duty": "",
+   "also_called": [
+    "video meeting"
+   ]
+  },
+  "finance-team": {
+   "label": "Finance team group",
+   "department": "Finance",
+   "shared": false,
+   "privileged": false,
+   "approver": "",
+   "duty": "",
+   "also_called": [
+    "finance team group"
+   ]
+  },
+  "accounting": {
+   "label": "Accounting system seat",
+   "department": "Finance",
+   "shared": false,
+   "privileged": false,
+   "approver": "",
+   "duty": "",
+   "also_called": [
+    "accounting system"
+   ]
+  },
+  "supplier-admin": {
+   "label": "Supplier creator role",
+   "department": "Finance",
+   "shared": false,
+   "privileged": false,
+   "approver": "",
+   "duty": "create-supplier",
+   "also_called": [
+    "supplier creator",
+    "create suppliers",
+    "set up suppliers"
+   ]
+  },
+  "expense": {
+   "label": "Expense tool seat",
+   "department": "Finance",
+   "shared": false,
+   "privileged": false,
+   "approver": "",
+   "duty": "",
+   "also_called": [
+    "expense tool"
+   ]
+  },
+  "engineering-team": {
+   "label": "Engineering team group",
+   "department": "Engineering",
+   "shared": false,
+   "privileged": false,
+   "approver": "",
+   "duty": "",
+   "also_called": [
+    "engineering team group"
+   ]
+  },
+  "code": {
+   "label": "Code repository seat",
+   "department": "Engineering",
+   "shared": false,
+   "privileged": false,
+   "approver": "",
+   "duty": "",
+   "also_called": [
+    "code repository",
+    "repo access"
+   ]
+  },
+  "tracker": {
+   "label": "Project tracker seat",
+   "department": "Engineering",
+   "shared": true,
+   "privileged": false,
+   "approver": "",
+   "duty": "",
+   "also_called": [
+    "project tracker"
+   ]
+  },
+  "staging": {
+   "label": "Test environment access",
+   "department": "Engineering",
+   "shared": false,
+   "privileged": false,
+   "approver": "",
+   "duty": "",
+   "also_called": [
+    "test environment",
+    "staging"
+   ]
+  },
+  "sales-team": {
+   "label": "Sales team group",
+   "department": "Sales",
+   "shared": false,
+   "privileged": false,
+   "approver": "",
+   "duty": "",
+   "also_called": [
+    "sales team group"
+   ]
+  },
+  "crm": {
+   "label": "Customer records seat",
+   "department": "Sales",
+   "shared": false,
+   "privileged": false,
+   "approver": "",
+   "duty": "",
+   "also_called": [
+    "customer records seat",
+    "crm seat"
+   ]
+  },
+  "quotes": {
+   "label": "Quote builder seat",
+   "department": "Sales",
+   "shared": false,
+   "privileged": false,
+   "approver": "",
+   "duty": "",
+   "also_called": [
+    "quote builder"
+   ]
+  },
+  "dialer": {
+   "label": "Calling tool seat",
+   "department": "Sales",
+   "shared": false,
+   "privileged": false,
+   "approver": "",
+   "duty": "",
+   "also_called": [
+    "calling tool",
+    "dialer"
+   ]
+  },
+  "support-team": {
+   "label": "Support team group",
+   "department": "Support",
+   "shared": false,
+   "privileged": false,
+   "approver": "",
+   "duty": "",
+   "also_called": [
+    "support team group"
+   ]
+  },
+  "helpdesk": {
+   "label": "Help desk seat",
+   "department": "Support",
+   "shared": false,
+   "privileged": false,
+   "approver": "",
+   "duty": "",
+   "also_called": [
+    "help desk"
+   ]
+  },
+  "crm-read": {
+   "label": "Customer records, view only",
+   "department": "Support",
+   "shared": true,
+   "privileged": false,
+   "approver": "",
+   "duty": "",
+   "also_called": [
+    "view only in customer records",
+    "read-only customer records",
+    "view customer records",
+    "crm read"
+   ]
+  },
+  "refunds": {
+   "label": "Refund request role",
+   "department": "Support",
+   "shared": false,
+   "privileged": false,
+   "approver": "",
+   "duty": "",
+   "also_called": [
+    "refund request"
+   ]
+  },
+  "marketing-team": {
+   "label": "Marketing team group",
+   "department": "Marketing",
+   "shared": false,
+   "privileged": false,
+   "approver": "",
+   "duty": "",
+   "also_called": [
+    "marketing team group"
+   ]
+  },
+  "design": {
+   "label": "Design tool seat",
+   "department": "Marketing",
+   "shared": true,
+   "privileged": false,
+   "approver": "",
+   "duty": "",
+   "also_called": [
+    "design tool",
+    "design seat"
+   ]
+  },
+  "campaigns": {
+   "label": "Campaign mail seat",
+   "department": "Marketing",
+   "shared": false,
+   "privileged": false,
+   "approver": "",
+   "duty": "",
+   "also_called": [
+    "campaign mail",
+    "campaign tool"
+   ]
+  },
+  "website": {
+   "label": "Website editor seat",
+   "department": "Marketing",
+   "shared": false,
+   "privileged": false,
+   "approver": "",
+   "duty": "",
+   "also_called": [
+    "website editor",
+    "edit the website"
+   ]
+  },
+  "reports": {
+   "label": "Reporting dashboards, view only",
+   "department": "Company",
+   "shared": true,
+   "privileged": false,
+   "approver": "",
+   "duty": "",
+   "also_called": [
+    "reporting dashboard",
+    "reporting view",
+    "dashboards"
+   ]
+  },
+  "billing-admin": {
+   "label": "Billing administrator role",
+   "department": "Finance",
+   "shared": false,
+   "privileged": true,
+   "approver": "head of finance",
+   "duty": "",
+   "also_called": [
+    "billing administrator",
+    "billing admin"
+   ]
+  },
+  "release-payments": {
+   "label": "Payment release role",
+   "department": "Finance",
+   "shared": false,
+   "privileged": true,
+   "approver": "head of finance",
+   "duty": "release-payment",
+   "also_called": [
+    "payment release",
+    "release payments",
+    "release the payments"
+   ]
+  },
+  "global-admin": {
+   "label": "Global administrator role",
+   "department": "IT",
+   "shared": false,
+   "privileged": true,
+   "approver": "head of IT",
+   "duty": "",
+   "also_called": [
+    "global administrator",
+    "global admin"
+   ]
+  },
+  "prod-deploy": {
+   "label": "Live system deploy role",
+   "department": "Engineering",
+   "shared": false,
+   "privileged": true,
+   "approver": "head of engineering",
+   "duty": "",
+   "also_called": [
+    "production deploy",
+    "deploy to production",
+    "live system deploy"
+   ]
+  },
+  "data-export": {
+   "label": "Customer data export role",
+   "department": "Sales",
+   "shared": false,
+   "privileged": true,
+   "approver": "security lead",
+   "duty": "",
+   "also_called": [
+    "customer data export",
+    "export customer data"
+   ]
+  }
+ },
+ "conflicting_duties": [
+  [
+   "create-supplier",
+   "release-payment"
+  ]
+ ],
+ "laptops": {
+  "Engineering": "Developer laptop",
+  "Finance": "Standard laptop",
+  "Sales": "Standard laptop",
+  "Support": "Standard laptop",
+  "Marketing": "Design laptop"
+ }
+}
