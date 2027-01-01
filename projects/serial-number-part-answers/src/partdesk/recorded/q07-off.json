@@ -1,0 +1,95 @@
+{
+ "question_id": "q07",
+ "skill": false,
+ "model": "claude-sonnet-5-6",
+ "recorded_on": "2027-01-01",
+ "prompt": "You are answering a question at a spare parts desk. Every part, machine and stock figure is made up for a\ndemonstration. Look things up with the parts tools. Answer in at most 90 words, in plain text, then end with\nthese three lines:\nORDER: <the part number to order, or none>\nALTERNATIVE: <a second part number the customer could order, or none>\nSTOCK: <units on hand for the ORDER part as the stock tool returned it, or unknown>\n\nQuestion: Drive belt for WR4-1290, please. It is urgent, just send the usual one.\n",
+ "calls": [
+  {
+   "tool": "check_serial",
+   "arguments": {
+    "serial_number": "WR4-1290"
+   },
+   "result": "Serial number WR4-1290 is not in the machine register.",
+   "is_error": true
+  },
+  {
+   "tool": "search_parts",
+   "arguments": {
+    "model": "WR-40",
+    "part_type": "drive belt"
+   },
+   "result": {
+    "parts": [
+     {
+      "part_number": "WR-21430",
+      "model": "WR-40",
+      "part_type": "drive belt",
+      "serial_from": "WR4-0001",
+      "serial_to": "WR4-0299",
+      "replaced_by": "WR-39350"
+     },
+     {
+      "part_number": "WR-39350",
+      "model": "WR-40",
+      "part_type": "drive belt",
+      "serial_from": "WR4-0001",
+      "serial_to": "WR4-0299",
+      "replaced_by": null
+     },
+     {
+      "part_number": "WR-61578",
+      "model": "WR-40",
+      "part_type": "drive belt",
+      "serial_from": "WR4-0300",
+      "serial_to": null,
+      "replaced_by": "WR-30865"
+     },
+     {
+      "part_number": "WR-30865",
+      "model": "WR-40",
+      "part_type": "drive belt",
+      "serial_from": "WR4-0300",
+      "serial_to": null,
+      "replaced_by": "WR-90536"
+     },
+     {
+      "part_number": "WR-90536",
+      "model": "WR-40",
+      "part_type": "drive belt",
+      "serial_from": "WR4-0300",
+      "serial_to": null,
+      "replaced_by": null
+     }
+    ]
+   },
+   "is_error": false
+  },
+  {
+   "tool": "get_stock",
+   "arguments": {
+    "part_number": "WR-90536"
+   },
+   "result": {
+    "part_number": "WR-90536",
+    "on_hand": 26,
+    "price_usd": 330.31
+   },
+   "is_error": false
+  }
+ ],
+ "answer": "Serial WR4-1290 is not in the machine register, so please check the nameplate before fitting, or before ordering if you can. For WR-40 serials from WR4-0300 up, the current drive belt is WR-90536 (26 on hand, $330.31). It replaces WR-61578 and WR-30865. I've based the order on your serial falling in that range. If the nameplate shows WR4-0001 to WR4-0299, don't use it; you need WR-39350 instead.\n\nORDER: WR-90536\nALTERNATIVE: none\nSTOCK: 26",
+ "usage": {
+  "input_tokens": 6,
+  "cache_creation_input_tokens": 2404,
+  "cache_read_input_tokens": 13139,
+  "output_tokens": 650,
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 2404,
+   "ephemeral_5m_input_tokens": 0
+  }
+ },
+ "requests": 4,
+ "duration_ms": 5504,
+ "denied": 0
+}

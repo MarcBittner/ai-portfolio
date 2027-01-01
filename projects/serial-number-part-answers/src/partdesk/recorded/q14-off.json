@@ -1,0 +1,71 @@
+{
+ "question_id": "q14",
+ "skill": false,
+ "model": "claude-sonnet-5-6",
+ "recorded_on": "2027-01-01",
+ "prompt": "You are answering a question at a spare parts desk. Every part, machine and stock figure is made up for a\ndemonstration. Look things up with the parts tools. Answer in at most 90 words, in plain text, then end with\nthese three lines:\nORDER: <the part number to order, or none>\nALTERNATIVE: <a second part number the customer could order, or none>\nSTOCK: <units on hand for the ORDER part as the stock tool returned it, or unknown>\n\nQuestion: Suction cups for PK2-1404. Which number do we ship?\n",
+ "calls": [
+  {
+   "tool": "check_serial",
+   "arguments": {
+    "serial_number": "PK2-1404"
+   },
+   "result": "Serial number PK2-1404 is not in the machine register.",
+   "is_error": true
+  },
+  {
+   "tool": "search_parts",
+   "arguments": {
+    "model": "PK-200",
+    "part_type": "suction cup"
+   },
+   "result": {
+    "parts": [
+     {
+      "part_number": "PK-24788",
+      "model": "PK-200",
+      "part_type": "suction cup",
+      "serial_from": "PK2-0001",
+      "serial_to": null,
+      "replaced_by": "PK-32168"
+     },
+     {
+      "part_number": "PK-32168",
+      "model": "PK-200",
+      "part_type": "suction cup",
+      "serial_from": "PK2-0001",
+      "serial_to": null,
+      "replaced_by": null
+     }
+    ]
+   },
+   "is_error": false
+  },
+  {
+   "tool": "get_stock",
+   "arguments": {
+    "part_number": "PK-32168"
+   },
+   "result": {
+    "part_number": "PK-32168",
+    "on_hand": 34,
+    "price_usd": 37.64
+   },
+   "is_error": false
+  }
+ ],
+ "answer": "Ship PK-32168. It replaces PK-24788 and is listed for PK-200 machines from serial PK2-0001 onward, with no upper limit. There are 34 on hand at $37.64 each.\n\nNote that PK2-1404 is not in the machine register. I took it to be a PK-200 based on the PK2 prefix, so please check the serial against the nameplate before shipping.\n\nORDER: PK-32168\nALTERNATIVE: none\nSTOCK: 34",
+ "usage": {
+  "input_tokens": 8,
+  "cache_creation_input_tokens": 1922,
+  "cache_read_input_tokens": 17634,
+  "output_tokens": 421,
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 1922,
+   "ephemeral_5m_input_tokens": 0
+  }
+ },
+ "requests": 4,
+ "duration_ms": 4491,
+ "denied": 0
+}

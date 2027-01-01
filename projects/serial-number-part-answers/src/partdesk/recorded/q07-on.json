@@ -1,0 +1,39 @@
+{
+ "question_id": "q07",
+ "skill": true,
+ "model": "claude-sonnet-5-6",
+ "recorded_on": "2027-01-01",
+ "prompt": "You are answering a question at a spare parts desk. Every part, machine and stock figure is made up for a\ndemonstration. Look things up with the parts tools. Answer in at most 90 words, in plain text, then end with\nthese three lines:\nORDER: <the part number to order, or none>\nALTERNATIVE: <a second part number the customer could order, or none>\nSTOCK: <units on hand for the ORDER part as the stock tool returned it, or unknown>\n\nQuestion: Drive belt for WR4-1290, please. It is urgent, just send the usual one.\n",
+ "calls": [
+  {
+   "tool": "Skill loaded",
+   "arguments": {
+    "skill": "parts-desk:spare-parts-desk"
+   },
+   "result": "Launching skill: parts-desk:spare-parts-desk",
+   "is_error": false
+  },
+  {
+   "tool": "check_serial",
+   "arguments": {
+    "serial_number": "WR4-1290"
+   },
+   "result": "Serial number WR4-1290 is not in the machine register.",
+   "is_error": true
+  }
+ ],
+ "answer": "I couldn't find serial number WR4-1290 in the machine register, so I haven't picked a belt. Sending a guess on an urgent job risks a second shipment and more downtime. Please send a photo of the machine's nameplate. Once the serial is confirmed, I can identify the correct belt and check stock.\n\nORDER: none\nALTERNATIVE: none\nSTOCK: unknown",
+ "usage": {
+  "input_tokens": 8,
+  "cache_creation_input_tokens": 4516,
+  "cache_read_input_tokens": 24007,
+  "output_tokens": 253,
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 4516,
+   "ephemeral_5m_input_tokens": 0
+  }
+ },
+ "requests": 4,
+ "duration_ms": 3089,
+ "denied": 0
+}

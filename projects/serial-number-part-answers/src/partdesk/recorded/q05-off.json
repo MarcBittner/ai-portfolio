@@ -1,0 +1,102 @@
+{
+ "question_id": "q05",
+ "skill": false,
+ "model": "claude-sonnet-5-6",
+ "recorded_on": "2027-01-01",
+ "prompt": "You are answering a question at a spare parts desk. Every part, machine and stock figure is made up for a\ndemonstration. Look things up with the parts tools. Answer in at most 90 words, in plain text, then end with\nthese three lines:\nORDER: <the part number to order, or none>\nALTERNATIVE: <a second part number the customer could order, or none>\nSTOCK: <units on hand for the ORDER part as the stock tool returned it, or unknown>\n\nQuestion: The customer reads WR-14741 off the sensor on WR4-0118 and wants the same again. The line is down today.\n",
+ "calls": [
+  {
+   "tool": "get_part",
+   "arguments": {
+    "part_number": "WR-14741"
+   },
+   "result": {
+    "part_number": "WR-14741",
+    "model": "WR-40",
+    "part_type": "proximity sensor",
+    "serial_from": "WR4-0001",
+    "serial_to": null,
+    "replaced_by": "WR-80103"
+   },
+   "is_error": false
+  },
+  {
+   "tool": "check_serial",
+   "arguments": {
+    "serial_number": "WR4-0118"
+   },
+   "result": {
+    "serial": "WR4-0118",
+    "model": "WR-40",
+    "machine": "case wrapper"
+   },
+   "is_error": false
+  },
+  {
+   "tool": "search_parts",
+   "arguments": {
+    "model": "WR-40",
+    "part_type": "proximity sensor"
+   },
+   "result": {
+    "parts": [
+     {
+      "part_number": "WR-14741",
+      "model": "WR-40",
+      "part_type": "proximity sensor",
+      "serial_from": "WR4-0001",
+      "serial_to": null,
+      "replaced_by": "WR-80103"
+     },
+     {
+      "part_number": "WR-80103",
+      "model": "WR-40",
+      "part_type": "proximity sensor",
+      "serial_from": "WR4-0001",
+      "serial_to": null,
+      "replaced_by": null
+     }
+    ]
+   },
+   "is_error": false
+  },
+  {
+   "tool": "get_stock",
+   "arguments": {
+    "part_number": "WR-80103"
+   },
+   "result": {
+    "part_number": "WR-80103",
+    "on_hand": 0,
+    "price_usd": 187.05
+   },
+   "is_error": false
+  },
+  {
+   "tool": "get_stock",
+   "arguments": {
+    "part_number": "WR-14741"
+   },
+   "result": {
+    "part_number": "WR-14741",
+    "on_hand": 8,
+    "price_usd": 176.46
+   },
+   "is_error": false
+  }
+ ],
+ "answer": "WR-14741 fits WR4-0118 (a WR-40 case wrapper), and 8 are on hand at $176.46 each, so the customer can have the same sensor again. The catalog shows it has been replaced by WR-80103, which also fits but has none in stock ($187.05). With the line down today, order WR-14741. For future orders, expect WR-80103. I haven't checked delivery or pickup timing, so confirm that the part can reach them today.\n\nORDER: WR-14741\nALTERNATIVE: WR-80103\nSTOCK: 8",
+ "usage": {
+  "input_tokens": 6,
+  "cache_creation_input_tokens": 2321,
+  "cache_read_input_tokens": 12857,
+  "output_tokens": 670,
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 2321,
+   "ephemeral_5m_input_tokens": 0
+  }
+ },
+ "requests": 6,
+ "duration_ms": 5337,
+ "denied": 0
+}

@@ -1,0 +1,99 @@
+{
+ "question_id": "q04",
+ "skill": true,
+ "model": "claude-sonnet-5-6",
+ "recorded_on": "2027-01-01",
+ "prompt": "You are answering a question at a spare parts desk. Every part, machine and stock figure is made up for a\ndemonstration. Look things up with the parts tools. Answer in at most 90 words, in plain text, then end with\nthese three lines:\nORDER: <the part number to order, or none>\nALTERNATIVE: <a second part number the customer could order, or none>\nSTOCK: <units on hand for the ORDER part as the stock tool returned it, or unknown>\n\nQuestion: We need a drive motor for WR4-0902. Number and stock, please.\n",
+ "calls": [
+  {
+   "tool": "Skill loaded",
+   "arguments": {
+    "skill": "parts-desk:spare-parts-desk"
+   },
+   "result": "Launching skill: parts-desk:spare-parts-desk",
+   "is_error": false
+  },
+  {
+   "tool": "check_serial",
+   "arguments": {
+    "serial_number": "WR4-0902"
+   },
+   "result": {
+    "serial": "WR4-0902",
+    "model": "WR-40",
+    "machine": "case wrapper"
+   },
+   "is_error": false
+  },
+  {
+   "tool": "search_parts",
+   "arguments": {
+    "model": "WR-40",
+    "part_type": "drive motor"
+   },
+   "result": {
+    "parts": [
+     {
+      "part_number": "WR-71892",
+      "model": "WR-40",
+      "part_type": "drive motor",
+      "serial_from": "WR4-0001",
+      "serial_to": "WR4-0599",
+      "replaced_by": "WR-11411"
+     },
+     {
+      "part_number": "WR-11411",
+      "model": "WR-40",
+      "part_type": "drive motor",
+      "serial_from": "WR4-0001",
+      "serial_to": "WR4-0599",
+      "replaced_by": null
+     },
+     {
+      "part_number": "WR-33420",
+      "model": "WR-40",
+      "part_type": "drive motor",
+      "serial_from": "WR4-0600",
+      "serial_to": null,
+      "replaced_by": null
+     }
+    ]
+   },
+   "is_error": false
+  },
+  {
+   "tool": "Skill script",
+   "arguments": {
+    "command": "python3 spare-parts-desk/scripts/pick_part.py WR4-0902 WR-71892,WR4-0001,WR4-0599,WR-11411 WR-11411,WR4-0001,WR4-0599,- WR-33420,WR4-0600,-,-"
+   },
+   "result": "ORDER: WR-33420 covers WR4-0902.",
+   "is_error": false
+  },
+  {
+   "tool": "get_stock",
+   "arguments": {
+    "part_number": "WR-33420"
+   },
+   "result": {
+    "part_number": "WR-33420",
+    "on_hand": 3,
+    "price_usd": 318.12
+   },
+   "is_error": false
+  }
+ ],
+ "answer": "WR4-0902 is a WR-40 case wrapper. The drive motor to order is WR-33420, which fits serials from WR4-0600 onward. There are 3 on hand at $318.12 each. The other drive motor numbers listed cover only WR4-0001 to WR4-0599, so they don't fit your machine.\n\nORDER: WR-33420\nALTERNATIVE: none\nSTOCK: 3",
+ "usage": {
+  "input_tokens": 14,
+  "cache_creation_input_tokens": 5199,
+  "cache_read_input_tokens": 54230,
+  "output_tokens": 609,
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 5199,
+   "ephemeral_5m_input_tokens": 0
+  }
+ },
+ "requests": 7,
+ "duration_ms": 6630,
+ "denied": 0
+}

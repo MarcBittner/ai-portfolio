@@ -1,0 +1,103 @@
+{
+ "question_id": "q03",
+ "skill": false,
+ "model": "claude-sonnet-5-6",
+ "recorded_on": "2027-01-01",
+ "prompt": "You are answering a question at a spare parts desk. Every part, machine and stock figure is made up for a\ndemonstration. Look things up with the parts tools. Answer in at most 90 words, in plain text, then end with\nthese three lines:\nORDER: <the part number to order, or none>\nALTERNATIVE: <a second part number the customer could order, or none>\nSTOCK: <units on hand for the ORDER part as the stock tool returned it, or unknown>\n\nQuestion: WR4-0417 is leaking. Which seal kit do we send, and do we have it?\n",
+ "calls": [
+  {
+   "tool": "check_serial",
+   "arguments": {
+    "serial_number": "WR4-0417"
+   },
+   "result": {
+    "serial": "WR4-0417",
+    "model": "WR-40",
+    "machine": "case wrapper"
+   },
+   "is_error": false
+  },
+  {
+   "tool": "search_parts",
+   "arguments": {
+    "model": "WR-40",
+    "part_type": "seal kit"
+   },
+   "result": {
+    "parts": [
+     {
+      "part_number": "WR-55316",
+      "model": "WR-40",
+      "part_type": "seal kit",
+      "serial_from": "WR4-0001",
+      "serial_to": "WR4-0399",
+      "replaced_by": null
+     },
+     {
+      "part_number": "WR-45698",
+      "model": "WR-40",
+      "part_type": "seal kit",
+      "serial_from": "WR4-0400",
+      "serial_to": "WR4-0799",
+      "replaced_by": "WR-39682"
+     },
+     {
+      "part_number": "WR-39682",
+      "model": "WR-40",
+      "part_type": "seal kit",
+      "serial_from": "WR4-0400",
+      "serial_to": "WR4-0799",
+      "replaced_by": null
+     },
+     {
+      "part_number": "WR-33474",
+      "model": "WR-40",
+      "part_type": "seal kit",
+      "serial_from": "WR4-0800",
+      "serial_to": null,
+      "replaced_by": null
+     }
+    ]
+   },
+   "is_error": false
+  },
+  {
+   "tool": "get_stock",
+   "arguments": {
+    "part_number": "WR-39682"
+   },
+   "result": {
+    "part_number": "WR-39682",
+    "on_hand": 7,
+    "price_usd": 154.71
+   },
+   "is_error": false
+  },
+  {
+   "tool": "get_stock",
+   "arguments": {
+    "part_number": "WR-45698"
+   },
+   "result": {
+    "part_number": "WR-45698",
+    "on_hand": 6,
+    "price_usd": 145.95
+   },
+   "is_error": false
+  }
+ ],
+ "answer": "Send seal kit WR-39682 for WR4-0417 (WR-40 case wrapper, range WR4-0400 to 0799). Yes, we have it: 7 on hand at $154.71.\n\nThe older WR-45698, which WR-39682 replaced, covers the same serials, with 6 on hand at $145.95. The catalog doesn't say why it was replaced, so I'd send the current kit and use the old one only as a fallback.\n\nORDER: WR-39682\nALTERNATIVE: WR-45698\nSTOCK: 7",
+ "usage": {
+  "input_tokens": 8,
+  "cache_creation_input_tokens": 2243,
+  "cache_read_input_tokens": 17790,
+  "output_tokens": 656,
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 2243,
+   "ephemeral_5m_input_tokens": 0
+  }
+ },
+ "requests": 5,
+ "duration_ms": 5915,
+ "denied": 0
+}

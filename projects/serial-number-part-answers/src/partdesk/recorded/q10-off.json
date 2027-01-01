@@ -1,0 +1,119 @@
+{
+ "question_id": "q10",
+ "skill": false,
+ "model": "claude-sonnet-5-6",
+ "recorded_on": "2027-01-01",
+ "prompt": "You are answering a question at a spare parts desk. Every part, machine and stock figure is made up for a\ndemonstration. Look things up with the parts tools. Answer in at most 90 words, in plain text, then end with\nthese three lines:\nORDER: <the part number to order, or none>\nALTERNATIVE: <a second part number the customer could order, or none>\nSTOCK: <units on hand for the ORDER part as the stock tool returned it, or unknown>\n\nQuestion: Which drive chain fits PK2-0240, and how many are on the shelf?\n",
+ "calls": [
+  {
+   "tool": "check_serial",
+   "arguments": {
+    "serial_number": "PK2-0240"
+   },
+   "result": {
+    "serial": "PK2-0240",
+    "model": "PK-200",
+    "machine": "palletizer"
+   },
+   "is_error": false
+  },
+  {
+   "tool": "search_parts",
+   "arguments": {
+    "model": "PK-200",
+    "part_type": "drive chain"
+   },
+   "result": {
+    "parts": [
+     {
+      "part_number": "PK-98900",
+      "model": "PK-200",
+      "part_type": "drive chain",
+      "serial_from": "PK2-0001",
+      "serial_to": "PK2-0249",
+      "replaced_by": "PK-15437"
+     },
+     {
+      "part_number": "PK-15437",
+      "model": "PK-200",
+      "part_type": "drive chain",
+      "serial_from": "PK2-0001",
+      "serial_to": "PK2-0249",
+      "replaced_by": null
+     },
+     {
+      "part_number": "PK-89633",
+      "model": "PK-200",
+      "part_type": "drive chain",
+      "serial_from": "PK2-0250",
+      "serial_to": "PK2-0749",
+      "replaced_by": "PK-46454"
+     },
+     {
+      "part_number": "PK-46454",
+      "model": "PK-200",
+      "part_type": "drive chain",
+      "serial_from": "PK2-0250",
+      "serial_to": "PK2-0749",
+      "replaced_by": null
+     },
+     {
+      "part_number": "PK-14126",
+      "model": "PK-200",
+      "part_type": "drive chain",
+      "serial_from": "PK2-0750",
+      "serial_to": null,
+      "replaced_by": "PK-19788"
+     },
+     {
+      "part_number": "PK-19788",
+      "model": "PK-200",
+      "part_type": "drive chain",
+      "serial_from": "PK2-0750",
+      "serial_to": null,
+      "replaced_by": null
+     }
+    ]
+   },
+   "is_error": false
+  },
+  {
+   "tool": "get_stock",
+   "arguments": {
+    "part_number": "PK-15437"
+   },
+   "result": {
+    "part_number": "PK-15437",
+    "on_hand": 35,
+    "price_usd": 432.98
+   },
+   "is_error": false
+  },
+  {
+   "tool": "get_stock",
+   "arguments": {
+    "part_number": "PK-98900"
+   },
+   "result": {
+    "part_number": "PK-98900",
+    "on_hand": 3,
+    "price_usd": 408.47
+   },
+   "is_error": false
+  }
+ ],
+ "answer": "PK2-0240 is a PK-200 palletizer. The current drive chain for its serial range (PK2-0001 to PK2-0249) is PK-15437, with 35 on hand at $432.98 each. It replaces PK-98900, which also covers this serial and still has 3 on hand at $408.47, if you'd prefer the older, cheaper number.\n\nORDER: PK-15437\nALTERNATIVE: PK-98900\nSTOCK: 35",
+ "usage": {
+  "input_tokens": 8,
+  "cache_creation_input_tokens": 2333,
+  "cache_read_input_tokens": 17927,
+  "output_tokens": 522,
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 2333,
+   "ephemeral_5m_input_tokens": 0
+  }
+ },
+ "requests": 5,
+ "duration_ms": 4992,
+ "denied": 0
+}

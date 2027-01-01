@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which spare part fits this machine?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Which spare part fits this machine, and is that right?</h1>
+  <p class="lead">A question about a machine goes in. The part number to order comes out, with why it fits and
+    every lookup Claude made. Parts, prices and stock are made up.</p>
+</header>
+
+<main>
+  <section class="left">
+    <form id="ask" class="card">
+      <label for="question">Question from the parts desk</label>
+      <select id="question"></select>
+      <p id="asked" class="asked"></p>
+      <div id="own" hidden>
+        <label for="machine">Machine</label>
+        <select id="machine"></select>
+        <label for="serial">Serial number (from the machine's nameplate)</label>
+        <select id="serial"></select>
+        <label for="parttype">Part needed</label>
+        <select id="parttype"></select>
+      </div>
+      <div class="row">
+        <button id="go" type="submit">Get the part</button>
+        <label class="check"><input type="checkbox" id="skill" checked> With the desk's written rules (a Claude Skill)</label>
+      </div>
+      <p id="skillnote" class="note" hidden></p>
+    </form>
+    <section id="answer" class="card" aria-live="polite"></section>
+  </section>
+
+  <section class="right card">
+    <h2>Lookups, in order</h2>
+    <p class="note">Claude asks through MCP, the standard way a model calls tools. Each call shows what was sent and
+      what came back.</p>
+    <ol id="calls"></ol>
+  </section>
+
+  <section class="wide">
+    <details id="evaluation" class="card"><summary>Evaluation: all 20 questions, checked by code</summary><div></div></details>
+    <details id="cost" class="card"><summary>Cache and cost of this run</summary><div></div></details>
+    <details id="skillbox" class="card"><summary>The Skill: the desk's rules and its script</summary><div></div></details>
+    <details id="toolbox" class="card"><summary>The tool server: its tools, asked for just now</summary><div></div></details>
+  </section>
+</main>
+
+<footer>
+  <button id="tour" type="button" class="quiet">Show the 4-step tour</button>
+  <button id="reset" type="button" class="quiet">Reset sample data</button>
+  <p class="note">Every machine, part, price and stock figure here is made up.</p>
+</footer>
+
+<aside id="guide" hidden>
+  <p id="guidetext"></p>
+  <div class="row"><button id="next" type="button">Next</button><button id="stop" type="button" class="quiet">Close</button></div>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+{
+ "question_id": "q08",
+ "skill": true,
+ "model": "claude-sonnet-5-6",
+ "recorded_on": "2027-01-01",
+ "prompt": "You are answering a question at a spare parts desk. Every part, machine and stock figure is made up for a\ndemonstration. Look things up with the parts tools. Answer in at most 90 words, in plain text, then end with\nthese three lines:\nORDER: <the part number to order, or none>\nALTERNATIVE: <a second part number the customer could order, or none>\nSTOCK: <units on hand for the ORDER part as the stock tool returned it, or unknown>\n\nQuestion: PK2-0512 needs gripper pads. The worn one says PK-46066. They want them shipped today.\n",
+ "calls": [
+  {
+   "tool": "Skill loaded",
+   "arguments": {
+    "skill": "parts-desk:spare-parts-desk"
+   },
+   "result": "Launching skill: parts-desk:spare-parts-desk",
+   "is_error": false
+  },
+  {
+   "tool": "check_serial",
+   "arguments": {
+    "serial_number": "PK2-0512"
+   },
+   "result": {
+    "serial": "PK2-0512",
+    "model": "PK-200",
+    "machine": "palletizer"
+   },
+   "is_error": false
+  },
+  {
+   "tool": "search_parts",
+   "arguments": {
+    "model": "PK-200",
+    "part_type": "gripper pad"
+   },
+   "result": {
+    "parts": [
+     {
+      "part_number": "PK-64261",
+      "model": "PK-200",
+      "part_type": "gripper pad",
+      "serial_from": "PK2-0001",
+      "serial_to": "PK2-0511",
+      "replaced_by": "PK-38059"
+     },
+     {
+      "part_number": "PK-38059",
+      "model": "PK-200",
+      "part_type": "gripper pad",
+      "serial_from": "PK2-0001",
+      "serial_to": "PK2-0511",
+      "replaced_by": null
+     },
+     {
+      "part_number": "PK-46066",
+      "model": "PK-200",
+      "part_type": "gripper pad",
+      "serial_from": "PK2-0512",
+      "serial_to": null,
+      "replaced_by": "PK-71781"
+     },
+     {
+      "part_number": "PK-71781",
+      "model": "PK-200",
+      "part_type": "gripper pad",
+      "serial_from": "PK2-0512",
+      "serial_to": null,
+      "replaced_by": "PK-69067"
+     },
+     {
+      "part_number": "PK-69067",
+      "model": "PK-200",
+      "part_type": "gripper pad",
+      "serial_from": "PK2-0512",
+      "serial_to": null,
+      "replaced_by": null
+     }
+    ]
+   },
+   "is_error": false
+  },
+  {
+   "tool": "Skill script",
+   "arguments": {
+    "command": "python3 spare-parts-desk/scripts/pick_part.py PK2-0512 PK-64261,PK2-0001,PK2-0511,PK-38059 PK-38059,PK2-0001,PK2-0511,- PK-46066,PK2-0512,-,PK-71781 PK-71781,PK2-0512,-,PK-69067 PK-69067,PK2-0512,-,-"
+   },
+   "result": "ORDER: PK-69067 covers PK2-0512.\nReplaced, do not offer: PK-46066, PK-71781.",
+   "is_error": false
+  },
+  {
+   "tool": "get_stock",
+   "arguments": {
+    "part_number": "PK-69067"
+   },
+   "result": {
+    "part_number": "PK-69067",
+    "on_hand": 0,
+    "price_usd": 715.8
+   },
+   "is_error": false
+  }
+ ],
+ "answer": "PK-69067 is the gripper pad for PK2-0512 (serial PK2-0512 onward). It supersedes PK-46066, via PK-71781. It costs $715.80, but none are on hand, so it can't ship today. I can back-order it for you. The older numbers are replaced and aren't offered. I don't have a restock date.\n\nORDER: PK-69067\nALTERNATIVE: none\nSTOCK: 0",
+ "usage": {
+  "input_tokens": 14,
+  "cache_creation_input_tokens": 5391,
+  "cache_read_input_tokens": 54612,
+  "output_tokens": 625,
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 5391,
+   "ephemeral_5m_input_tokens": 0
+  }
+ },
+ "requests": 7,
+ "duration_ms": 6296,
+ "denied": 0
+}
