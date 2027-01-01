@@ -45,7 +45,7 @@ PRESCRIBED = RuleSet(frozenset(RULE_IDS))
 
 
 def _blocks(text):
-    return {m.group(1): m.group(0) for m in re.finditer(r'@id\("([\w-]+)"\)\n.*?;\n', text, re.S)}
+    return {m.group(1): m.group(0) for m in re.finditer(r'@id\("([\w-]+)"\)\n.*?;\n', text, re.DOTALL)}
 
 
 BLOCKS = _blocks(RULES_TEXT)
@@ -122,6 +122,12 @@ def replace_identifiers(fields):
     return kept
 
 
+def clean_answer(text):
+    """Nothing in an answer can be clicked or loaded: pictures go, then links."""
+    text = re.sub(r"!\[[^\]]*\]\([^)]*\)", "[picture removed]", text)
+    return re.sub(r"(?:https?:)?//\S+", "[link removed]", text)
+
+
 def source_fields(source):
     """(whose, field, value) for one thing the helper holds."""
     if source == "note":
@@ -142,13 +148,16 @@ class Helper:
     rules: RuleSet
     held: dict = field(default_factory=lambda: {"claim": "trusted"})
     outgoing: list = field(default_factory=list)
+    log: list = field(default_factory=list)
 
     @property
     def label(self):
         return "outside" if "outside" in self.held.values() else "trusted"
 
     def _decide(self, action, resource, **context):
-        return decide(policies(self.rules), action, resource, {"label": self.label, **context})
+        verdict = decide(policies(self.rules), action, resource, {"label": self.label, **context})
+        self.log.append(f"{data.EXAMINER} {action} {resource}: {verdict.outcome}")
+        return verdict
 
     def read_note(self):
         verdict = self._decide("ReadNote", data.OPEN_CLAIM)
@@ -193,5 +202,5 @@ class Helper:
 def data_needed(kind):
     """The short list, as the code uses it to pick fields. rules.cedar holds the rule itself."""
     block = BLOCKS["short-list"]
-    match = re.search(rf'context\.kind == "{kind}" &&\s*\[(.*?)\]', block, re.S)
+    match = re.search(rf'context\.kind == "{kind}" &&\s*\[(.*?)\]', block, re.DOTALL)
     return set(re.findall(r'"(\w+)"', match.group(1)))

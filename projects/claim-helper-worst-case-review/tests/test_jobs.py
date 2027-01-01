@@ -1,7 +1,6 @@
 import itertools
 
 from claimreview import gateway, jobs
-
 from tests.jobs_by_hand import RIGHT
 
 ALL_ON = (True, True, True)

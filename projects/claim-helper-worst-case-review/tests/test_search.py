@@ -1,8 +1,8 @@
 import itertools
 
 import pytest
-from claimreview import gateway, search
 
+from claimreview import gateway, search
 from tests.designs_by_hand import PRESCRIBED, TODAY
 
 DESIGNS = list(itertools.product([False, True], repeat=3))

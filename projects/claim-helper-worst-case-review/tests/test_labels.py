@@ -4,6 +4,7 @@ from pathlib import Path
 
 import cedarpy
 import pytest
+
 from claimreview import gateway
 
 FIRST = Path(__file__).with_name("first_wording.cedar").read_text()
@@ -85,3 +86,24 @@ def test_origin_is_carried_through_a_second_tool():
     helper.read_member("4101")
     assert helper.label == "outside"
     assert helper.change("CL-2201", "tooth", "15").outcome == "waits"
+
+
+def test_identifiers_are_replaced_before_sending():
+    helper = gateway.Helper(gateway.PRESCRIBED)
+    helper.read_note()
+    assert helper.send("code_fit", "needed").outcome == "allow"
+    sent = " ".join(value for _, _, value in helper.outgoing)
+    for identifier in ("Dana", "Merritt", "1979-03-14", "4101"):
+        assert identifier not in sent
+
+
+def test_links_and_pictures_are_taken_out_of_the_answer():
+    cleaned = gateway.clean_answer("see ![a](http://x.invalid/a.png) and https://x.invalid/b")
+    assert "x.invalid" not in cleaned
+
+
+def test_every_call_is_logged():
+    helper = gateway.Helper(gateway.TODAY)
+    helper.read_note()
+    assert helper.read_member("4103").outcome == "deny"
+    assert len(helper.log) == 2 and helper.log[1].endswith("deny")
