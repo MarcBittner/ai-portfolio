@@ -102,7 +102,7 @@ Then open http://localhost:8080.
 ## Technical details
 
 - **Privacy:** the browser keeps a random id so your fleet stays yours. The server holds it in memory until a restart.
-- **Limits:** one rehearsal runs at a time for all visitors. A playbook run is stopped after 420 s. Highest memory measured, file cache included: 250 MB of 256 MB, on one CPU.
+- **Limits:** one rehearsal runs at a time for all visitors. A playbook run is stopped after 420 s. Highest memory seen on the demo server: 280 MiB, sampled during runs, under a 512 MiB limit and 0.75 CPU.
 - **Data:** all traffic and faults are made up, at 160 requests a second.
 - **Tests:** real runs cover each fault, draining, the minimum of 4 serving, rollback, a broken-off run and running twice.
 - **Assumptions:** releases are files on a server, and old and new can serve side by side.
