@@ -2,7 +2,7 @@
 import gzip
 import json
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import cache
 
 from .paths import LOGS
 from .rule import RUNS
@@ -24,7 +24,7 @@ def _value(score) -> dict:
     return {"pass": int(score["value"] == "C")}
 
 
-@lru_cache(maxsize=None)
+@cache
 def load(version: str) -> Log:
     raw = json.loads(gzip.decompress((LOGS / f"{version}.json.gz").read_bytes()))
     if raw["status"] != "success":

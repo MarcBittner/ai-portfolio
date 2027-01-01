@@ -76,11 +76,11 @@ def judge(cases: list[Case], rule: Rule) -> Verdict:
     worse, better = _changed(cases)
     broken = [c for c in cases if broke(c.old, c.new)]
     protected = [c.id for c in broken if c.kind == rule.never]
-    facts = dict(
-        old_score=_score([c.old for c in cases]), new_score=_score([c.new for c in cases]),
-        worse=worse, better=better, p=chance_p(worse, better),
-        broken=[c.id for c in broken], protected_broken=protected,
-    )
+    facts = {
+        "old_score": _score([c.old for c in cases]), "new_score": _score([c.new for c in cases]),
+        "worse": worse, "better": better, "p": chance_p(worse, better),
+        "broken": [c.id for c in broken], "protected_broken": protected,
+    }
     if protected:
         return Verdict("stop", "protected", **facts)
     if len(broken) > rule.may_break:

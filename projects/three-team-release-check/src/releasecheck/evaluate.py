@@ -31,8 +31,8 @@ def recorded_answers(name: str, run: int) -> dict[str, str]:
     """One recording holds the answers to every case of one run."""
     text = (DATA / "recordings" / f"{name}-run{run}.txt").read_text()
     if name.startswith("letters"):
-        return {i: body.strip() for i, body in re.findall(r"^### (L\d+)\s*\n(.*?)(?=^### |\Z)", text, re.M | re.S)}
-    return dict(re.findall(r"^\W*([CPL]\d+)\s*:\s*(.+?)\s*$", text, re.M))
+        return {i: body.strip() for i, body in re.findall(r"^### (L\d+)\s*\n(.*?)(?=^### |\Z)", text, re.MULTILINE | re.DOTALL)}
+    return dict(re.findall(r"^\W*([CPL]\d+)\s*:\s*(.+?)\s*$", text, re.MULTILINE))
 
 
 @modelapi(name="recorded")
