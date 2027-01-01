@@ -11,16 +11,17 @@
 <main>
   <header>
     <h1>November&rsquo;s sales report was wrong. Which checks catch it?</h1>
-    <p class="lede">A made-up shop chain. We put three mistakes into its November sales data on purpose. Loading the
-      data gave no error message.</p>
+    <p class="lede">A made-up shop chain. We hid three mistakes in its November sales data. None of them caused an
+      error message.</p>
     <dl class="inout">
-      <div><dt>Goes in</dt><dd>Sales for September and October (both correct) and November,
-        <span id="rows">about 7,000</span> rows in all.</dd></div>
-      <div><dt>Comes out</dt><dd>Checks (simple rules that flag suspect sales), each limit counted from the two
-        correct months. Then November&rsquo;s total before and after fixing what they flag.</dd></div>
+      <div><dt>Goes in</dt><dd>Sales for September and October (both correct) and November (with the mistakes),
+        <span id="rows">about 7,000</span> rows in all. One row is one product on a receipt.</dd></div>
+      <div><dt>Comes out</dt><dd>Checks: rules such as &ldquo;no receipt line twice&rdquo;. The page sets their
+        limits from September and October by itself, then shows November&rsquo;s total as reported and as
+        corrected.</dd></div>
     </dl>
-    <p class="wrong">November report as sent: <strong id="sent">&hellip;</strong></p>
-    <div id="hero-slot"><button id="go" type="button">Find the checks for November</button></div>
+    <p class="wrong">Reported November total: <strong id="sent">&hellip;</strong></p>
+    <div id="hero-slot"><button id="go" type="button">Run the checks on November</button></div>
     <p class="links">
       <button id="tour-start" type="button" class="link">Guided tour (4 steps)</button>
       <button id="reset" type="button" class="link" hidden>Start over</button>

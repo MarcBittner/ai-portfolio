@@ -13,7 +13,7 @@ let keep = null; // null: the server's default, every check that never rang on a
 let tourStep = 0;
 
 const TOUR = [
-  "Step 1 of 4. Press \u201cFind the checks for November\u201d.",
+  "Step 1 of 4. Press \u201cRun the checks on November\u201d.",
   "Step 2 of 4. Compare the totals. Each caught error shows what it moved.",
   "Step 3 of 4. Untick \u201cKeep\u201d on the check about a product\u2019s price.",
   "Step 4 of 4. Press \u201cRun the checks again\u201d. The pesos are back in the total.",
