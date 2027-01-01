@@ -70,3 +70,11 @@ def test_the_output_of_many_servers_is_refused():
     lines = [f"TCP 10.20.4.10:50000 10.20.{n // 250}.{n % 250 + 1}:443 ESTABLISHED 1" for n in range(3_010)]
     answer = check(connections="\n".join(lines))
     assert answer.status_code == 422 and "one server" in answer.json()["message"]
+
+
+def test_an_unknown_address_leads_back_to_the_start():
+    page = client.get("/nope")
+    assert page.status_code == 404 and '<a href="/">' in page.text
+    answer = client.get("/api/nope")
+    assert answer.status_code == 404 and "nothing at this address" in answer.json()["message"]
+    assert client.post("/").status_code == 405

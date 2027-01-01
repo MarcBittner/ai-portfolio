@@ -29,7 +29,7 @@ The server, its names, addresses and files are invented.
 
 | Part | What it does |
 |---|---|
-| What stands in the way | One card for each problem: the rule or line behind it, when you would find out, and a fix where there is a safe one |
+| What stands in the way | One card for each problem: the rule or line behind it, for a broken connection when you would find out, and a fix where there is a safe one |
 | The night, and the way back | The cutover steps, and for each step when the old server would serve users again |
 | What the old server talks to | Connections from five files in one table, compared with the wiki page and the firewall rules |
 | Smoke test for the new server | A PowerShell script that tries the port and, for internal names, the address |
@@ -37,10 +37,10 @@ The server, its names, addresses and files are invented.
 
 ## Why it is built this way
 
-- **Each finding says when you would notice.** A connection that only a monthly task uses fails at month-end, not in the smoke test. The limit: a script that is not pasted is listed as not read, and its connections are missing.
+- **A broken connection says when you would notice.** A connection that only a monthly task uses fails at month-end, not in the smoke test. The limit: a script that is not pasted is listed as not read, and its connections are missing.
 - **The firewall is judged from the plan.** The code walks the security rules by priority, then the Azure defaults. The limit: if a rule uses a service tag or a value the plan leaves open, the answer is "Check by hand".
 - **An open port is not enough.** The old hosts file can send a name to one machine and company DNS to another. Both answer. The limit: it knows only the DNS answers you write into the move sheet.
-- **The way back uses rehearsed times.** DNS caches expire while the other undo steps run, so the later of the two counts. The limit: the minutes are yours, and the clock does not guess delays.
+- **The way back uses rehearsed times.** DNS caches expire while the other undo steps run, so the later of the two counts. If the old server is switched off before that, the move is stopped. The limit: the minutes are yours, and the clock does not guess delays.
 - **A fix changes a copy.** You carry the text to your repository and run the plan again. The limit: the new verdict is a forecast until you do.
 
 ![After the fixes: GO with open checks, and the Terraform to carry back](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/server-move-rollback-check/docs/detail.png)
@@ -86,10 +86,8 @@ Then open http://localhost:8080.
 ## Technical details
 
 - **Privacy:** the server stores no files. The browser tab keeps them until it is closed. Passwords in known places are masked in the evidence, but take them out first.
-- **Limits:** 3 MB in all, one `web.config` at a time, TCP only, English `schtasks` output. Clock changes are ignored.
+- **Limits:** 3 MB in all, one server (`security_groups` names its groups if the plan has more), one `web.config` at a time, TCP only, English `schtasks` output. Clock changes are ignored.
 - **Data:** `sample/terraform` is the code behind the sample plan. A mock does not know which fields force a replacement, so `sample/build_plan.py` marks the one on the public address.
 - **Tests:** firewall, clock and schedule cases are worked out by hand in the test files.
 - **Left out:** routes, DNS inside Azure, sign-in and a live connection to Azure.
-- **Option not taken:** running only in the browser. Python is easier to reuse in a pipeline.
-- **At ten times the size:** run it once per server in the pipeline.
 - **Duties:** connection logs hold addresses of staff computers. Treat them as personal data.

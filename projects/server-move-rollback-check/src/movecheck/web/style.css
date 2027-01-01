@@ -76,5 +76,8 @@ textarea { display:block; width:100%; max-width:100%; font:13px/1.5 ui-monospace
 footer { color:var(--soft); font-size:.9rem; padding:0 24px 30px; max-width:1312px; margin:0 auto; }
 @media (max-width:900px) { .columns { grid-template-columns:minmax(0,1fr); } }
 @media (max-width:600px) { main { padding:14px 14px 30px; } header { padding:8px 14px; } h1 { font-size:1.3rem; } .lead { font-size:.95rem; }
-  textarea { font-size:16px; } }
+  textarea { font-size:16px; }
+  table { min-width:0; } thead { display:none; } tr { display:block; padding:10px 12px; border-bottom:1px solid var(--line); } tr:last-child { border-bottom:0; }
+  td { display:block; position:relative; padding:3px 0 3px 10.5em; border:0; overflow-wrap:anywhere; } td::before { content:attr(data-label); position:absolute; left:0; color:var(--soft); font-size:.86rem; }
+  td:first-child { padding-left:0; font-weight:700; } td:first-child small { font-weight:400; } td:first-child::before { content:none; } }
 .script { margin-bottom:10px; } .script summary { cursor:pointer; padding:8px 0; }

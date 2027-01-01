@@ -129,7 +129,8 @@ def analyse(files: dict) -> Result:
     if wanted is not None:
         missing = [g for g in wanted if g not in groups]
         if missing:
-            raise InputError(f"security_groups: {missing[0][:80]!r} is not in the plan.", file="sheet")
+            raise InputError(f"security_groups: {missing[0][:80]!r} is not in the plan. The plan has "
+                             f"{', '.join(list(groups)[:5]) or 'none'}.", file="sheet")
         groups = {name: groups[name] for name in wanted}
     return _Move(files, sheet, changes, groups).result()
 
@@ -415,6 +416,13 @@ class _Move:
                       advice="Move that step behind the decision, or write down and rehearse how to undo it.")
         elif self.clock.spare < 0:
             self._add_overdue(decision, steps)
+        off = self.sheet.old_server.switched_off
+        back_at = decision.back_at if decision else None
+        if back_at is not None and off < self.sheet.window.start + timedelta(minutes=back_at):
+            self._add("offearly", "stop", f"{self.sheet.old_server.name} is switched off while you may still need it",
+                      f"The move sheet switches it off on {when(off)}. If the smoke test fails, it has to serve users "
+                      f"again at {self.at(back_at)}.", ("On the night, if the smoke test fails.", False),
+                      advice="Keep the old server running until the decision is behind you, and the next month-end too.")
         end = self.clock.steps[-1].end
         if end > self.length:
             self._add("overrun", "stop", "The move itself is longer than the window",
@@ -493,7 +501,8 @@ class _Move:
             if need.address is None or need.port is None or need.address == self.old:
                 continue
             pin = str(need.address) if is_private(need.address) else ""
-            rows.append(f"  @{{ Name = '{need.label}'; Port = {need.port}; Address = '{pin}' }}")
+            name = need.label.replace("'", "''")
+            rows.append(f"  @{{ Name = '{name}'; Port = {need.port}; Address = '{pin}' }}")
         return SMOKE.replace("ROWS", "\n".join(sorted(rows)))
 
     def result(self) -> Result:

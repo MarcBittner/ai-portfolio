@@ -10,6 +10,8 @@ const FILES = {
 };
 const $ = (id) => document.getElementById(id);
 const state = { files: null, result: null, changes: [], tab: "sheet", step: null, error: null, edited: false };
+// While an answer is on its way, nobody can change the files it is about.
+const LOCKED = "button.act, #check, #reset, #clear, #upload, #file-text";
 let request = 0;
 
 function el(tag, props = {}, ...children) {
@@ -43,7 +45,7 @@ function day(minute) {
 async function call(path, body) {
   const mine = ++request;
   document.body.setAttribute("aria-busy", "true");
-  document.querySelectorAll("button.act, #check, #reset").forEach((b) => (b.disabled = true));
+  document.querySelectorAll(LOCKED).forEach((b) => (b.disabled = true));
   try {
     const answer = await fetch(path, {
       method: body ? "POST" : "GET",
@@ -53,15 +55,14 @@ async function call(path, body) {
     });
     const data = await answer.json();
     if (mine !== request) return null;
-    return answer.ok ? { data } : { error: data };
+    return answer.ok ? { data } : { error: { ...data, retry: answer.status === 409 } };
   } catch {
     if (mine !== request) return null;
     return { error: { message: "The server did not answer. Your files are still here. Try again in a moment.", retry: true } };
   } finally {
     if (mine === request) {
       document.body.removeAttribute("aria-busy");
-      $("check").disabled = $("reset").disabled = false;
-      document.querySelectorAll("button.act").forEach((b) => (b.disabled = false));
+      document.querySelectorAll(LOCKED).forEach((b) => (b.disabled = false));
     }
   }
 }
@@ -141,7 +142,7 @@ function drawVerdict() {
     const { message, file, line, retry } = state.error;
     box.className = "verdict ask";
     const button = file || retry ? el("button", { type: "button", onclick: () => (file ? openFile(file, line) : state.files ? check() : reset()) },
-      file ? `Open ${FILES[file][0]}` : "Try again") : null;
+      file ? `Open ${FILES[file][0]}` : state.files ? "Check again" : "Try again") : null;
     box.replaceChildren(
       el("p", { className: "word" }, file ? `Cannot read: ${FILES[file][0]}${line ? `, line ${line}` : ""}` : "No answer yet"),
       el("p", { className: "say" }, message), ...(button ? [button] : []));
@@ -156,7 +157,7 @@ function drawVerdict() {
     look = "stop";
     word = `NO GO: ${say(stops, "thing stops", "things stop")} this move`;
     text = r.late ? `${r.late === stops ? (stops === 1 ? "It shows" : "They show") : `${r.late} of them ${r.late === 1 ? "shows" : "show"}`} only after you have decided to stay on the new server.`
-      : "All of it shows before you decide to stay on the new server.";
+      : `${stops === 1 ? "It shows" : "They show"} before you decide to stay on the new server.`;
   } else {
     look = hand ? "ask" : "ok";
     word = hand ? `GO, once you have checked ${say(hand, "thing")} by hand` : "GO";
@@ -235,20 +236,24 @@ function drawNight() {
   $("night").replaceChildren(legend, ...rows, list);
 }
 
+const HEADS = ["Connection", "Port", "From the new server", "On the wiki page", "Where it was found"];
+
 function drawTalks() {
   const all = state.result.connections;
-  $("talks-hint").textContent = `${say(all.length, "connection")} found. The wiki page names ${all.filter((c) => c.documented).length} of them.`;
-  const head = el("tr", {}, ...["Connection", "Port", "From the new server", "On the wiki page", "Where it was found"].map((t) => el("th", { scope: "col" }, t)));
+  $("talks-hint").textContent = `${say(all.length, "connection")} found, TCP only. The wiki page names ${all.filter((c) => c.documented).length} of them.`;
+  const head = el("tr", {}, ...HEADS.map((t) => el("th", { scope: "col" }, t)));
   $("talks").replaceChildren(el("thead", {}, head), el("tbody", {}, ...all.map((c) => {
     const words = { stop: "Breaks", ask: "Check by hand", ok: "Allowed" };
     const more = c.evidence_count - 1;
     const first = c.evidence[0];
-    return el("tr", {},
+    const row = el("tr", {},
       el("td", {}, c.direction === "in" ? `${c.name} to this server` : c.name, c.name === c.address ? null : el("small", {}, c.direction === "in" ? `such as ${c.address}` : c.address)),
       el("td", {}, String(c.port ?? "not known")),
       el("td", {}, el("span", { className: `tag ${c.status}` }, words[c.status]), el("small", {}, c.note)),
       el("td", {}, c.documented ? "yes" : "no"),
       el("td", {}, `${FILES[first.file][0]}, line ${first.line}`, more ? el("small", {}, `and ${say(more, "other line")}`) : null));
+    [...row.cells].forEach((cell, index) => (cell.dataset.label = HEADS[index]));
+    return row;
   })));
   $("smoke").textContent = state.result.smoke_script;
 }

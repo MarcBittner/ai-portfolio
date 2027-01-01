@@ -196,3 +196,26 @@ def test_each_button_says_what_it_changes():
     assert [f.fix.label for f in analyse(FILES).findings if f.fix] == [
         "Allow port 445 to 10.20.6.17 only", "Carry the hosts line over", "Write the real zones into the code",
         "Lower the DNS TTL to 300 seconds", "Add 5 checks to the smoke test"]
+
+
+def test_an_old_server_that_is_off_before_the_decision_is_no_way_back():
+    # The decision ends at 00:25 and the old server would be back at 01:30.
+    for off in ("2027-01-10 18:00", "2027-01-17 00:25", "2027-01-17 01:29"):
+        finding = find(analyse(sheet("switched_off: 2027-01-23 18:00", f"switched_off: {off}")), "offearly")
+        assert finding.level == "stop" and "01:30" in finding.why
+    assert "offearly" not in ids(analyse(sheet("switched_off: 2027-01-23 18:00", "switched_off: 2027-01-17 01:30")))
+
+
+@pytest.mark.parametrize("start, end", [("9999-12-31 22:00", "9999-12-31 23:59"), ("0001-01-01 00:00", "2027-01-17 01:00"),
+                                        ("tomorrow", "2027-01-17 01:00")])
+def test_a_date_that_cannot_be_used_is_explained(start, end):
+    text = FILES["sheet"].replace("2027-01-16 22:00", start).replace("2027-01-17 01:00", end)
+    with pytest.raises(InputError) as error:
+        analyse(files(sheet=text))
+    assert "write it as 2027-01-16 22:00" in error.value.message and "%" not in error.value.message
+
+
+def test_a_quote_in_a_name_cannot_end_the_text_in_the_smoke_script():
+    config = FILES["webconfig"].replace('host="mail.corp.example"', 'host="mail\'x"')
+    script = analyse(files(webconfig=config, hosts=FILES["hosts"] + "\n10.20.4.25 mail'x\n")).smoke_script
+    assert "Name = 'mail''x'" in script

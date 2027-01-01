@@ -3,10 +3,11 @@
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, ValidationError
 from starlette.concurrency import run_in_threadpool
+from starlette.exceptions import HTTPException
 
 from .check import FILE_NAMES, analyse
 from .errors import InputError
@@ -41,6 +42,16 @@ assert set(Files.model_fields) == set(FILE_NAMES)
 
 def refuse(status: int, message: str, file: str | None = None, line: int | None = None) -> JSONResponse:
     return JSONResponse({"message": message, "file": file, "line": line}, status)
+
+
+@app.exception_handler(HTTPException)
+async def no_such_page(request: Request, error: HTTPException):
+    if request.url.path.startswith("/api"):
+        return refuse(error.status_code, "There is nothing at this address.")
+    return HTMLResponse('<!doctype html><html lang="en"><meta name="viewport" content="width=device-width">'
+                        '<title>No such page</title><link rel="stylesheet" href="/style.css"><main><h1>There is no page '
+                        'at this address</h1><p><a href="/">Open the server move check</a></p></main></html>',
+                        error.status_code)
 
 
 @app.middleware("http")

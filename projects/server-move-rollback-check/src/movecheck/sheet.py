@@ -21,8 +21,11 @@ class Strict(BaseModel):
 
 def _when(value):
     if isinstance(value, str):
-        return datetime.strptime(value.strip(), "%Y-%m-%d %H:%M")
-    if isinstance(value, datetime):
+        try:
+            value = datetime.strptime(value.strip(), "%Y-%m-%d %H:%M")
+        except ValueError:
+            value = None
+    if isinstance(value, datetime) and 2000 <= value.year < 2100:
         return value.replace(tzinfo=None)
     raise ValueError("write it as 2027-01-16 22:00")
 

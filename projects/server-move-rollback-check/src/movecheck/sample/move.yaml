@@ -13,6 +13,8 @@ new_server:
   takes_over: [claims.corp.example]
   # Lines for its own hosts file.
   hosts: {}
+  # If the plan has more groups, name the ones on this server.
+  security_groups: [nsg-claims-app]
 
 # What the company DNS answers (Resolve-DnsName).
 company_dns:
