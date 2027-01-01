@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flaw disclosure clock planner</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>A researcher reports a flaw. Who is told what, and when?</h1>
+    <p>A flaw is a mistake in software that someone could misuse. This is for whoever handles security at a maker of
+      a wallet app, an app that holds money.</p>
+    <p><b>In:</b> one of three made-up reports. <b>Out:</b> a dated plan for each person, and the notice the public reads.</p>
+  </header>
+
+  <form id="ask">
+    <fieldset id="reports"><legend>The report that just arrived</legend></fieldset>
+    <button type="submit" id="go">Work out the plan</button>
+    <p id="error" role="alert" hidden></p>
+  </form>
+
+  <div id="result" hidden>
+    <p id="summary" class="summary" aria-live="polite"></p>
+
+    <section id="change">
+      <h2>Now change one thing</h2>
+      <div id="changes" class="row"></div>
+      <p id="blocked" class="note"></p>
+    </section>
+
+    <section id="changed">
+      <h2>What changed, and why</h2>
+      <div id="changelist"></div>
+    </section>
+
+    <section id="plan">
+      <h2>The plan, by clock and role</h2>
+      <p class="note">Each message is checked for words its reader may not learn yet.</p>
+      <div class="scroll"><table id="rows">
+        <thead><tr><th>When</th><th>Who</th><th>Does</th><th>Tells whom, in what words</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+
+    <section id="asked">
+      <h2>If someone outside asks, say only this</h2>
+      <div class="scroll"><table id="statements">
+        <thead><tr><th>From</th><th>Until</th><th>Answer</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+
+    <section id="check">
+      <h2>A tempting release note, checked</h2>
+      <p class="note">A release note is the short text shipped with an update. Anyone can read it.</p>
+      <div id="tempting"></div>
+    </section>
+
+    <section id="notice">
+      <h2>The public notice</h2>
+      <p class="note">A sentence goes in only if a fact on record says it by that hour.</p>
+      <div id="final"></div>
+      <div id="earlier"></div>
+    </section>
+
+    <section>
+      <details><summary>The made-up house rules behind the dates</summary><ul id="house"></ul></details>
+      <details><summary>Public guidance this follows</summary>
+        <ul>
+          <li><a href="https://www.first.org/global/sigs/vulnerability-coordination/multiparty/guidelines-v1.1">FIRST:
+            guidelines for disclosure with several parties</a></li>
+          <li><a href="https://certcc.github.io/CERT-Guide-to-CVD/howto/coordination/active_exploitation/">CERT guide:
+            when a flaw is already being used</a></li>
+          <li><a href="https://www.vde-verlag.de/iec-normen/preview-pdf/info_isoiec29147%7Bed2.0%7Den.pdf">ISO/IEC
+            29147: free preview with its scope</a></li>
+          <li><a href="https://www.rfc-editor.org/rfc/rfc9116.html">RFC 9116: security.txt, the file that tells a
+            researcher where to write</a></li>
+        </ul>
+      </details>
+      <p class="note">The company, the app, the reports, the dates and the rules are made up.</p>
+      <button type="button" id="reset" class="quiet">Reset sample data</button>
+    </section>
+  </div>
+</main>
+
+<aside id="tour" hidden aria-live="polite">
+  <p id="tourtext"></p>
+  <button type="button" id="tournext"></button>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>
