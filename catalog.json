@@ -12023,5 +12023,215 @@
     "name": "slow-portal-incident-check",
     "tag": "Financial advisors say the client portal is slow. Is it an incident, whose is it, and may a release go out tonight?",
     "url": "https://slow-portal-incident-check.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-record-change-undo",
+    "tag": "Sales teams let AI helpers suggest edits to their company list, and a wrong edit can put the wrong company on a mailing.",
+    "url": "https://agent-record-change-undo.demo.tanglement.ai"
+  },
+  {
+    "name": "answer-speed-release-check",
+    "tag": "A team's AI answers investors' questions about companies' yearly reports (\"filings\"). For a change meant to speed it up, this page shows how much faster, which answers got worse, and whether to put it live.",
+    "url": "https://answer-speed-release-check.demo.tanglement.ai"
+  },
+  {
+    "name": "changes-only-load-check",
+    "tag": "A manufacturer wants its nightly load to take only what changed, and must show the totals stay the same.",
+    "url": "https://changes-only-load-check.demo.tanglement.ai"
+  },
+  {
+    "name": "child-place-share-gates",
+    "tag": "A family's AI helper reads messages and can act. One message tells it to share where a child is.",
+    "url": "https://child-place-share-gates.demo.tanglement.ai"
+  },
+  {
+    "name": "client-ask-scope-check",
+    "tag": "A client asks for one more thing. The person running the project has to say whether the signed statement of work covers it, and if it does not, offer a way to add it.",
+    "url": "https://client-ask-scope-check.demo.tanglement.ai"
+  },
+  {
+    "name": "container-break-in-path",
+    "tag": "Someone broke into one container of a web shop. A container is one running part of a program.",
+    "url": "https://container-break-in-path.demo.tanglement.ai"
+  },
+  {
+    "name": "did-every-reading-arrive",
+    "tag": "A self-driving yard truck drives out of radio range. Whoever looks after its data needs to know whether every reading arrived, and arrived only once.",
+    "url": "https://did-every-reading-arrive.demo.tanglement.ai"
+  },
+  {
+    "name": "door-answer-with-proof",
+    "tag": "A builder asks if a door on site is what the drawings ask for. Each sentence of the answer points to the place that proves it.",
+    "url": "https://door-answer-with-proof.demo.tanglement.ai"
+  },
+  {
+    "name": "downloaded-model-run-check",
+    "tag": "Teams download AI models from the internet, and some model files can run a program on the computer that opens them.",
+    "url": "https://downloaded-model-run-check.demo.tanglement.ai"
+  },
+  {
+    "name": "flaw-disclosure-clock-planner",
+    "tag": "A researcher reports a flaw, a mistake someone could misuse, in a wallet app (an app that holds money).",
+    "url": "https://flaw-disclosure-clock-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "free-or-paid-feature-check",
+    "tag": "Someone who builds a free tool and wants to earn from it has to decide what stays free. This app answers that for a real tool's features with one public rule, then shows what breaks if the answer is reversed.",
+    "url": "https://free-or-paid-feature-check.demo.tanglement.ai"
+  },
+  {
+    "name": "half-built-node-order",
+    "tag": "A customer orders a blockchain node (a computer that keeps a copy of the chain and answers apps).",
+    "url": "https://half-built-node-order.demo.tanglement.ai"
+  },
+  {
+    "name": "integration-permission-check",
+    "tag": "Before a new automation goes into a company's email, calendar and files, someone has to say yes to what it may read and change.",
+    "url": "https://integration-permission-check.demo.tanglement.ai"
+  },
+  {
+    "name": "interface-change-who-breaks",
+    "tag": "If you look after a service that other teams' programs call, a small edit to its interface can break them.",
+    "url": "https://interface-change-who-breaks.demo.tanglement.ai"
+  },
+  {
+    "name": "judge-agreement-batch-gate",
+    "tag": "Whoever leads a project that collects people's choices between AI answers must decide if a batch can go to the client.",
+    "url": "https://judge-agreement-batch-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "lost-message-sync-repair",
+    "tag": "A team keeps an old ticket system beside a new work tracker. A small program copies changes between them.",
+    "url": "https://lost-message-sync-repair.demo.tanglement.ai"
+  },
+  {
+    "name": "match-server-crash-recovery",
+    "tag": "A match server is the program that runs one game for four players. When it crashes late at night, their progress can go with it.",
+    "url": "https://match-server-crash-recovery.demo.tanglement.ai"
+  },
+  {
+    "name": "moved-staff-search-check",
+    "tag": "Someone moves to another team and loses access to the old team's files. A company search keeps its own copy of who may open each file, so it can go on showing them.",
+    "url": "https://moved-staff-search-check.demo.tanglement.ai"
+  },
+  {
+    "name": "newspaper-system-move-rehearsal",
+    "tag": "A company that buys a newspaper has to move its computer systems to Amazon's cloud (AWS) without readers noticing.",
+    "url": "https://newspaper-system-move-rehearsal.demo.tanglement.ai"
+  },
+  {
+    "name": "ownerless-agent-access-handover",
+    "tag": "A security team runs AI agents. The person who answered for one of them left yesterday, and the agent still works.",
+    "url": "https://ownerless-agent-access-handover.demo.tanglement.ai"
+  },
+  {
+    "name": "past-incident-change-check",
+    "tag": "An AI agent can change your code, pass its own tests, and still repeat something that already hurt your customers.",
+    "url": "https://past-incident-change-check.demo.tanglement.ai"
+  },
+  {
+    "name": "pentest-report-readiness-check",
+    "tag": "A lead of security testers has to check everything the testers wrote before the client reads it.",
+    "url": "https://pentest-report-readiness-check.demo.tanglement.ai"
+  },
+  {
+    "name": "phone-server-restart-check",
+    "tag": "Servers that carry phone calls need restarts, and people keep calling while you do it. This page takes a restart plan and says whether callers will still find a free line, hour by hour.",
+    "url": "https://phone-server-restart-check.demo.tanglement.ai"
+  },
+  {
+    "name": "podman-run-permit-check",
+    "tag": "A team wants to run a program on a company Linux server. Someone has to say yes or no, and if no, what to change.",
+    "url": "https://podman-run-permit-check.demo.tanglement.ai"
+  },
+  {
+    "name": "publish-survives-crash",
+    "tag": "Publish a new version of a small app in five steps (build, change the database, preview, check, switch), kill the publishing process during any of them, and it goes on at the same step, changing nothing twice.",
+    "url": "https://publish-survives-crash.demo.tanglement.ai"
+  },
+  {
+    "name": "pump-warning-model-picker",
+    "tag": "A firm with 40 water pumps wants a warning before one fails. Three ready models could do it.",
+    "url": "https://pump-warning-model-picker.demo.tanglement.ai"
+  },
+  {
+    "name": "record-cert-gate",
+    "tag": "US medical record software is certified against federal rules. A release can break that.",
+    "url": "https://record-cert-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "refused-certificate-chain-repair",
+    "tag": "A server shows a certificate, its ID card, and the other side says no. This page is for the person who has to fix that.",
+    "url": "https://refused-certificate-chain-repair.demo.tanglement.ai"
+  },
+  {
+    "name": "report-summary-findings-check",
+    "tag": "A radiologist writes what they saw on an X-ray or scan (the findings), then a short summary that the next doctor acts on.",
+    "url": "https://report-summary-findings-check.demo.tanglement.ai"
+  },
+  {
+    "name": "returned-server-wipe-check",
+    "tag": "A business that rents out computers gets one back from a customer. The next one must not be able to read the last one's files.",
+    "url": "https://returned-server-wipe-check.demo.tanglement.ai"
+  },
+  {
+    "name": "rewrite-same-bill-check",
+    "tag": "A team lets an AI tool rewrite an old billing program. Before it goes live, someone has to know that every customer still gets the same bill.",
+    "url": "https://rewrite-same-bill-check.demo.tanglement.ai"
+  },
+  {
+    "name": "room-furnish-check",
+    "tag": "\"Furnish this room from the catalogue, with pieces that really fit.\" An AI model picks and places five or six pieces; code checks them; a failed try goes back to the model with the reasons.",
+    "url": "https://room-furnish-check.demo.tanglement.ai"
+  },
+  {
+    "name": "sales-report-check-finder",
+    "tag": "A sales report can be wrong while every load job succeeds. This app learns data checks from two good months, runs them on the bad month, and shows what each one caught and what it was worth in dollars.",
+    "url": "https://sales-report-check-finder.demo.tanglement.ai"
+  },
+  {
+    "name": "small-alarm-case-replay",
+    "tag": "A security team gets hundreds of small warnings a day and cannot read them all. This page gathers them into cases, one person or computer each, and checks that the shorter list still holds every real attack.",
+    "url": "https://small-alarm-case-replay.demo.tanglement.ai"
+  },
+  {
+    "name": "sped-up-song-matcher",
+    "tag": "Fans speed songs up and change their key. Whoever owns a song still needs to be named.",
+    "url": "https://sped-up-song-matcher.demo.tanglement.ai"
+  },
+  {
+    "name": "speech-to-text-delay-check",
+    "tag": "The speech is public recordings of people reading books. The small spread between speakers' endings is made up.",
+    "url": "https://speech-to-text-delay-check.demo.tanglement.ai"
+  },
+  {
+    "name": "staff-file-load-check",
+    "tag": "A school district sends a new list of its staff to the system that runs teacher evaluations.",
+    "url": "https://staff-file-load-check.demo.tanglement.ai"
+  },
+  {
+    "name": "stalled-order-money-finder",
+    "tag": "A supplier of medical goods to people at home loses orders between the first call and the second shipment.",
+    "url": "https://stalled-order-money-finder.demo.tanglement.ai"
+  },
+  {
+    "name": "supplier-down-plan-check",
+    "tag": "A bank depends on outside firms for cards, online banking and the phone line. This page shows which bank services stop when one of them fails, and whether each is back before customers are hurt.",
+    "url": "https://supplier-down-plan-check.demo.tanglement.ai"
+  },
+  {
+    "name": "supplier-short-payment-check",
+    "tag": "A supplier writes that we paid too little. The answer is spread over a mail, a warehouse spreadsheet and the order system, and they do not always agree.",
+    "url": "https://supplier-short-payment-check.demo.tanglement.ai"
+  },
+  {
+    "name": "teacher-mail-name-mask",
+    "tag": "A support desk wants help from AI with teachers' mails, but those mails name children. This app swaps each name for a tag before an AI would see it, holds doubtful mails, and puts the names back into the reply.",
+    "url": "https://teacher-mail-name-mask.demo.tanglement.ai"
+  },
+  {
+    "name": "team-move-access-planner",
+    "tag": "When someone changes teams, whoever looks after the office software has to take old access away, give new access and not let two risky rights meet.",
+    "url": "https://team-move-access-planner.demo.tanglement.ai"
   }
 ]
