@@ -10,7 +10,7 @@ from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
 from .agents import ask_both, new_visitor
-from .store import AGENTS, FIELDS, MONTHS, REASONS, SEED, SOURCES, Refused, Visitor, nice_day, nice_moment
+from .store import AGENTS, FIELDS, MONTHS, REASONS, SEED, Refused, Visitor, nice_day, nice_moment
 
 STATIC = Path(__file__).parent / "static"
 MAX_VISITORS = 300
@@ -33,7 +33,7 @@ def describe(visitor: Visitor, p) -> dict:
     return {
         "id": p.id, "agent": AGENTS[p.agent], "company": p.company, "field": FIELDS[p.field], "key": p.field,
         "before": p.before, "after": p.after, "title": p.title(), "why": p.why,
-        "source": SOURCES[p.source], "source_text": SEED["sources"][p.source],
+        "source_text": SEED["sources"][p.source],
         "state": state, "blockers": [text for _, text in blockers],
     }
 

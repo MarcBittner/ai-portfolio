@@ -20,12 +20,6 @@ VALUES = {
     "mailing": ["yes", "no"],
 }
 AGENTS = {"cleanup": "Cleanup agent", "campaign": "Campaign agent"}
-SOURCES = {
-    "site-quillfen": "Company website",
-    "team-list": "Sales team list",
-    "payments": "Payment records",
-    "mail-brief": "Mailing brief",
-}
 REASONS = {
     "source": "The source is not good enough.",
     "wrong": "The change is wrong.",
@@ -214,7 +208,13 @@ class Visitor:
     # undo
 
     def _describe(self, ids: list) -> list[dict]:
-        return [{"company": p.company, "text": p.title()} for p in map(self.find, ids)]
+        return [{"company": p.company, "text": self._because(p)} for p in map(self.find, ids)]
+
+    @staticmethod
+    def _because(p: Proposal) -> str:
+        if p.field == "mailing" and p.after == "yes":
+            return f"{p.company} is on the spring mailing because of it."
+        return p.title()
 
     def _applied(self, proposal_id: str) -> Proposal:
         p = self.find(proposal_id)
@@ -241,7 +241,7 @@ class Visitor:
                 "then": now if later else before,
                 "stays": now if later else None,
                 "older": before,
-                "later": self._describe(later),
+                "later": [{"company": x.company, "text": x.title()} for x in map(self.find, later)],
                 "built_on": self._describe(built_on),
                 "also": also,
                 "also_text": self._describe(also),
@@ -270,13 +270,14 @@ class Visitor:
                 raise Refused("Pick one of the listed periods.")
             if months != self.months():
                 self.definition["paid_within_months"] = months
+                self.last = None
                 self._line("definition", f"Meaning changed. {self.meaning()}")
 
     def run_import(self) -> None:
         with self.lock:
             if self.imported:
                 raise Refused("The payments are already in.")
-            self.imported = True
+            self.imported, self.last = True, None
             self.paid.update(SEED["import_brings"])
             new = ", ".join(f"{n} paid on {nice_day(d)}" for n, d in SEED["import_brings"].items())
             self._line("import", f"Payments imported. New: {new}.")

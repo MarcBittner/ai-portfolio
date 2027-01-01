@@ -7,7 +7,7 @@ h2 { font-size: 1.1rem; margin: 26px 0 8px; }
 h3 { font-size: 1rem; margin: 0 0 4px; }
 p { margin: 0 0 8px; }
 .inout, .small, .source, footer { color: var(--soft); font-size: .9rem; }
-.card, .result, .box, .rows li { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.card, .result, .box, #queue > li, #log > li { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
 .card { border-top: 4px solid var(--accent); }
 .diff { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 1.1rem; margin: 4px 0 6px; }
 .diff .was { color: var(--soft); text-decoration: line-through; }
@@ -20,13 +20,14 @@ button:disabled { background: #b9c2cd; border-color: #b9c2cd; color: #fff; curso
 select { padding: 6px; border: 1px solid var(--line); background: #fff; }
 .tour { background: #fff6d6; border: 1px solid #ecd78a; border-radius: 8px; padding: 8px 12px; }
 .tour button { margin-left: 8px; padding: 2px 10px; }
+.error { position: sticky; top: 8px; z-index: 2; }
 .error, .warn { background: #fdeaea; border: 1px solid #f0bcbc; border-radius: 8px; padding: 8px 12px; }
 .warn { margin-top: 10px; }
 .result { border-left: 4px solid #2f7d3a; margin-bottom: 10px; }
 .rows { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
-.rows li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between; }
-.rows li > span { flex: 1 1 220px; }
-.rows li > div { flex: 1 1 100%; }
+#queue > li, #log > li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between; }
+.rows > li > span { flex: 1 1 220px; }
+.rows > li > div { flex: 1 1 100%; }
 .chip { font-size: .8rem; border-radius: 999px; padding: 1px 9px; border: 1px solid var(--line); }
 .chip.ready { background: #e3f1e4; } .chip.waits { background: #fff1c9; } .chip.gone { background: #fdeaea; }
 .flag { color: #9a2b2b; font-size: .9rem; }
@@ -36,6 +37,6 @@ pre { background: var(--paper); border: 1px solid var(--line); border-radius: 8p
 .answers { display: flex; flex-wrap: wrap; gap: 8px; }
 .answers .box { flex: 1 1 200px; margin: 0; }
 .scroll { overflow-x: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
-table { border-collapse: collapse; width: 100%; font-size: .9rem; }
-th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table { border-collapse: collapse; width: 100%; font-size: .85rem; }
+th, td { text-align: left; padding: 6px 7px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 footer { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 10px; }

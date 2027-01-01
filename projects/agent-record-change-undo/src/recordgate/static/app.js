@@ -100,7 +100,7 @@ function renderCard() {
     el("div", { class: "diff" }, `${change.field}:`, el("span", { class: "was" }, change.before), "→",
       el("span", { class: "new" }, change.after)),
     el("p", {}, change.why),
-    el("p", { class: "source" }, `From: ${change.source}. ${change.source_text}`),
+    el("p", { class: "source" }, `From: ${change.source_text}`),
     el("div", { class: "actions" },
       el("button", { disabled: blocked, onclick: () => act("approve", { id: change.id }) }, "Yes, change the record")),
     ...change.blockers.map((text) => el("p", { class: "flag" }, text)),
@@ -115,7 +115,7 @@ function renderResult() {
   const r = state.result;
   box.hidden = !r;
   if (!r) return;
-  const head = { yes: "Done. The record changed.", no: "Nothing changed.", undone: "Taken back." }[r.status];
+  const head = { yes: "Done. The record changed.", no: "Nothing changed.", undone: "Undone." }[r.status];
   box.replaceChildren(
     el("h3", {}, head),
     el("p", {}, `${r.company}, ${r.field.toLowerCase()} now reads “${r.now}”. Both agents read it at once: `
@@ -161,7 +161,7 @@ function undoBox(p) {
     : `${p.company}, ${p.field.toLowerCase()} was changed again later. It keeps today’s value “${p.stays}” unless you take that back too.`)];
   if (p.later.length) parts.push(el("b", {}, "Changed again later:"), list(p.later));
   if (p.built_on.length) {
-    parts.push(el("b", {}, "Built on this change (true only because of it):"), list(p.built_on));
+    parts.push(el("b", {}, "Built on this change:"), list(p.built_on));
   }
   const alone = p.also.length ? "Undo only this one" : "Undo it";
   parts.push(el("div", { class: "actions" },
