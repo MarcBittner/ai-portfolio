@@ -1,0 +1,131 @@
+<header>
+  <div>
+    <h1>Fault model site sign-off</h1>
+    <p>For the manager of the data scientists and engineers who built a new fault detection model. At which customer fab may it stop tools this week?</p>
+  </div>
+  <div class="row">
+    <button type="button" (click)="ownOpen.set(!ownOpen())" [attr.aria-expanded]="ownOpen()">Use my own wafers</button>
+    <button type="button" (click)="reset()">Reset sample data</button>
+  </div>
+</header>
+
+@if (ownOpen()) {
+  <own-wafers [error]="error()" [busy]="busy()" (use)="useOwn($event)" (closed)="ownOpen.set(false); error.set('')" />
+} @else if (error()) {
+  <p class="error top" role="alert">{{ error() }} <button type="button" [disabled]="busy()" (click)="ask()">Try again</button></p>
+}
+
+@if (result(); as r) {
+  <main [class.busy]="busy()" [attr.aria-busy]="busy()">
+    <section class="release">
+      <div class="answer">
+        <h2>{{ headline() }}</h2>
+        @if (r.sample; as s) {
+          @if (s.split === 'wafers') {
+            <p>The notebook says the model catches <b>{{ s.claim.pct }}%</b> of the faulty wafers. But it was tested on
+              wafers from the same lots it was trained on, so that number says nothing about new lots.</p>
+          } @else {
+            <p>With whole lots kept apart, the model catches <b>{{ s.test.pct }}%</b> of the faulty wafers, not
+              {{ s.claim.pct }}%. Plan with {{ s.test.pct }}%.</p>
+          }
+        } @else {
+          <p>Judged on <b>{{ own()?.name }}</b>.
+            @if (r.unseen.pct !== null) {
+              In lots the model never saw, the notebook catches {{ r.unseen.caught }} of {{ r.unseen.faulty }} faulty wafers ({{ r.unseen.pct }}%).
+            } @else { No faulty wafer is from a lot the model never saw. }
+          </p>
+        }
+        @if (next(); as n) {
+          <p class="next"><span>{{ n.text }}</span>
+            @if (n.action) { <button type="button" class="primary" [disabled]="busy()" (click)="go(n.action)">{{ n.label }}</button> }</p>
+        }
+      </div>
+      @if (r.sample) {
+        <div class="candidate">
+          <fieldset>
+            <legend>How the test wafers were picked</legend>
+            @for (x of splits; track x[0]) {
+              <label><input type="radio" name="split" [checked]="place().split === x[0]" (change)="go({ split: x[0] })"> {{ x[1] }}</label>
+            }
+          </fieldset>
+          <fieldset>
+            <legend>Product build: what it does with gaps in the data</legend>
+            @for (x of builds; track x[0]) {
+              <label><input type="radio" name="build" [checked]="place().build === x[0]" (change)="go({ build: x[0] })"> <b>{{ x[0] }}</b> {{ x[1] }}</label>
+            }
+          </fieldset>
+        </div>
+      }
+    </section>
+
+    @if (site(); as s) {
+      <site-panel [site]="s" [question]="question()" [releaseLevel]="r.release_level" [fromSample]="!!r.sample"
+        (setting)="setSite(s.site, $event)" (back)="go({ site: null })" />
+    } @else {
+      <section>
+        <h2>Customer sites</h2>
+        <div class="sites" role="table" aria-label="Customer sites">
+          <div class="head" role="row">
+            <span role="columnheader">Site</span><span role="columnheader">Decision</span><span role="columnheader">Why</span>
+            <span role="columnheader">Faulty wafers let through</span><span role="columnheader">False stops</span>
+            <span role="columnheader">Saves a week</span><span role="columnheader">Details</span>
+          </div>
+          @for (s of r.sites; track s.site) {
+            <div class="line" role="row">
+              <span role="cell"><b>{{ s.site }}</b>@if (s.about) { <small>{{ s.about.makes }}{{ s.about.in_notebook ? '' : ', new customer' }}</small> }</span>
+              <span role="cell"><span class="badge {{ s.verdict }}"><i aria-hidden="true">{{ verdicts[s.verdict].mark }}</i> {{ verdicts[s.verdict].name }}</span></span>
+              <span role="cell">{{ s.reason }}</span>
+              @if (s.model && s.limits) {
+                <span role="cell" data-name="Faulty wafers let through">{{ s.model.missed }} of {{ s.faulty }}<small>today's limits: {{ s.limits.missed }}</small></span>
+                <span role="cell" data-name="False stops">{{ s.model.false }}<small>today's limits: {{ s.limits.false }}</small></span>
+                <span role="cell" data-name="Saves a week">{{ money(s.saving_week) }}@if (s.after_fix) {<small>{{ money(s.after_fix.saving_week) }} once fixed</small>}</span>
+              } @else {
+                <span role="cell" data-name="Faulty wafers let through">no proof yet</span>
+                <span role="cell" data-name="False stops">no proof yet</span>
+                <span role="cell" data-name="Saves a week">not known</span>
+              }
+              <span role="cell"><button type="button" (click)="go({ site: s.site })" [attr.aria-label]="'Open ' + s.site">Open</button></span>
+            </div>
+          }
+        </div>
+        <p class="hint">Counted only on wafers from lots the model never saw, run after its last training wafer at that site.
+          <b>Go live:</b> the model stops tools. <b>Run beside:</b> it logs, today's limits stop the tools. <b>Hold:</b> do not install.
+          @if (!r.sample) { Your file has no prices. Until you open a site and write its own, a false stop and a faulty wafer let through count $1,000 each. }</p>
+      </section>
+
+      <section class="two">
+        <div>
+          <h2>What the team does this week</h2>
+          @if (r.work.length) {
+            <ol class="work">
+              @for (w of r.work; track w.site) {
+                <li><b>{{ w.who }}, {{ w.site }}.</b> {{ w.step }}
+                  <small>{{ w.saving_week === null ? 'Value not known yet: no wafer can prove it.' : money(w.saving_week) + ' a week ' + (w.saving_week > 0 ? 'is waiting here' + (w.blocked_by === 'evidence' ? ', but on thin evidence.' : '.') : 'against today, so this can wait.') }}
+                    @if (w.then) { After the fix: {{ verdicts[w.then].name.toLowerCase() }}. }</small></li>
+              }
+            </ol>
+            <p class="hint">The site with the most money waiting comes first.</p>
+          } @else { <p>Nothing is blocked. Install at every site above.</p> }
+        </div>
+        <div>
+          <h2>Our rules</h2>
+          <p class="hint">Change a rule and the decisions above change with it.</p>
+          <div class="fields">
+            <label>Different alarms allowed, % of wafers
+              <input type="number" min="0" max="100" step="0.1" [ngModel]="typedRules().max_disagree_pct" (ngModelChange)="setRule('max_disagree_pct', $event)"></label>
+            <label>Fault lots needed at a site
+              <input type="number" min="1" max="1000" step="1" [ngModel]="typedRules().min_fault_lots" (ngModelChange)="setRule('min_fault_lots', $event)"></label>
+            <label>Good wafers needed per chamber
+              <input type="number" min="1" step="1" [ngModel]="typedRules().min_good_per_chamber" (ngModelChange)="setRule('min_good_per_chamber', $event)"></label>
+            <label>False stops allowed in 100 good wafers, each chamber
+              <input type="number" min="0" max="100" step="0.5" [ngModel]="typedRules().max_false_per_100" (ngModelChange)="setRule('max_false_per_100', $event)"></label>
+          </div>
+          @if (ruleProblem()) { <p class="error" role="alert">{{ ruleProblem() }}</p> }
+        </div>
+      </section>
+    }
+    <footer>All fabs, wafers and prices in the sample are invented. The model is really trained on them, on this server.</footer>
+  </main>
+} @else if (!error()) {
+  <p class="loading" role="status">Training the sample model. This takes a few seconds after a quiet spell.</p>
+}
