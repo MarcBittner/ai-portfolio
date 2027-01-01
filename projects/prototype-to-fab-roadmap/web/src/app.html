@@ -1,0 +1,297 @@
+<header class="top">
+  <div>
+    <strong>Prototype to fab roadmap</strong>
+    <span>For the manager of one team of engineers and data scientists. Invented data.</span>
+  </div>
+  @if (look(); as l) { <b class="now">{{ v.money(l.loss) }} at risk</b> }
+  <button type="button" (click)="reset()" [disabled]="busy()">Reset sample data</button>
+</header>
+
+<main>
+  @if (fault()) {
+    <p class="fault" role="alert">{{ fault() }} <button type="button" (click)="fault.set('')">Close</button></p>
+  }
+  @if (look(); as l) {
+    <section class="lead">
+      <div>
+        <p class="ask">Which models and fixes will make the release, and what should we stop?</p>
+        <h1>{{ v.headline(l) }}</h1>
+        <p class="why">{{ v.reason(l) }}</p>
+        @if (advice()?.advice?.steps?.length) {
+          <button type="button" class="jump" (click)="advised.scrollIntoView({ behavior: 'smooth' })">See what to change this week</button>
+        }
+        @if (v.missing(l).length) {
+          <h2>Chance to make the release</h2>
+          <ul class="misses">
+            @for (i of v.missing(l); track i.name) {
+              <li class="{{ i.status.replaceAll(' ', '-') }}"><b>{{ v.percent(i.chance) }}</b><span>{{ i.name }} <small>release {{ i.release }}, a miss costs {{ v.money(i.cost) }}</small></span></li>
+            }
+          </ul>
+        }
+        @if (l.changes.length) {
+          <p class="why">Before the changes below it was {{ v.money(l.base_loss) }}.</p>
+          <div class="log">
+            <h2>Changes so far</h2>
+            <ol>
+              @for (c of l.changes; track $index) { <li>{{ c.text }}</li> }
+            </ol>
+            <button type="button" (click)="undo()" [disabled]="busy()">Undo last change</button>
+          </div>
+        }
+      </div>
+      <div class="advice" #advised aria-live="polite">
+        <div class="bar-head">
+          <h2>What to change this week</h2>
+          <label>At most
+            <select [ngModel]="most()" (ngModelChange)="fewer($event)">
+              @for (n of [1, 2, 3, 4, 5]; track n) { <option [ngValue]="n">{{ n }}</option> }
+            </select>
+            {{ most() === 1 ? 'change' : 'changes' }}</label>
+        </div>
+        @if (advice(); as a) {
+          @if (a.advice.steps.length) {
+            <p class="sum"><b>{{ v.money(a.advice.before) }}</b> at risk now, <b>{{ v.money(a.advice.after) }}</b> after
+              {{ a.advice.steps.length === 1 ? 'this change' : 'these ' + a.advice.steps.length }}.</p>
+            <ol class="steps">
+              @for (s of a.advice.steps; track $index) {
+                <li>
+                  <b>{{ s.text }}</b>
+                  <span class="effect">{{ v.money(s.before) }} to {{ v.money(s.after) }} at risk</span>
+                  @if (s.up.length) { <span class="up">Helps: {{ v.moves(s.up) }}</span> }
+                  @if (s.down.length) { <span class="down">Costs: {{ v.moves(s.down) }}</span> }
+                </li>
+              }
+            </ol>
+            <button type="button" class="main" (click)="takeAll()" [disabled]="busy()">
+              {{ a.advice.steps.length === 1 ? 'Make this change' : 'Make all of these changes' }}</button>
+            @if (a.advice.steps.length > 1) {
+              <button type="button" (click)="change(a.advice.steps[0].change)" [disabled]="busy()">Make only the first</button>
+            }
+          } @else {
+            <p>No single change saves enough to be worth the disruption. Leave the plan as it is.</p>
+          }
+        } @else if (adviceFault()) {
+          <p class="fault">{{ adviceFault() }}</p>
+          <button type="button" (click)="advise()">Try again</button>
+        } @else {
+          <p class="working">Replaying the quarter with every change we could make…</p>
+        }
+      </div>
+    </section>
+
+    <section>
+      <h2>The quarter, item by item</h2>
+      <p class="hint">Highest item first: a person takes the highest item that is ready for them. Press an item to change it.</p>
+      <ul class="legend">
+        <li><i class="craft-0"></i>Data scientist</li><li><i class="craft-1"></i>Engineer</li><li><i class="craft-2"></i>QA</li>
+        <li><i class="waiting"></i>Waits for a person</li><li><i class="line"></i>Release freeze</li>
+      </ul>
+      <div class="quarter">
+        <div class="row axis" aria-hidden="true">
+          <span>Week</span>
+          <div class="track">
+            @for (w of weeks(); track w) { <span class="tick" [style.left.%]="(w - 1) * 500 / l.days">{{ w }}</span> }
+          </div>
+        </div>
+        @for (i of l.items; track i.name) {
+          <div class="item" [class.stopped]="i.paused">
+            <div class="row">
+              <button type="button" class="name" (click)="open.set(open() === i.name ? '' : i.name)" [attr.aria-expanded]="open() === i.name">
+                <b>{{ i.name }}</b>
+                <small>{{ i.kind }}, release {{ i.release }}@if (i.ai) {, written with AI}@if (i.keep) {, protected}</small>
+              </button>
+              <div class="track">
+                @for (f of l.freezes; track $index) {
+                  <span class="freeze" [class.own]="i.release === $index + 1" [style.left.%]="f * 500 / l.days"></span>
+                }
+                @for (b of i.bars; track $index) {
+                  <span class="bar {{ b.works ? v.craftClass(b.craft) : 'waiting' }}" [style]="v.place(b, l.days)"
+                    [title]="v.barText(b)"></span>
+                }
+              </div>
+              <div class="state {{ i.status.replaceAll(' ', '-') }}">
+                <b>{{ i.paused ? 'Stopped' : v.percent(i.chance) }}</b>
+                <small>@if (!i.paused) {{{ i.status }}}@if (l.changes.length && v.percent(i.was) !== v.percent(i.chance)) { <span>was {{ v.percent(i.was) }}</span>}</small>
+              </div>
+            </div>
+            @if (open() === i.name) {
+              <div class="detail">
+                <p>{{ v.endText(i) }}.
+                  @for (w of i.waits; track w.person) { Waits {{ v.days(w.days) }} for {{ w.person }}. }
+                  @if (i.release === 1 && !i.paused) { {{ v.percent(i.by_last) }} chance to ship by release 2 at the latest. }</p>
+                <div class="buttons">
+                  @if (i.paused) {
+                    <button type="button" (click)="change({ type: 'resume', item: i.name })" [disabled]="busy()">Take it up again</button>
+                  } @else {
+                    <button type="button" (click)="change({ type: 'pause', item: i.name })" [disabled]="busy()">Stop for this quarter</button>
+                    <button type="button" (click)="change({ type: 'top', item: i.name })" [disabled]="busy() || l.items[0] === i">Put at the top</button>
+                    @if (i.ai_state !== 'none') {
+                      <button type="button" (click)="change({ type: 'ai', item: i.name, on: !i.ai })" [disabled]="busy()">{{ i.ai ? 'Write by hand' : 'Write with AI' }}</button>
+                    }
+                  }
+                  <button type="button" (click)="change({ type: 'keep', item: i.name, on: !i.keep })" [disabled]="busy()">{{ i.keep ? 'Allow to stop' : 'Protect from stopping' }}</button>
+                  <label>A miss costs $
+                    <input #c type="number" min="0" max="100000" [value]="i.cost" (change)="cost(i, c)" [disabled]="busy()"> k</label>
+                </div>
+                <div class="scroll">
+                  <table>
+                    <thead><tr><th>Step</th><th>Who</th><th class="n">Days left</th></tr></thead>
+                    <tbody>
+                      @for (s of i.steps; track s.kind) {
+                        <tr><td>{{ s.kind }}</td>
+                          <td>@if (s.days > 0 && s.choices.length > 1) {
+                            <select #o [value]="s.owner" (change)="hand(i, s.kind, o)" [disabled]="busy()" [attr.aria-label]="'Who does ' + s.kind">
+                              @for (p of s.choices; track p) { <option [value]="p" [selected]="p === s.owner">{{ p }}</option> }
+                            </select>
+                          } @else { {{ s.owner }} }</td>
+                          <td class="n">{{ s.days > 0 ? s.days : 'done' }}</td></tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+      <p class="hint">The bars show one run at the usual pace. The percentage is how many of {{ l.replays }} runs make the freeze when each step
+        overruns the way your finished work did. A slip from release 1 to release 2 costs {{ v.percent(l.late_share) }} of a miss. Money at risk is the
+        average loss over these runs. On track means 80% or more of the runs, at risk 50% or more.</p>
+    </section>
+
+    <section class="two">
+      <div>
+        <h2>If the week goes wrong</h2>
+        <form class="line" (ngSubmit)="fail()">
+          <select name="m" [(ngModel)]="failing" aria-label="Model">
+            @for (m of models(); track m.name) { <option [value]="m.name">{{ m.name }}</option> }
+          </select>
+          needs <input name="fd" type="number" min="1" max="60" [(ngModel)]="failDays" aria-label="More days of model work"> more days
+          <button type="submit" [disabled]="busy() || !models().length">Fail validation</button>
+        </form>
+        <p class="hint">The model goes back to the data scientist who built it and is validated again.</p>
+        <form class="line" (ngSubmit)="away()">
+          <select name="p" [(ngModel)]="absent" aria-label="Person">
+            @for (p of l.people; track p.name) { <option [value]="p.name">{{ p.name }}</option> }
+          </select>
+          for <input name="ad" type="number" min="1" max="60" [(ngModel)]="awayDays" aria-label="Working days away"> days
+          <button type="submit" [disabled]="busy()">Send to a customer site</button>
+        </form>
+        <p class="hint">A site emergency from today. The steps of that person wait, or you hand them over.</p>
+      </div>
+      <div>
+        <h2>Tell the others</h2>
+        <p class="hint">A note for product management and the field engineers.</p>
+        <button type="button" (click)="write()" [disabled]="noteBusy() || busy()">{{ noteBusy() ? 'Writing…' : 'Write Monday note' }}</button>
+        @if (note(); as n) {
+          <div class="note">
+            <p>{{ n.explanation }}</p>
+            <ul>@for (x of n.lines; track $index) { <li>{{ x }}</li> }</ul>
+            <p class="source">{{ n.written_by === 'model' ? 'First paragraph: language model, checked by code. List: rules.' : 'Written by rules. ' + n.why_rules }}</p>
+            <button type="button" (click)="copy()">Copy note</button> <span role="status">{{ copied() }}</span>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section>
+      <h2>Where AI-assisted work moves a release</h2>
+      <p class="hint">AI can make writing faster and give the reviewer more to check. It moves a date only if the checker has time.</p>
+      @if (advice(); as a) {
+        @if (a.ai.everywhere !== null) {
+          <p class="sum">AI on every item below that is measured: <b>{{ v.money(a.advice.before) }}</b> at risk becomes <b>{{ v.money(a.ai.everywhere) }}</b>.</p>
+        }
+        <div class="scroll">
+          <table class="wide">
+            <thead><tr><th>Item</th><th class="n">Writing saved</th><th class="n">Checking added</th><th>What AI does to this roadmap</th><th></th></tr></thead>
+            <tbody>
+              @for (r of a.ai.rows; track r.item) {
+                <tr>
+                  <td class="first">{{ r.item }}</td>
+                  @if (r.measured) {
+                    <td class="n" data-label="Writing saved">{{ v.days(r.saved) }}</td>
+                    <td class="n" data-label="Checking added">{{ v.days(r.added) }}@if (r.checker) {<small>most for {{ r.checker }}</small>}</td>
+                    <td data-label="Effect"><b [class.up]="r.gain >= 1" [class.down]="r.gain <= -1">{{ v.signed(r.gain) }}</b>
+                      @if (r.up.length) { <small>Helps: {{ v.moves(r.up) }}</small> }
+                      @if (r.down.length) { <small>Costs: {{ v.moves(r.down) }}</small> }</td>
+                  } @else {
+                    <td colspan="3">Not measured. Fewer than {{ a.ai.enough }} finished steps of one sort, by hand or with AI, so the plan keeps the pace of work by hand.</td>
+                  }
+                  <td><button type="button" (click)="change({ type: 'ai', item: r.item, on: !r.on })" [disabled]="busy()">{{ r.on ? 'Write by hand' : 'Write with AI' }}</button></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <details>
+          <summary>What the finished work says</summary>
+          <p class="hint">Actual days for each planned day, on average. Edit the list under "Use your own roadmap".</p>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>Step</th><th class="n">By hand</th><th class="n">With AI</th></tr></thead>
+              <tbody>
+                @for (m of a.ai.measures; track m.step) {
+                  <tr><td>{{ m.step }}</td>
+                    <td class="n">{{ m.hand_pace === null ? 'none' : m.hand_pace.toFixed(2) }}<small>{{ m.hand }} finished</small></td>
+                    <td class="n">{{ m.ai_pace === null ? 'none' : m.ai_pace.toFixed(2) }}<small>{{ m.ai }} finished</small></td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <p class="hint">A check counts as "with AI" when the code it checks was written with AI.</p>
+        </details>
+      } @else { <p class="working">Working it out…</p> }
+    </section>
+
+    <section>
+      <h2>Who is overloaded</h2>
+      <div class="scroll">
+        <table class="wide">
+          <thead><tr><th>Person</th><th>Days asked of the days left until release 2</th><th class="n">Support a week</th><th>Who waits for them</th></tr></thead>
+          <tbody>
+            @for (p of l.people; track p.name) {
+              <tr>
+                <td class="first">{{ p.name }}<small>{{ p.craft }}@if (p.away) {, away {{ v.days(p.away) }}}</small></td>
+                <td data-label="Days asked of days left"><span class="meter" [class.over]="p.asked > p.has"><i [style.width.%]="p.has ? v.min(100, p.asked / p.has * 100) : p.asked ? 100 : 0"></i></span>
+                  {{ p.asked.toFixed(0) }} of {{ p.has.toFixed(0) }}@if (p.asked > p.has) {, too much}</td>
+                <td class="n" data-label="Support a week">{{ p.support ? v.days(p.support) : 'none' }}</td>
+                <td data-label="Who waits">@if (p.waiting) { {{ v.days(p.waiting) }}: {{ p.items.join(', ') }} } @else { nobody }</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Use your own roadmap</h2>
+      <p class="hint">Three tables, as you would copy them from a spreadsheet. They are worked out and not kept on the server.
+        The steps Validate, Parity check, Regression and those that start with Review count as checks, others as writing. A model needs Validate after
+        Prototype and before the port. Nobody reviews code they wrote or does its parity check.</p>
+      @if (tables(); as t) {
+        <div class="line">
+          <label>Release 1 freezes at the end of week <input type="number" min="1" max="26" [(ngModel)]="freezeOne"></label>
+          <label>Release 2, week <input type="number" min="1" max="26" [(ngModel)]="freezeTwo"></label>
+          <label>One release late costs <input type="number" min="0" max="100" [(ngModel)]="lateShare"> % of a miss</label>
+        </div>
+        <label class="table">Roadmap, highest item first, one line for each step
+          <textarea rows="12" spellcheck="false" [ngModel]="t.roadmap" (ngModelChange)="edit('roadmap', $event)"></textarea></label>
+        <label class="table">Team
+          <textarea rows="7" spellcheck="false" [ngModel]="t.team" (ngModelChange)="edit('team', $event)"></textarea></label>
+        <label class="table">Finished work, for the usual overruns. May be empty.
+          <textarea rows="7" spellcheck="false" [ngModel]="t.history" (ngModelChange)="edit('history', $event)"></textarea></label>
+        @if (tableFault()) { <p class="fault" role="alert">{{ tableFault() }}</p> }
+        <button type="button" class="main" (click)="use()" [disabled]="busy()">Use these tables</button>
+        <button type="button" (click)="fill()">Fill in what the page shows now</button>
+      } @else {
+        @if (tableFault()) { <p class="fault" role="alert">{{ tableFault() }}</p> }
+        <button type="button" (click)="fill()">Show the tables</button>
+      }
+      <span role="status"> {{ tableDone() }}</span>
+    </section>
+  } @else if (!fault()) {
+    <p class="working">Loading the roadmap…</p>
+  } @else {
+    <button type="button" (click)="reset()">Try again</button>
+  }
+</main>

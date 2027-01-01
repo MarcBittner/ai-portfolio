@@ -1,0 +1,161 @@
+step,ai,planned_days,actual_days
+Prototype,no,12,17.5
+Prototype,no,10,25
+Prototype,no,8,12.5
+Prototype,no,8,9.5
+Prototype,no,10,8
+Prototype,no,10,10
+Prototype,no,13,18.5
+Prototype,no,10,16
+Prototype,yes,13,20.5
+Prototype,yes,7,11
+Prototype,yes,14,10.5
+Prototype,yes,7,9
+Prototype,yes,7,5
+Prototype,yes,9,10.5
+Prototype,yes,14,9.5
+Validate,no,5,5.5
+Validate,no,4,5
+Validate,no,3,3
+Validate,no,3,3
+Validate,no,5,7
+Validate,no,4,4
+Validate,no,3,5
+Validate,yes,4,4
+Validate,yes,5,5.5
+Validate,yes,3,3
+Validate,yes,5,5
+Validate,yes,3,2.5
+Validate,yes,4,5
+Port to C++,no,8,8
+Port to C++,no,9,13.5
+Port to C++,no,7,6.5
+Port to C++,no,5,6.5
+Port to C++,no,10,15.5
+Port to C++,no,5,6.5
+Port to C++,no,6,9
+Port to C++,no,10,10.5
+Port to C++,no,7,8.5
+Port to C++,no,9,17
+Port to C++,no,10,13.5
+Port to C++,no,9,9.5
+Port to C++,yes,9,9
+Port to C++,yes,9,8.5
+Port to C++,yes,4,4.5
+Port to C++,yes,7,5
+Port to C++,yes,7,5.5
+Port to C++,yes,5,2.5
+Port to C++,yes,7,5.5
+Port to C++,yes,7,6.5
+Port to C++,yes,8,6
+C# build,no,12,7.5
+C# build,no,5,5.5
+C# build,no,11,11.5
+C# build,no,6,6
+C# build,no,9,10
+C# build,no,7,8
+C# build,no,9,9.5
+C# build,no,7,5.5
+C# build,no,9,17.5
+C# build,no,11,13
+C# build,no,9,8.5
+C# build,yes,9,7
+C# build,yes,13,6.5
+C# build,yes,11,8.5
+C# build,yes,14,10
+C# build,yes,4,3
+C# build,yes,13,8
+C# build,yes,13,8.5
+C# build,yes,6,3.5
+C# build,yes,7,4.5
+C# build,yes,8,5
+C# build,yes,9,4
+C# build,yes,6,4
+Database work,no,10,12.5
+Database work,no,14,15.5
+Database work,no,9,9
+Database work,no,6,7.5
+Database work,no,5,5
+Database work,no,14,12
+Database work,no,12,12
+Database work,no,14,10.5
+Database work,yes,9,6
+Database work,yes,13,11
+Review C++,no,4,4.5
+Review C++,no,1,1
+Review C++,no,4,4
+Review C++,no,1,1
+Review C++,no,1,1
+Review C++,no,3,4
+Review C++,no,1,1
+Review C++,no,2,3
+Review C++,no,4,3
+Review C++,no,3,4
+Review C++,yes,3,8.5
+Review C++,yes,1,1.5
+Review C++,yes,3,5
+Review C++,yes,1,2.5
+Review C++,yes,3,5
+Review C++,yes,2,4.5
+Review C++,yes,4,5
+Review C++,yes,2,7
+Review C++,yes,1,3.5
+Review C#,no,1,1
+Review C#,no,2,2.5
+Review C#,no,3,3
+Review C#,no,3,3.5
+Review C#,no,2,2.5
+Review C#,no,3,4.5
+Review C#,no,2,2.5
+Review C#,no,3,3
+Review C#,no,1,1
+Review C#,yes,3,4
+Review C#,yes,1,1.5
+Review C#,yes,1,1.5
+Review C#,yes,2,2
+Review C#,yes,3,4
+Review C#,yes,1,1.5
+Review C#,yes,2,2
+Review C#,yes,2,2.5
+Review C#,yes,2,2.5
+Review C#,yes,3,5
+Review C#,yes,2,2
+Parity check,no,3,3
+Parity check,no,4,4
+Parity check,no,3,3.5
+Parity check,no,4,6
+Parity check,no,4,5.5
+Parity check,no,4,4
+Parity check,no,4,4
+Parity check,yes,4,5.5
+Parity check,yes,2,3
+Parity check,yes,3,4.5
+Parity check,yes,2,2
+Parity check,yes,3,5.5
+Parity check,yes,2,2.5
+Regression,no,3,3
+Regression,no,2,1.5
+Regression,no,4,4.5
+Regression,no,4,4
+Regression,no,2,2
+Regression,no,4,3.5
+Regression,no,2,2
+Regression,no,2,2.5
+Regression,no,2,1.5
+Regression,no,3,3
+Regression,no,2,2.5
+Regression,no,4,4.5
+Regression,no,2,2
+Regression,no,4,3.5
+Regression,yes,3,4.5
+Regression,yes,2,2
+Regression,yes,3,3.5
+Regression,yes,3,2.5
+Regression,yes,4,5
+Regression,yes,3,3
+Regression,yes,4,6
+Regression,yes,3,5.5
+Regression,yes,3,4
+Regression,yes,3,4
+Regression,yes,3,4
+Regression,yes,4,5.5

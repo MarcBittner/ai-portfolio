@@ -1,0 +1,10 @@
+person,craft,days_a_week,support_days,away_days,can
+C++ senior,Engineer,5,2,0,Port to C++; Parity check; Review C++; Support
+C++ engineer,Engineer,5,1,0,Port to C++; Parity check; Review C++; Support
+C# lead,Engineer,5,2,0,C# build; Review C#; Support
+C# engineer,Engineer,5,0,0,C# build; Review C#
+Database engineer,Engineer,5,1,0,Database work; Review C#
+Data scientist A,Data scientist,5,0,0,Prototype; Validate; Parity check
+Data scientist B,Data scientist,5,0,0,Prototype; Validate; Parity check
+Data scientist C,Data scientist,5,0,0,Prototype; Validate
+QA,QA,4,0,0,Regression
