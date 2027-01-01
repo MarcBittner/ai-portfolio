@@ -42,6 +42,7 @@ Demos that show the core AI-engineering skills.
 
 ## More demos
 
+- [two-market-product-story](https://two-market-product-story.demo.tanglement.ai) — A product page for a made-up radio: turn it in 3D, scroll four scenes, and switch between the United States and Germany in place.
 - [auto-underwriting](https://underwriting.demo.tanglement.ai) -- Automated loan underwriting: pulls data, applies rules, decides with reasons and sends exceptions to a person. C#, SQL Server, Angular. [README](https://github.com/MarcBittner/ai-portfolio/blob/main/projects/auto-underwriting/README.md)
 - [handwritten-note-picker](projects/handwritten-note-picker/) -- Picks which accounts get a handwritten sales note this week, writes and checks it, and measures the lift against a held-back group. C#, ASP.NET Core, SQL Server. [README](https://github.com/MarcBittner/ai-portfolio/blob/main/projects/handwritten-note-picker/README.md)
 - [order-erp-ledger-sync](https://order-ledger-sync.demo.tanglement.ai) -- Posts shop orders to an accounting ledger through outages and retries without double posting, then reconciles the two. C#, SQL Server, Angular. [README](https://github.com/MarcBittner/ai-portfolio/blob/main/projects/order-erp-ledger-sync/README.md)
