@@ -130,6 +130,7 @@ class WebTest {
             move = ok(one, "/api/repair", "").at("/move");
             assertEquals(12, move.get("delivered").asInt(), change[0]);
             assertEquals(0, move.get("missing").asInt(), change[0]);
+            assertTrue(move.get("ordered").asBoolean(), change[0] + " order kept");
         }
     }
 

@@ -278,7 +278,10 @@ public final class Desk {
             notes.put(first.messageId(), "sent twice, delivered once: same answer");
             log.add(NAMES.get(first.partner()) + " sent message 1 again with the same Message-ID."
                     + " It got the same answer and nothing was delivered twice.");
-            stopAndStartAgain();
+            // With one partner the last message waits its turn behind the stopped one.
+            if (moving.partners.size() > 1) {
+                stopAndStartAgain();
+            }
         }
 
         private void stopAndStartAgain() {
@@ -319,6 +322,9 @@ public final class Desk {
             drain();
             repaired = true;
             log.add("The corrected message arrived once, and the messages waiting behind it followed in order.");
+            if (moving.partners.size() == 1) {
+                stopAndStartAgain();
+            }
         }
 
         void switchBack() {
