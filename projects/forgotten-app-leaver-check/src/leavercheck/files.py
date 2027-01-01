@@ -22,7 +22,7 @@ ACTIVE = {"active", "yes", "enabled"}
 
 
 def stamp(text: str) -> datetime | None:
-    return datetime.fromisoformat(text.replace("Z", "+00:00")) if text else None
+    return datetime.fromisoformat(text) if text else None
 
 
 @dataclass

@@ -1,6 +1,6 @@
 import json
 import sys
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from functools import cache
 from pathlib import Path
 
@@ -31,7 +31,7 @@ def finding(name, app, level=3):
 
 
 def utc(text):
-    return datetime.fromisoformat(text).replace(tzinfo=timezone.utc)
+    return datetime.fromisoformat(text).replace(tzinfo=UTC)
 
 
 def test_there_are_fourteen_leavers_and_the_groups_add_up():

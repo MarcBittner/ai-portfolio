@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who still has access after their last day?</title>
+<link rel="icon" href="/static/icon.svg">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="kicker">Made-up software firm · offices in Denver, Calgary and Pune · today is Monday, January 4, 2027</p>
+    <h1>Who still has access after their last day?</h1>
+    <p class="lead"><b>In:</b> the 14 people who left last quarter, and each app's list of users.
+      <b>Out:</b> who can still log in, and what the IT manager does today.</p>
+  </header>
+
+  <fieldset id="picker">
+    <legend>Which apps do we check?</legend>
+    <label><input type="radio" name="level" value="1" checked>
+      <span>Apps behind the company sign-in <small>(the one login that opens many apps)</small></span></label>
+    <label><input type="radio" name="level" value="2">
+      <span>Also apps people opened with their work Google account</span></label>
+    <label><input type="radio" name="level" value="3">
+      <span>Also apps Finance paid for in the last 12 months</span></label>
+  </fieldset>
+  <div class="actions">
+    <button id="check" class="primary">Check everyone who left</button>
+    <button id="reset" class="quiet">Reset sample data</button>
+  </div>
+  <p id="error" role="alert" hidden></p>
+
+  <section id="result" hidden aria-live="polite">
+    <h2 id="sentence"></h2>
+    <details id="coverage"><summary id="coverline"></summary><div id="covered"></div></details>
+    <article id="card"></article>
+    <div id="lists"></div>
+    <p id="money"></p>
+    <details id="fine"><summary></summary><ul></ul></details>
+    <div class="proof">
+      <a id="evidence" class="button" download>Download the evidence (CSV)</a>
+      <p>Every leaver against every app checked, also where no account was found, so an auditor can pick any pair.
+        Each row names the file it comes from.</p>
+    </div>
+  </section>
+
+  <section class="folds">
+    <details id="wrong"><summary>How often would this be wrong?</summary>
+      <p id="wrongtext"></p>
+      <div class="scroll"><table><thead><tr><th>Apps checked</th><th>Found</th><th>Missed</th>
+        <th>Working people wrongly named</th><th>Sent to a person</th></tr></thead><tbody id="score"></tbody></table></div>
+      <p>The cases in that second firm are ours. The count shows that the rules work as written, not how they
+        would do in a real firm.</p>
+    </details>
+    <details><summary>What each check follows</summary>
+      <ul>
+        <li>Access ends when the person does: <a href="https://learn.microsoft.com/en-us/entra/standards/pci-requirement-8">PCI DSS 8.2.5, quoted by Microsoft</a>:
+          “Access for terminated users is immediately revoked.” PCI DSS is the card industry's security standard.</li>
+        <li>Disable accounts at termination: <a href="https://controls-assessment-specification.readthedocs.io/en/latest/control-6/control-6.2.html">CIS Safeguard 6.2</a>.</li>
+        <li>Keep a list of all accounts: <a href="https://controls-assessment-specification.readthedocs.io/en/latest/control-5/control-5.1.html">CIS Safeguard 5.1</a>.</li>
+        <li>“Same day” is this firm's own rule. <a href="https://fedramp.gov/2026/reference/controls/personnel-security/">NIST PS-4</a> leaves the time limit to each organization.</li>
+        <li>Apps outside the company sign-in: Google's <a href="https://knowledge.workspace.google.com/admin/users/maintain-data-security-after-an-employee-leaves">steps after an employee leaves</a>
+          say to review and revoke authorized applications, and its <a href="https://knowledge.workspace.google.com/admin/apps/control-which-apps-access-google-workspace-data">list of accessed apps</a> can lag by up to two days.</li>
+      </ul>
+      <p class="small">What these pages say was taken from search results; the pages themselves were not opened while building.</p>
+    </details>
+    <details><summary>Why there is no AI model</summary>
+      <p>Who a person is and when access ended must be the same answer every time. Fixed rules decide, and a case they
+        cannot decide goes to a person.</p>
+    </details>
+    <details><summary>The files behind it</summary>
+      <p>Made up, and nothing is connected to a real system: an HR file, Google's user list and log of allowed apps,
+        a card statement and each app's user list. A closing time counts only when the app's own record gives it.</p>
+    </details>
+  </section>
+  <footer>The firm, people, apps, prices and files are made up.</footer>
+</main>
+
+<aside id="tour" hidden>
+  <p><b id="tourstep"></b> <span id="tourtext"></span></p>
+  <div><button id="tourshow">Show me</button><button id="tourclose">Close tour</button></div>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>

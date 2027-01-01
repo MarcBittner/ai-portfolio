@@ -43,7 +43,7 @@ def firm_a(firm, k):
     # 20 minutes past midnight is late. The address then went to the successor.
     vikram = firm.leaver("Vikram", "Nair", "Pune", date(2026, 12, 4))
     _late(firm, k, vikram, USUAL, k.local(date(2026, 12, 5), 0, 20, "Pune"), "12:20 AM")
-    gws = [a for a in firm.accounts["Google Workspace"] if a["person"] == vikram["id"]][0]
+    gws = next(a for a in firm.accounts["Google Workspace"] if a["person"] == vikram["id"])
     gws["email"] = "left.vikram.nair@example.com"
     heir = firm.person("Nisha", "Menon", "Pune", other=vikram["work"], start=date(2026, 12, 7))
     firm.account("Google Workspace", heir, state="active", aliases=[vikram["work"]])

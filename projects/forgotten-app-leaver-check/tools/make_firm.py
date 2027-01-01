@@ -12,7 +12,7 @@ import json
 import random
 import shutil
 import sys
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -24,20 +24,14 @@ DOMAIN = "example.com"
 TODAY = date(2027, 1, 4)
 
 FIRST = {
-    "Denver": "Avery Blake Casey Devon Elliot Frances Gideon Harper Isla Jules Keaton Logan Marlow Noor Owen Paige "
-              "Quinn Reese Sawyer Tatum Uma Vance Wren Yael Zane Nadia Theo Imani Rafael Celeste".split(),
-    "Calgary": "Amelie Brooks Corin Delphine Emmett Fiona Grady Hollis Ines Jasper Keira Lachlan Maeve Nolan Odette "
-               "Perrin Rowan Sabine Tobias Willa Anouk Bastien Clementine Dashiell".split(),
-    "Pune": "Aarav Aditi Akash Anjali Deepa Farhan Gauri Harsh Isha Kabir Kavya Manish Meera Nikhil Pooja Rahul "
-            "Sameer Sneha Tanvi Varun Yash Neha Omkar Ritu Siddharth".split(),
+    "Denver": ["Avery", "Blake", "Casey", "Devon", "Elliot", "Frances", "Gideon", "Harper", "Isla", "Jules", "Keaton", "Logan", "Marlow", "Noor", "Owen", "Paige", "Quinn", "Reese", "Sawyer", "Tatum", "Uma", "Vance", "Wren", "Yael", "Zane", "Nadia", "Theo", "Imani", "Rafael", "Celeste"],
+    "Calgary": ["Amelie", "Brooks", "Corin", "Delphine", "Emmett", "Fiona", "Grady", "Hollis", "Ines", "Jasper", "Keira", "Lachlan", "Maeve", "Nolan", "Odette", "Perrin", "Rowan", "Sabine", "Tobias", "Willa", "Anouk", "Bastien", "Clementine", "Dashiell"],
+    "Pune": ["Aarav", "Aditi", "Akash", "Anjali", "Deepa", "Farhan", "Gauri", "Harsh", "Isha", "Kabir", "Kavya", "Manish", "Meera", "Nikhil", "Pooja", "Rahul", "Sameer", "Sneha", "Tanvi", "Varun", "Yash", "Neha", "Omkar", "Ritu", "Siddharth"],
 }
 LAST = {
-    "Denver": "Alder Bancroft Castellan Dunmore Ellery Fairbanks Garrick Hollister Ingram Jessup Kessler Lockhart "
-              "Merritt Norwood Ostrander Pemberton Quimby Redfern Stanhope Thorne Underhill Varga Whitlock".split(),
-    "Calgary": "Aubert Beaulieu Corriveau Deschamps Ferland Gauthier Halvorsen Jankowski Kowalchuk Lemieux "
-               "MacAulay Nystrom Olafson Pruden Rasmussen Sandhu Tremblay Vachon Wozniak".split(),
-    "Pune": "Apte Bhosale Chavan Deshpande Gokhale Jadhav Joshi Kale Kulkarni Mane Nene Pawar Phadke Ranade "
-            "Sathe Shinde Tambe Wagh".split(),
+    "Denver": ["Alder", "Bancroft", "Castellan", "Dunmore", "Ellery", "Fairbanks", "Garrick", "Hollister", "Ingram", "Jessup", "Kessler", "Lockhart", "Merritt", "Norwood", "Ostrander", "Pemberton", "Quimby", "Redfern", "Stanhope", "Thorne", "Underhill", "Varga", "Whitlock"],
+    "Calgary": ["Aubert", "Beaulieu", "Corriveau", "Deschamps", "Ferland", "Gauthier", "Halvorsen", "Jankowski", "Kowalchuk", "Lemieux", "MacAulay", "Nystrom", "Olafson", "Pruden", "Rasmussen", "Sandhu", "Tremblay", "Vachon", "Wozniak"],
+    "Pune": ["Apte", "Bhosale", "Chavan", "Deshpande", "Gokhale", "Jadhav", "Joshi", "Kale", "Kulkarni", "Mane", "Nene", "Pawar", "Phadke", "Ranade", "Sathe", "Shinde", "Tambe", "Wagh"],
 }
 
 # name, style of its user list, share of all staff with an account, monthly price or None, seats
@@ -88,7 +82,7 @@ HOLDERS = ["Rosa Delgado", "Ben Thackeray", "Priya Raghavan", "Martin Oyelaran",
 
 
 def utc(value: datetime) -> str:
-    return value.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return value.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def local(day: date, hour: int, minute: int, office: str) -> datetime:

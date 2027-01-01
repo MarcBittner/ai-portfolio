@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from leavercheck import check, files  # noqa: E402
+from leavercheck import check, files
 
 OUT = ROOT / "src/leavercheck/static/score.json"
 
