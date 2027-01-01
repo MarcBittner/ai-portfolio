@@ -56,7 +56,7 @@ These are published designs, opened while building. This demo has no tie to thei
 flowchart LR
   B[Browser page] -->|supervisor key| S[Python HTTP server]
   S --> L[Agent loop]
-  L --> M[Live model, recorded replies or plain rules]
+  L --> M[Recorded replies, plain rules, or a live model if switched on]
   L --> T[Five tools]
   T --> F[Made-up files and code book]
   T --> Q[Request waiting for a signature]
@@ -71,7 +71,7 @@ flowchart LR
 |---|---|
 | Server | Python 3.11 standard library, `http.server` |
 | Page | Plain HTML, CSS and JavaScript |
-| Model | Any OpenAI-compatible gateway with tool calling; recorded Claude replies without one |
+| Model | Recorded Claude replies; optionally an OpenAI-compatible gateway with tool calling |
 | State | In memory, one copy per visitor |
 | Tests | pytest, `permitdesk.evalset`, `tools/route_check.py` |
 
@@ -86,7 +86,7 @@ python -m permitdesk.evalset
 python -m permitdesk
 ```
 
-Set `LLM_GATEWAY_URL` to use a live model (`LLM_GATEWAY_KEY` and `LLM_MODEL` are optional). The screen says which answered: the live model, the recording or the rules. A recorded reply is used only when the prompt is exactly the one it answered.
+Set `PERMIT_LIVE_MODEL=1` and `LLM_GATEWAY_URL` to use a live model (`LLM_GATEWAY_KEY` and `LLM_MODEL` are optional). The screen says which answered: the live model, the recording or the rules. A recorded reply is used only when the prompt is exactly the one it answered.
 
 ## Technical details
 

@@ -182,5 +182,7 @@ class Gateway:
 
 
 def chain(message_id: str, visitor: str = "") -> list:
-    live = [Gateway(message_id, visitor)] if os.environ.get("LLM_GATEWAY_URL") else []
+    # Opt-in: a shared host may set the gateway URL for every app, with no model behind it that can call tools.
+    on = os.environ.get("PERMIT_LIVE_MODEL") == "1" and os.environ.get("LLM_GATEWAY_URL")
+    live = [Gateway(message_id, visitor)] if on else []
     return [*live, Recorded(message_id), Rules(message_id)]

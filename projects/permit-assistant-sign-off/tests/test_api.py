@@ -8,7 +8,7 @@ from typing import ClassVar
 
 import pytest
 
-from permitdesk import web
+from permitdesk import planners, web
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "tools"))
 import route_check
@@ -127,6 +127,7 @@ def test_a_live_model_is_named_and_checked(base, monkeypatch):
     FakeGateway.reply, FakeGateway.status = {"model": "test-model", "choices": [{"message": {"tool_calls": [call]}}]}, 200
     server, url = serve(FakeGateway)
     monkeypatch.setenv("LLM_GATEWAY_URL", url)
+    monkeypatch.setenv("PERMIT_LIVE_MODEL", "1")
     s = Desk(base).ask("height")
     assert s["run"]["source"] == "live" and s["run"]["model"] == "test-model" and s["run"]["status"] == "blocked"
     server.shutdown()
@@ -138,6 +139,7 @@ def test_when_the_live_model_gives_nothing_usable_the_recording_answers(base, mo
     FakeGateway.reply, FakeGateway.status = reply, status
     server, url = serve(FakeGateway)
     monkeypatch.setenv("LLM_GATEWAY_URL", url)
+    monkeypatch.setenv("PERMIT_LIVE_MODEL", "1")
     s = Desk(base).ask("height")
     assert s["run"]["source"] == "recorded" and s["run"]["status"] == "done"
     server.shutdown()
@@ -160,3 +162,8 @@ def test_a_full_log_stops_new_work_but_never_the_pause(base, monkeypatch):
     assert d.send("/api/ask", {"message": "height"})[0] == 409
     assert d.send("/api/pause")[0] == 200 and d.send("/api/resume")[0] == 409
     assert d.send("/api/reset")[0] == 200
+
+
+def test_a_gateway_address_alone_does_not_switch_the_live_model_on(monkeypatch):
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:1")
+    assert [p.source for p in planners.chain("extend")] == ["recorded", "rules"]
