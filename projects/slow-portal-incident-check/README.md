@@ -6,9 +6,8 @@
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Financial advisors say the client portal is slow. Whoever runs production must decide whether that is an
-incident, which team owns it, and whether a release may still go out tonight. This page answers from half an
-hour of request records.
+Financial advisors say the client portal is slow. Is it an incident, whose is it, and may a release go out
+tonight? This page answers from half an hour of request records.
 
 **Live demo: [slow-portal-incident-check-demo.tanglement.dev](https://slow-portal-incident-check-demo.tanglement.dev)**
 
@@ -29,28 +28,31 @@ The other three half hours are a spike that is over, a slow leak, and 3 failures
 
 | Part | What it does |
 |---|---|
-| Verdict | Incident, ticket or nothing, from each service's promise over 30 days |
-| Where it starts | Follows the call chain to the service that got worse against the week before, and names its owner |
-| Report | One page written by code, with figures that open their records |
-| Release | Three checks: allowance left, way back tried, someone on duty |
-| How far to trust it | 40 made-up half hours with the answer written first, and how many the rules got |
-| Reset sample data | Reloads the page as on the first visit |
+| Verdict | Incident, ticket or nothing |
+| Where it starts | The call chain, the starting service and its owner |
+| Report | One page by code, with figures that open records |
+| Release | Allowance left, way back tried, someone on duty |
+| How far to trust it | The count over 40 labelled half hours |
+| Reset sample data | Back to the first visit |
 
 ## Who runs it this way
 
-These public pages were opened while building.
-
-- [Alerting on SLOs](https://sre.google/workbook/alerting-on-slos/), SRE Workbook: an SLO is a promise such as "99.9 of 100 succeed". The burn rate says how fast the allowed failures are being used. Its table pages on 14.4 times over 1 hour and 5 minutes, or 6 times over 6 hours and 30 minutes, and tickets on 1 time over 3 days and 6 hours. The table is for 99.9; this page applies it to 99.5 and 99 too.
+- [Alerting on SLOs](https://sre.google/workbook/alerting-on-slos/), SRE Workbook: an SLO is a promise such as "99.9 of 100 succeed"; the burn rate is how fast its allowed failures are used. The page uses its table: 14.4 times over 1 hour and 5 minutes, or 6 times over 6 hours and 30 minutes, wakes someone; 1 time over 3 days and 6 hours opens a ticket. The table is for 99.9, applied here to 99.5 and 99 too.
 - [Example error budget policy](https://sre.google/workbook/error-budget-policy/): it halts releases, except urgent and security fixes, while a service is over its allowance for four weeks. This page is stricter while a page is open, and has no exception path.
 - [Managing incidents](https://sre.google/sre-book/managing-incidents/): the book declares an incident if a second team is needed, customers see it, or an hour of work has not solved it. This page uses the alert windows instead.
 
-## Why it is built this way
+## How the AI is kept honest
 
-- **A spike that is over wakes nobody.** A long and a short window must both be over the limit, and the last 5 minutes must still be failing. The 5 minute condition is our own: the first count scored 35 of 40, with three finished spikes still paging.
-- **A slow leak does wake.** Sign-in failing 9 in 1000 shows in no single minute, but the 6 hour window is over 6 times its allowance.
-- **A few failures at night wake nobody.** A window needs 20 failed requests. The workbook says low traffic needs another approach; 20 is our choice. It is also the one miss in 40: a sign-in outage at 3 AM.
-- **The origin is found, not stored.** For each request, code subtracts the time spent in called services, and counts slowness or failures that are the service's own. It compares that share with the same hour a week before.
-- **A model only words the report.** The page shows recorded answers of a Claude model. Code drops a sentence with a figure that is not in the records. It checks figures only, so a true figure used wrongly would pass.
+- **Rules decide, the model only words.** The verdict, origin and release answer come from code. The page shows recorded answers of a Claude model.
+- **Unknown figures are refused.** Code drops a sentence with a figure that is not in the records. A true figure used wrongly would pass.
+- **A recording fits one set of figures.** If the figures change, the wording is not shown.
+
+## The hard rules
+
+- **A finished spike wakes nobody:** long and short windows must be over, and the last 5 minutes still failing. That last condition is ours, added after the first count scored 35 of 40.
+- **A slow leak does wake:** 9 failed sign-ins in 1000 show in no single minute, but exceed the 6 hour limit.
+- **A page needs 20 failed requests** (our choice). That causes the one miss in 40: a sign-in outage at 3 AM.
+- **The origin is found, not stored:** each service's own failures and slowness are compared with a week before.
 
 ![A request line by line behind a figure in the report](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/slow-portal-incident-check/docs/detail.png)
 
@@ -98,9 +100,9 @@ Then open http://localhost:8080.
 - **Privacy:** no sign-in and no typed text. What a visitor mends stays in their browser tab.
 - **Limits:** four half hours, five services, one promise each. Alerts on the page are judged at the end of the half hour.
 - **Data:** the half hour and the week before are request lines. Older time is kept as five-minute totals.
-- **Tests:** the hard cases, the release checks, the figure check, every figure's records and the count over 40.
+- **Tests:** hard cases, release checks, figure check, records and the count.
 - **Assumptions:** calls in a trace run one after another, and each service has one owning team.
-- **Labelled cases:** one author wrote them and the rules. One case broke a limit it was described as keeping, and was corrected after the first count.
+- **Labelled cases:** same author as the rules; one broke a limit its description said it kept, and was corrected after the first count.
 - **Left out:** chat, a timeline, charts and paging, because the job here is the decision.
 - **Main choice:** fixed rules decide. A model deciding was not taken, because its answer could not be traced to records.
 - **At ten times the size:** records would be counted as they arrive, in a metrics store running the rule file.
