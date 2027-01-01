@@ -227,7 +227,7 @@ def release_page() -> str:
 
             page = (STATIC / "release.html").read_text()
             _sheet = (page.replace("{{summary}}", f"{s['passed']} of {s['total']} cases passed, "
-                                   f"{s['total'] - s['passed']} failed. Run when this server started: {s['ran']}.")
+                                   f"{s['total'] - s['passed']} failed. Last run on this server: {s['ran']}.")
                       .replace("{{rows}}", "".join(rows)).replace("{{limits}}", items(s["limits"]))
                       .replace("{{fixes}}", items(s["fixes"])))
         return _sheet
