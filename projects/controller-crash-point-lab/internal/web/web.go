@@ -95,7 +95,11 @@ type request struct {
 func read(w http.ResponseWriter, r *http.Request) (req request, s lab.Scenario, ok bool) {
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBody))
 	if err := dec.Decode(&req); err != nil {
-		refuse(w, http.StatusUnprocessableEntity, errors.New("the request is not the JSON this page sends, or it is too long"))
+		why := errors.New("the request is not the JSON this page sends")
+		if tooLong := (*http.MaxBytesError)(nil); errors.As(err, &tooLong) {
+			why = fmt.Errorf("the manifests are longer than %d KB", scenario.MaxBytes>>10)
+		}
+		refuse(w, http.StatusUnprocessableEntity, why)
 		return req, s, false
 	}
 	s, err := scenario.Parse(req.Manifests)

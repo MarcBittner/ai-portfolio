@@ -8,7 +8,7 @@
 
 A provider rents out physical servers as Kubernetes clusters, one customer after the other. If the
 program that moves the servers dies or freezes halfway, a new customer's machine can be wiped. This lab
-breaks that program at each step and shows which builds are safe to roll out.
+breaks that program at each write and shows which builds harm a customer.
 
 **Live demo: [controller-crash-point-lab-demo.tanglement.dev](https://controller-crash-point-lab-demo.tanglement.dev)**
 
@@ -41,7 +41,7 @@ Customers, servers and orders are invented, and the hardware is simulated. The c
 - **The in-memory API is held against a real one.** A test repeats 1,319 runs on a kube-apiserver with etcd and compares each cell. The limit: it uses a three-server change, not the page's samples.
 - **Harm is judged on the true state.** The checks read claims and servers directly, not the controller's status. The limit: one fault in each run. Two faults together are not tried.
 
-![A frozen leader wipes a server that has a new owner](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/controller-crash-point-lab/docs/detail.png)
+![All guards on: the gateway refuses the old leader's wipe](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/controller-crash-point-lab/docs/detail.png)
 
 ## Architecture
 
@@ -81,10 +81,10 @@ Then open http://localhost:8080. The `crashlab` line ends with exit code 1 when 
 ## Technical details
 
 - **Privacy:** there is no sign-in and no database. Finished grids stay in memory, at most 40, until others replace them. Do not paste real customer names.
-- **Size:** at most 8 Machines and 3 TenantClusters in a change, and one exploration at a time on the shared demo.
+- **Size:** at most 8 Machines and 3 TenantClusters in a change, and one grid at a time on the shared demo, so visitors may wait.
 - **Hand-worked tests:** `internal/lab/hand_test.go` holds a one-server change whose ten writes and harmful cells were worked out on paper.
+- **Random changes:** `internal/lab/random_test.go` tries 40 small random changes with all guards on and expects no harm. Not a proof.
 - **Old cache:** modelled as its worst case, a cache that stopped when the change began, for one round.
 - **Assumption:** the gateway learns of a new term before the new leader sends its first command.
-- **Left out:** draining workloads, etcd membership, network setup beyond one network for each customer, and version upgrades.
-- **Main choice:** trying each fault at each write, not random failures, which are harder to repeat.
+- **Left out:** draining workloads, etcd membership, network details and version upgrades.
 - **At ten times the size:** the grid grows with the square of the writes, so runs would be sampled.

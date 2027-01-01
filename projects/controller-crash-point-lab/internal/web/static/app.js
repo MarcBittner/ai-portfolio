@@ -35,6 +35,7 @@ const START = { claimFirst: true, versionCheck: true, fence: false, liveCheck: f
 let guards = { ...START }
 let sample = 'handover'
 let ran = ''        // the manifests behind the grid on the page
+let asked = null     // the manifests of the latest run asked for; null while a sample is loading
 let grid = null      // {writes, cost, cells: Map, report, others: {}}
 let story = null     // {cell, run, at}
 let job = null       // AbortController of the running exploration
@@ -46,7 +47,13 @@ const plural = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`
 // The old grid fades until the new one starts, so nobody reads it as the answer.
 function busy(yes) { document.querySelector('.work').classList.toggle('busy', yes) }
 
-function problem(text) { $('problem').hidden = !text; $('problem').textContent = text || '' }
+function problem(text) {
+  $('problem').hidden = !text
+  $('problem').textContent = text || ''
+  if (text) $('problem').scrollIntoView({ block: 'nearest' })
+}
+
+const inWords = e => e instanceof TypeError ? 'The lab could not be reached. Try again in a minute.' : e.message
 
 function remember() {
   const on = Object.keys(guards).filter(g => guards[g]).join(',')
@@ -74,26 +81,41 @@ async function loadSample(name) {
 }
 
 async function choose(name, text) {
+  job?.abort()
+  asked = null
   sample = name
   $('sample').value = name
   $('sample').querySelector('[value=own]').hidden = name !== 'own'
   $('about').textContent = ABOUT[name]
+  const mine = job = new AbortController()
+  busy(true)
   try {
     if (text == null) text = await loadSample(name)
-    if (sample !== name) return
-    $('manifests').value = text
-    await explore(text)
-  } catch (e) { problem(e.message) }
+    if (mine !== job) return
+  } catch (e) {
+    if (mine === job) failed(inWords(e))
+    return
+  }
+  $('manifests').value = text
+  await explore(text)
 }
 
 async function explore(text) {
   job?.abort()
   const mine = job = new AbortController()
+  asked = text
   problem('')
   closeStory()
   busy(true)
+  const queue = setTimeout(() => {
+    if (mine !== job) return
+    $('verdict').className = 'queue'
+    fill($('verdict'), el('h2', { textContent: 'Waiting for the lab…' }),
+      el('p', { textContent: 'It works out one grid at a time, and somebody else may be before you.' }))
+  }, 3000)
   try {
     const r = await fetch('api/explore', { method: 'POST', signal: mine.signal, body: JSON.stringify({ manifests: text, guards }) })
+    clearTimeout(queue)
     if (mine !== job) return
     busy(false)
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'The lab did not answer. Try again in a minute.')
@@ -115,19 +137,26 @@ async function explore(text) {
     }
     if (!done) throw new Error('The connection broke before the lab was done. Run it again.')
   } catch (e) {
+    clearTimeout(queue)
     if (e.name === 'AbortError' || mine !== job) return
-    failed(e instanceof TypeError ? 'The lab could not be reached. Try again in a minute.' : e.message)
+    failed(inWords(e))
   }
 }
 
 function failed(message) {
   busy(false)
   problem(message)
+  // The grid on the page stays, so the controls go back to what it shows.
   if (grid?.report) {
+    if (sample !== 'own') $('manifests').value = ran
     guards = { ...grid.guards }
     sample = $('sample').value = grid.sample
+    $('sample').querySelector('[value=own]').hidden = sample !== 'own'
     $('about').textContent = ABOUT[sample]
+    asked = ran
+    grid.stopped = true
     drawGuards()
+    drawVerdict()
     return
   }
   $('verdict').className = ''
@@ -146,11 +175,13 @@ function take(m) {
 function setGuard(name, value) {
   guards[name] = value
   drawGuards()
-  explore(ran || $('manifests').value)
+  if (asked !== null) explore(asked) // else the sample on its way will run with this guard
+  else if (!document.querySelector('.busy')) choose(sample)
 }
 
 function worth(name) {
   const o = grid?.others[name]
+  if (!o && grid?.stopped) return 'Not worked out: the lab stopped before it.'
   if (!o || !grid.report || grid.guards[name] !== guards[name]) return 'Working out what it is worth…'
   const now = grid.report.badRuns
   if (!guards[name]) {
@@ -264,7 +295,7 @@ async function openStory(cell) {
     pressed(cell, true)
     drawStory()
     $('story').scrollIntoView({ block: 'nearest', behavior: 'smooth' })
-  } catch (e) { if (mine === telling) problem(e instanceof TypeError ? 'The lab could not be reached. Try again in a minute.' : e.message) }
+  } catch (e) { if (mine === telling) problem(inWords(e)) }
 }
 
 function command(cell) {
@@ -310,8 +341,8 @@ function drawStops() {
   const off = Object.keys(GUARDS).filter(g => !grid.guards[g])
   const stops = off.filter(g => grid.others[g] && !grid.others[g].bad.includes(key))
   const known = off.every(g => grid.others[g])
-  box.replaceChildren(...(stops.length ? stops.map(g => el('button', { type: 'button', className: 'main', textContent: 'Turn on: ' + GUARDS[g][0], onclick: () => setGuard(g, true) }))
-    : [el('span', { className: 'small', textContent: known ? 'No single guard stops this run.' : 'Looking for the guard that stops this…' })]))
+  box.replaceChildren(...(stops.length ? stops.map(g => el('button', { type: 'button', className: 'main', textContent: 'Turn on: ' + GUARDS[g][0], onclick: () => { setGuard(g, true); $('verdict').scrollIntoView({ block: 'nearest' }) } }))
+    : [el('span', { className: 'small', textContent: known ? 'No single guard stops this run.' : grid.stopped ? 'The lab stopped before it found the guard that stops this.' : 'Looking for the guard that stops this…' })]))
 }
 
 function drawStep() {

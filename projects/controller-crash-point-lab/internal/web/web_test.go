@@ -120,7 +120,7 @@ func TestBadRequestsAreRefusedInWords(t *testing.T) {
 	}{
 		{"/api/explore", "text", "not the JSON"},
 		{"/api/explore", request{}, "at least one Machine"},
-		{"/api/explore", request{Manifests: strings.Repeat("a", 3*scenario.MaxBytes)}, "too long"},
+		{"/api/explore", request{Manifests: strings.Repeat("a", 3*scenario.MaxBytes)}, "the manifests are longer than 32 KB"},
 		{"/api/explore", request{Manifests: "a: ["}, "not valid YAML"},
 		{"/api/replay", request{Manifests: text, Guards: all}, "a write from 1 on"},
 		{"/api/replay", request{Manifests: text, Guards: all, Schedule: lab.Schedule{Write: 1, Fault: "flood"}}, "known fault"},

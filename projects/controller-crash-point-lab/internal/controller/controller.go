@@ -32,7 +32,7 @@ type Guards struct {
 	VersionCheck bool `json:"versionCheck"`
 	// Fence sends the leader term with each hardware command, so the gateway refuses an old leader.
 	Fence bool `json:"fence"`
-	// LiveCheck reads the claim from the API server, not from the cache, right before a wipe.
+	// LiveCheck reads the claim, owner and role, from the API server and not from the cache, right before a wipe.
 	LiveCheck bool `json:"liveCheck"`
 }
 
@@ -151,20 +151,24 @@ func (r *Reconciler) take(ctx context.Context, tc *v1alpha1.TenantCluster, mine,
 		role v1alpha1.Role
 		n    int
 	}{{v1alpha1.ControlPlane, tc.Spec.ControlPlanes}, {v1alpha1.Worker, tc.Spec.Workers}}
-	lacking := map[v1alpha1.Role]int{}
+	lacking, unserved := map[v1alpha1.Role]int{}, map[v1alpha1.Role]int{}
+	short := 0
 	for _, w := range want {
 		slots := held[w.role]
 		slices.SortStableFunc(slots, func(a, b slot) int { return cmp.Compare(rank(a), rank(b)) })
-		healthy, healthyUp, up := 0, 0, 0
-		for _, s := range slots {
+		healthy, keptUp, up, serving := 0, 0, 0, 0
+		for i, s := range slots {
 			if s.phase == metal.Running {
 				up++
+				if i < w.n {
+					keptUp++
+				}
+			}
+			if !s.m.Spec.Faulty || s.phase == metal.Running {
+				serving++
 			}
 			if !s.m.Spec.Faulty {
 				healthy++
-				if s.phase == metal.Running {
-					healthyUp++
-				}
 			}
 		}
 		for i, s := range slots {
@@ -173,7 +177,7 @@ func (r *Reconciler) take(ctx context.Context, tc *v1alpha1.TenantCluster, mine,
 				if err := r.prepare(ctx, tc, s.m); err != nil {
 					return 0, nil, 0, err
 				}
-			case i >= w.n && (healthyUp >= w.n || s.phase != metal.Running):
+			case i >= w.n && (keptUp == w.n || s.phase != metal.Running):
 				// A faulty server still serves, so it goes only once its replacement is up.
 				surplus = append(surplus, s.m)
 			}
@@ -181,11 +185,20 @@ func (r *Reconciler) take(ctx context.Context, tc *v1alpha1.TenantCluster, mine,
 		ready += min(up, w.n)
 		lacking[w.role] = max(0, w.n-healthy)
 		missing += lacking[w.role]
+		unserved[w.role] = max(0, w.n-serving)
+		short += unserved[w.role]
 	}
 
-	// All or nothing: two half-served clusters would wait for each other's servers for ever.
+	// All or nothing: two half-served clusters would wait for each other's servers for ever. Only a
+	// replacement may wait alone, because the faulty server still runs: the order comes first.
 	if missing > len(free) {
-		return ready, surplus, missing, nil
+		if short == 0 || short > len(free) {
+			return ready, surplus, missing, nil
+		}
+		lacking = unserved
+		missing -= short
+	} else {
+		missing = 0
 	}
 	for _, w := range want {
 		for range lacking[w.role] {
@@ -199,7 +212,7 @@ func (r *Reconciler) take(ctx context.Context, tc *v1alpha1.TenantCluster, mine,
 			}
 		}
 	}
-	return ready, surplus, 0, nil
+	return ready, surplus, missing, nil
 }
 
 func (r *Reconciler) claim(ctx context.Context, tc *v1alpha1.TenantCluster, m *v1alpha1.Machine, role v1alpha1.Role) error {
@@ -239,6 +252,9 @@ func (r *Reconciler) release(ctx context.Context, tc *v1alpha1.TenantCluster, ma
 			if now.Spec.ClaimRef == nil || now.Spec.ClaimRef.UID != tc.UID {
 				left--
 				continue
+			}
+			if now.Spec.ClaimRef.Role != m.Spec.ClaimRef.Role {
+				continue // given back and taken again since the cache was read: the next pass decides
 			}
 			m = &now
 		}

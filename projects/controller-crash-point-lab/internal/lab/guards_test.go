@@ -2,6 +2,7 @@ package lab
 
 import (
 	"context"
+	"fmt"
 	"testing"
 
 	"controller-crash-point-lab/internal/controller"
@@ -62,5 +63,46 @@ func TestALiveCheckDoesNotReplaceTheFence(t *testing.T) {
 	}
 	if len(run.Harms) != 0 || !refused {
 		t.Fatalf("the gateway should have refused the old leader: %+v", run)
+	}
+}
+
+// A repair that has to wait for a server must not hold up the server the customer ordered: the
+// faulty one still runs, so the one free server completes the order.
+func TestGrowingDoesNotWaitForARepair(t *testing.T) {
+	s := Scenario{
+		Machines: []Machine{{Name: "m01", Rack: "r1", Faulty: true}, {Name: "m02", Rack: "r2"}},
+		Clusters: []Cluster{{Name: "one", Spec: spec("larkspur", 1, 0), Then: "workers", Workers: 1}},
+	}
+	if r := explore(t, s, controller.AllGuards()); r.BadRuns != 0 {
+		t.Fatalf("%d of %d runs end in harm", r.BadRuns, r.Runs)
+	}
+}
+
+// m04 is given back as a worker and comes back to the same cluster as its control plane server. An
+// old cache still calls it a surplus worker, so the live check has to look at the role as well.
+func TestALiveCheckSeesThatAServerHasANewRole(t *testing.T) {
+	s := Scenario{
+		Machines: []Machine{{Name: "m01", Rack: "r1", Faulty: true}, {Name: "m02", Rack: "r2"}, {Name: "m03", Rack: "r3"}, {Name: "m04", Rack: "r2"}},
+		Clusters: []Cluster{{Name: "one", Spec: spec("larkspur", 1, 3), Then: "workers", Workers: 1}},
+	}
+	if r := explore(t, s, controller.AllGuards()); r.BadRuns != 0 {
+		t.Fatalf("%d of %d runs end in harm: %+v", r.BadRuns, r.Runs, r.Kinds)
+	}
+}
+
+// Two servers need repair and a crash leaves room for one replacement. Once that one runs, one of
+// the faulty servers has to go, or the cluster keeps more than it ordered.
+func TestAFaultyServerGoesWhenItsOwnReplacementRuns(t *testing.T) {
+	s := Scenario{
+		Clusters: []Cluster{
+			{Name: "one", Spec: spec("larkspur", 1, 2), Then: "keep"},
+			{Name: "two", Spec: spec("quillfin", 1, 0), Then: "workers", Workers: 1},
+		},
+	}
+	for i, rack := range []string{"r1", "r1", "r3", "r1", "r2", "r1"} {
+		s.Machines = append(s.Machines, Machine{Name: fmt.Sprintf("m%02d", i+1), Rack: rack, Faulty: i == 2 || i == 4})
+	}
+	if r := explore(t, s, controller.AllGuards()); r.BadRuns != 0 {
+		t.Fatalf("%d of %d runs end in harm: %+v", r.BadRuns, r.Runs, r.Kinds)
 	}
 }

@@ -94,4 +94,4 @@ footer a { color: var(--act); }
   td { padding: 1px; } td.w { min-width: 92px; padding: 2px 4px 2px 0; }
   td button { min-width: 0; padding: 0 1px; font-size: 11px; }
 }
-.busy > section { opacity: .35; }
+.busy > section:not(.queue) { opacity: .35; }
