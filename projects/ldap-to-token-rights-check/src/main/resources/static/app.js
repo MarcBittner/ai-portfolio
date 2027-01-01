@@ -113,7 +113,7 @@ function drawMap(map, upgrade) {
 function drawPieces(map) {
   $('pieces').replaceChildren(...map.pieces.map((piece) => {
     const notes = map.notes.filter((n) => n.piece === piece.name);
-    const seen = new Map(piece.marks.map((m) => [m.file, m]));
+    const seen = new Map([...piece.marks].reverse().map((m) => [m.file, m]));
     return el('li', {},
       el('div', {},
         el('h3', {}, piece.name, el('span', { class: `risk ${piece.risk}` }, `${piece.risk} risk`)),
@@ -136,6 +136,7 @@ const VERDICTS = {
   gains: ['+', 'GAINS: refused before, allowed after'],
   changed: ['!', 'refused both times, with a different answer'],
 };
+const money = (amount) => Number(amount).toLocaleString('en-US', { minimumFractionDigits: 2 });
 const said = (answer) => `${answer.status === '200' ? 'Allowed' : 'Refused'} (${answer.status}): ${answer.body}`;
 
 function groups(person) {
@@ -150,7 +151,7 @@ function detail(result, c) {
   const person = result.people.find((p) => p.name === c.person);
   const differs = !c.verdict.startsWith('same');
   return el('div', differs ? { class: 'diff' } : {},
-    el('p', {}, el('strong', {}, `${c.person}: ${c.action}${c.amount ? ` of ${c.amount}` : ''}. `), VERDICTS[c.verdict][1]),
+    el('p', {}, el('strong', {}, `${c.person}: ${c.action}${c.amount ? ` of ${money(c.amount)}` : ''}. `), VERDICTS[c.verdict][1]),
     el('p', { class: 'mono' }, c.request),
     el('div', { class: 'answers' },
       el('div', {}, el('strong', {}, 'Before (directory)'), el('br'), said(c.before)),
@@ -175,7 +176,7 @@ function drawResult(result) {
   const columns = [];
   const people = [];
   for (const c of result.cells) {
-    const column = c.amount ? `Pay ${Number(c.amount).toLocaleString('en-US', { minimumFractionDigits: 2 })}` : c.action;
+    const column = c.amount ? `Pay ${money(c.amount)}` : c.action;
     if (!columns.includes(column)) columns.push(column);
     if (!people.includes(c.person)) people.push(c.person);
   }
@@ -186,7 +187,7 @@ function drawResult(result) {
       ...result.cells.filter((c) => c.person === name).map((c) => el('td', { class: c.verdict },
         el('button', {
           type: 'button',
-          'aria-label': `${name}, ${c.action} ${c.amount || ''}: ${VERDICTS[c.verdict][1]}`,
+          'aria-label': `${name}, ${c.action}${c.amount ? ` of ${money(c.amount)}` : ''}: ${VERDICTS[c.verdict][1]}`,
           onclick: () => { chosen.replaceChildren(detail(result, c)); chosen.scrollIntoView({ block: 'nearest' }); },
         }, VERDICTS[c.verdict][0])))))));
 
@@ -266,13 +267,14 @@ function tour(next) {
 
 $('run').addEventListener('click', run);
 $('mapping').addEventListener('change', forget);
-$('upgrade').addEventListener('change', () => { forget(); loadMap(); });
+const show = () => loadMap().catch(() => { $('map-note').textContent = 'The map could not be loaded. Reload the page.'; });
+$('upgrade').addEventListener('change', () => { forget(); show(); });
 $('reset').addEventListener('click', () => {
   $('upgrade').value = 'ldap';
   $('mapping').value = 'listed';
   forget();
   tour(-1);
-  loadMap();
+  show();
   window.scrollTo(0, 0);
 });
 $('tour-start').addEventListener('click', () => tour(0));
@@ -284,4 +286,4 @@ document.querySelectorAll('footer [data-file]').forEach((b) => b.addEventListene
 $('upgrade').value = 'ldap';
 $('mapping').value = 'listed';
 choices();
-loadMap().catch(() => { $('map-note').textContent = 'The map could not be loaded. Reload the page.'; });
+show();

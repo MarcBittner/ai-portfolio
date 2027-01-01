@@ -29,14 +29,16 @@ button:focus-visible, select:focus-visible { outline: 3px solid #e8912d; outline
 table { border-collapse: collapse; font-size: 13px; }
 th, td { border: 1px solid var(--line); padding: 4px 6px; text-align: center; vertical-align: middle; }
 th[scope=row] { text-align: left; font-weight: 500; min-width: 130px; background: var(--card); }
-thead th { background: #eeebe3; font-weight: 600; vertical-align: bottom; overflow-wrap: anywhere; }
-#map { width: 100%; }
-#map thead th { max-width: 74px; font-size: 11.5px; }
+thead th { background: #eeebe3; font-weight: 600; vertical-align: bottom; }
+#map { width: 100%; min-width: 760px; }
+#map thead th { font-size: 11.5px; }
+#map tbody th[scope=row] { min-width: 120px; max-width: 150px; }
+#map .part th { white-space: nowrap; }
 #map .part th { background: #eeebe3; text-align: left; font-weight: 700; }
 #map tr.reached th[scope=row] { border-left: 5px solid var(--reach); background: var(--reach-bg); }
 .tag { display: inline-block; font-size: 11.5px; font-weight: 700; border-radius: 4px; padding: 0 6px; margin-left: 6px; background: var(--reach-bg); color: var(--reach); border: 1px solid var(--reach); }
 .tag.missing { background: var(--stop); color: #fff; border-color: var(--stop); }
-button.ref { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 1px 5px; margin: 1px; border-radius: 4px; color: var(--go); overflow-wrap: anywhere; }
+button.ref { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 1px 5px; margin: 1px; border-radius: 4px; color: var(--go); white-space: nowrap; }
 button.ref.hit { background: var(--reach-bg); border-color: var(--reach); color: var(--reach); }
 #not-read ul { margin: 4px 0 0; padding-left: 18px; }
 #pieces { padding: 0; margin: 0; list-style: none; counter-reset: piece; }
@@ -60,7 +62,7 @@ button.ref.hit { background: var(--reach-bg); border-color: var(--reach); color:
 #grid .same-allowed button { background: var(--ok-bg); color: var(--ok); }
 #grid .same-refused button { background: #f1f0ec; color: var(--soft); }
 #grid .loses button, #grid .gains button, #grid .changed button { background: var(--stop); color: #fff; }
-#grid thead th { font-size: 11px; max-width: 70px; }
+#grid thead th { font-size: 11px; min-width: 52px; }
 footer { max-width: 1240px; margin: 0 auto; padding: 0 16px 120px; font-size: 13px; color: var(--soft); }
 footer button.link { font-size: 13px; }
 dialog { width: min(860px, 94vw); max-height: 86vh; padding: 0; border: 1px solid var(--ink); border-radius: 10px; }

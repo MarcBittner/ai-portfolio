@@ -224,7 +224,7 @@ public final class Server implements AutoCloseable {
         exchange.getResponseHeaders().set("x-content-type-options", "nosniff");
         exchange.getResponseHeaders().set("cache-control", "no-store");
         exchange.getResponseHeaders().set("content-security-policy",
-                "default-src 'self'; base-uri 'none'; form-action 'none'");
+                "default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'");
         exchange.sendResponseHeaders(status, body.length);
         exchange.getResponseBody().write(body);
     }
