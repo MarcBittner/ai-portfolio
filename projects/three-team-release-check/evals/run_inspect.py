@@ -7,7 +7,8 @@ import re
 import shutil
 from pathlib import Path
 
-from inspect_ai import Epochs, Task, eval as inspect_eval
+from inspect_ai import Epochs, Task
+from inspect_ai import eval as inspect_eval
 from inspect_ai.dataset import Sample
 from inspect_ai.log._samples import sample_active
 from inspect_ai.model import ModelAPI, ModelOutput, get_model, modelapi
@@ -23,8 +24,8 @@ VERSIONS = {"claims": ["v1", "v2", "v3", "v4"], "letters": ["v1", "v2"], "parts"
 def recorded(name, run):
     text = (DATA / "recordings" / f"{name}-run{run}.txt").read_text()
     if "### L1" in text and not name.startswith("grade-"):
-        return {k: v.strip() for k, v in re.findall(r"^### (L\d+)\s*\n(.*?)(?=^### |\Z)", text, re.M | re.S)}
-    return {k: v.strip() for k, v in re.findall(r"^([CPL]\d+):(.*)$", text, re.M)}
+        return {k: v.strip() for k, v in re.findall(r"^### (L\d+)\s*\n(.*?)(?=^### |\Z)", text, re.MULTILINE | re.DOTALL)}
+    return {k: v.strip() for k, v in re.findall(r"^([CPL]\d+):(.*)$", text, re.MULTILINE)}
 
 
 class Playback(ModelAPI):
