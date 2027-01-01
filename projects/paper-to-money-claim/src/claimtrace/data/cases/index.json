@@ -1,0 +1,146 @@
+[
+ {
+  "id": "maple-court",
+  "kind": "deposit",
+  "title": "Maple Court: deposit came back short",
+  "names": {
+   "tenant": "Robin Sample",
+   "landlord": "Example Rentals",
+   "unit": "14 Maple Court, Unit 3"
+  },
+  "papers": [
+   {
+    "file": "move-out-letter.pdf",
+    "title": "Move-out letter"
+   },
+   {
+    "file": "deposit-receipt.pdf",
+    "title": "Deposit receipt"
+   },
+   {
+    "file": "deduction-list.pdf",
+    "title": "List of deductions"
+   }
+  ]
+ },
+ {
+  "id": "card-double",
+  "kind": "card",
+  "title": "Card statement with two identical charges",
+  "names": {
+   "tenant": "Jordan Sample",
+   "issuer": "Sample Bank Card Services",
+   "merchant": "BRIGHTWAY FITNESS"
+  },
+  "papers": [
+   {
+    "file": "statement.pdf",
+    "title": "Card statement"
+   },
+   {
+    "file": "dispute-letter.pdf",
+    "title": "Dispute letter"
+   },
+   {
+    "file": "delivery-record.pdf",
+    "title": "Delivery record"
+   }
+  ]
+ },
+ {
+  "id": "birch-lane",
+  "kind": "deposit",
+  "title": "Birch Lane: a cleaning charge after move-out",
+  "names": {
+   "tenant": "Casey Sample",
+   "landlord": "Placeholder Property Care",
+   "unit": "8 Birch Lane"
+  },
+  "papers": [
+   {
+    "file": "move-out-letter.pdf",
+    "title": "Move-out letter"
+   },
+   {
+    "file": "deposit-receipt.pdf",
+    "title": "Deposit receipt"
+   },
+   {
+    "file": "deduction-list.pdf",
+    "title": "List of deductions"
+   }
+  ]
+ },
+ {
+  "id": "card-late",
+  "kind": "card",
+  "title": "Card dispute sent in the spring",
+  "names": {
+   "tenant": "Avery Sample",
+   "issuer": "Demo Credit Union Card",
+   "merchant": "NORTHSIDE HARDWARE"
+  },
+  "papers": [
+   {
+    "file": "statement.pdf",
+    "title": "Card statement"
+   },
+   {
+    "file": "dispute-letter.pdf",
+    "title": "Dispute letter"
+   },
+   {
+    "file": "delivery-record.pdf",
+    "title": "Delivery record"
+   }
+  ]
+ },
+ {
+  "id": "coffee-stain",
+  "kind": "deposit",
+  "title": "Willow Way: a letter with a coffee stain",
+  "names": {
+   "tenant": "Morgan Sample",
+   "landlord": "Example Rentals",
+   "unit": "77 Willow Way"
+  },
+  "papers": [
+   {
+    "file": "move-out-letter.pdf",
+    "title": "Move-out letter"
+   },
+   {
+    "file": "deposit-receipt.pdf",
+    "title": "Deposit receipt"
+   },
+   {
+    "file": "deduction-list.pdf",
+    "title": "List of deductions"
+   }
+  ]
+ },
+ {
+  "id": "aspen-row",
+  "kind": "deposit",
+  "title": "Aspen Row: a list on the last day",
+  "names": {
+   "tenant": "Riley Sample",
+   "landlord": "Placeholder Property Care",
+   "unit": "3 Aspen Row"
+  },
+  "papers": [
+   {
+    "file": "move-out-letter.pdf",
+    "title": "Move-out letter"
+   },
+   {
+    "file": "deposit-receipt.pdf",
+    "title": "Deposit receipt"
+   },
+   {
+    "file": "deduction-list.pdf",
+    "title": "List of deductions"
+   }
+  ]
+ }
+]
