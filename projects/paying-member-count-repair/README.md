@@ -1,6 +1,6 @@
 # Three member counts, and where to repair them
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://paying-member-count-repair-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://paying-member-count-repair.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -11,7 +11,7 @@
 Three tools give three counts of paying members, and whoever heads data must explain why. This
 app walks from one count to another, person by person, and shows what each repair changes.
 
-**Live demo: [paying-member-count-repair-demo.tanglement.dev](https://paying-member-count-repair-demo.tanglement.dev)**
+**Live demo: [paying-member-count-repair.demo.tanglement.ai](https://paying-member-count-repair.demo.tanglement.ai)**
 
 The legal help service, its members, its test and all figures are made up.
 
@@ -48,12 +48,12 @@ The legal help service, its members, its test and all figures are made up.
 
 ## Who runs it this way
 
-Design sources. **They could not be opened while this demo was built.**
+Design sources, opened 2027-01-01.
 
 - Doubles and insert_id: <https://amplitude.com/docs/apis/analytics/http-v2>
 - A written event plan: <https://amplitude.com/docs/data/data-planning-playbook>
 - Tests, unit tests, contracts and metrics in dbt: <https://docs.getdbt.com/docs/build/data-tests>, <https://docs.getdbt.com/docs/build/unit-tests>, <https://docs.getdbt.com/docs/mesh/govern/model-contracts>, <https://docs.getdbt.com/docs/build/metrics-overview>
-- The split check: <https://amplitude.com/docs/feature-experiment/troubleshooting/sample-ratio-mismatch>
+- The split check (Amplitude runs a sequential chi-squared test at alpha 0.01; this demo runs the plain one): <https://amplitude.com/docs/feature-experiment/troubleshooting/sample-ratio-mismatch>
 - Faulty logging as a cause of bad tests: <https://exp-platform.com/Documents/2019_KDDFabijanGupchupFuptaOmhoverVermeerDmitriev.pdf>
 - Policy tags on a column: <https://docs.cloud.google.com/bigquery/docs/column-level-security-intro>
 

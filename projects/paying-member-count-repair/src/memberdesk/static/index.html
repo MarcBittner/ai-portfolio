@@ -27,7 +27,8 @@ button.link{border:0;padding:0;background:none;text-decoration:underline;text-al
 .box{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:.9rem}
 th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th.n{text-align:right}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 tr.stop td{font-weight:600;background:var(--wash)}
 .track{position:relative;height:9px;margin-top:5px;background:var(--wash)}
 .bar{position:absolute;top:0;bottom:0;min-width:2px;background:var(--ink)}
@@ -76,10 +77,10 @@ summary{cursor:pointer;font-weight:600}
 
     <section id="repair">
       <h2>Where do we fix it?</h2>
-      <div id="choices"></div>
       <p class="verdict" id="now" aria-live="polite"></p>
+      <div id="choices"></div>
       <h2>400 made-up tests, each repair, the same rule</h2>
-      <p class="soft">In 200 the new checkout brings no more paying members. In 200 it brings 12 in 100 visitors instead of 10. Drawn as counts of people from a fixed seed.</p>
+      <p class="soft">In 200 the new checkout brings no more paying members. In 200 it brings 12 in 100 visitors instead of 10. Each test has its own share of refused cards, 0.5 to 4 in 100. Drawn as counts of people from a fixed seed.</p>
       <div class="box"><table id="four"></table></div>
       <p class="soft">No row is perfect. The test calls luck a difference 5 times in 100, about half of those in favor of the new page. It was sized (<span id="size"></span> visitors each) to find that gain 4 times in 5, so it misses about 1 in 5.
         The warehouse and source rows are equal because both count paid bills. The chart row rarely misses a gain only because refused cards push the new page up.</p>
@@ -94,7 +95,7 @@ summary{cursor:pointer;font-weight:600}
       </details>
     </section>
 
-    <p class="soft">The warehouse figures and the steps come from SQL that dbt compiled, committed beside the dbt project. The analytics and marketing tools' own counts are made by a small stand-in.
+    <p class="soft">The warehouse figures and the steps come from SQL that dbt compiled, committed beside the dbt project; a test fails when the two differ. The analytics and marketing tools' own counts are made by a small stand-in.
       Amplitude, Snowflake, Databricks and BigQuery do not run here. All people and figures are made up.</p>
     <button id="reset">Reset sample data</button>
   </div>
@@ -136,7 +137,7 @@ function walk(d) {
   let at = top.value, rows = "", stopShown = false;
   for (const [i, s] of d.walk.steps.entries()) {
     const to = at + s.change;
-    const who = s.id === "sent_twice" ? `${num(s.persons)} people sent extra messages` : "";
+    const who = s.id === "sent_twice" ? `${num(s.persons)} people sent extra messages, each with a new insert_id (the mark the tool uses to drop doubles), so it kept them all` : "";
     rows += `<tr><td>${esc(s.label)}${bar(at, to, s.change > 0 ? "up" : "")}<div class="soft">${who}</div><button class="link" data-step="${i}" aria-expanded="false">Show 3 people</button></td><td class="n">${signed(s.change)}</td><td class="n">${num(s.persons)}</td></tr>
       <tr hidden id="people${i}"><td colspan="3"><div class="people">${s.people.map(p =>
         `<div class="person"><b>${esc(p.label)}</b><ol>${p.events.map(e => `<li>${esc(e.when)}: ${esc(e.what)}</li>`).join("")}</ol></div>`).join("")}</div></td></tr>`;
@@ -157,7 +158,7 @@ function test(d) {
   $("verdict").textContent = sentence(t.shown, "Read today");
   if (current === "source") $("verdict").textContent = sentence(t.shown, "Read after the repair");
   let text = `Visitors who ${basis[current]}: current ${t.shown.current_rate}%, new ${t.shown.new_rate}%.`;
-  if (current === "chart") text += " Counting each person once moves nothing here: the test already did. The new page also sends the message when a card is refused.";
+  if (current === "chart") text += " Counting each person once moves nothing here: the test already counted each person once. The new page also sends the message when a card is refused.";
   if (t.warehouse) text += ` ${sentence(t.warehouse, "Read in the warehouse instead")} Paid first bills: current ${t.warehouse.current_rate}%, new ${t.warehouse.new_rate}%.`;
   $("readings").textContent = text;
   $("split").textContent = `Split check: ${num(t.split.current)} and ${num(t.split.new)} visitors against a planned half and half: ${t.split.passes ? "passes" : "fails"} (p = ${t.split.p}; above 0.01 passes). People trust this check, and it cannot catch the fault: the visitors are split fairly, the message is wrong.`;
@@ -169,7 +170,7 @@ function test(d) {
 function rest(d) {
   $("size").textContent = num(d.test.planned);
   const names = { chart: "In the chart", warehouse: "In the warehouse (test read there)", source: "At the source" };
-  $("four").innerHTML = `<tr><th>Repair</th><th class="n">said ship although<br>nothing was gained</th><th class="n">missed a<br>real gain</th></tr>` +
+  $("four").innerHTML = `<tr><th>Repair</th><th class="n">said ship although nothing was gained</th><th class="n">missed a real gain</th></tr>` +
     d.four_hundred.map(r => `<tr><td>${names[r.repair]}</td><td class="n">${r.false_ship} of ${r.of}</td><td class="n">${r.missed} of ${r.of}</td></tr>`).join("");
   $("leaks").innerHTML = `<tr><th>In the raw event</th><th>Analysts see</th></tr>` +
     d.leaks.planted.map(l => `<tr><td class="leak">${esc(l.sent)}<br>${esc(l.name)}</td><td>${esc(l.analyst_sees)}</td></tr>`).join("");
