@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which trends are worth making a toy for?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/page.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="made">Made-up toy maker, trends, posts, sales, costs and people.</p>
+    <h1>Which trends are worth making a toy for?</h1>
+    <p class="lead"><b>In:</b> this week’s 14 candidate trends: posts, searches, online shop ranks and store sales.
+      <b>Out:</b> the few worth a toy, with proof, cost and shelf date, on one page for the chief executive.</p>
+    <button id="check" class="primary">Check this morning’s trends</button>
+  </header>
+
+  <p id="error" role="alert" hidden></p>
+  <h2 id="sentence" aria-live="polite" hidden></h2>
+  <p id="date" class="small" hidden></p>
+
+  <fieldset id="choice">
+    <legend>How much proof before a trend goes on the page?</legend>
+    <label><input type="radio" name="level" value="1"> People are posting</label>
+    <label><input type="radio" name="level" value="2"> Posting and searching</label>
+    <label><input type="radio" name="level" value="3" checked> Posting, searching and first sales</label>
+  </fieldset>
+
+  <div id="result" hidden>
+    <div id="counted"></div>
+    <div id="cards"></div>
+    <p id="empty" class="empty" hidden></p>
+    <p id="more" class="small" hidden></p>
+    <section id="loud"></section>
+    <details id="waiting"><summary></summary><ul></ul></details>
+    <div class="actions">
+      <button id="copy">Copy the page for nine o’clock</button>
+      <span id="copied" role="status"></span>
+    </div>
+    <textarea id="text" rows="12" readonly hidden aria-label="The page as text"></textarea>
+    <footer>
+      <p id="model"></p>
+      <p>The past trends are invented, so the counts show that the method works as written, not how well it would do in a real market.
+        Paid and gifted posts are known only when they say so; an untold one is missed. Posts from children’s accounts are left out.
+        Nothing here is live, nothing is sent, and no toy here has been tested.</p>
+      <button id="reset">Reset sample data</button>
+    </footer>
+  </div>
+</main>
+<div id="tour" hidden><span></span><button id="skip">Close the tour</button></div>
+<script src="/static/page.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "note": "Every length, price and date in this file is made up.",
+  "morning": "2027-01-04",
+  "weeks_to_shelf": {"design": 3, "tools": {"paper": 1, "sewn": 2, "moulded": 7},
+                     "lab_test": 3, "production": 6, "sea": 5, "into_shops": 1},
+  "factory_closed": {"from": "2027-02-01", "to": "2027-02-21"},
+  "typical_weeks_to_shelf": 24,
+  "similar": {"weeks_compared": 8, "distance": 0.14, "age_slack": 2, "needed": 15}
+}
