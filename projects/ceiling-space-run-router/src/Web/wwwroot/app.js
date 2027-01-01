@@ -106,15 +106,16 @@ function showSchedule() {
     drawingImage.addEventListener("load", paint, { once: true });
     const pick = el("select", null, { ariaLabel: `${row.tag} ${field.name}` });
     pick.append(option("", "Type the size"), ...field.allowed.map(v => option(v, `${v} in`)));
-    const guess = Number(field.value ?? field.seen);
-    if (field.allowed.includes(guess)) pick.value = guess;
+    // A guess is preselected only where the size was read surely and just the tag was not.
+    if (field.value != null) pick.value = field.value;
     const use = el("button", "Use this size", { type: "button" });
     use.onclick = () => {
       if (!pick.value) { pick.focus(); note.textContent = "Choose a size first."; return; }
       wanted.typed[field.key] = Number(pick.value);
       route();
     };
-    const note = el("span", field.seen ? `Read as “${field.seen}”, not sure enough.` : "Nothing could be read.");
+    const note = el("span", field.value != null ? "The run's tag could not be read. Check the row, then confirm."
+      : field.seen ? `Read as “${field.seen}”, not sure enough. Look at the cut-out.` : "Nothing could be read.");
     div.append(el("b", `${row.tag} ${field.name}`), cut, note, pick, use);
     return div;
   }));
