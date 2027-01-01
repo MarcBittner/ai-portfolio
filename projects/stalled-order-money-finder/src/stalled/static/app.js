@@ -50,15 +50,15 @@ function showBoard() {
   const top = board.most_money;
   const many = board.most_people;
   $("money-step").textContent = top.name;
-  $("money-sum").textContent = `${money(top.money)} · ${top.people} orders`;
+  $("money-sum").textContent = `${money(top.money)} · ${top.people} people`;
   $("people-step").textContent = many.name;
   $("people-sum").textContent = `${many.people} people · ${money(many.money)}`;
   const s = board.suspect;
   const cleared = s.gap_same_mix < 0.03;
   $("why").replaceChildren(
     el("b", "Why: "),
-    `${board.reason.text} on ${board.reason.count} of those ${top.people}. `,
-    cleared ? `"Paperwork" is the doctor's signed order for the supplies. ${s.channel} looks like the cause, but is not.`
+    `${board.reason.text} on ${board.reason.count} of those ${top.people}, more than any other reason. `,
+    cleared ? `"Paperwork" is the doctor's signed order for the supplies. One sales channel, ${s.channel}, looks worse, but only because of which insurers its orders have.`
       : `${s.channel} also does worse.`,
   );
   $("steps").replaceChildren(...board.steps.map((x) =>
@@ -93,6 +93,7 @@ function showBoard() {
     `${m.said_unclear_rightly} of the right answers were "not clear" for a note that gives no reason. ` +
     `A word-matching rule got ${m.word_rule_right} right.`;
   $("misses").replaceChildren(...m.misses.map((x) => el("li", `"${x.note}" is ${x.label}; the model said ${x.model}.`)));
+  $("to-save").textContent = `${board.saveable.length} of those ${top.people} orders can still be saved.`;
   $("prepare").disabled = false;
 }
 
@@ -176,6 +177,7 @@ $("prepare").onclick = async () => {
     }
     $("error").hidden = true;
     $("requests").hidden = false;
+    $("reset").hidden = false;
     $("requests").scrollIntoView();
     if (step === 1) tourGo(2);
     else tourPaint();
@@ -209,7 +211,7 @@ async function start() {
   struck.clear();
   sent = false;
   $("prepare").disabled = true;
-  $("requests").hidden = $("result").hidden = $("error").hidden = true;
+  $("requests").hidden = $("result").hidden = $("error").hidden = $("reset").hidden = true;
   $("letters").replaceChildren();
   closeTour();
   try {

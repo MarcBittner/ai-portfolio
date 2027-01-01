@@ -34,7 +34,7 @@ All orders, notes and replies are made up.
 | Requests | Approve or strike each one. Nothing is sent |
 | Four made-up weeks | Half go out in week 1, half in week 3, by lot |
 | Orders still to save | Money, missing item, days waiting and note |
-| Show me in 4 steps | A short tour |
+| Take the short tour | Four steps |
 
 ## Who runs it this way
 

@@ -11,8 +11,9 @@
 <main>
 <header id="first">
   <h1>Where do we lose the most money, and why?</h1>
-  <p class="lead">For medical supplies sent to people at home. <b>In:</b> 600 made-up orders with the date of each step.
-  <b>Out:</b> the step that loses the most money, its reason, and the orders still to save.</p>
+  <p class="lead">For medical supplies sent to people at home. <b>In:</b> 600 made-up orders, one per person, with the date of each step.
+  <b>Out:</b> the step that loses
+  the most money (the value of shipments that never happened), its reason, and how many orders can still be saved.</p>
   <div class="cards">
     <div class="card hot"><span>Most money lost</span><strong id="money-step">Counting…</strong>
       <em id="money-sum"></em></div>
@@ -21,10 +22,11 @@
   </div>
   <p id="why" class="why"></p>
   <button id="prepare" class="primary" disabled>Prepare the requests</button>
-  <p class="small">A short note to each doctor's office naming what is missing. You approve each one. Nothing is sent for real.</p>
+  <p class="small"><b id="to-save"></b> A short note to each doctor's office names what is missing. You approve each one.
+  Nothing is sent for real.</p>
   <div class="row minor">
-    <button id="reset">Reset sample data</button>
-    <button id="tour-open">Show me in 4 steps</button>
+    <button id="reset" hidden>Reset sample data</button>
+    <button id="tour-open">Take the short tour</button>
   </div>
   <p id="error" class="error" role="alert" hidden></p>
 </header>
