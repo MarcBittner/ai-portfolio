@@ -11,10 +11,11 @@
 <main>
   <header>
     <h1>Is the slow client portal an incident, and whose?</h1>
-    <p class="lead">Advisors say the portal is slow. Pick a half hour of request records
-      (one line each time a service answers a request).</p>
-    <p class="lead"><b>You get:</b> incident (a fault bad enough to wake someone) or not, the promise to advisors being broken, where it starts,
-      who owns it, and a one-page report.</p>
+    <p class="lead">A firm's financial advisors say the website they work in, its client portal, is slow.
+      Pick a half hour of request records (one line each time one of the five services behind it,
+      such as sign-in or trading orders, answers).</p>
+    <p class="lead"><b>You get:</b> incident (a fault bad enough to wake someone) or not, which promise on
+      speed and errors is being broken, which service it starts in, who owns it, and a one-page report.</p>
     <form id="ask">
       <label for="halfhour">Half hour to check</label>
       <select id="halfhour"></select>
@@ -70,13 +71,13 @@
     <h2>How far to trust it</h2>
     <p id="score">Counting the labelled half hours…</p>
     <details>
-      <summary>See all of them</summary>
+      <summary>See all 40 half hours</summary>
       <div class="scroll"><table id="cases"></table></div>
     </details>
   </section>
 
   <footer>
-    <button type="button" id="reset">Reset sample data</button>
+    <button type="button" id="reset">Start over</button>
   </footer>
 </main>
 

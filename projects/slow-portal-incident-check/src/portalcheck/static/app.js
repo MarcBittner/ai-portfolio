@@ -182,10 +182,11 @@ async function score() {
       setTimeout(score, 1000);
       return;
     }
-    $("score").textContent = `${s.total} made-up half hours had their answer written down first. `
-      + `The rules got ${s.right} right, missed ${s.missed} incident${s.missed === 1 ? "" : "s"} and woke someone `
-      + `for nothing ${s.woken} time${s.woken === 1 ? "" : "s"}. They named the right starting service for `
-      + `${s.origin_right} of ${s.incidents} real incidents. The same author wrote the cases and the rules.`;
+    $("score").textContent = `${s.total} made-up half hours had their right answer written down first, 20 of them incidents. `
+      + `The fixed rules in the code got ${s.right} right, missed ${s.missed} incident${s.missed === 1 ? "" : "s"} and woke someone `
+      + `for nothing ${s.woken} time${s.woken === 1 ? "" : "s"}. They pointed at the right starting service in `
+      + `${s.origin_right} of the ${s.incidents} incidents, counting any they did not wake anyone for. `
+      + `The same author wrote the cases and the rules.`;
     const head = el("tr");
     ["What happened", "Incident?", "Rules said"].forEach((t) => head.append(el("th", t)));
     $("cases").replaceChildren(head, ...s.cases.map((c) => {
