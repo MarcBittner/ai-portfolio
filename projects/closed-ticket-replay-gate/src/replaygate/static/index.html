@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Closed-ticket replay: which replies may go out without a person?</title>
+<meta name="description" content="Replay a support automation on closed tickets, find the exceptions it missed, and decide who sends each reply.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230a5a73'/%3E%3Cpath d='M4 5h8M4 8h5M4 11h3' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <strong class="brand">Closed-ticket replay</strong>
+  <span class="grow" id="source"></span>
+  <button id="own" type="button">Use my own tickets</button>
+  <button id="reset" type="button">Reset sample data</button>
+</header>
+<main>
+  <h1>Which replies may your support automation send without a person?</h1>
+  <p class="lead">For the person who builds support automations. Your process map is replayed on tickets that agents have already closed. You see where it would have
+  answered wrongly, which exception it is missing, and who should press send for each step.</p>
+  <nav id="tabs" aria-label="Parts of the tool"></nav>
+  <div id="note" role="alert"></div>
+  <div id="view" aria-live="polite"><p>Replaying the closed tickets…</p></div>
+</main>
+<noscript><p class="lead">This tool needs JavaScript.</p></noscript>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>
