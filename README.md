@@ -2698,6 +2698,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 2493 | **supplier-agent-identity-check** | A bakery's ordering program is about to send an order to a supplier's program. Is it really the supplier's? | FastAPI · UI | [open ↗](https://supplier-agent-identity-check.demo.tanglement.ai) | [README](projects/supplier-agent-identity-check/README.md) |
 | 2494 | **three-team-release-check** | A manager has three teams that each want to put a new AI version to work today. A higher total score can hide that one kind of request now goes wrong. | FastAPI · UI | [open ↗](https://three-team-release-check.demo.tanglement.ai) | [README](projects/three-team-release-check/README.md) |
 | 2495 | **winning-test-group-check** | A new app version can win on average and still lose users in one group. This page checks twelve groups and says for each: release, stop, or keep testing. | Python · UI | [open ↗](https://winning-test-group-check.demo.tanglement.ai) | [README](projects/winning-test-group-check/README.md) |
+| 2496 | **builder-payment-bill-trace** | A builder asks for the next payment of a construction loan. The papers agree with each other, yet one bill was already paid for the builder's other house. | FastAPI · SQL · UI | [open ↗](https://builder-payment-bill-trace.demo.tanglement.ai) | [README](projects/builder-payment-bill-trace/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
