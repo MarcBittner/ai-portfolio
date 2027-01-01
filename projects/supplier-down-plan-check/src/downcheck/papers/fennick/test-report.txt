@@ -1,0 +1,5 @@
+Fennick Voice: recovery test report (made up)
+Dated: 2025-06-10
+Exercise: loss of the main site, switch to the recovery site.
+Result: phone service restored after 6 hours.
+Signed off by the operations lead.

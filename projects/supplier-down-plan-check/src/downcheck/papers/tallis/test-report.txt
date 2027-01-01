@@ -1,0 +1,5 @@
+Tallis Card Services: recovery test report (made up)
+Dated: 2026-05-20
+Exercise: loss of the main site, switch to the recovery site.
+Result: card approval restored after 11 hours.
+Signed off by the operations lead.

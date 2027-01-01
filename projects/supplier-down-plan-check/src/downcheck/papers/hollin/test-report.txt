@@ -1,0 +1,5 @@
+Hollin Payments: recovery test report (made up)
+Dated: 2026-11-30
+Exercise: loss of the main site, switch to the recovery site.
+Result: payment sending restored after 9 hours.
+Signed off by the operations lead.

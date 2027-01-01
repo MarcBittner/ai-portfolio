@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A supplier fails tonight: does the plan hold?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>A supplier fails tonight. Does the bank's plan hold?</h1>
+    <p>A small made-up bank relies on eight outside firms. <b>You pick one that fails.</b> You get the bank
+      services that stop, in order, and whether each comes back before customers are hurt.</p>
+  </header>
+  <form id="ask">
+    <label for="supplier">Which firm fails?</label>
+    <div class="row">
+      <select id="supplier" required></select>
+      <button>Show what stops</button>
+    </div>
+  </form>
+  <p class="quiet">All firms and papers are made up. <a href="#" id="tour-start">Take the 4-step tour</a></p>
+  <p id="error" class="error" role="alert" hidden></p>
+
+  <div id="answer" hidden>
+    <section id="verdict"></section>
+    <section id="shared"></section>
+    <section>
+      <h2>What stops, in order</h2>
+      <p class="quiet">Hours are counted from the moment of failure (h = hours). "Last test" is how long the
+        supplier really needed when it rehearsed losing its site. Open a row to see the lines of the papers.</p>
+      <div class="scroll"><table id="services"></table></div>
+      <p class="quiet" id="unchecked"></p>
+    </section>
+
+    <section id="decide">
+      <h2>Take one decision</h2>
+      <p id="nothing" class="quiet" hidden>The plan holds here, so there is nothing to decide.
+        Choose another firm above.</p>
+      <form id="decision">
+        <fieldset>
+          <legend class="sr">Decision</legend>
+          <label class="choice"><input type="radio" name="kind" value="accept"> Accept the risk until a date</label>
+          <label class="choice"><input type="radio" name="kind" value="test"> Demand a new recovery test</label>
+          <label class="choice"><input type="radio" name="kind" value="second"> Prepare a second supplier</label>
+        </fieldset>
+        <div class="field" data-for="accept test"><label for="until">End date or due date</label>
+          <input type="date" id="until" value="2027-06-30"></div>
+        <div class="field" data-for="accept"><label for="reason">Reason (200 characters at most)</label>
+          <input id="reason" maxlength="200" value="Cards still work at cash machines."></div>
+        <div class="field" data-for="second"><label for="candidate">Second supplier</label>
+          <select id="candidate"></select></div>
+        <button>Put it in the report</button>
+        <p id="refused" class="error" role="alert" hidden></p>
+      </form>
+    </section>
+
+    <section id="clock">
+      <h2>Must the supervisor be told?</h2>
+      <p>A US rule gives a bank 36 hours to tell its supervisor (the government agency that examines it), counted
+        from when the bank determines that a serious computer incident has occurred. A supplier failing is not
+        always one. <a href="https://www.law.cornell.edu/cfr/text/12/304.23" rel="noopener">The rule, 12 CFR 304.23</a>
+        and <a href="https://www.law.cornell.edu/cfr/text/12/304.22" rel="noopener">what counts, 304.22</a>.</p>
+      <form id="determine">
+        <fieldset>
+          <legend>Has the bank determined that this is such an incident?</legend>
+          <label class="choice"><input type="radio" name="determined" value="no" checked> Not yet</label>
+          <label class="choice"><input type="radio" name="determined" value="yes"> Yes, at this time:</label>
+        </fieldset>
+        <label class="sr" for="at">Time of the determination</label>
+        <input type="datetime-local" id="at" value="2027-01-15T23:40">
+        <button>Set the clock</button>
+      </form>
+      <p id="deadline"></p>
+    </section>
+
+    <section id="report"></section>
+    <section>
+      <h2>The papers behind this</h2>
+      <div id="papers"></div>
+    </section>
+    <p class="row"><button type="button" id="reset" class="plain">Reset sample data</button></p>
+    <p class="quiet" id="cases"></p>
+  </div>
+</main>
+<aside id="tour" hidden aria-live="polite">
+  <p id="tour-text"></p>
+  <button type="button" id="tour-next"></button>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,423 @@
+[
+ {
+  "title": "Core account system fails",
+  "request": {
+   "supplier": "Ledgerline Core"
+  },
+  "expect": {
+   "stops": [
+    "Balances kept up to date",
+    "Sending wire transfers",
+    "Card payments at shops"
+   ],
+   "holds": true,
+   "at": null,
+   "also": []
+  }
+ },
+ {
+  "title": "Card processor fails",
+  "request": {
+   "supplier": "Tallis Card Services"
+  },
+  "expect": {
+   "stops": [
+    "Cash from cash machines",
+    "Card payments at shops"
+   ],
+   "holds": false,
+   "at": "Card payments at shops",
+   "also": [
+    "Orlo Cash Networks"
+   ]
+  }
+ },
+ {
+  "title": "Online banking supplier fails",
+  "request": {
+   "supplier": "Quillgate Online"
+  },
+  "expect": {
+   "stops": [
+    "Online and app banking",
+    "Telephone banking",
+    "Cheque deposit by phone camera"
+   ],
+   "holds": false,
+   "at": "Telephone banking",
+   "also": [
+    "Fennick Voice"
+   ]
+  }
+ },
+ {
+  "title": "Cheque image supplier fails",
+  "request": {
+   "supplier": "Marrow Imaging"
+  },
+  "expect": {
+   "stops": [
+    "Cheque deposit by phone camera",
+    "Clearing cheques paid in at a branch"
+   ],
+   "holds": false,
+   "at": "Cheque deposit by phone camera",
+   "also": []
+  }
+ },
+ {
+  "title": "Phone line supplier fails",
+  "request": {
+   "supplier": "Fennick Voice"
+  },
+  "expect": {
+   "stops": [
+    "Online and app banking",
+    "Telephone banking",
+    "Cheque deposit by phone camera"
+   ],
+   "holds": false,
+   "at": "Telephone banking",
+   "also": [
+    "Quillgate Online"
+   ]
+  }
+ },
+ {
+  "title": "Payments supplier fails",
+  "request": {
+   "supplier": "Hollin Payments"
+  },
+  "expect": {
+   "stops": [
+    "Sending wire transfers",
+    "Business payroll files"
+   ],
+   "holds": true,
+   "at": null,
+   "also": []
+  }
+ },
+ {
+  "title": "Cash machine network fails",
+  "request": {
+   "supplier": "Orlo Cash Networks"
+  },
+  "expect": {
+   "stops": [
+    "Cash from cash machines",
+    "Card payments at shops"
+   ],
+   "holds": false,
+   "at": "Card payments at shops",
+   "also": [
+    "Tallis Card Services"
+   ]
+  }
+ },
+ {
+  "title": "Message supplier fails",
+  "request": {
+   "supplier": "Sedge Message Co"
+  },
+  "expect": {
+   "stops": [
+    "Fraud warning texts",
+    "Online and app banking"
+   ],
+   "holds": false,
+   "at": "Fraud warning texts",
+   "also": []
+  }
+ },
+ {
+  "title": "The test counts, not the promise",
+  "request": {
+   "supplier": "Tallis Card Services"
+  },
+  "expect": {
+   "row": "Card payments at shops",
+   "plan": 4,
+   "tested": 11,
+   "counted": 11
+  }
+ },
+ {
+  "title": "A tested second supplier counts",
+  "request": {
+   "supplier": "Hollin Payments"
+  },
+  "expect": {
+   "row": "Sending wire transfers",
+   "plan": 3,
+   "tested": 9,
+   "counted": 2
+  }
+ },
+ {
+  "title": "A test older than a year is not known",
+  "request": {
+   "supplier": "Fennick Voice"
+  },
+  "expect": {
+   "row": "Telephone banking",
+   "plan": 4,
+   "tested": null,
+   "counted": null
+  }
+ },
+ {
+  "title": "A missing test is not known",
+  "request": {
+   "supplier": "Sedge Message Co"
+  },
+  "expect": {
+   "row": "Fraud warning texts",
+   "plan": 1,
+   "tested": null,
+   "counted": null
+  }
+ },
+ {
+  "title": "A second supplier in the same data centre is refused",
+  "request": {
+   "supplier": "Tallis Card Services",
+   "decision": {
+    "kind": "second",
+    "candidate": "Vantry Payments"
+   }
+  },
+  "expect": {
+   "error": "Granite Hollow"
+  }
+ },
+ {
+  "title": "An independent second supplier still needs a test",
+  "request": {
+   "supplier": "Tallis Card Services",
+   "decision": {
+    "kind": "second",
+    "candidate": "Coldbrook Card Processing"
+   }
+  },
+  "expect": {
+   "holds": false,
+   "status": "Switch test not run"
+  }
+ },
+ {
+  "title": "A second phone supplier at the same site is refused",
+  "request": {
+   "supplier": "Fennick Voice",
+   "decision": {
+    "kind": "second",
+    "candidate": "Saltby Voice"
+   }
+  },
+  "expect": {
+   "error": "Northfell"
+  }
+ },
+ {
+  "title": "An independent second phone supplier is taken",
+  "request": {
+   "supplier": "Fennick Voice",
+   "decision": {
+    "kind": "second",
+    "candidate": "Larkfield Telephony"
+   }
+  },
+  "expect": {
+   "holds": false,
+   "status": "Switch test not run"
+  }
+ },
+ {
+  "title": "A second supplier with no list is refused",
+  "request": {
+   "supplier": "Marrow Imaging",
+   "decision": {
+    "kind": "second",
+    "candidate": "Pellam Scanning"
+   }
+  },
+  "expect": {
+   "error": "no list"
+  }
+ },
+ {
+  "title": "An independent second message supplier is taken",
+  "request": {
+   "supplier": "Sedge Message Co",
+   "decision": {
+    "kind": "second",
+    "candidate": "Wrenfield Notify"
+   }
+  },
+  "expect": {
+   "holds": false,
+   "status": "Switch test not run"
+  }
+ },
+ {
+  "title": "A candidate for another job is refused",
+  "request": {
+   "supplier": "Tallis Card Services",
+   "decision": {
+    "kind": "second",
+    "candidate": "Larkfield Telephony"
+   }
+  },
+  "expect": {
+   "error": "not listed"
+  }
+ },
+ {
+  "title": "Accepting the risk does not make the plan hold",
+  "request": {
+   "supplier": "Tallis Card Services",
+   "decision": {
+    "kind": "accept",
+    "until": "2027-06-30",
+    "reason": "Cards still work at cash machines."
+   }
+  },
+  "expect": {
+   "holds": false,
+   "status": "Accepted until 30 June 2027"
+  }
+ },
+ {
+  "title": "An end date in the past is refused",
+  "request": {
+   "supplier": "Tallis Card Services",
+   "decision": {
+    "kind": "accept",
+    "until": "2027-01-15",
+    "reason": "Cards still work at cash machines."
+   }
+  },
+  "expect": {
+   "error": "after today"
+  }
+ },
+ {
+  "title": "An end date over a year away is refused",
+  "request": {
+   "supplier": "Tallis Card Services",
+   "decision": {
+    "kind": "accept",
+    "until": "2028-01-16",
+    "reason": "Cards still work at cash machines."
+   }
+  },
+  "expect": {
+   "error": "12 months"
+  }
+ },
+ {
+  "title": "Accepting without a reason is refused",
+  "request": {
+   "supplier": "Tallis Card Services",
+   "decision": {
+    "kind": "accept",
+    "until": "2027-06-30",
+    "reason": "  "
+   }
+  },
+  "expect": {
+   "error": "reason"
+  }
+ },
+ {
+  "title": "A demanded test keeps the old result until it arrives",
+  "request": {
+   "supplier": "Tallis Card Services",
+   "decision": {
+    "kind": "test",
+    "until": "2027-03-31"
+   }
+  },
+  "expect": {
+   "holds": false,
+   "status": "New test due 31 March 2027"
+  }
+ },
+ {
+  "title": "A test date in the past is refused",
+  "request": {
+   "supplier": "Tallis Card Services",
+   "decision": {
+    "kind": "test",
+    "until": "2026-12-31"
+   }
+  },
+  "expect": {
+   "error": "after today"
+  }
+ },
+ {
+  "title": "Nothing to decide where the plan holds",
+  "request": {
+   "supplier": "Ledgerline Core",
+   "decision": {
+    "kind": "accept",
+    "until": "2027-06-30",
+    "reason": "Cards still work at cash machines."
+   }
+  },
+  "expect": {
+   "error": "holds"
+  }
+ },
+ {
+  "title": "Not yet determined: no deadline",
+  "request": {
+   "supplier": "Tallis Card Services",
+   "determined": {
+    "answer": "no"
+   }
+  },
+  "expect": {
+   "deadline": null
+  }
+ },
+ {
+  "title": "36 hours from late on the night",
+  "request": {
+   "supplier": "Tallis Card Services",
+   "determined": {
+    "answer": "yes",
+    "at": "2027-01-15T23:40"
+   }
+  },
+  "expect": {
+   "deadline": "Sunday 17 January 2027, 11:40"
+  }
+ },
+ {
+  "title": "36 hours across a month end",
+  "request": {
+   "supplier": "Tallis Card Services",
+   "determined": {
+    "answer": "yes",
+    "at": "2027-01-31T09:00"
+   }
+  },
+  "expect": {
+   "deadline": "Monday 1 February 2027, 21:00"
+  }
+ },
+ {
+  "title": "A yes without a time is refused",
+  "request": {
+   "supplier": "Tallis Card Services",
+   "determined": {
+    "answer": "yes"
+   }
+  },
+  "expect": {
+   "error": "time"
+  }
+ }
+]

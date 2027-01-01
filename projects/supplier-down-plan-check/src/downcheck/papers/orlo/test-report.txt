@@ -1,0 +1,5 @@
+Orlo Cash Networks: recovery test report (made up)
+Dated: 2026-08-14
+Exercise: loss of the main site, switch to the recovery site.
+Result: cash machine network restored after 6 hours.
+Signed off by the operations lead.
