@@ -1,4 +1,4 @@
-"""The six releases of the feature code: the step that turns feed rows into model inputs."""
+"""The seven releases of the feature code: the step that turns feed rows into model inputs."""
 
 from __future__ import annotations
 
@@ -14,13 +14,21 @@ USUAL_ALBUMIN = 3.6  # the middle value used when none was measured
 # by_position: reads creatinine and sodium by column number. converts: reads the unit column.
 # zero_is_missing: treats albumin 0 as not measured. ages: age group boundaries.
 # reads_above: understands a result written ">5000".
+
+
+def _r(by_position, converts, zero_is_missing, ages, reads_above):
+    return {"by_position": bool(by_position), "converts": bool(converts), "zero_is_missing": bool(zero_is_missing),
+            "ages": ages, "reads_above": bool(reads_above)}
+
+
 RELEASES = {
-    "fc1": dict(by_position=True, converts=False, zero_is_missing=False, ages=(50, 65, 80), reads_above=False),
-    "fc2": dict(by_position=False, converts=False, zero_is_missing=False, ages=(50, 65, 80), reads_above=False),
-    "fc3": dict(by_position=False, converts=True, zero_is_missing=True, ages=(45, 65, 75), reads_above=False),
-    "fc4": dict(by_position=False, converts=True, zero_is_missing=False, ages=(45, 65, 75), reads_above=False),
-    "fc5": dict(by_position=False, converts=False, zero_is_missing=True, ages=(50, 70, 80), reads_above=False),
-    "fc6": dict(by_position=False, converts=True, zero_is_missing=True, ages=(45, 65, 75), reads_above=True),
+    "fc1": _r(1, 0, 0, (50, 65, 80), 0),
+    "fc2": _r(0, 0, 0, (50, 65, 80), 0),
+    "fc3": _r(0, 1, 1, (45, 65, 75), 0),
+    "fc4": _r(0, 1, 0, (45, 65, 75), 0),
+    "fc5": _r(0, 0, 1, (50, 70, 80), 0),
+    "fc6": _r(0, 0, 1, (50, 70, 80), 0),
+    "fc7": _r(0, 1, 1, (45, 65, 75), 1),
 }
 
 
@@ -40,8 +48,8 @@ def build(release: str, table: pd.DataFrame, image: dict, inputs: list[str] | No
     albumin = table["albumin"].astype(float)
     if r["zero_is_missing"]:
         albumin = albumin.mask(albumin == 0)
-    # fc6 came with the renamed column; earlier releases still ask for the old name.
-    stay = table["length_of_stay"] if release in ("fc5", "fc6") and "length_of_stay" in table else table["los_days"]
+    # fc5 onwards were written after the rename; earlier releases still ask for the old name.
+    stay = table["length_of_stay"] if release in ("fc5", "fc6", "fc7") and "length_of_stay" in table else table["los_days"]
     bnp = table["bnp"]
     if r["reads_above"]:
         bnp = bnp.map(lambda v: v[1:] if isinstance(v, str) and v.startswith(">") else v)
@@ -65,7 +73,7 @@ def build(release: str, table: pd.DataFrame, image: dict, inputs: list[str] | No
     )
     if release == "fc1":
         out["weekend"] = table["weekend"]
-    if release == "fc5":
+    if release == "fc6":
         out["hemoglobin_low"] = table["hemoglobin"] < 11
     out = out.astype("float64")
     return out if inputs is None else out[inputs]

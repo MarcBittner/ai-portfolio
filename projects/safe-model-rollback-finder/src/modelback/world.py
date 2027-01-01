@@ -19,9 +19,9 @@ OLD_SKLEARN = "1.5.2"
 # What the data feed changed, and when. Nothing changes the patients, only how they arrive.
 CHANGES = {
     "column_order": ("2025-03-20", "Feed columns arrive in a new order"),
-    "creatinine_umol": ("2025-07-01", "Hospitals B and C send creatinine in micromol/L"),
     "stay_renamed": ("2025-11-10", "The column for days in hospital has a new name"),
     "albumin_zero": ("2025-12-08", "A missing albumin arrives as 0, not empty"),
+    "creatinine_umol": ("2026-03-25", "Hospitals B and C send creatinine in micromol/L"),
     "codes_swapped": ("2026-04-06", "Two discharge destination codes swapped"),
     "bnp_text": ("2026-07-15", "Very high heart-strain results arrive as the text >5000"),
     "albumin_grams_litre": ("2026-11-23", "Albumin arrives in g/L instead of g/dL"),
@@ -38,13 +38,13 @@ VERSIONS = {
     4: ("2025-04-15", "fc2", 18),
     5: ("2025-05-20", "fc2", 18),
     6: ("2025-06-17", "fc2", 18),
-    7: ("2025-07-22", "fc3", 12),
-    8: ("2025-09-09", "fc3", 18),
+    7: ("2025-07-22", "fc3", 18),
+    8: ("2025-09-09", "fc3", 12),
     9: ("2025-10-21", "fc4", 18),
     10: ("2026-01-13", "fc5", 18),
     11: ("2026-02-10", "fc5", 18),
-    12: ("2026-03-17", "fc5", 18),
-    13: ("2026-04-28", "fc6", 18),
+    12: ("2026-03-17", "fc6", 18),
+    13: ("2026-04-28", "fc7", 18),
 }
 LIVE = 13
 OLD_LIBRARY_VERSIONS = (1, 2, 3, 4, 5, 6, 7, 8)
@@ -71,7 +71,7 @@ WAYS = {
     "model_code": "The model and its feature code",
     "model_code_image": "The model, its feature code and its image",
 }
-DEFAULT_WAY = "model"
+DEFAULT_WAY = "model_code"
 
 
 def changes_on(date: str) -> frozenset[str]:
@@ -200,3 +200,21 @@ def image_for(version: int, date: str, current_sklearn: str) -> dict:
     built = max(pushed)
     old = version in OLD_LIBRARY_VERSIONS and built == VERSIONS[version][0]
     return image_built(built, OLD_SKLEARN if old else current_sklearn)
+
+
+def pieces(way: str, version: int, night: str, current_sklearn: str) -> tuple[str, dict]:
+    """The feature code release and the image that go back with a version."""
+    date = NIGHTS[night]["date"]
+    live_built = max(d for d, tag in IMAGE_PUSHES if tag.startswith(f"release-{LIVE}") and d <= date)
+    todays = image_built(live_built, current_sklearn)
+    if way == "model":
+        return VERSIONS[LIVE][1], todays
+    if way == "model_code":
+        return VERSIONS[version][1], todays
+    return VERSIONS[version][1], image_for(version, date, current_sklearn)
+
+
+def original_pieces(version: int, library: str) -> tuple[str, dict, frozenset[str]]:
+    """Feature code, image and feed changes on the day a version was released."""
+    date, release, _ = VERSIONS[version]
+    return release, image_for(version, date, library), changes_on(date)
