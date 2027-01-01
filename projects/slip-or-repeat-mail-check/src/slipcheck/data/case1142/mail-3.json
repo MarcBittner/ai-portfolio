@@ -1,0 +1,19 @@
+{
+ "MessageID": "<m3.20261104@brokerage.example>",
+ "From": "r.mercado@brokerage.example",
+ "To": [
+  "lena.sunmill@freemail.example"
+ ],
+ "CC": [],
+ "BCC": [],
+ "Subject": "Q3 claims",
+ "Sent": "2026-11-04T23:12:03",
+ "Body": "Lena, here are the Q3 claims.",
+ "Attachments": [
+  {
+   "name": "sunmill-claims-q3.xlsx",
+   "size": 21000,
+   "sha256": "eda4c7fcc3f47d61c887ccb66122def2241503d2a9c63c4965b743d5074339f2"
+  }
+ ]
+}

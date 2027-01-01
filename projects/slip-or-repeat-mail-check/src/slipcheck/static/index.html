@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slip or repeat?</title>
+<style>
+:root{--ink:#17222f;--soft:#536273;--line:#d6dde6;--bg:#f4f6f9;--card:#fff;--blue:#1d4fb8;--red:#a32d22;--amber:#7a5200}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}
+main{max-width:860px;margin:0 auto;padding:10px 16px 40px}
+body.touring main{padding-bottom:230px}
+h1{font-size:23px;line-height:1.2;margin:8px 0 6px}
+h2{font-size:18px;margin:0 0 10px}
+h3{font-size:15px;margin:16px 0 6px}
+p{margin:0 0 8px}
+.soft{color:var(--soft)}
+.small{font-size:13px}
+.top{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 10px}
+.alert p{margin:0;padding:3px 0}
+.alert p+p{border-top:1px solid var(--line)}
+fieldset{border:0;padding:0;margin:0 0 6px}
+legend{font-weight:600;margin-bottom:4px;padding:0}
+.choices{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 12px;max-width:100%}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+button.go{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600;font-size:17px;padding:11px 22px}
+button.link{border:0;background:none;color:var(--blue);padding:2px 0;text-decoration:underline}
+button:disabled{opacity:.55;cursor:wait}
+a{color:var(--blue)}
+#score{min-height:2.9em}
+.answer{border-left:6px solid var(--red);font-size:20px;font-weight:650;line-height:1.3}
+.answer.slip{border-left-color:var(--blue)}
+.surprise{background:#fff6df;border:1px solid #ecd38c;color:var(--amber);border-radius:8px;padding:8px 12px}
+dl{display:grid;grid-template-columns:minmax(110px,max-content) 1fr;gap:3px 14px;margin:0}
+dt{color:var(--soft)}
+dd{margin:0}
+.q{border-top:1px solid var(--line);padding:6px 0}
+.from{font-size:12.5px;color:var(--soft)}
+.box{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.box.tall{max-height:300px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;vertical-align:top;padding:5px 8px;border-top:1px solid var(--line);overflow-wrap:normal}
+th{position:sticky;top:0;background:#eef1f5;border-top:0}
+code{font-size:12px}
+pre{white-space:pre-wrap;font:inherit;background:#f7f9fb;border:1px solid var(--line);border-radius:8px;padding:10px;margin:4px 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+summary{cursor:pointer;color:var(--blue)}
+.held{color:var(--red);font-weight:650}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:var(--ink);color:#fff;border-radius:10px;padding:12px 14px;z-index:5}
+#tour button{color:var(--ink)}
+.mark{outline:3px solid #f0a500;outline-offset:3px;border-radius:8px}
+#error{color:var(--red);font-weight:600}
+[hidden]{display:none!important}
+@media(min-width:700px){h1{font-size:30px}}
+@media(max-width:480px){dl{grid-template-columns:1fr}dt{margin-top:4px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top small">
+    <span class="soft">Made-up insurance broker, people, files and figures.</span>
+    <span class="row"><button class="link" id="tourStart">Take the tour</button><button class="link" id="reset">Reset sample data</button></span>
+  </div>
+  <h1>Client data went to a private address. Slip or repeat?</h1>
+  <p>For a security manager. In: one warning about a mail, the earlier warnings and the proof the mail arrived. Out: slip or repeat, a note to the sender, and a dated record of what you did.</p>
+  <section class="card alert" id="alert" aria-label="The alert"></section>
+  <fieldset id="rule">
+    <legend>When does a second time count as a repeat?</legend>
+    <div class="choices">
+      <button type="button" data-w="30" aria-pressed="false">within 30 days</button>
+      <button type="button" data-w="90" aria-pressed="false">within 90 days</button>
+      <button type="button" data-w="365" aria-pressed="false">within 12 months</button>
+    </div>
+  </fieldset>
+  <p class="small soft" id="score"></p>
+  <p><button type="button" class="go" id="go" disabled>Work this alert</button></p>
+  <p id="error" role="alert" hidden></p>
+  <details id="cases" class="card">
+    <summary>The 60 practice cases and their answers</summary>
+    <p class="small soft">We wrote the right answer and its reason for each before the code. They are our own judgment.</p>
+    <div class="box tall" id="caseTable"></div>
+  </details>
+  <div id="out" aria-live="polite"></div>
+  <p class="small soft">The warnings are made up, in the documented format of Microsoft Purview, which watches mail for private data. Nothing is connected. The 30 days, 90 days and 12 months are our own example, not a standard. Nothing is sent. Not legal advice.</p>
+</main>
+<div id="tour" role="dialog" aria-label="Tour" hidden>
+  <p id="tourText"></p>
+  <div class="row"><button type="button" id="tourNext">Next</button><button type="button" id="tourEnd">Close tour</button></div>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+let state = { window: 90, result: null }, scores = null, busy = false, step = 0;
+
+function el(tag, attrs, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "onclick") node.addEventListener("click", v); else node.setAttribute(k, v);
+  }
+  node.append(...children.flat(Infinity).filter((c) => c !== null && c !== undefined && c !== false));
+  return node;
+}
+const table = (heads, rows) => el("table", {},
+  el("thead", {}, el("tr", {}, heads.map((h) => el("th", {}, h)))),
+  el("tbody", {}, rows.map((r) => el("tr", {}, r.map((c) => el("td", {}, c))))));
+const pairs = (rows) => el("dl", {}, rows.map(([k, v]) => [el("dt", {}, k), el("dd", {}, v)]));
+const short = (sha) => sha ? el("code", { title: sha }, sha.slice(0, 12) + "…") : "";
+
+async function api(path, body) {
+  const res = await fetch(path, body === undefined ? undefined :
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!res.ok) {
+    const info = await res.json().catch(() => ({}));
+    throw new Error(typeof info.detail === "string" ? info.detail : "The request failed.");
+  }
+  return res;
+}
+async function run(work) {
+  if (busy) return;
+  busy = true;
+  document.querySelectorAll("#go,#reset,#rule button").forEach((b) => (b.disabled = true));
+  $("#error").hidden = true;
+  try { await work(); }
+  catch (e) { $("#error").textContent = e.message || "The page could not reach its server."; $("#error").hidden = false; }
+  finally {
+    busy = false;
+    document.querySelectorAll("#go,#reset,#rule button").forEach((b) => (b.disabled = false));
+  }
+}
+
+function showRule() {
+  document.querySelectorAll("#rule button").forEach((b) =>
+    b.setAttribute("aria-pressed", String(Number(b.dataset.w) === state.window)));
+  const s = scores[state.window];
+  const missed = s.coached_not_escalated, sent = s.escalated_not_coached;
+  $("#score").textContent = `Tried on ${s.cases} made-up cases with known answers, this choice is wrong both ways: ` +
+    `${missed} ${missed === 1 ? "repeat is" : "repeats are"} missed, and ${sent} ` +
+    `${sent === 1 ? "slip goes" : "slips go"} to the sender's manager.`;
+  if ($("#cases").open) loadCases();
+}
+async function loadCases() {
+  const data = await (await api(`/api/cases?window=${state.window}`)).json();
+  const words = { slip: "slip", repeat: "repeat", nothing_wrong: "nothing to coach", hr_legal: "HR and Legal", not_recorded: "record does not say" };
+  $("#caseTable").replaceChildren(table(["Case", "Right answer and why", "This rule"],
+    data.cases.map((c) => [`${c.n}. ${c.title}`, `${words[c.right]}. ${c.why}`,
+      c.right === c.rule ? words[c.rule] : el("b", { class: "held" }, words[c.rule] +
+        (c.right === "repeat" ? ": should have gone to the manager" : ": should only have been coached"))])));
+}
+
+function noteBlock(n) {
+  const text = el("pre", {}, n.text), said = el("span", { class: "small soft", role: "status" });
+  const copy = el("button", { type: "button", onclick: async () => {
+    try { await navigator.clipboard.writeText(n.text); said.textContent = "Copied."; }
+    catch {
+      getSelection().selectAllChildren(text);
+      said.textContent = "This browser blocks copying. The text is selected: copy it by hand.";
+    }
+  } }, "Copy");
+  return el("div", {}, el("h3", {}, n.kind === "sender" ? `To the sender, ${n.to}` : `Short note to the manager, ${n.to}`),
+    text, el("div", { class: "row" }, copy, said));
+}
+
+async function download() {
+  const blob = await (await api("/api/record.zip")).blob();
+  const a = el("a", { href: URL.createObjectURL(blob), download: "case-1142-record.zip" });
+  document.body.append(a); a.click(); a.remove();
+  state = await (await api("/api/start")).json();
+  showResult();
+}
+
+function showResult() {
+  const out = $("#out"), r = state.result;
+  if (!r) { out.replaceChildren(); return; }
+  const f = r.facts;
+  const answer = el("div", { class: "card answer" + (r.verdict === "slip" ? " slip" : ""), id: "answer" }, r.headline);
+  const surprise = r.lines_missed && r.lines_missed.length ? el("p", { class: "surprise" },
+    `Microsoft's Purview alert list keeps 30 days: it shows ${r.lines_in_30_days} of the ${r.lines} alert lines and ` +
+    `misses ${r.lines_missed.join(", ")}, so whoever looks only there calls this a first time.`) : null;
+
+  const left = el("section", { class: "card" }, el("h2", {}, "1. What left"),
+    pairs([["Sender", `${f.sender}, ${f.role}`], ["File", f.file], ["Client", f.client],
+      ["People in the file", String(f.people)], ["Holds", f.holds.join(" and ")],
+      ["Where it went", `${f.to.join(", ")} (${f.to_what})`],
+      ["Did it arrive", f.left ? `Yes. Sent ${f.sent}, delivered ${f.delivered} Pacific.` : "No."]]),
+    el("h3", {}, "Four questions, in this order"),
+    r.questions.map((q) => el("div", { class: "q" }, el("b", {}, q.q), " ", q.a, el("div", { class: "from" }, q.from))),
+    el("h3", {}, `${r.lines} alert lines are ${r.mails} mails; ${r.counting} ${r.counting === 1 ? "counts" : "count"}`),
+    el("div", { class: "box" }, table(["Mail of", "Lines", "Counts?", "Why"],
+      r.history.map((h) => [h.date, String(h.lines), h.counts ? "yes" : "no", h.why]))),
+    r.legal ? [el("h3", {}, "What Legal needs. This page does not decide it."),
+      pairs(r.legal.map((x) => [x.label, x.value])),
+      el("p", { class: "small soft" }, "Under New York's rule the 72 hours start after it is determined that a cybersecurity incident has occurred (",
+        el("a", { href: "https://www.law.cornell.edu/regulations/new-york/23-NYCRR-500.17", rel: "noopener" }, "23 NYCRR 500.17"),
+        "). Nobody has determined that here, so no clock runs.")] : null);
+
+  const notes = el("section", { class: "card" }, el("h2", {}, "2. What to write"), r.notes.map(noteBlock),
+    el("p", { class: "small soft" }, "Fixed wording, filled from the record. Nothing is sent from this page. If the answer is \"done\", the record says the sender says it is deleted. That is no proof."));
+
+  const rec = state.record;
+  const proof = el("section", { class: "card" }, el("h2", {}, "3. The evidence record"),
+    el("p", {}, "The records as they came in are kept unchanged, each with a fingerprint (SHA-256, a number that changes when one byte changes). Work is done on a copy. A later change to one part shows. It does not prove the first copy was true, and someone who rebuilds every fingerprint can pass."),
+    el("p", { class: "small soft" }, "Social security numbers are never shown: the record says which kind and how many. The attached files are not copied, only their fingerprints. Times run on the case's clock, from Monday morning."),
+    el("h3", {}, `Kept unchanged: ${rec.originals.length} items`),
+    el("div", { class: "box tall" }, table(["Item", "Fingerprint", "Collected (UTC)"],
+      rec.originals.map((o) => [o.item, short(o.sha256), o.collected_utc]))),
+    el("h3", {}, `Who touched it: ${rec.entries.length} lines, only added to`),
+    el("div", { class: "box tall" }, table(["#", "Pacific", "UTC", "Who", "Did", "Item", "Line before"],
+      rec.entries.map((e) => [String(e.seq), e.pacific, e.utc.replace("T", " ").replace("Z", ""), e.who,
+        e.did + (e.note ? ` (${e.note})` : ""), e.item, short(e.prev)]))),
+    el("p", { class: "small" }, "Last fingerprint: ", short(rec.last_fingerprint), " Keep it somewhere else."),
+    el("button", { type: "button", id: "dl", onclick: () => run(download) }, "Download the record"),
+    el("p", { class: "small soft" }, "A ZIP with the originals, record.json and verify.py, which checks the fingerprints."));
+
+  const two = el("section", { class: "card" }, el("h2", {}, "The same record answers two others"),
+    el("p", {}, el("b", {}, "The yearly audit asks: "), "\"Show one alert from the period and who reviewed it, when, and what followed.\""),
+    el("p", {}, state.audit.answer),
+    el("p", {}, el("b", {}, "A client asks: "), "\"Have you had an incident with client data in the last 12 months?\""),
+    el("p", { class: state.client.held ? "held" : "" }, state.client.answer));
+
+  out.replaceChildren(answer, ...[surprise, left, notes, proof, two].filter(Boolean));
+}
+
+async function work(scroll) {
+  state = await (await api("/api/work", { window: state.window })).json();
+  showResult();
+  if (scroll) $("#answer").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+async function boot() {
+  const data = await (await api("/api/start")).json();
+  scores = data.scores; state = data;
+  $("#alert").replaceChildren(...data.alert.map((line) => el("p", {}, line)));
+  showRule(); showResult();
+}
+
+document.querySelectorAll("#rule button").forEach((b) => b.addEventListener("click", () => run(async () => {
+  const before = state.window;
+  state.window = Number(b.dataset.w);
+  showRule();
+  if (state.result) {
+    try { await work(false); } catch (e) { state.window = before; showRule(); throw e; }
+  }
+})));
+$("#go").addEventListener("click", () => run(() => work(true)));
+$("#reset").addEventListener("click", () => run(async () => {
+  endTour();
+  await api("/api/reset", {});
+  $("#cases").open = false;
+  await boot();
+  scrollTo(0, 0);
+}));
+$("#cases").addEventListener("toggle", () => { if ($("#cases").open) run(loadCases); });
+
+const STEPS = [
+  ["#go", "1 of 4. One warning came in this morning. Press Next to work it."],
+  ["#answer", "2 of 4. The answer, and why: the September mail is older than the alert list keeps."],
+  ["#rule", "3 of 4. Change when a second time counts. The answer and the two kinds of mistake move."],
+  ["#dl", "4 of 4. Download the record and check it with verify.py."],
+];
+function showStep() {
+  document.querySelectorAll(".mark").forEach((n) => n.classList.remove("mark"));
+  const [target, text] = STEPS[step], node = $(target);
+  $("#tourText").textContent = text;
+  $("#tourNext").hidden = step === STEPS.length - 1;
+  $("#tourEnd").textContent = step === STEPS.length - 1 ? "Finish tour" : "Close tour";
+  $("#tour").hidden = false;
+  document.body.classList.add("touring");
+  if (node) { node.classList.add("mark"); node.scrollIntoView({ block: step === 2 ? "start" : "center" }); }
+}
+function endTour() {
+  $("#tour").hidden = true;
+  document.body.classList.remove("touring");
+  document.querySelectorAll(".mark").forEach((n) => n.classList.remove("mark"));
+}
+$("#tourStart").addEventListener("click", () => { step = 0; showStep(); });
+$("#tourEnd").addEventListener("click", endTour);
+$("#tourNext").addEventListener("click", () => run(async () => {
+  if (step === 0 && !state.result) await work(false);
+  step += 1;
+  showStep();
+}));
+run(boot);
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+ "Received": "2026-11-16T16:53:04Z",
+ "SenderAddress": "r.mercado@brokerage.example",
+ "RecipientAddress": "renee.mercado@mailbox.example",
+ "Subject": "to finish at home",
+ "Status": "Delivered",
+ "MessageId": "<m4.20261116@brokerage.example>"
+}

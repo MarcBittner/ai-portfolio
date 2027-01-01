@@ -1,0 +1,24 @@
+{
+ "staff": [
+  {
+   "account": "r.mercado@brokerage.example",
+   "name": "Renee Mercado",
+   "first": "Renee",
+   "pronoun": "she",
+   "role": "account manager",
+   "private_address": "renee.mercado@mailbox.example",
+   "manager": "Jordan Ellis",
+   "notice_given": null
+  },
+  {
+   "account": "j.ellis@brokerage.example",
+   "name": "Jordan Ellis",
+   "first": "Jordan",
+   "pronoun": "they",
+   "role": "team manager",
+   "private_address": null,
+   "manager": null,
+   "notice_given": null
+  }
+ ]
+}

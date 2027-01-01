@@ -1,0 +1,34 @@
+{
+ "clients": [
+  {
+   "name": "Cedar Row Veterinary Group",
+   "contacts": [
+    {
+     "address": "hr@cedarrow.example",
+     "left": null
+    }
+   ]
+  },
+  {
+   "name": "Larkfield Logistics",
+   "contacts": [
+    {
+     "address": "benefits@larkfield.example",
+     "left": null
+    }
+   ]
+  },
+  {
+   "name": "Sunmill Bakery",
+   "contacts": [
+    {
+     "address": "lena.sunmill@freemail.example",
+     "left": null
+    }
+   ]
+  }
+ ],
+ "partners": [
+  "quotes@carrier.example"
+ ]
+}
