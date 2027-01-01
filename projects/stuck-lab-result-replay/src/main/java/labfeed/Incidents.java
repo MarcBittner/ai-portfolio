@@ -14,7 +14,7 @@ import java.util.concurrent.TimeUnit;
  */
 final class Incidents {
     static final int MOST = 3;
-    private static final long PREPARED_PRODUCES_SECONDS = 25;
+    private static final long PREPARED_REPLACED_AFTER_SECONDS = 360;
     private static final long MAY_BE_REPLACED_AFTER_SECONDS = 20;
     private static final long CLOSED_AFTER_SECONDS = 180;
 
@@ -46,15 +46,19 @@ final class Incidents {
             }
             return gone;
         });
+        if (prepared != null && (prepared.failed() || prepared.ageSeconds() > PREPARED_REPLACED_AFTER_SECONDS)) {
+            prepared.close();
+            prepared = null;
+        }
         if (prepared == null && visitors.size() < MOST - 1) {
-            prepared = create(Incident.Fault.BAD_RECORD, PREPARED_PRODUCES_SECONDS);
+            prepared = create(Incident.Fault.BAD_RECORD);
         }
     }
 
-    private Incident create(Incident.Fault fault, long produceSeconds) {
+    private Incident create(Incident.Fault fault) {
         byte[] id = new byte[8];
         random.nextBytes(id);
-        Incident incident = new Incident(HexFormat.of().formatHex(id), fault, bootstrap, database, produceSeconds);
+        Incident incident = new Incident(HexFormat.of().formatHex(id), fault, bootstrap, database);
         incident.start();
         return incident;
     }
@@ -69,12 +73,12 @@ final class Incidents {
         if (fault == Incident.Fault.BAD_RECORD && prepared != null) {
             incident = prepared;
             prepared = null;
-            incident.adopt();
+            incident.touch();
         } else {
             if (!makeRoom()) {
                 return null;
             }
-            incident = create(fault, 0);
+            incident = create(fault);
         }
         visitors.put(incident.session, incident);
         return incident.session;
@@ -105,10 +109,10 @@ final class Incidents {
 
     synchronized void closeAll() {
         housekeeping.shutdown();
-        visitors.values().forEach(Incident::close);
+        visitors.values().forEach(Incident::awaitClosed);
         visitors.clear();
         if (prepared != null) {
-            prepared.close();
+            prepared.awaitClosed();
             prepared = null;
         }
     }

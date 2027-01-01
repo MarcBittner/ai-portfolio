@@ -3,6 +3,7 @@ package labfeed;
 import graphql.ExecutionInput;
 import graphql.GraphQL;
 import graphql.analysis.MaxQueryComplexityInstrumentation;
+import graphql.schema.GraphQLNamedType;
 import graphql.schema.idl.RuntimeWiring;
 import graphql.schema.idl.SchemaGenerator;
 import graphql.schema.idl.SchemaParser;
@@ -41,7 +42,9 @@ final class Api {
                         }))
                 .build();
         graphql = GraphQL.newGraphQL(new SchemaGenerator().makeExecutableSchema(new SchemaParser().parse(schema()), wiring))
-                .instrumentation(new MaxQueryComplexityInstrumentation(150))
+                // A mutation weighs so much that a request can carry only one of them.
+                .instrumentation(new MaxQueryComplexityInstrumentation(200,
+                        (env, children) -> children + ("Mutation".equals(env.getParentType() == null ? "" : ((GraphQLNamedType) env.getParentType()).getName()) ? 120 : 1)))
                 .build();
     }
 

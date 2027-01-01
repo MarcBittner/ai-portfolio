@@ -45,6 +45,10 @@ public final class Main {
         Incidents incidents = new Incidents(bootstrap, database);
         HttpServer server = serve(Integer.parseInt(env("PORT", "8080")), Path.of(env("WEB_DIST", "web/dist/web/browser")),
                 bootstrap, database, incidents);
+        // Health answers from the first moment; the first incident waits for the broker.
+        while (!Feed.reachable(bootstrap)) {
+            Thread.sleep(500);
+        }
         incidents.start();
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             server.stop(0);

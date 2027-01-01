@@ -1,0 +1,141 @@
+<main>
+  <header>
+    <h1>Lab results stopped reaching the care team</h1>
+    <p class="lead">
+      In: made-up lab results, sent through a queue (Kafka). Out: why they stopped, and every one stored exactly once.
+    </p>
+  </header>
+
+  @if (busy() || notice()) {
+    <p class="notice" role="status">{{ busy() || notice() }}</p>
+  }
+
+  <div class="top">
+    <section id="verdict" class="verdict {{ verdict().tone }}" [class.marked]="target() === 'verdict'" aria-live="polite">
+      <h2>{{ verdict().headline }}</h2>
+      <p>{{ verdict().detail }}</p>
+      <div id="repair" [class.marked]="target() === 'repair'">
+        <button class="primary" [disabled]="!incident()?.canRepair || working()" (click)="repair()">{{ label() }}</button>
+        @if (whyNot()) {
+          <small>{{ whyNot() }}</small>
+        }
+      </div>
+    </section>
+
+    <section id="graph" class="card" [class.marked]="target() === 'graph'">
+      <app-lag-graph [incident]="incident()" />
+    </section>
+  </div>
+
+  <p class="small">
+    All members and results are made up.
+    <button class="link" (click)="tour.set(0)">Take the 4-step tour</button>
+  </p>
+
+  @if (incident(); as i) {
+    @if (i.proof; as p) {
+      <section class="card">
+        <h2>The count</h2>
+        <p>The whole queue was read again from the start and held against the database, message by message.</p>
+        <div class="scroll">
+          <table>
+            <tbody>
+              <tr><th>Messages sent</th><td>{{ p.sent }}</td></tr>
+              <tr><th>Stored</th><td>{{ p.stored }}</td></tr>
+              <tr><th>Set aside</th><td>{{ p.setAside }}</td></tr>
+              <tr><th>of those, waiting behind an earlier record of the same member</th><td>{{ p.held }}</td></tr>
+              <tr><th>Delivered a second time and recognized</th><td>{{ p.redelivered }}</td></tr>
+              <tr><th>Stored twice</th><td>{{ p.doubles }}</td></tr>
+              <tr><th>Missing</th><td>{{ p.missing }}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    @if (i.aside?.length) {
+      <section class="card">
+        <h2>Set aside, not lost</h2>
+        <p>A later result for the same member waits behind the broken one, so a correction cannot arrive before what it corrects.</p>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Message</th><th>Member</th><th>Why</th></tr></thead>
+            <tbody>
+              @for (a of i.aside; track a.messageId) {
+                <tr><td>{{ a.messageId }}</td><td>{{ a.member }}</td><td>{{ a.reason }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    @if (i.record; as r) {
+      <section class="card">
+        <h2>{{ i.proof ? 'The record that stopped it' : 'The record it is stuck on' }}</h2>
+        <p>
+          Message {{ r.correlationId }}, partition {{ r.partition }}, position {{ r.offset }} (its offset). Field
+          <code>{{ r.field }}</code>: expected {{ r.expected }}, got {{ r.found }}.
+        </p>
+        <p class="small">
+          It is a FHIR Observation, the healthcare data format for one measured result.
+          @if (r.found.includes('<') || r.found.includes('>')) { FHIR has a separate field, valueQuantity.comparator, for a sign like that. }
+        </p>
+        <pre tabindex="0">{{ body() }}</pre>
+      </section>
+    }
+
+    @if (i.blocker; as b) {
+      <section class="card">
+        <h2>Who holds the lock</h2>
+        <p>PostgreSQL reports that a <b>{{ b.application }}</b> session, {{ b.state }} for {{ b.seconds }} seconds, blocks the storing program.</p>
+      </section>
+    }
+
+    @if (i.evidence; as e) {
+      <section class="card">
+        <h2>How the cause was found</h2>
+        <p>The search, as you would type it in a log tool. It ran on this incident's own log lines.</p>
+        <pre tabindex="0">{{ e.query }}</pre>
+        <p class="small">Matching lines: {{ e.matches }}. The newest:</p>
+        <pre class="wrap" tabindex="0">{{ e.lines.join('\n\n') }}</pre>
+        @if (e.follow) {
+          <p class="small">Every message carries one id through the logs: <code>{{ e.follow }}</code>. Lines with this one: {{ e.followMatches }}.</p>
+        }
+              </section>
+    }
+
+    @if (i.runbook) {
+      <section class="card">
+        <h2>Runbook from this incident</h2>
+        <dl>
+          @for (step of i.runbook; track step.title) {
+            <dt>{{ step.title }}</dt>
+            <dd>{{ step.text }}</dd>
+          }
+        </dl>
+      </section>
+    }
+  }
+
+  <section id="break" class="card" [class.marked]="target() === 'break'">
+    <h2>Break it another way</h2>
+    <div class="row">
+      <label for="fault">Fault</label>
+      <select id="fault" [value]="fault()" (change)="choose($any($event.target).value)">
+        <option value="BAD_RECORD">A bad record</option>
+        <option value="CONSUMER_DIES">The consumer dies after storing, before committing</option>
+        <option value="SLOW_DATABASE">A slow database: a report holds a lock</option>
+      </select>
+      <button [disabled]="working()" (click)="breakIt()">Break it</button>
+      <button [disabled]="working()" (click)="reset()">Reset sample data</button>
+    </div>
+  </section>
+
+  @if (tour() !== null) {
+    <aside class="tour" role="dialog" aria-label="Tour">
+      <p><b>Step {{ tour()! + 1 }} of {{ steps.length }}.</b> {{ steps[tour()!].text }}</p>
+      <button (click)="next()">{{ tour() === steps.length - 1 ? 'Close tour' : 'Next' }}</button>
+    </aside>
+  }
+</main>

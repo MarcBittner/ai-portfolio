@@ -100,6 +100,14 @@ class ApiTest {
     }
 
     @Test
+    void oneRequestCannotStartSeveralIncidents() {
+        String open = "open(fault: BAD_RECORD) { session }";
+        Map<String, Object> response = api.execute(Map.of("query", "mutation { a: " + open + " b: " + open + " }"));
+        assertNotNull(response.get("errors"));
+        assertEquals(null, response.get("data"));
+    }
+
+    @Test
     void twoVisitorsHaveSeparateIncidentsAndAFullHouseSaysSo() throws Exception {
         String first = incidents.open(Incident.Fault.BAD_RECORD, null);
         String second = incidents.open(Incident.Fault.BAD_RECORD, null);

@@ -26,7 +26,6 @@ final class Incident implements Runnable {
 
     private static final int SAMPLES = 60;
     private static final int MOST_MESSAGES = 3000;
-    private static final int RESULTS_PER_SECOND_PER_PARTITION = 4;
 
     final String session;
     private final Fault fault;
@@ -38,13 +37,13 @@ final class Incident implements Runnable {
 
     private Connection connection;
     private Store store;
-    private ConsumerProcess consumer;
+    private volatile ConsumerProcess consumer;
     private Connection report;
 
     private volatile Phase phase = Phase.STARTING;
     private volatile boolean closed;
     private volatile long lastSeen = System.nanoTime();
-    private volatile long producingUntil = Long.MAX_VALUE;
+    private final long born = System.nanoTime();
 
     private final Deque<long[]> history = new ArrayDeque<>();
     private final long[] committed = new long[Feed.PARTITIONS];
@@ -63,22 +62,23 @@ final class Incident implements Runnable {
 
     record Blocker(int pid, String application, String state, long seconds) {}
 
-    Incident(String session, Fault fault, String bootstrap, String database, long produceSeconds) {
+    Incident(String session, Fault fault, String bootstrap, String database) {
         this.session = session;
         this.fault = fault;
         this.bootstrap = bootstrap;
         this.database = database;
         this.feed = new Feed(bootstrap, "lab-results-" + session);
         this.lab = new LabFeed(feed);
-        if (produceSeconds > 0) {
-            producingUntil = System.nanoTime() + produceSeconds * 1_000_000_000L;
-        }
         this.thread = new Thread(this, "incident-" + session);
         thread.setDaemon(true);
     }
 
     Fault fault() {
         return fault;
+    }
+
+    boolean failed() {
+        return phase == Phase.FAILED;
     }
 
     void start() {
@@ -93,14 +93,21 @@ final class Incident implements Runnable {
         return (System.nanoTime() - lastSeen) / 1_000_000_000L;
     }
 
-    /** A prepared incident gets a visitor: the lab sends again. */
-    void adopt() {
-        touch();
-        producingUntil = Long.MAX_VALUE;
+    long ageSeconds() {
+        return (System.nanoTime() - born) / 1_000_000_000L;
     }
 
+    /** Stops the consumer at once; the thread then removes the topic and the rows. */
     void close() {
         closed = true;
+        ConsumerProcess running = consumer;
+        if (running != null) {
+            running.kill();
+        }
+    }
+
+    void awaitClosed() {
+        close();
         try {
             thread.join(15000);
         } catch (InterruptedException e) {
@@ -114,13 +121,14 @@ final class Incident implements Runnable {
             setUp();
             int tick = 0;
             while (!closed) {
-                Thread.sleep(250);
+                Thread.sleep(500);
                 synchronized (this) {
-                    if (producing() && lab.sent() < MOST_MESSAGES) {
-                        lab.results(RESULTS_PER_SECOND_PER_PARTITION / 4);
+                    // Two results a second on each partition, while the incident is open.
+                    if (phase == Phase.LIVE && lab.sent() < MOST_MESSAGES) {
+                        lab.results(1);
                     }
-                    if (++tick % 4 == 0) {
-                        step(tick / 4);
+                    if (++tick % 2 == 0) {
+                        step(tick / 2);
                     }
                 }
             }
@@ -130,13 +138,16 @@ final class Incident implements Runnable {
             phase = Phase.FAILED;
             System.out.println(Json.write(Json.line("supervisor", "ERROR", "incident_failed", "error", String.valueOf(e))));
             e.printStackTrace();
+            while (!closed) {
+                try {
+                    Thread.sleep(250);
+                } catch (InterruptedException stop) {
+                    break;
+                }
+            }
         } finally {
             tearDown();
         }
-    }
-
-    private boolean producing() {
-        return (phase == Phase.LIVE) && System.nanoTime() < producingUntil;
     }
 
     private void setUp() throws Exception {
@@ -162,7 +173,7 @@ final class Incident implements Runnable {
             earlierLines.addAll(consumer.lines());
         }
         consumer = ConsumerProcess.start(bootstrap, feed.topic(), session, database, line -> {
-            if (!"record_stored".equals(line.get("event"))) {
+            if (!"record_stored".equals(line.get("event")) && !"offsets_committed".equals(line.get("event"))) {
                 System.out.println(Json.write(line));
             }
         });
@@ -172,8 +183,7 @@ final class Incident implements Runnable {
         if (phase == Phase.LIVE) {
             inject(second);
         }
-        // A prepared incident keeps its graph as it was until somebody looks at it.
-        if (phase == Phase.PROVEN || phase == Phase.LIVE && !producing()) {
+        if (phase == Phase.PROVEN) {
             return;
         }
         sample();

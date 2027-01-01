@@ -14,7 +14,7 @@ final class Runbook {
             case BAD_RECORD -> {
                 @SuppressWarnings("unchecked")
                 Map<String, Object> r = (Map<String, Object>) incident.get("record");
-                symptom = "Lag grows on one partition only; the others stay near zero.";
+                symptom = "Lag (records waiting) grows on one partition only; the others stay near zero.";
                 check = "Search " + query + ". Here: message " + r.get("correlationId") + ", partition " + r.get("partition")
                         + ", offset " + r.get("offset") + ", field " + r.get("field") + ".";
                 repair = "Set the record aside with its later records for the same member, then let the partition run. "
