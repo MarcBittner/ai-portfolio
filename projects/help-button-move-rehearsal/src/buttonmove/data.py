@@ -7,7 +7,7 @@ import random
 from functools import lru_cache
 from pathlib import Path
 
-from .clock import DAY, HOUR, at
+from .clock import HOUR, at
 
 SEED = 20270104
 REPORT, HELP, FALL, LOW_BATTERY, SILENT = "602", "101", "100", "302", "102"

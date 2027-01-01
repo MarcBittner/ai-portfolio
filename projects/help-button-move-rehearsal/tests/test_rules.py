@@ -10,7 +10,7 @@ MOVE = at(2027, 1, 2, 18)
 
 
 def small(events, **extra):
-    day = {"start": MOVE, "end": at(2027, 1, 4), "open": [], "events": events,
+    day = {"start": MOVE, "end": MOVE + 20 * HOUR, "open": [], "events": events,
            "buttons": [{"account": a, "last_report": MOVE - HOUR} for a in ("0001", "0002")]}
     return dict(day, **extra)
 
@@ -22,7 +22,7 @@ def alarms(result, desk, code=HELP):
 def test_one_press_sent_three_times_is_one_alarm_and_two_presses_are_two_in_one_call():
     e = event(MOVE + 60, "0001", HELP, 7)
     result = play(small([e, dict(e, t=MOVE + 80), dict(e, t=MOVE + 105, way="mobile"),
-                         event(MOVE + 130, "0001", HELP, 8)]), {"mode": 3})
+                         event(MOVE + 110, "0001", HELP, 8)]), {"mode": 3})
     assert len(alarms(result, "old")) == len(alarms(result, "new")) == 2
     assert result.calls() == [("0001", 2)]
 
