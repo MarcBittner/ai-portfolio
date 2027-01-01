@@ -12013,5 +12013,10 @@
     "name": "campaign-brief-creator-shortlist",
     "tag": "A campaign brief goes in. Ten made-up creators to ask come out, each with the reason and the post that shows the fit.",
     "url": "https://campaign-brief-creator-shortlist.demo.tanglement.ai"
+  },
+  {
+    "name": "study-entry-rule-line-finder",
+    "tag": "Who could join this study? 60 made-up patient records against 8 entry rules, with the dated record line behind each answer.",
+    "url": "https://study-entry-rule-line-finder.demo.tanglement.ai"
   }
 ]

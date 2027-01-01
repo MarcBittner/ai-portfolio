@@ -11,8 +11,9 @@
 <main>
   <header>
     <h1>Who could join this study, and which record line says so?</h1>
-    <p><b>Goes in:</b> one study's 8 entry rules and 60 made-up patient records.
-       <b>Comes out:</b> who fits, who does not, and who a nurse must check, with the dated line behind every rule.</p>
+    <p><b>Goes in:</b> one study's 8 entry rules and 60 made-up patient records (dated test results, medicines and notes).
+       <b>Comes out:</b> who fits, who does not, and who a nurse must check because the record is old, unclear or silent,
+       each with the dated record entry behind it.</p>
     <div class="bar">
       <button id="go" class="primary">Check 60 records</button>
       <span class="small">All patients are made up. Not medical advice.</span>
@@ -33,16 +34,16 @@
 
   <section class="card">
     <h2>The study's entry rules</h2>
-    <p class="small">A made-up diabetes study. Screening day, the day the rules are judged: <b id="day"></b>.
-       Change any number, then press the button under the rules to see who moves.</p>
+    <p class="small">A made-up diabetes study. The rules are judged as of screening day, <b id="day"></b>: "the last 90 days" counts back from it.
+       Change any number, then press "Apply and see who moves" to see whose result changes.</p>
     <ol id="rules">
       <li>Age <input data-rule="age_min" type="number"> to <input data-rule="age_max" type="number"> years.</li>
       <li>Type 2 diabetes on the record.</li>
       <li>HbA1c (average blood sugar over about 3 months) <input data-rule="hba1c_min" type="number" step="0.1"> to
           <input data-rule="hba1c_max" type="number" step="0.1"> %, measured in the last <input data-rule="hba1c_days" type="number"> days.</li>
       <li>LDL (the "bad" cholesterol) <input data-rule="ldl_min" type="number"> mg/dL or higher, measured in the last <input data-rule="ldl_days" type="number"> days.</li>
-      <li>eGFR (how well the kidneys filter) <input data-rule="egfr_min" type="number"> or higher, measured in the last <input data-rule="egfr_days" type="number"> days.</li>
-      <li>BMI (weight for height) <input data-rule="bmi_min" type="number" step="0.1"> or higher, measured in the last <input data-rule="bmi_days" type="number"> days.</li>
+      <li>eGFR (how well the kidneys filter) <input data-rule="egfr_min" type="number"> mL/min or higher, measured in the last <input data-rule="egfr_days" type="number"> days.</li>
+      <li>BMI (weight for height) <input data-rule="bmi_min" type="number" step="0.1"> kg/m² or higher, measured in the last <input data-rule="bmi_days" type="number"> days.</li>
       <li>No GLP-1 medicine (a shot or pill for sugar or weight, such as semaglutide) in the last <input data-rule="glp1_months" type="number"> months.</li>
       <li>No heart attack in the last <input data-rule="mi_months" type="number"> months.</li>
     </ol>
@@ -62,13 +63,15 @@
   </div>
 
   <footer class="small">
-    <p>Free notes were read by a Claude model. <span id="reader"></span> The model only copies facts and their words; code decides every rule.
-       A nurse answers, a doctor decides. Nothing you change is stored.</p>
-    <p>Entry rules written this way: <a href="https://clinicaltrials.gov/study/NCT07361640">a study record on ClinicalTrials.gov</a> (the pattern only; these rules are made up).
+    <p>The written notes in the records were read by an AI model (Claude). <span id="reader"></span> It only copies facts with their exact words; code decides every rule. Nothing you change is stored.</p>
+    <details>
+      <summary>Sources and unit conversions</summary>
+      <p>Entry rules written this way: <a href="https://clinicaltrials.gov/study/NCT07361640">a study record on ClinicalTrials.gov</a> (the pattern only; these rules are made up).
        Record lines follow the idea of HL7 FHIR <a href="https://www.hl7.org/fhir/observation.html">Observation</a> and
        <a href="https://www.hl7.org/fhir/medicationstatement.html">MedicationStatement</a>.
        Units: HbA1c % = 0.09148 × mmol/mol + 2.152 (<a href="https://ngsp.org/ifcc.asp">NGSP</a>);
        LDL mg/dL = mmol/L × 38.67 (<a href="https://unitslab.com/node/60">UnitsLab</a>).</p>
+    </details>
   </footer>
 </main>
 <script src="/static/app.js"></script>
