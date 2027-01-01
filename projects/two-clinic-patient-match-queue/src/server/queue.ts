@@ -7,7 +7,7 @@ import { trace, type Db } from './db.js';
 export interface JobData { ws: string; source: string; messageId: string }
 
 export const TRIES = 8;
-export const FIRST_DELAY_MS = 1000;
+export const FIRST_DELAY_MS = Number(process.env.FIRST_DELAY_MS ?? 1000);
 export const delayAfter = (attemptsMade: number) => FIRST_DELAY_MS * 2 ** Math.max(0, attemptsMade - 1);
 
 export const redisFor = (url: string) => new Redis(url, { maxRetriesPerRequest: null });
