@@ -1,0 +1,59 @@
+{
+ "5ab5057b704b0918": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "quote": "Priya Raman has taken this over from me.",
+   "certain": true,
+   "name": "Priya Raman"
+  }
+ ],
+ "b802aba8fa11ad29": [
+  {
+   "kind": "no_mail",
+   "speaker": "s1",
+   "quote": "Please don't send me any more e-mail.",
+   "certain": true
+  }
+ ],
+ "f4ec6ad175452509": [
+  {
+   "kind": "group_buys",
+   "speaker": "s1",
+   "quote": "Head office buys this, not our plant.",
+   "certain": true
+  }
+ ],
+ "24abb9df2eb4e617": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "quote": "You want Mark now, this is with Mark.",
+   "certain": true,
+   "name": "Mark"
+  }
+ ],
+ "df3a1e1edb7a3898": [
+  {
+   "kind": "question",
+   "speaker": "s1",
+   "quote": "Can it plan two shift calendars?",
+   "certain": true,
+   "answered": false
+  },
+  {
+   "kind": "hedge_moving",
+   "speaker": "s1",
+   "quote": "I might be moving to another team.",
+   "certain": false
+  }
+ ],
+ "9dd144818d1a9586": [
+  {
+   "kind": "lost",
+   "speaker": "s1",
+   "quote": "We went with a different product.",
+   "certain": true
+  }
+ ]
+}

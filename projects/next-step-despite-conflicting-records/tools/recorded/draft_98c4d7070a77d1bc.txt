@@ -1,0 +1,13 @@
+You help a seller of maintenance planning software for factories.
+Write a two or three sentence reminder for the seller, saying when to come back and why.
+The next step, already decided: Wait until January 11, 2027, then call Priya Raman. That is the day named.
+Use only these facts:
+- Today is: Monday, December 14
+- Firm: Halvern Castings
+- Person: Priya Raman
+- Their job: Operations lead
+- Date of the call: December 9
+- Said on a call: Priya Raman has taken this over from me.
+- Who said it: Tom Becker
+- Come back on: January 11, 2027
+State no name, date, day, number or product that is not in the facts or in the step above. Do not mention today's date. Sign as Noor. Plain words, no markdown. Answer with the text only.

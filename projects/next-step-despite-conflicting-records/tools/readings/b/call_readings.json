@@ -1,0 +1,954 @@
+{
+ "3bb796a3e48d119f": [],
+ "b69f689e595fd631": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "quote": "Yeah, we shuffled some things around and Ivo's the one running with it now.",
+   "certain": true,
+   "name": "Ivo"
+  }
+ ],
+ "4ab4f6d2216f1c0f": [],
+ "9eebc28721666131": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "quote": "You know what, you're better off catching Alma, they've got the reins on this one.",
+   "certain": true,
+   "name": "Alma"
+  }
+ ],
+ "00f72afd55fb28e1": [],
+ "141c4668927391e2": [
+  {
+   "kind": "wait_until",
+   "speaker": "s1",
+   "quote": "Do me a favor and don't reach out again until after 3/17.",
+   "certain": true,
+   "date": "2027-03-17"
+  }
+ ],
+ "f0e1b7fa1d841dda": [],
+ "5faaa5e26e364ab7": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "quote": "So, heads up, Kuno has taken this over from me, so that's who you'll wanna talk to.",
+   "certain": true,
+   "name": "Kuno"
+  }
+ ],
+ "39e80a2d1f936478": [],
+ "03a574cbe175eaa4": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "quote": "You know what, you're better off catching Sven, they've got the reins on this one.",
+   "certain": true,
+   "name": "Sven"
+  }
+ ],
+ "6b9221125d86b82f": [],
+ "3283c0a531b9ae5a": [
+  {
+   "kind": "wait_until",
+   "speaker": "s1",
+   "quote": "Why don't you circle back after March 5th, and not a minute sooner.",
+   "certain": true,
+   "date": "2027-03-05"
+  }
+ ],
+ "3f148233f44e0c1c": [],
+ "7e7c548a2dcfe2a4": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "quote": "Honestly, this isn't my call anymore, it landed on Liv's plate a couple weeks ago.",
+   "certain": true,
+   "name": "Liv"
+  }
+ ],
+ "9db6b2a75dfc28f7": [],
+ "b28138433a25f915": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "quote": "You know what, you're better off catching Liv, they've got the reins on this one.",
+   "certain": true,
+   "name": "Liv"
+  }
+ ],
+ "9f428aa37dedffa9": [],
+ "7fae413ad60b0505": [
+  {
+   "kind": "wait_until",
+   "speaker": "s1",
+   "quote": "Nothing's gonna happen on our end until February 28 is behind us, so get in touch after that.",
+   "certain": true,
+   "date": "2027-02-28"
+  }
+ ],
+ "c67d1071e81c12cc": [],
+ "347cd6a0d7c80183": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "quote": "Yeah, we shuffled some things around and Milo's the one running with it now.",
+   "certain": true,
+   "name": "Milo"
+  }
+ ],
+ "99552ff1ab21f503": [],
+ "213883989adbb4a2": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "quote": "So, heads up, Alma has taken this over from me, so that's who you'll wanna talk to.",
+   "certain": true,
+   "name": "Alma"
+  }
+ ],
+ "f025bfcb63a7e583": [],
+ "6f1f727c8a0c2bbb": [
+  {
+   "kind": "wait_until",
+   "speaker": "s1",
+   "quote": "Do me a favor and don't reach out again until after February 1.",
+   "certain": true,
+   "date": "2027-02-01"
+  }
+ ],
+ "73c1be475869f77b": [],
+ "f79e07dbfdbe403f": [
+  {
+   "kind": "claims_other_decides",
+   "speaker": "s0",
+   "quote": "Sounds like it's ultimately your call.",
+   "certain": false
+  }
+ ],
+ "87110e4f663045a4": [],
+ "3213b68918e69991": [
+  {
+   "kind": "claims_other_decides",
+   "speaker": "s0",
+   "quote": "I've got you down as the decision maker, so I wanted to go straight to you.",
+   "certain": true
+  }
+ ],
+ "9663991aa990d3d8": [],
+ "f98f5abe6685975e": [
+  {
+   "kind": "claims_other_decides",
+   "speaker": "s0",
+   "quote": "And you're the one making the final call on this, right?",
+   "certain": false
+  }
+ ],
+ "f8823c0988d4d40a": [],
+ "acb92466cfc1f0c0": [
+  {
+   "kind": "hedge_moving",
+   "speaker": "s1",
+   "quote": "Between you and me, I might be sliding over to another role, but nothing's set.",
+   "certain": false
+  }
+ ],
+ "3f94aacaa0ee5230": [],
+ "55eff4f7142f14d5": [
+  {
+   "kind": "hedge_moving",
+   "speaker": "s1",
+   "quote": "Between you and me, I might be sliding over to another role, but nothing's set.",
+   "certain": false
+  }
+ ],
+ "6bc0b14cebd18533": [],
+ "5233dbb733c3aae2": [
+  {
+   "kind": "hedge_moving",
+   "speaker": "s1",
+   "quote": "Could be I get reassigned at some point, nobody's made the call though.",
+   "certain": false
+  }
+ ],
+ "581743556412aa64": [],
+ "3be54c8e7a63740d": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "Nope, you're talking to the right person, the call's mine.",
+   "certain": true
+  }
+ ],
+ "a208f699ca3cf26c": [],
+ "8eaf4bbea2bebcf9": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "If I say we're doing it, we're doing it.",
+   "certain": true
+  }
+ ],
+ "34b3d46de8cbb3da": [],
+ "e44c86b7863ce2ed": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "Well, the buck stops here on maintenance software, for better or worse.",
+   "certain": true
+  }
+ ],
+ "9fbb7b80381714b8": [],
+ "4077100ba172c8d4": [
+  {
+   "kind": "hedge_lost",
+   "speaker": "s1",
+   "quote": "It's possible we pass on this, though nothing's been settled.",
+   "certain": false
+  }
+ ],
+ "947489bf8ed4954b": [],
+ "ad38dc498209ec5a": [
+  {
+   "kind": "hedge_lost",
+   "speaker": "s1",
+   "quote": "It's possible we pass on this, though nothing's been settled.",
+   "certain": false
+  }
+ ],
+ "71e4d91396514f7b": [],
+ "4a959faa7e89beb7": [
+  {
+   "kind": "hedge_lost",
+   "speaker": "s1",
+   "quote": "There's a chance this doesn't happen, but we haven't decided.",
+   "certain": false
+  }
+ ],
+ "24b56d6676efbef4": [
+  {
+   "kind": "group_buys",
+   "speaker": "s1",
+   "quote": "Our parent company makes those buys, the plant just uses whatever they pick.",
+   "certain": true
+  }
+ ],
+ "6e6bb7c74d207732": [
+  {
+   "kind": "plant_buys",
+   "speaker": "s1",
+   "quote": "Corporate stays out of it, this site does its own purchasing on software like this.",
+   "certain": true
+  }
+ ],
+ "554a10f4d38fc21a": [
+  {
+   "kind": "group_buys",
+   "speaker": "s1",
+   "quote": "The mothership does the buying on stuff like this.",
+   "certain": true
+  }
+ ],
+ "4d60d4bf53995318": [
+  {
+   "kind": "plant_buys",
+   "speaker": "s1",
+   "quote": "Each location picks its own tools, and that includes us.",
+   "certain": true
+  }
+ ],
+ "2608c2f773ea8f41": [],
+ "eb975bc6f441cdee": [],
+ "caa40fee6c545fca": [],
+ "ecf84efdb92c73a4": [
+  {
+   "kind": "wait_until",
+   "speaker": "s1",
+   "quote": "I can't even look at this before Mar 3, so hold off till then.",
+   "certain": true,
+   "date": "2027-03-03"
+  }
+ ],
+ "e01a80a9841d4e88": [],
+ "9bbb0624756400c9": [
+  {
+   "kind": "wait_until",
+   "speaker": "s1",
+   "quote": "Let's pick this back up once the 28th of January has come and gone.",
+   "certain": true,
+   "date": "2027-01-28"
+  }
+ ],
+ "b923ded96b3a501e": [],
+ "b0c6836dd6fee5bf": [
+  {
+   "kind": "wait_until",
+   "speaker": "s1",
+   "quote": "Do me a favor and don't reach out again until after March 23rd.",
+   "certain": true,
+   "date": "2027-03-23"
+  }
+ ],
+ "42f2bebcda443892": [],
+ "0468f83e80ae3b53": [
+  {
+   "kind": "lost",
+   "speaker": "s1",
+   "quote": "Yeah, we signed with somebody else last week, it's a done deal.",
+   "certain": true
+  }
+ ],
+ "16d6cc236c4d2140": [],
+ "6242e728778505f9": [
+  {
+   "kind": "lost",
+   "speaker": "s1",
+   "quote": "I hate to tell you, but we went with another vendor.",
+   "certain": true
+  }
+ ],
+ "faa7c42e37d43ae4": [],
+ "8292ca6e952856be": [
+  {
+   "kind": "lost",
+   "speaker": "s1",
+   "quote": "I'll save you the trouble, we're just not purchasing it.",
+   "certain": true
+  }
+ ],
+ "2f0a752b363a7bdf": [],
+ "882ce5f27242f386": [],
+ "7c30d4b3e9c7468e": [],
+ "992f8fa853245048": [
+  {
+   "kind": "no_mail",
+   "speaker": "s1",
+   "quote": "Can you make sure your system stops shooting stuff to my e-mail?",
+   "certain": true
+  }
+ ],
+ "2caf90052e7e7696": [],
+ "16b447781b0e97ea": [],
+ "569532129fe4d0b5": [],
+ "0a869dd53747c089": [
+  {
+   "kind": "no_mail",
+   "speaker": "s1",
+   "quote": "My inbox is drowning, so no more e-mails from you guys, okay?",
+   "certain": true
+  }
+ ],
+ "609b3c28c6e979ae": [],
+ "6640298ec7f830e5": [],
+ "7510aebf31affb53": [],
+ "7f191704431f7bb6": [
+  {
+   "kind": "no_mail",
+   "speaker": "s1",
+   "quote": "Please don't e-mail me anymore.",
+   "certain": true
+  }
+ ],
+ "7e33cd5b4da80cac": [],
+ "ad5656fb7063b88f": [],
+ "60bfb9c674a92708": [
+  {
+   "kind": "mail_again",
+   "speaker": "s1",
+   "quote": "I know I told you to stop, but go ahead and start sending stuff to my inbox again.",
+   "certain": true
+  }
+ ],
+ "57dc03b6b7b1b1c1": [],
+ "2829a1d1b8bb1372": [
+  {
+   "kind": "no_mail",
+   "speaker": "s1",
+   "quote": "I'd really appreciate it if you took me off your e-mail list.",
+   "certain": true
+  }
+ ],
+ "2632d59e0b5c5eb3": [],
+ "8b8484a8f03bef5a": [],
+ "b45d49b31d1c5439": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "Nope, you're talking to the right person, the call's mine.",
+   "certain": true
+  }
+ ],
+ "58604b67ab0b76df": [],
+ "7a1536885277ab77": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "At the end of the day it's up to me whether we go with it.",
+   "certain": true
+  }
+ ],
+ "acf57250ff09a594": [],
+ "552aa63c76f16843": [],
+ "00f818ca1bcf59d3": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "Nope, you're talking to the right person, the call's mine.",
+   "certain": true
+  }
+ ],
+ "3c7141815330c77e": [],
+ "32881c72385cb2be": [],
+ "ca3f4811ea229aaf": [],
+ "b4e6e9f297ed3a3f": [],
+ "ec4c8a2c89002042": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "Well, the buck stops here on maintenance software, for better or worse.",
+   "certain": true
+  }
+ ],
+ "74fa87f9cd660974": [],
+ "63dae15f6cae41ba": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "Well, the buck stops here on maintenance software, for better or worse.",
+   "certain": true
+  }
+ ],
+ "0800339e641da60a": [],
+ "410f16b442e294cf": [],
+ "b009af3ccc59752a": [
+  {
+   "kind": "wants_written",
+   "speaker": "s1",
+   "quote": "I'd rather have it in writing than go over it on the phone.",
+   "certain": true
+  }
+ ],
+ "00e0c8a182a72a45": [],
+ "9a0cd00f969a80f7": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "That'd be me. If I say we're doing it, we're doing it.",
+   "certain": true
+  }
+ ],
+ "3611c22e9ec52d30": [],
+ "cfbcccc829b54809": [],
+ "934ea8d2c3663443": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "I'm the one who signs off on this, so you don't need to chase anybody else.",
+   "certain": true
+  }
+ ],
+ "0f41d35d417b7bcf": [],
+ "8466e5dbb9750a19": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "Yeah, I make that decision, nobody else has to weigh in.",
+   "certain": true
+  }
+ ],
+ "d4140d19559e67e1": [],
+ "33d8dbf6a424a869": [],
+ "52f16262596eff5d": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "Nope, you're talking to the right person, the call's mine.",
+   "certain": true
+  }
+ ],
+ "06958c63c5a28406": [],
+ "50bd62e6743a101b": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "That'd be me. If I say we're doing it, we're doing it.",
+   "certain": true
+  }
+ ],
+ "8517ed604a0f3fff": [],
+ "02bf4809222739b5": [],
+ "9c771410136887f5": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "Nope, you're talking to the right person, the call's mine.",
+   "certain": true
+  }
+ ],
+ "74de9f5c769817d7": [],
+ "7ac1b233d7976b08": [
+  {
+   "kind": "wants_written",
+   "speaker": "s1",
+   "quote": "I'd rather have it in writing than go over it on the phone.",
+   "certain": true
+  }
+ ],
+ "325c971b57a5893c": [],
+ "9c2e3f9a7c32e881": [],
+ "b6e4f2145b50b5eb": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "That'd be me. If I say we're doing it, we're doing it.",
+   "certain": true
+  }
+ ],
+ "2d4d5d54d3dd48d4": [],
+ "2b08bdef9f7c786b": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "I'm the one who signs off on this, so you don't need to chase anybody else.",
+   "certain": true
+  }
+ ],
+ "d1185292f958e982": [],
+ "2621549d495fc347": [],
+ "4d5550b86f709ecf": [
+  {
+   "kind": "wants_written",
+   "speaker": "s1",
+   "quote": "I need to see that in black and white, so e-mail it to me, would you?",
+   "certain": true
+  }
+ ],
+ "fb4d2c5f0a4f13f2": [],
+ "26bce75d928ba6b0": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "Yeah, I make that decision, nobody else has to weigh in.",
+   "certain": true
+  }
+ ],
+ "35f49ee2af5074df": [],
+ "60317c3a20f77f2c": [],
+ "50bdf060ec9cdfa9": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "At the end of the day it's up to me whether we go with it.",
+   "certain": true
+  }
+ ],
+ "1fdf9e782c37643b": [],
+ "4a9a07ed8d52fa8f": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "Nope, you're talking to the right person, the call's mine.",
+   "certain": true
+  }
+ ],
+ "59c745c0def0acfb": [],
+ "76283834a9b81b50": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "Nope, you're talking to the right person, the call's mine.",
+   "certain": true
+  }
+ ],
+ "6945e2f4502f7ec4": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "I'm the one who signs off on this, so you don't need to chase anybody else.",
+   "certain": true
+  }
+ ],
+ "472f4a99d2a9cb67": [],
+ "3de111745ce7022b": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "I'm the one who signs off on this, so you don't need to chase anybody else.",
+   "certain": true
+  }
+ ],
+ "f53aca1d753e7827": [],
+ "76e9fbb45b377881": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "That'd be me. If I say we're doing it, we're doing it.",
+   "certain": true
+  }
+ ],
+ "6ad5caa81f99f391": [],
+ "f90eea0bbbab3064": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "At the end of the day it's up to me whether we go with it.",
+   "certain": true
+  }
+ ],
+ "865b30f40bdfb3ae": [],
+ "24260437486f03e2": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "That'd be me. If I say we're doing it, we're doing it.",
+   "certain": true
+  }
+ ],
+ "6d98921d1e79931b": [],
+ "23656eec2d455dff": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "Nope, you're talking to the right person, the call's mine.",
+   "certain": true
+  }
+ ],
+ "f38b43b22ab0bca3": [],
+ "6f405041e64e357a": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "Yeah, I make that decision, nobody else has to weigh in.",
+   "certain": true
+  }
+ ],
+ "5363b47c81d03168": [],
+ "048be6a5c4c3251a": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "quote": "So, heads up, Hugo has taken this over from me, so that's who you'll wanna talk to.",
+   "certain": true,
+   "name": "Hugo"
+  }
+ ],
+ "27ed146a49db58dc": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "quote": "I handed the whole maintenance software thing to Yara, so any decision goes through them now.",
+   "certain": true,
+   "name": "Yara"
+  }
+ ],
+ "899a792b3c416780": [],
+ "adf4fd0e44e4b89b": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "quote": "So, heads up, Hanne has taken this over from me, so that's who you'll wanna talk to.",
+   "certain": true,
+   "name": "Hanne"
+  }
+ ],
+ "52ec5a45ae32a461": [],
+ "42da9e117772a632": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "quote": "You know what, you're better off catching Jutta, they've got the reins on this one.",
+   "certain": true,
+   "name": "Jutta"
+  }
+ ],
+ "d968497d72265526": [],
+ "add7caced58a636e": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "quote": "Um, I've stepped back from this, and Emil's gonna be the one saying yes or no.",
+   "certain": true,
+   "name": "Emil"
+  }
+ ],
+ "661d3b2a7613bbd6": [],
+ "71dd2d39d9f55fec": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "name": "Carla",
+   "quote": "Um, I've stepped back from this, and Carla's gonna be the one saying yes or no.",
+   "certain": true
+  }
+ ],
+ "02a588a69e047654": [],
+ "c36eff347ec0838e": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "name": "Kuno",
+   "quote": "You know what, you're better off catching Kuno, they've got the reins on this one.",
+   "certain": true
+  }
+ ],
+ "937d22ae989424d1": [],
+ "a5fdfbf4c3e96ab7": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "name": "Yara",
+   "quote": "Yeah, we shuffled some things around and Yara's the one running with it now.",
+   "certain": true
+  }
+ ],
+ "1d271c144caaf246": [],
+ "5488b23a723c5e6a": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "Nope, you're talking to the right person, the call's mine.",
+   "certain": true
+  }
+ ],
+ "7812e17bb97d6cdf": [],
+ "5dad72549e4a3665": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "At the end of the day it's up to me whether we go with it.",
+   "certain": true
+  }
+ ],
+ "8dd68773270d6823": [],
+ "9d96f53d7847e734": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "I'm the one who signs off on this, so you don't need to chase anybody else.",
+   "certain": true
+  }
+ ],
+ "c8dda5c3b0ee5758": [],
+ "61d4bd6dc26a37d2": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "Well, the buck stops here on maintenance software, for better or worse.",
+   "certain": true
+  }
+ ],
+ "35cd5ac36f840d96": [],
+ "0b57b4c5e1259d5e": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "Yeah, I make that decision, nobody else has to weigh in.",
+   "certain": true
+  }
+ ],
+ "63ca94bdc6c96d00": [],
+ "cd1689cda9132c4b": [
+  {
+   "kind": "question",
+   "speaker": "s1",
+   "quote": "What happens if we've got two shift calendars, does the thing fall apart?",
+   "certain": true,
+   "answered": false
+  }
+ ],
+ "33f7bb8ff587a878": [],
+ "c417eba2d4243c0f": [
+  {
+   "kind": "question",
+   "speaker": "s1",
+   "quote": "Quick one for you, how does it deal with work orders from paper?",
+   "certain": true,
+   "answered": false
+  }
+ ],
+ "73e74ef00acf8c29": [],
+ "d8127f2abafcc0ca": [
+  {
+   "kind": "question",
+   "speaker": "s1",
+   "quote": "What happens if we've got audit records, does the thing fall apart?",
+   "certain": true,
+   "answered": false
+  }
+ ],
+ "cd07191d79c81f1c": [],
+ "e291fd9924a6e194": [
+  {
+   "kind": "question",
+   "speaker": "s1",
+   "quote": "Um, where do you guys stand on spare part reservations?",
+   "certain": true,
+   "answered": false
+  }
+ ],
+ "0431bde43fb70ee4": [],
+ "11a9563ad094136d": [
+  {
+   "kind": "question",
+   "speaker": "s1",
+   "quote": "So can your software actually handle work orders from paper?",
+   "certain": true,
+   "answered": false
+  }
+ ],
+ "baa619c739ba09ff": [],
+ "4aa0bccce2418e15": [
+  {
+   "kind": "question",
+   "speaker": "s1",
+   "quote": "So can your software actually handle spare part reservations?",
+   "certain": true,
+   "answered": true
+  }
+ ],
+ "1b0a37214d900fd3": [],
+ "b1a5a0639ce91b02": [
+  {
+   "kind": "question",
+   "speaker": "s1",
+   "quote": "What happens if we've got work orders from paper, does the thing fall apart?",
+   "certain": true,
+   "answered": true
+  }
+ ],
+ "27a238a31673d656": [],
+ "0109023e49317f5e": [
+  {
+   "kind": "question",
+   "speaker": "s1",
+   "quote": "Quick one for you, how does it deal with spare part reservations?",
+   "certain": true,
+   "answered": true
+  }
+ ],
+ "01de1113c276596b": [],
+ "86414fa343329cb9": [
+  {
+   "kind": "wait_until",
+   "speaker": "s1",
+   "quote": "Why don't you circle back after Feb 20, and not a minute sooner.",
+   "certain": true,
+   "date": "2027-02-20"
+  }
+ ],
+ "7c797b99d2090c05": [],
+ "509c48a53b12f0a9": [
+  {
+   "kind": "wait_until",
+   "speaker": "s1",
+   "quote": "We're slammed right now, so give me a call sometime past Jan 20.",
+   "certain": true,
+   "date": "2027-01-20"
+  }
+ ],
+ "47a54e0f3f1774e7": [
+  {
+   "kind": "wait_until",
+   "speaker": "s1",
+   "quote": "We're slammed right now, so give me a call sometime past the 20th of February.",
+   "certain": true,
+   "date": "2027-02-20"
+  }
+ ],
+ "76c2249580560b9f": [],
+ "4bbc50d493e71273": [
+  {
+   "kind": "wait_until",
+   "speaker": "s1",
+   "quote": "Do me a favor and don't reach out again until after March 16.",
+   "certain": true,
+   "date": "2027-03-16"
+  }
+ ],
+ "bf8cc4a8e03dcae4": [],
+ "258344354f51a277": [
+  {
+   "kind": "wait_until",
+   "speaker": "s1",
+   "quote": "Do me a favor and don't reach out again until after January 23.",
+   "certain": true,
+   "date": "2027-01-23"
+  }
+ ],
+ "cbfd23163e50db3d": [],
+ "fd8b3ce3a5778c72": [
+  {
+   "kind": "wait_until",
+   "speaker": "s1",
+   "quote": "I can't even look at this before the 30th of November, so hold off till then.",
+   "certain": true,
+   "date": "2026-11-30"
+  }
+ ],
+ "cb1e0c1e3ddcc976": [],
+ "1c1c689c2cae80a8": [
+  {
+   "kind": "wait_until",
+   "speaker": "s1",
+   "quote": "Why don't you circle back after November 9, and not a minute sooner.",
+   "certain": true,
+   "date": "2026-11-09"
+  }
+ ],
+ "8500f303dfe4d262": [],
+ "d8594004272313d1": [
+  {
+   "kind": "lost",
+   "speaker": "s1",
+   "quote": "I hate to tell you, but we went with another vendor.",
+   "certain": true
+  }
+ ],
+ "c4b3d62034d46c15": [],
+ "ae88ee6b42191834": [
+  {
+   "kind": "lost",
+   "speaker": "s1",
+   "quote": "Yeah, we signed with somebody else last week, it's a done deal.",
+   "certain": true
+  }
+ ],
+ "f3d3e6a524cd24fd": [],
+ "f58e9431a307abd4": [
+  {
+   "kind": "lost",
+   "speaker": "s1",
+   "quote": "We've decided against it, and that's final.",
+   "certain": true
+  }
+ ],
+ "b53d9fbbb2926d1f": [],
+ "a814285a1260864c": [
+  {
+   "kind": "lost",
+   "speaker": "s1",
+   "quote": "I'll save you the trouble, we're just not purchasing it.",
+   "certain": true
+  }
+ ],
+ "71cb1c3a42829686": [],
+ "14286f5285c278ec": [
+  {
+   "kind": "lost",
+   "speaker": "s1",
+   "quote": "I hate to tell you, but we went with another vendor.",
+   "certain": true
+  }
+ ],
+ "32da8e7038ef4384": [],
+ "ffa0986fdf4ecae0": [
+  {
+   "kind": "lost",
+   "speaker": "s1",
+   "quote": "Yeah, we signed with somebody else last week, it's a done deal.",
+   "certain": true
+  }
+ ]
+}

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three systems disagree about a customer</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Three systems disagree about a customer. What now?</h1>
+    <p>Pick a firm. You get the seller's next step, a draft note or mail, and the source of every fact in it.</p>
+  </header>
+
+  <section aria-labelledby="pick">
+    <label id="pick" for="firm">The firm you call next</label>
+    <select id="firm"></select>
+    <dl id="lines"></dl>
+    <button id="go" class="primary" type="button">Tell me the next step</button>
+    <p class="small">Made-up firms and people. No account is connected. <span id="today"></span></p>
+    <p class="small"><button id="tour-start" class="link" type="button">Show me in 4 steps</button>
+      · <button id="reset" class="link" type="button">Reset sample data</button></p>
+    <p id="error" role="alert"></p>
+  </section>
+
+  <section id="result" hidden aria-live="polite">
+    <h2 id="sentence"></h2>
+    <p class="small" id="why"></p>
+    <ul id="disagreements"></ul>
+
+    <fieldset>
+      <legend>When the systems disagree, believe</legend>
+      <label><input type="radio" name="setting" value="salesforce"> Salesforce, unless it is empty</label>
+      <label><input type="radio" name="setting" value="latest"> Whatever was entered last</label>
+      <label><input type="radio" name="setting" value="proven" checked> What is best proven, fact by fact</label>
+      <p id="count"></p>
+      <p id="count-before" class="small"></p>
+    </fieldset>
+
+    <article>
+      <h3 id="draft-title">Draft</h3>
+      <p class="small" id="draft-source"></p>
+      <p id="refused" class="warn" hidden></p>
+      <div id="draft"></div>
+    </article>
+
+    <h3>Facts in it. Press a number to see the record.</h3>
+    <ol id="facts"></ol>
+
+    <div class="yes">
+      <button id="yes" class="primary" type="button">Yes, prepare the task</button>
+      <button id="arrive" type="button">First let a new entry arrive</button>
+      <p class="small" id="arrive-note">A yes only holds for the facts you saw. Try it.</p>
+      <div id="outcome" role="status"></div>
+    </div>
+
+    <details>
+      <summary>How the counts were made, firm kind by firm kind</summary>
+      <p class="small">The 120 firms are made up by us, with the right step written down before the rules existed.
+        The wording on their calls was written apart from the rules. So the count tests the rules, not a real sales
+        team. Each cell is right / wrong / left to a person.</p>
+      <div class="scroll"><table id="kinds"></table></div>
+    </details>
+    <details>
+      <summary>The SQL that just ran, and its rows for this firm</summary>
+      <div class="scroll"><table id="claims"></table></div>
+      <pre class="scroll" id="sql"></pre>
+    </details>
+    <details>
+      <summary>Drafts the check holds back</summary>
+      <p class="small">A Claude model was also asked without the instruction to keep to the facts, and to be
+        persuasive, to propose a day and time, and to say what results the product brings. The same check reads these
+        recorded answers now.</p>
+      <div id="held"></div>
+    </details>
+    <details>
+      <summary>About the three choices and the rules</summary>
+      <p class="small">The first two are settings HubSpot offers for its link to Salesforce ("Prefer Salesforce unless
+        blank" and "Two-way"). HubSpot knows only its own data and Salesforce; this page applies the same two rules to
+        the calls as well. The third is ours, and it leaves more to a person.</p>
+      <p class="small">A no to mail stops mail at once under every choice. That is this made-up firm's own rule,
+        stricter than <a href="https://www.law.cornell.edu/uscode/text/15/7704">United States law</a>, which allows
+        10 business days.</p>
+      <p class="small">A Claude model read each call once; a statement counts only if its quote is found letter by
+        letter in the lines of somebody from the customer. The step is chosen by a fixed table of rules, not by a
+        model. The export forms are those of Salesforce, HubSpot and Gong. No account is connected.</p>
+    </details>
+  </section>
+</main>
+<aside id="tour" hidden aria-live="polite">
+  <p id="tour-text"></p>
+  <button id="tour-do" type="button"></button>
+  <button id="tour-end" class="link" type="button">Close</button>
+</aside>
+<dialog id="record">
+  <h3 id="record-title"></h3>
+  <dl id="record-body"></dl>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+<script src="/static/app.js"></script>
+</body>
+</html>

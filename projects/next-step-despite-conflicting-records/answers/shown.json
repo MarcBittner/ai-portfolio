@@ -1,0 +1,8 @@
+[
+ {"firm": "Halvern Castings", "step": "call", "person": "Priya Raman"},
+ {"firm": "Corbel Bottling", "step": "call", "person": "Dana Ortiz"},
+ {"firm": "Tessary Foods", "step": "pass", "person": null},
+ {"firm": "Ostrander Gear Works", "step": "call", "person": "Lena Voss"},
+ {"firm": "Lindqvist Packaging", "step": "answer", "person": "Rosa Delgado"},
+ {"firm": "Marrow Plastics", "step": "ask", "person": null}
+]

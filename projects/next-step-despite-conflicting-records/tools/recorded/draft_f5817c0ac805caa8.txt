@@ -1,0 +1,12 @@
+You help a seller of maintenance planning software for factories.
+Write a short note the seller reads before phoning. Three to five short lines.
+The next step, already decided: Call Tom Becker by Friday, December 18.
+Use only these facts:
+- Today is: Monday, December 14
+- Firm: Halvern Castings
+- Person: Tom Becker
+- Their job: Maintenance manager
+- Do it by: Friday, December 18
+- Our product: Linewright Planner
+- Price on file: 14,000 dollars a year
+State no name, date, day, number or product that is not in the facts or in the step above. Do not mention today's date. Sign as Noor. Plain words, no markdown. Answer with the text only.

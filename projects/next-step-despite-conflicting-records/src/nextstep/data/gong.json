@@ -1,0 +1,302 @@
+{
+ "calls": [
+  {
+   "metaData": {
+    "id": "7000000",
+    "title": "Phone call",
+    "started": "2026-12-09T15:00:00Z"
+   },
+   "parties": [
+    {
+     "speakerId": "s0",
+     "name": "Noor Haddad",
+     "emailAddress": "noor.haddad@ourside.example",
+     "affiliation": "Internal"
+    },
+    {
+     "speakerId": "s1",
+     "name": "Tom Becker",
+     "emailAddress": "tom.becker@halvern-castings.example",
+     "affiliation": "External"
+    }
+   ]
+  },
+  {
+   "metaData": {
+    "id": "7000001",
+    "title": "Phone call",
+    "started": "2026-11-18T15:00:00Z"
+   },
+   "parties": [
+    {
+     "speakerId": "s0",
+     "name": "Noor Haddad",
+     "emailAddress": "noor.haddad@ourside.example",
+     "affiliation": "Internal"
+    },
+    {
+     "speakerId": "s1",
+     "name": "Dana Ortiz",
+     "emailAddress": "dana.ortiz@corbel-bottling.example",
+     "affiliation": "External"
+    }
+   ]
+  },
+  {
+   "metaData": {
+    "id": "7000002",
+    "title": "Phone call",
+    "started": "2026-12-02T15:00:00Z"
+   },
+   "parties": [
+    {
+     "speakerId": "s0",
+     "name": "Noor Haddad",
+     "emailAddress": "noor.haddad@ourside.example",
+     "affiliation": "Internal"
+    },
+    {
+     "speakerId": "s1",
+     "name": "Sam Okafor",
+     "emailAddress": "sam.okafor@tessary.example",
+     "affiliation": "External"
+    }
+   ]
+  },
+  {
+   "metaData": {
+    "id": "7000003",
+    "title": "Phone call",
+    "started": "2026-10-14T15:00:00Z"
+   },
+   "parties": [
+    {
+     "speakerId": "s0",
+     "name": "Noor Haddad",
+     "emailAddress": "noor.haddad@ourside.example",
+     "affiliation": "Internal"
+    },
+    {
+     "speakerId": "s1",
+     "name": "Lena Voss",
+     "emailAddress": "lena.voss@ostrander.example",
+     "affiliation": "External"
+    }
+   ]
+  },
+  {
+   "metaData": {
+    "id": "7000004",
+    "title": "Phone call",
+    "started": "2026-12-03T15:00:00Z"
+   },
+   "parties": [
+    {
+     "speakerId": "s0",
+     "name": "Noor Haddad",
+     "emailAddress": "noor.haddad@ourside.example",
+     "affiliation": "Internal"
+    },
+    {
+     "speakerId": "s1",
+     "name": "Rosa Delgado",
+     "emailAddress": "rosa.delgado@lindqvist.example",
+     "affiliation": "External"
+    }
+   ]
+  },
+  {
+   "metaData": {
+    "id": "7000005",
+    "title": "Phone call",
+    "started": "2026-12-08T15:00:00Z"
+   },
+   "parties": [
+    {
+     "speakerId": "s0",
+     "name": "Noor Haddad",
+     "emailAddress": "noor.haddad@ourside.example",
+     "affiliation": "Internal"
+    },
+    {
+     "speakerId": "s1",
+     "name": "Kai Norr",
+     "emailAddress": "kai.norr@marrow-works.example",
+     "affiliation": "External"
+    }
+   ]
+  }
+ ],
+ "callTranscripts": [
+  {
+   "callId": "7000000",
+   "transcript": [
+    {
+     "speakerId": "s0",
+     "sentences": [
+      {
+       "start": 0,
+       "end": 4000,
+       "text": "Thanks for the time, I wanted to talk about the price."
+      }
+     ]
+    },
+    {
+     "speakerId": "s1",
+     "sentences": [
+      {
+       "start": 5000,
+       "end": 9000,
+       "text": "Our planner still keeps it all in a spreadsheet."
+      }
+     ]
+    },
+    {
+     "speakerId": "s1",
+     "sentences": [
+      {
+       "start": 10000,
+       "end": 14000,
+       "text": "Priya Raman has taken this over from me."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "callId": "7000001",
+   "transcript": [
+    {
+     "speakerId": "s0",
+     "sentences": [
+      {
+       "start": 0,
+       "end": 4000,
+       "text": "Shall I send the summary over?"
+      }
+     ]
+    },
+    {
+     "speakerId": "s1",
+     "sentences": [
+      {
+       "start": 5000,
+       "end": 9000,
+       "text": "Please don't send me any more e-mail."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "callId": "7000002",
+   "transcript": [
+    {
+     "speakerId": "s0",
+     "sentences": [
+      {
+       "start": 0,
+       "end": 4000,
+       "text": "Is this a purchase for your site?"
+      }
+     ]
+    },
+    {
+     "speakerId": "s1",
+     "sentences": [
+      {
+       "start": 5000,
+       "end": 9000,
+       "text": "Head office buys this, not our plant."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "callId": "7000003",
+   "transcript": [
+    {
+     "speakerId": "s0",
+     "sentences": [
+      {
+       "start": 0,
+       "end": 4000,
+       "text": "Who should I follow up with?"
+      }
+     ]
+    },
+    {
+     "speakerId": "s1",
+     "sentences": [
+      {
+       "start": 5000,
+       "end": 9000,
+       "text": "You want Mark now, this is with Mark."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "callId": "7000004",
+   "transcript": [
+    {
+     "speakerId": "s1",
+     "sentences": [
+      {
+       "start": 0,
+       "end": 4000,
+       "text": "Can it plan two shift calendars?"
+      }
+     ]
+    },
+    {
+     "speakerId": "s0",
+     "sentences": [
+      {
+       "start": 5000,
+       "end": 9000,
+       "text": "I will find out and come back to you."
+      }
+     ]
+    },
+    {
+     "speakerId": "s1",
+     "sentences": [
+      {
+       "start": 10000,
+       "end": 14000,
+       "text": "I might be moving to another team."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "callId": "7000005",
+   "transcript": [
+    {
+     "speakerId": "s0",
+     "sentences": [
+      {
+       "start": 0,
+       "end": 4000,
+       "text": "Thanks for joining."
+      }
+     ]
+    },
+    {
+     "speakerId": "s1",
+     "sentences": [
+      {
+       "start": 5000,
+       "end": 9000,
+       "text": "We went with a different product."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

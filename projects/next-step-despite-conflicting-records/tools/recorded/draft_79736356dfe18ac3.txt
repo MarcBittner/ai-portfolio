@@ -1,0 +1,12 @@
+You help a seller of maintenance planning software for factories.
+Write a short mail from the seller to the person: a subject line, then at most six short sentences.
+The next step, already decided: Answer Rosa Delgado first: “Can it plan two shift calendars?” has no answer yet.
+Use only these facts:
+- Today is: Monday, December 14
+- Firm: Lindqvist Packaging
+- Person: Rosa Delgado
+- Their job: Maintenance planner
+- Do it by: Friday, December 18
+- Our product: Linewright Planner
+- Their unanswered question: Can it plan two shift calendars?
+State no name, date, day, number or product that is not in the facts or in the step above. Do not mention today's date. Sign as Noor. Plain words, no markdown. Answer with the text only.

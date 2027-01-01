@@ -1,0 +1,944 @@
+{
+ "9410d8127e79e7c5": [],
+ "fea54c08dc39d284": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "quote": "You want Olga now, this is with Olga.",
+   "certain": true,
+   "name": "Olga"
+  }
+ ],
+ "3b670d1ea851b3ee": [],
+ "bacbd60dcc0b5423": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "quote": "Olga has taken this over from me.",
+   "certain": true,
+   "name": "Olga"
+  }
+ ],
+ "d6d1a0c721b43531": [],
+ "c5ebef7ca9d24183": [
+  {
+   "kind": "wait_until",
+   "speaker": "s1",
+   "quote": "Call me again after February 12.",
+   "certain": true,
+   "date": "2027-02-12"
+  }
+ ],
+ "7aae3393813cc666": [],
+ "ce7a4a58e9bba431": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "quote": "Rita has taken this over from me.",
+   "certain": true,
+   "name": "Rita"
+  }
+ ],
+ "cd50b36662e455bb": [],
+ "29e07d7212735831": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "quote": "Kuno is handling this decision now.",
+   "certain": true,
+   "name": "Kuno"
+  }
+ ],
+ "75dfbf71c2198d18": [],
+ "701be6bd12ee5c1b": [
+  {
+   "kind": "wait_until",
+   "speaker": "s1",
+   "quote": "Come back to me after February 11.",
+   "certain": true,
+   "date": "2027-02-11"
+  }
+ ],
+ "ad526d57e1987dec": [],
+ "561ad4940a92de7a": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "quote": "You want Sven now, this is with Sven.",
+   "certain": true,
+   "name": "Sven"
+  }
+ ],
+ "9a97c8478659a4a3": [],
+ "ec3ec96e397b1e6d": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "quote": "Jutta has taken this over from me.",
+   "certain": true,
+   "name": "Jutta"
+  }
+ ],
+ "72307c2c74c97cc8": [],
+ "514aae38e3d10821": [
+  {
+   "kind": "wait_until",
+   "speaker": "s1",
+   "quote": "Nothing happens before March 10, talk to me then.",
+   "certain": true,
+   "date": "2027-03-10"
+  }
+ ],
+ "722eebfb74a794e9": [],
+ "ab0f22a7cdd5fae2": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "quote": "Frida has taken this over from me.",
+   "certain": true,
+   "name": "Frida"
+  }
+ ],
+ "de213b58542b5060": [],
+ "22a3f3ba7a89dee5": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "quote": "Greta has taken this over from me.",
+   "certain": true,
+   "name": "Greta"
+  }
+ ],
+ "3ea28ff685c9074a": [],
+ "55326f4170737169": [
+  {
+   "kind": "wait_until",
+   "speaker": "s1",
+   "quote": "Come back to me after January 29.",
+   "certain": true,
+   "date": "2027-01-29"
+  }
+ ],
+ "c0245aad4d3776f4": [],
+ "76f059bda1e047a4": [
+  {
+   "kind": "claims_other_decides",
+   "speaker": "s0",
+   "quote": "So you are the one who decides.",
+   "certain": true
+  }
+ ],
+ "e969964984427436": [],
+ "e35843b451b913cb": [
+  {
+   "kind": "claims_other_decides",
+   "speaker": "s0",
+   "quote": "So you are the one who decides.",
+   "certain": true
+  }
+ ],
+ "b7273f7cac0a4480": [],
+ "0328c8901b336400": [
+  {
+   "kind": "claims_other_decides",
+   "speaker": "s0",
+   "quote": "So you are the one who decides.",
+   "certain": true
+  }
+ ],
+ "4cae6faabc4c97e5": [],
+ "e1de73c4d4d905d3": [
+  {
+   "kind": "hedge_moving",
+   "speaker": "s1",
+   "quote": "I may be changing roles, nothing is settled.",
+   "certain": false
+  }
+ ],
+ "5ebbd3be65938849": [],
+ "e6bed973f4b362d6": [
+  {
+   "kind": "hedge_moving",
+   "speaker": "s1",
+   "quote": "There's a chance I move to another group.",
+   "certain": false
+  }
+ ],
+ "3435d01525475e51": [],
+ "8c09ce83fdf17378": [
+  {
+   "kind": "hedge_moving",
+   "speaker": "s1",
+   "quote": "I may be changing roles, nothing is settled.",
+   "certain": false
+  }
+ ],
+ "6b7798673da2cc6c": [],
+ "f33c912053dc6e51": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "I'm the one who signs off on this.",
+   "certain": true
+  }
+ ],
+ "e2b81c0a5c589273": [],
+ "7fb781c98abe7680": [],
+ "eb0b9e2f236a21b6": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "I'm the one who signs off on this.",
+   "certain": true
+  }
+ ],
+ "ed80a8c40a28ff12": [],
+ "1b4d6f5072b44769": [
+  {
+   "kind": "hedge_lost",
+   "speaker": "s1",
+   "quote": "There's a chance we don't buy.",
+   "certain": false
+  }
+ ],
+ "21095c75ee86333b": [],
+ "b45b7f01ba2e085b": [
+  {
+   "kind": "hedge_lost",
+   "speaker": "s1",
+   "quote": "There's a chance we don't buy.",
+   "certain": false
+  }
+ ],
+ "605ec25100b8bd89": [],
+ "52d5222d4736a921": [
+  {
+   "kind": "hedge_lost",
+   "speaker": "s1",
+   "quote": "We could go another way, I don't know yet.",
+   "certain": false
+  }
+ ],
+ "4468693778f75476": [
+  {
+   "kind": "group_buys",
+   "speaker": "s1",
+   "quote": "The group does the buying for all plants.",
+   "certain": true
+  }
+ ],
+ "102e80e671670742": [
+  {
+   "kind": "plant_buys",
+   "speaker": "s1",
+   "quote": "Our plant buys this on its own.",
+   "certain": true
+  }
+ ],
+ "474450272b4338d7": [
+  {
+   "kind": "group_buys",
+   "speaker": "s1",
+   "quote": "The group does the buying for all plants.",
+   "certain": true
+  }
+ ],
+ "1cf43f65ea0fe65b": [
+  {
+   "kind": "plant_buys",
+   "speaker": "s1",
+   "quote": "Our plant buys this on its own.",
+   "certain": true
+  }
+ ],
+ "e9f9c310afb80907": [],
+ "0a29854693c0aec6": [],
+ "af487d33ef01c5f3": [],
+ "7e213ed17f02f84a": [
+  {
+   "kind": "wait_until",
+   "speaker": "s1",
+   "quote": "Come back to me after February 15.",
+   "certain": true,
+   "date": "2027-02-15"
+  }
+ ],
+ "e140ada91efd5ad5": [],
+ "f92578e3bd1546be": [
+  {
+   "kind": "wait_until",
+   "speaker": "s1",
+   "quote": "Call me again after March 13.",
+   "certain": true,
+   "date": "2027-03-13"
+  }
+ ],
+ "ad68b42c6a7e0aca": [],
+ "d634936a89c0dca3": [
+  {
+   "kind": "wait_until",
+   "speaker": "s1",
+   "quote": "Nothing happens before February 21, talk to me then.",
+   "certain": true,
+   "date": "2027-02-21"
+  }
+ ],
+ "8b0474298993917f": [],
+ "2beda8ea6ef7b516": [
+  {
+   "kind": "lost",
+   "speaker": "s1",
+   "quote": "We have signed with another supplier.",
+   "certain": true
+  }
+ ],
+ "b53b072b0db0c80f": [],
+ "0467703c44097451": [
+  {
+   "kind": "lost",
+   "speaker": "s1",
+   "quote": "We have signed with another supplier.",
+   "certain": true
+  }
+ ],
+ "c8a3149b45b77229": [],
+ "776793848bccb0e1": [
+  {
+   "kind": "lost",
+   "speaker": "s1",
+   "quote": "We have signed with another supplier.",
+   "certain": true
+  }
+ ],
+ "6e11b91c7c51d47b": [],
+ "7cf060f2f9e5f658": [],
+ "6771c48f971818f0": [],
+ "66959f91782a981d": [
+  {
+   "kind": "no_mail",
+   "speaker": "s1",
+   "quote": "Take me off your e-mail list.",
+   "certain": true
+  }
+ ],
+ "0772ea18a247fe00": [],
+ "85a15aa55be58cf6": [],
+ "f8685e09a39c3752": [],
+ "14f7c26508b6f0e6": [
+  {
+   "kind": "no_mail",
+   "speaker": "s1",
+   "quote": "Take me off your e-mail list.",
+   "certain": true
+  }
+ ],
+ "d7b1813d5c9670fe": [],
+ "d69682e37cd0b2f9": [],
+ "8edcbe1786d37945": [],
+ "1dfabece3d0d6137": [
+  {
+   "kind": "no_mail",
+   "speaker": "s1",
+   "quote": "Please don't send me any more e-mail.",
+   "certain": true
+  }
+ ],
+ "4059b104f936d0df": [],
+ "b97c7b6386ddefba": [],
+ "da22745631455f61": [
+  {
+   "kind": "mail_again",
+   "speaker": "s1",
+   "quote": "You can e-mail me again.",
+   "certain": true
+  }
+ ],
+ "0208a383f5b54ca3": [],
+ "45b1af983b158920": [
+  {
+   "kind": "no_mail",
+   "speaker": "s1",
+   "quote": "Stop e-mailing me, please.",
+   "certain": true
+  }
+ ],
+ "6b3be6e85c571adb": [],
+ "9793a84236d7a000": [],
+ "54374412a6c9f225": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "I make this decision.",
+   "certain": true
+  }
+ ],
+ "df71678aaa724f51": [],
+ "403a32c98565f76f": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "I'm the one who signs off on this.",
+   "certain": true
+  }
+ ],
+ "eba7c3e0be9fdae1": [],
+ "a6bf1c3171994d5a": [],
+ "817f79397acbc732": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "I'm the one who signs off on this.",
+   "certain": true
+  }
+ ],
+ "b7447a49db0ba8c0": [
+  {
+   "kind": "wants_written",
+   "speaker": "s1",
+   "quote": "E-mail is better for me than the phone.",
+   "certain": true
+  }
+ ],
+ "3fce0eda1ccb5475": [],
+ "c33dc36a801688f7": [],
+ "ce14546dfb7ef257": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "I'm the one who signs off on this.",
+   "certain": true
+  }
+ ],
+ "153a082afd473b16": [],
+ "b3a949e839082809": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "It's my call.",
+   "certain": true
+  }
+ ],
+ "7f86ac3845f734c8": [],
+ "1bbff4a73179eebf": [],
+ "6f332f30601cafde": [
+  {
+   "kind": "wants_written",
+   "speaker": "s1",
+   "quote": "Send it to me by e-mail rather than calling.",
+   "certain": true
+  }
+ ],
+ "8cdf9a1f8a1252f3": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "It's my call.",
+   "certain": true
+  }
+ ],
+ "2276907fb32c3127": [],
+ "02c21de052cee609": [],
+ "6dd706eefc24ef73": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "I make this decision.",
+   "certain": true
+  }
+ ],
+ "1405e6643c34cab3": [],
+ "9c49e20ac51122e5": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "I make this decision.",
+   "certain": true
+  }
+ ],
+ "8fae8a95586dd535": [],
+ "16e3c17021dc34e6": [],
+ "64ab67d60d6dbbb7": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "I make this decision.",
+   "certain": true
+  }
+ ],
+ "8b3e6558540d8b68": [],
+ "c8c7c4daf9799208": [],
+ "0497db89b742aa4c": [],
+ "f2a1dc59dd12332f": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "I'm the one who signs off on this.",
+   "certain": true
+  }
+ ],
+ "39df528faa4c48f4": [],
+ "53b8d9c7e4c06f47": [
+  {
+   "kind": "wants_written",
+   "speaker": "s1",
+   "quote": "E-mail is better for me than the phone.",
+   "certain": true
+  }
+ ],
+ "62a1c8220b2c13d0": [],
+ "17fdece1f8d9ab50": [],
+ "889a5008a22ccfa7": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "I make this decision.",
+   "certain": true
+  }
+ ],
+ "e1941707c0dfb6c6": [],
+ "911325735e35bd60": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "I'm the one who signs off on this.",
+   "certain": true
+  }
+ ],
+ "048c4670037e03b7": [],
+ "420e024a0befa3f8": [],
+ "d567a0f8f0be79c9": [
+  {
+   "kind": "wants_written",
+   "speaker": "s1",
+   "quote": "Send it to me by e-mail rather than calling.",
+   "certain": true
+  }
+ ],
+ "89728f09cd29f529": [],
+ "0e8a130887412bf7": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "I'm the one who signs off on this.",
+   "certain": true
+  }
+ ],
+ "0b45f00c64a04fbb": [],
+ "921590af39446152": [],
+ "c7a9a8464daff659": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "It's my call.",
+   "certain": true
+  }
+ ],
+ "9bda48029410d276": [],
+ "0f30e55bebd9d7ce": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "It's my call.",
+   "certain": true
+  }
+ ],
+ "0a92690164ffc5b4": [],
+ "73a35aaa1612aaab": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "I'm the one who signs off on this.",
+   "certain": true
+  }
+ ],
+ "0c856cee37cec78a": [],
+ "756ac670cd8042a4": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "I'm the one who signs off on this.",
+   "certain": true
+  }
+ ],
+ "b9a57d61045e4d0c": [],
+ "76f13c91c2a9247a": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "It's my call.",
+   "certain": true
+  }
+ ],
+ "3dff2e723b5a9ed4": [],
+ "f6e8fa07942d2d74": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "I make this decision.",
+   "certain": true
+  }
+ ],
+ "02b64c357e5c7b90": [],
+ "579e5261cdeba6e7": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "I'm the one who signs off on this.",
+   "certain": true
+  }
+ ],
+ "ea2ad9545271b987": [],
+ "cc8ababd17e981f0": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "I'm the one who signs off on this.",
+   "certain": true
+  }
+ ],
+ "06063774f2e11a3a": [],
+ "23cad3ec8d4fbd6d": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "I'm the one who signs off on this.",
+   "certain": true
+  }
+ ],
+ "20af04a3b9528174": [],
+ "5e3717a0733f1730": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "It's my call.",
+   "certain": true
+  }
+ ],
+ "b1194a9453b4722b": [],
+ "d5df4d6c60d3ef85": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "quote": "Anouk has taken this over from me.",
+   "certain": true,
+   "name": "Anouk"
+  }
+ ],
+ "5374b5141bf2da57": [],
+ "24d995de5244cfdc": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "quote": "Kuno has taken this over from me.",
+   "certain": true,
+   "name": "Kuno"
+  }
+ ],
+ "4f03a265548ec7fc": [],
+ "c269d988071a1f6d": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "quote": "Milo has taken this over from me.",
+   "certain": true,
+   "name": "Milo"
+  }
+ ],
+ "b3fcfceafaa29f81": [],
+ "d11d41002726d886": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "quote": "You want Jutta now, this is with Jutta.",
+   "certain": true,
+   "name": "Jutta"
+  }
+ ],
+ "ac218e5a738cdd2f": [],
+ "dbd5eab385094c20": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "quote": "Zeno has taken this over from me.",
+   "certain": true,
+   "name": "Zeno"
+  }
+ ],
+ "075d1c361b995b9f": [],
+ "a0dafe3a612bc8b5": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "quote": "You want Bruno now, this is with Bruno.",
+   "name": "Bruno",
+   "certain": true
+  }
+ ],
+ "cb498e3d6d49cb69": [],
+ "c8d7cb55f2b6ff36": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "quote": "You want Otto now, this is with Otto.",
+   "name": "Otto",
+   "certain": true
+  }
+ ],
+ "f5cf567d9ed700c1": [],
+ "a1bd8eb16b9e361d": [
+  {
+   "kind": "handover",
+   "speaker": "s1",
+   "quote": "Dario has taken this over from me.",
+   "name": "Dario",
+   "certain": true
+  }
+ ],
+ "7072c3e60e1e3788": [],
+ "b92529328bc65f46": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "I'm the one who signs off on this.",
+   "certain": true
+  }
+ ],
+ "42b75c902763d17f": [],
+ "c7c05da69336081f": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "I make this decision.",
+   "certain": true
+  }
+ ],
+ "cd0951f513adcf63": [],
+ "fcb1acf460b79475": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "I'm the one who signs off on this.",
+   "certain": true
+  }
+ ],
+ "2cf719c964833079": [],
+ "5049b8e2524cde1c": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "I make this decision.",
+   "certain": true
+  }
+ ],
+ "6a6e66c0c4c9f055": [],
+ "04d835d155199b56": [
+  {
+   "kind": "self_decides",
+   "speaker": "s1",
+   "quote": "I make this decision.",
+   "certain": true
+  }
+ ],
+ "f2f045524f5817bc": [
+  {
+   "kind": "question",
+   "speaker": "s1",
+   "quote": "Does it handle more than one store room?",
+   "answered": false,
+   "certain": true
+  }
+ ],
+ "8e7e857f0249d8fc": [],
+ "3d0ff84c5f7c5635": [
+  {
+   "kind": "question",
+   "speaker": "s1",
+   "quote": "Does it handle lubrication rounds?",
+   "answered": false,
+   "certain": true
+  }
+ ],
+ "624315890624331f": [],
+ "58a87a8c33109518": [
+  {
+   "kind": "question",
+   "speaker": "s1",
+   "quote": "Can it plan audit records?",
+   "answered": false,
+   "certain": true
+  }
+ ],
+ "a0177f355ae688ce": [],
+ "207fa5d76550e9ef": [
+  {
+   "kind": "question",
+   "speaker": "s1",
+   "quote": "How would it deal with two shift calendars?",
+   "answered": false,
+   "certain": true
+  }
+ ],
+ "6f62a7e2c0117a11": [],
+ "37804565c7e35485": [
+  {
+   "kind": "question",
+   "speaker": "s1",
+   "quote": "How would it deal with work orders from paper?",
+   "answered": false,
+   "certain": true
+  }
+ ],
+ "78d9b9115ed9bf10": [],
+ "263d31f931729165": [
+  {
+   "kind": "question",
+   "speaker": "s1",
+   "quote": "Can it plan lubrication rounds?",
+   "answered": true,
+   "certain": true
+  }
+ ],
+ "c327897fb320e7a5": [
+  {
+   "kind": "question",
+   "speaker": "s1",
+   "quote": "How would it deal with work orders from paper?",
+   "answered": true,
+   "certain": true
+  }
+ ],
+ "649f921b25a7c70d": [],
+ "04cde0487089ab16": [
+  {
+   "kind": "question",
+   "speaker": "s1",
+   "quote": "How would it deal with more than one store room?",
+   "answered": true,
+   "certain": true
+  }
+ ],
+ "737552682a20a0a4": [],
+ "f4cbf5f9cd82bf08": [
+  {
+   "kind": "wait_until",
+   "speaker": "s1",
+   "quote": "Nothing happens before February 5, talk to me then.",
+   "date": "2027-02-05",
+   "certain": true
+  }
+ ],
+ "fdb9d0890d2fa23b": [],
+ "2179188a51a5b13e": [
+  {
+   "kind": "wait_until",
+   "speaker": "s1",
+   "quote": "Come back to me after March 16.",
+   "date": "2027-03-16",
+   "certain": true
+  }
+ ],
+ "ff1df0ea9ab1c1dd": [],
+ "b05d05989f084aa0": [
+  {
+   "kind": "wait_until",
+   "speaker": "s1",
+   "quote": "Nothing happens before February 2, talk to me then.",
+   "date": "2027-02-02",
+   "certain": true
+  }
+ ],
+ "759635349608ad23": [],
+ "9476e2044f3c4670": [
+  {
+   "kind": "wait_until",
+   "speaker": "s1",
+   "quote": "Call me again after March 14.",
+   "date": "2027-03-14",
+   "certain": true
+  }
+ ],
+ "ecb5764749035503": [],
+ "d5ae5988e0f4ab9e": [
+  {
+   "kind": "wait_until",
+   "speaker": "s1",
+   "quote": "Call me again after March 9.",
+   "certain": true,
+   "date": "2027-03-09"
+  }
+ ],
+ "a18f78aec37ea414": [],
+ "f63d50f0de813ce8": [
+  {
+   "kind": "wait_until",
+   "speaker": "s1",
+   "quote": "Nothing happens before December 3, talk to me then.",
+   "certain": true,
+   "date": "2026-12-03"
+  }
+ ],
+ "075bd6fd1faca6f9": [],
+ "bf716e3d500cff78": [
+  {
+   "kind": "wait_until",
+   "speaker": "s1",
+   "quote": "Come back to me after December 12.",
+   "certain": true,
+   "date": "2026-12-12"
+  }
+ ],
+ "eadbb1e1b7ea7095": [],
+ "d424aeb0f668e4e4": [
+  {
+   "kind": "lost",
+   "speaker": "s1",
+   "quote": "We decided not to buy.",
+   "certain": true
+  }
+ ],
+ "d332eb45aa28877b": [],
+ "7a5d451420e60891": [
+  {
+   "kind": "lost",
+   "speaker": "s1",
+   "quote": "We decided not to buy.",
+   "certain": true
+  }
+ ],
+ "8fb7a40a54e760af": [],
+ "03f597c38286686c": [
+  {
+   "kind": "lost",
+   "speaker": "s1",
+   "quote": "We decided not to buy.",
+   "certain": true
+  }
+ ],
+ "a382506b53f47dbb": [],
+ "c98af776e6c6ba5d": [
+  {
+   "kind": "lost",
+   "speaker": "s1",
+   "quote": "We have signed with another supplier.",
+   "certain": true
+  }
+ ],
+ "c384bfb120e8732f": [],
+ "b4f0cc5dda20c9cf": [
+  {
+   "kind": "lost",
+   "speaker": "s1",
+   "quote": "We have signed with another supplier.",
+   "certain": true
+  }
+ ],
+ "8029e2122abdb88d": [],
+ "0f4eb99bde96e7e2": [
+  {
+   "kind": "lost",
+   "speaker": "s1",
+   "quote": "We went with a different product.",
+   "certain": true
+  }
+ ]
+}
