@@ -1,0 +1,6 @@
+members:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('MEMBERS_DUCKDB', 'warehouse.duckdb') }}"

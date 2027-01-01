@@ -1,0 +1,11 @@
+name: members
+version: "1.0.0"
+profile: members
+model-paths: [models]
+test-paths: [tests]
+vars:
+  report_month: "2025-12-01"
+  replace_page_topics: true
+models:
+  members:
+    +materialized: table

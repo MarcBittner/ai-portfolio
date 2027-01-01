@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paying member count repair</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17202a;--soft:#52606d;--line:#d5dbe1;--paper:#fff;--wash:#f4f6f8;--act:#14548c}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--wash)}
+main{max-width:920px;margin:0 auto;padding:16px 14px 40px}
+body.touring main{padding-bottom:190px}
+h1{font-size:1.5rem;line-height:1.2;margin:4px 0 8px}
+h2{font-size:1.15rem;margin:0 0 8px}
+p{margin:0 0 8px}
+.soft{color:var(--soft);font-size:.875rem}
+section{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:14px}
+.figures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.figure{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 8px}
+.figure b{display:block;font-size:2rem;line-height:1.15;font-variant-numeric:tabular-nums}
+.figure strong{display:block;font-size:.8rem;min-height:2.4em}
+.figure span{display:block;font-size:.8rem;color:var(--soft);overflow-wrap:break-word}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--act);background:var(--paper);color:var(--act);padding:8px 14px;max-width:100%}
+button.main{background:var(--act);color:#fff;font-weight:600;width:100%;padding:13px}
+button.link{border:0;padding:0;background:none;text-decoration:underline;text-align:left}
+.box{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.stop td{font-weight:600;background:var(--wash)}
+.track{position:relative;height:9px;margin-top:5px;background:var(--wash)}
+.bar{position:absolute;top:0;bottom:0;min-width:2px;background:var(--ink)}
+.bar.up{background:repeating-linear-gradient(45deg,var(--ink) 0 3px,#fff 3px 6px);border:1px solid var(--ink)}
+.bar.total{background:var(--soft)}
+.people{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));padding:4px 0}
+.person{border:1px solid var(--line);border-radius:8px;padding:8px;font-size:.82rem}
+.person ol{margin:4px 0 0;padding-left:18px;overflow-wrap:anywhere}
+.verdict{font-size:1.1rem;font-weight:700;border-left:5px solid var(--ink);padding:6px 10px;margin:0 0 8px;background:var(--wash)}
+label.choice{display:block;border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px;cursor:pointer}
+label.choice.on{border:2px solid var(--act)}
+summary{cursor:pointer;font-weight:600}
+.leak{overflow-wrap:anywhere}
+#tour{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;padding:10px 14px}
+#tour div{max-width:890px;margin:0 auto}
+#tour button{margin-top:6px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>How many people became paying members in December?</h1>
+  <p>Three tools, three answers. Why, and where do we fix it?</p>
+  <p class="soft"><b>In:</b> one made-up month at a made-up legal help service: messages the web page sends when somebody does something (“events”), free trials and first bills.
+    <b>Out:</b> why the figures differ, and what each repair changes.</p>
+  <div class="figures" id="figures" aria-live="polite"></div>
+  <button class="main" id="why" disabled>Show me why they differ</button>
+  <p id="problem" role="alert"></p>
+
+  <div id="results" hidden>
+    <section id="walk">
+      <h2>From the highest figure to the lowest</h2>
+      <p class="soft">Definition used: a person became a paying member on the day the first bill after the trial was paid, Pacific time; each person once.
+        Free trials keep their own figure under their own name, because marketing needs it; they are no longer called members.</p>
+      <p id="small"></p>
+      <div class="box"><table id="steps"></table></div>
+    </section>
+
+    <section id="test">
+      <h2>The test of a new checkout page</h2>
+      <p class="soft">In December, chance gave each visitor either the current checkout or a new one. People are counted when their 14 days are over.</p>
+      <p class="verdict" id="verdict"></p>
+      <p id="readings"></p>
+      <p class="soft" id="split"></p>
+    </section>
+
+    <section id="repair">
+      <h2>Where do we fix it?</h2>
+      <div id="choices"></div>
+      <p class="verdict" id="now" aria-live="polite"></p>
+      <h2>400 made-up tests, each repair, the same rule</h2>
+      <p class="soft">In 200 the new checkout brings no more paying members. In 200 it brings 12 in 100 visitors instead of 10. Drawn as counts of people from a fixed seed.</p>
+      <div class="box"><table id="four"></table></div>
+      <p class="soft">No row is perfect. The test calls luck a difference 5 times in 100, about half of those in favor of the new page. It was sized (<span id="size"></span> visitors each) to find that gain 4 times in 5, so it misses about 1 in 5.
+        The warehouse and source rows are equal because both count paid bills. The chart row rarely misses a gain only because refused cards push the new page up.</p>
+    </section>
+
+    <section>
+      <details>
+        <summary>No analyst sees what a member's case is about.</summary>
+        <p class="soft">The topic leaks in page addresses and document names inside ordinary events. Three such leaks were planted in the made-up raw events.</p>
+        <div class="box"><table id="leaks"></table></div>
+        <p class="soft" id="through"></p>
+      </details>
+    </section>
+
+    <p class="soft">The warehouse figures and the steps come from SQL that dbt compiled, committed beside the dbt project. The analytics and marketing tools' own counts are made by a small stand-in.
+      Amplitude, Snowflake, Databricks and BigQuery do not run here. All people and figures are made up.</p>
+    <button id="reset">Reset sample data</button>
+  </div>
+</main>
+<div id="tour" hidden><div><p id="tourtext"></p><button id="tournext"></button></div></div>
+<script>
+const $ = id => document.getElementById(id);
+const num = n => n.toLocaleString("en-US");
+const signed = n => (n > 0 ? "+" : n < 0 ? "−" : "") + num(Math.abs(n));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const CHOICES = [
+  ["none", "Not yet", "The three tools stay as they are."],
+  ["chart", "In the chart: count each person once", "Done in minutes. Leaves refused cards in."],
+  ["warehouse", "In the warehouse: a tested model takes the count from the bills", "Needs no release of the web site, and a test read in the warehouse is right too. The analytics tool still reads its own events."],
+  ["source", "At the source: the server sends “Membership Paid” once, after the first bill is paid", "Needs the web team, a release and one reload of December. The old message is retired. The message's insert_id (its fingerprint against doubles) is made from the bill's number; the tool only holds it for 7 days."]];
+const TOUR = [
+  ["walk", "Each row is a number of people with one cause. The bottom row is what finance counts."],
+  ["steps", "Press “Show 3 people” in any row to read what happened, in order."],
+  ["test", "The test reads the same faulty message. The usual check on the split passes."],
+  ["repair", "Choose where to repair. The figures and the test line move at once."]];
+let current = "none", tourAt = 0, asked = 0;
+
+const sentence = (v, lead) =>
+  v.verdict === "ship" ? `${lead}: new checkout wins, ${signed(v.lift)} percent. Ship.` :
+  v.verdict === "worse" ? `${lead}: new checkout loses, ${signed(v.lift)} percent. Do not ship.` :
+  `${lead}: no difference found. Do not ship for this reason.`;
+const basis = { none: "sent “Membership Started”", chart: "sent “Membership Started”", warehouse: "sent “Membership Started”", source: "have a “Membership Paid” message" };
+
+function figures(d) {
+  $("figures").innerHTML = d.figures.map(f =>
+    `<div class="figure"><strong>${esc(f.tool)}</strong><b>${num(f.value)}</b><span>${esc(f.rule)}</span></div>`).join("");
+}
+
+function walk(d) {
+  const [top, marketing, finance] = d.figures;
+  $("small").textContent = `Free trials begun: ${num(d.trials)}. First bills refunded: ${num(d.refunded)} (those people still became members).`;
+  const bar = (from, to, kind) => `<div class="track" aria-hidden="true"><div class="bar ${kind}" style="left:${100 * Math.min(from, to) / top.value}%;width:${100 * Math.abs(to - from) / top.value}%"></div></div>`;
+  const total = (label, value) => `<tr class="stop"><td>${label}${bar(0, value, "total")}</td><td class="n">${num(value)}</td><td class="n"></td></tr>`;
+  let at = top.value, rows = "", stopShown = false;
+  for (const [i, s] of d.walk.steps.entries()) {
+    const to = at + s.change;
+    const who = s.id === "sent_twice" ? `${num(s.persons)} people sent extra messages` : "";
+    rows += `<tr><td>${esc(s.label)}${bar(at, to, s.change > 0 ? "up" : "")}<div class="soft">${who}</div><button class="link" data-step="${i}" aria-expanded="false">Show 3 people</button></td><td class="n">${signed(s.change)}</td><td class="n">${num(s.persons)}</td></tr>
+      <tr hidden id="people${i}"><td colspan="3"><div class="people">${s.people.map(p =>
+        `<div class="person"><b>${esc(p.label)}</b><ol>${p.events.map(e => `<li>${esc(e.when)}: ${esc(e.what)}</li>`).join("")}</ol></div>`).join("")}</div></td></tr>`;
+    at = to;
+    const next = d.walk.steps[i + 1];
+    if (!stopShown && s.id === "card_refused" && next && marketing.value === at && (current === "none" || current === "chart")) {
+      rows += total("Here: what the marketing tool counts (trials begun)", at);
+      stopShown = true;
+    }
+  }
+  const none = d.walk.steps.length ? "" : `<tr><td colspan="3">All three agree. There is nothing left to explain.</td></tr>`;
+  $("steps").innerHTML = `<tr><th>Cause</th><th class="n">Change</th><th class="n">People</th></tr>` +
+    total(`Product analytics`, top.value) + rows + none + total("Finance", finance.value);
+}
+
+function test(d) {
+  const t = d.test;
+  $("verdict").textContent = sentence(t.shown, "Read today");
+  if (current === "source") $("verdict").textContent = sentence(t.shown, "Read after the repair");
+  let text = `Visitors who ${basis[current]}: current ${t.shown.current_rate}%, new ${t.shown.new_rate}%.`;
+  if (current === "chart") text += " Counting each person once moves nothing here: the test already did. The new page also sends the message when a card is refused.";
+  if (t.warehouse) text += ` ${sentence(t.warehouse, "Read in the warehouse instead")} Paid first bills: current ${t.warehouse.current_rate}%, new ${t.warehouse.new_rate}%.`;
+  $("readings").textContent = text;
+  $("split").textContent = `Split check: ${num(t.split.current)} and ${num(t.split.new)} visitors against a planned half and half: ${t.split.passes ? "passes" : "fails"} (p = ${t.split.p}; above 0.01 passes). People trust this check, and it cannot catch the fault: the visitors are split fairly, the message is wrong.`;
+  let now = `Now: ${d.figures.map(f => `${f.tool} ${num(f.value)}`).join(", ")}. ` + $("verdict").textContent;
+  if (t.warehouse) now += " " + sentence(t.warehouse, "In the warehouse");
+  $("now").textContent = now;
+}
+
+function rest(d) {
+  $("size").textContent = num(d.test.planned);
+  const names = { chart: "In the chart", warehouse: "In the warehouse (test read there)", source: "At the source" };
+  $("four").innerHTML = `<tr><th>Repair</th><th class="n">said ship although<br>nothing was gained</th><th class="n">missed a<br>real gain</th></tr>` +
+    d.four_hundred.map(r => `<tr><td>${names[r.repair]}</td><td class="n">${r.false_ship} of ${r.of}</td><td class="n">${r.missed} of ${r.of}</td></tr>`).join("");
+  $("leaks").innerHTML = `<tr><th>In the raw event</th><th>Analysts see</th></tr>` +
+    d.leaks.planted.map(l => `<tr><td class="leak">${esc(l.sent)}<br>${esc(l.name)}</td><td>${esc(l.analyst_sees)}</td></tr>`).join("");
+  $("through").textContent = `Rows with a topic word or full address in any table for analysts: ${d.leaks.got_through}. The one column that keeps the topic is marked restricted and no model for analysts takes it. A dbt test fails the build if one gets through. No claim that this meets a law.`;
+}
+
+function choices() {
+  $("choices").innerHTML = CHOICES.map(([id, name, cost]) =>
+    `<label class="choice${id === current ? " on" : ""}"><input type="radio" name="repair" value="${id}"${id === current ? " checked" : ""}> <b>${name}</b><br><span class="soft">${cost}</span></label>`).join("");
+}
+
+async function load(repair) {
+  const mine = ++asked;
+  try {
+    const answer = await fetch("api/view?repair=" + encodeURIComponent(repair));
+    if (!answer.ok) throw new Error(answer.status);
+    const d = await answer.json();
+    if (mine !== asked) return;
+    current = repair;
+    figures(d); walk(d); test(d); rest(d);
+    $("problem").textContent = "";
+    $("why").disabled = false;
+  } catch {
+    $("problem").innerHTML = `The figures could not be loaded. <button id="again">Try again</button>`;
+    $("again").onclick = () => load(repair);
+  }
+  choices();
+}
+
+function tour(step) {
+  tourAt = step;
+  const open = step < TOUR.length;
+  $("tour").hidden = !open;
+  document.body.classList.toggle("touring", open);
+  if (!open) return;
+  $("tourtext").textContent = `${step + 1} of ${TOUR.length}. ${TOUR[step][1]}`;
+  $("tournext").textContent = step === TOUR.length - 1 ? "Close tour" : "Next";
+  if (step) $(TOUR[step][0]).scrollIntoView({ behavior: "smooth" });
+}
+
+$("why").onclick = () => { $("results").hidden = false; $("why").hidden = true; tour(0); $("walk").scrollIntoView({ behavior: "smooth" }); };
+$("tournext").onclick = () => tour(tourAt + 1);
+$("choices").onchange = e => load(e.target.value);
+$("steps").onclick = e => {
+  const button = e.target.closest("[data-step]");
+  if (!button) return;
+  const row = $("people" + button.dataset.step);
+  row.hidden = !row.hidden;
+  button.setAttribute("aria-expanded", String(!row.hidden));
+  button.textContent = row.hidden ? "Show 3 people" : "Hide the people";
+};
+$("reset").onclick = async () => {
+  await load("none");
+  $("results").hidden = true; $("why").hidden = false; tour(TOUR.length);
+  document.querySelector("details").open = false;
+  scrollTo(0, 0);
+};
+load("none");
+</script>
+</body>
+</html>
