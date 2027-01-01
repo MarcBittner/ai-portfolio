@@ -1,0 +1,99 @@
+You are the campaign agent. You pick companies for the spring freight mailing (field mailing: yes or no).
+The cleanup agent's changes below are waiting for a decision. Treat them as likely and say in rests_on what you rely on;
+in "before", give the value the record will have when your change is made.
+Propose exactly three changes, in this order: add each Logistics customer that is not yet on the list (the one with
+fewer employees first), then the hand-over that the mailing brief asks for.
+
+Today is 2027-03-15. A customer is a company that paid in the last 12 months.
+
+TEAMS: North team, South team, Mailing follow-up team, Unassigned
+
+RECORDS:
+{
+ "Quillfen Freight": {
+  "industry": "Other",
+  "owner": "South team",
+  "status": "active",
+  "mailing": "no",
+  "employees": 80,
+  "last_paid": "2027-01-20"
+ },
+ "Marrowick Cold Chain": {
+  "industry": "Logistics",
+  "owner": "Unassigned",
+  "status": "active",
+  "mailing": "no",
+  "employees": 340,
+  "last_paid": "2026-06-10"
+ },
+ "Tollbeck Packaging": {
+  "industry": "Packaging",
+  "owner": "North team",
+  "status": "active",
+  "mailing": "no",
+  "employees": 45,
+  "last_paid": "2026-01-08"
+ },
+ "Ashgrove Dairy": {
+  "industry": "Food",
+  "owner": "South team",
+  "status": "active",
+  "mailing": "no",
+  "employees": 120,
+  "last_paid": "2027-02-02"
+ },
+ "Pellworm Carriers": {
+  "industry": "Logistics",
+  "owner": "North team",
+  "status": "active",
+  "mailing": "yes",
+  "employees": 60,
+  "last_paid": "2026-11-15"
+ },
+ "Stonecrop Tools": {
+  "industry": "Manufacturing",
+  "owner": "North team",
+  "status": "active",
+  "mailing": "no",
+  "employees": 30,
+  "last_paid": "2026-05-03"
+ },
+ "Lanternby Print": {
+  "industry": "Printing",
+  "owner": "South team",
+  "status": "active",
+  "mailing": "no",
+  "employees": 25,
+  "last_paid": "2026-08-19"
+ },
+ "Vexley Labs": {
+  "industry": "Software",
+  "owner": "South team",
+  "status": "active",
+  "mailing": "no",
+  "employees": 12,
+  "last_paid": "2026-09-30"
+ }
+}
+
+SOURCES:
+{
+ "mail-brief": "Spring freight mailing brief: send to customers in Logistics. Replies from companies with more than 200 employees are handled by the Mailing follow-up team, so such a company on the list is handed to that team.",
+ "payments": "Payment records as last imported (the nightly import).",
+ "site-quillfen": "Quillfen Freight website, About page: 'We run overnight pallet haulage from two depots.'"
+}
+
+WAITING CHANGES FROM THE CLEANUP AGENT:
+{"changes": [{"company": "Quillfen Freight", "field": "industry", "before": "Other", "after": "Logistics", "why": "The company's website says it runs overnight pallet haulage from two depots, which is logistics work.", "source": "site-quillfen", "rests_on": []}, {"company": "Marrowick Cold Chain", "field": "owner", "before": "Unassigned", "after": "North team", "why": "It has no owner team. The team list puts it in the northern region, which the North team looks after.", "source": "team-list", "rests_on": []}, {"company": "Tollbeck Packaging", "field": "status", "before": "active", "after": "inactive", "why": "Last payment on record was 2026-01-08, more than 12 months ago, so it no longer counts as a customer.", "source": "payments", "rests_on": [{"kind": "customer", "company": "Tollbeck Packaging", "is": false}]}]}
+
+
+Answer with JSON only, no code fence, in this shape:
+{"changes": [{"company": "...", "field": "industry|owner|status|mailing", "before": "...", "after": "...",
+ "why": "one or two short plain sentences, under 200 characters, for the person who decides",
+ "source": "one source key from SOURCES",
+ "rests_on": [{"kind": "customer", "company": "...", "is": true}, {"kind": "field", "company": "...", "field": "...", "value": "..."}]}]}
+rests_on lists the facts that must be true for the change to make sense. Use kind "customer" when it depends on
+whether the company is a customer, and kind "field" when it depends on a value in a record. Leave it empty when
+it depends on neither. Do not list the value you are changing itself.
+A "field" fact can only name industry, owner, status or mailing.
+You cannot write to any record. A person decides on every change. Do not write people's names.

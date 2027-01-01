@@ -1,0 +1,24 @@
+{
+  "today": "2027-03-15",
+  "payments_last_ran": "2027-03-11 02:00",
+  "import_runs_at": "2027-03-15 09:00",
+  "teams": ["North team", "South team", "Mailing follow-up team", "Unassigned"],
+  "companies": {
+    "Quillfen Freight": {"industry": "Other", "owner": "South team", "status": "active", "mailing": "no", "employees": 80, "last_paid": "2027-01-20"},
+    "Marrowick Cold Chain": {"industry": "Logistics", "owner": "Unassigned", "status": "active", "mailing": "no", "employees": 340, "last_paid": "2026-06-10"},
+    "Tollbeck Packaging": {"industry": "Packaging", "owner": "North team", "status": "active", "mailing": "no", "employees": 45, "last_paid": "2026-01-08"},
+    "Ashgrove Dairy": {"industry": "Food", "owner": "South team", "status": "active", "mailing": "no", "employees": 120, "last_paid": "2027-02-02"},
+    "Pellworm Carriers": {"industry": "Logistics", "owner": "North team", "status": "active", "mailing": "yes", "employees": 60, "last_paid": "2026-11-15"},
+    "Stonecrop Tools": {"industry": "Manufacturing", "owner": "North team", "status": "active", "mailing": "no", "employees": 30, "last_paid": "2026-05-03"},
+    "Lanternby Print": {"industry": "Printing", "owner": "South team", "status": "active", "mailing": "no", "employees": 25, "last_paid": "2026-08-19"},
+    "Vexley Labs": {"industry": "Software", "owner": "South team", "status": "active", "mailing": "no", "employees": 12, "last_paid": "2026-09-30"}
+  },
+  "import_brings": {"Tollbeck Packaging": "2027-03-12"},
+  "agent_sources": {"cleanup": ["site-quillfen", "team-list", "payments"], "campaign": ["mail-brief", "payments", "site-quillfen"]},
+  "sources": {
+    "site-quillfen": "Quillfen Freight website, About page: 'We run overnight pallet haulage from two depots.'",
+    "team-list": "Sales team list, 1 March 2027: Marrowick Cold Chain is in the northern region, which the North team looks after.",
+    "payments": "Payment records as last imported (the nightly import).",
+    "mail-brief": "Spring freight mailing brief: send to customers in Logistics. Replies from companies with more than 200 employees are handled by the Mailing follow-up team, so such a company on the list is handed to that team."
+  }
+}
