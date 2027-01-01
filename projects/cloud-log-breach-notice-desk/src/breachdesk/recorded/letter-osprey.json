@@ -1,0 +1,4 @@
+{
+ "facts_sha256": "1f9272f7cda394e8688c666dab04a781dfa8aadbf6ecf58c1339393db7e918a5",
+ "text": "To Osprey Family Care:\n\nWe are writing about a security incident discovered on November 10, 2026. The first sign-in was at 01:38 UTC, and the alarm was at 02:10 UTC.\n\nAn account signed in from a new country without a second factor, gave itself access to all agencies' files, listed the storage keys and downloaded client files. The logs cannot show what was done with the files.\n\nWe have counted 23 clients.\n\nThe dates for notice are:\n\nOur notice to your agency: by November 25, 2026\nNotice to clients: by January 9, 2027\nNotice to HHS: by March 1, 2027\n\nThe rules that apply are 45 CFR 164.404, 164.406, 164.408 and 164.410.\n\nSigned: ______"
+}
