@@ -3,13 +3,14 @@ import { get, post } from "./api";
 import Detail from "./Detail";
 import Files, { type Side } from "./Files";
 import type { Checked, Pair, Quick } from "./types";
-import { addedLines, advice, cacheSays, changes, mayKeep, nextStep, realCell, realSays } from "./view";
+import { addedLines, advice, cacheSays, changes, isTree, mayKeep, nextStep, realCell, realSays } from "./view";
 
 const KEEP = "shared-cache-trust-gate";
 
 function kept(): Pair | null {
   try {
-    return JSON.parse(sessionStorage.getItem(KEEP) ?? "null");
+    const saved = JSON.parse(sessionStorage.getItem(KEEP) ?? "null");
+    return isTree(saved?.main) && isTree(saved?.change) ? saved : null;
   } catch {
     return null;
   }
@@ -27,6 +28,7 @@ export default function App() {
   const [open, setOpen] = useState<{ side: Side; file: string }>({ side: "change", file: "BUILD" });
   const latest = useRef<AbortController | null>(null);
   const detail = useRef<HTMLElement>(null);
+  const verdicts = useRef<HTMLElement>(null);
   const editor = useRef<HTMLElement>(null);
 
   async function work(label: string, job: (signal: AbortSignal) => Promise<void>) {
@@ -91,7 +93,7 @@ export default function App() {
 
   useEffect(() => {
     const saved = kept();
-    if (saved?.main?.files && saved?.change?.files) {
+    if (saved) {
       setPair(saved);
       look(saved);
     } else reset();
@@ -159,7 +161,7 @@ export default function App() {
         {moved.length > 8 && <span>and {moved.length - 8} more</span>}
       </p>
 
-      <section className={"verdicts" + (stale ? " stale" : "")} aria-live="polite">
+      <section ref={verdicts} className={"verdicts" + (stale ? " stale" : "")} aria-live="polite">
         <div className={"panel " + (!cache ? "" : cache.good ? "good" : "bad")}>
           <h2>The shared cache says</h2>
           <p className="word">{cache?.word ?? "…"}</p>
@@ -226,8 +228,8 @@ export default function App() {
                     <tr key={t.name} className={full && selected === t.name ? "on" : ""} onClick={() => full && pick(t.name)}>
                       <td>{full ? <button className="link" aria-pressed={selected === t.name}>{t.name}</button> : t.name}{t.test && <small> test</small>}</td>
                       <td>{keepIt ? <span className={"tag " + keepIt.tone}>{keepIt.text}</span> : "run it to know"}</td>
-                      <td>{t.cached ? "passed, not run" : { ok: "ran, passed", failed: "ran, failed", stopped: "stopped", blocked: "not run" }[t.served.status]}</td>
-                      <td>{full ? realCell(full) : "not run yet"}</td>
+                      <td data-head="Cache: ">{t.cached ? "passed, not run" : { ok: "ran, passed", failed: "ran, failed", stopped: "stopped", blocked: "not run" }[t.served.status]}</td>
+                      <td data-head="Real run: ">{full ? realCell(full) : "not run yet"}</td>
                     </tr>
                   );
                 })}
@@ -246,7 +248,15 @@ export default function App() {
         </section>
       </div>
 
-      <section ref={editor}>{pair && <Files pair={pair} open={open} setOpen={setOpen} edit={edit} />}</section>
+      <section ref={editor}>
+        {pair && <Files pair={pair} open={open} setOpen={setOpen} edit={edit} />}
+        {stale && pair && (
+          <p className="row again">
+            <button className="main" disabled={!!busy} onClick={() => { run(pair); verdicts.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>Run these files for real</button>
+            The files changed since the last run.
+          </p>
+        )}
+      </section>
 
       <footer>
         The repository, the change and the routes are invented. The runs are real: Python scripts in a process that the kernel stops from opening files, starting programs or using the network.

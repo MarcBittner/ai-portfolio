@@ -4,7 +4,8 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 syste
 main { max-width: 1240px; margin: 0 auto; padding: 16px 24px 48px; }
 header, .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 header { justify-content: space-between; }
-.brand { font-weight: 650; margin: 0; } header { flex-wrap: nowrap; }
+.brand { font-weight: 650; margin: 0; } header { flex-wrap: nowrap; } header button { flex: none; }
+.again { margin: 14px 0 0; }
 h1 { font-size: 30px; line-height: 1.2; margin: 14px 0 8px; }
 h2 { font-size: 19px; margin: 0 0 8px; overflow-wrap: anywhere; }
 h3 { font-size: 15px; margin: 18px 0 6px; }
@@ -65,4 +66,12 @@ footer { margin-top: 22px; font-size: 13.5px; color: var(--soft); max-width: 100
   .keys { grid-template-columns: minmax(0, 1fr); gap: 0; } .keys dd { margin-bottom: 8px; }
   .moved > span { white-space: normal; }
   textarea, select, input { font-size: 16px; }
+}
+@media (max-width: 600px) {
+  .targets thead { display: none; } .targets, .targets tbody { display: block; }
+  .targets tr { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 12px; padding: 6px 8px; border-bottom: 1px solid #e6ebf0; }
+  .targets tr.on { background: #eaf1fa; }
+  .targets td, .targets td:first-child { border: 0; padding: 1px 0; white-space: normal; align-self: center; }
+  .targets td:first-child { flex: 1 1 45%; }
+  .targets td[data-head] { font-size: 13.5px; } .targets td[data-head]::before { content: attr(data-head); color: var(--soft); }
 }

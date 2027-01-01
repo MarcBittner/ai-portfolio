@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Checked, Target } from "./types";
-import { addedLines, advice, cacheSays, changes, nextStep, parseEnv, pathProblem, realSays } from "./view";
+import { addedLines, advice, cacheSays, changes, isTree, mayKeep, nextStep, parseEnv, pathProblem, realCell, realSays } from "./view";
 
 const ran = (status: string, message = "") => ({ status, message, log: "", ms: 1 });
 const target = (name: string, verdict: string, more: object = {}) =>
@@ -35,4 +35,15 @@ test("changes, variables, added lines and paths", () => {
   expect(pathProblem("../x", pair.main)).toMatch("inside");
   expect(pathProblem("a/x", pair.main)).toMatch("at once");
   expect(pathProblem("new/x", pair.main)).toBeNull();
+});
+
+test("a result that only differs from main's run does not claim two different runs", () => {
+  const odd = target("o", "unstable", { unstable_because: ["earlier"], compared: "cache and real run" });
+  expect([mayKeep(odd).text, realCell(odd)]).toEqual(["No: main's run differs", "different output"]);
+  const shaky = target("s", "unstable", { unstable_because: ["clock"], compared: "two runs" });
+  expect([mayKeep(shaky).text, realCell(shaky)]).toEqual(["No: two runs differ", "two outputs"]);
+});
+
+test("a broken stored value is not taken for files", () => {
+  expect([pair.main, null, { files: 3, env: {} }, { files: {} }, { files: { a: 1 }, env: {} }].map(isTree)).toEqual([true, false, false, false, false]);
 });

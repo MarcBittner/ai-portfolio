@@ -4,8 +4,11 @@ Batch memory in the sample: 8192 tokens x 160 kB / 1024 = 1280 MB fits in 4096 M
 32768 tokens x 160 kB / 1024 = 5120 MB does not.
 """
 
+from types import SimpleNamespace
+
 import pytest
 
+from cachegate import gate
 from cachegate.buildfile import declare
 from cachegate.gate import Tree, check, ordinary, sample
 
@@ -142,6 +145,59 @@ def test_reading_a_built_file_without_the_dep_is_found_and_the_fix_is_the_dep():
     files = {"a.py": copy("x"), "x": "1", "b.py": 'open("p", "w").write(open("o").read())'}
     got = verdict(tree(b, files), tree(b, files), "b")
     assert got["undeclared"] == [{"kind": "file", "name": "o", "changed": False, "add": ["deps", "a"]}]
+
+
+def test_an_old_result_from_a_missing_dep_is_wrong_not_luck():
+    b = one(inputs=["x"]) + 'action(name = "b", run = "b.py", outputs = ["p"])\n'
+    files = {"a.py": copy("x"), "b.py": 'open("p", "w").write(open("o").read())'}
+    got = check(tree(b, files | {"x": "1"}), tree(b, files | {"x": "2"}))
+    t = got["targets"][1]
+    assert (t["cached"], t["verdict"], t["undeclared"][0]["changed"]) == (True, "wrong", True)
+    assert t["add"] == [["deps", "a"]] and "reads o" in t["why"]
+    assert got["safe_to_merge"] is False
+
+
+def test_a_clock_in_the_output_does_not_excuse_an_old_result():
+    files = {"a.py": 'import time\nopen("o", "w").write(str(time.time()) + open("x").read())'}
+    got = check(tree(one(), files | {"x": "1"}), tree(one(), files | {"x": "2"}))
+    assert got["targets"][0]["verdict"] == "wrong" and got["safe_to_merge"] is False
+    fixed = one(inputs=["x"])
+    got = check(tree(fixed, files | {"x": "1"}), tree(fixed, files | {"x": "2"}))
+    assert got["targets"][0]["verdict"] == "unstable" and got["safe_to_merge"] is True
+
+
+def test_a_clock_in_the_failure_message_does_not_excuse_a_failure():
+    b = 'test(name = "a", run = "a.py")'
+    files = {"a.py": 'import time\nassert open("x").read() == "1", f"failed at {time.time()}"'}
+    got = check(tree(b, files | {"x": "1"}), tree(b, files | {"x": "2"}))
+    assert got["targets"][0]["verdict"] == "wrong" and got["hidden_failures"] == ["a"]
+
+
+def test_a_file_cannot_take_the_place_of_another_part_of_the_key():
+    files = {"a.py": 'import sys\nopen("o", "w").write(sys.argv[1])', "target": "", "toolchain": ""}
+    got = verdict(
+        tree(one(inputs=["target"], args=["old"]), files), tree(one(inputs=["target"], args=["new"]), files)
+    )
+    assert (got["cached"], got["verdict"]) == (False, "share")
+
+
+def test_a_result_that_differs_from_the_cache_for_no_known_reason_is_not_shared(monkeypatch):
+    # Main ran one hour earlier; the second run is 25 hours later, which this script cannot tell apart.
+    files = {"a.py": 'import time\nopen("o", "w").write(str(int(time.time() // 3600) % 25))'}
+    monkeypatch.setattr(gate, "time", SimpleNamespace(time=lambda: 1_800_000_000.0))
+    got = verdict(tree(one(), files), tree(one(), files))
+    assert (got["verdict"], got["unstable_because"]) == ("unstable", ["earlier"])
+    assert got["diff"] and "two runs here agreed" in got["why"]
+
+
+def test_a_run_that_main_could_not_store_is_explained():
+    b = one(inputs=["x"])
+    script = 'import os\nassert os.environ.get("OK")\n' + copy("x")
+    got = verdict(tree(b, {"a.py": script, "x": ""}), tree(b, {"a.py": script, "x": ""}, OK="1"))
+    assert got["cached"] is False and got["asked_key"] == got["main_key"]
+    b = one(inputs=["x"], env=["OK"])
+    got = verdict(tree("test(name='z', run='a.py')", {"a.py": "", "x": ""}), tree(b, {"a.py": script, "x": ""}, OK="1"))
+    assert got["verdict"] == "share" and "Main has no such target" in got["why"]
 
 
 def test_an_imported_helper_is_an_input():

@@ -296,7 +296,7 @@ def where(error, script):
     if isinstance(error, SyntaxError) and error.filename and not error.filename.startswith("/"):
         line = f"{error.filename} line {error.lineno}: "
     hint = " (not in the workspace, and not in this sandbox's Python)" if isinstance(error, ModuleNotFoundError) else ""
-    return f"{line}{type(error).__name__}: {error}{hint}"[:1500]
+    return f"{line}{type(error).__name__}{': ' if str(error) else ''}{error}{hint}"[:1500]
 
 
 def main():

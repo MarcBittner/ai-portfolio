@@ -20,6 +20,7 @@ SECONDS = 25.0
 DAY_AND_A_BIT = 90_061  # 1 day, 1 hour, 1 minute, 1 second: each field of a printed time moves
 SEED, OTHER_SEED = 1, 2
 TOOLCHAIN = f"python {platform.python_version()} {platform.machine()}"
+SKIP = {".git", "node_modules", "__pycache__"}  # the page leaves these out of a folder too
 SAMPLE = Path(__file__).with_name("sample")
 
 
@@ -35,7 +36,7 @@ def sample() -> tuple[Tree, Tree]:
 
 
 def load(folder: Path, env: dict[str, str]) -> Tree:
-    found = sorted(p for p in folder.rglob("*") if p.is_file())
+    found = sorted(p for p in folder.rglob("*") if p.is_file() and not SKIP & set(p.relative_to(folder).parts))
     return Tree({str(p.relative_to(folder)): p.read_text() for p in found}, dict(env))
 
 
@@ -61,6 +62,7 @@ class Build:
         if clash:
             raise BuildError(f"{label}: {clash[0]} is a source file, and {self.maker[clash[0]]} writes it too")
         self.runs: dict[str, Run] = {}
+        self.before: dict[str, dict[str, bytes]] = {}  # the files each action found when its turn came
 
     def outputs_of(self, name: str) -> list[str]:
         return next(a.outputs for a in self.actions if a.name == name)
@@ -70,14 +72,14 @@ class Build:
         parts = {"toolchain": TOOLCHAIN, "target": json.dumps([a.test, a.run, a.args, sorted(a.outputs)])}
         for path in [a.run, *a.inputs]:
             if path.endswith("/"):
-                parts[path] = "folder"
-                parts |= {f: digest(d) for f, d in self.source.items() if f.startswith(path)}
+                parts["file " + path] = "folder"
+                parts |= {"file " + f: digest(d) for f, d in self.source.items() if f.startswith(path)}
             else:
-                parts[path] = digest(self.source.get(path))
+                parts["file " + path] = digest(self.source.get(path))
         for dep in a.deps:
-            parts |= {o: digest(self.files.get(o)) for o in self.outputs_of(dep)}
+            parts |= {"file " + o: digest(self.files.get(o)) for o in self.outputs_of(dep)}
         for name in a.env:
-            parts["$" + name] = digest(self.env[name].encode()) if name in self.env else "unset"
+            parts["variable " + name] = digest(self.env[name].encode()) if name in self.env else "unset"
         return parts
 
     def key(self, a: Action) -> str:
@@ -94,12 +96,12 @@ class Build:
         )
 
     def keep(self, a: Action, run: Run):
-        self.runs[a.name] = run
+        self.runs[a.name], self.before[a.name] = run, dict(self.files)
         if run.status == "ok":
             self.files |= run.outputs
 
 
-def fill_cache(main: Tree, clock: float, budget: Budget) -> tuple[dict[str, Run], dict[str, str]]:
+def fill_cache(main: Tree, clock: float, budget: Budget) -> tuple[dict[str, Run], dict[str, str], Build]:
     build, cache, keys = Build(main, clock, budget, "main"), {}, {}
     for a in build.actions:
         keys[a.name] = build.key(a)
@@ -107,7 +109,7 @@ def fill_cache(main: Tree, clock: float, budget: Budget) -> tuple[dict[str, Run]
         build.keep(a, run)
         if run.status == "ok":
             cache[keys[a.name]] = run
-    return cache, keys
+    return cache, keys, build
 
 
 def serve(change: Tree, cache: dict[str, Run], clock: float, budget: Budget) -> tuple[Build, dict[str, str], set[str]]:
@@ -128,7 +130,7 @@ def show(run: Run) -> dict:
 
 def ordinary(main: Tree, change: Tree) -> dict:
     budget, now = Budget(SECONDS), time.time()
-    cache, _ = fill_cache(main, now - 3600, budget)
+    cache, _, _ = fill_cache(main, now - 3600, budget)
     build, _, hits = serve(change, cache, now, budget)
     return {
         "targets": [
@@ -140,7 +142,7 @@ def ordinary(main: Tree, change: Tree) -> dict:
 
 def check(main: Tree, change: Tree) -> dict:
     budget, now = Budget(SECONDS), time.time()
-    cache, main_keys = fill_cache(main, now - 3600, budget)
+    cache, main_keys, old = fill_cache(main, now - 3600, budget)
     served, asked_keys, hits = serve(change, cache, now, budget)
     real = Build(change, now, budget, "this change")
     targets, verdicts = [], {}
@@ -150,46 +152,53 @@ def check(main: Tree, change: Tree) -> dict:
         causes, other = [], None
         if "stopped" in (first.status, again.status):
             first = first if first.status == "stopped" else again
-        elif first.result() != again.result():
+        elif first.result() != again.result() and "ok" in (first.status, again.status):
             causes, other = experiment(real, a, first, again)
-        found = undeclared(a, real, main, first, again)
+        found = undeclared(a, real, old, first, again)
         got = served.runs[a.name]
         differs = got.result() != first.result()
         because = [
-            d for d in a.deps
-            if verdicts[d] == "wrong"
+            d for d in dict.fromkeys([*a.deps, *(real.maker[f["name"]] for f in found if f["name"] in real.maker)])
+            if verdicts.get(d) == "wrong"
             and any(served.runs[d].outputs.get(o) != real.runs[d].outputs.get(o) for o in real.outputs_of(d))
         ]
-        verdict = decide(first, got, differs, bool(causes), found, because)
+        key, hit = real.key(a), a.name in hits
+        stale = differs and bool(because or hit and any(f["changed"] for f in found))
+        if differs and not (stale or causes) and key == asked_keys[a.name] and first.status == got.status == "ok":
+            causes, other = ["earlier"], got
+        verdict = decide(first, got, stale, bool(causes), found)
+        if verdict != "unstable":
+            causes = []
         verdicts[a.name] = verdict
-        key = real.key(a)
         real.keep(a, first)
         t = {
-            "name": a.name, "test": a.test, "run": a.run, "cached": a.name in hits, "verdict": verdict,
+            "name": a.name, "test": a.test, "run": a.run, "cached": hit, "verdict": verdict,
             "served": show(got), "real": show(first), "again": show(again),
             "main_key": main_keys.get(a.name, "")[:12], "asked_key": asked_keys[a.name][:12], "real_key": key[:12],
             "undeclared": found, "because_of": because, "unstable_because": causes,
             "unread": unread(a, first, again) if first.status == again.status == "ok" else [],
-            "reads": reads(a, real, main, first, again),
+            "reads": reads(a, real, old, first, again),
             "add": fixes(found),
-            "compared": "two runs" if causes else "cache and real run",
-            "diff": compare(first, other) if causes else compare(got, first) if verdict == "wrong" else [],
+            "compared": "two runs" if causes and other is not got else "cache and real run",
+            "diff": compare(got, first) if verdict == "wrong" or other is got
+            else compare(first, other) if causes else [],
         }
         t["why"] = explain(t)
         targets.append(t)
     return {"targets": targets, **summary(targets), "seconds": round(SECONDS - budget.left(), 1)}
 
 
-def decide(first: Run, got: Run, differs: bool, unstable: bool, found: list[dict], because: list[str]) -> str:
+def decide(first: Run, got: Run, stale: bool, unstable: bool, found: list[dict]) -> str:
     if first.status in ("stopped", "blocked"):
         # A cached pass for a test that could not even start is as wrong as one for a test that fails.
         return "wrong" if first.status == "blocked" and got.status == "ok" else first.status
+    if stale and got.status == "ok":
+        # Comes before "unstable": a clock in the output is no excuse for an old answer.
+        return "wrong"
     if unstable:
         return "unstable"
     if first.status == "failed":
         return "wrong" if got.status == "ok" else "failed"
-    if differs and (because or any(f["changed"] for f in found)):
-        return "wrong"
     if found:
         return "hold"
     # The bytes may still differ from the cache's when a dep is unstable; the key then carries those bytes.
@@ -232,19 +241,18 @@ def declared_by(a: Action, build: Build, kind: str, name: str) -> str | None:
     return None
 
 
-def changed(build: Build, main: Tree, kind: str, name: str) -> bool:
+def changed(a: Action, build: Build, main: Build, kind: str, name: str) -> bool:
+    """Against what the same target found on main, files that other targets wrote included."""
+    old = main.before.get(a.name, main.files)
     if kind == "variable":
         return build.env != main.env if name == "*" else build.env.get(name) != main.env.get(name)
     if kind == "folder":
         prefix = "" if name == "./" else name
-        return {f for f in build.source if f.startswith(prefix)} != {f for f in main.files if f.startswith(prefix)}
-    if kind == "outside" or name in build.maker:
-        return False
-    new, old = build.source.get(name), main.files.get(name)
-    return new != (None if old is None else old.encode())
+        return {f for f in build.files if f.startswith(prefix)} != {f for f in old if f.startswith(prefix)}
+    return kind != "outside" and build.files.get(name) != old.get(name)
 
 
-def undeclared(a: Action, build: Build, main: Tree, first: Run, again: Run) -> list[dict]:
+def undeclared(a: Action, build: Build, main: Build, first: Run, again: Run) -> list[dict]:
     found = []
     for kind, name in asked(first, again):
         if declared_by(a, build, kind, name):
@@ -257,7 +265,7 @@ def undeclared(a: Action, build: Build, main: Tree, first: Run, again: Run) -> l
             add = ["deps", build.maker[name]]
         else:
             add = ["inputs", name]
-        found.append({"kind": kind, "name": name, "changed": changed(build, main, kind, name), "add": add})
+        found.append({"kind": kind, "name": name, "changed": changed(a, build, main, kind, name), "add": add})
     return found
 
 
@@ -271,9 +279,9 @@ def fixes(found: list[dict]) -> list[list[str]]:
     ]
 
 
-def reads(a: Action, build: Build, main: Tree, first: Run, again: Run) -> list[dict]:
+def reads(a: Action, build: Build, main: Build, first: Run, again: Run) -> list[dict]:
     return [
-        {"kind": k, "name": n, "declared": declared_by(a, build, k, n), "changed": changed(build, main, k, n)}
+        {"kind": k, "name": n, "declared": declared_by(a, build, k, n), "changed": changed(a, build, main, k, n)}
         for k, n in asked(first, again)
     ]
 
@@ -324,6 +332,8 @@ def explain(t: dict) -> str:
     verdict, moved = t["verdict"], [f for f in t["undeclared"] if f["changed"]]
     if verdict == "share":
         how = "The cache had it under this key, and a real run gives the same answer." if t["cached"] else \
+            "Main has no such target, so the cache had nothing and it ran." if not t["main_key"] else \
+            "Main has no stored pass under this key, so it ran." if t["main_key"] == t["asked_key"] else \
             "Something it declares has changed, so the key changed and it ran."
         if t["cached"] and t["asked_key"] != t["real_key"]:
             how = "A target it needs never gives the same bytes twice. This result is right for the bytes it was given."
@@ -333,16 +343,20 @@ def explain(t: dict) -> str:
             if t["real"]["status"] == "failed" else "The shared cache handed out an old result."
         if t["real"]["status"] == "blocked":
             end = "The shared cache says it passed. Run for real, a target it needs fails first."
-        if moved:
+        if moved and t["cached"]:
             return f"{end} It {words(moved)}. BUILD does not say so, so the key stayed the same when that changed."
         if t["because_of"]:
             given = ", ".join(t["because_of"])
-            return f"{end} Its own lines in BUILD are right, but it was given the old result of {given}."
+            own = "" if t["undeclared"] else "Its own lines in BUILD are right, but it"
+            return f"{end} {own or 'It'} was given the old result of {given}."
         return end
     if verdict == "hold":
         same = "has not changed here, so the answer is right only by luck" if t["cached"] else \
             "is not part of the key, so another machine could be given this result when it should not"
         return f"It {words(t['undeclared'])}. BUILD does not say so. That {same}."
+    if verdict == "unstable" and t["unstable_because"] == ["earlier"]:
+        return "The cached result has the same key and the same noted reads, but it differs from this run. " \
+            "The two runs here agreed, so the cause is something they share, such as the hour of the day."
     if verdict == "unstable":
         causes = " and ".join(CAUSE[c] for c in t["unstable_because"])
         flaky = " One run passed and one failed, with the same inputs: this is a flaky test, not a broken change." \

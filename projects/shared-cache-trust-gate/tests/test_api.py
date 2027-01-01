@@ -1,4 +1,5 @@
 import copy
+import shutil
 
 import pytest
 from fastapi.testclient import TestClient
@@ -62,7 +63,7 @@ def test_bad_requests_are_answered_in_words(sample):
 
 
 def test_a_full_house_says_so_and_recovers(sample):
-    held = [service.IN_LINE.acquire(blocking=False) for _ in range(4)]
+    held = [service.IN_LINE.acquire(blocking=False) for _ in range(3)]
     assert all(held)
     try:
         assert client.post("/api/ordinary", json=sample).status_code == 429
@@ -78,6 +79,10 @@ def test_the_command_line_fails_the_pipeline_on_a_hidden_failure(capsys, tmp_pat
     assert cli([main, change, *region]) == 1
     out = capsys.readouterr().out
     assert 'fix: add "config/limits.json" to inputs' in out and "WRONG IN CACHE  gateway_test" in out
-    assert cli([main, main, *region]) == 0
+    checkout = tmp_path / "checkout"
+    shutil.copytree(main, checkout)
+    (checkout / ".git").mkdir()
+    (checkout / ".git" / "index").write_bytes(b"\xff\x00")
+    assert cli([main, str(checkout), *region]) == 0
     assert cli([main, str(tmp_path)]) == 2
     assert cli([main, str(tmp_path / "none")]) == 2

@@ -24,7 +24,7 @@ The repository and the change are invented. The runs are real.
 2. Press **Run it for real**. The real run says "Red". `gateway_test` opens: a full batch needs 5120 MB and the KV cache has 4096 MB. The cache hid this, because the test reads `config/limits.json` and BUILD does not say so.
 3. Press **Add the missing inputs to BUILD**. Now the shared cache says "Red" too.
 4. Press **Put back main's** `config/limits.json`. Both sides are green. One result stays out of the cache: `image_manifest` writes the time into its output.
-5. Press **Edit** `tools/describe_image.py`, remove the `built_at` line, and press **Run it for real**. The cache may now keep all seven.
+5. Press **Edit** `tools/describe_image.py`, remove the `built_at` line, and press **Run these files for real**. The cache may now keep all seven.
 
 ## What it does
 
@@ -39,10 +39,10 @@ The repository and the change are invented. The runs are real.
 ## Why it is built this way
 
 - **Reads are counted by the other side of a pipe.** Before the first line of a script runs, its process gives up the system calls that open files, start programs or reach the network. Files then arrive only from the parent, which notes each request. The limit: a script can still learn the processor type or measure time without asking.
-- **A wrong result is shown, not guessed.** A target is marked wrong when the cache's output differs from a fresh run of the same files. The limit: this covers one change.
+- **A wrong result is shown, not guessed.** A target is marked wrong when a fresh run differs from the cache and an unnamed input explains it. Unexplained differences stay out of the cache too. The limit: this covers one change.
 - **An unstable result gets a cause by experiment.** The second run has another date and another hash order. If the outputs differ, up to three more runs move one thing at a time. The limit: two equal runs do not prove a step stable.
 - **Right by luck is not enough.** A result whose key lacks an input is held back, even if that input has not changed yet. The limit: inputs are seen only on the path the script took.
-- **The fix is an edit to BUILD.** The app adds the missing entry and leaves the rest of the file alone. The limit: it does not rewrite scripts.
+- **The fix is an edit to BUILD.** The app adds the missing entry and leaves the rest alone. The limit: it does not rewrite scripts.
 
 ![The change can merge, but one target whose output moves with the clock](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/shared-cache-trust-gate/docs/detail.png)
 
@@ -91,7 +91,7 @@ Then open http://localhost:8080. In a pipeline, `python -m cachegate MAIN_FOLDER
 ## Technical details
 
 - **Privacy:** the service stores no files. Your edits stay in the browser tab and are sent with each run.
-- **Limits:** 60 files and 256 kB a side, 12 targets, 5 seconds a run, 25 seconds a check, four checks at once.
+- **Limits:** 60 files and 256 kB a side, 12 targets, 5 seconds a run, 25 seconds a check, three checks at once.
 - **Data:** the sample is in `src/cachegate/sample`.
 - **Tests:** the rule on cases worked out by hand, bad input, and attempts to leave the sandbox in `tests/escape_check.py`.
 - **Assumption:** steps are Python scripts with the standard library. BUILD resembles Bazel but is its own small format.

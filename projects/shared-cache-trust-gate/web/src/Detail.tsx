@@ -13,7 +13,7 @@ export default function Detail({ t }: { t: Target }) {
       <p className="why">{t.why}</p>
       <dl className="keys">
         <dt>Key on main</dt><dd><code>{t.main_key || "not on main"}</code></dd>
-        <dt>Key the cache was asked for</dt><dd><code>{t.asked_key}</code> {t.main_key && (t.main_key === t.asked_key ? "same, so the old result is served" : "different, so it runs")}</dd>
+        <dt>Key the cache was asked for</dt><dd><code>{t.asked_key}</code> {t.main_key && (t.cached ? "same, so the old result is served" : t.main_key === t.asked_key ? "same, but nothing was stored, so it runs" : "different, so it runs")}</dd>
         {t.real_key !== t.asked_key && <><dt>Key with the real inputs</dt><dd><code>{t.real_key}</code> because a target before it gave something else</dd></>}
       </dl>
       {t.diff.map((d) => (

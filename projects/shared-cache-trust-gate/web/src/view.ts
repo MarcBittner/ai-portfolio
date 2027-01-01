@@ -42,7 +42,7 @@ export function mayKeep(t: Target): { text: string; tone: "good" | "warn" | "bad
   switch (t.verdict) {
     case "share": return { text: "Yes", tone: "good" };
     case "hold": return { text: t.cached ? "Not yet: right by luck" : "Not yet: key is incomplete", tone: "warn" };
-    case "unstable": return { text: "No: two runs differ", tone: "warn" };
+    case "unstable": return { text: t.compared === "two runs" ? "No: two runs differ" : "No: main's run differs", tone: "warn" };
     case "wrong": return { text: "No: wrong answer served", tone: "bad" };
     case "failed": return { text: "Not stored: it fails", tone: "bad" };
     case "blocked": return { text: "Did not run", tone: "bad" };
@@ -51,7 +51,8 @@ export function mayKeep(t: Target): { text: string; tone: "good" | "warn" | "bad
 }
 
 export function realCell(t: Target): string {
-  if (t.verdict === "unstable") return t.real.status === t.again.status ? "two different outputs" : "one pass, one failure";
+  if (t.verdict === "unstable" && t.compared !== "two runs") return "different output";
+  if (t.verdict === "unstable") return t.real.status === t.again.status ? "two outputs" : "one pass, one failure";
   if (t.real.status === "ok") return t.verdict === "wrong" ? "different output" : "passed";
   return { failed: "failed", stopped: "stopped", blocked: "not run" }[t.real.status];
 }
@@ -78,6 +79,7 @@ export function cure(causes: string[]): string {
   const say: Record<string, string> = {
     clock: "Take the time from a declared file or variable, or stamp it at release, outside the cached step.",
     order: "Sort the set before writing it.",
+    earlier: "Look for a time or a random choice in the script, and take it from a declared input.",
     chance: "Use a fixed seed, or move the random part out of the cached step.",
   };
   return causes.map((c) => say[c] ?? "Remove the clock, and sort sets before writing them.").join(" ");
@@ -118,4 +120,10 @@ export function pathProblem(path: string, tree: Tree): string | null {
   if (names.some((n) => n.startsWith(path + "/") || path.startsWith(n + "/"))) return `${path} would be a file and a folder at once.`;
   if (names.length >= MAX_FILES) return `At most ${MAX_FILES} files fit here.`;
   return null;
+}
+
+/** Is this stored value a set of files, or something an older page or an extension left behind? */
+export function isTree(x: unknown): x is Tree {
+  const words = (o: unknown) => !!o && typeof o === "object" && Object.values(o).every((v) => typeof v === "string");
+  return !!x && words((x as Tree).files) && words((x as Tree).env);
 }

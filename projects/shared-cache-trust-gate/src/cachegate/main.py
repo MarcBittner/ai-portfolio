@@ -19,7 +19,7 @@ from .buildfile import BuildError, declare
 MAX_BODY = 700_000
 MAX_FILES = 60
 MAX_TEXT = 256_000
-IN_LINE = threading.BoundedSemaphore(4)  # as many full checks as fit in one time budget on half a processor
+IN_LINE = threading.BoundedSemaphore(3)  # full checks that fit in one time budget on half a processor, with room
 DIST = Path(os.environ.get("WEB_DIST", Path(__file__).parents[2] / "web" / "dist"))
 
 Name = Annotated[str, StringConstraints(min_length=1, max_length=200)]

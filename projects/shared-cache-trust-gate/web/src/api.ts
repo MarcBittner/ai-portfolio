@@ -13,7 +13,7 @@ export async function get(path: string) {
 export async function post(path: string, body: unknown, signal?: AbortSignal) {
   const init = { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal };
   let response = await reach(path, init);
-  for (let wait = 2000; response.status === 429 && wait <= 8000 && !signal?.aborted; wait *= 2) {
+  for (let wait = 2000; response.status === 429 && wait <= 16000 && !signal?.aborted; wait *= 2) {
     await new Promise((done) => setTimeout(done, wait));
     response = await reach(path, init);
   }
