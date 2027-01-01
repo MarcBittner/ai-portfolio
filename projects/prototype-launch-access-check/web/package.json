@@ -1,0 +1,26 @@
+{
+  "name": "prototype-launch-access-check-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "vite build && node scripts/compress.mjs",
+    "snapshot": "UPDATE_SNAPSHOT=1 vitest run test/snapshot.test.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^5.9.0",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
