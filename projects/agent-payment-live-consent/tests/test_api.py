@@ -13,7 +13,7 @@ A, B = "a" * 32, "b" * 32
 
 @pytest.fixture(autouse=True)
 def fresh(monkeypatch):
-    monkeypatch.delenv("LLM_GATEWAY_URL", raising=False)
+    monkeypatch.delenv("LIVEYES_GATEWAY_URL", raising=False)
     monkeypatch.setattr(live, "SPEED", 50)
     api.store.clear()
 

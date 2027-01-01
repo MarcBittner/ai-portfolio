@@ -59,7 +59,7 @@ def by_rules(conv: dict) -> Reading:
 
 def gateway(text: str) -> str:
     req = urllib.request.Request(
-        os.environ["LLM_GATEWAY_URL"].rstrip("/") + "/v1/chat/completions",
+        os.environ["LIVEYES_GATEWAY_URL"].rstrip("/") + "/v1/chat/completions",
         data=json.dumps({"messages": [{"role": "user", "content": text}], "max_tokens": 200}).encode(),
         headers={"content-type": "application/json", "user-agent": "agent-payment-live-consent"})
     with urllib.request.urlopen(req, timeout=3) as r:
@@ -70,7 +70,7 @@ def gateway(text: str) -> str:
 
 
 def read(conv: dict, chat=gateway) -> Reading:
-    if os.environ.get("LLM_GATEWAY_URL"):
+    if os.environ.get("LIVEYES_GATEWAY_URL"):
         try:
             return parse(chat(prompt(conv)), conv, LIVE)
         except (OSError, RuntimeError, KeyError, IndexError, TypeError, ValueError):

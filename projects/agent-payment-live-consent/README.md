@@ -47,7 +47,7 @@ Opened December 31, 2026. Ideas borrowed, not certified implementations.
 ## How the AI is kept honest
 
 - **The model only reads words.** Recorded Claude answers say whether the person agreed and whether someone is pushing them.
-- **Code checks it.** Amount and payee must match, and an untyped quote is never shown. With `LLM_GATEWAY_URL` set, a gateway model answers, then word rules if it fails. The page says which.
+- **Code checks it.** Amount and payee must match, and an untyped quote is never shown. With `LIVEYES_GATEWAY_URL` set, a gateway model answers, then word rules if it fails. The page says which.
 - **A missing answer is never a yes.** One clear failure ends the session. 500 random arrival orders give one verdict.
 - **A yes cannot be stretched.** It is signed with agent, amount, payee, purpose and end time, and works once.
 - **Pressure is silent.** A warning could endanger a held person, so their text is the ordinary one.
@@ -80,7 +80,7 @@ flowchart LR
 | Page | Plain HTML, CSS and JavaScript |
 | API | Python 3.11, FastAPI, Uvicorn, Pydantic |
 | Data | SQLite, one throwaway file |
-| AI | Recorded Claude answers, optional `LLM_GATEWAY_URL` |
+| AI | Recorded Claude answers, optional `LIVEYES_GATEWAY_URL` |
 | Tests | pytest, ruff |
 | Container | Docker, `python:3.11-slim` |
 

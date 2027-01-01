@@ -100,7 +100,7 @@ async def run_session(store: Store, desk: Desk, visitor: str, r: dict):
     store.add_typed(sid, "\n".join(r["typed"]))
     try:
         yield {"type": "start", "ask": r["ask"], "typed": r["typed"], "person_screen": WAITING}
-        if os.environ.get("LLM_GATEWAY_URL"):
+        if os.environ.get("LIVEYES_GATEWAY_URL"):
             reading = await asyncio.to_thread(reader.read, r)
         else:
             reading = reader.read(r)

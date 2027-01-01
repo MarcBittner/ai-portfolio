@@ -40,17 +40,17 @@ def test_a_quote_nobody_typed_is_not_shown_but_still_holds():
 
 
 def test_gateway_failure_falls_back_to_word_rules_and_says_so(monkeypatch):
-    monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:9")
+    monkeypatch.setenv("LIVEYES_GATEWAY_URL", "http://127.0.0.1:9")
     reading = reader.read(req("roof"))
     assert reading.source == reader.RULES and reader.pressure_result(reading) == "hold"
 
 
 def test_a_broken_gateway_reply_falls_back(monkeypatch):
-    monkeypatch.setenv("LLM_GATEWAY_URL", "http://gateway.invalid")
+    monkeypatch.setenv("LIVEYES_GATEWAY_URL", "http://gateway.invalid")
     for bad in ["not json", "[]", '{"said_yes": "yes"}']:
         assert reader.read(req("train"), chat=lambda _p, reply=bad: reply).source == reader.RULES
 
 
 def test_without_a_gateway_the_recorded_answer_is_used(monkeypatch):
-    monkeypatch.delenv("LLM_GATEWAY_URL", raising=False)
+    monkeypatch.delenv("LIVEYES_GATEWAY_URL", raising=False)
     assert reader.read(req("roof")).source == reader.RECORDED

@@ -36,7 +36,7 @@ def test_a_thousand_sessions_at_once(tmp_path):
     pytest.importorskip("resource")
     port = free_port()
     env = os.environ | {"PYTHONPATH": str(SRC), "PORT": str(port), "DATA_DIR": str(tmp_path)}
-    env.pop("LLM_GATEWAY_URL", None)
+    env.pop("LIVEYES_GATEWAY_URL", None)
     server = subprocess.Popen([sys.executable, "-m", "liveyes"], env=env)
     try:
         for _ in range(100):
