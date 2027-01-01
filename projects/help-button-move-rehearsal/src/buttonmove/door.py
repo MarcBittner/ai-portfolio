@@ -57,6 +57,7 @@ class Result:
     start: int
     rings: list[Ring] = field(default_factory=list)
     refused: int = 0
+    replies: list[bytes] = field(default_factory=list)  # what the front door answered the devices
     orphaned: list[Alarm] = field(default_factory=list)
     replayed: int = 0
 
@@ -150,7 +151,9 @@ def play(day: dict, settings: dict, turn: int | None = None, table: Table | None
                 m = dc09.parse(dc09.frame(e) if not e["damaged"] else dc09.frame(e)[:-4])
             except dc09.Refused:
                 result.refused += 1
+                result.replies.append(dc09.nak())
                 continue
+            result.replies.append(dc09.ack(m))
             for alarm in old.receive(m, t):
                 offer(alarm, t)
             if not moved:

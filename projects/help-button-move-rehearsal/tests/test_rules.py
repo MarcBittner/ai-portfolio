@@ -45,6 +45,7 @@ def test_a_damaged_message_is_refused_and_the_second_copy_counts():
     e = event(MOVE + 60, "0001", HELP, 7)
     result = play(small([dict(e, damaged=True), dict(e, t=MOVE + 70)]), {"mode": 3})
     assert result.refused == 1 and len(alarms(result, "old")) == 1
+    assert [r[10:13] for r in result.replies] == [b"NAK", b"ACK"]
 
 
 def test_only_the_desk_in_charge_rings():

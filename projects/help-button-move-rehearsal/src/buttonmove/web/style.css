@@ -22,7 +22,9 @@ p { margin: 4px 0; }
 .row { display: grid; grid-template-columns: 6.2em 1fr; column-gap: 8px; align-items: center; }
 .who { font-weight: 700; font-size: .85rem; }
 .track { position: relative; height: 18px; margin: 0 7px; border-bottom: 2px solid var(--line); }
-.said { grid-column: 2; font-size: .8rem; color: var(--soft); }
+.said { grid-column: 2; font-size: .8rem; color: var(--soft); margin-top: 7px; }
+.axis { display: flex; justify-content: space-between; margin: 0 0 0 6.6em; font-size: .72rem; color: var(--soft); }
+small { color: var(--soft); }
 .track i { position: absolute; bottom: -6px; transform: translateX(-50%); }
 i.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--ink); }
 i.bar { display: inline-block; width: 2px; height: 20px; background: var(--soft); }

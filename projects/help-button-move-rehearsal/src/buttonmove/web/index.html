@@ -16,7 +16,7 @@
 <main>
   <section id="intro">
     <p>A help button is pressed by a person at home to reach a desk that is staffed day and night.
-       It also sends a short <b>daily report</b> to say it still works. No report for 24 hours: the desk is alarmed.</p>
+       It also sends a short <b>daily report</b> to say it still works. No report for 24 hours: the desk gets an alarm.</p>
     <dl>
       <dt>Goes in</dt><dd>One recorded day, Saturday 6 PM to Sunday midnight, played to the old system and the new one.</dd>
       <dt>Comes out</dt><dd>Yes or no, every alarm that would be lost or late, and whether going back works.</dd>
@@ -31,12 +31,13 @@
       <div class="line">
         <div class="row" id="row-old"><span class="who">Old system</span><div class="track"></div><span class="said"></span></div>
         <div class="row" id="row-new"><span class="who">New system</span><div class="track"></div><span class="said"></span></div>
+        <p class="axis"><span>Saturday 6 AM</span><span>Sunday midnight</span></p>
         <p class="key"><i class="dot"></i> last report <i class="bar"></i> planned move <i class="ring"></i> rang</p>
       </div>
     </section>
     <fieldset id="setting">
       <legend>What moves along with the buttons</legend>
-      <label><input type="radio" name="choice" value="1" checked> Names, addresses and whom to call</label>
+      <label><input type="radio" name="choice" value="1" checked> <span>Names, addresses and whom to call <small>(the new system starts waiting when it first hears a button)</small></span></label>
       <label><input type="radio" name="choice" value="2"> The same, and every 24 hours start at the move</label>
       <label><input type="radio" name="choice" value="3"> The same, and the hour of each button's last report</label>
       <p id="earlier"></p>
@@ -56,7 +57,7 @@
       <dl>
         <dt>Daily report</dt><dd>The alarm trade calls it a periodic test, code 602. Nothing else restarts the 24 hours: a low battery message is not a report.</dd>
         <dt>Alarm</dt><dd>A help button pressed (code 101), a fall (code 100), a low battery (code 302), or a button that has not reported (code 102).</dd>
-        <dt>Front door</dt><dd>A small program that gives every signal to both systems. One line of a shared table says who rings. An alarm stays with the system that opened it. If the table cannot be reached, both ring.</dd>
+        <dt>Front door</dt><dd>A small program that gives every signal to both systems. One line of a shared table says who rings. An alarm stays with the system that opened it. If the table cannot be reached, both ring. While the front door is down a button gets no answer and sends again, so run two copies of it.</dd>
         <dt>Same alarm or two</dt><dd>A message sent again keeps its number, also over the mobile way. A second press gets a new number. After 9999 comes 0001. Alarms are paired by account, kind and number, never by time alone.</dd>
       </dl>
       <p>Each message travels in the trade's internet form, SIA DC-09 with Contact ID codes. Its length and check sum are checked. One from the recorded day:</p>

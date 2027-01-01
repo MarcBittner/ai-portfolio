@@ -1,6 +1,6 @@
 """Turns one run of the recorded day into the words and moments the page shows."""
 from . import dc09
-from .clock import at, local, span, words
+from .clock import at, span, words
 from .data import REPORT, STORY, recorded_day
 from .door import COPY_BEFORE_MOVE, play
 from .report import compare, way_back
@@ -67,7 +67,7 @@ def run(choice: int, saved: dict) -> dict:
         line = f"{len(others)} other alarms rang in both. {len(wrong)} more did not."
     twice = result.calls()
     if twice:
-        line += (f" {len(twice)} {'person' if len(twice) == 1 else 'people'} pressed twice within a minute:"
+        line += (f" {'One person' if len(twice) == 1 else f'{len(twice)} people'} pressed twice within a minute:"
                  " one call, two presses.")
     rows = saved["turns"][str(choice)]
     damaged = f" {result.refused} damaged message was refused and sent again." if result.refused == 1 else ""
@@ -95,12 +95,14 @@ def turned(choice: int, k: int) -> dict:
     moment = moments()[k]
     result = play(day, {"mode": choice}, turn=moment)
     back = way_back(result)
-    notes = [f"{who(o.account)} was rung twice: {' and '.join(words(t) for t in times)}."
-             for o, times in back["twice"]]
+    notes = []
+    for o, _ in back["twice"]:
+        desks = [f"by the {r.desk} desk {words(r.at)}" for r in result.rings if r.alarm.account == o.account]
+        notes.append(f"{who(o.account)} was rung twice: {' and '.join(desks)}.")
     notes += [f"{who(o.account)} was rung {span(times[0] - o.opened)} late, {words(times[0])}."
               for o, times in back["late"]]
     notes += [f"Nobody rang {who(o.account)}." for o in back["left"]]
-    after = sum(1 for r in result.rings if r.desk == "old" and local(r.at) >= local(moment))
+    after = sum(1 for r in result.rings if r.desk == "old" and r.at >= moment)
     return {
         "at": words(moment), "left_alone": len(back["left"]), "twice": len(back["twice"]),
         "late": len(back["late"]), "rung_by_old_after": after, "notes": notes,

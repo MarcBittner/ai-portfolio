@@ -79,7 +79,7 @@ def recorded_day() -> dict:
     events.sort(key=lambda e: (e["t"], e["acct"], e["seq"]))
     # A help press at 5:57 PM that is still being handled when the move comes.
     open_alarm = {"account": people[1], "code": HELP, "seq": starts[people[1]],
-                  "opened": move - 180, "closed": move + 540}
+                  "opened": move - 180}
     return {"start": move, "end": end, "buttons": buttons, "events": events, "open": [open_alarm]}
 
 
@@ -142,7 +142,7 @@ def written_case(kind: str, variant: int, rng: random.Random) -> dict:
     elif kind == "open_at_move":
         steady()
         opened.append({"account": planted, "code": HELP, "seq": starts[planted],
-                       "opened": move - 30 * (variant + 1), "closed": move + 600})
+                       "opened": move - 30 * (variant + 1)})
         new["open_handed_over"] = True
         lost(HELP)
     elif kind == "number_wraps":
