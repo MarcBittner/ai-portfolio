@@ -15,6 +15,7 @@ from .model import Cluster, Group, Params, Partition, Pdb
 MAX_GROUPS_AT_ONCE = 10  # Terraform's default parallelism
 ALL_ORDERS_UP_TO = 720
 SAMPLED_ORDERS = 200
+NEW_PDB = "kafka-brokers"
 INF = math.inf
 EPS = 1e-6
 
@@ -75,8 +76,8 @@ def apply_levers(cluster: Cluster, levers: frozenset[str]) -> Cluster:
     if "fix_topics" in levers:
         partitions = [new for _, new in topic_fixes(cluster)]
     if levers & {"add_pdb", "wait_isr"} and any(not b.pdbs for b in brokers):
-        pdbs = [*pdbs, Pdb("kafka-brokers", "maxUnavailable", 1)]
-        brokers = [b if b.pdbs else replace(b, pdbs=("kafka-brokers",)) for b in brokers]
+        pdbs = [*pdbs, Pdb(NEW_PDB, "maxUnavailable", 1)]
+        brokers = [b if b.pdbs else replace(b, pdbs=(NEW_PDB,)) for b in brokers]
     return replace(cluster, groups=groups, partitions=partitions, brokers=brokers, pdbs=pdbs)
 
 
@@ -395,7 +396,7 @@ class Rehearsal:
         if math.prod(math.factorial(len(s)) for s in sets) <= ALL_ORDERS_UP_TO:
             return [sum(c, ()) for c in itertools.product(*(itertools.permutations(s) for s in sets))], True
         # A roll of a large cluster is slower to judge, so fewer orders of it are drawn.
-        sample = max(10, min(SAMPLED_ORDERS, 3_000_000 // (len(self.cluster.brokers) ** 2 * (1000 + len(self.classes.size)))))
+        sample = max(10, min(SAMPLED_ORDERS, 30_000_000 // (len(self.cluster.brokers) ** 2 * (1000 + len(self.classes.size)))))
         rng = random.Random(7)
         return [sum((tuple(rng.sample(s, len(s))) for s in sets), ()) for _ in range(sample)], False
 
@@ -429,8 +430,8 @@ class Rehearsal:
         """True as soon as one order ends in a hold."""
         return any(self.verdict(self.roll(order)) == "hold" for order in self.orders()[0])
 
-    def rehearse(self) -> tuple[Result, str, dict]:
-        """The worst roll, its verdict, and how the orders divide."""
+    def rehearse(self, until_hold: bool = False) -> tuple[Result, str, dict]:
+        """The worst roll, its verdict, and how the orders divide. Stops at the first hold if that is enough."""
         orders, complete = self.orders()
         tally = Counter()
         worst, worst_key = None, None
@@ -442,6 +443,8 @@ class Rehearsal:
             key = (("go", "cost", "hold").index(v), r.refused_mb, offline, len(r.failed), r.in_sync_at or INF)
             if worst is None or key > worst_key:
                 worst, worst_key = r, key
+            if until_hold and v == "hold":
+                break
         verdict = ("go", "cost", "hold")[worst_key[0]]
         return worst, verdict, {"tried": len(orders), "all": complete, **{v: tally[v] for v in ("go", "cost", "hold")}}
 
@@ -474,9 +477,7 @@ def smallest_fix(cluster: Cluster, params: Params) -> dict | None:
     for size in range(len(levers) + 1):
         for combo in itertools.combinations(levers, size):
             trial = Rehearsal(cluster, params, frozenset(combo))
-            if trial.holds():
-                continue
-            _, verdict, _ = trial.rehearse()
+            _, verdict, _ = trial.rehearse(until_hold=True)
             if verdict == "go":
                 return {"levers": list(combo), "verdict": "go"}
             if verdict == "cost" and fallback is None:

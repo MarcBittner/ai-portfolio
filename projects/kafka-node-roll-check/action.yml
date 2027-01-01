@@ -1,0 +1,43 @@
+name: Kafka node roll check
+description: Fails a pull request whose Terraform plan would roll EKS nodes faster than the Kafka brokers on them can follow.
+inputs:
+  plan:
+    description: Output of terraform show -json for the plan file
+    required: true
+  cluster:
+    description: Output of kubectl get nodes,pv,pods,pvc,pdb -n <namespace> -o json
+    required: true
+  topics:
+    description: Output of kafka-topics.sh --describe
+    required: true
+  rates:
+    description: Write rates per topic, as a Prometheus answer or as lines of topic and MB/s
+    required: true
+  safeguards:
+    description: Safeguards that your roll already has, such as wait_isr,serial
+    default: ""
+  load:
+    description: Load during the roll, in percent of the rates
+    default: "100"
+  catchup:
+    description: MB/s one broker can store
+    default: "125"
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        HERE: ${{ github.action_path }}
+      run: python3 -m pip install --quiet "$HERE"
+    - shell: bash
+      env:
+        PLAN: ${{ inputs.plan }}
+        CLUSTER: ${{ inputs.cluster }}
+        TOPICS: ${{ inputs.topics }}
+        RATES: ${{ inputs.rates }}
+        SAFEGUARDS: ${{ inputs.safeguards }}
+        LOAD: ${{ inputs.load }}
+        CATCHUP: ${{ inputs.catchup }}
+      run: >-
+        noderoll check --plan "$PLAN" --cluster "$CLUSTER" --topics "$TOPICS" --rates "$RATES"
+        --with "$SAFEGUARDS" --load "$LOAD" --catchup "$CATCHUP" --summary "$GITHUB_STEP_SUMMARY"

@@ -7,7 +7,7 @@ import pytest
 
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "lab"))
-from compare import forecast, speeds  # noqa: E402
+from compare import forecast, speeds
 
 GATE, READY = (json.loads((ROOT / f"docs/lab-{m}.json").read_text()) for m in ("gate", "ready"))
 
@@ -15,6 +15,9 @@ GATE, READY = (json.loads((ROOT / f"docs/lab-{m}.json").read_text()) for m in ("
 def test_the_recorded_rolls_say_what_the_page_says():
     assert READY["write_errors"] == {"NOT_ENOUGH_REPLICAS": 2679}
     assert GATE["write_errors"] == {} and GATE["any_partition_refusing_s"] == 0
+    page = (ROOT / "src/noderoll/web/index.html").read_text()
+    for shown in ("2,679", f"{READY['any_partition_refusing_s']} s", f"{READY['in_sync_at_s']} s", f"{GATE['in_sync_at_s']} s", "9.8 s"):
+        assert f"<td>{shown}</td>" in page
     assert GATE["gate_exit"] == 0 and GATE["budget_after"] == 1
 
 

@@ -75,6 +75,7 @@ def check(cluster: Cluster, params: Params, levers: frozenset[str]) -> dict:
         "spans": [{"from": a, "to": min(b, end), "ready": up.bit_count(), "refused": c[0], "offline": c[1]}
                   for (a, b, up, _), c in zip(r.spans, counts, strict=True) if a < min(b, end)],
         "events": _events(rehearsal, r, counts),
+        "focus": _focus(rehearsal, r),
         "topics": _topics(cluster, rehearsal, r),
         "levers": usable_levers(cluster),
         "notes": cluster.notes,
@@ -86,8 +87,8 @@ def _nothing_moves(cluster: Cluster) -> dict:
     text = (f"The plan rolls {changed}, and no broker runs on those nodes." if changed
             else "The plan starts no node roll.")
     return {"verdict": "go", "headline": "No Kafka broker moves in this change.",
-            "reasons": [{"kind": "ok", "text": text}], "warnings": [], "orders": None, "groups": [], "brokers": [],
-            "spans": [], "events": [], "topics": [], "levers": [], "notes": cluster.notes, "order": [],
+            "reasons": [{"kind": "ok", "text": text, "fix": None}], "warnings": [], "orders": None, "groups": [], "brokers": [],
+            "spans": [], "events": [], "focus": 0, "topics": [], "levers": [], "notes": cluster.notes, "order": [],
             "refused_partitions": 0, "partitions": len(cluster.partitions), "longest_s": 0, "offline_s": 0,
             "refused_mb": 0, "budget_pct": 0, "takes_s": 0, "end_s": 0}
 
@@ -105,19 +106,22 @@ def _headline(verdict: str, rehearsal: Rehearsal, r: Result) -> str:
     fragile = {old.topic for old, new in topic_fixes(rehearsal.cluster) if old != new}
     hit = [o for o in r.topics.values() if o.refused_s]
     if r.failed and all(o.topic in fragile for o in hit):
-        f = r.failed[0]
-        return f"EKS gives up on {f.group} after {span(f.t - r.group_start[f.group])}. The roll stops halfway."
+        moved = len({e.broker for e in r.events if e.kind in ("evict", "kill")})
+        return (f"EKS stops the update of {r.failed[0].group} after a {span(rehearsal.params.drain_timeout_s)} wait. "
+                f"{moved} of {len(rehearsal.cluster.moving)} brokers are on new nodes.")
     longest = span(max((o.longest_s for o in hit), default=0))
     if len(hit) == 1:
         return f"{hit[0].topic} refuses writes for up to {longest} at a stretch."
-    return f"{sum(o.partitions for o in hit):,} of {total:,} partitions refuse writes, for up to {longest} at a stretch."
+    return f"{sum(o.partitions for o in hit):,} of {total:,} partitions refuse writes at some point, for up to {longest} at a stretch."
 
 
 def _reasons(rehearsal: Rehearsal, r: Result) -> list[dict]:
     c, p, out = rehearsal.cluster, rehearsal.params, []
 
-    def add(kind: str, text: str):
-        out.append({"kind": kind, "text": text})
+    usable = [x for x in usable_levers(c) if x not in rehearsal.levers]
+
+    def add(kind: str, text: str, *fixes: str):
+        out.append({"kind": kind, "text": text, "fix": next((f for f in fixes if f in usable), None)})
 
     for text in c.blockers:
         add("before", text)
@@ -134,11 +138,13 @@ def _reasons(rehearsal: Rehearsal, r: Result) -> list[dict]:
         pods = [next(b for b in c.brokers if b.id == i) for i in f.waiting]
         done = sum(1 for d in {b.node for b in c.brokers if b.group == f.group} if d not in r.order[r.order.index(f.node):]
                    and any(e.node == d for e in r.events if e.kind in ("evict", "kill")))
+        two = any(len(b.pdbs) > 1 for b in pods)
         why = ("two disruption budgets select the same pod, and Kubernetes then refuses each eviction"
-               if any(len(b.pdbs) > 1 for b in pods) else "the disruption budget did not let the broker go in time")
+               if two else "the other brokers had to catch up first" if "wait_isr" in rehearsal.levers else
+               "the disruption budget did not let it go")
         add("failed", f"EKS gives a drain {span(p.drain_timeout_s)}. {names(f.waiting).capitalize()} waited longer: {why}. "
                       f"The update of {f.group} stops with PodEvictionFailure"
-                      + (", half old nodes and half new." if done else "."))
+                      + (", with old and new nodes mixed." if done else "."), *(() if two else ("serial",)))
     if r.never_in_sync:
         rate = broker_rates(c, c.partitions, p.load_pct)
         for b in r.never_in_sync:
@@ -154,12 +160,13 @@ def _reasons(rehearsal: Rehearsal, r: Result) -> list[dict]:
         offline = sum(o.partitions for o in clash if o.offline_s)
         fall = f"{many(sum(o.partitions for o in clash), 'partition')} then {'falls' if sum(o.partitions for o in clash) == 1 else 'fall'} " \
                "below min.insync.replicas" + (f", and {offline:,} of them have no leader for a time." if offline else ".")
-        add("clash", f"{_why_clash(rehearsal, r)} {fall}")
+        deleted = any(g.action != "roll" for g in c.groups)
+        add("clash", f"{_why_clash(rehearsal, r)} {fall}", *(("serial", "wait_isr") if deleted else ("wait_isr", "no_force", "serial")))
     for o in hit:
         if o.topic in fragile:
             part = next(x for x in c.partitions if x.topic == o.topic)
             add("topic", f"{o.topic} has {many(len(part.replicas), 'copy', 'copies')} and needs {part.min_isr} in sync. "
-                         "It refuses writes whenever one of its brokers restarts, in whatever order you roll.")
+                         "It refuses writes whenever one of its brokers restarts, in whatever order you roll.", "fix_topics")
     if hit and not r.stuck:
         longest = max(o.longest_s for o in hit)
         pct = rehearsal.budget_pct(r)
@@ -258,6 +265,16 @@ def _events(rehearsal: Rehearsal, r: Result, counts) -> list[dict]:
         out.append({"t": e.t, "clock": clock(e.t), "kind": e.kind, "broker": e.broker, "group": e.group, "text": text,
                     "ready": e.ready, "total": total, "refused": refused, "offline": offline})
     return out
+
+
+def _focus(rehearsal: Rehearsal, r: Result) -> int:
+    """The event to show first: the clash, else the failed drain, else the first refused write."""
+    fragile = {old.topic for old, new in topic_fixes(rehearsal.cluster) if old != new}
+    clash = [o.first_t for o in r.topics.values() if o.first_t is not None and o.topic not in fragile]
+    other = [o.first_t for o in r.topics.values() if o.first_t is not None]
+    at = min(clash or [f.t for f in r.failed] or other, default=0)
+    last = [i for i, e in enumerate(r.events) if abs(e.t - at) < 1e-6]
+    return next((i for i in last if r.events[i].kind in ("evict", "kill", "fail")), last[0] if last else 0)
 
 
 def _topics(cluster: Cluster, rehearsal: Rehearsal, r: Result) -> list[dict]:

@@ -60,6 +60,8 @@ class Cluster:
     rates: dict[str, float] = field(default_factory=dict)  # MB/s produced, by topic
     notes: list[str] = field(default_factory=list)
     creates_group: bool = False
+    namespace: str = "kafka"
+    selector: dict[str, str] = field(default_factory=dict)  # labels that all broker pods share
     blockers: list[str] = field(default_factory=list)  # faults that stand before the roll begins
 
     @property

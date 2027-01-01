@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kafka node roll check</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <strong>Kafka node roll check</strong>
+  <label>Change to check
+    <select id="sample">
+      <option value="ami">New node image, rolling update</option>
+      <option value="replace">New instance type, groups replaced</option>
+      <option value="own" hidden>Your own files</option>
+    </select>
+  </label>
+  <button id="reset" type="button">Reset sample data</button>
+</header>
+
+<main>
+  <section class="intro">
+    <h1>Can these EKS nodes roll while Kafka runs on them?</h1>
+    <p>A disruption budget counts Ready pods. Kafka needs in-sync replicas. This check plays your Terraform plan
+      against your brokers and shows where the two disagree, before you approve it.</p>
+  </section>
+
+  <div class="answer" aria-live="polite">
+    <section id="verdict" class="card verdict" aria-label="Verdict">
+      <p class="wait">Playing the roll in every node order&hellip;</p>
+    </section>
+    <section class="card" aria-label="Safeguards">
+      <h2>Safeguards</h2>
+      <p class="quiet">Switch one on and the roll is played again.</p>
+      <div id="levers"></div>
+      <button id="fix" type="button">Find the smallest fix</button>
+      <p id="fixnote" class="quiet" role="status"></p>
+    </section>
+  </div>
+
+  <section class="card" id="rollcard" aria-label="The roll, minute by minute">
+    <h2>The roll, minute by minute</h2>
+    <p class="quiet" id="ordernote"></p>
+    <div class="legend">
+      <span><i class="k sync"></i>In sync</span>
+      <span><i class="k behind"></i>Ready, copies behind</span>
+      <span><i class="k down"></i>Down</span>
+    </div>
+    <div id="chart"></div>
+    <div class="stepper">
+      <div class="buttons">
+        <button id="prev" type="button">Previous event</button>
+        <button id="next" type="button">Next event</button>
+        <span id="count" class="quiet"></span>
+      </div>
+      <p id="eventtext"></p>
+      <div class="views">
+        <div id="k8sview" class="view"></div>
+        <div id="kafkaview" class="view"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="filescard" aria-label="Roll files">
+    <h2>Roll files</h2>
+    <p id="filesnote" class="quiet"></p>
+    <button id="getfiles" type="button">Get the roll files</button>
+    <div id="files"></div>
+  </section>
+
+  <section class="card" aria-label="Topics">
+    <h2>Topics in this roll</h2>
+    <div class="scroll"><table id="topics"></table></div>
+  </section>
+
+  <section class="card" id="numbers">
+    <h2>Your numbers</h2>
+    <p class="quiet">Read them off the last broker restart. A change here can change the answer.</p>
+    <form id="params" novalidate>
+      <label class="wide">Load during the roll: <output id="loadout">100%</output> of the rates in the file
+        <input name="load_pct" type="range" min="5" max="200" step="5" value="100"></label>
+      <label>Seconds a broker takes to stop<input name="stop_s" type="number" min="1" max="3600" value="45"></label>
+      <label>Seconds from stopped to Ready<input name="start_s" type="number" min="1" max="7200" value="105"></label>
+      <label>MB/s one broker can store<input name="catchup_mbps" type="number" min="1" max="10000" value="125"></label>
+      <label>Producer delivery.timeout.ms, in seconds<input name="delivery_timeout_s" type="number" min="1" max="3600" value="120"></label>
+      <label>Write availability goal, in %<input name="slo_pct" type="number" min="90" max="99.999" step="any" value="99.9"></label>
+      <label>Error budget already spent, in %<input name="budget_used_pct" type="number" min="0" max="100" value="0"></label>
+    </form>
+  </section>
+
+  <section class="card" id="own">
+    <h2>Check your own cluster</h2>
+    <p>The files are read in memory for one answer and are not stored. If a plan may not leave your network, run
+      the same check there: <code>noderoll check --plan plan.json --cluster cluster.json --topics topics.txt --rates rates.txt</code></p>
+    <div id="ownerrors" role="alert"></div>
+    <div class="fields">
+      <label>Terraform plan<code>terraform show -json one.tfplan</code><textarea id="own-plan" spellcheck="false"></textarea><input type="file" data-for="own-plan" aria-label="Load the Terraform plan from a file"></label>
+      <label>Kubernetes objects<code>kubectl get nodes,pv,pods,pvc,pdb -n kafka -o json</code><textarea id="own-cluster" spellcheck="false"></textarea><input type="file" data-for="own-cluster" aria-label="Load the Kubernetes objects from a file"></label>
+      <label>Topics<code>kafka-topics.sh --describe</code><textarea id="own-topics" spellcheck="false"></textarea><input type="file" data-for="own-topics" aria-label="Load the topics from a file"></label>
+      <label>Write rates<code>sum by (topic) (rate(kafka_server_brokertopicmetrics_bytesin_total[1h]))</code><textarea id="own-rates" spellcheck="false" placeholder="A Prometheus answer, or one topic and its MB/s on each line"></textarea><input type="file" data-for="own-rates" aria-label="Load the write rates from a file"></label>
+    </div>
+    <div class="buttons">
+      <button id="ownrun" type="button">Check these files</button>
+      <button id="ownfill" type="button">Fill in the sample to edit it</button>
+    </div>
+  </section>
+
+  <section class="card" id="lab">
+    <h2>Tried on real brokers</h2>
+    <p>Three Kafka 4.1 brokers and a Kubernetes 1.34 API server, January 2027. Three nodes drained at the same time
+      through the Eviction API, with 3 MB/s of acks=all writes. Short waits, so the EKS limit of 15 minutes was not part of it.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Roll</th><th>Writes refused</th><th>A partition refused writes for</th><th>Forecast of this check</th><th>All in sync after</th></tr></thead>
+      <tbody>
+        <tr><td>Disruption budget alone</td><td>2,679</td><td>14.2 s</td><td>9.8 s</td><td>54.7 s</td></tr>
+        <tr><td>With gate.sh</td><td>0</td><td>0 s</td><td>0 s</td><td>71.4 s</td></tr>
+      </tbody>
+    </table></div>
+    <p class="quiet">The forecast used the speeds seen in the roll with the gate. It gets go or hold right here, and is off by a third on the time.</p>
+  </section>
+</main>
+<footer>The cluster, its topics and its load are invented. The sample files come from real terraform, kubectl and kafka-topics.sh runs.</footer>
+<div id="tip" hidden></div>
+<noscript>This page needs JavaScript.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

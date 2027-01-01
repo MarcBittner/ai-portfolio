@@ -322,7 +322,10 @@ def _join(plan: dict, cluster: list[dict], topics: dict, rates: dict[str, float]
     if any(r == "controller" and nodes.get(p["spec"].get("nodeName"), {}).get("eks.amazonaws.com/nodegroup") in moving
            for p, r in roles):
         notes.append("KRaft controllers also run on these nodes. Their quorum is not part of this check.")
-    return Cluster(brokers, partitions, groups, pdbs, rates, notes, plan["creates"], blockers)
+    shared = set.intersection(*(set((p["metadata"].get("labels") or {}).items()) for p in brokers_pods))
+    selector = {k: v for k, v in sorted(shared) if k not in ("controller-revision-hash", "pod-template-hash")}
+    return Cluster(brokers, partitions, groups, pdbs, rates, notes, plan["creates"],
+                   brokers_pods[0]["metadata"].get("namespace", "default"), selector, blockers)
 
 
 def _tied(pv: dict | None) -> bool:
