@@ -1,0 +1,71 @@
+---
+# Stop the extra copy of an indexer and keep it from coming back.
+#   ansible-playbook -i inventory.yaml ansible/fix.yml --check   # try it: changes nothing
+#   ansible-playbook -i inventory.yaml ansible/fix.yml
+# Each host is one server folder (server_dir). rule: idle-same-network, older or same-name.
+- name: Stop the extra indexer copy
+  hosts: all
+  gather_facts: false
+  serial: [1, 2]            # one server first, then two at a time
+  max_fail_percentage: 0    # one failed server stops the play before the next group
+
+  vars:
+    rule: idle-same-network
+
+  tasks:
+    # Reading steps also run in --check, or the later steps would have nothing to show there.
+    - name: Read what runs here and what data lies on disk
+      server_facts:
+        server_dir: "{{ server_dir }}"
+      register: seen
+      check_mode: false
+
+    - name: Pick the extra copies
+      ansible.builtin.set_fact:
+        extra: "{{ seen | extra_copies(rule) }}"
+
+    # First the name: if the run breaks off after this, the next run still finds the extra copy.
+    - name: Write a fixed project name into the Compose file
+      ansible.builtin.lineinfile:
+        path: "{{ item.compose_file }}"
+        regexp: '^name:'
+        insertbefore: BOF
+        line: "name: {{ item.keep }}"
+      loop: "{{ extra | selectattr('compose_file') }}"
+      loop_control:
+        label: "{{ item.project }}"
+
+    - name: Stop the extra copy
+      stop_copy:
+        server_dir: "{{ server_dir }}"
+        project: "{{ item.project }}"
+        service: "{{ item.service }}"
+      loop: "{{ extra | selectattr('running') }}"
+      loop_control:
+        label: "{{ item.project }}"
+
+    - name: Compare its records with the copy that stays
+      compare_records:
+        kept_data: "{{ item.kept_data }}"
+        data: "{{ item.data }}"
+      loop: "{{ extra | selectattr('data') }}"
+      loop_control:
+        label: "{{ item.project }}"
+      register: compared
+      check_mode: false
+
+    # A folder with even one record of its own is left where it is. That is not a failure.
+    - name: Remove the data folder when every record is also in the copy that stays
+      ansible.builtin.file:
+        path: "{{ item.item.data }}"
+        state: absent
+      loop: "{{ compared.results }}"
+      loop_control:
+        label: "{{ item.item.project }}"
+      when: item.missing | length == 0
+
+    - name: Check that the apps are still answered and memory is enough
+      check_answers:
+        server_dir: "{{ server_dir }}"
+        before: "{{ seen.copies }}"
+      when: not ansible_check_mode and extra | length > 0
