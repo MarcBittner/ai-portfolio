@@ -38,7 +38,7 @@ The work orders and manual pages are made up. Do not follow them on real equipme
 - **Code finds the pages.** A word search picks at most two pages for each thing the crew needs. With no page for the job itself, no model is called.
 - **An old revision cannot win.** Only the newest revision of each page in the set is searched and shown.
 - **The limit comes before the call.** The cost is set aside under one lock. Two requests at the same moment cannot both take the last of the budget, and a test checks this.
-- **The page says who answered.** Without a live model address you see recorded answers of a Claude model, made while building, one for each prompt the app can send.
+- **The page says who answered.** Unless a live model is switched on you see recorded answers of a Claude model, made while building, one for each prompt the app can send.
 
 The check proves a sentence is in the page. It does not prove it is the best sentence for the job.
 
@@ -60,7 +60,7 @@ flowchart LR
   L --> M[model.py: recorded or live]
   M --> C[check.py: word for word]
   C --> B
-  M -. optional .-> G[LLM_GATEWAY_URL]
+  M -. opt in .-> G[live model]
 ```
 
 ## Stack
@@ -93,7 +93,7 @@ Then open http://localhost:8080.
 - **Privacy:** a random cookie names your visit. Spending is kept in memory and lost on restart. A live gateway receives the question and page text.
 - **Limits:** there is no typing and no upload. Anyone can press Reset, so the limit shows the mechanism and does not police a person.
 - **Cost:** token counts of each recorded call at $2 in and $10 out per million, from the [public price list](https://platform.claude.com/docs/en/about-claude/pricing), read 2026-12-31. The counts include the recording tool's own wrapper.
-- **Live model:** set `LLM_GATEWAY_URL`. The largest possible cost is set aside first. `LLM_DAY_CAP_USD` (default 1) caps all visitors together. If the call fails, the recorded answer is shown.
+- **Live model:** set `LLM_LIVE=1` and `LLM_GATEWAY_URL`. The largest possible cost is set aside first. `LLM_DAY_CAP_USD` (default 1) caps all visitors together. If the call fails, the recorded answer is shown.
 - **Test set:** 30 made-up questions written together with the pages: 22 answered with the right page, 8 refused rightly, none wrong.
 - **Assumption:** a crew wants the manual's own words, not a summary.
 - **Left out:** uploads, chat, actions on equipment.

@@ -59,6 +59,9 @@ def by_rule(needs, pages) -> str:
 
 
 def gateway() -> str:
+    # Shared hosts set the URL for every app, so a live call also needs LLM_LIVE=1.
+    if os.environ.get("LLM_LIVE") != "1":
+        return ""
     return os.environ.get("LLM_GATEWAY_URL", "").rstrip("/")
 
 
