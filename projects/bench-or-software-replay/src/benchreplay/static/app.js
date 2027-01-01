@@ -251,7 +251,7 @@ function tour(step) {
   const target = $(TOUR[step][0]);
   const anchor = target.closest("p.downloads") || target;
   anchor.before(box);
-  box.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  box.scrollIntoView({ block: step === 1 ? "start" : "nearest", behavior: "smooth" });
 }
 
 function reset() {

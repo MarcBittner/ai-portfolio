@@ -11,7 +11,7 @@
 <main>
   <h1>Test failed on the real bench: our software or bench?</h1>
   <p class="lead">Two flight computers do the same job. The test cuts power to the one in charge (A). The backup computer (B) must take over before the engine valve has gone 40 ms without a command.</p>
-  <p class="lead">Pick a failed run. You get: whose fault it is, who gets it, and the evidence. The real bench is the lab set-up with the real computers.</p>
+  <p class="lead">Pick a failed run. You get: whose fault it is, who gets it, and the evidence. The real bench is the lab set-up with the real computers. Virtual hardware is a software copy of them.</p>
 
   <label for="run">Failed run from the weekend</label>
   <select id="run"></select>
@@ -57,8 +57,8 @@
 
   <section class="about">
     <h3>What is behind this page</h3>
-    <p>There is no flight computer and no bench here. The takeover logic of each build is a small compiled C file. A simulation calls it and moves the time itself. The "real bench" is a recording made by a program, stored as CCSDS Space Packets, the public message format of space missions.</p>
-    <p>In the trade: the sign of life is a <em>heartbeat</em>, taking over is <em>failover</em>, the simulation step is software in the loop (<em>SIL</em>) and the real bench is hardware in the loop (<em>HIL</em>). A simulation does not replace the bench.</p>
+    <p>There is no flight computer and no bench here. The takeover logic of each build is a small compiled C file. A simulation calls it and moves the time itself; it also gives the "virtual hardware" result, with slightly slower messages. The "real bench" is a recording made by a program, stored as CCSDS Space Packets, the public message format of space missions.</p>
+    <p>In the trade: the "I am alive" message that A sends (here: sign of life) is a <em>heartbeat</em>, taking over is <em>failover</em>, the simulation step is software in the loop (<em>SIL</em>) and the real bench is hardware in the loop (<em>HIL</em>). A simulation does not replace the bench.</p>
     <button id="reset">Reset sample data</button>
   </section>
 </main>

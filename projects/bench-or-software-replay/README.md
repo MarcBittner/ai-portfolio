@@ -1,6 +1,6 @@
 # Bench or software? Finding why a hardware test failed
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://bench-or-software-replay-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://bench-or-software-replay.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -10,7 +10,7 @@
 A test failed on real hardware. Is it our software or our test bench? This app plays the run again, changes
 one thing at a time, and says who gets it.
 
-**Live demo: [bench-or-software-replay-demo.tanglement.dev](https://bench-or-software-replay-demo.tanglement.dev)**
+**Live demo: [bench-or-software-replay.demo.tanglement.ai](https://bench-or-software-replay.demo.tanglement.ai)**
 
 All data is invented: vehicle, computers, builds, benches and figures.
 
@@ -58,10 +58,13 @@ simulator, so they show the rule is applied right, not how a real bench behaves.
 
 ## Who runs it this way
 
-| Source, opened while building | What is taken from it |
-|---|---|
-| spacepackets, https://pypi.org/pypi/spacepackets/json | A library for CCSDS 133.0-B-2 Space Packets. It writes and reads the recordings. |
-| pytest-rerunfailures, https://pypi.org/pypi/pytest-rerunfailures/json | A plugin that "re-runs tests to eliminate intermittent failures". It is the habit compared against. |
+| Public source | What it says | What is taken from it |
+|---|---|---|
+| [NASA NPR 7150.2D, 4.5.8](https://nodis3.gsfc.nasa.gov/displayDir.cfm?Internal_ID=N_PR_7150_002D_&page_name=Chapter4) | Software is validated "on the targeted platform or high-fidelity simulation" | The simulation does not replace the bench |
+| [NASA SWE-134](https://swehb.nasa.gov/display/SWEHBVD/SWE-134+-+Safety-Critical+Software+Design+Requirements) | Safety-critical software responds "within the time needed to prevent a hazardous event" | A takeover has a time limit |
+| [FoundationDB, simulation testing](https://apple.github.io/foundationdb/testing.html) | A deterministic simulation allows "perfect repeatability of a simulated run, facilitating controlled experiments to home in on issues" | Replaying a run and changing one thing at a time |
+| [Google Testing Blog, 2016](https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html) | A test can be set to fail only after 3 failures in a row, and real failures in flaky tests get ignored | "Run it again", the habit compared against |
+| [CCSDS 133.0-B-2](https://ccsds.org/Pubs/133x0b2e2.pdf) | A packet's sequence count is "continuous (modulo-16384)" | The recording format and how a lost record is found |
 
 ## Architecture
 
@@ -107,7 +110,7 @@ Open http://localhost:8080.
 
 - **Privacy:** the app stores nothing a visitor does. Nothing typed is taken, and no code from a visitor runs.
 - **Limits:** there is no flight computer and no bench. The "real bench" is a recording made by a program.
-- **Tests:** trap cases came first. One test removes the true causes; one reads the recording octet by octet.
+- **Tests:** trap cases. One test removes the true causes; one reads the recording octet by octet.
 - **Assumptions:** bench limits are 0.7 ms per message, 0.1 ms clock error and 0.2 ms to lose power. A bench run takes half an hour. All are made up.
 - **Blind spot:** records lost after a source's last message leave no gap in its counts.
 - **Left out:** a board of all benches, scheduling, a language model and sign-in.
