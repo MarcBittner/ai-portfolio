@@ -1,0 +1,34 @@
+# Shows a teacher the screens of the class and pauses them.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: classroom-api
+spec:
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 0
+  selector:
+    matchLabels: { app: classroom-api }
+  template:
+    metadata:
+      labels: { app: classroom-api }
+    spec:
+      containers:
+        - name: api
+          image: registry.example/classroom-api:2.7.3
+          env:
+            - name: DB_HOST
+              value: core-db
+            - name: DB_NAME
+              value: core
+            - name: DB_USER
+              value: classroom
+            - name: WORKERS
+              value: "1"
+            - name: DB_POOL_SIZE
+              value: "8"
+          resources:
+            requests: { cpu: 500m, memory: 512Mi }
+            limits: { cpu: 500m, memory: 512Mi }
