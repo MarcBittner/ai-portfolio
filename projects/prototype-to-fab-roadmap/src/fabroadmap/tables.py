@@ -10,6 +10,7 @@ ROADMAP = ["item", "kind", "release", "miss_cost_k", "protected", "paused", "ai"
 TEAM = ["person", "craft", "days_a_week", "support_days", "away_days", "can"]
 HISTORY = ["step", "ai", "planned_days", "actual_days"]
 LINES = 1000
+FREEZES = "The release freezes must be whole weeks from 1 to 26, the second after the first."
 
 
 class BadTable(ValueError):
@@ -104,8 +105,9 @@ def in_words(e: ValidationError) -> str:
     first = e.errors()[0]
     if first["type"] == "value_error":
         return first["msg"].removeprefix("Value error, ")
-    where = {"items": "Roadmap", "people": "Team", "history": "Finished work", "freezes": "Release freezes",
-             "steps": "Roadmap"}
+    where = {"items": "Roadmap", "people": "Team", "history": "Finished work", "steps": "Roadmap"}
+    if "freezes" in first["loc"]:
+        return FREEZES
     part = next((where[p] for p in first["loc"] if p in where), "The roadmap")
     limits = {"too_long": "has more entries than this demo takes (20 items, 8 steps an item, 20 people)",
               "too_short": "has no entries"}

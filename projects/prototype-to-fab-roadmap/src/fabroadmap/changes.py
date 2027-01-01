@@ -25,10 +25,10 @@ def _person(plan: Plan, name) -> Person:
     return found
 
 
-def _number(change: dict, key: str, low: float, high: float) -> float:
+def _number(change: dict, key: str, low: float, high: float, what: str) -> float:
     value = change.get(key)
     if isinstance(value, bool) or not isinstance(value, int | float) or not low <= value <= high:
-        raise Refused(f"Give a number from {low:g} to {high:g}.")
+        raise Refused(f"{what} must be a number from {low:,} to {high:,}.")
     return value
 
 
@@ -54,7 +54,7 @@ def apply(plan: Plan, change: dict) -> Plan:
         if item.keep:
             item.paused = False
     elif kind == "cost":
-        _item(plan, change).cost = _number(change, "cost", 0, 100_000)
+        _item(plan, change).cost = _number(change, "cost", 0, 100_000, "The cost of a miss")
     elif kind == "hand":
         item, person = _item(plan, change), _person(plan, change.get("to"))
         step = next((s for s in item.steps if s.kind == change.get("step")), None)
@@ -75,9 +75,9 @@ def apply(plan: Plan, change: dict) -> Plan:
         giver.support -= 1
         taker.support += 1
     elif kind == "away":
-        _person(plan, change.get("person")).away = int(_number(change, "days", 0, 60))
+        _person(plan, change.get("person")).away = int(_number(change, "days", 1, 60, "The days away"))
     elif kind == "fail":
-        _send_back(plan, _item(plan, change), _number(change, "days", 1, 60))
+        _send_back(plan, _item(plan, change), _number(change, "days", 1, 60, "The days of model work"))
     else:
         raise Refused("This change is not known.")
     return plan

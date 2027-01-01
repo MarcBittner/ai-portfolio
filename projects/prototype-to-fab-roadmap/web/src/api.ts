@@ -10,7 +10,7 @@ export interface Item {
   bars: Bar[]; waits: { person: string; days: number }[]; steps: Step[];
 }
 export interface Person {
-  name: string; craft: string; support: number; helps: boolean; away: number; asked: number; has: number;
+  name: string; craft: string; support: number; away: number; asked: number; has: number;
   waiting: number; items: string[];
 }
 export interface Look {

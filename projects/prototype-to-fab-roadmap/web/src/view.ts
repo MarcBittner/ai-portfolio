@@ -27,8 +27,8 @@ export const missing = (look: Look) => look.items.filter((i) => i.status === 'li
 export function reason(look: Look): string {
   const b = look.busiest;
   if (!b) return 'Nobody waits for anybody at the usual pace of this team.';
-  const over = b.asked > b.has ? ` They are asked for ${Math.round(b.asked)} days and have ${Math.round(b.has)}.` : '';
-  return `The queue is at the ${b.name}: ${b.items.length} ${b.items.length === 1 ? 'item waits' : 'items wait'} ${days(b.waiting)} in total.${over}`;
+  const over = b.asked > b.has ? ` They are asked for ${Math.round(b.asked)} days of work and have ${Math.round(b.has)}.` : '';
+  return `Longest queue: ${b.name}. ${b.items.length} ${b.items.length === 1 ? 'item waits' : 'items wait'} ${days(b.waiting)} in total.${over}`;
 }
 
 export const moves = (list: Move[]) => list.map((m) => `${m.item} ${percent(m.from)} to ${percent(m.to)}`).join(', ');

@@ -31,6 +31,9 @@ select, input { min-height: 36px; padding: 4px 8px; border: 1px solid #a9b3bb; b
 input[type=number] { width: 76px; }
 :focus-visible { outline: 3px solid #7db4ee; outline-offset: 1px; }
 .fault { background: #fdecea; border: 1px solid #e7b1ad; color: #7d1a14; border-radius: 6px; padding: 8px 12px; overflow-wrap: anywhere; }
+main > .fault { position: sticky; top: 64px; z-index: 4; display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+main > .fault button { flex: none; margin: 0; }
+.jump { display: none; }
 .bar-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; }
 .bar-head label { font-size: 14px; }
 .advice { border-left: 4px solid var(--deep); padding-left: 20px; min-height: 260px; }
@@ -66,6 +69,8 @@ input[type=number] { width: 76px; }
 .detail { background: #f3f6f8; border-radius: 6px; padding: 12px 14px; margin: 4px 0 10px; }
 .buttons, .line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
 .line select { min-width: 0; }
+.axis > span { color: var(--soft); font-size: 12px; text-align: right; }
+td button { white-space: nowrap; }
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; font-size: 14px; }
 table.wide { width: 100%; min-width: 680px; }
@@ -89,4 +94,14 @@ textarea { display: block; width: 100%; font: 13px/1.5 ui-monospace, Consolas, m
   .row .track { grid-column: 1 / -1; grid-row: 2; }
   .axis > span { display: none; }
   button, select, input { min-height: 40px; }
+  main > .fault { top: 6px; }
+  .jump { display: inline-block; margin-bottom: 10px; background: var(--deep); border-color: var(--deep); color: #fff; font-weight: 600; }
+  table.wide { min-width: 0; } .wide thead { display: none; } .wide tbody, .wide tr, .wide td { display: block; }
+  .wide tr { border-bottom: 1px solid var(--line); padding: 10px 0; } .wide td { border: 0; padding: 2px 0; }
+  .wide td.first { font-weight: 600; } .wide td.first small { font-weight: 400; }
+  .detail td, .detail th { padding-right: 8px; } .detail select { max-width: 150px; }
+  section button { margin-bottom: 6px; }
+  summary { padding: 10px 0; } .wide .meter { display: block; margin: 4px 0; }
+  .wide .n { text-align: left; white-space: normal; } .wide .n small { display: inline; margin-left: 6px; }
+  .wide td[data-label]::before { content: attr(data-label) ": "; color: var(--soft); }
 }

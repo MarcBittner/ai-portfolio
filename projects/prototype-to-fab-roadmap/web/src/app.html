@@ -9,7 +9,7 @@
 
 <main>
   @if (fault()) {
-    <p class="fault" role="alert">{{ fault() }}</p>
+    <p class="fault" role="alert">{{ fault() }} <button type="button" (click)="fault.set('')">Close</button></p>
   }
   @if (look(); as l) {
     <section class="lead">
@@ -17,6 +17,9 @@
         <p class="ask">Which models and fixes will make the release, and what should we stop?</p>
         <h1>{{ v.headline(l) }}</h1>
         <p class="why">{{ v.reason(l) }}</p>
+        @if (advice()?.advice?.steps?.length) {
+          <button type="button" class="jump" (click)="advised.scrollIntoView({ behavior: 'smooth' })">See what to change this week</button>
+        }
         @if (v.missing(l).length) {
           <h2>Chance to make the release</h2>
           <ul class="misses">
@@ -36,7 +39,7 @@
           </div>
         }
       </div>
-      <div class="advice" aria-live="polite">
+      <div class="advice" #advised aria-live="polite">
         <div class="bar-head">
           <h2>What to change this week</h2>
           <label>At most
@@ -85,7 +88,7 @@
       </ul>
       <div class="quarter">
         <div class="row axis" aria-hidden="true">
-          <span></span>
+          <span>Week</span>
           <div class="track">
             @for (w of weeks(); track w) { <span class="tick" [style.left.%]="(w - 1) * 500 / l.days">{{ w }}</span> }
           </div>
@@ -132,7 +135,7 @@
                 </div>
                 <div class="scroll">
                   <table>
-                    <thead><tr><th>Step</th><th>Who</th><th class="n">Days planned</th></tr></thead>
+                    <thead><tr><th>Step</th><th>Who</th><th class="n">Days left</th></tr></thead>
                     <tbody>
                       @for (s of i.steps; track s.kind) {
                         <tr><td>{{ s.kind }}</td>
@@ -153,7 +156,7 @@
       </div>
       <p class="hint">The bars show one run at the usual pace. The percentage is how many of {{ l.replays }} runs make the freeze when each step
         overruns the way your finished work did. A slip from release 1 to release 2 costs {{ v.percent(l.late_share) }} of a miss. Money at risk is the
-        average loss over these runs.</p>
+        average loss over these runs. On track means 80% or more of the runs, at risk 50% or more.</p>
     </section>
 
     <section class="two">
@@ -171,7 +174,7 @@
           <select name="p" [(ngModel)]="absent" aria-label="Person">
             @for (p of l.people; track p.name) { <option [value]="p.name">{{ p.name }}</option> }
           </select>
-          for <input name="ad" type="number" min="0" max="60" [(ngModel)]="awayDays" aria-label="Working days away"> days
+          for <input name="ad" type="number" min="1" max="60" [(ngModel)]="awayDays" aria-label="Working days away"> days
           <button type="submit" [disabled]="busy()">Send to a customer site</button>
         </form>
         <p class="hint">A site emergency from today. The steps of that person wait, or you hand them over.</p>
@@ -193,7 +196,7 @@
 
     <section>
       <h2>Where AI-assisted work moves a release</h2>
-      <p class="hint">AI makes writing faster. It also gives the reviewer more to check. It moves a date only if the checker has time.</p>
+      <p class="hint">AI can make writing faster and give the reviewer more to check. It moves a date only if the checker has time.</p>
       @if (advice(); as a) {
         @if (a.ai.everywhere !== null) {
           <p class="sum">AI on every item below that is measured: <b>{{ v.money(a.advice.before) }}</b> at risk becomes <b>{{ v.money(a.ai.everywhere) }}</b>.</p>
@@ -204,11 +207,11 @@
             <tbody>
               @for (r of a.ai.rows; track r.item) {
                 <tr>
-                  <td>{{ r.item }}</td>
+                  <td class="first">{{ r.item }}</td>
                   @if (r.measured) {
-                    <td class="n">{{ v.days(r.saved) }}</td>
-                    <td class="n">{{ v.days(r.added) }}@if (r.checker) {<small>most for {{ r.checker }}</small>}</td>
-                    <td><b [class.up]="r.gain >= 1" [class.down]="r.gain <= -1">{{ v.signed(r.gain) }}</b>
+                    <td class="n" data-label="Writing saved">{{ v.days(r.saved) }}</td>
+                    <td class="n" data-label="Checking added">{{ v.days(r.added) }}@if (r.checker) {<small>most for {{ r.checker }}</small>}</td>
+                    <td data-label="Effect"><b [class.up]="r.gain >= 1" [class.down]="r.gain <= -1">{{ v.signed(r.gain) }}</b>
                       @if (r.up.length) { <small>Helps: {{ v.moves(r.up) }}</small> }
                       @if (r.down.length) { <small>Costs: {{ v.moves(r.down) }}</small> }</td>
                   } @else {
@@ -248,11 +251,11 @@
           <tbody>
             @for (p of l.people; track p.name) {
               <tr>
-                <td>{{ p.name }}<small>{{ p.craft }}@if (p.away) {, away {{ v.days(p.away) }}}</small></td>
-                <td><span class="meter" [class.over]="p.asked > p.has"><i [style.width.%]="p.has ? v.min(100, p.asked / p.has * 100) : p.asked ? 100 : 0"></i></span>
+                <td class="first">{{ p.name }}<small>{{ p.craft }}@if (p.away) {, away {{ v.days(p.away) }}}</small></td>
+                <td data-label="Days asked of days left"><span class="meter" [class.over]="p.asked > p.has"><i [style.width.%]="p.has ? v.min(100, p.asked / p.has * 100) : p.asked ? 100 : 0"></i></span>
                   {{ p.asked.toFixed(0) }} of {{ p.has.toFixed(0) }}@if (p.asked > p.has) {, too much}</td>
-                <td class="n">{{ p.helps ? v.days(p.support) : 'none' }}</td>
-                <td>@if (p.waiting) { {{ v.days(p.waiting) }}: {{ p.items.join(', ') }} } @else { nobody }</td>
+                <td class="n" data-label="Support a week">{{ p.support ? v.days(p.support) : 'none' }}</td>
+                <td data-label="Who waits">@if (p.waiting) { {{ v.days(p.waiting) }}: {{ p.items.join(', ') }} } @else { nobody }</td>
               </tr>
             }
           </tbody>
@@ -262,7 +265,9 @@
 
     <section>
       <h2>Use your own roadmap</h2>
-      <p class="hint">Three tables, as you would copy them from a spreadsheet. They are worked out and not kept on the server.</p>
+      <p class="hint">Three tables, as you would copy them from a spreadsheet. They are worked out and not kept on the server.
+        The steps Validate, Parity check, Regression and those that start with Review count as checks, others as writing. A model needs Validate after
+        Prototype and before the port. Nobody reviews code they wrote or does its parity check.</p>
       @if (tables(); as t) {
         <div class="line">
           <label>Release 1 freezes at the end of week <input type="number" min="1" max="26" [(ngModel)]="freezeOne"></label>

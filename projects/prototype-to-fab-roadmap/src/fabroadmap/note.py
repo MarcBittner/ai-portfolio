@@ -42,7 +42,9 @@ def explanation(view: dict) -> str:
             if view["changes"] else f"The plan leaves {money(view['loss'])} at risk.")
     busiest = view["busiest"]
     if busiest:
-        text += f" Work waits longest for the {busiest['name']}: {busiest['waiting']} days over {len(busiest['items'])} items."
+        items, days = len(busiest["items"]), busiest["waiting"]
+        text += (f" Longest queue: {busiest['name']}. {items} {'item waits' if items == 1 else 'items wait'} "
+                 f"{days} {'day' if days == 1 else 'days'} in total.")
     stopped = [i["name"] for i in view["items"] if i["paused"]]
     if stopped:
         text += f" We stopped {' and '.join(stopped)} so that other items on this list get those days."

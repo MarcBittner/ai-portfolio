@@ -1,10 +1,12 @@
+import asyncio
 import json
+import threading
 
 import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from fabroadmap import note
+from fabroadmap import main, note
 from fabroadmap.main import app
 
 web = TestClient(app, raise_server_exceptions=False)
@@ -36,6 +38,22 @@ def test_a_failed_validation_turns_the_advice_on_ai_around():
     then = web.post("/api/advice", json={"changes": done}).json()
     assert next(r for r in then["ai"]["rows"] if r["item"] == etch)["gain"] > 0
     assert {"type": "ai", "item": etch, "on": True} in [s["change"] for s in then["advice"]["steps"]]
+
+
+def test_the_guided_path_shows_the_numbers_in_the_readme():
+    def at(changes):
+        seen, told = look(changes).json(), web.post("/api/advice", json={"changes": changes}).json()
+        gain = next(r["gain"] for r in told["ai"]["rows"] if r["item"] == "Etch endpoint model")
+        return sum(i["status"] == "on track" for i in seen["items"]), note.money(seen["loss"]), round(gain), told
+
+    *start, told = at([])
+    assert start == [4, "$441k", -55]
+    changes = [s["change"] for s in told["advice"]["steps"]]
+    assert [c["type"] for c in changes] == ["support", "pause", "top"]
+    assert at(changes)[:2] == (6, "$146k")
+    *end, told = at([*changes, {"type": "fail", "item": "Etch endpoint model", "days": 8}])
+    assert end[1:] == ["$315k", 62]
+    assert told["advice"]["steps"][0]["text"] == "Write Etch endpoint model with AI"
 
 
 def test_tables_come_back_as_they_went_out():
@@ -86,6 +104,59 @@ def test_size_and_cache_headers():
     assert web.get("/api/sample").headers["cache-control"] == "private, no-store"
 
 
+def test_a_crowd_waiting_for_advice_does_not_hold_up_the_rest(monkeypatch):
+    known = {"changes": [{"type": "cost", "item": STOP["item"], "cost": 7}]}
+    assert web.post("/api/advice", json=known).status_code == 200
+    gate = threading.Event()
+
+    def slow(*_):
+        gate.wait(20)
+        return {}
+
+    monkeypatch.setattr(main, "advice_view", slow)
+
+    async def crowd():
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as c:
+            asks = [asyncio.create_task(c.post("/api/advice", json={"changes": [STOP | {"n": n}]})) for n in range(60)]
+            try:
+                await asyncio.sleep(0.5)
+                for other in (c.get("/health"), c.post("/api/look", json={}), c.post("/api/advice", json=known)):
+                    assert (await asyncio.wait_for(other, 5)).status_code == 200
+            finally:
+                gate.set()
+                await asyncio.gather(*asks)
+
+    asyncio.run(crowd())
+
+
+@pytest.mark.parametrize(("field", "value", "words"), [
+    ("freezes", [6.5, 12], "whole weeks from 1 to 26"), ("freezes", [0, 12], "whole weeks from 1 to 26"),
+    ("freezes", [6, 99], "whole weeks from 1 to 26"), ("late_share", 4, "from 0 to 100 %"),
+    ("late_share", None, "from 0 to 100 %"), ("roadmap", "x" * 150_001, "roadmap table is too long")])
+def test_a_wrong_field_is_named_as_on_the_page(field, value, words):
+    body = web.post("/api/export", json={}).json() | {"freezes": [6, 12], "late_share": 0.5, field: value}
+    r = web.post("/api/import", json=body)
+    assert r.status_code == 422 and words in r.json()["error"]
+
+
+@pytest.mark.parametrize("body", [b"", b"{", b"[]", b"[" * 50_000, b"\xff\xfe"])
+def test_a_broken_body_is_answered_in_words(body):
+    r = web.post("/api/look", content=body, headers={"content-type": "application/json"})
+    assert r.status_code in (400, 422) and r.json() == {"error": "This request cannot be read."}
+
+
+def test_an_unknown_address_leads_back_to_the_roadmap():
+    page = web.get("/nope")
+    assert page.status_code == 404 and '<a href="/">' in page.text
+    assert web.get("/api/nope").json() == {"error": "There is nothing at this address."}
+
+
+def test_support_is_shown_for_everyone_who_gives_it():
+    people = {p["name"]: p for p in look().json()["people"]}
+    assert people["Database engineer"]["support"] == 1 and people["Database engineer"]["has"] == 48
+    assert all("helps" not in p for p in people.values())
+
+
 def test_the_note_without_a_model_says_so(monkeypatch):
     monkeypatch.delenv("LLM_GATEWAY_URL", raising=False)
     got = web.post("/api/note", json={"changes": [STOP]}).json()
@@ -97,6 +168,11 @@ def test_a_dead_gateway_gives_the_plain_note(monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:9")
     got = web.post("/api/note", json={}).json()
     assert got["written_by"] == "rules" and "did not answer" in got["why_rules"]
+
+
+def test_the_note_counts_one_as_one():
+    view = look().json() | {"busiest": {"name": "QA", "waiting": 1, "items": ["X"]}}
+    assert "Longest queue: QA. 1 item waits 1 day in total." in note.explanation(view)
 
 
 @pytest.mark.parametrize(("text", "why"), [

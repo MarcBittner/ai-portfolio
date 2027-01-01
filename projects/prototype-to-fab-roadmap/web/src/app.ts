@@ -32,7 +32,7 @@ export class App {
   awayDays = 10;
   freezeOne = 6;
   freezeTwo = 12;
-  lateShare = 50;
+  lateShare: number | null = 50;
   private plan: Plan | null = null;
   private turn = 0;
 
@@ -66,6 +66,8 @@ export class App {
     this.tableDone.set('');
     this.failDays = 8;
     this.awayDays = 10;
+    this.failing = ''; // the guided path starts with the first model again
+    this.absent = '';
     await this.show(null, []);
   }
 
@@ -104,6 +106,7 @@ export class App {
 
   async write() {
     this.noteBusy.set(true);
+    this.fault.set('');
     this.copied.set('');
     const turn = this.turn;
     try {
@@ -127,6 +130,7 @@ export class App {
   }
 
   async fill() {
+    this.fault.set('');
     this.tableFault.set('');
     this.tableDone.set('');
     try {
@@ -143,11 +147,12 @@ export class App {
   }
 
   async use() {
+    this.fault.set('');
     this.tableFault.set('');
     this.tableDone.set('');
     try {
       const { plan } = await post<{ plan: Plan }>('import', {
-        ...this.tables(), freezes: [Number(this.freezeOne), Number(this.freezeTwo)], late_share: Number(this.lateShare) / 100,
+        ...this.tables(), freezes: [Number(this.freezeOne), Number(this.freezeTwo)], late_share: this.lateShare === null ? null : this.lateShare / 100,
       });
       if (await this.show(plan, [])) {
         this.tableDone.set('Your roadmap is on the page now.');

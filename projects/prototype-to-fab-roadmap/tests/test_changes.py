@@ -33,6 +33,26 @@ def test_nobody_validates_their_own_prototype():
         apply(team(), {"type": "hand", "item": "Model", "step": "Validate", "to": "DS 1"})
 
 
+def test_nobody_checks_the_parity_of_their_own_port():
+    p = plan([person("Writer", "Port to C++", "Parity check"), person("Other", "Port to C++", "Parity check")],
+             [item("X", ("Port to C++", "Writer", 5), ("Parity check", "Other", 2))])
+    with pytest.raises(Refused, match="wrote the code"):
+        apply(p, {"type": "hand", "item": "X", "step": "Parity check", "to": "Writer"})
+    with pytest.raises(Refused, match="parity"):
+        apply(p, {"type": "hand", "item": "X", "step": "Port to C++", "to": "Other"})
+
+
+@pytest.mark.parametrize("steps", [
+    [("Prototype", "DS", 4), ("Port to C++", "Eng", 5)],
+    [("Port to C++", "Eng", 5)],
+    [("Prototype", "DS", 4), ("Port to C++", "Eng", 5), ("Validate", "DS 2", 3)],
+    [("Validate", "DS 2", 3), ("Prototype", "DS", 4), ("Port to C++", "Eng", 5)]])
+def test_a_model_is_validated_after_the_prototype_and_before_the_port(steps):
+    people = [person("DS", "Prototype"), person("DS 2", "Validate"), person("Eng", "Port to C++")]
+    with pytest.raises(ValueError, match="Validate"):
+        plan(people, [item("M", *steps, kind="Model")])
+
+
 def test_a_step_goes_only_to_someone_who_can_do_it():
     with pytest.raises(Refused, match="cannot do"):
         apply(team(), {"type": "hand", "item": "Model", "step": "Port to C++", "to": "DS 1"})
@@ -72,6 +92,7 @@ def test_a_change_does_not_touch_the_plan_it_was_given():
 
 @pytest.mark.parametrize("change", [{"type": "nonsense"}, {"type": "pause", "item": "No such"}, {"type": "pause"},
                                     {"type": "away", "person": "Senior", "days": 999},
+                                    {"type": "away", "person": "Senior", "days": 0},
                                     {"type": "cost", "item": "Model", "cost": -4}])
 def test_a_bad_change_is_refused_in_words(change):
     with pytest.raises(Refused) as e:

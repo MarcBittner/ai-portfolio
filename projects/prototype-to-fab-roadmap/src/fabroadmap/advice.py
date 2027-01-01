@@ -5,7 +5,7 @@ from itertools import zip_longest
 import numpy as np
 
 from .changes import Refused, apply, possible
-from .plan import SUPPORT, Plan, is_check
+from .plan import Plan, is_check
 from .schedule import ai_state, chance_table, horizon, measured, overruns, typical
 
 WORTH_IT = 0.01  # a change has to save this share of all the money on the roadmap
@@ -37,7 +37,7 @@ def say(plan: Plan, change: dict) -> str:
     kind, item = change["type"], change.get("item")
     if kind == "hand":
         owner = next(s.owner for i in plan.items if i.name == item for s in i.steps if s.kind == change["step"])
-        return f"{change['step']} of {item}: {change['to']} instead of {owner}"
+        return f"Hand {change['step']} of {item} from {owner} to {change['to']}"
     return {
         "pause": f"Stop {item} for this quarter",
         "resume": f"Take up {item} again",
@@ -188,7 +188,7 @@ def load(plan: Plan) -> list[dict]:
                     for i in plan.items if not i.paused for s in i.steps if s.owner == p.name)
         has = max(0, plan.freezes[1] * 5 - p.away) * p.pace
         held = waits.get(p.name, {})
-        out.append({"name": p.name, "craft": p.craft, "support": p.support, "helps": SUPPORT in p.can, "away": p.away,
+        out.append({"name": p.name, "craft": p.craft, "support": p.support, "away": p.away,
                     "asked": asked, "has": has, "waiting": sum(held.values()),
                     "items": sorted(held, key=held.get, reverse=True)})
     return out

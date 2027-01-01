@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 
 CHECKING = ("Validate", "Parity check", "Review", "Regression")
 SUPPORT = "Support"
-PROTOTYPE, VALIDATE, REVIEW = "Prototype", "Validate", "Review"
+PROTOTYPE, VALIDATE, REVIEW, PARITY = "Prototype", "Validate", "Review", "Parity check"
 
 def is_check(kind: str) -> bool:
     """A check reads somebody else's work. Any other step name counts as writing."""
@@ -91,6 +91,9 @@ class Plan(Strict):
             kinds = [s.kind for s in item.steps]
             if len(set(kinds)) < len(kinds):
                 yield f'"{item.name}" has the same step twice.'
+            fault = path_fault(item)
+            if fault:
+                yield fault
             for step in item.steps:
                 if step.owner not in people:
                     yield f'"{item.name}": {step.owner} is not in the team table.'
@@ -100,14 +103,33 @@ class Plan(Strict):
                         yield fault
 
 
+def path_fault(item: Item) -> str:
+    """A model goes from prototype to validation to product code. Why this item leaves that path, or an empty string."""
+    kinds = [s.kind for s in item.steps]
+    if PROTOTYPE not in kinds and item.kind.lower() != "model":
+        return ""
+    if VALIDATE not in kinds:
+        return f'"{item.name}" is a model without a {VALIDATE} step. Add one, with 0 days if it is done.'
+    at = kinds.index(VALIDATE)
+    if PROTOTYPE in kinds[at:]:
+        return f'"{item.name}": {VALIDATE} must come after {PROTOTYPE}.'
+    early = next((k for k in kinds[:at] if k != PROTOTYPE and not is_check(k)), None)
+    return f'"{item.name}": {VALIDATE} must come before {early}.' if early else ""
+
+
 def owner_fault(item: Item, kind: str, person: Person) -> str:
     """Why this person may not own this step, or an empty string."""
     if kind not in person.can:
         return f'"{item.name}": {person.name} cannot do {kind}.'
     if kind.startswith(REVIEW) and person.name in item.writers:
         return f'"{item.name}": {person.name} wrote the code and may not review it.'
-    if not is_check(kind) and kind != PROTOTYPE and person.name in item.owners(REVIEW):
-        return f'"{item.name}": {person.name} reviews it and may not review code they wrote.'
+    if kind == PARITY and person.name in item.writers:
+        return f'"{item.name}": {person.name} wrote the code and may not do its parity check.'
+    if not is_check(kind) and kind != PROTOTYPE:
+        if person.name in item.owners(REVIEW):
+            return f'"{item.name}": {person.name} reviews it and may not review code they wrote.'
+        if person.name in item.owners(PARITY):
+            return f'"{item.name}": {person.name} does the parity check and may not check code they wrote.'
     if kind == VALIDATE and person.name in item.owners(PROTOTYPE):
         return f'"{item.name}": {person.name} built the model and may not validate it.'
     if kind == PROTOTYPE and person.name in item.owners(VALIDATE):

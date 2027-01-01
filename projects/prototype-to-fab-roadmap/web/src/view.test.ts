@@ -19,6 +19,10 @@ describe('the roadmap in words', () => {
   it('has words for a team without a queue', () => {
     expect(reason({ busiest: null } as Look)).toContain('Nobody waits');
   });
+  it('names the longest queue, one item or more', () => {
+    const busiest = { name: 'Ana', items: ['X'], waiting: 1, asked: 43.2, has: 36 };
+    expect(reason({ busiest } as unknown as Look)).toBe('Longest queue: Ana. 1 item waits 1 day in total. They are asked for 43 days of work and have 36.');
+  });
   it('tells less from more', () => {
     expect([signed(44.3), signed(-55.1), signed(0.2)]).toEqual(['$44k less at risk', '$55k more at risk', 'no change']);
   });

@@ -1,17 +1,19 @@
 """The HTTP side. Nothing is kept: each request carries its roadmap and the changes made to it."""
+import asyncio
 import json
 import os
-from contextlib import contextmanager
-from functools import lru_cache
+from collections import OrderedDict
+from contextlib import asynccontextmanager
 from pathlib import Path
-from threading import BoundedSemaphore
 from typing import Any
 
 from fastapi import FastAPI, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
+from starlette.exceptions import HTTPException
 
 from . import note, tables
 from .changes import Refused
@@ -28,7 +30,19 @@ HEADERS = {
     "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer"}
 
 app = FastAPI(title="Prototype to fab roadmap", docs_url=None, redoc_url=None, openapi_url=None)
-_workers = BoundedSemaphore(1)  # the advice is the only slow answer; everything else goes past it
+_worker = asyncio.Semaphore(1)  # the advice is the only slow answer; those who wait for it hold no thread
+_answers: OrderedDict[str, dict] = OrderedDict()
+KEPT = 64
+WRONG = {
+    "freezes": tables.FREEZES,
+    "late_share": "The cost of one release late must be from 0 to 100 % of a miss.",
+    "roadmap": "The roadmap table is too long for this demo.",
+    "team": "The team table is too long for this demo.",
+    "history": "The table of finished work is too long for this demo.",
+    "changes": "This demo takes 100 changes at most. Undo one, or start again."}
+LOST = """<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>Not found</title>
+<body style="font-family:sans-serif;padding:24px"><p>There is no page at this address.</p>
+<p><a href="/">Open the roadmap</a></p></body></html>"""
 
 
 class Ask(BaseModel):
@@ -49,14 +63,16 @@ class Busy(Exception):
     pass
 
 
-@contextmanager
-def worker():
-    if not _workers.acquire(timeout=WAIT):
-        raise Busy
+@asynccontextmanager
+async def worker():
+    try:
+        await asyncio.wait_for(_worker.acquire(), WAIT)
+    except TimeoutError:
+        raise Busy from None
     try:
         yield
     finally:
-        _workers.release()
+        _worker.release()
 
 
 def _said(status: int, text: str) -> JSONResponse:
@@ -76,9 +92,16 @@ async def _bad_plan(_: Request, e: ValidationError):
 
 @app.exception_handler(RequestValidationError)
 async def _bad_request(_: Request, e: RequestValidationError):
-    first = e.errors()[0]
-    field = " ".join(str(p) for p in first["loc"] if p != "body")
-    return _said(422, f"This request cannot be read: {field} {first['msg'].lower()}.".replace(":  ", ": "))
+    return _said(422, next((WRONG[p] for p in e.errors()[0]["loc"] if p in WRONG), "This request cannot be read."))
+
+
+@app.exception_handler(HTTPException)
+async def _no_answer(request: Request, e: HTTPException):
+    if e.status_code != 404:
+        return _said(e.status_code, "This request cannot be read.")
+    if request.url.path.startswith("/api/"):
+        return _said(404, "There is nothing at this address.")
+    return HTMLResponse(LOST, 404)
 
 
 @app.exception_handler(Busy)
@@ -98,13 +121,9 @@ async def guard(request: Request, call_next):
     response.headers.update(HEADERS)
     if request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "private, no-store"
+    elif response.headers.get("content-type", "").startswith("text/html"):
+        response.headers["Cache-Control"] = "no-cache"  # an old page would ask for scripts that are gone
     return response
-
-
-@lru_cache(maxsize=64)
-def _advice(key: str) -> dict:
-    ask = json.loads(key)
-    return advice_view(Plan.model_validate(ask["plan"]), ask["changes"], ask["most"])
 
 
 def _plan(ask: Ask) -> Plan:
@@ -112,7 +131,7 @@ def _plan(ask: Ask) -> Plan:
 
 
 @app.get("/health")
-def health():
+async def health():
     return {"ok": True}
 
 
@@ -128,10 +147,18 @@ def look_at(ask: Ask):
 
 
 @app.post("/api/advice")
-def advice(ask: Ask):
+async def advice(ask: Ask):
     plan = _plan(ask)
-    with worker():
-        return _advice(json.dumps({"plan": plan.model_dump(), "changes": ask.changes, "most": ask.most}))
+    key = json.dumps({"plan": plan.model_dump(), "changes": ask.changes, "most": ask.most})
+    if key not in _answers:
+        async with worker():
+            if key not in _answers:  # the same question may have been answered while this one waited
+                answer = await run_in_threadpool(advice_view, plan, ask.changes, ask.most)
+                _answers[key] = answer
+                if len(_answers) > KEPT:
+                    _answers.popitem(last=False)
+                return answer
+    return _answers[key]
 
 
 @app.post("/api/note")
