@@ -18,7 +18,7 @@ export function App() {
   const [sentence, setSentence] = useState(false);
   const [tour, setTour] = useState<number | null>(null);
   const busy = useRef(false);
-  const results = useRef<HTMLElement>(null);
+  const results = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     Promise.all([get<Meta>("/api/meta"), get<View>("/api/view")])
@@ -82,15 +82,20 @@ export function App() {
           {view.changed && <p className="warn">Asking again starts from the sample plan. Your yeses and edits are put back first.</p>}
         </header>
 
-        {error && <p className="error" role="alert">{error}</p>}
+        {error && (
+          <div className="error" role="alert">
+            {error} <button onClick={() => setError(null)}>Close</button>
+          </div>
+        )}
 
+        <div ref={results} />
         <Figures season={view.season} title={request ? "The season now, with what you have taken" : "The season now"} smallest={meta.smallestOrder} />
         <p className="fine">
           Brand, items, prices and fabrics are made up, and so is the mill's smallest order of 3,000 yards (the mill
           makes the fabric). The assistant's turns are recorded answers of a Claude model; its tools run on the plan each time.
         </p>
 
-        <section ref={results} id="changes">
+        <section id="changes">
           {request && <Cards request={request} send={send} />}
         </section>
         <RecordPanel view={view} send={send} />
