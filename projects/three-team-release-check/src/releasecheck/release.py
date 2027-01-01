@@ -53,11 +53,15 @@ def _count(n: int, one: str = "case", many: str = "cases") -> str:
     return f"{n} {one if n == 1 else many}"
 
 
+def _cases_that(n: int) -> str:
+    return "No case" if n == 0 else _count(n)
+
+
 def reason(client: Client, rule: Rule, v: Verdict, total: int) -> str:
     rose = v.new_score > v.old_score
     averaged = (f" The total score rose from {v.old_score} to {v.new_score} of 100, "
                 "so an average would have let this through.") if rose else ""
-    counts = f"{v.worse} got worse, {v.better} got better"
+    counts = f"{_cases_that(v.worse)} got worse and {v.better or 'none'} got better"
     if v.why == "protected":
         n = len(v.protected_broken)
         return (f"{_count(n)} about {client.names[rule.never]} worked before and {'fails' if n == 1 else 'fail'} now. "
@@ -73,14 +77,14 @@ def reason(client: Client, rule: Rule, v: Verdict, total: int) -> str:
         more = f"about {v.needed} are needed" if v.needed else "many more are needed"
         return f"Cannot tell with {total} cases ({counts}); {more}."
     broken = len(v.broken)
-    allowed = (f"{_count(broken)} that worked before {'fails' if broken == 1 else 'fail'} now; "
+    allowed = (f"{_cases_that(broken)} that worked before {'fails' if broken <= 1 else 'fail'} now; "
                f"this client allows {rule.may_break}.")
     if v.new_score < v.old_score:
         often = f"about 1 time in {round(1 / v.p)}" if v.p < 1 else "every time"
         return (f"The score is {v.old_score - v.new_score} points lower, but {counts}. A coin toss splits "
                 f"{v.worse + v.better} changes at least this badly {often}, so the lower total is probably chance. "
                 f"{allowed}")
-    return f"{counts.capitalize()}. {allowed}"
+    return f"{counts}. {allowed}"
 
 
 def _shown(client: Client, old: Log, new: Log, case: str, mark: str) -> dict:
