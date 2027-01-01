@@ -55,6 +55,7 @@ function setAngle(angle: number) {
 
 let spin = 0;
 function stopSpin() {
+  if (spin) stage?.moving(false);
   cancelAnimationFrame(spin);
   spin = 0;
 }
@@ -66,6 +67,7 @@ function turnAround() {
   if (noWebgl) return setAngle(180);
   if (!state.motion) return setAngle(180);
   const began = performance.now();
+  stage?.moving(true);
   const frame = (now: number) => {
     const t = Math.min(1, (now - began) / tokens.motion.turn);
     const a = 360 * t * t * (3 - 2 * t);
@@ -76,6 +78,7 @@ function turnAround() {
       spin = requestAnimationFrame(frame);
     } else {
       spin = 0;
+      stage?.moving(false);
       setAngle(0);
     }
   };
@@ -86,7 +89,6 @@ function renderBag() {
   const bag = $("#bag");
   bag.replaceChildren();
   $("#add").textContent = m()[state.bag ? "bag.added" : "bag.add"]!;
-  $("#add").setAttribute("aria-disabled", String(state.bag));
   if (!state.bag) return;
   const note = document.createElement("p");
   note.textContent = m()["bag.note"]!;

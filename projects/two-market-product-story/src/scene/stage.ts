@@ -34,6 +34,8 @@ const clamp = (v: number) => Math.min(1, Math.max(0, v));
 export interface Stage {
   show(position: number, angle: number): void;
   resize(): void;
+  /** While the radio turns by itself, a weak device draws fewer pixels. */
+  moving(on: boolean): void;
   market(code: string): void;
 }
 
@@ -52,10 +54,14 @@ export async function createStage(options: Options): Promise<Stage> {
   await document.fonts.ready;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   const weak = (navigator.hardwareConcurrency || 4) <= 4 || ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 4;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, weak ? 1.25 : 2));
+  const sharp = Math.min(devicePixelRatio, weak ? 1.25 : 2);
+  renderer.setPixelRatio(sharp);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // Shadows are drawn again only when something that casts one has moved.
+  renderer.shadowMap.autoUpdate = false;
+  let cast = "";
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#0d0e10");
@@ -126,6 +132,9 @@ export async function createStage(options: Options): Promise<Stage> {
     fade(clamp((position - 2.35) / 0.5), tall);
     renderer.toneMappingExposure = 1.05 + 0.08 * home;
 
+    const now = `${radio.rotation.y.toFixed(3)} ${e.toFixed(3)} ${props.visible} ${tall}`;
+    renderer.shadowMap.needsUpdate = now !== cast;
+    cast = now;
     renderer.render(scene, camera);
     annotate(e > 0.98, tall);
   }
@@ -156,10 +165,13 @@ export async function createStage(options: Options): Promise<Stage> {
   // Draws only when asked, and not at all while the story is off screen or the tab is hidden.
   function draw() {
     if (queued || !visible || document.hidden) return;
+    // After the browser has painted the press itself, so a slow GPU never delays the answer.
     queued = requestAnimationFrame(() => {
-      queued = 0;
-      frame();
-      canvas.dataset.frames = String(Number(canvas.dataset.frames ?? 0) + 1);
+      setTimeout(() => {
+        queued = 0;
+        frame();
+        canvas.dataset.frames = String(Number(canvas.dataset.frames ?? 0) + 1);
+      });
     });
   }
 
@@ -191,6 +203,11 @@ export async function createStage(options: Options): Promise<Stage> {
       draw();
     },
     resize,
+    moving(on) {
+      if (!weak) return;
+      renderer.setPixelRatio(on ? Math.min(sharp, 0.7) : sharp);
+      draw();
+    },
     market(code) {
       plug(code);
       draw();

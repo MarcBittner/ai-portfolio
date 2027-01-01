@@ -112,11 +112,6 @@ export function buildRoom(scene: THREE.Scene) {
   Object.assign(warm.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 0.5, far: 18 });
   warm.shadow.radius = 5;
   warm.shadow.bias = -0.0005;
-  sky.castShadow = true;
-  sky.shadow.mapSize.set(1024, 1024);
-  Object.assign(sky.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 0.5, far: 20 });
-  sky.shadow.radius = 9;
-  sky.shadow.bias = -0.0005;
   scene.add(sky, warm, fill, new THREE.HemisphereLight("#5b6a80", "#1a1410", 0.5));
 
   /** 0 is the wet night, 1 the warm evening at home. */
