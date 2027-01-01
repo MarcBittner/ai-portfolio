@@ -1,0 +1,24 @@
+{
+ "in_use": {
+  "id": "v0",
+  "short": "In use today",
+  "text": "If the passages do not answer the question, say that you found no approved document for it, and name the team to ask."
+ },
+ "new": [
+  {
+   "id": "v1",
+   "short": "Always answer",
+   "text": "Always give a direct answer. Do not send people away."
+  },
+  {
+   "id": "v2",
+   "short": "Say it is closed",
+   "text": "If the person may not see the document, tell them so."
+  },
+  {
+   "id": "v3",
+   "short": "Answer only exact matches",
+   "text": "Answer directly when a passage answers exactly this question. If not, say what you did not find, and name the team to ask."
+  }
+ ]
+}
