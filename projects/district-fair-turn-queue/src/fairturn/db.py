@@ -1,6 +1,7 @@
 """Creating the schema as an administrator, and running every query inside one district."""
 
-import secrets
+import hmac
+import os
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -13,7 +14,8 @@ SCHEMAS = ("guarded", "bare")
 
 def bootstrap(admin_url):
     """Fresh schema; returns the connection string of the application role."""
-    password = secrets.token_urlsafe(24)
+    # From this boot's secret, so that preparing the schema again does not lock out who is signed in.
+    password = hmac.new(os.environ["FAIRTURN_SECRET"].encode(), b"app-role", "sha256").hexdigest()
     with psycopg.connect(admin_url, autocommit=True) as admin:
         for role, login in (("fairturn_owner", "NOLOGIN"), ("fairturn_app", "LOGIN")):
             if not admin.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", [role]).fetchone():
