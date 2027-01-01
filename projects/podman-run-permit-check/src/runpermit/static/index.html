@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>May this program run on our servers?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <section class="ask">
+    <h1>May this program run on our servers?</h1>
+    <p>A team asks to run a program in a <b>container</b> (a sealed box holding it and all it needs) on a Linux server.</p>
+    <p class="io"><b>In:</b> the team's request. <b>Out:</b> yes, with the files that install it, or no, with the line that fixes each problem.</p>
+    <label for="sample">Request to check (made up)</label>
+    <select id="sample"></select>
+    <p id="says" class="says"></p>
+    <button id="check" class="main">Check this request</button>
+    <div class="under">
+      <button id="tour-start" class="link">Show a 4-step tour</button>
+      <button id="reset" class="link">Reset sample data</button>
+    </div>
+  </section>
+
+  <section class="side">
+    <div id="tour" class="tour" hidden>
+      <p id="tour-text"></p>
+      <button id="tour-close" class="link">Close the tour</button>
+    </div>
+    <details id="form-box">
+      <summary>The team's form (you can change it)</summary>
+      <form id="form" novalidate></form>
+    </details>
+    <p id="error" class="error" role="alert" hidden></p>
+    <div id="result" aria-live="polite"></div>
+  </section>
+</main>
+<footer>
+  <details>
+    <summary>The 11 rules</summary>
+    <ul id="rules"></ul>
+  </details>
+  <p id="score"></p>
+  <p>The teams, images, digests and rules are made up. Nothing you type is run, stored or sent anywhere else. No container is started.</p>
+  <p>How the service file works: <a href="https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html">Podman's documentation</a>.
+     Why no low port: <a href="https://github.com/containers/podman/blob/main/rootless.md">rootless Podman's limits</a>.</p>
+</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

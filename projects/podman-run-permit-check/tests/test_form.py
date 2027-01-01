@@ -2,9 +2,11 @@ import pytest
 
 from runpermit import form
 
-GOOD = dict(name="demo-app", image="registry.corp.example/base/demo:1.0", user="10001", ports="",
-            program_folder="/opt/demo", log_file="", log_setting="", folders="", read_only="yes",
-            memory="256m", processes="100", rights="", passwords="")
+GOOD = {
+    "name": "demo-app", "image": "registry.corp.example/base/demo:1.0", "user": "10001", "ports": "",
+    "program_folder": "/opt/demo", "log_file": "", "log_setting": "", "folders": "", "read_only": "yes",
+    "memory": "256m", "processes": "100", "rights": "", "passwords": "",
+}
 
 
 @pytest.mark.parametrize("field", sorted(GOOD))

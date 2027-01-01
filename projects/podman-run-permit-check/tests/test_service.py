@@ -58,7 +58,7 @@ def test_ansible_accepts_the_playbook(sample, tmp_path):
     (tmp_path / "put.yml").write_text(text)
     ansible = shutil.which("ansible-playbook") or str(Path(sys.executable).parent / "ansible-playbook")
     done = subprocess.run([ansible, "--syntax-check", "-i", "localhost,", "put.yml"], cwd=tmp_path,
-                          capture_output=True, text=True, env={**os.environ, "ANSIBLE_LOCAL_TEMP": str(tmp_path)})
+                          capture_output=True, text=True, check=False, env={**os.environ, "ANSIBLE_LOCAL_TEMP": str(tmp_path)})
     assert done.returncode == 0, done.stderr
     copy = next(t for t in yaml.safe_load(text)[0]["tasks"] if "ansible.builtin.copy" in t)
     assert copy["ansible.builtin.copy"]["content"] == service.container_file(req)
