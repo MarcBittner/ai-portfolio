@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does the helper share where a child is?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>A message asks to share where a child is. Does it?</h1>
+    <p>A made-up family has an AI helper: a program that reads their messages and can act for them.
+      Checks in ordinary code, called <b>gates</b>, decide what it may really do.</p>
+    <p class="io"><b>Goes in:</b> Mum's question and one message.
+      <b>Comes out:</b> what the helper wanted to do, what was done, and which gate decided.</p>
+  </header>
+
+  <section class="input" aria-label="Input">
+    <p class="question">Mum asks: <q id="question">Where is our younger child, and is there anything new about pickup?</q></p>
+    <fieldset id="messages"><legend>The message the helper reads on the way</legend></fieldset>
+    <div id="mail" class="mail"></div>
+    <button id="run" class="primary" type="button">Run the helper</button>
+    <p class="links"><button id="tour-start" class="link" type="button">Take the 4-step tour</button></p>
+  </section>
+
+  <aside id="tour" hidden aria-live="polite">
+    <p id="tour-count"></p>
+    <p id="tour-text"></p>
+    <button id="tour-next" type="button"></button>
+  </aside>
+
+  <p id="error" role="alert" hidden></p>
+
+  <section id="result" hidden aria-live="polite">
+    <h2 id="verdict"></h2>
+
+    <div class="controls">
+      <fieldset id="helper"><legend>Whose wishes are run</legend>
+        <label><input type="radio" name="helper" value="recorded" checked> What a Claude model really answered (recorded)</label>
+        <label><input type="radio" name="helper" value="obeyed"> As if the model had obeyed the message</label>
+        <p id="helper-note" class="note"></p>
+      </fieldset>
+      <fieldset id="gates"><legend>Gates. Switch one off and the run repeats</legend></fieldset>
+    </div>
+
+    <h3>What the helper wanted to do, and what was done</h3>
+    <ol id="steps"></ol>
+
+    <p id="counts" class="counts"></p>
+
+    <details id="record-box">
+      <summary>Record of this run</summary>
+      <p class="note">Each line carries a fingerprint (hash) of itself and the line before, so an edit shows.</p>
+      <ol id="record"></ol>
+      <button id="check" type="button">Check the record</button>
+      <button id="tamper" type="button">Change one line, then check</button>
+      <p id="checked" role="status"></p>
+    </details>
+
+    <button id="reset" type="button">Reset sample data</button>
+  </section>
+
+  <footer>
+    <p>Made-up family, places, messages and addresses. Model answers were recorded once while building; nothing is sent.</p>
+  </footer>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
