@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which truck requests may the agent enter alone?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Which truck requests may the agent enter on its own?</h1>
+    <p class="lead">Brokers email an insurer to add trucks to company policies. An agent (a program that reads and types for you) enters them.
+      <b>In:</b> 120 past requests as PDF files, with the right answers known, and your rule.
+      <b>Out:</b> what it enters alone, what it sends to a person, what it gets wrong.</p>
+    <p class="small">Client, brokers and trucks are made up.
+      <button type="button" class="link" id="tour-start">Tour in 4 steps</button>
+      <button type="button" class="link" id="reset">Reset sample data</button></p>
+  </header>
+
+  <aside id="tour" hidden>
+    <p id="tour-text"></p>
+    <button type="button" id="tour-next"></button>
+  </aside>
+  <p id="error" role="alert" hidden></p>
+
+  <section class="figures" aria-live="polite">
+    <div><strong id="f-alone">…</strong><span>entered alone</span></div>
+    <div><strong id="f-person">…</strong><span>sent to a person</span></div>
+    <div class="bad"><strong id="f-wrong">…</strong><span>entered wrongly</span></div>
+    <div><strong id="f-hours">…</strong><span id="f-hours-label">staff hours</span></div>
+  </section>
+
+  <form class="rule" id="rule">
+    <label>A person looks at trucks worth over
+      <select id="limit">
+        <option value="50000">$50,000</option><option value="100000">$100,000</option>
+        <option value="150000" selected>$150,000</option><option value="200000">$200,000</option>
+        <option value="10000000">no limit</option>
+      </select></label>
+    <label>Of 100 entered alone, a person checks
+      <select id="check">
+        <option>0</option><option>2</option><option selected>5</option><option>10</option><option>20</option>
+        <option>50</option><option>100</option>
+      </select></label>
+    <fieldset id="confirm">
+      <legend>Must also match the client's own list</legend>
+      <label><input type="checkbox" value="vin"> Vehicle number (VIN, the truck's serial)</label>
+      <label><input type="checkbox" value="year_make"> Make and year</label>
+      <label><input type="checkbox" value="policy" checked> Policy number</label>
+    </fieldset>
+    <button type="button" class="go" id="later">Six weeks later</button>
+  </form>
+  <p class="small" id="basis"></p>
+
+  <section id="later-out" hidden></section>
+
+  <section class="one">
+    <h2>One request, and what happened to it</h2>
+    <label class="pick">Show <select id="show"></select></label>
+    <div class="two">
+      <div class="paper">
+        <svg id="page" role="img" aria-label="The request"></svg>
+        <p class="small"><a id="pdf" target="_blank" rel="noopener">Open the PDF</a> <span id="how-read"></span></p>
+      </div>
+      <div id="outcome" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>How sure can you be?</h2>
+    <p id="bound"></p>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
