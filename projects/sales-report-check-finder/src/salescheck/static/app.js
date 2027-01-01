@@ -72,6 +72,7 @@ function render() {
       e.caught ? `Caught by: ${e.by}` : "Still in the report: no kept check catches it.")));
   $("checks").replaceChildren(...result.checks.map(card));
   $("results").hidden = false;
+  $("reset").hidden = false;
   $("stale").hidden = true;
   $("go").textContent = "Run the checks again";
   $("dock-slot").append($("stale"), $("go"));

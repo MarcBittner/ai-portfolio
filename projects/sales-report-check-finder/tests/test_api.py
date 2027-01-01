@@ -7,7 +7,7 @@ client = TestClient(app)
 
 def test_health_and_page():
     assert client.get("/health").json()["status"] == "ok"
-    assert "What would have caught it" in client.get("/").text
+    assert "Which checks catch it?" in client.get("/").text
 
 
 def test_one_visitors_choice_does_not_reach_the_next():

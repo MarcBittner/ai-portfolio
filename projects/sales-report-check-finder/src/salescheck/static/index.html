@@ -10,19 +10,20 @@
 <body>
 <main>
   <header>
-    <h1>Last month&rsquo;s sales report was wrong. What would have caught it?</h1>
-    <p class="lede">A made-up shop chain. Three errors were put into November on purpose, and nothing failed.</p>
+    <h1>November&rsquo;s sales report was wrong. Which checks catch it?</h1>
+    <p class="lede">A made-up shop chain. We put three mistakes into its November sales data on purpose. Loading the
+      data gave no error message.</p>
     <dl class="inout">
-      <div><dt>Goes in</dt><dd>Sales tables for September, October (both clean) and November
-        (<span id="rows">about 7,000</span> rows).</dd></div>
-      <div><dt>Comes out</dt><dd>Data checks (rules that flag suspect rows), learned from the clean months, and
-        November&rsquo;s total with and without them.</dd></div>
+      <div><dt>Goes in</dt><dd>Sales for September and October (both correct) and November,
+        <span id="rows">about 7,000</span> rows in all.</dd></div>
+      <div><dt>Comes out</dt><dd>Checks (simple rules that flag suspect sales), each limit counted from the two
+        correct months. Then November&rsquo;s total before and after fixing what they flag.</dd></div>
     </dl>
     <p class="wrong">November report as sent: <strong id="sent">&hellip;</strong></p>
     <div id="hero-slot"><button id="go" type="button">Find the checks for November</button></div>
     <p class="links">
-      <button id="tour-start" type="button" class="link">Show me in 4 steps</button>
-      <button id="reset" type="button" class="link">Reset sample data</button>
+      <button id="tour-start" type="button" class="link">Guided tour (4 steps)</button>
+      <button id="reset" type="button" class="link" hidden>Start over</button>
     </p>
     <p id="error" role="alert" hidden></p>
   </header>

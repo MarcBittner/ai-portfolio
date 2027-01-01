@@ -22,7 +22,7 @@ The shop chain, its stores and every sale are made up. Three errors were put in 
 2. Read **The November total**. **With the kept checks** now says $83,513.75, which is what the tills really sold. Each error shows how far it moved the report.
 3. Under **The proposed checks**, untick **Keep** on "A product's price in a country stays near what it sold for before."
 4. Press **Run the checks again**. The pesos are back: the total reads $92,849.30.
-5. Open **Show the query** on any check, then press **Reset sample data**.
+5. Open **Show the query** on any check, then press **Start over**.
 
 ## What it does
 
