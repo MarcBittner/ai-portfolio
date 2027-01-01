@@ -7,6 +7,8 @@
 body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Roboto, sans-serif; }
 main { max-width: 1280px; margin: 0 auto; padding: 16px 20px 48px; }
 .top { background: var(--deep); color: #fff; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 10px 20px; }
+.now { margin-left: auto; }
+@media (min-width: 861px) { .top { position: sticky; top: 0; z-index: 5; } }
 .top strong { font-size: 16px; margin-right: 10px; }
 .top span { color: #d5e0e8; font-size: 14px; }
 section { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; margin: 0 0 14px; }
@@ -42,7 +44,7 @@ input[type=number] { width: 76px; }
 .log h2 { font-size: 15px; } .log ol { margin: 0 0 8px; padding-left: 20px; font-size: 14px; }
 .legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 0; margin: 0 0 8px; font-size: 14px; }
 .legend i { display: inline-block; width: 18px; height: 11px; border-radius: 3px; margin-right: 6px; }
-.legend i.line { width: 2px; height: 14px; border-radius: 0; background: var(--ink); vertical-align: -2px; }
+.legend i.line { width: 2px; height: 14px; border-radius: 0; background: var(--ink); vertical-align: middle; }
 .craft-0 { background: var(--blue); } .craft-1 { background: var(--orange); } .craft-2 { background: var(--aqua); } .craft-other { background: var(--violet); }
 .waiting { background: repeating-linear-gradient(135deg, #c9ced3 0 3px, #f2f4f5 3px 6px); }
 .row { display: grid; grid-template-columns: 290px minmax(0, 1fr) 92px; gap: 14px; align-items: center; }
@@ -77,6 +79,7 @@ details { margin-top: 10px; } summary { cursor: pointer; padding: 6px 0; font-we
 .table { display: block; margin: 8px 0; font-weight: 600; }
 textarea { display: block; width: 100%; font: 13px/1.5 ui-monospace, Consolas, monospace; font-weight: 400; white-space: pre; overflow: auto; border: 1px solid #a9b3bb; border-radius: 6px; padding: 8px; margin-top: 4px; }
 @media (max-width: 860px) {
+  .now { display: none; }
   main { padding: 10px 10px 32px; }
   section { padding: 14px 12px; }
   section.lead, section.two { grid-template-columns: minmax(0, 1fr); gap: 16px; }

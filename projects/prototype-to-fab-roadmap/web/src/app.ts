@@ -92,12 +92,14 @@ export class App {
     }
   }
 
-  fail() {
-    void this.change({ type: 'fail', item: this.failing, days: Number(this.failDays) || 0 });
+  async fail() {
+    await this.change({ type: 'fail', item: this.failing, days: Number(this.failDays) || 0 });
+    this.toTop();
   }
 
-  away() {
-    void this.change({ type: 'away', person: this.absent, days: Math.round(Number(this.awayDays) || 0) });
+  async away() {
+    await this.change({ type: 'away', person: this.absent, days: Math.round(Number(this.awayDays) || 0) });
+    this.toTop();
   }
 
   async write() {
@@ -149,11 +151,16 @@ export class App {
       });
       if (await this.show(plan, [])) {
         this.tableDone.set('Your roadmap is on the page now.');
-        document.querySelector('h1')?.scrollIntoView({ behavior: 'smooth' });
+        this.toTop();
       } else this.tableFault.set(this.fault());
     } catch (e) {
       this.tableFault.set((e as Error).message);
     }
+  }
+
+  /** The answer to these buttons stands at the top of the page, above where they were pressed. */
+  private toTop() {
+    scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   private ask(plan = this.plan, changes = this.changes()) {

@@ -3,6 +3,7 @@
     <strong>Prototype to fab roadmap</strong>
     <span>For the manager of one team of engineers and data scientists. Invented data.</span>
   </div>
+  @if (look(); as l) { <b class="now">{{ v.money(l.loss) }} at risk</b> }
   <button type="button" (click)="reset()" [disabled]="busy()">Reset sample data</button>
 </header>
 
@@ -59,7 +60,7 @@
               }
             </ol>
             <button type="button" class="main" (click)="takeAll()" [disabled]="busy()">
-              {{ a.advice.steps.length === 1 ? 'Make this change' : 'Make these ' + a.advice.steps.length + ' changes' }}</button>
+              {{ a.advice.steps.length === 1 ? 'Make this change' : 'Make all of these changes' }}</button>
             @if (a.advice.steps.length > 1) {
               <button type="button" (click)="change(a.advice.steps[0].change)" [disabled]="busy()">Make only the first</button>
             }
