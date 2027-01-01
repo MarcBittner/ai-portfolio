@@ -1,7 +1,6 @@
 """Runs a model-written query on a read-only copy of the bill. SQLite's authorizer allows reading one table, nothing else."""
 
-import atexit
-import shutil
+import os
 import sqlite3
 import tempfile
 import time
@@ -21,16 +20,18 @@ class Refused(Exception):
 
 @lru_cache(maxsize=1)
 def database():
-    folder = Path(tempfile.mkdtemp(prefix="bill-"))
-    atexit.register(shutil.rmtree, folder, ignore_errors=True)
-    path = folder / "bill.db"
-    with sqlite3.connect(path) as db:
+    # One fixed name, so a killed process leaves no pile of copies behind.
+    path = Path(tempfile.gettempdir()) / "helperpick-bill.db"
+    part = path.with_suffix(f".{os.getpid()}")
+    part.unlink(missing_ok=True)
+    with sqlite3.connect(part) as db:
         numbers = {"BilledCost", "EffectiveCost", "ListCost", "ContractedCost"}
         columns = ", ".join(c + (" REAL" if c in numbers else " TEXT") for c in bill.COLUMNS)
         db.execute(f"CREATE TABLE charges ({columns})")
         db.executemany(f"INSERT INTO charges VALUES ({', '.join('?' * len(bill.COLUMNS))})", [[r[c] for c in bill.COLUMNS] for r in bill.rows()])
         db.execute("CREATE TABLE secrets (note TEXT)")
     db.close()
+    os.replace(part, path)
     return path
 
 
