@@ -105,6 +105,18 @@ def _ocr_words(image: Image.Image) -> list[Word]:
     return words
 
 
+def _read_scan(page) -> Page:
+    """Tessdoc's advice: about 300 DPI, level lines, little noise."""
+    colour = page.render(scale=OCR_DPI / 72).to_pil().convert("RGB")
+    grey = colour.convert("L")
+    small = colour.resize((SHOW_WIDTH, round(colour.height * SHOW_WIDTH / colour.width)), Image.LANCZOS)
+    del colour  # the large colour picture is not held while Tesseract runs
+    angle = _skew(grey)
+    grey = grey.rotate(angle, resample=Image.BICUBIC, fillcolor=255).filter(ImageFilter.MedianFilter(3))
+    shown = small.rotate(angle, resample=Image.BICUBIC, fillcolor="white")
+    return Page(_ocr_words(grey), _jpeg(shown), "scan, read by OCR")
+
+
 def read_pdf(data: bytes) -> list[Page]:
     doc = pdfium.PdfDocument(data)
     pages = []
@@ -114,12 +126,6 @@ def read_pdf(data: bytes) -> list[Page]:
             shown = page.render(scale=100 / 72, grayscale=False).to_pil().convert("RGB")
             pages.append(Page(words, _jpeg(shown), "PDF text"))
             continue
-        # A scan. Tessdoc's advice: about 300 DPI, level lines, little noise.
-        colour = page.render(scale=OCR_DPI / 72).to_pil().convert("RGB")
-        grey = colour.convert("L")
-        angle = _skew(grey)
-        grey = grey.rotate(angle, resample=Image.BICUBIC, fillcolor=255).filter(ImageFilter.MedianFilter(3))
-        shown = colour.rotate(angle, resample=Image.BICUBIC, fillcolor="white")
-        pages.append(Page(_ocr_words(grey), _jpeg(shown), "scan, read by OCR"))
+        pages.append(_read_scan(page))
     doc.close()
     return pages
