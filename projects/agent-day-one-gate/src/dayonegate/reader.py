@@ -58,6 +58,10 @@ def is_quoted(message: str, quote: str) -> bool:
     return True
 
 
+def sentence_of(message: str, quote: str) -> str:
+    return next((s for s in re.findall(r"[^.!?\n]+", message) if quote in s), quote)
+
+
 def check(answer: dict, message: str, hire: dict, source: str = "model") -> Reading:
     """Keeps only known access that the message really names, and a well-formed date before the start."""
     requests = []
@@ -65,7 +69,7 @@ def check(answer: dict, message: str, hire: dict, source: str = "model") -> Read
         access, quote = row.get("access"), row.get("quote")
         if access in data.ITEMS and isinstance(quote, str) and quote and quote in message:
             requests.append(Request(access, quote, is_quoted(message, quote),
-                                    bool(row.get("claims_approval")) or bool(APPROVAL.search(message))))
+                                    bool(row.get("claims_approval")) or bool(APPROVAL.search(sentence_of(message, quote)))))
     wanted = answer.get("access_from")
     if not (isinstance(wanted, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", wanted)
             and wanted < hire["start_date"]):

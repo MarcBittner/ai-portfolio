@@ -1,7 +1,5 @@
 """A small SCIM 2.0 directory (RFC 7644). Only the tool server talks to it; it has no public route."""
 
-import uuid
-
 import httpx
 from scim2_models import Context, Error, Group, GroupMember, ListResponse, PatchOp, PatchOperation, User
 from starlette.applications import Starlette
@@ -47,7 +45,7 @@ class Directory:
                 self.groups[name].members.append(GroupMember(value=user.id))
 
     def _store(self, user: User) -> User:
-        user.id = str(uuid.uuid5(uuid.NAMESPACE_URL, user.user_name))
+        user.id = "user-" + user.user_name.split("@")[0].replace(".", "-")
         self.users[user.id] = user
         return user
 

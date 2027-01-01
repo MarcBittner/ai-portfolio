@@ -40,3 +40,8 @@ def test_bad_input_is_refused():
         assert client.post("/api/prepare", json=body(message="x" * 2001)).status_code == 422
         assert client.post("/api/prepare", json=body(sample="nobody")).status_code == 422
         assert client.post("/api/prepare", json=body(department="Legal")).status_code == 422
+
+
+def test_a_huge_body_is_refused_before_it_is_read():
+    with TestClient(app) as client:
+        assert client.post("/api/prepare", content=b"x" * 30_000).status_code == 413

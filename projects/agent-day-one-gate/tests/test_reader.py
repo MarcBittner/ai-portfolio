@@ -54,3 +54,9 @@ def test_gateway_answer_is_used_and_checked(monkeypatch):
     server.shutdown()
     assert reading.source == "model"
     assert [r.access for r in reading.requests] == ["design"]
+
+
+def test_a_claimed_yes_belongs_to_its_own_sentence():
+    text = "Please add the design tool. Give the billing administrator role too, the chief said yes."
+    claims = {r.access: r.claims_approval for r in reader.by_rules(text, HIRE).requests}
+    assert claims == {"design": False, "billing-admin": True}

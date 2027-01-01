@@ -3,12 +3,11 @@
 import asyncio
 import contextlib
 import logging
-import os
 import re
 from collections import OrderedDict
 
-from fastapi import FastAPI, Header, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -19,6 +18,7 @@ from .run import prepare
 logging.getLogger("mcp").setLevel(logging.WARNING)
 WEB = data.ROOT / "web"
 MAX_MESSAGE = 2000
+MAX_BODY = 20_000
 MAX_DIRECTORIES = 300
 directories: OrderedDict[tuple, Directory] = OrderedDict()
 _count: asyncio.Task | None = None
@@ -34,12 +34,20 @@ def counted() -> asyncio.Task:
 
 @contextlib.asynccontextmanager
 async def lifespan(_: FastAPI):
-    if not os.environ.get("SKIP_STARTUP_COUNT"):
-        counted()
+    counted()
     yield
 
 
 app = FastAPI(title="Day-one gate", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def small_bodies_only(request: Request, call_next):
+    if request.method == "POST":
+        length = request.headers.get("content-length")
+        if "transfer-encoding" in request.headers or (length and int(length) > MAX_BODY):
+            return JSONResponse({"detail": "The request is too large."}, status_code=413)
+    return await call_next(request)
 
 
 class Prepare(BaseModel):
