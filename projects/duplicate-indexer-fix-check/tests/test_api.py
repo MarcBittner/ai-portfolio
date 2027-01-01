@@ -105,7 +105,20 @@ def test_an_idle_set_ends_and_leaves_no_program_behind(api):
     server_set.used -= sets.IDLE_SECONDS + 1
     web.SETS.sweep()
     assert web.SETS.sets == {} and running_under(server_set.root) == [] and not server_set.root.exists()
-    post(client, "/api/find", status=409)
+    post(client, "/api/tryout", {"rule": "older"}, 409)
+
+
+def test_a_set_nobody_used_gives_its_place_to_a_new_visitor(api):
+    waiting = [api() for _ in range(sets.MAX_SETS)]
+    for client in waiting:
+        client.get("/api/state")
+    post(waiting[1], "/api/find")
+    for server_set in web.SETS.sets.values():
+        server_set.used -= sets.UNTOUCHED_SECONDS + 1
+    assert api().get("/api/state").json()["mode"] == "live"
+    assert post(waiting[1], "/api/tryout", {"rule": "older"})["mode"] == "live"
+    wait(waiting[1])
+    assert post(waiting[0], "/api/find")["found"]
 
 
 def test_the_saved_run_has_every_state_the_page_asks_for():

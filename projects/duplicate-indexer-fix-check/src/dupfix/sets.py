@@ -14,6 +14,7 @@ from . import compose, host, world
 
 MAX_SETS = 3
 IDLE_SECONDS = 600
+UNTOUCHED_SECONDS = 30
 
 
 class ServerSet:
@@ -110,9 +111,20 @@ class Sets:
                 found.used = time.monotonic()
             return found
 
+    def _drop_untouched(self):
+        """A set in which nothing was ever pressed is a fresh one: its place can go to somebody else."""
+        now = time.monotonic()
+        with self.lock:
+            waiting = [(s.used, token) for token, s in self.sets.items()
+                       if s and s.found is None and s.job is None and now - s.used > UNTOUCHED_SECONDS]
+        if waiting:
+            self.end(min(waiting)[1])
+
     def open(self):
         """(token, set), or None when all are taken."""
         self.sweep()
+        if len(self.sets) >= self.maximum:
+            self._drop_untouched()
         with self.lock:
             if len(self.sets) >= self.maximum:
                 return None

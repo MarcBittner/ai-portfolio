@@ -216,7 +216,7 @@ function tour() {
 
 function render() {
   $("banner").hidden = !saved;
-  $("banner").textContent = saved ? "All three live sets are in use. This is a saved run, recorded while building: the buttons step through it. Reset sample data asks for a live set again." : "";
+  $("banner").textContent = saved ? "Three visitors are using the live servers right now, so this is a saved run, recorded earlier. The buttons step through it. Reset sample data tries for live servers again." : "";
   servers();
   $("find-box").hidden = Boolean(view.found);
   $("find").disabled = Boolean(view.blocked.find);

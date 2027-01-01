@@ -68,12 +68,16 @@ def saved():
     return {"mode": "saved", "saved": json.loads(record.TARGET.read_text())}
 
 
+def give(response, token):
+    response.set_cookie(COOKIE, token, max_age=86400, httponly=True, samesite="lax")
+
+
 def open_state(response):
     opened = SETS.open()
     if opened is None:
         return saved()
     token, server_set = opened
-    response.set_cookie(COOKIE, token, max_age=86400, httponly=True, samesite="lax")
+    give(response, token)
     return service.view(server_set)
 
 
@@ -99,7 +103,14 @@ def state(request: Request, response: Response):
 
 
 @app.post("/api/find")
-def find(s: Mine):
+def find(request: Request, response: Response):
+    s = SETS.get(request.cookies.get(COOKIE, ""))
+    if s is None:
+        opened = SETS.open()
+        if opened is None:
+            return saved()
+        token, s = opened
+        give(response, token)
     return acted(s, lambda: service.find(s))
 
 

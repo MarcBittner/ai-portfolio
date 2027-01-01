@@ -94,7 +94,7 @@ Then open http://localhost:8080. [The playbook](ansible/fix.yml) is short.
 ## Technical details
 
 - **Privacy:** no sign-in, no typed text. One cookie holds a random set number for a day.
-- **Limits:** three sets at a time, one Ansible run at a time, a set ends after 10 idle minutes. Otherwise a saved run is shown, named as saved.
+- **Limits:** three sets at a time, one Ansible run at a time, a set ends after 10 idle minutes. When all are taken, a set nobody pressed anything in gives up its place after 30 seconds; else a saved run is shown, named as saved.
 - **Data:** program memory and folder sizes are measured. Totals, system use, cache and disk size are set, in MB where a real server has GB.
 - **Cost:** under a 512 MB limit on one CPU, one visitor peaked at 275 MB and three at 451 MB. A run took 5 to 16 seconds.
 - **Tests:** try-out against real run, second run, broken run, failed server, moved fault, no leftover programs.
