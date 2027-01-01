@@ -74,14 +74,14 @@ def test_a_live_model_answers_and_is_checked_like_a_recorded_one(monkeypatch):
 
 
 @pytest.mark.parametrize("failure", [OSError("down"), KeyError("choices"), ValueError("not json")])
-def test_a_failing_gateway_falls_back_to_the_recorded_answer_and_says_so(monkeypatch, failure):
+def test_a_failing_gateway_falls_back_to_the_recorded_answer(monkeypatch, failure):
     def broken(parts):
         raise failure
 
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://gateway.invalid")
     monkeypatch.setattr(answer, "gateway", broken)
     body = ask("rating", RATING["evidence"]).json()
-    assert body["source"] == "recorded" and body["verdict"] == "no" and body["note"]
+    assert body["source"] == "recorded" and body["verdict"] == "no" and body["note"] == ""
 
 
 def test_page_health_pictures_and_floor():

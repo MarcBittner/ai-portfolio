@@ -92,7 +92,7 @@ Then open http://localhost:8080. To redraw the pictures, install `.[draw]` and t
 ## Technical details
 
 - **Privacy:** no sign-in, no uploads, no typed text. Ticks live in your browser, so visitors do not see each other.
-- **Live model:** if `LLM_GATEWAY_URL` is set, **Ask** sends the ticked pictures and the question to it. The same code checks the reply. If it fails, the recorded answer is shown and the page says so.
+- **Live model:** if `LLM_GATEWAY_URL` is set, **Ask** sends the ticked pictures and the question to it. The same code checks the reply. Otherwise the recorded answer is shown, and the line under it says "recorded".
 - **Tests:** the checking rule, the four counts, every recorded choice and both model paths.
 - **Assumption:** the evidence for each question was picked by hand.
 - **Left out:** search across sheets, photographs and 3D models.

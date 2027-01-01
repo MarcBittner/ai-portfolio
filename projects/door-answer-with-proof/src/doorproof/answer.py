@@ -38,7 +38,6 @@ def answer(question: str, evidence: list[str]) -> dict:
             return {**check(prompt.parse(text), question, chosen), "source": "live", "model": model, "note": ""}
         except (OSError, RuntimeError, KeyError, IndexError, TypeError, AttributeError, ValueError) as error:
             logging.getLogger("doorproof").warning("live model failed: %s", type(error).__name__)
-            note = "The live model did not answer, so this is the recorded answer."
     saved = RECORDED["answers"].get(prompt.key(question, chosen))
     if saved is None:
         return {"verdict": "cannot_tell", "statements": [], "struck": 0, "source": "rule", "model": "", "note": note,
