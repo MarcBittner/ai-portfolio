@@ -23,7 +23,7 @@ The bank, the firms, their papers and the dates are made up.
 4. Pick **Yes, at this time** and press **Set the clock**. The deadline is Sunday 17 January 2027, 11:40.
 5. Press **Reset sample data** to return to the first visit.
 
-The link **Take the 4-step tour** walks the same ground.
+The link **Show me in 4 steps** walks the same ground.
 
 ## What it does
 
