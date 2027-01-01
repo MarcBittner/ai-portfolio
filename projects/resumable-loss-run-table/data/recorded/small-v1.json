@@ -1,0 +1,706 @@
+{
+ "recorded": "2027-01-01",
+ "prompt": "data/prompts/reader-v1.txt",
+ "pages": {
+  "t-larkspur-01": {
+   "answer": "{\"valuation_date\":\"2024-10-19\",\"claims\":[{\"claim\":\"LK-3102\",\"line\":7,\"loss_date\":\"2022-01-13\",\"status\":\"reopened\",\"paid\":9925,\"expense_paid\":null,\"reserve\":33559,\"incurred\":43484,\"recovery\":null},{\"claim\":\"LK-5901\",\"line\":9,\"loss_date\":\"2023-01-23\",\"status\":\"open\",\"paid\":0,\"expense_paid\":null,\"reserve\":1350,\"incurred\":1350,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1780,
+   "tokensOut": 387,
+   "ms": 1896
+  },
+  "t-larkspur-02": {
+   "answer": "{\"valuation_date\":\"2023-05-15\",\"claims\":[{\"claim\":\"LK-8804\",\"line\":7,\"loss_date\":\"2022-02-06\",\"status\":\"open\",\"paid\":45527,\"expense_paid\":null,\"reserve\":1675,\"incurred\":47202,\"recovery\":null},{\"claim\":\"LK-4405\",\"line\":8,\"loss_date\":\"2022-06-01\",\"status\":\"reopened\",\"paid\":3063,\"expense_paid\":null,\"reserve\":8150,\"incurred\":11213,\"recovery\":null},{\"claim\":\"LK-7603\",\"line\":10,\"loss_date\":\"2022-06-08\",\"status\":\"open\",\"paid\":0,\"expense_paid\":null,\"reserve\":6425,\"incurred\":6425,\"recovery\":null},{\"claim\":\"LK-9902\",\"line\":11,\"loss_date\":\"2022-06-17\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":null,\"reserve\":0,\"incurred\":0,\"recovery\":null},{\"claim\":\"LK-7706\",\"line\":13,\"loss_date\":\"2022-06-17\",\"status\":\"reopened\",\"paid\":36074,\"expense_paid\":null,\"reserve\":1800,\"incurred\":37874,\"recovery\":null},{\"claim\":\"LK-8501\",\"line\":14,\"loss_date\":\"2022-12-15\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":null,\"reserve\":0,\"incurred\":0,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1933,
+   "tokensOut": 985,
+   "ms": 3553
+  },
+  "t-larkspur-03": {
+   "answer": "{\"valuation_date\":\"2027-01-17\",\"claims\":[{\"claim\":\"LK-6101\",\"line\":7,\"loss_date\":\"2026-02-02\",\"status\":\"reopened\",\"paid\":39729,\"expense_paid\":null,\"reserve\":6517,\"incurred\":46246,\"recovery\":null},{\"claim\":\"LK-1006\",\"line\":8,\"loss_date\":\"2026-03-19\",\"status\":\"reopened\",\"paid\":8750,\"expense_paid\":null,\"reserve\":28033,\"incurred\":36783,\"recovery\":null},{\"claim\":\"LK-1402\",\"line\":9,\"loss_date\":\"2026-05-16\",\"status\":\"reopened\",\"paid\":0,\"expense_paid\":null,\"reserve\":14714,\"incurred\":14714,\"recovery\":null},{\"claim\":\"LK-4803\",\"line\":10,\"loss_date\":\"2026-06-12\",\"status\":\"closed\",\"paid\":31207,\"expense_paid\":null,\"reserve\":0,\"incurred\":31207,\"recovery\":null},{\"claim\":\"LK-8004\",\"line\":12,\"loss_date\":\"2026-09-08\",\"status\":\"open\",\"paid\":2750,\"expense_paid\":null,\"reserve\":8025,\"incurred\":10775,\"recovery\":null},{\"claim\":\"LK-6205\",\"line\":13,\"loss_date\":\"2026-11-23\",\"status\":\"closed\",\"paid\":7800,\"expense_paid\":null,\"reserve\":0,\"incurred\":7800,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1935,
+   "tokensOut": 1290,
+   "ms": 4918
+  },
+  "t-larkspur-04": {
+   "answer": "{\"valuation_date\":\"2025-10-16\",\"claims\":[{\"claim\":\"LK-3701\",\"line\":7,\"loss_date\":\"2024-01-12\",\"status\":\"closed\",\"paid\":7325,\"expense_paid\":null,\"reserve\":0,\"incurred\":7325,\"recovery\":null},{\"claim\":\"LK-8502\",\"line\":8,\"loss_date\":\"2024-06-12\",\"status\":\"open\",\"paid\":7000,\"expense_paid\":null,\"reserve\":32334,\"incurred\":39334,\"recovery\":null},{\"claim\":\"LK-4305\",\"line\":10,\"loss_date\":\"2024-10-10\",\"status\":\"open\",\"paid\":0,\"expense_paid\":null,\"reserve\":3890,\"incurred\":3890,\"recovery\":null},{\"claim\":\"LK-8704\",\"line\":11,\"loss_date\":\"2024-12-21\",\"status\":\"closed\",\"paid\":6988,\"expense_paid\":null,\"reserve\":0,\"incurred\":6988,\"recovery\":null},{\"claim\":\"LK-5803\",\"line\":12,\"loss_date\":\"2024-12-23\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":null,\"reserve\":0,\"incurred\":0,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1900,
+   "tokensOut": 1154,
+   "ms": 4830
+  },
+  "t-larkspur-05": {
+   "answer": "{\"valuation_date\":\"2026-05-23\",\"claims\":[{\"claim\":\"LK-5401\",\"line\":7,\"loss_date\":\"2025-03-06\",\"status\":\"reopened\",\"paid\":32893,\"expense_paid\":null,\"reserve\":29253,\"incurred\":62146,\"recovery\":null},{\"claim\":\"LK-5702\",\"line\":8,\"loss_date\":\"2025-05-18\",\"status\":\"closed\",\"paid\":7875,\"expense_paid\":null,\"reserve\":0,\"incurred\":7875,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1759,
+   "tokensOut": 688,
+   "ms": 3132
+  },
+  "t-larkspur-06": {
+   "answer": "{\"valuation_date\":\"2024-05-04\",\"claims\":[{\"claim\":\"LK-7504\",\"line\":7,\"loss_date\":\"2023-03-11\",\"status\":\"closed\",\"paid\":43392,\"expense_paid\":null,\"reserve\":0,\"incurred\":43392,\"recovery\":null},{\"claim\":\"LK-7205\",\"line\":9,\"loss_date\":\"2023-05-07\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":null,\"reserve\":0,\"incurred\":0,\"recovery\":null},{\"claim\":\"LK-3902\",\"line\":10,\"loss_date\":\"2023-06-01\",\"status\":\"reopened\",\"paid\":8725,\"expense_paid\":null,\"reserve\":6275,\"incurred\":15000,\"recovery\":null},{\"claim\":\"LK-7703\",\"line\":11,\"loss_date\":\"2023-09-07\",\"status\":\"reopened\",\"paid\":8475,\"expense_paid\":null,\"reserve\":2100,\"incurred\":10575,\"recovery\":null},{\"claim\":\"LK-8901\",\"line\":12,\"loss_date\":\"2023-09-18\",\"status\":\"open\",\"paid\":8575,\"expense_paid\":null,\"reserve\":22875,\"incurred\":31450,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1880,
+   "tokensOut": 1322,
+   "ms": 5284
+  },
+  "t-larkspur-07": {
+   "answer": "{\"valuation_date\":\"2024-11-17\",\"claims\":[{\"claim\":\"LK-4504\",\"line\":7,\"loss_date\":\"2022-04-22\",\"status\":\"open\",\"paid\":1600,\"expense_paid\":null,\"reserve\":9751,\"incurred\":11351,\"recovery\":null},{\"claim\":\"LK-5601\",\"line\":8,\"loss_date\":\"2022-06-01\",\"status\":\"open\",\"paid\":37997,\"expense_paid\":null,\"reserve\":33168,\"incurred\":71165,\"recovery\":null},{\"claim\":\"LK-2602\",\"line\":10,\"loss_date\":\"2022-08-22\",\"status\":\"reopened\",\"paid\":3575,\"expense_paid\":null,\"reserve\":4725,\"incurred\":8300,\"recovery\":null},{\"claim\":\"LK-3703\",\"line\":11,\"loss_date\":\"2023-12-12\",\"status\":\"closed\",\"paid\":40904,\"expense_paid\":null,\"reserve\":0,\"incurred\":40904,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1847,
+   "tokensOut": 793,
+   "ms": 3151
+  },
+  "t-larkspur-08": {
+   "answer": "{\"valuation_date\":\"2024-01-18\",\"claims\":[{\"claim\":\"LK-4405\",\"line\":7,\"loss_date\":\"2023-05-28\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":null,\"reserve\":0,\"incurred\":0,\"recovery\":null},{\"claim\":\"LK-4203\",\"line\":8,\"loss_date\":\"2023-09-10\",\"status\":\"closed\",\"paid\":15410,\"expense_paid\":null,\"reserve\":0,\"incurred\":15410,\"recovery\":null},{\"claim\":\"LK-5601\",\"line\":9,\"loss_date\":\"2023-09-16\",\"status\":\"closed\",\"paid\":31346,\"expense_paid\":null,\"reserve\":0,\"incurred\":31346,\"recovery\":null},{\"claim\":\"LK-8702\",\"line\":10,\"loss_date\":\"2023-09-18\",\"status\":\"reopened\",\"paid\":7900,\"expense_paid\":null,\"reserve\":5300,\"incurred\":13200,\"recovery\":null},{\"claim\":\"LK-1204\",\"line\":11,\"loss_date\":\"2023-10-01\",\"status\":\"open\",\"paid\":1625,\"expense_paid\":null,\"reserve\":8822,\"incurred\":10447,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1870,
+   "tokensOut": 1048,
+   "ms": 4180
+  },
+  "t-larkspur-09": {
+   "answer": "{\"valuation_date\":\"2022-03-10\",\"claims\":[{\"claim\":\"LK-7403\",\"line\":7,\"loss_date\":\"2020-10-10\",\"status\":\"reopened\",\"paid\":0,\"expense_paid\":null,\"reserve\":5550,\"incurred\":5550,\"recovery\":null},{\"claim\":\"LK-7904\",\"line\":8,\"loss_date\":\"2020-10-15\",\"status\":\"reopened\",\"paid\":5050,\"expense_paid\":null,\"reserve\":9009,\"incurred\":14059,\"recovery\":null},{\"claim\":\"LK-5402\",\"line\":9,\"loss_date\":\"2021-03-19\",\"status\":\"open\",\"paid\":23330,\"expense_paid\":null,\"reserve\":37129,\"incurred\":60459,\"recovery\":null},{\"claim\":\"LK-1801\",\"line\":10,\"loss_date\":\"2021-06-22\",\"status\":\"reopened\",\"paid\":8150,\"expense_paid\":null,\"reserve\":8050,\"incurred\":16200,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1837,
+   "tokensOut": 813,
+   "ms": 3376
+  },
+  "t-larkspur-10": {
+   "answer": "{\"valuation_date\":\"2026-07-14\",\"claims\":[{\"claim\":\"LK-3304\",\"line\":7,\"loss_date\":\"2025-03-07\",\"status\":\"closed\",\"paid\":47740,\"expense_paid\":null,\"reserve\":0,\"incurred\":47740,\"recovery\":null},{\"claim\":\"LK-3501\",\"line\":9,\"loss_date\":\"2025-04-20\",\"status\":\"reopened\",\"paid\":8275,\"expense_paid\":null,\"reserve\":9575,\"incurred\":17850,\"recovery\":null},{\"claim\":\"LK-2302\",\"line\":10,\"loss_date\":\"2025-09-11\",\"status\":\"open\",\"paid\":33441,\"expense_paid\":null,\"reserve\":19951,\"incurred\":53392,\"recovery\":null},{\"claim\":\"LK-5405\",\"line\":11,\"loss_date\":\"2025-12-12\",\"status\":\"reopened\",\"paid\":2392,\"expense_paid\":null,\"reserve\":1375,\"incurred\":3767,\"recovery\":null},{\"claim\":\"LK-1603\",\"line\":12,\"loss_date\":\"2025-12-24\",\"status\":\"closed\",\"paid\":2575,\"expense_paid\":null,\"reserve\":0,\"incurred\":2575,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1882,
+   "tokensOut": 1057,
+   "ms": 4098
+  },
+  "t-larkspur-11": {
+   "answer": "{\"valuation_date\":\"2026-01-27\",\"claims\":[{\"claim\":\"LK-3301\",\"line\":7,\"loss_date\":\"2025-01-10\",\"status\":\"reopened\",\"paid\":4950,\"expense_paid\":null,\"reserve\":9625,\"incurred\":14575,\"recovery\":null},{\"claim\":\"LK-3503\",\"line\":8,\"loss_date\":\"2025-02-26\",\"status\":\"closed\",\"paid\":45541,\"expense_paid\":null,\"reserve\":0,\"incurred\":45541,\"recovery\":null},{\"claim\":\"LK-5706\",\"line\":10,\"loss_date\":\"2025-03-25\",\"status\":\"open\",\"paid\":10104,\"expense_paid\":null,\"reserve\":4875,\"incurred\":14979,\"recovery\":null},{\"claim\":\"LK-9602\",\"line\":11,\"loss_date\":\"2025-04-14\",\"status\":\"closed\",\"paid\":3900,\"expense_paid\":null,\"reserve\":0,\"incurred\":3900,\"recovery\":null},{\"claim\":\"LK-7105\",\"line\":12,\"loss_date\":\"2025-05-06\",\"status\":\"open\",\"paid\":9770,\"expense_paid\":null,\"reserve\":45405,\"incurred\":55175,\"recovery\":null},{\"claim\":\"LK-6304\",\"line\":14,\"loss_date\":\"2025-09-22\",\"status\":\"reopened\",\"paid\":1447,\"expense_paid\":null,\"reserve\":45168,\"incurred\":46615,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1936,
+   "tokensOut": 1481,
+   "ms": 5859
+  },
+  "t-larkspur-12": {
+   "answer": "{\"valuation_date\":\"2025-12-13\",\"claims\":[]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1628,
+   "tokensOut": 24,
+   "ms": 507
+  },
+  "t-larkspur-13": {
+   "answer": "{\"valuation_date\":\"2025-03-27\",\"claims\":[{\"claim\":\"LK-1101\",\"line\":7,\"loss_date\":\"2024-02-18\",\"status\":\"closed\",\"paid\":1575,\"expense_paid\":null,\"reserve\":0,\"incurred\":1575,\"recovery\":null},{\"claim\":\"LK-1102\",\"line\":9,\"loss_date\":\"2024-10-22\",\"status\":\"open\",\"paid\":16543,\"expense_paid\":null,\"reserve\":20101,\"incurred\":36644,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1785,
+   "tokensOut": 617,
+   "ms": 2759
+  },
+  "t-larkspur-14": {
+   "answer": "{\"valuation_date\":\"2024-01-10\",\"claims\":[{\"claim\":\"LK-8103\",\"line\":7,\"loss_date\":\"2023-01-23\",\"status\":\"open\",\"paid\":46007,\"expense_paid\":null,\"reserve\":46719,\"incurred\":92726,\"recovery\":null},{\"claim\":\"LK-6601\",\"line\":8,\"loss_date\":\"2023-03-11\",\"status\":\"reopened\",\"paid\":5575,\"expense_paid\":null,\"reserve\":2060,\"incurred\":7635,\"recovery\":null},{\"claim\":\"LK-8004\",\"line\":9,\"loss_date\":\"2023-07-25\",\"status\":\"open\",\"paid\":275,\"expense_paid\":null,\"reserve\":2000,\"incurred\":2275,\"recovery\":null},{\"claim\":\"LK-8802\",\"line\":10,\"loss_date\":\"2023-09-13\",\"status\":\"reopened\",\"paid\":37333,\"expense_paid\":null,\"reserve\":9540,\"incurred\":46873,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1843,
+   "tokensOut": 777,
+   "ms": 2935
+  },
+  "t-larkspur-15": {
+   "answer": "{\"valuation_date\":\"2027-05-24\",\"claims\":[{\"claim\":\"LK-9304\",\"line\":7,\"loss_date\":\"2026-01-21\",\"status\":\"closed\",\"paid\":32113,\"expense_paid\":null,\"reserve\":0,\"incurred\":32113,\"recovery\":null},{\"claim\":\"LK-4603\",\"line\":8,\"loss_date\":\"2026-09-07\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":null,\"reserve\":0,\"incurred\":0,\"recovery\":null},{\"claim\":\"LK-9205\",\"line\":9,\"loss_date\":\"2026-09-27\",\"status\":\"open\",\"paid\":47653,\"expense_paid\":null,\"reserve\":21452,\"incurred\":69105,\"recovery\":null},{\"claim\":\"LK-1101\",\"line\":10,\"loss_date\":\"2026-10-17\",\"status\":\"closed\",\"paid\":41313,\"expense_paid\":null,\"reserve\":0,\"incurred\":41313,\"recovery\":null},{\"claim\":\"LK-8102\",\"line\":11,\"loss_date\":\"2026-11-03\",\"status\":\"open\",\"paid\":0,\"expense_paid\":null,\"reserve\":44518,\"incurred\":44518,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1864,
+   "tokensOut": 1103,
+   "ms": 4540
+  },
+  "t-larkspur-16": {
+   "answer": "{\"valuation_date\":\"2026-07-10\",\"claims\":[{\"claim\":\"LK-2004\",\"line\":7,\"loss_date\":\"2025-07-27\",\"status\":\"reopened\",\"paid\":4900,\"expense_paid\":null,\"reserve\":6850,\"incurred\":11750,\"recovery\":null},{\"claim\":\"LK-1403\",\"line\":9,\"loss_date\":\"2025-10-25\",\"status\":\"reopened\",\"paid\":0,\"expense_paid\":null,\"reserve\":8175,\"incurred\":8175,\"recovery\":null},{\"claim\":\"LK-7801\",\"line\":10,\"loss_date\":\"2025-12-06\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":null,\"reserve\":0,\"incurred\":0,\"recovery\":null},{\"claim\":\"LK-1502\",\"line\":11,\"loss_date\":\"2025-12-17\",\"status\":\"open\",\"paid\":1625,\"expense_paid\":null,\"reserve\":1219,\"incurred\":2844,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1844,
+   "tokensOut": 818,
+   "ms": 3481
+  },
+  "t-larkspur-17": {
+   "answer": "{\"valuation_date\":\"2023-07-07\",\"claims\":[{\"claim\":\"LK-6601\",\"line\":7,\"loss_date\":\"2022-02-21\",\"status\":\"open\",\"paid\":3575,\"expense_paid\":null,\"reserve\":38974,\"incurred\":42549,\"recovery\":null},{\"claim\":\"LK-5902\",\"line\":8,\"loss_date\":\"2022-06-15\",\"status\":\"open\",\"paid\":750,\"expense_paid\":null,\"reserve\":8500,\"incurred\":9250,\"recovery\":null},{\"claim\":\"LK-1804\",\"line\":9,\"loss_date\":\"2022-09-28\",\"status\":\"open\",\"paid\":38126,\"expense_paid\":null,\"reserve\":18216,\"incurred\":56342,\"recovery\":null},{\"claim\":\"LK-5303\",\"line\":10,\"loss_date\":\"2022-10-23\",\"status\":\"closed\",\"paid\":275,\"expense_paid\":null,\"reserve\":0,\"incurred\":275,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1841,
+   "tokensOut": 1004,
+   "ms": 4133
+  },
+  "t-larkspur-18": {
+   "answer": "{\"valuation_date\":\"2025-07-28\",\"claims\":[{\"claim\":\"LK-1502\",\"line\":7,\"loss_date\":\"2023-05-20\",\"status\":\"closed\",\"paid\":12784,\"expense_paid\":null,\"reserve\":0,\"incurred\":12784,\"recovery\":null},{\"claim\":\"LK-6407\",\"line\":8,\"loss_date\":\"2023-07-26\",\"status\":\"reopened\",\"paid\":0,\"expense_paid\":null,\"reserve\":2832,\"incurred\":2832,\"recovery\":null},{\"claim\":\"LK-1906\",\"line\":10,\"loss_date\":\"2023-09-17\",\"status\":\"closed\",\"paid\":9600,\"expense_paid\":null,\"reserve\":0,\"incurred\":9600,\"recovery\":null},{\"claim\":\"LK-7904\",\"line\":12,\"loss_date\":\"2023-10-01\",\"status\":\"reopened\",\"paid\":2104,\"expense_paid\":null,\"reserve\":18725,\"incurred\":20829,\"recovery\":null},{\"claim\":\"LK-8505\",\"line\":13,\"loss_date\":\"2023-12-28\",\"status\":\"reopened\",\"paid\":2313,\"expense_paid\":null,\"reserve\":5400,\"incurred\":7713,\"recovery\":null},{\"claim\":\"LK-8503\",\"line\":14,\"loss_date\":\"2024-09-15\",\"status\":\"open\",\"paid\":43129,\"expense_paid\":null,\"reserve\":1175,\"incurred\":44304,\"recovery\":null},{\"claim\":\"LK-6901\",\"line\":16,\"loss_date\":\"2024-09-26\",\"status\":\"closed\",\"paid\":26593,\"expense_paid\":null,\"reserve\":0,\"incurred\":26593,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1989,
+   "tokensOut": 1449,
+   "ms": 5616
+  },
+  "t-larkspur-19": {
+   "answer": "{\"valuation_date\":\"2022-10-14\",\"claims\":[{\"claim\":\"LK-9301\",\"line\":7,\"loss_date\":\"2021-01-10\",\"status\":\"open\",\"paid\":44659,\"expense_paid\":null,\"reserve\":44573,\"incurred\":89232,\"recovery\":null},{\"claim\":\"LK-8502\",\"line\":8,\"loss_date\":\"2021-06-12\",\"status\":\"reopened\",\"paid\":0,\"expense_paid\":null,\"reserve\":25960,\"incurred\":25960,\"recovery\":null},{\"claim\":\"LK-4703\",\"line\":9,\"loss_date\":\"2021-09-04\",\"status\":\"closed\",\"paid\":28030,\"expense_paid\":null,\"reserve\":0,\"incurred\":28030,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1798,
+   "tokensOut": 686,
+   "ms": 2863
+  },
+  "t-larkspur-20": {
+   "answer": "{\"valuation_date\":\"2027-02-24\",\"claims\":[{\"claim\":\"LK-7603\",\"line\":7,\"loss_date\":\"2026-03-20\",\"status\":\"open\",\"paid\":7025,\"expense_paid\":null,\"reserve\":35184,\"incurred\":42209,\"recovery\":null,\"unreadable\":[\"status\"]},{\"claim\":\"LK-3201\",\"line\":8,\"loss_date\":\"2026-04-25\",\"status\":\"closed\",\"paid\":725,\"expense_paid\":null,\"reserve\":0,\"incurred\":725,\"recovery\":null,\"unreadable\":[\"status\"]},{\"claim\":\"LK-4402\",\"line\":10,\"loss_date\":\"2026-05-26\",\"status\":\"open\",\"paid\":375,\"expense_paid\":null,\"reserve\":4775,\"incurred\":5150,\"recovery\":null,\"unreadable\":[\"status\"]}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1808,
+   "tokensOut": 1417,
+   "ms": 6400
+  },
+  "t-larkspur-21": {
+   "answer": "{\"valuation_date\":\"2022-03-27\",\"claims\":[{\"claim\":\"LK-1003\",\"line\":7,\"loss_date\":\"2021-03-25\",\"status\":\"reopened\",\"paid\":9600,\"expense_paid\":null,\"reserve\":36579,\"incurred\":46179,\"recovery\":null},{\"claim\":\"LK-1602\",\"line\":8,\"loss_date\":\"2021-05-09\",\"status\":\"closed\",\"paid\":5222,\"expense_paid\":null,\"reserve\":0,\"incurred\":5222,\"recovery\":null},{\"claim\":\"LK-4901\",\"line\":10,\"loss_date\":\"2021-09-03\",\"status\":\"reopened\",\"paid\":0,\"expense_paid\":null,\"reserve\":20303,\"incurred\":20303,\"recovery\":null},{\"claim\":\"LK-8904\",\"line\":11,\"loss_date\":\"2021-09-10\",\"status\":\"reopened\",\"paid\":4097,\"expense_paid\":null,\"reserve\":31577,\"incurred\":35674,\"recovery\":null},{\"claim\":\"LK-5105\",\"line\":12,\"loss_date\":\"2021-10-08\",\"status\":\"open\",\"paid\":7875,\"expense_paid\":null,\"reserve\":44685,\"incurred\":52560,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1883,
+   "tokensOut": 1328,
+   "ms": 5341
+  },
+  "t-larkspur-22": {
+   "answer": "{\"valuation_date\":\"2025-10-12\",\"claims\":[{\"claim\":\"LK-1205\",\"line\":7,\"loss_date\":\"2024-02-19\",\"status\":\"closed\",\"paid\":23408,\"expense_paid\":null,\"reserve\":0,\"incurred\":23408,\"recovery\":null},{\"claim\":\"LK-5504\",\"line\":9,\"loss_date\":\"2024-03-09\",\"status\":\"reopened\",\"paid\":32240,\"expense_paid\":null,\"reserve\":21786,\"incurred\":54026,\"recovery\":null},{\"claim\":\"LK-6001\",\"line\":10,\"loss_date\":\"2024-06-11\",\"status\":\"open\",\"paid\":12439,\"expense_paid\":null,\"reserve\":6325,\"incurred\":18764,\"recovery\":null},{\"claim\":\"LK-2103\",\"line\":12,\"loss_date\":\"2024-06-14\",\"status\":\"open\",\"paid\":0,\"expense_paid\":null,\"reserve\":6600,\"incurred\":6600,\"recovery\":null},{\"claim\":\"LK-5802\",\"line\":14,\"loss_date\":\"2024-08-21\",\"status\":\"reopened\",\"paid\":2732,\"expense_paid\":null,\"reserve\":225,\"incurred\":2957,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1904,
+   "tokensOut": 1581,
+   "ms": 6761
+  },
+  "t-larkspur-23": {
+   "answer": "{\"valuation_date\":\"2026-01-12\",\"claims\":[{\"claim\":\"LK-8803\",\"line\":7,\"loss_date\":\"2025-02-06\",\"status\":\"reopened\",\"paid\":0,\"expense_paid\":null,\"reserve\":5050,\"incurred\":5050,\"recovery\":null},{\"claim\":\"LK-2402\",\"line\":8,\"loss_date\":\"2025-04-27\",\"status\":\"open\",\"paid\":8371,\"expense_paid\":null,\"reserve\":8275,\"incurred\":16646,\"recovery\":null},{\"claim\":\"LK-4505\",\"line\":10,\"loss_date\":\"2025-05-14\",\"status\":\"open\",\"paid\":0,\"expense_paid\":null,\"reserve\":4050,\"incurred\":4050,\"recovery\":null},{\"claim\":\"LK-2704\",\"line\":11,\"loss_date\":\"2025-05-26\",\"status\":\"closed\",\"paid\":27296,\"expense_paid\":null,\"reserve\":0,\"incurred\":27296,\"recovery\":null},{\"claim\":\"LK-8106\",\"line\":12,\"loss_date\":\"2025-07-02\",\"status\":\"closed\",\"paid\":6650,\"expense_paid\":null,\"reserve\":0,\"incurred\":6650,\"recovery\":null},{\"claim\":\"LK-2501\",\"line\":13,\"loss_date\":\"2025-08-15\",\"status\":\"open\",\"paid\":11213,\"expense_paid\":null,\"reserve\":175,\"incurred\":11388,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1917,
+   "tokensOut": 1028,
+   "ms": 3850
+  },
+  "t-larkspur-24": {
+   "answer": "{\"valuation_date\":\"2022-03-26\",\"claims\":[]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1628,
+   "tokensOut": 76,
+   "ms": 730
+  },
+  "t-larkspur-25": {
+   "answer": "{\"valuation_date\":\"2023-12-22\",\"claims\":[{\"claim\":\"LK-6202\",\"line\":7,\"loss_date\":\"2022-08-05\",\"status\":\"reopened\",\"paid\":5505,\"expense_paid\":null,\"reserve\":25649,\"incurred\":31154,\"recovery\":null},{\"claim\":\"LK-9503\",\"line\":8,\"loss_date\":\"2022-11-09\",\"status\":\"reopened\",\"paid\":9200,\"expense_paid\":null,\"reserve\":2375,\"incurred\":11575,\"recovery\":null},{\"claim\":\"LK-2101\",\"line\":9,\"loss_date\":\"2022-12-01\",\"status\":\"closed\",\"paid\":7925,\"expense_paid\":null,\"reserve\":0,\"incurred\":7925,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1802,
+   "tokensOut": 1096,
+   "ms": 4856
+  },
+  "t-larkspur-26": {
+   "answer": "{\"valuation_date\":\"2025-11-05\",\"claims\":[{\"claim\":\"LK-6901\",\"line\":7,\"loss_date\":\"2024-08-14\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":null,\"reserve\":0,\"incurred\":0,\"recovery\":null},{\"claim\":\"LK-8502\",\"line\":8,\"loss_date\":\"2024-08-22\",\"status\":\"closed\",\"paid\":4360,\"expense_paid\":null,\"reserve\":0,\"incurred\":4360,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1759,
+   "tokensOut": 586,
+   "ms": 3004
+  },
+  "t-larkspur-27": {
+   "answer": "{\"valuation_date\":\"2023-01-14\",\"claims\":[{\"claim\":\"LK-9604\",\"line\":7,\"loss_date\":\"2022-01-07\",\"status\":\"closed\",\"paid\":44105,\"expense_paid\":null,\"reserve\":0,\"incurred\":44105,\"recovery\":null},{\"claim\":\"LK-9501\",\"line\":8,\"loss_date\":\"2022-04-06\",\"status\":\"open\",\"paid\":44605,\"expense_paid\":null,\"reserve\":8349,\"incurred\":52954,\"recovery\":null},{\"claim\":\"LK-2702\",\"line\":10,\"loss_date\":\"2022-04-22\",\"status\":\"open\",\"paid\":6800,\"expense_paid\":null,\"reserve\":7050,\"incurred\":13850,\"recovery\":null},{\"claim\":\"LK-1403\",\"line\":12,\"loss_date\":\"2022-05-10\",\"status\":\"closed\",\"paid\":5850,\"expense_paid\":null,\"reserve\":0,\"incurred\":5850,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1873,
+   "tokensOut": 889,
+   "ms": 5059
+  },
+  "t-larkspur-28": {
+   "answer": "{\"valuation_date\":\"2026-07-21\",\"claims\":[{\"claim\":\"LK-2002\",\"line\":7,\"loss_date\":\"2025-05-21\",\"status\":null,\"paid\":7300,\"expense_paid\":null,\"reserve\":0,\"incurred\":7300,\"recovery\":null,\"unreadable\":[\"status\"]},{\"claim\":\"LK-1203\",\"line\":8,\"loss_date\":\"2025-06-09\",\"status\":null,\"paid\":7450,\"expense_paid\":null,\"reserve\":0,\"incurred\":7450,\"recovery\":null,\"unreadable\":[\"status\"]},{\"claim\":\"LK-4805\",\"line\":9,\"loss_date\":\"2025-07-12\",\"status\":null,\"paid\":1906,\"expense_paid\":null,\"reserve\":0,\"incurred\":1906,\"recovery\":null,\"unreadable\":[\"status\"]},{\"claim\":\"LK-6904\",\"line\":10,\"loss_date\":\"2025-08-15\",\"status\":null,\"paid\":8125,\"expense_paid\":null,\"reserve\":0,\"incurred\":8125,\"recovery\":null,\"unreadable\":[\"status\"]},{\"claim\":\"LK-9901\",\"line\":11,\"loss_date\":\"2025-10-22\",\"status\":null,\"paid\":26845,\"expense_paid\":null,\"reserve\":0,\"incurred\":26845,\"recovery\":null,\"unreadable\":[\"status\"]}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1859,
+   "tokensOut": 1038,
+   "ms": 5781
+  },
+  "t-larkspur-29": {
+   "answer": "{\"valuation_date\":\"2027-09-15\",\"claims\":[{\"claim\":\"LK-1001\",\"line\":7,\"loss_date\":\"2026-04-07\",\"status\":\"open\",\"paid\":8049,\"expense_paid\":null,\"reserve\":40184,\"incurred\":48233,\"recovery\":null},{\"claim\":\"LK-9302\",\"line\":9,\"loss_date\":\"2026-07-21\",\"status\":\"closed\",\"paid\":6500,\"expense_paid\":null,\"reserve\":0,\"incurred\":6500,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1791,
+   "tokensOut": 883,
+   "ms": 5803
+  },
+  "t-larkspur-30": {
+   "answer": "{\"valuation_date\":\"2027-03-24\",\"claims\":[{\"claim\":\"LK-2502\",\"line\":7,\"loss_date\":\"2026-01-05\",\"status\":\"closed\",\"paid\":7200,\"expense_paid\":null,\"reserve\":0,\"incurred\":7200,\"recovery\":null},{\"claim\":\"LK-5606\",\"line\":8,\"loss_date\":\"2026-01-26\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":null,\"reserve\":0,\"incurred\":0,\"recovery\":null},{\"claim\":\"LK-9903\",\"line\":9,\"loss_date\":\"2026-02-27\",\"status\":\"open\",\"paid\":6025,\"expense_paid\":null,\"reserve\":18066,\"incurred\":24091,\"recovery\":null},{\"claim\":\"LK-4904\",\"line\":10,\"loss_date\":\"2026-03-10\",\"status\":\"open\",\"paid\":11595,\"expense_paid\":null,\"reserve\":4096,\"incurred\":15691,\"recovery\":null},{\"claim\":\"LK-6701\",\"line\":11,\"loss_date\":\"2026-04-25\",\"status\":\"closed\",\"paid\":902,\"expense_paid\":null,\"reserve\":0,\"incurred\":902,\"recovery\":null},{\"claim\":\"LK-2407\",\"line\":12,\"loss_date\":\"2026-07-26\",\"status\":\"closed\",\"paid\":34710,\"expense_paid\":null,\"reserve\":0,\"incurred\":34710,\"recovery\":null},{\"claim\":\"LK-2405\",\"line\":13,\"loss_date\":\"2026-10-26\",\"status\":\"closed\",\"paid\":275,\"expense_paid\":null,\"reserve\":0,\"incurred\":275,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1926,
+   "tokensOut": 1641,
+   "ms": 7473
+  },
+  "t-larkspur-31": {
+   "answer": "{\"valuation_date\":\"2024-11-22\",\"claims\":[{\"claim\":\"LK-5702\",\"line\":7,\"loss_date\":\"2023-02-12\",\"status\":\"open\",\"paid\":0,\"expense_paid\":null,\"reserve\":16128,\"incurred\":16128,\"recovery\":null},{\"claim\":\"LK-6601\",\"line\":9,\"loss_date\":\"2023-11-25\",\"status\":\"open\",\"paid\":39982,\"expense_paid\":null,\"reserve\":38364,\"incurred\":78346,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1773,
+   "tokensOut": 666,
+   "ms": 3782
+  },
+  "t-larkspur-32": {
+   "answer": "{\"valuation_date\":\"2024-02-06\",\"claims\":[{\"claim\":\"LK-5602\",\"line\":7,\"loss_date\":\"2023-01-02\",\"status\":\"open\",\"paid\":0,\"expense_paid\":null,\"reserve\":8125,\"incurred\":8125,\"recovery\":null},{\"claim\":\"LK-8203\",\"line\":8,\"loss_date\":\"2023-04-16\",\"status\":\"closed\",\"paid\":8300,\"expense_paid\":null,\"reserve\":0,\"incurred\":8300,\"recovery\":null},{\"claim\":\"LK-9904\",\"line\":10,\"loss_date\":\"2023-07-21\",\"status\":\"closed\",\"paid\":19980,\"expense_paid\":null,\"reserve\":0,\"incurred\":19980,\"recovery\":null},{\"claim\":\"LK-4301\",\"line\":11,\"loss_date\":\"2023-09-19\",\"status\":\"closed\",\"paid\":28285,\"expense_paid\":null,\"reserve\":0,\"incurred\":28285,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1847,
+   "tokensOut": 984,
+   "ms": 4545
+  },
+  "t-larkspur-33": {
+   "answer": "{\"valuation_date\":\"2023-05-17\",\"claims\":[{\"claim\":\"LK-4402\",\"line\":7,\"loss_date\":\"2022-04-26\",\"status\":\"closed\",\"paid\":11354,\"expense_paid\":null,\"reserve\":0,\"incurred\":11354,\"recovery\":null},{\"claim\":\"LK-5404\",\"line\":9,\"loss_date\":\"2022-05-05\",\"status\":\"closed\",\"paid\":6725,\"expense_paid\":null,\"reserve\":0,\"incurred\":6725,\"recovery\":null},{\"claim\":\"LK-9003\",\"line\":10,\"loss_date\":\"2022-09-17\",\"status\":\"open\",\"paid\":17797,\"expense_paid\":null,\"reserve\":7975,\"incurred\":25772,\"recovery\":null},{\"claim\":\"LK-3401\",\"line\":11,\"loss_date\":\"2022-11-08\",\"status\":\"reopened\",\"paid\":35292,\"expense_paid\":null,\"reserve\":41405,\"incurred\":76697,\"recovery\":null},{\"claim\":\"LK-4105\",\"line\":12,\"loss_date\":\"2022-11-08\",\"status\":\"closed\",\"paid\":2475,\"expense_paid\":null,\"reserve\":0,\"incurred\":2475,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1875,
+   "tokensOut": 857,
+   "ms": 5817
+  },
+  "t-larkspur-34": {
+   "answer": "{\"valuation_date\":\"2027-03-06\",\"claims\":[{\"claim\":\"LK-6602\",\"line\":7,\"loss_date\":\"2025-02-15\",\"status\":\"closed\",\"paid\":17484,\"expense_paid\":null,\"reserve\":0,\"incurred\":17484,\"recovery\":null},{\"claim\":\"LK-7401\",\"line\":8,\"loss_date\":\"2026-12-22\",\"status\":\"closed\",\"paid\":45275,\"expense_paid\":null,\"reserve\":0,\"incurred\":45275,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1762,
+   "tokensOut": 821,
+   "ms": 5186
+  },
+  "t-larkspur-35": {
+   "answer": "{\"valuation_date\":\"2023-04-27\",\"claims\":[{\"claim\":\"LK-6801\",\"line\":7,\"loss_date\":\"2022-03-19\",\"status\":\"closed\",\"paid\":8725,\"expense_paid\":null,\"reserve\":0,\"incurred\":8725,\"recovery\":null},{\"claim\":\"LK-3703\",\"line\":8,\"loss_date\":\"2022-11-27\",\"status\":\"reopened\",\"paid\":4050,\"expense_paid\":null,\"reserve\":4125,\"incurred\":8175,\"recovery\":null},{\"claim\":\"LK-2102\",\"line\":9,\"loss_date\":\"2022-12-27\",\"status\":\"closed\",\"paid\":500,\"expense_paid\":null,\"reserve\":0,\"incurred\":500,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1789,
+   "tokensOut": 751,
+   "ms": 4326
+  },
+  "t-pinwheel-01": {
+   "answer": "{\"valuation_date\":\"2024-10-10\",\"claims\":[{\"claim\":\"PW-4901\",\"line\":6,\"loss_date\":\"2023-03-22\",\"status\":\"closed\",\"paid\":22989,\"expense_paid\":null,\"reserve\":0,\"incurred\":null,\"recovery\":-5400},{\"claim\":\"PW-1102\",\"line\":7,\"loss_date\":\"2023-05-01\",\"status\":\"open\",\"paid\":0,\"expense_paid\":null,\"reserve\":8450,\"incurred\":null,\"recovery\":null},{\"claim\":\"PW-6003\",\"line\":8,\"loss_date\":\"2023-06-27\",\"status\":\"open\",\"paid\":4925,\"expense_paid\":null,\"reserve\":1500,\"incurred\":null,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1773,
+   "tokensOut": 785,
+   "ms": 3586
+  },
+  "t-pinwheel-02": {
+   "answer": "{\"valuation_date\":\"2025-05-26\",\"claims\":[{\"claim\":\"PW-8002\",\"line\":6,\"loss_date\":\"2024-01-04\",\"status\":\"closed\",\"paid\":344,\"expense_paid\":null,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"PW-6005\",\"line\":7,\"loss_date\":\"2024-01-27\",\"status\":\"closed\",\"paid\":47995,\"expense_paid\":null,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"PW-3201\",\"line\":8,\"loss_date\":\"2024-03-06\",\"status\":\"open\",\"paid\":0,\"expense_paid\":null,\"reserve\":2406,\"incurred\":null,\"recovery\":null},{\"claim\":\"PW-2304\",\"line\":9,\"loss_date\":\"2024-04-01\",\"status\":\"open\",\"paid\":925,\"expense_paid\":null,\"reserve\":4800,\"incurred\":null,\"recovery\":null},{\"claim\":\"PW-6206\",\"line\":11,\"loss_date\":\"2024-04-17\",\"status\":\"reopened\",\"paid\":41033,\"expense_paid\":null,\"reserve\":1175,\"incurred\":null,\"recovery\":null},{\"claim\":\"PW-3903\",\"line\":12,\"loss_date\":\"2024-06-23\",\"status\":\"open\",\"paid\":5375,\"expense_paid\":null,\"reserve\":5650,\"incurred\":null,\"recovery\":null},{\"claim\":\"PW-3607\",\"line\":13,\"loss_date\":\"2024-11-17\",\"status\":\"open\",\"paid\":2250,\"expense_paid\":null,\"reserve\":9050,\"incurred\":null,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1904,
+   "tokensOut": 1106,
+   "ms": 4756
+  },
+  "t-pinwheel-03": {
+   "answer": "{\"valuation_date\":\"2023-04-14\",\"claims\":[{\"claim\":\"PW-5602\",\"line\":6,\"loss_date\":\"2022-06-28\",\"status\":\"closed\",\"paid\":9800,\"expense_paid\":null,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"PW-8104\",\"line\":7,\"loss_date\":\"2022-07-03\",\"status\":\"reopened\",\"paid\":15952,\"expense_paid\":null,\"reserve\":31217,\"incurred\":null,\"recovery\":null},{\"claim\":\"PW-5501\",\"line\":9,\"loss_date\":\"2022-08-10\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":null,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"PW-1605\",\"line\":11,\"loss_date\":\"2022-11-02\",\"status\":\"open\",\"paid\":0,\"expense_paid\":null,\"reserve\":7000,\"incurred\":null,\"recovery\":null},{\"claim\":\"PW-3903\",\"line\":12,\"loss_date\":\"2022-11-20\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":null,\"reserve\":0,\"incurred\":null,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1854,
+   "tokensOut": 1004,
+   "ms": 4077
+  },
+  "t-pinwheel-04": {
+   "answer": "{\"valuation_date\":\"2025-02-24\",\"claims\":[{\"claim\":\"PW-7004\",\"line\":6,\"loss_date\":\"2023-02-05\",\"status\":\"open\",\"paid\":0,\"expense_paid\":null,\"reserve\":2400,\"incurred\":null,\"recovery\":null},{\"claim\":\"PW-9802\",\"line\":7,\"loss_date\":\"2023-06-19\",\"status\":\"open\",\"paid\":11862,\"expense_paid\":null,\"reserve\":16965,\"incurred\":null,\"recovery\":null},{\"claim\":\"PW-1603\",\"line\":8,\"loss_date\":\"2024-02-22\",\"status\":\"reopened\",\"paid\":575,\"expense_paid\":null,\"reserve\":6072,\"incurred\":null,\"recovery\":null},{\"claim\":\"PW-3501\",\"line\":9,\"loss_date\":\"2024-08-26\",\"status\":\"open\",\"paid\":23194,\"expense_paid\":null,\"reserve\":8338,\"incurred\":null,\"recovery\":null},{\"claim\":\"PW-4605\",\"line\":10,\"loss_date\":\"2024-10-01\",\"status\":\"reopened\",\"paid\":28512,\"expense_paid\":null,\"reserve\":45740,\"incurred\":null,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1834,
+   "tokensOut": 1040,
+   "ms": 4664
+  },
+  "t-pinwheel-05": {
+   "answer": "{\"valuation_date\":\"2026-03-07\",\"claims\":[{\"claim\":\"PW-1002\",\"line\":6,\"loss_date\":\"2024-12-20\",\"status\":\"reopened\",\"paid\":12173,\"expense_paid\":null,\"reserve\":4675,\"incurred\":null,\"recovery\":null},{\"claim\":\"PW-2705\",\"line\":7,\"loss_date\":\"2025-03-19\",\"status\":\"reopened\",\"paid\":8600,\"expense_paid\":null,\"reserve\":5750,\"incurred\":null,\"recovery\":-500},{\"claim\":\"PW-1604\",\"line\":8,\"loss_date\":\"2025-07-11\",\"status\":\"closed\",\"paid\":5275,\"expense_paid\":null,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"PW-2801\",\"line\":9,\"loss_date\":\"2025-10-06\",\"status\":\"reopened\",\"paid\":14884,\"expense_paid\":null,\"reserve\":9150,\"incurred\":null,\"recovery\":null},{\"claim\":\"PW-6803\",\"line\":12,\"loss_date\":\"2025-12-25\",\"status\":\"closed\",\"paid\":31232,\"expense_paid\":null,\"reserve\":0,\"incurred\":null,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1885,
+   "tokensOut": 1246,
+   "ms": 5424
+  },
+  "t-pinwheel-06": {
+   "answer": "{\"valuation_date\":\"2026-07-12\",\"claims\":[{\"claim\":\"PW-9404\",\"line\":6,\"loss_date\":\"2024-02-22\",\"status\":\"closed\",\"paid\":7975,\"expense_paid\":null,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"PW-1402\",\"line\":7,\"loss_date\":\"2024-05-01\",\"status\":\"reopened\",\"paid\":0,\"expense_paid\":null,\"reserve\":6050,\"incurred\":null,\"recovery\":null},{\"claim\":\"PW-9801\",\"line\":8,\"loss_date\":\"2024-07-09\",\"status\":\"open\",\"paid\":9300,\"expense_paid\":null,\"reserve\":34236,\"incurred\":null,\"recovery\":null},{\"claim\":\"PW-7905\",\"line\":9,\"loss_date\":\"2025-01-03\",\"status\":\"closed\",\"paid\":38162,\"expense_paid\":null,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"PW-4207\",\"line\":11,\"loss_date\":\"2025-01-26\",\"status\":\"closed\",\"paid\":6800,\"expense_paid\":null,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"PW-5406\",\"line\":12,\"loss_date\":\"2025-07-10\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":null,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"PW-1903\",\"line\":13,\"loss_date\":\"2025-09-12\",\"status\":\"closed\",\"paid\":26353,\"expense_paid\":null,\"reserve\":0,\"incurred\":null,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1911,
+   "tokensOut": 1172,
+   "ms": 4595
+  },
+  "t-pinwheel-07": {
+   "answer": "{\"valuation_date\":\"2026-12-13\",\"claims\":[{\"claim\":\"PW-8401\",\"line\":6,\"loss_date\":\"2025-02-09\",\"status\":\"closed\",\"paid\":21701,\"expense_paid\":null,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"PW-6602\",\"line\":7,\"loss_date\":\"2025-06-19\",\"status\":\"open\",\"paid\":4625,\"expense_paid\":null,\"reserve\":5663,\"incurred\":null,\"recovery\":null},{\"claim\":\"PW-1804\",\"line\":8,\"loss_date\":\"2025-06-28\",\"status\":\"closed\",\"paid\":7625,\"expense_paid\":null,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"PW-9803\",\"line\":9,\"loss_date\":\"2025-08-19\",\"status\":\"closed\",\"paid\":7603,\"expense_paid\":null,\"reserve\":0,\"incurred\":null,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1806,
+   "tokensOut": 916,
+   "ms": 4238
+  },
+  "t-pinwheel-08": {
+   "answer": "{\"valuation_date\":\"2023-11-06\",\"claims\":[{\"claim\":\"PW-4301\",\"line\":6,\"loss_date\":\"2022-01-12\",\"status\":\"closed\",\"paid\":4525,\"expense_paid\":null,\"reserve\":0,\"incurred\":null,\"recovery\":-1800},{\"claim\":\"PW-7503\",\"line\":7,\"loss_date\":\"2022-04-11\",\"status\":\"open\",\"paid\":20645,\"expense_paid\":null,\"reserve\":38211,\"incurred\":null,\"recovery\":-5250},{\"claim\":\"PW-4402\",\"line\":8,\"loss_date\":\"2022-08-19\",\"status\":\"reopened\",\"paid\":0,\"expense_paid\":null,\"reserve\":9709,\"incurred\":null,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1776,
+   "tokensOut": 866,
+   "ms": 4019
+  },
+  "t-pinwheel-09": {
+   "answer": "{\"valuation_date\":\"2026-07-25\",\"claims\":[{\"claim\":\"PW-3902\",\"line\":6,\"loss_date\":\"2025-04-22\",\"status\":\"closed\",\"paid\":16966,\"expense_paid\":null,\"reserve\":0,\"incurred\":null,\"recovery\":-4000},{\"claim\":\"PW-4501\",\"line\":7,\"loss_date\":\"2025-08-18\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":null,\"reserve\":0,\"incurred\":null,\"recovery\":0}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1740,
+   "tokensOut": 706,
+   "ms": 4754
+  },
+  "t-pinwheel-10": {
+   "answer": "{\"valuation_date\":\"2025-01-15\",\"claims\":[{\"claim\":\"PW-9805\",\"line\":6,\"loss_date\":\"2023-07-24\",\"status\":\"closed\",\"paid\":3925,\"expense_paid\":null,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"PW-1604\",\"line\":7,\"loss_date\":\"2023-11-27\",\"status\":\"open\",\"paid\":31090,\"expense_paid\":null,\"reserve\":8982,\"incurred\":null,\"recovery\":-9050},{\"claim\":\"PW-7102\",\"line\":9,\"loss_date\":\"2023-12-23\",\"status\":\"open\",\"paid\":2175,\"expense_paid\":null,\"reserve\":7350,\"incurred\":null,\"recovery\":null},{\"claim\":\"PW-9503\",\"line\":11,\"loss_date\":\"2024-03-15\",\"status\":\"closed\",\"paid\":6550,\"expense_paid\":null,\"reserve\":0,\"incurred\":null,\"recovery\":-3000},{\"claim\":\"PW-6606\",\"line\":13,\"loss_date\":\"2024-04-17\",\"status\":\"reopened\",\"paid\":225,\"expense_paid\":null,\"reserve\":2525,\"incurred\":null,\"recovery\":null},{\"claim\":\"PW-9701\",\"line\":14,\"loss_date\":\"2024-11-20\",\"status\":\"closed\",\"paid\":9200,\"expense_paid\":null,\"reserve\":0,\"incurred\":null,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1933,
+   "tokensOut": 1325,
+   "ms": 6420
+  },
+  "t-quarry-01": {
+   "answer": "{\"valuation_date\":\"2024-11-08\",\"claims\":[{\"claim\":\"QH-5502\",\"line\":7,\"loss_date\":\"2023-01-17\",\"status\":\"open\",\"paid\":9300,\"expense_paid\":null,\"reserve\":null,\"incurred\":9300,\"recovery\":null},{\"claim\":\"QH-4401\",\"line\":9,\"loss_date\":\"2023-06-02\",\"status\":\"open\",\"paid\":27501,\"expense_paid\":null,\"reserve\":null,\"incurred\":75494,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1742,
+   "tokensOut": 977,
+   "ms": 5400
+  },
+  "t-quarry-02": {
+   "answer": "{\"valuation_date\":\"2026-09-17\",\"claims\":[{\"claim\":\"QH-4603\",\"line\":7,\"loss_date\":\"2024-04-24\",\"status\":\"reopened\",\"paid\":9227,\"expense_paid\":null,\"reserve\":null,\"incurred\":49496,\"recovery\":null},{\"claim\":\"QH-9001\",\"line\":8,\"loss_date\":\"2024-12-19\",\"status\":\"reopened\",\"paid\":2969,\"expense_paid\":null,\"reserve\":null,\"incurred\":11069,\"recovery\":null},{\"claim\":\"QH-7202\",\"line\":9,\"loss_date\":\"2025-06-16\",\"status\":\"open\",\"paid\":3100,\"expense_paid\":null,\"reserve\":null,\"incurred\":21007,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1766,
+   "tokensOut": 735,
+   "ms": 3122
+  },
+  "t-quarry-03": {
+   "answer": "{\"valuation_date\":\"2027-10-23\",\"claims\":[{\"claim\":\"QH-4505\",\"line\":7,\"loss_date\":\"2026-07-01\",\"status\":\"reopened\",\"paid\":35904,\"expense_paid\":null,\"reserve\":null,\"incurred\":36054,\"recovery\":null},{\"claim\":\"QH-8204\",\"line\":8,\"loss_date\":\"2026-07-22\",\"status\":\"closed\",\"paid\":1600,\"expense_paid\":null,\"reserve\":null,\"incurred\":1600,\"recovery\":null},{\"claim\":\"QH-4801\",\"line\":9,\"loss_date\":\"2026-09-04\",\"status\":\"closed\",\"paid\":36368,\"expense_paid\":null,\"reserve\":null,\"incurred\":36368,\"recovery\":null},{\"claim\":\"QH-1802\",\"line\":10,\"loss_date\":\"2026-10-11\",\"status\":\"open\",\"paid\":3700,\"expense_paid\":null,\"reserve\":4750,\"incurred\":11725,\"recovery\":null},{\"claim\":\"QH-3903\",\"line\":12,\"loss_date\":\"2026-11-05\",\"status\":\"closed\",\"paid\":2975,\"expense_paid\":null,\"reserve\":null,\"incurred\":2975,\"recovery\":null},{\"claim\":\"QH-4006\",\"line\":13,\"loss_date\":\"2026-12-10\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":null,\"reserve\":null,\"incurred\":0,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1889,
+   "tokensOut": 1368,
+   "ms": 7459
+  },
+  "t-quarry-04": {
+   "answer": "{\"valuation_date\":\"2025-09-21\",\"claims\":[{\"claim\":\"QH-9001\",\"line\":7,\"loss_date\":\"2024-04-21\",\"status\":\"reopened\",\"paid\":875,\"expense_paid\":null,\"reserve\":null,\"incurred\":48441,\"recovery\":null},{\"claim\":\"QH-7303\",\"line\":8,\"loss_date\":\"2024-06-12\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":null,\"reserve\":null,\"incurred\":0,\"recovery\":null},{\"claim\":\"QH-1602\",\"line\":9,\"loss_date\":\"2024-07-19\",\"status\":\"reopened\",\"paid\":14597,\"expense_paid\":null,\"reserve\":null,\"incurred\":20872,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1756,
+   "tokensOut": 924,
+   "ms": 4306
+  },
+  "t-quarry-05": {
+   "answer": "{\"valuation_date\":\"2025-06-25\",\"claims\":[{\"claim\":\"QH-9805\",\"line\":7,\"loss_date\":\"2024-01-02\",\"status\":\"open\",\"paid\":1025,\"expense_paid\":null,\"reserve\":null,\"incurred\":1425,\"recovery\":null},{\"claim\":\"QH-7504\",\"line\":9,\"loss_date\":\"2024-04-26\",\"status\":\"closed\",\"paid\":975,\"expense_paid\":null,\"reserve\":null,\"incurred\":975,\"recovery\":null},{\"claim\":\"QH-1403\",\"line\":10,\"loss_date\":\"2024-10-01\",\"status\":\"closed\",\"paid\":17306,\"expense_paid\":null,\"reserve\":null,\"incurred\":17306,\"recovery\":null},{\"claim\":\"QH-8706\",\"line\":11,\"loss_date\":\"2024-11-12\",\"status\":\"open\",\"paid\":8728,\"expense_paid\":null,\"reserve\":null,\"incurred\":10653,\"recovery\":null},{\"claim\":\"QH-8602\",\"line\":12,\"loss_date\":\"2024-11-20\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":null,\"reserve\":null,\"incurred\":0,\"recovery\":null},{\"claim\":\"QH-1201\",\"line\":13,\"loss_date\":\"2024-12-26\",\"status\":\"closed\",\"paid\":7500,\"expense_paid\":null,\"reserve\":null,\"incurred\":7500,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1873,
+   "tokensOut": 1218,
+   "ms": 5489
+  },
+  "t-quarry-06": {
+   "answer": "{\"valuation_date\":\"2024-02-27\",\"claims\":[{\"claim\":\"QH-1101\",\"line\":7,\"loss_date\":\"2022-11-22\",\"status\":\"closed\",\"paid\":9625,\"expense_paid\":null,\"reserve\":null,\"incurred\":9625,\"recovery\":null},{\"claim\":\"QH-7902\",\"line\":8,\"loss_date\":\"2023-06-03\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":null,\"reserve\":null,\"incurred\":0,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1743,
+   "tokensOut": 899,
+   "ms": 5356
+  },
+  "t-quarry-07": {
+   "answer": "{\"valuation_date\":\"2024-05-05\",\"claims\":[{\"claim\":\"QH-9001\",\"line\":7,\"loss_date\":\"2023-03-19\",\"status\":\"open\",\"paid\":11106,\"expense_paid\":null,\"reserve\":null,\"incurred\":11106,\"recovery\":null,\"unreadable\":[\"status\"]},{\"claim\":\"QH-4804\",\"line\":9,\"loss_date\":\"2023-06-14\",\"status\":\"reopened\",\"paid\":3450,\"expense_paid\":null,\"reserve\":null,\"incurred\":48349,\"recovery\":null},{\"claim\":\"QH-3802\",\"line\":10,\"loss_date\":\"2023-10-08\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":null,\"reserve\":null,\"incurred\":0,\"recovery\":null},{\"claim\":\"QH-6103\",\"line\":12,\"loss_date\":\"2023-10-10\",\"status\":\"open\",\"paid\":41475,\"expense_paid\":null,\"reserve\":null,\"incurred\":41475,\"recovery\":null,\"unreadable\":[\"status\"]}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1813,
+   "tokensOut": 1611,
+   "ms": 7005
+  },
+  "t-quarry-08": {
+   "answer": "{\"valuation_date\":\"2026-11-03\",\"claims\":[{\"claim\":\"QH-3602\",\"line\":7,\"loss_date\":\"2024-07-01\",\"status\":\"open\",\"paid\":8996,\"expense_paid\":null,\"reserve\":null,\"incurred\":14146,\"recovery\":null},{\"claim\":\"QH-3801\",\"line\":8,\"loss_date\":\"2024-11-22\",\"status\":\"open\",\"paid\":38855,\"expense_paid\":null,\"reserve\":null,\"incurred\":46246,\"recovery\":null},{\"claim\":\"QH-5604\",\"line\":9,\"loss_date\":\"2025-02-11\",\"status\":\"closed\",\"paid\":175,\"expense_paid\":null,\"reserve\":null,\"incurred\":175,\"recovery\":null},{\"claim\":\"QH-6703\",\"line\":10,\"loss_date\":\"2025-06-03\",\"status\":\"closed\",\"paid\":19519,\"expense_paid\":null,\"reserve\":null,\"incurred\":19519,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1795,
+   "tokensOut": 900,
+   "ms": 5311
+  },
+  "t-quarry-09": {
+   "answer": "{\"valuation_date\":\"2022-09-01\",\"claims\":[{\"claim\":\"QH-1801\",\"line\":7,\"loss_date\":\"2021-10-16\",\"status\":\"reopened\",\"paid\":0,\"expense_paid\":null,\"reserve\":null,\"incurred\":9075,\"recovery\":null},{\"claim\":\"QH-1302\",\"line\":8,\"loss_date\":\"2021-12-16\",\"status\":\"reopened\",\"paid\":4300,\"expense_paid\":null,\"reserve\":null,\"incurred\":10200,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1722,
+   "tokensOut": 598,
+   "ms": 3453
+  },
+  "t-quarry-10": {
+   "answer": "{\"valuation_date\":\"2023-12-07\",\"claims\":[{\"claim\":\"QH-5404\",\"line\":7,\"loss_date\":\"2022-07-25\",\"status\":\"reopened\",\"paid\":1375,\"expense_paid\":null,\"reserve\":null,\"incurred\":11000,\"recovery\":null},{\"claim\":\"QH-5401\",\"line\":9,\"loss_date\":\"2022-10-09\",\"status\":\"closed\",\"paid\":3150,\"expense_paid\":null,\"reserve\":null,\"incurred\":3150,\"recovery\":null},{\"claim\":\"QH-1702\",\"line\":11,\"loss_date\":\"2022-10-13\",\"status\":\"closed\",\"paid\":5600,\"expense_paid\":null,\"reserve\":null,\"incurred\":5600,\"recovery\":null},{\"claim\":\"QH-7803\",\"line\":12,\"loss_date\":\"2022-10-22\",\"status\":\"closed\",\"paid\":7146,\"expense_paid\":null,\"reserve\":null,\"incurred\":7146,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1833,
+   "tokensOut": 1186,
+   "ms": 6339
+  },
+  "t-quarry-11": {
+   "answer": "{\"valuation_date\":\"2024-05-19\",\"claims\":[{\"claim\":\"QH-6902\",\"line\":7,\"loss_date\":\"2023-03-27\",\"status\":\"closed\",\"paid\":6100,\"expense_paid\":null,\"reserve\":null,\"incurred\":6100,\"recovery\":null},{\"claim\":\"QH-5804\",\"line\":8,\"loss_date\":\"2023-06-14\",\"status\":\"open\",\"paid\":0,\"expense_paid\":null,\"reserve\":null,\"incurred\":8575,\"recovery\":null},{\"claim\":\"QH-4003\",\"line\":9,\"loss_date\":\"2023-06-20\",\"status\":\"open\",\"paid\":0,\"expense_paid\":null,\"reserve\":null,\"incurred\":5900,\"recovery\":null},{\"claim\":\"QH-9301\",\"line\":10,\"loss_date\":\"2023-08-09\",\"status\":\"closed\",\"paid\":14837,\"expense_paid\":null,\"reserve\":null,\"incurred\":14837,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1791,
+   "tokensOut": 903,
+   "ms": 5690
+  },
+  "t-quarry-12": {
+   "answer": "{\"valuation_date\":\"2026-12-14\",\"claims\":[]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1632,
+   "tokensOut": 24,
+   "ms": 2490
+  },
+  "t-quarry-13": {
+   "answer": "{\"valuation_date\":\"2026-10-06\",\"claims\":[{\"claim\":\"QH-1501\",\"line\":7,\"loss_date\":\"2025-06-07\",\"status\":\"closed\",\"paid\":14875,\"expense_paid\":null,\"reserve\":null,\"incurred\":14875,\"recovery\":null,\"unreadable\":[\"status\"]},{\"claim\":\"QH-9702\",\"line\":8,\"loss_date\":\"2025-09-10\",\"status\":\"reopened\",\"paid\":3200,\"expense_paid\":null,\"reserve\":null,\"incurred\":25124,\"recovery\":null},{\"claim\":\"QH-6903\",\"line\":9,\"loss_date\":\"2025-09-14\",\"status\":\"open\",\"paid\":24253,\"expense_paid\":null,\"reserve\":null,\"incurred\":71450,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1778,
+   "tokensOut": 1452,
+   "ms": 7733
+  },
+  "t-quarry-14": {
+   "answer": "{\"valuation_date\":\"2025-12-24\",\"claims\":[{\"claim\":\"QH-3904\",\"line\":7,\"loss_date\":\"2024-03-25\",\"status\":\"open\",\"paid\":23548,\"expense_paid\":null,\"reserve\":null,\"incurred\":30348,\"recovery\":null},{\"claim\":\"QH-7601\",\"line\":8,\"loss_date\":\"2024-04-09\",\"status\":\"closed\",\"paid\":14665,\"expense_paid\":null,\"reserve\":null,\"incurred\":14665,\"recovery\":null},{\"claim\":\"QH-8306\",\"line\":9,\"loss_date\":\"2024-05-19\",\"status\":\"open\",\"paid\":6100,\"expense_paid\":null,\"reserve\":null,\"incurred\":14725,\"recovery\":null},{\"claim\":\"QH-4403\",\"line\":10,\"loss_date\":\"2024-05-24\",\"status\":\"closed\",\"paid\":7150,\"expense_paid\":null,\"reserve\":null,\"incurred\":7150,\"recovery\":null},{\"claim\":\"QH-9305\",\"line\":11,\"loss_date\":\"2024-12-08\",\"status\":\"open\",\"paid\":4050,\"expense_paid\":null,\"reserve\":null,\"incurred\":8200,\"recovery\":null},{\"claim\":\"QH-2302\",\"line\":12,\"loss_date\":\"2024-12-23\",\"status\":\"closed\",\"paid\":34663,\"expense_paid\":null,\"reserve\":null,\"incurred\":34663,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1863,
+   "tokensOut": 1254,
+   "ms": 5753
+  },
+  "t-quarry-15": {
+   "answer": "{\"valuation_date\":\"2027-09-03\",\"claims\":[{\"claim\":\"QH-2302\",\"line\":7,\"loss_date\":\"2025-04-15\",\"status\":null,\"paid\":37114,\"expense_paid\":null,\"reserve\":null,\"incurred\":37114,\"recovery\":null,\"unreadable\":[\"status\"]},{\"claim\":\"QH-4401\",\"line\":9,\"loss_date\":\"2025-11-13\",\"status\":null,\"paid\":1825,\"expense_paid\":null,\"reserve\":null,\"incurred\":1825,\"recovery\":null,\"unreadable\":[\"status\"]},{\"claim\":\"QH-7303\",\"line\":10,\"loss_date\":\"2026-02-06\",\"status\":null,\"paid\":4475,\"expense_paid\":null,\"reserve\":null,\"incurred\":4475,\"recovery\":null,\"unreadable\":[\"status\"]},{\"claim\":\"QH-3104\",\"line\":11,\"loss_date\":\"2026-09-23\",\"status\":null,\"paid\":3025,\"expense_paid\":null,\"reserve\":null,\"incurred\":3025,\"recovery\":null,\"unreadable\":[\"status\"]}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1811,
+   "tokensOut": 945,
+   "ms": 4403
+  },
+  "t-quarry-16": {
+   "answer": "{\"valuation_date\":\"2026-04-06\",\"claims\":[{\"claim\":\"QH-2402\",\"line\":7,\"loss_date\":\"2025-02-11\",\"status\":\"reopened\",\"paid\":8200,\"expense_paid\":null,\"reserve\":null,\"incurred\":48348,\"recovery\":null},{\"claim\":\"QH-7305\",\"line\":8,\"loss_date\":\"2025-03-07\",\"status\":\"open\",\"paid\":1625,\"expense_paid\":null,\"reserve\":null,\"incurred\":26197,\"recovery\":null},{\"claim\":\"QH-6704\",\"line\":9,\"loss_date\":\"2025-03-19\",\"status\":\"open\",\"paid\":9800,\"expense_paid\":null,\"reserve\":null,\"incurred\":14275,\"recovery\":null},{\"claim\":\"QH-8003\",\"line\":10,\"loss_date\":\"2025-07-02\",\"status\":\"reopened\",\"paid\":0,\"expense_paid\":null,\"reserve\":null,\"incurred\":3800,\"recovery\":null},{\"claim\":\"QH-2201\",\"line\":11,\"loss_date\":\"2025-11-12\",\"status\":\"open\",\"paid\":0,\"expense_paid\":null,\"reserve\":null,\"incurred\":2925,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1824,
+   "tokensOut": 1244,
+   "ms": 5054
+  },
+  "t-quarry-17": {
+   "answer": "{\"valuation_date\":\"2024-04-27\",\"claims\":[{\"claim\":\"QH-7605\",\"line\":7,\"loss_date\":\"2023-07-18\",\"status\":\"reopened\",\"paid\":28791,\"expense_paid\":null,\"reserve\":null,\"incurred\":30591,\"recovery\":null},{\"claim\":\"QH-8302\",\"line\":9,\"loss_date\":\"2023-08-02\",\"status\":\"closed\",\"paid\":28919,\"expense_paid\":null,\"reserve\":null,\"incurred\":28919,\"recovery\":null},{\"claim\":\"QH-8304\",\"line\":10,\"loss_date\":\"2023-08-03\",\"status\":\"closed\",\"paid\":1800,\"expense_paid\":null,\"reserve\":null,\"incurred\":1800,\"recovery\":null},{\"claim\":\"QH-6703\",\"line\":11,\"loss_date\":\"2023-08-09\",\"status\":\"closed\",\"paid\":6702,\"expense_paid\":null,\"reserve\":null,\"incurred\":6702,\"recovery\":null},{\"claim\":\"QH-2101\",\"line\":12,\"loss_date\":\"2023-12-28\",\"status\":\"open\",\"paid\":7800,\"expense_paid\":null,\"reserve\":null,\"incurred\":14925,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1841,
+   "tokensOut": 1038,
+   "ms": 4864
+  },
+  "t-quarry-18": {
+   "answer": "{\"valuation_date\":\"2027-09-25\",\"claims\":[{\"claim\":\"QH-2903\",\"line\":7,\"loss_date\":\"2026-01-26\",\"status\":\"closed\",\"paid\":26945,\"expense_paid\":null,\"reserve\":null,\"incurred\":26945,\"recovery\":null},{\"claim\":\"QH-1202\",\"line\":8,\"loss_date\":\"2026-08-18\",\"status\":\"closed\",\"paid\":42065,\"expense_paid\":null,\"reserve\":null,\"incurred\":42065,\"recovery\":null},{\"claim\":\"QH-4401\",\"line\":10,\"loss_date\":\"2026-09-02\",\"status\":\"open\",\"paid\":8300,\"expense_paid\":null,\"reserve\":6925,\"incurred\":27173,\"recovery\":null},{\"claim\":\"QH-8905\",\"line\":12,\"loss_date\":\"2026-09-08\",\"status\":\"closed\",\"paid\":35281,\"expense_paid\":null,\"reserve\":null,\"incurred\":35281,\"recovery\":null},{\"claim\":\"QH-5904\",\"line\":13,\"loss_date\":\"2026-10-08\",\"status\":\"reopened\",\"paid\":8350,\"expense_paid\":null,\"reserve\":null,\"incurred\":8825,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1869,
+   "tokensOut": 1505,
+   "ms": 6530
+  },
+  "t-quarry-19": {
+   "answer": "{\"valuation_date\":\"2026-01-13\",\"claims\":[{\"claim\":\"QH-4404\",\"line\":7,\"loss_date\":\"2025-07-09\",\"status\":\"open\",\"paid\":2925,\"expense_paid\":null,\"reserve\":null,\"incurred\":10975,\"recovery\":null},{\"claim\":\"QH-7201\",\"line\":8,\"loss_date\":\"2025-07-25\",\"status\":\"open\",\"paid\":6105,\"expense_paid\":null,\"reserve\":null,\"incurred\":10855,\"recovery\":null},{\"claim\":\"QH-2602\",\"line\":9,\"loss_date\":\"2025-09-01\",\"status\":\"closed\",\"paid\":29251,\"expense_paid\":null,\"reserve\":null,\"incurred\":29251,\"recovery\":null},{\"claim\":\"QH-5203\",\"line\":10,\"loss_date\":\"2025-12-09\",\"status\":\"closed\",\"paid\":40763,\"expense_paid\":null,\"reserve\":null,\"incurred\":40763,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1795,
+   "tokensOut": 1045,
+   "ms": 4689
+  },
+  "t-quarry-20": {
+   "answer": "{\"valuation_date\":\"2025-07-19\",\"claims\":[{\"claim\":\"QH-8001\",\"line\":7,\"loss_date\":\"2024-10-22\",\"status\":\"open\",\"paid\":0,\"expense_paid\":null,\"reserve\":null,\"incurred\":9200,\"recovery\":null},{\"claim\":\"QH-3503\",\"line\":9,\"loss_date\":\"2024-11-17\",\"status\":\"closed\",\"paid\":26645,\"expense_paid\":null,\"reserve\":null,\"incurred\":26645,\"recovery\":null},{\"claim\":\"QH-4102\",\"line\":10,\"loss_date\":\"2024-12-20\",\"status\":\"open\",\"paid\":6275,\"expense_paid\":null,\"reserve\":null,\"incurred\":47658,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1774,
+   "tokensOut": 975,
+   "ms": 4871
+  },
+  "t-quarry-21": {
+   "answer": "{\"valuation_date\":\"2023-03-19\",\"claims\":[{\"claim\":\"QH-6202\",\"line\":7,\"loss_date\":\"2022-06-21\",\"status\":\"closed\",\"paid\":8462,\"expense_paid\":null,\"reserve\":null,\"incurred\":8462,\"recovery\":null},{\"claim\":\"QH-1404\",\"line\":8,\"loss_date\":\"2022-07-16\",\"status\":\"closed\",\"paid\":5181,\"expense_paid\":null,\"reserve\":null,\"incurred\":5181,\"recovery\":null},{\"claim\":\"QH-9301\",\"line\":9,\"loss_date\":\"2022-11-17\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":null,\"reserve\":null,\"incurred\":0,\"recovery\":null},{\"claim\":\"QH-9503\",\"line\":10,\"loss_date\":\"2022-11-17\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":null,\"reserve\":null,\"incurred\":0,\"recovery\":null},{\"claim\":\"QH-2805\",\"line\":11,\"loss_date\":\"2022-12-21\",\"status\":\"closed\",\"paid\":9000,\"expense_paid\":null,\"reserve\":null,\"incurred\":9000,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1822,
+   "tokensOut": 967,
+   "ms": 5086
+  },
+  "t-quarry-22": {
+   "answer": "{\"valuation_date\":\"2023-06-03\",\"claims\":[{\"claim\":\"QH-5405\",\"line\":7,\"loss_date\":\"2022-05-14\",\"status\":\"reopened\",\"paid\":3975,\"expense_paid\":null,\"reserve\":null,\"incurred\":15595,\"recovery\":null},{\"claim\":\"QH-9703\",\"line\":8,\"loss_date\":\"2022-06-14\",\"status\":\"closed\",\"paid\":37480,\"expense_paid\":null,\"reserve\":null,\"incurred\":37480,\"recovery\":null},{\"claim\":\"QH-5802\",\"line\":9,\"loss_date\":\"2022-08-27\",\"status\":\"open\",\"paid\":0,\"expense_paid\":null,\"reserve\":null,\"incurred\":37807,\"recovery\":null},{\"claim\":\"QH-2304\",\"line\":10,\"loss_date\":\"2022-09-07\",\"status\":\"open\",\"paid\":8959,\"expense_paid\":null,\"reserve\":null,\"incurred\":10234,\"recovery\":null},{\"claim\":\"QH-8301\",\"line\":11,\"loss_date\":\"2022-12-17\",\"status\":\"reopened\",\"paid\":5000,\"expense_paid\":null,\"reserve\":null,\"incurred\":44867,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1826,
+   "tokensOut": 1189,
+   "ms": 5710
+  },
+  "t-quarry-23": {
+   "answer": "{\"valuation_date\":\"2024-10-01\",\"claims\":[{\"claim\":\"QH-3301\",\"line\":7,\"loss_date\":\"2023-02-07\",\"status\":\"open\",\"paid\":9824,\"expense_paid\":null,\"reserve\":null,\"incurred\":10822,\"recovery\":null},{\"claim\":\"QH-6702\",\"line\":8,\"loss_date\":\"2023-04-17\",\"status\":\"open\",\"paid\":6700,\"expense_paid\":null,\"reserve\":null,\"incurred\":33596,\"recovery\":null},{\"claim\":\"QH-1707\",\"line\":9,\"loss_date\":\"2023-04-17\",\"status\":\"reopened\",\"paid\":3900,\"expense_paid\":null,\"reserve\":null,\"incurred\":14325,\"recovery\":null},{\"claim\":\"QH-3205\",\"line\":10,\"loss_date\":\"2023-06-17\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":null,\"reserve\":null,\"incurred\":0,\"recovery\":null},{\"claim\":\"QH-3003\",\"line\":11,\"loss_date\":\"2023-08-12\",\"status\":\"closed\",\"paid\":25709,\"expense_paid\":null,\"reserve\":null,\"incurred\":25709,\"recovery\":null},{\"claim\":\"QH-3906\",\"line\":13,\"loss_date\":\"2023-08-20\",\"status\":\"reopened\",\"paid\":0,\"expense_paid\":null,\"reserve\":null,\"incurred\":6000,\"recovery\":null},{\"claim\":\"QH-5904\",\"line\":14,\"loss_date\":\"2023-12-25\",\"status\":\"closed\",\"paid\":6975,\"expense_paid\":null,\"reserve\":null,\"incurred\":6975,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1904,
+   "tokensOut": 1707,
+   "ms": 6877
+  },
+  "t-quarry-24": {
+   "answer": "{\"valuation_date\":\"2027-09-10\",\"claims\":[]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1632,
+   "tokensOut": 67,
+   "ms": 888
+  },
+  "t-quarry-25": {
+   "answer": "{\"valuation_date\":\"2022-08-28\",\"claims\":[{\"claim\":\"QH-2902\",\"line\":7,\"loss_date\":\"2021-07-04\",\"status\":\"closed\",\"paid\":4775,\"expense_paid\":null,\"reserve\":null,\"incurred\":4775,\"recovery\":null},{\"claim\":\"QH-7803\",\"line\":8,\"loss_date\":\"2021-08-04\",\"status\":\"open\",\"paid\":0,\"expense_paid\":null,\"reserve\":null,\"incurred\":45874,\"recovery\":null},{\"claim\":\"QH-9104\",\"line\":9,\"loss_date\":\"2021-11-18\",\"status\":\"open\",\"paid\":0,\"expense_paid\":null,\"reserve\":null,\"incurred\":22045,\"recovery\":null},{\"claim\":\"QH-3001\",\"line\":10,\"loss_date\":\"2021-12-07\",\"status\":\"closed\",\"paid\":31119,\"expense_paid\":null,\"reserve\":null,\"incurred\":31119,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1810,
+   "tokensOut": 994,
+   "ms": 4279
+  },
+  "t-quarry-26": {
+   "answer": "{\"valuation_date\":\"2023-10-14\",\"claims\":[{\"claim\":\"QH-2804\",\"line\":7,\"loss_date\":\"2022-04-12\",\"status\":\"closed\",\"paid\":15938,\"expense_paid\":null,\"reserve\":null,\"incurred\":15938,\"recovery\":null},{\"claim\":\"QH-5202\",\"line\":8,\"loss_date\":\"2022-07-22\",\"status\":\"open\",\"paid\":0,\"expense_paid\":null,\"reserve\":null,\"incurred\":9825,\"recovery\":null},{\"claim\":\"QH-1505\",\"line\":9,\"loss_date\":\"2022-11-07\",\"status\":\"closed\",\"paid\":38365,\"expense_paid\":null,\"reserve\":null,\"incurred\":38365,\"recovery\":null},{\"claim\":\"QH-6301\",\"line\":10,\"loss_date\":\"2022-11-16\",\"status\":\"open\",\"paid\":3575,\"expense_paid\":null,\"reserve\":null,\"incurred\":8175,\"recovery\":null},{\"claim\":\"QH-4903\",\"line\":11,\"loss_date\":\"2022-12-22\",\"status\":\"closed\",\"paid\":2075,\"expense_paid\":null,\"reserve\":null,\"incurred\":2075,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1831,
+   "tokensOut": 1337,
+   "ms": 5650
+  },
+  "t-quarry-27": {
+   "answer": "{\"valuation_date\":\"2024-12-28\",\"claims\":[{\"claim\":\"QH-1605\",\"line\":7,\"loss_date\":\"2022-03-05\",\"status\":\"open\",\"paid\":8425,\"expense_paid\":null,\"reserve\":null,\"incurred\":8425,\"recovery\":null,\"unreadable\":[\"status\"]},{\"claim\":\"QH-4403\",\"line\":9,\"loss_date\":\"2022-03-28\",\"status\":\"open\",\"paid\":46180,\"expense_paid\":null,\"reserve\":null,\"incurred\":46180,\"recovery\":null,\"unreadable\":[\"status\"]},{\"claim\":\"QH-1102\",\"line\":10,\"loss_date\":\"2022-07-15\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":null,\"reserve\":null,\"incurred\":0,\"recovery\":null},{\"claim\":\"QH-4504\",\"line\":11,\"loss_date\":\"2022-08-23\",\"status\":\"reopened\",\"paid\":3225,\"expense_paid\":null,\"reserve\":null,\"incurred\":18430,\"recovery\":null},{\"claim\":\"QH-1001\",\"line\":12,\"loss_date\":\"2023-04-25\",\"status\":\"open\",\"paid\":9600,\"expense_paid\":null,\"reserve\":null,\"incurred\":23641,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1843,
+   "tokensOut": 1719,
+   "ms": 7610
+  },
+  "t-quarry-28": {
+   "answer": "{\"valuation_date\":\"2024-12-04\",\"claims\":[{\"claim\":\"QH-3805\",\"line\":7,\"loss_date\":\"2023-06-12\",\"status\":null,\"paid\":5500,\"expense_paid\":null,\"reserve\":null,\"incurred\":5500,\"recovery\":null,\"unreadable\":[\"status\"]},{\"claim\":\"QH-9501\",\"line\":8,\"loss_date\":\"2023-08-16\",\"status\":null,\"paid\":35218,\"expense_paid\":null,\"reserve\":null,\"incurred\":35218,\"recovery\":null,\"unreadable\":[\"status\"]},{\"claim\":\"QH-9002\",\"line\":9,\"loss_date\":\"2023-09-06\",\"status\":null,\"paid\":3425,\"expense_paid\":null,\"reserve\":null,\"incurred\":3425,\"recovery\":null,\"unreadable\":[\"status\"]},{\"claim\":\"QH-1103\",\"line\":10,\"loss_date\":\"2023-09-12\",\"status\":null,\"paid\":27733,\"expense_paid\":null,\"reserve\":null,\"incurred\":34733,\"recovery\":null,\"unreadable\":[\"status\"]},{\"claim\":\"QH-3904\",\"line\":11,\"loss_date\":\"2023-11-13\",\"status\":null,\"paid\":45093,\"expense_paid\":null,\"reserve\":null,\"incurred\":51668,\"recovery\":null,\"unreadable\":[\"status\"]}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1838,
+   "tokensOut": 1361,
+   "ms": 6041
+  },
+  "t-quarry-29": {
+   "answer": "{\"valuation_date\":\"2023-02-12\",\"claims\":[{\"claim\":\"QH-7602\",\"line\":7,\"loss_date\":\"2022-03-26\",\"status\":\"closed\",\"paid\":28487,\"expense_paid\":null,\"reserve\":null,\"incurred\":28487,\"recovery\":null},{\"claim\":\"QH-2803\",\"line\":8,\"loss_date\":\"2022-05-02\",\"status\":\"closed\",\"paid\":7925,\"expense_paid\":null,\"reserve\":null,\"incurred\":7925,\"recovery\":null},{\"claim\":\"QH-7604\",\"line\":10,\"loss_date\":\"2022-09-22\",\"status\":\"closed\",\"paid\":4175,\"expense_paid\":null,\"reserve\":null,\"incurred\":4175,\"recovery\":null},{\"claim\":\"QH-8101\",\"line\":11,\"loss_date\":\"2022-10-19\",\"status\":\"open\",\"paid\":725,\"expense_paid\":null,\"reserve\":null,\"incurred\":32810,\"recovery\":null},{\"claim\":\"QH-8405\",\"line\":12,\"loss_date\":\"2022-12-10\",\"status\":\"closed\",\"paid\":9800,\"expense_paid\":null,\"reserve\":null,\"incurred\":9800,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1833,
+   "tokensOut": 903,
+   "ms": 4187
+  },
+  "t-quarry-30": {
+   "answer": "{\"valuation_date\":\"2025-12-21\",\"claims\":[{\"claim\":\"QH-9603\",\"line\":7,\"loss_date\":\"2024-01-22\",\"status\":\"closed\",\"paid\":9500,\"expense_paid\":null,\"reserve\":null,\"incurred\":9500,\"recovery\":null},{\"claim\":\"QH-5802\",\"line\":8,\"loss_date\":\"2024-03-18\",\"status\":\"open\",\"paid\":5075,\"expense_paid\":null,\"reserve\":null,\"incurred\":50911,\"recovery\":null},{\"claim\":\"QH-3501\",\"line\":9,\"loss_date\":\"2024-06-10\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":null,\"reserve\":null,\"incurred\":0,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1753,
+   "tokensOut": 1102,
+   "ms": 4929
+  },
+  "t-quarry-31": {
+   "answer": "{\"valuation_date\":\"2026-12-17\",\"claims\":[{\"claim\":\"QH-5602\",\"line\":7,\"loss_date\":\"2025-07-20\",\"status\":\"closed\",\"paid\":40124,\"expense_paid\":null,\"reserve\":null,\"incurred\":40124,\"recovery\":null},{\"claim\":\"QH-2703\",\"line\":8,\"loss_date\":\"2025-11-14\",\"status\":\"open\",\"paid\":5800,\"expense_paid\":null,\"reserve\":null,\"incurred\":10525,\"recovery\":null},{\"claim\":\"QH-5701\",\"line\":9,\"loss_date\":\"2025-11-21\",\"status\":\"reopened\",\"paid\":0,\"expense_paid\":null,\"reserve\":5125,\"incurred\":17403,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1801,
+   "tokensOut": 1358,
+   "ms": 6595
+  },
+  "t-quarry-32": {
+   "answer": "{\"valuation_date\":\"2027-10-28\",\"claims\":[{\"claim\":\"QH-5603\",\"line\":7,\"loss_date\":\"2026-01-07\",\"status\":\"reopened\",\"paid\":30495,\"expense_paid\":null,\"reserve\":null,\"incurred\":36046,\"recovery\":null},{\"claim\":\"QH-2902\",\"line\":8,\"loss_date\":\"2026-03-26\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":null,\"reserve\":null,\"incurred\":0,\"recovery\":null},{\"claim\":\"QH-8401\",\"line\":9,\"loss_date\":\"2026-05-11\",\"status\":\"closed\",\"paid\":39093,\"expense_paid\":null,\"reserve\":null,\"incurred\":39093,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1764,
+   "tokensOut": 1145,
+   "ms": 5101
+  },
+  "t-quarry-33": {
+   "answer": "{\"valuation_date\":\"2022-06-28\",\"claims\":[{\"claim\":\"QH-9801\",\"line\":7,\"loss_date\":\"2021-01-04\",\"status\":\"open\",\"paid\":5125,\"expense_paid\":null,\"reserve\":null,\"incurred\":29833,\"recovery\":null},{\"claim\":\"QH-1003\",\"line\":9,\"loss_date\":\"2021-01-23\",\"status\":\"open\",\"paid\":27991,\"expense_paid\":null,\"reserve\":null,\"incurred\":62632,\"recovery\":null},{\"claim\":\"QH-1305\",\"line\":10,\"loss_date\":\"2021-05-05\",\"status\":\"closed\",\"paid\":950,\"expense_paid\":null,\"reserve\":null,\"incurred\":950,\"recovery\":null},{\"claim\":\"QH-3102\",\"line\":11,\"loss_date\":\"2021-07-22\",\"status\":\"open\",\"paid\":6600,\"expense_paid\":null,\"reserve\":null,\"incurred\":15600,\"recovery\":null},{\"claim\":\"QH-5704\",\"line\":12,\"loss_date\":\"2021-09-12\",\"status\":\"open\",\"paid\":6500,\"expense_paid\":null,\"reserve\":null,\"incurred\":47571,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1842,
+   "tokensOut": 1291,
+   "ms": 5599
+  },
+  "t-quarry-34": {
+   "answer": "{\"valuation_date\":\"2025-04-09\",\"claims\":[{\"claim\":\"QH-4501\",\"line\":7,\"loss_date\":\"2024-03-14\",\"status\":\"closed\",\"paid\":25770,\"expense_paid\":null,\"reserve\":null,\"incurred\":25770,\"recovery\":null},{\"claim\":\"QH-9002\",\"line\":9,\"loss_date\":\"2024-03-14\",\"status\":\"open\",\"paid\":40122,\"expense_paid\":null,\"reserve\":null,\"incurred\":70086,\"recovery\":null},{\"claim\":\"QH-7004\",\"line\":10,\"loss_date\":\"2024-04-04\",\"status\":\"reopened\",\"paid\":1686,\"expense_paid\":null,\"reserve\":null,\"incurred\":11061,\"recovery\":null},{\"claim\":\"QH-9903\",\"line\":11,\"loss_date\":\"2024-06-27\",\"status\":\"open\",\"paid\":28922,\"expense_paid\":null,\"reserve\":null,\"incurred\":29647,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1801,
+   "tokensOut": 1026,
+   "ms": 4644
+  },
+  "t-quarry-35": {
+   "answer": "{\"valuation_date\":\"2022-08-22\",\"claims\":[{\"claim\":\"QH-7501\",\"line\":7,\"loss_date\":\"2020-02-11\",\"status\":\"open\",\"paid\":34767,\"expense_paid\":null,\"reserve\":null,\"incurred\":44742,\"recovery\":null},{\"claim\":\"QH-4704\",\"line\":8,\"loss_date\":\"2020-03-07\",\"status\":\"open\",\"paid\":7175,\"expense_paid\":null,\"reserve\":null,\"incurred\":35143,\"recovery\":null},{\"claim\":\"QH-4505\",\"line\":9,\"loss_date\":\"2020-04-23\",\"status\":\"open\",\"paid\":38328,\"expense_paid\":null,\"reserve\":null,\"incurred\":41603,\"recovery\":null},{\"claim\":\"QH-1703\",\"line\":10,\"loss_date\":\"2020-12-09\",\"status\":\"closed\",\"paid\":5650,\"expense_paid\":null,\"reserve\":null,\"incurred\":5650,\"recovery\":null},{\"claim\":\"QH-8402\",\"line\":11,\"loss_date\":\"2021-05-07\",\"status\":\"open\",\"paid\":3200,\"expense_paid\":null,\"reserve\":null,\"incurred\":11275,\"recovery\":null},{\"claim\":\"QH-9106\",\"line\":13,\"loss_date\":\"2021-06-06\",\"status\":\"open\",\"paid\":6500,\"expense_paid\":null,\"reserve\":null,\"incurred\":49731,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1895,
+   "tokensOut": 1433,
+   "ms": 6237
+  },
+  "t-tidewell-01": {
+   "answer": "{\"valuation_date\":\"2022-08-14\",\"claims\":[{\"claim\":\"TW-1204\",\"line\":9,\"loss_date\":\"2021-03-03\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":575,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-4002\",\"line\":13,\"loss_date\":\"2021-06-19\",\"status\":\"reopened\",\"paid\":20260,\"expense_paid\":850,\"reserve\":5425,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-5301\",\"line\":17,\"loss_date\":\"2021-07-18\",\"status\":\"reopened\",\"paid\":0,\"expense_paid\":775,\"reserve\":15669,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-8403\",\"line\":22,\"loss_date\":\"2021-10-22\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":0,\"reserve\":0,\"incurred\":null,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1950,
+   "tokensOut": 794,
+   "ms": 4067
+  },
+  "t-tidewell-02": {
+   "answer": "{\"valuation_date\":\"2022-02-19\",\"claims\":[{\"claim\":\"TW-7702\",\"line\":9,\"loss_date\":\"2021-03-21\",\"status\":\"reopened\",\"paid\":6200,\"expense_paid\":1125,\"reserve\":3225,\"incurred\":null,\"recovery\":2500},{\"claim\":\"TW-2101\",\"line\":13,\"loss_date\":\"2021-04-05\",\"status\":\"reopened\",\"paid\":3400,\"expense_paid\":75,\"reserve\":36201,\"incurred\":null,\"recovery\":850}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1807,
+   "tokensOut": 422,
+   "ms": 1978
+  },
+  "t-tidewell-03": {
+   "answer": "{\"valuation_date\":\"2025-02-06\",\"claims\":[{\"claim\":\"TW-4606\",\"line\":9,\"loss_date\":\"2024-01-21\",\"status\":\"closed\",\"paid\":13765,\"expense_paid\":1550,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-8701\",\"line\":14,\"loss_date\":\"2024-02-26\",\"status\":\"reopened\",\"paid\":0,\"expense_paid\":1025,\"reserve\":37705,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-1007\",\"line\":18,\"loss_date\":\"2024-06-11\",\"status\":\"reopened\",\"paid\":10516,\"expense_paid\":475,\"reserve\":12831,\"incurred\":null,\"recovery\":1300},{\"claim\":\"TW-6904\",\"line\":22,\"loss_date\":\"2024-06-21\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":250,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-2202\",\"line\":26,\"loss_date\":\"2024-08-08\",\"status\":\"open\",\"paid\":8225,\"expense_paid\":0,\"reserve\":5450,\"incurred\":null,\"recovery\":1200},{\"claim\":\"TW-3703\",\"line\":30,\"loss_date\":\"2024-10-04\",\"status\":\"closed\",\"paid\":20052,\"expense_paid\":750,\"reserve\":0,\"incurred\":null,\"recovery\":6300},{\"claim\":\"TW-8205\",\"line\":34,\"loss_date\":\"2024-11-23\",\"status\":\"closed\",\"paid\":4650,\"expense_paid\":1000,\"reserve\":0,\"incurred\":null,\"recovery\":150}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 2224,
+   "tokensOut": 1091,
+   "ms": 3747
+  },
+  "t-tidewell-04": {
+   "answer": "{\"valuation_date\":\"2023-07-15\",\"claims\":[{\"claim\":\"TW-6405\",\"line\":9,\"loss_date\":\"2022-02-03\",\"status\":\"reopened\",\"paid\":0,\"expense_paid\":1175,\"reserve\":1050,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-5103\",\"line\":14,\"loss_date\":\"2022-03-25\",\"status\":\"reopened\",\"paid\":4325,\"expense_paid\":1575,\"reserve\":2975,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-4704\",\"line\":18,\"loss_date\":\"2022-05-06\",\"status\":\"open\",\"paid\":0,\"expense_paid\":1400,\"reserve\":28366,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-6201\",\"line\":22,\"loss_date\":\"2022-08-05\",\"status\":\"closed\",\"paid\":3950,\"expense_paid\":1000,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-7702\",\"line\":27,\"loss_date\":\"2022-10-27\",\"status\":\"reopened\",\"paid\":4650,\"expense_paid\":700,\"reserve\":3011,\"incurred\":null,\"recovery\":450}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 2066,
+   "tokensOut": 808,
+   "ms": 3233
+  },
+  "t-tidewell-05": {
+   "answer": "{\"valuation_date\":\"2023-09-10\",\"claims\":[{\"claim\":\"TW-3402\",\"line\":9,\"loss_date\":\"2022-02-18\",\"status\":\"closed\",\"paid\":37737,\"expense_paid\":1325,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-7203\",\"line\":13,\"loss_date\":\"2022-03-16\",\"status\":\"closed\",\"paid\":46678,\"expense_paid\":1325,\"reserve\":0,\"incurred\":null,\"recovery\":15550},{\"claim\":\"TW-8901\",\"line\":17,\"loss_date\":\"2022-04-17\",\"status\":\"open\",\"paid\":11207,\"expense_paid\":575,\"reserve\":30498,\"incurred\":null,\"recovery\":1600}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1856,
+   "tokensOut": 536,
+   "ms": 2962
+  },
+  "t-tidewell-06": {
+   "answer": "{\"valuation_date\":\"2023-03-24\",\"claims\":[{\"claim\":\"TW-9402\",\"line\":9,\"loss_date\":\"2022-02-12\",\"status\":\"closed\",\"paid\":20336,\"expense_paid\":1050,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-8804\",\"line\":13,\"loss_date\":\"2022-02-23\",\"status\":\"reopened\",\"paid\":28493,\"expense_paid\":1350,\"reserve\":2800,\"incurred\":null,\"recovery\":12600},{\"claim\":\"TW-3101\",\"line\":17,\"loss_date\":\"2022-04-15\",\"status\":\"reopened\",\"paid\":46782,\"expense_paid\":1475,\"reserve\":425,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-6903\",\"line\":21,\"loss_date\":\"2022-09-28\",\"status\":\"closed\",\"paid\":39570,\"expense_paid\":1350,\"reserve\":0,\"incurred\":null,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1956,
+   "tokensOut": 720,
+   "ms": 3579
+  },
+  "t-tidewell-07": {
+   "answer": "{\"valuation_date\":\"2024-01-03\",\"claims\":[{\"claim\":\"TW-4203\",\"line\":9,\"loss_date\":\"2023-02-15\",\"status\":\"reopened\",\"paid\":250,\"expense_paid\":0,\"reserve\":20488,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-8202\",\"line\":13,\"loss_date\":\"2023-03-10\",\"status\":\"reopened\",\"paid\":27910,\"expense_paid\":1150,\"reserve\":6350,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-7905\",\"line\":18,\"loss_date\":\"2023-07-01\",\"status\":\"open\",\"paid\":1408,\"expense_paid\":1850,\"reserve\":2450,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-1107\",\"line\":22,\"loss_date\":\"2023-08-27\",\"status\":\"open\",\"paid\":4400,\"expense_paid\":750,\"reserve\":9225,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-5404\",\"line\":27,\"loss_date\":\"2023-09-04\",\"status\":\"closed\",\"paid\":18873,\"expense_paid\":775,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-7906\",\"line\":31,\"loss_date\":\"2023-12-21\",\"status\":\"open\",\"paid\":6900,\"expense_paid\":50,\"reserve\":5792,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-6301\",\"line\":35,\"loss_date\":\"2023-12-22\",\"status\":\"closed\",\"paid\":1375,\"expense_paid\":1025,\"reserve\":0,\"incurred\":null,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 2219,
+   "tokensOut": 1263,
+   "ms": 4979
+  },
+  "t-tidewell-08": {
+   "answer": "{\"valuation_date\":\"2024-05-04\",\"claims\":[{\"claim\":\"TW-6602\",\"line\":9,\"loss_date\":\"2023-04-22\",\"status\":\"reopened\",\"paid\":29497,\"expense_paid\":1850,\"reserve\":1850,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-4701\",\"line\":13,\"loss_date\":\"2023-05-13\",\"status\":\"closed\",\"paid\":5725,\"expense_paid\":475,\"reserve\":0,\"incurred\":null,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1773,
+   "tokensOut": 388,
+   "ms": 3623
+  },
+  "t-tidewell-09": {
+   "answer": "{\"valuation_date\":\"2025-04-17\",\"claims\":[{\"claim\":\"TW-7502\",\"line\":9,\"loss_date\":\"2024-02-15\",\"status\":\"reopened\",\"paid\":9475,\"expense_paid\":2200,\"reserve\":6375,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-6104\",\"line\":13,\"loss_date\":\"2024-05-06\",\"status\":\"open\",\"paid\":11320,\"expense_paid\":1150,\"reserve\":1869,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-3406\",\"line\":17,\"loss_date\":\"2024-05-28\",\"status\":\"reopened\",\"paid\":35018,\"expense_paid\":700,\"reserve\":42037,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-3205\",\"line\":21,\"loss_date\":\"2024-07-07\",\"status\":\"open\",\"paid\":7900,\"expense_paid\":475,\"reserve\":23626,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-2303\",\"line\":25,\"loss_date\":\"2024-09-11\",\"status\":\"closed\",\"paid\":7375,\"expense_paid\":200,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-9001\",\"line\":29,\"loss_date\":\"2024-12-13\",\"status\":\"closed\",\"paid\":9750,\"expense_paid\":1050,\"reserve\":0,\"incurred\":null,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 2087,
+   "tokensOut": 760,
+   "ms": 4312
+  },
+  "t-tidewell-10": {
+   "answer": "{\"valuation_date\":\"2027-06-17\",\"claims\":[{\"claim\":\"TW-5805\",\"line\":9,\"loss_date\":\"2026-02-24\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":575,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-2401\",\"line\":14,\"loss_date\":\"2026-03-13\",\"status\":\"reopened\",\"paid\":0,\"expense_paid\":225,\"reserve\":5675,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-5203\",\"line\":18,\"loss_date\":\"2026-05-14\",\"status\":\"closed\",\"paid\":19123,\"expense_paid\":2000,\"reserve\":0,\"incurred\":null,\"recovery\":8750},{\"claim\":\"TW-1304\",\"line\":22,\"loss_date\":\"2026-10-11\",\"status\":\"reopened\",\"paid\":2409,\"expense_paid\":1900,\"reserve\":17252,\"incurred\":null,\"recovery\":900},{\"claim\":\"TW-8902\",\"line\":26,\"loss_date\":\"2026-10-28\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":2150,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-5206\",\"line\":31,\"loss_date\":\"2026-12-15\",\"status\":\"closed\",\"paid\":6250,\"expense_paid\":725,\"reserve\":0,\"incurred\":null,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 2161,
+   "tokensOut": 1051,
+   "ms": 5006
+  },
+  "t-tidewell-11": {
+   "answer": "{\"valuation_date\":\"2027-09-27\",\"claims\":[{\"claim\":\"TW-7301\",\"line\":9,\"loss_date\":\"2026-03-20\",\"status\":\"reopened\",\"paid\":0,\"expense_paid\":325,\"reserve\":47809,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-4605\",\"line\":13,\"loss_date\":\"2026-04-05\",\"status\":\"reopened\",\"paid\":38438,\"expense_paid\":275,\"reserve\":75,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-1807\",\"line\":17,\"loss_date\":\"2026-05-06\",\"status\":\"closed\",\"paid\":8925,\"expense_paid\":1400,\"reserve\":0,\"incurred\":null,\"recovery\":3350},{\"claim\":\"TW-4102\",\"line\":21,\"loss_date\":\"2026-06-14\",\"status\":\"reopened\",\"paid\":0,\"expense_paid\":175,\"reserve\":4256,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-3706\",\"line\":26,\"loss_date\":\"2026-06-17\",\"status\":\"closed\",\"paid\":38563,\"expense_paid\":1900,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-4904\",\"line\":31,\"loss_date\":\"2026-08-08\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":1825,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-2603\",\"line\":35,\"loss_date\":\"2026-09-27\",\"status\":\"reopened\",\"paid\":42788,\"expense_paid\":775,\"reserve\":22158,\"incurred\":null,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 2249,
+   "tokensOut": 1019,
+   "ms": 3923
+  },
+  "t-tidewell-12": {
+   "answer": "{\"valuation_date\":\"2023-05-26\",\"claims\":[]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1623,
+   "tokensOut": 81,
+   "ms": 1757
+  },
+  "t-tidewell-13": {
+   "answer": "{\"valuation_date\":\"2026-01-09\",\"claims\":[{\"claim\":\"TW-5103\",\"line\":9,\"loss_date\":\"2025-01-12\",\"status\":\"closed\",\"paid\":5034,\"expense_paid\":1950,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-7705\",\"line\":13,\"loss_date\":\"2025-03-13\",\"status\":\"closed\",\"paid\":38583,\"expense_paid\":1075,\"reserve\":0,\"incurred\":null,\"recovery\":5200},{\"claim\":\"TW-7802\",\"line\":17,\"loss_date\":\"2025-06-04\",\"status\":\"reopened\",\"paid\":4225,\"expense_paid\":0,\"reserve\":5075,\"incurred\":null,\"recovery\":1400},{\"claim\":\"TW-2404\",\"line\":22,\"loss_date\":\"2025-06-20\",\"status\":\"closed\",\"paid\":6250,\"expense_paid\":2100,\"reserve\":0,\"incurred\":null,\"recovery\":2200},{\"claim\":\"TW-9801\",\"line\":27,\"loss_date\":\"2025-07-08\",\"status\":\"closed\",\"paid\":27272,\"expense_paid\":100,\"reserve\":0,\"incurred\":null,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 2075,
+   "tokensOut": 820,
+   "ms": 3077
+  },
+  "t-tidewell-14": {
+   "answer": "{\"valuation_date\":\"2022-03-04\",\"claims\":[{\"claim\":\"TW-5202\",\"line\":9,\"loss_date\":\"2020-07-05\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":1125,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-7501\",\"line\":14,\"loss_date\":\"2020-11-04\",\"status\":\"reopened\",\"paid\":10039,\"expense_paid\":1475,\"reserve\":1700,\"incurred\":null,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1816,
+   "tokensOut": 470,
+   "ms": 2342
+  },
+  "t-tidewell-15": {
+   "answer": "{\"valuation_date\":\"2024-08-27\",\"claims\":[{\"claim\":\"TW-2901\",\"line\":9,\"loss_date\":\"2023-07-04\",\"status\":\"reopened\",\"paid\":39662,\"expense_paid\":525,\"reserve\":7325,\"incurred\":null,\"recovery\":4800},{\"claim\":\"TW-7304\",\"line\":13,\"loss_date\":\"2023-07-18\",\"status\":\"closed\",\"paid\":4125,\"expense_paid\":1100,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-4602\",\"line\":17,\"loss_date\":\"2023-09-09\",\"status\":\"closed\",\"paid\":2425,\"expense_paid\":1025,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-5703\",\"line\":21,\"loss_date\":\"2023-12-16\",\"status\":\"reopened\",\"paid\":9650,\"expense_paid\":400,\"reserve\":20292,\"incurred\":null,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1949,
+   "tokensOut": 739,
+   "ms": 3233
+  },
+  "t-tidewell-16": {
+   "answer": "{\"valuation_date\":\"2024-10-16\",\"claims\":[{\"claim\":\"TW-6203\",\"line\":9,\"loss_date\":\"2022-10-06\",\"status\":\"open\",\"paid\":0,\"expense_paid\":0,\"reserve\":32194,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-7302\",\"line\":13,\"loss_date\":\"2023-01-10\",\"status\":\"reopened\",\"paid\":27492,\"expense_paid\":0,\"reserve\":5875,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-3504\",\"line\":17,\"loss_date\":\"2023-02-20\",\"status\":\"open\",\"paid\":15787,\"expense_paid\":1275,\"reserve\":36782,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-9105\",\"line\":21,\"loss_date\":\"2023-05-26\",\"status\":\"closed\",\"paid\":25870,\"expense_paid\":925,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-6201\",\"line\":26,\"loss_date\":\"2023-08-08\",\"status\":\"closed\",\"paid\":375,\"expense_paid\":550,\"reserve\":0,\"incurred\":null,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 2022,
+   "tokensOut": 742,
+   "ms": 2920
+  },
+  "t-tidewell-17": {
+   "answer": "{\"valuation_date\":\"2022-03-03\",\"claims\":[{\"claim\":\"TW-8905\",\"line\":9,\"loss_date\":\"2020-08-06\",\"status\":\"open\",\"paid\":18011,\"expense_paid\":0,\"reserve\":8325,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-6204\",\"line\":13,\"loss_date\":\"2021-04-11\",\"status\":\"closed\",\"paid\":3975,\"expense_paid\":2175,\"reserve\":0,\"incurred\":null,\"recovery\":900},{\"claim\":\"TW-9502\",\"line\":17,\"loss_date\":\"2021-07-21\",\"status\":\"reopened\",\"paid\":39653,\"expense_paid\":300,\"reserve\":13257,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-2203\",\"line\":21,\"loss_date\":\"2021-08-28\",\"status\":\"closed\",\"paid\":4625,\"expense_paid\":50,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-8001\",\"line\":25,\"loss_date\":\"2021-11-10\",\"status\":\"closed\",\"paid\":0,\"expense_paid\":525,\"reserve\":0,\"incurred\":null,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 2024,
+   "tokensOut": 749,
+   "ms": 3450
+  },
+  "t-tidewell-18": {
+   "answer": "{\"valuation_date\":\"2026-12-14\",\"claims\":[{\"claim\":\"TW-7401\",\"line\":9,\"loss_date\":\"2025-02-17\",\"status\":\"closed\",\"paid\":8925,\"expense_paid\":1050,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-1902\",\"line\":13,\"loss_date\":\"2025-08-24\",\"status\":\"reopened\",\"paid\":3900,\"expense_paid\":1925,\"reserve\":6525,\"incurred\":null,\"recovery\":null}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1800,
+   "tokensOut": 645,
+   "ms": 3905
+  },
+  "t-tidewell-19": {
+   "answer": "{\"valuation_date\":\"2023-01-10\",\"claims\":[{\"claim\":\"TW-6704\",\"line\":9,\"loss_date\":\"2022-01-04\",\"status\":\"reopened\",\"paid\":6625,\"expense_paid\":1600,\"reserve\":9000,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-7201\",\"line\":13,\"loss_date\":\"2022-03-09\",\"status\":\"open\",\"paid\":43611,\"expense_paid\":575,\"reserve\":4950,\"incurred\":null,\"recovery\":1850},{\"claim\":\"TW-3303\",\"line\":17,\"loss_date\":\"2022-10-22\",\"status\":\"closed\",\"paid\":36306,\"expense_paid\":1825,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-3602\",\"line\":21,\"loss_date\":\"2022-12-24\",\"status\":\"closed\",\"paid\":6600,\"expense_paid\":0,\"reserve\":0,\"incurred\":null,\"recovery\":2100}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 1948,
+   "tokensOut": 705,
+   "ms": 2838
+  },
+  "t-tidewell-20": {
+   "answer": "{\"valuation_date\":\"2022-11-26\",\"claims\":[{\"claim\":\"TW-3807\",\"line\":9,\"loss_date\":\"2021-01-26\",\"status\":\"open\",\"paid\":9400,\"expense_paid\":2125,\"reserve\":2925,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-8502\",\"line\":13,\"loss_date\":\"2021-03-04\",\"status\":\"closed\",\"paid\":3246,\"expense_paid\":0,\"reserve\":0,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-3703\",\"line\":17,\"loss_date\":\"2021-03-04\",\"status\":\"reopened\",\"paid\":20026,\"expense_paid\":500,\"reserve\":9300,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-3604\",\"line\":21,\"loss_date\":\"2021-03-08\",\"status\":\"reopened\",\"paid\":21648,\"expense_paid\":925,\"reserve\":825,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-2506\",\"line\":25,\"loss_date\":\"2021-05-17\",\"status\":\"open\",\"paid\":20283,\"expense_paid\":550,\"reserve\":40032,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-9605\",\"line\":29,\"loss_date\":\"2021-09-01\",\"status\":\"open\",\"paid\":0,\"expense_paid\":1300,\"reserve\":3950,\"incurred\":null,\"recovery\":null},{\"claim\":\"TW-5201\",\"line\":34,\"loss_date\":\"2021-12-26\",\"status\":\"reopened\",\"paid\":16358,\"expense_paid\":500,\"reserve\":46292,\"incurred\":null,\"recovery\":7750}]}",
+   "model": "claude-haiku-5-5",
+   "tokensIn": 2213,
+   "tokensOut": 1085,
+   "ms": 4246
+  }
+ }
+}
