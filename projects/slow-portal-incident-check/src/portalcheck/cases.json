@@ -1,0 +1,108 @@
+{
+ "halfhours": {
+ "tue-0900": {
+  "what": "orders answers slowly since 15 minutes before",
+  "start": "Tue 09:00",
+  "incident": true,
+  "origin": "orders",
+  "inject": [
+   {
+    "service": "orders",
+    "from": -15,
+    "to": 30,
+    "slow": 0.25,
+    "ms": 3500
+   }
+  ],
+  "label": "Tuesday, 9:00 to 9:30 am"
+ },
+ "tue-1400": {
+  "what": "a spike that is over",
+  "start": "Tue 14:00",
+  "incident": false,
+  "origin": null,
+  "inject": [
+   {
+    "service": "balances",
+    "from": 8,
+    "to": 14,
+    "errors": 0.9
+   }
+  ],
+  "label": "Tuesday, 2:00 to 2:30 pm"
+ },
+ "wed-1100": {
+  "what": "a slow leak",
+  "start": "Wed 11:00",
+  "incident": true,
+  "origin": "sign-in",
+  "inject": [
+   {
+    "service": "sign-in",
+    "from": -600,
+    "to": 30,
+    "errors": 0.009
+   }
+  ],
+  "label": "Wednesday, 11:00 to 11:30 am"
+ },
+ "thu-0300": {
+  "what": "3 errors of 10 at night",
+  "start": "Thu 03:00",
+  "incident": false,
+  "origin": null,
+  "inject": [
+   {
+    "service": "sign-in",
+    "from": 0,
+    "to": 30,
+    "exact": 3
+   }
+  ],
+  "traces": 10,
+  "label": "Thursday, 3:00 to 3:30 am"
+ }
+},
+ "scored": [
+  {"what": "orders answers slowly since 15 minutes before", "start": "Tue 09:00", "incident": true, "origin": "orders", "inject": [{"service": "orders", "from": -15, "to": 30, "slow": 0.25, "ms": 3500}]},
+  {"what": "orders answers slowly for an hour", "start": "Tue 09:00", "incident": true, "origin": "orders", "inject": [{"service": "orders", "from": -60, "to": 30, "slow": 0.4, "ms": 3500}]},
+  {"what": "orders fails 3 in 10", "start": "Tue 09:00", "incident": true, "origin": "orders", "inject": [{"service": "orders", "from": -20, "to": 30, "errors": 0.3}]},
+  {"what": "balances fails 3 in 10", "start": "Tue 09:00", "incident": true, "origin": "balances", "inject": [{"service": "balances", "from": -20, "to": 30, "errors": 0.3}]},
+  {"what": "balances answers slowly", "start": "Tue 09:00", "incident": true, "origin": "balances", "inject": [{"service": "balances", "from": -30, "to": 30, "slow": 0.3, "ms": 2500}]},
+  {"what": "sign-in fails 2 in 10", "start": "Tue 09:00", "incident": true, "origin": "sign-in", "inject": [{"service": "sign-in", "from": -15, "to": 30, "errors": 0.2}]},
+  {"what": "sign-in leaks 9 in 1000 for ten hours", "start": "Tue 09:00", "incident": true, "origin": "sign-in", "inject": [{"service": "sign-in", "from": -600, "to": 30, "errors": 0.009}]},
+  {"what": "sign-in leaks 12 in 1000 for seven hours", "start": "Tue 09:00", "incident": true, "origin": "sign-in", "inject": [{"service": "sign-in", "from": -420, "to": 30, "errors": 0.012}]},
+  {"what": "documents answers slowly", "start": "Tue 09:00", "incident": true, "origin": "documents", "inject": [{"service": "documents", "from": -40, "to": 30, "slow": 0.3, "ms": 5000}]},
+  {"what": "documents fails 1 in 4", "start": "Tue 09:00", "incident": true, "origin": "documents", "inject": [{"service": "documents", "from": -25, "to": 30, "errors": 0.25}]},
+  {"what": "the portal itself fails 1 in 10", "start": "Tue 09:00", "incident": true, "origin": "portal", "inject": [{"service": "portal", "from": -45, "to": 30, "errors": 0.1}]},
+  {"what": "the portal itself is slow", "start": "Tue 09:00", "incident": true, "origin": "portal", "inject": [{"service": "portal", "from": -30, "to": 30, "slow": 0.2, "ms": 3000}]},
+  {"what": "orders slow for 1 in 10, for six hours", "start": "Tue 09:00", "incident": true, "origin": "orders", "inject": [{"service": "orders", "from": -360, "to": 30, "slow": 0.1, "ms": 3500}]},
+  {"what": "balances fails 5 in 100 for seven hours", "start": "Tue 09:00", "incident": true, "origin": "balances", "inject": [{"service": "balances", "from": -400, "to": 30, "errors": 0.05}]},
+  {"what": "sign-in answers nobody at 3 AM for 50 minutes", "start": "Thu 03:00", "incident": true, "origin": "sign-in", "inject": [{"service": "sign-in", "from": -20, "to": 30, "errors": 1.0}]},
+  {"what": "balances began failing half its requests 8 minutes ago", "start": "Tue 09:00", "incident": true, "origin": "balances", "inject": [{"service": "balances", "from": 22, "to": 30, "errors": 0.5}]},
+  {"what": "orders began to crawl 4 minutes ago", "start": "Tue 09:00", "incident": true, "origin": "orders", "inject": [{"service": "orders", "from": 26, "to": 30, "slow": 0.5, "ms": 3500}]},
+  {"what": "documents leaks 8 in 100 for ten hours", "start": "Tue 09:00", "incident": true, "origin": "documents", "inject": [{"service": "documents", "from": -600, "to": 30, "errors": 0.08}]},
+  {"what": "balances slow for 8 in 100, for eight hours", "start": "Tue 09:00", "incident": true, "origin": "balances", "inject": [{"service": "balances", "from": -500, "to": 30, "slow": 0.08, "ms": 2000}]},
+  {"what": "the portal leaks 4 in 100 for seven hours", "start": "Tue 09:00", "incident": true, "origin": "portal", "inject": [{"service": "portal", "from": -420, "to": 30, "errors": 0.04}]},
+  {"what": "an ordinary morning", "start": "Tue 09:00", "incident": false, "origin": null, "inject": []},
+  {"what": "another ordinary morning", "start": "Tue 09:00", "incident": false, "origin": null, "inject": []},
+  {"what": "an ordinary night", "start": "Thu 03:00", "incident": false, "origin": null, "inject": []},
+  {"what": "an ordinary evening", "start": "Tue 19:00", "incident": false, "origin": null, "inject": []},
+  {"what": "balances fails hard for 6 minutes, then recovers", "start": "Tue 09:00", "incident": false, "origin": null, "inject": [{"service": "balances", "from": 8, "to": 14, "errors": 0.9}]},
+  {"what": "sign-in fails for 4 minutes, then recovers", "start": "Tue 09:00", "incident": false, "origin": null, "inject": [{"service": "sign-in", "from": 2, "to": 6, "errors": 0.8}]},
+  {"what": "orders crawls for 5 minutes, then recovers", "start": "Tue 09:00", "incident": false, "origin": null, "inject": [{"service": "orders", "from": 5, "to": 10, "slow": 0.9, "ms": 3500}]},
+  {"what": "documents has a one minute blip", "start": "Tue 09:00", "incident": false, "origin": null, "inject": [{"service": "documents", "from": 12, "to": 13, "errors": 0.5}]},
+  {"what": "3 of 10 sign-in requests fail at 3 AM", "start": "Thu 03:00", "incident": false, "origin": null, "inject": [{"service": "sign-in", "from": 0, "to": 30, "exact": 3}], "traces": 10},
+  {"what": "2 of 6 document requests fail at night", "start": "Thu 03:00", "incident": false, "origin": null, "inject": [{"service": "documents", "from": 0, "to": 30, "exact": 2}], "traces": 6, "only": "documents"},
+  {"what": "4 balance requests fail at night", "start": "Thu 03:00", "incident": false, "origin": null, "inject": [{"service": "balances", "from": 0, "to": 30, "exact": 4}]},
+  {"what": "sign-in fails 8 in 10000, inside its allowance", "start": "Tue 09:00", "incident": false, "origin": null, "inject": [{"service": "sign-in", "from": -600, "to": 30, "errors": 0.0008}]},
+  {"what": "documents fails 8 in 1000, inside its allowance", "start": "Tue 09:00", "incident": false, "origin": null, "inject": [{"service": "documents", "from": -600, "to": 30, "errors": 0.008}]},
+  {"what": "the portal uses its allowance twice too fast: a ticket, not a page", "start": "Tue 09:00", "incident": false, "origin": null, "inject": [{"service": "portal", "from": -1000, "to": 30, "errors": 0.009}]},
+  {"what": "balances uses its allowance twice too fast: a ticket, not a page", "start": "Tue 09:00", "incident": false, "origin": null, "inject": [{"service": "balances", "from": -800, "to": 30, "errors": 0.01}]},
+  {"what": "balances failed hard two hours ago", "start": "Tue 09:00", "incident": false, "origin": null, "inject": [{"service": "balances", "from": -150, "to": -135, "errors": 0.8}]},
+  {"what": "a sign-in leak that was fixed an hour ago", "start": "Tue 09:00", "incident": false, "origin": null, "inject": [{"service": "sign-in", "from": -600, "to": -60, "errors": 0.01}]},
+  {"what": "the portal blipped just before this half hour", "start": "Tue 09:00", "incident": false, "origin": null, "inject": [{"service": "portal", "from": -33, "to": -30, "errors": 0.6}]},
+  {"what": "orders is slower but inside every limit", "start": "Tue 09:00", "incident": false, "origin": null, "inject": [{"service": "orders", "from": -60, "to": 30, "slow": 0.25, "ms": 900}]},
+  {"what": "2 of 10 portal pages fail at 3 AM", "start": "Thu 03:00", "incident": false, "origin": null, "inject": [{"service": "portal", "from": 0, "to": 30, "exact": 2}], "traces": 10}
+ ]
+}
