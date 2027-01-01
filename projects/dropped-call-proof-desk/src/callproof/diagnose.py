@@ -20,6 +20,8 @@ OWNERS = {"carrier": "The carrier", "firewall": "Our firewall", "sbc": "Our SBC"
 
 NEED_OUTSIDE = "A capture from outside the firewall, taken while the call fails."
 NEED_SBC = "A capture from the SBC, taken while the call fails."
+NEED_AUDIO = {"outside": "A capture from outside the firewall that also holds the audio (RTP), not only SIP.",
+              "sbc": "A capture from the SBC that also holds the audio (RTP), not only SIP."}
 NEED_RECORD = "The Amazon Connect contact record of this call."
 NEED_FLOW = "The contact flow log of this call."
 
@@ -137,6 +139,16 @@ class Case:
     @cached_property
     def has_audio(self) -> bool:
         return any(streams for way in self.sound.values() for streams in way.values())
+
+    @property
+    def deaf(self) -> list[str]:
+        """Capture points that hold the call's messages and no audio, while the other point has audio."""
+        seen = {"outside": self.leg.at_outside, "sbc": self.leg.at_sbc}
+        return [p for p, there in seen.items() if there and self.has_audio and self.heard("in", p) is None]
+
+    def need_audio(self, point: str) -> str:
+        whole = NEED_OUTSIDE if point == "outside" else NEED_SBC
+        return NEED_AUDIO[point] if point in self.deaf else whole
 
     @cached_property
     def record(self) -> dict | None:
@@ -402,12 +414,12 @@ class Case:
                            proposal={"audio_port": port})
         if inside == 0 and (self.heard("out", "sbc") or 0) > 50:
             if private and not outside:
-                return Finding("audio_private_address", "sbc", "proven" if self.leg.at_outside else "likely",
+                return Finding("audio_private_address", "sbc", "likely" if outside is None else "proven",
                                "Our SBC asked for audio at an address the carrier cannot reach",
                                [f"Our answer says: send audio to {ours[0]}. That is a private address.",
                                 "No audio packet from the carrier is in the files."],
                                "Put the public address in the media line (SDP) on this trunk of the SBC.",
-                               [] if self.leg.at_outside else [NEED_OUTSIDE], [_row(self.leg, self.our_media)], "c=")
+                               [self.need_audio("outside")] if outside is None else [], [_row(self.leg, self.our_media)], "c=")
             if outside == 0:
                 return Finding("audio_never_sent", "carrier", "proven", "The carrier sent no audio",
                                [f"We asked for audio at {ours[0]} port {port}." if ours else "",
@@ -415,8 +427,9 @@ class Case:
                                "Send the carrier the Call-ID and the address and port we gave.", mark=mark)
             return Finding("audio_missing", "unknown", "open", "The caller's audio is missing: carrier or firewall",
                            [f"The SBC sent {self.heard('out', 'sbc'):,} audio packets and received none on port {port}.",
-                            "From the SBC alone nobody can tell where the other half went."], "Change nothing yet.",
-                           [NEED_OUTSIDE, *([] if self.has_firewall else ["The firewall log of that time."])], mark)
+                            *(["The outside capture holds no audio, so it cannot show where the other half went."] if self.deaf else
+                              ["From the SBC alone nobody can tell where the other half went."])], "Change nothing yet.",
+                           [self.need_audio("outside"), *([] if self.has_firewall else ["The firewall log of that time."])], mark)
         sent, left = self.heard("out", "sbc"), self.heard("out", "outside")
         if sent and left == 0:
             return Finding("audio_blocked_out", "firewall", "proven", "Our firewall stopped our audio on the way out",
@@ -506,6 +519,11 @@ class Case:
                     "Raise the UDP flood limit for the carrier's media address." if flood
                     else "Look at the firewall's rate limits and its load at that time.",
                     mark=mark, proposal={"udp_flood_pps": True} if flood else {})
+            if before is None and way == "out":
+                return Finding("loss_unplaced", "unknown", "open", "Audio is missing: our firewall or our SBC",
+                               [f"{after:g}% of our audio was missing outside the firewall.",
+                                "Without the audio at the SBC nobody can tell where it was lost."],
+                               "Change nothing yet.", [self.need_audio("sbc")], mark)
             if before is None:
                 flood = [r for r in self.refusals if "flood" in r.reason.lower()]
                 return Finding("loss_unplaced", "firewall" if flood else "unknown", "likely" if flood else "open",
@@ -514,7 +532,7 @@ class Case:
                                [f"{after:g}% of the caller's audio did not reach the SBC.",
                                 *([f'The firewall log says: "{flood[0].line.split(" ", 2)[-1]}"'] if flood else
                                   ["From the SBC alone nobody can tell where it was lost."])],
-                               "Change nothing yet.", [NEED_OUTSIDE], mark)
+                               "Change nothing yet.", [self.need_audio("outside")], mark)
             if way == "in":
                 return Finding("loss_before_edge", "carrier", "proven", "The audio was already broken when it came to us",
                                [f"{before:g}% of the caller's audio was missing at the outside of our firewall."],
@@ -529,6 +547,12 @@ class Case:
         if not self.has_audio:
             missing.append("No audio packets are in the files, so sound was not checked.")
         who = f"The caller hung up after {self.lasted()}, as people do." if self.byes else "The files do not hold the end of the call."
+        if self.deaf and self.byes:
+            place = "outside" if self.deaf == ["outside"] else "SBC"
+            return Finding("sound_half_checked", "unknown", "open", "No fault found, but the sound was checked on one side only",
+                           [who if self.caller_ended else f"The call ended after {self.lasted()}.",
+                            f"The {place} capture holds no audio. It was probably filtered to SIP."],
+                           "Change nothing yet.", [NEED_AUDIO[self.deaf[0]]])
         if self.leg.at_outside and not self.leg.at_sbc:
             return Finding("one_side_only", "unknown", "open", "Nothing wrong outside the firewall",
                            [who, *missing, "What happened behind the firewall is not in the files."], "Change nothing yet.",
@@ -601,7 +625,9 @@ class Case:
             names = {"outside": "outside the firewall", "sbc": "at the SBC"}
             text = ", ".join(f"{n:,} packets {names[p]}" + (f" ({self.loss(way, p):g}% lost)" if n else "") for p, n in points)
             broken = any(n == 0 or (self.loss(way, p) or 0) >= LOSS_LIMIT for p, n in points)
-            add(ask, "bad" if broken else "ok", text)
+            end = "sbc" if way == "in" else "outside"
+            arrived = end in dict(points)
+            add(ask, "bad" if broken else "ok" if arrived else "unknown", text + ("" if arrived else f", not recorded {names[end]}"))
         if self.byes:
             event, who = self.byes[0]
             name = {"carrier": "The carrier side", "us": "Our SBC", "connect": "The Amazon Connect side"}[who]

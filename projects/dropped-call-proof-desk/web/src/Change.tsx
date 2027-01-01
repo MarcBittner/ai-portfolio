@@ -15,7 +15,7 @@ export function Change({ form, setForm, review, stale, busy, error, onReplay, on
   return (
     <section className="change" id="change">
       <h2>Try the change before you make it</h2>
-      <p>These are the settings of today. Change one and the six calls are simulated again from the first packet, then judged by the same rules.</p>
+      <p>The form starts with the settings of today. Change one and the six calls are simulated again from the first packet, then judged by the same rules.</p>
       <form onSubmit={(e) => { e.preventDefault(); onReplay(); }}>
         <div className="fields">
           <label><b>Carrier addresses that may reach SIP</b><small>Firewall. The carrier publishes 198.51.100.16/28</small>
@@ -43,12 +43,12 @@ export function Change({ form, setForm, review, stale, busy, error, onReplay, on
           {review.stops.length > 0 && <ul>{review.stops.map((s) => <li key={s}>{s}</li>)}</ul>}
           {review.rest.length > 0 && <p>{review.rest.join(" ")}</p>}
           <div className="scroll">
-            <table>
+            <table className="outcome">
               <thead><tr><th>Ticket</th><th>Today</th>{review.state !== "none" && <><th>With your change</th><th>Result</th></>}</tr></thead>
               <tbody>{review.tickets.map((t) => (
                 <tr key={t.id}>
                   <td>{review.state === "none" ? t.title : <button type="button" className="link" onClick={() => onOpen(t.id)}>{t.title}</button>}</td>
-                  <td>{t.before.title}</td>{review.state !== "none" && <><td>{t.after.title}</td><td><span className={`result ${t.result}`}>{RESULT[t.result]}</span></td></>}
+                  <td data-label="Today">{t.before.title}</td>{review.state !== "none" && <><td data-label="With your change">{t.after.title}</td><td><span className={`result ${t.result}`}>{RESULT[t.result]}</span></td></>}
                 </tr>))}</tbody>
             </table>
           </div>

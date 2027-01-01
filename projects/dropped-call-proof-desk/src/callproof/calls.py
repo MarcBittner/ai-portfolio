@@ -178,6 +178,8 @@ def audio(scene: Scene, d: Dialog, start: float, end: float) -> dict[str, dict[s
         if not view:
             continue
         near = [s for s in view.streams if s.times[0] + shift < end + 2 and s.times[-1] + shift > start - 2]
+        if not near:
+            continue  # a capture filtered to SIP says nothing about sound
         # Media can leave by another of our addresses than SIP, so the far end is enough to tell them apart.
         out["in"][name] = [s for s in near if s.dport in ports and (s.dst == our or is_private(s.dst))]
         out["out"][name] = [s for s in near if s.sport in ports and (s.src == our or is_private(s.src))]

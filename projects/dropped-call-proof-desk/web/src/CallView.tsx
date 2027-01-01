@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Call } from "./types";
-import { STATUS, arrow, clock, group, lines } from "./view";
+import { STATUS, arrow, clock, group, lines, seenBy } from "./view";
 
 export function Tag({ owner, status, name }: { owner: string; status: Call["verdict"]["status"]; name: string }) {
   return <span className={`tag ${status} ${owner}`}>{name}</span>;
@@ -42,13 +42,14 @@ function Ladder({ call }: { call: Call }) {
           {call.clock
             ? `Both captures are on one time line. The outside clock was ${Math.abs(call.clock.offset).toFixed(2)} s ${call.clock.offset < 0 ? "ahead" : "behind"} and has been corrected.`
             : `Only the ${call.seen.sbc ? "SBC" : "outside"} capture holds this call. The dotted part of each line was not recorded.`}{" "}
-          Press a line to read it.
+          Times count from the first message. Press a line to read it.
         </p>
         <div className="lanes" aria-hidden="true"><span /><div>{LANES.map((l, n) => <b key={l} style={{ left: `${(n * 100) / 3}%` }}>{l}</b>)}</div></div>
         <ol className="ladder">
           {groups.map((g) => {
             const r = g.first;
-            const a = arrow(r, call.seen);
+            const seen = seenBy(call, r);
+            const a = arrow(r, seen);
             const low = Math.min(a.from, a.to) / 3;
             const wide = Math.abs(a.to - a.from) / 3;
             const hit = g.rows.some((x) => marked.has(x.id));
@@ -62,7 +63,7 @@ function Ladder({ call }: { call: Call }) {
                   <time>{clock(r.t)}</time>
                   <span className="track">
                     {!a.known && <i className="dots" style={{ left: 0, width: "33.3%" }} />}
-                    {!a.known && call.seen.outside && <i className="dots" style={{ left: "33.3%", width: "33.3%" }} />}
+                    {!a.known && seen.outside && <i className="dots" style={{ left: "33.3%", width: "33.3%" }} />}
                     <i className={`arrow ${a.to > a.from ? "right" : "left"}`} style={{ left: `${low * 100}%`, width: `${wide * 100}%` }} />
                     {a.stopped && <em aria-hidden="true">✕</em>}
                     <span className="what">{r.label}{count}{a.stopped ? ", stopped at the firewall" : ""}{gone ? ": none" : ""}</span>
@@ -79,7 +80,7 @@ function Ladder({ call }: { call: Call }) {
           {open.first.leg === "audio" ? <AudioFacts call={call} way={open.first.in ? "in" : "out"} /> : (
             <>
               <p className="quiet">{open.first.src} to {open.first.dst}<br />{open.first.at}</p>
-              {open.rows.length > 1 && <p className="quiet">Sent at {open.rows.map((r) => clock(r.t)).join(", ")}</p>}
+              {open.rows.length > 1 && <p className="quiet">Sent, counted from the first message: {open.rows.map((r) => clock(r.t)).join(", ")}</p>}
               <pre tabIndex={0}>{lines(open.first.raw, call.verdict.header).map((l, n) => <span key={n} className={l.hit ? "mark" : ""}>{l.text + "\n"}</span>)}</pre>
             </>
           )}
@@ -113,7 +114,7 @@ function AudioFacts({ call, way }: { call: Call; way: "in" | "out" }) {
   );
 }
 
-export function CallView({ call, actions, evidence }: { call: Call; actions?: React.ReactNode; evidence?: React.ReactNode }) {
+export function CallView({ call, actions, evidence, simulated }: { call: Call; simulated?: boolean; actions?: React.ReactNode; evidence?: React.ReactNode }) {
   const v = call.verdict;
   return (
     <>
@@ -135,10 +136,10 @@ export function CallView({ call, actions, evidence }: { call: Call; actions?: Re
         )}
       </section>
       {evidence}
-      <div className="papers">
+      {simulated ? <p className="quiet">This is the call simulated with your change. Tickets and notes belong to the recorded call.</p> : <div className="papers">
         <CopyText label={call.paper.title} text={call.paper.text} />
         <CopyText label="Note for the service desk" text={call.note} />
-      </div>
+      </div>}
       <Ladder key={call.call_id + v.rule + call.seen.outside + call.seen.sbc} call={call} />
       <section>
         <h3>What was checked</h3>

@@ -244,3 +244,14 @@ def test_caller_who_gives_up_while_it_rings_is_no_fault():
     pair.came(20, sip("CANCEL sip:x SIP/2.0", "1 CANCEL"))
     pair.went(20.1, sip("SIP/2.0 487 Request Terminated", "1 INVITE"))
     assert short(verdict(pair)) == ("caller_gave_up", "none", "clean")
+
+
+def test_lost_audio_of_ours_seen_from_outside_only_is_called_ours():
+    pair = Pair()
+    pair.answer()
+    pair.audio(3, 500, "in")
+    pair.audio(3, 500, "out", lose=range(0, 500, 10))
+    pair.bye_from_carrier(14)
+    v = verdict(pair, leave="s")["verdict"]
+    assert v["rule"] == "loss_unplaced" and v["owner"] == "unknown"
+    assert "our audio" in " ".join(v["why"]) and "SBC" in v["need"][0]

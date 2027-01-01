@@ -87,7 +87,7 @@ export function App() {
         <span key={kind}>
           <label><input type="checkbox" checked={!left.includes(kind)}
             onChange={(e) => setLeft(e.target.checked ? left.filter((k) => k !== kind) : [...left, kind])} /> {label}</label>
-          <a href={evidencePath(ticket.id, kind)} download aria-label={`Download: ${label}`}>Download</a>
+          {!withChange && <a href={evidencePath(ticket.id, kind)} download aria-label={`Download: ${label}`}>Download</a>}
         </span>
       ))}
     </fieldset>
@@ -100,7 +100,8 @@ export function App() {
           <h1>Who dropped the call?</h1>
           <p>For the engineer who runs the phones. Six tickets say “the call dropped”, and every system gives its own story.
             This desk compares packet captures from both sides of your firewall and names the owner, with proof.</p>
-          <p className="quiet">Dropped call proof desk. All calls, offices and numbers are invented.</p>
+          <p><b>Press a ticket to read its proof. Then put the repair in the form and replay the calls.</b></p>
+          <p className="quiet">Dropped call proof desk. All calls, offices and numbers are invented. In this sample company the calls reach Amazon Connect through its own SBC.</p>
         </div>
         <nav aria-label="Screens">
           <button type="button" aria-pressed={!own} onClick={() => go(id ?? "refresh")}>Six tickets</button>
@@ -140,7 +141,7 @@ export function App() {
               {callError && <p className="error" role="alert">{callError}</p>}
               {!call && !callError && <p className="wait">Reading the captures…</p>}
               {callError && evidence}
-              {call && !callError && <CallView call={call} evidence={evidence} actions={
+              {call && !callError && <CallView call={call} simulated={withChange} evidence={evidence} actions={
                 !withChange && call.verdict.status === "proven" && Object.keys(call.fix_settings ?? {}).length > 0 && (
                   <button type="button" className="main" onClick={() => {
                     setForm({ ...today, ...call.fix_settings, peak_calls: form.peak_calls });

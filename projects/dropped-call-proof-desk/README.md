@@ -36,7 +36,7 @@ All calls, offices and phone numbers are invented. A small simulator writes the 
 ## Why it is built this way
 
 - **The rules see the files and not the simulator.** `diagnose.py` gets captures and logs as bytes and text, for samples and uploads alike. Limit: the same project wrote both, so real captures will hold cases that the rules do not know.
-- **A missing file lowers the verdict.** One test takes evidence away in 144 combinations, and no verdict names a wrong owner. Limit: this was tried on the six sample calls.
+- **A missing proof file leaves the owner open or "likely".** A capture filtered to SIP is not taken as silence. One test takes evidence away in 144 combinations, and no verdict names a wrong owner. Limit: this was tried on the six sample calls.
 - **Two clocks become one time line.** The quickest packet in each direction gives the clock difference, as in NTP. Limit: log and record clocks are not measured, so a match may be 10 seconds off.
 - **A repair must also hold at peak.** The review works out ports and packets for the busiest hour, and who can reach the SIP port. Limit: it counts 4 ports and 50 packets a second for a call, which fits G.711 with 20 ms packets.
 
@@ -91,7 +91,7 @@ Then open http://localhost:8080.
 - **Limits:** SIP over UDP on IPv4, 8 MB a capture, 200,000 packets. Encrypted SIP and SIP over TCP are not read. Audio on the trunk to Amazon Connect is not in the sample captures.
 - **Faults it knows:** lost ACK, refused or missing call refresh, silent audio, lost audio, a cut with a cause code, a contact flow that hangs up, a refused call.
 - **Tests:** captures typed out by hand with known answers, damaged files, and each repair against its own ticket.
-- **Assumption:** the sample company forwards calls from its SBC to an Amazon Connect number over a second trunk.
+- **Assumption:** the sample company forwards calls from its SBC to an Amazon Connect number over a second trunk. Numbers claimed in Amazon Connect itself leave no packets to capture on your side, so there only the contact record and the flow log remain.
 - **Main choice:** the service keeps no state, so visitors do not disturb each other and a restart loses nothing. A shared case list was left out for that reason.
 - **Left out:** live capture, audio playback, sign-in, and sending tickets to Zendesk or the carrier.
 - **At ten times the size:** read captures in a worker queue and keep the results, since two uploads are read at a time.

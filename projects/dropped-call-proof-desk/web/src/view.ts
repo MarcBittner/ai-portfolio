@@ -7,7 +7,7 @@ export interface Group { key: string; rows: LadderRow[]; first: LadderRow }
 /** Resends of one message become one line, so eleven copies of an answer do not hide the rest. */
 export function group(rows: LadderRow[]): Group[] {
   const count = new Map<string, LadderRow[]>();
-  const keyOf = (r: LadderRow) => [r.leg, r.in, r.outside, r.sbc, r.label, r.answer].join("|");
+  const keyOf = (r: LadderRow) => [r.leg, r.in, r.outside, r.sbc, r.label, r.answer, /^cseq:.*$/im.exec(r.raw)?.[0]].join("|");
   for (const r of rows) count.set(keyOf(r), [...(count.get(keyOf(r)) ?? []), r]);
   const out: Group[] = [];
   const done = new Set<string>();
@@ -37,6 +37,13 @@ export function arrow(r: LadderRow, seen: Call["seen"]): Arrow {
   // One capture: the far half of the path is not in the files.
   if (seen.sbc) return { from: r.in ? 1 : 2, to: r.in ? 2 : 1, stopped: false, known: false };
   return { from: r.in ? 0 : 1, to: r.in ? 1 : 0, stopped: false, known: false };
+}
+
+/** Which captures can speak about this line. A capture filtered to SIP knows nothing of the audio. */
+export function seenBy(call: Pick<Call, "seen" | "audio">, r: LadderRow): Call["seen"] {
+  if (r.leg !== "audio") return call.seen;
+  const points = call.audio[r.in ? "in" : "out"];
+  return { outside: !!points.outside, sbc: !!points.sbc };
 }
 
 export function clock(seconds: number): string {

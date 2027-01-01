@@ -1,4 +1,6 @@
 import json
+import struct
+from dataclasses import replace
 
 import pytest
 
@@ -124,3 +126,41 @@ def test_many_calls_in_one_capture_stay_apart():
     both = desk.Evidence(first.outside + second.outside[24:], first.sbc + second.sbc[24:], first.firewall + second.firewall,
                          json.dumps([json.loads(first.contacts), json.loads(second.contacts)]), first.flow + second.flow)
     assert [c["verdict"]["rule"] for c in diagnose(both)] == ["carrier_cut", "flow_drop"]
+
+
+def sip_only(raw):
+    """What a capture with the filter 'port 5060' would hold."""
+    kept, at = raw[:24], 24
+    while at < len(raw):
+        size = 16 + struct.unpack_from("<I", raw, at + 8)[0]
+        if b"SIP/2.0" in raw[at:at + size]:
+            kept += raw[at:at + size]
+        at += size
+    return kept
+
+
+def one_side_without_audio(ticket, settings, point):
+    full = desk.evidence(ticket, settings)
+    cut = {point: sip_only(getattr(full, point))}
+    return diagnose(replace(full, firewall="", **cut))[0]
+
+
+@pytest.mark.parametrize("point", ["outside", "sbc"])
+def test_a_capture_that_holds_no_audio_blames_nobody_for_silence(point):
+    for ticket in ("lakeside", "silent", "greeting", "choppy"):  # healthy calls after the repairs
+        v = one_side_without_audio(ticket, Settings(**GOOD), point)["verdict"]
+        assert (v["owner"], v["status"]) == ("unknown", "open"), (ticket, v["title"])
+        assert "holds no audio" in " ".join(v["why"]) and "RTP" in v["need"][0]
+    truth = owners()
+    for ticket in ("lakeside", "silent", "cut", "greeting", "choppy"):
+        v = one_side_without_audio(ticket, Settings(), point)["verdict"]
+        assert v["owner"] in (truth[ticket], "unknown"), (ticket, v["title"])
+        assert v["status"] != "clean"
+
+
+def test_audio_is_only_called_arrived_where_its_end_was_captured():
+    def states(point):
+        checks = one_side_without_audio("silent", Settings(**GOOD), point)["checks"]
+        return [next(c for c in checks if c["ask"] == ask)["state"] for ask in ("Did the caller's audio reach us?", "Did our audio leave?")]
+    assert states("sbc") == ["unknown", "ok"]
+    assert states("outside") == ["ok", "unknown"]
