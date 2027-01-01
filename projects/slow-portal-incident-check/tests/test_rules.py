@@ -71,3 +71,9 @@ def test_the_wording_may_only_use_figures_from_the_records(results):
 
 def test_forty_labelled_half_hours():
     assert len(records.SCORED) == 40
+
+
+def test_a_morning_spike_that_ended_twenty_minutes_ago_wakes_nobody():
+    """The 30 minute window still holds it, and quiet night hours make the 6 hour share look large."""
+    case = next(c for c in records.SCORED if c["what"].startswith("balances fails hard for 6 minutes"))
+    assert rules.analyse(records.build(case))["incident"] is False

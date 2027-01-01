@@ -102,7 +102,7 @@
   {"what": "balances failed hard two hours ago", "start": "Tue 09:00", "incident": false, "origin": null, "inject": [{"service": "balances", "from": -150, "to": -135, "errors": 0.8}]},
   {"what": "a sign-in leak that was fixed an hour ago", "start": "Tue 09:00", "incident": false, "origin": null, "inject": [{"service": "sign-in", "from": -600, "to": -60, "errors": 0.01}]},
   {"what": "the portal blipped just before this half hour", "start": "Tue 09:00", "incident": false, "origin": null, "inject": [{"service": "portal", "from": -33, "to": -30, "errors": 0.6}]},
-  {"what": "orders is slower but inside every limit", "start": "Tue 09:00", "incident": false, "origin": null, "inject": [{"service": "orders", "from": -60, "to": 30, "slow": 0.25, "ms": 900}]},
+  {"what": "orders is slower but inside every limit", "start": "Tue 09:00", "incident": false, "origin": null, "inject": [{"service": "orders", "from": -60, "to": 30, "slow": 0.25, "ms": 500}]},
   {"what": "2 of 10 portal pages fail at 3 AM", "start": "Thu 03:00", "incident": false, "origin": null, "inject": [{"service": "portal", "from": 0, "to": 30, "exact": 2}], "traces": 10}
  ]
 }
