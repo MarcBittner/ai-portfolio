@@ -1,0 +1,63 @@
+{
+ "client_name": {
+  "value": "Vellichor Community Choir",
+  "quote": "Client: Vellichor Community Choir"
+ },
+ "client_contact": {
+  "value": "Ines Barreto",
+  "quote": "Our main contact at your organization is Ines Barreto."
+ },
+ "start_date": {
+  "value": "2027-01-01",
+  "quote": "Service starts on January 1, 2027."
+ },
+ "term": {
+  "value": {
+   "kind": "calendar_months",
+   "months": 12
+  },
+  "quote": "The term runs for twelve calendar months, counting the month in which service starts, and\nends on the last day of the twelfth month."
+ },
+ "renewal_months": {
+  "value": 12,
+  "quote": "At the end of the term the agreement renews for further terms of twelve months."
+ },
+ "notice_days": {
+  "value": 30,
+  "quote": "Either party may stop the renewal by written notice given at least 30 days before the term\nends."
+ },
+ "monthly_fee_table": {
+  "value": 1200,
+  "quote": "Monthly service fee         $1,200"
+ },
+ "monthly_fee_text": {
+  "value": 1350,
+  "quote": "For the services above you will pay a monthly fee of $1,350."
+ },
+ "invoice_day": {
+  "value": 1,
+  "quote": "We send one invoice a month, dated the first day of the month it covers."
+ },
+ "setup_fee": null,
+ "setup_second_invoice": null,
+ "discount": null,
+ "price_rise": null,
+ "hours": null,
+ "team": [
+  {
+   "value": {
+    "name": "Keiko",
+    "role": "office administration"
+   },
+   "quote": "Keiko will handle office administration for your organization."
+  },
+  {
+   "value": {
+    "name": "Priya",
+    "role": "bookkeeping"
+   },
+   "quote": "Priya will handle bookkeeping for your organization."
+  }
+ ],
+ "wider_access": []
+}

@@ -1,0 +1,63 @@
+{
+ "client_name": {
+  "value": "Umberfield Mediation Service",
+  "quote": "Client: Umberfield Mediation Service"
+ },
+ "client_contact": {
+  "value": "Uma Kapoor",
+  "quote": "Uma Kapoor is the person we will work with on your side."
+ },
+ "start_date": {
+  "value": "2027-05-01",
+  "quote": "The start date of this agreement is May 1, 2027."
+ },
+ "term": {
+  "value": {
+   "kind": "calendar_months",
+   "months": 12
+  },
+  "quote": "The term runs for twelve calendar months, counting the month in which service starts, and\nends on the last day of the twelfth month."
+ },
+ "renewal_months": {
+  "value": 12,
+  "quote": "At the end of the term the agreement renews for further terms of twelve months."
+ },
+ "notice_days": {
+  "value": 60,
+  "quote": "To avoid renewal, written notice must reach the other party no later than 60 days before the\nend of the term."
+ },
+ "monthly_fee_table": {
+  "value": 3000,
+  "quote": "Monthly service fee         $3,000"
+ },
+ "monthly_fee_text": null,
+ "invoice_day": {
+  "value": 1,
+  "quote": "Invoices are dated the first day of each month and cover that month."
+ },
+ "setup_fee": {
+  "value": 900,
+  "quote": "One-time set-up fee         $900"
+ },
+ "setup_second_invoice": null,
+ "discount": null,
+ "price_rise": null,
+ "hours": null,
+ "team": [
+  {
+   "value": {
+    "name": "Tobias",
+    "role": "accounting"
+   },
+   "quote": "Your accounting work will be done by Tobias."
+  },
+  {
+   "value": {
+    "name": "Andre",
+    "role": "payroll"
+   },
+   "quote": "Your payroll work will be done by Andre."
+  }
+ ],
+ "wider_access": []
+}

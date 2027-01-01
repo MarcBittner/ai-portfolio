@@ -1,0 +1,64 @@
+{
+ "client_name": {
+  "value": "Mossbank Recovery House",
+  "quote": "Client: Mossbank Recovery House"
+ },
+ "client_contact": null,
+ "start_date": {
+  "value": "2027-03-01",
+  "quote": "We begin work on March 1, 2027."
+ },
+ "term": {
+  "value": {
+   "kind": "calendar_months",
+   "months": 12
+  },
+  "quote": "The term runs for twelve calendar months, counting the month in which service starts, and\nends on the last day of the twelfth month."
+ },
+ "renewal_months": {
+  "value": 12,
+  "quote": "At the end of the term the agreement renews for further terms of twelve months."
+ },
+ "notice_days": {
+  "value": 60,
+  "quote": "Notice of non-renewal must be given in writing at least 60 days before the term ends."
+ },
+ "monthly_fee_table": {
+  "value": 3400,
+  "quote": "Monthly service fee         $3,400"
+ },
+ "monthly_fee_text": null,
+ "invoice_day": {
+  "value": 1,
+  "quote": "You will receive an invoice on the first day of every month for that month's service."
+ },
+ "setup_fee": null,
+ "setup_second_invoice": null,
+ "discount": null,
+ "price_rise": null,
+ "hours": null,
+ "team": [
+  {
+   "value": {
+    "name": "Priya",
+    "role": "bookkeeping"
+   },
+   "quote": "Priya is assigned to your bookkeeping."
+  },
+  {
+   "value": {
+    "name": "Jonah",
+    "role": "payroll"
+   },
+   "quote": "Jonah is assigned to your payroll."
+  },
+  {
+   "value": {
+    "name": "Milo Arden",
+    "role": "day-to-day contact"
+   },
+   "quote": "Please direct day-to-day matters to Milo Arden, who will answer for your organization."
+  }
+ ],
+ "wider_access": []
+}

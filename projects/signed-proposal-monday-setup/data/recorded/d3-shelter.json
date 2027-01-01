@@ -1,0 +1,71 @@
+{
+ "client_name": {
+  "value": "Brindlewick Night Shelter",
+  "quote": "Client: Brindlewick Night Shelter"
+ },
+ "client_contact": {
+  "value": "Ruben Adeyemi",
+  "quote": "Please direct day-to-day matters to Ruben Adeyemi, who will answer for your organization."
+ },
+ "start_date": {
+  "value": "2027-02-01",
+  "quote": "We begin work on February 1, 2027."
+ },
+ "term": {
+  "value": {
+   "kind": "calendar_months",
+   "months": 12
+  },
+  "quote": "The term runs for twelve calendar months, counting the month in which service starts, and\nends on the last day of the twelfth month."
+ },
+ "renewal_months": {
+  "value": 12,
+  "quote": "At the end of the term the agreement renews for further terms of twelve months."
+ },
+ "notice_days": {
+  "value": 60,
+  "quote": "Notice of non-renewal must be given in writing at least 60 days before the term ends."
+ },
+ "monthly_fee_table": {
+  "value": 2750,
+  "quote": "Monthly service fee         $2,750"
+ },
+ "monthly_fee_text": null,
+ "invoice_day": {
+  "value": 1,
+  "quote": "You will receive an invoice on the first day of every month for that month's service."
+ },
+ "setup_fee": {
+  "value": 900,
+  "quote": "One-time set-up fee         $900"
+ },
+ "setup_second_invoice": null,
+ "discount": null,
+ "price_rise": null,
+ "hours": null,
+ "team": [
+  {
+   "value": {
+    "name": "Tobias",
+    "role": "accounting"
+   },
+   "quote": "Tobias is assigned to your accounting."
+  },
+  {
+   "value": {
+    "name": "Andre",
+    "role": "payroll"
+   },
+   "quote": "Andre is assigned to your payroll."
+  }
+ ],
+ "wider_access": [
+  {
+   "value": {
+    "person": "Andre",
+    "folder": "Food and shelter"
+   },
+   "quote": "Andre also needs access to the Food and shelter folder, where the shared payroll templates\nare kept."
+  }
+ ]
+}

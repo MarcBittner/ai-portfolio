@@ -1,0 +1,73 @@
+{
+ "client_name": {
+  "value": "Quillfield Parish School",
+  "quote": "Client: Quillfield Parish School"
+ },
+ "client_contact": {
+  "value": "Mrs. Oduya",
+  "quote": "Mrs. Oduya is the person we will work with on your side."
+ },
+ "start_date": {
+  "value": "2027-01-01",
+  "quote": "The start date of this agreement is January 1, 2027."
+ },
+ "term": {
+  "value": {
+   "kind": "calendar_months",
+   "months": 12
+  },
+  "quote": "The term runs for twelve calendar months, counting the month in which service starts, and\nends on the last day of the twelfth month."
+ },
+ "renewal_months": {
+  "value": 12,
+  "quote": "At the end of the term the agreement renews for further terms of twelve months."
+ },
+ "notice_days": {
+  "value": 90,
+  "quote": "To avoid renewal, written notice must reach the other party no later than 90 days before the\nend of the term."
+ },
+ "monthly_fee_table": {
+  "value": 3000,
+  "quote": "Monthly service fee         $3,000"
+ },
+ "monthly_fee_text": null,
+ "invoice_day": {
+  "value": 1,
+  "quote": "Invoices are dated the first day of each month and cover that month."
+ },
+ "setup_fee": null,
+ "setup_second_invoice": null,
+ "discount": null,
+ "price_rise": {
+  "value": {
+   "percent": 3,
+   "priced_on": "2026-05-15",
+   "not_before": "07-01"
+  },
+  "quote": "These prices were set on May 15, 2026. The monthly fee rises by three percent one year after\nthat date, but not before July 1."
+ },
+ "hours": {
+  "value": {
+   "included": 20,
+   "rate": 95
+  },
+  "quote": "The monthly fee covers 20 hours of work. Hours above 20 in a month are billed at $95 an hour\non the invoice of the following month."
+ },
+ "team": [
+  {
+   "value": {
+    "name": "Noor",
+    "role": "bookkeeping"
+   },
+   "quote": "Your bookkeeping work will be done by Noor."
+  },
+  {
+   "value": {
+    "name": "Marisol",
+    "role": "human resources"
+   },
+   "quote": "Your human resources work will be done by Marisol."
+  }
+ ],
+ "wider_access": []
+}

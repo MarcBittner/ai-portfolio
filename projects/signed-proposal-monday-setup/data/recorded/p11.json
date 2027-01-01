@@ -1,0 +1,63 @@
+{
+ "client_name": {
+  "value": "Kestrel Point School",
+  "quote": "Client: Kestrel Point School"
+ },
+ "client_contact": {
+  "value": "Kofi Mensah",
+  "quote": "Our main contact at your organization is Kofi Mensah."
+ },
+ "start_date": {
+  "value": "2027-03-01",
+  "quote": "Service starts on March 1, 2027."
+ },
+ "term": {
+  "value": {
+   "kind": "calendar_months",
+   "months": 12
+  },
+  "quote": "The term runs for twelve calendar months, counting the month in which service starts, and\nends on the last day of the twelfth month."
+ },
+ "renewal_months": {
+  "value": 12,
+  "quote": "At the end of the term the agreement renews for further terms of twelve months."
+ },
+ "notice_days": {
+  "value": 90,
+  "quote": "Either party may stop the renewal by written notice given at least 90 days before the term\nends."
+ },
+ "monthly_fee_table": {
+  "value": 2900,
+  "quote": "Monthly service fee         $2,900"
+ },
+ "monthly_fee_text": null,
+ "invoice_day": {
+  "value": 1,
+  "quote": "We send one invoice a month, dated the first day of the month it covers."
+ },
+ "setup_fee": {
+  "value": 1200,
+  "quote": "One-time set-up fee         $1,200"
+ },
+ "setup_second_invoice": null,
+ "discount": null,
+ "price_rise": null,
+ "hours": null,
+ "team": [
+  {
+   "value": {
+    "name": "Tobias",
+    "role": "accounting"
+   },
+   "quote": "Tobias will handle accounting for your organization."
+  },
+  {
+   "value": {
+    "name": "Felix",
+    "role": "human resources"
+   },
+   "quote": "Felix will handle human resources for your organization."
+  }
+ ],
+ "wider_access": []
+}

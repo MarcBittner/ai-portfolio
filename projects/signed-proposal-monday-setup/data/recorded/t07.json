@@ -1,0 +1,59 @@
+{
+ "client_name": {
+  "value": "Cinderbrook Museum",
+  "quote": "Client: Cinderbrook Museum"
+ },
+ "client_contact": {
+  "value": "Wen Li",
+  "quote": "Our main contact at your organization is Wen Li."
+ },
+ "start_date": {
+  "value": "2027-01-01",
+  "quote": "Service starts on January 1, 2027."
+ },
+ "term": {
+  "value": {
+   "kind": "calendar_months",
+   "months": 12
+  },
+  "quote": "The term runs for twelve calendar months, counting the month in which service starts, and ends on the last day of the twelfth month."
+ },
+ "renewal_months": {
+  "value": 12,
+  "quote": "At the end of the term the agreement renews for further terms of twelve months."
+ },
+ "notice_days": {
+  "value": 60,
+  "quote": "Either party may stop the renewal by written notice given at least 60 days before the term ends."
+ },
+ "monthly_fee_table": {
+  "value": 1800,
+  "quote": "Monthly service fee         $1,800"
+ },
+ "monthly_fee_text": null,
+ "invoice_day": {
+  "value": 1,
+  "quote": "We send one invoice a month, dated the first day of the month it covers."
+ },
+ "setup_fee": {
+  "value": 1250.25,
+  "quote": "One-time set-up fee         $1,250.25"
+ },
+ "setup_second_invoice": {
+  "value": 3,
+  "quote": "The set-up fee is billed in two halves: one half with the first invoice and one half with the third invoice."
+ },
+ "discount": null,
+ "price_rise": null,
+ "hours": null,
+ "team": [
+  {
+   "value": {
+    "name": "Noor",
+    "role": "bookkeeping"
+   },
+   "quote": "Noor will handle bookkeeping for your organization."
+  }
+ ],
+ "wider_access": []
+}
