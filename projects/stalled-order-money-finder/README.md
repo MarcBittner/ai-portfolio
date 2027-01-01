@@ -46,7 +46,7 @@ All orders, notes and replies are made up.
 
 - **The model only reads notes.** It picks one reason from a fixed list or "unclear". An answer off the list becomes "unclear".
 - **Code counts the money and writes the requests.** A fixed sentence names each missing item.
-- **It was measured.** The labels for 60 notes were committed before the model read any note. Its recorded answers: 60 right, 0 wrong. A word-matching rule got 45. The notes are clean and made up, so this says little.
+- **It was measured.** The labels for 60 notes were committed before the model read any note. Its recorded answers: 60 right, 0 wrong. A word-matching rule got 45. The notes are made up.
 - **The page says who read.** Recorded answers by default. With `LLM_GATEWAY_URL` set, a live model reads all notes at start. If it fails or skips one, the recorded answers stay.
 - **Effect is measured, not assumed.** The two halves are compared over the first two weeks. If the range includes zero, the page says it cannot be told. The replies are invented in `replies.py`, so that file put the effect there.
 
