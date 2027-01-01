@@ -14,6 +14,8 @@ export function still(scene: string, shape: Shape, market: Market): string {
 export function head(m: Market): string {
   return `<title>${esc(m.title!)}</title>
 <meta name="description" content="${esc(m.description!)}">
+<link rel="alternate" hreflang="en-US" href="/">
+<link rel="alternate" hreflang="de-DE" href="/de/">
 <script type="application/ld+json" id="ld">${JSON.stringify(jsonLd(m))}</script>
 <link rel="preload" as="image" href="${still("whole", "wide", m)}" media="(orientation: landscape)" fetchpriority="high">
 <link rel="preload" as="image" href="${still("whole", "mid", m)}" media="(orientation: portrait) and (min-aspect-ratio: 601/1000)" fetchpriority="high">
