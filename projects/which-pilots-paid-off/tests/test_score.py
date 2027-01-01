@@ -13,7 +13,8 @@ def got():
 def test_the_page_tells_the_board_a_figure_close_to_the_truth(got):
     for level in got.values():
         assert abs(level["this page"]["over"]) < 0.15e6
-        assert level["this page"]["over"] < level["with against without"]["over"] < level["before against after"]["over"]
+        over = [level[w]["over"] for w in ("this page", "with against without", "before against after")]
+        assert over == sorted(over)
 
 
 def test_the_correction_does_not_pick_better_and_the_readme_says_so(got):

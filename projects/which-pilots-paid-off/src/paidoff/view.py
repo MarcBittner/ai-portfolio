@@ -15,7 +15,9 @@ FINANCE_CHECK = "July 2027"
 
 
 def dollars(x: float) -> str:
-    sign = "−" if round(x / 1e5) < 0 else ""
+    sign = "−" if x < 0 else ""
+    if abs(x) < 100_000:
+        return f"{sign}${abs(x):,.0f}"
     return f"{sign}${abs(x) / 1e6:.1f} million"
 
 

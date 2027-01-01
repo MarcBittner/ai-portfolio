@@ -46,6 +46,8 @@ footer { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 10px;
 .touring main { padding-bottom: 160px; }
 .here { outline: 3px solid #e08a1e; outline-offset: 2px; }
 .scroll { overflow-x: auto; }
+section b { white-space: nowrap; }
+td { white-space: nowrap; }
 table { border-collapse: collapse; font-size: .9rem; }
 th, td { border-bottom: 1px solid var(--line); padding: 3px 10px; text-align: right; }
 th:first-child, td:first-child { text-align: left; }

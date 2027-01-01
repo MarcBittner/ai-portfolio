@@ -159,8 +159,12 @@ def _money_step(key: str, title: str, i, effect: float, figure: str) -> str:
         work = (f"{effect:.2f} × {i.volume:,} {escape(i.volume_label)} = {hours:,.0f} hours. Finance named "
                 f"{i.named_hours:,} hours{': ' + escape(i.named) if i.named else ''}, so {counted:,.0f} hours × "
                 f"${i.worth:,}{share}")
-    return _step(key, title, f"{work} = ${float(got.gross):,.0f}, less ${i.cost:,} running cost = "
-                 f"${float(got.value):,.0f} a year. Agreed by: {escape(i.agreed_by)}.", figure)
+    return _step(key, title, f"{work} = {_exact(got.gross)}, less ${i.cost:,} running cost = "
+                 f"{_exact(got.value)} a year. Agreed by: {escape(i.agreed_by)}.", figure)
+
+
+def _exact(x) -> str:
+    return f"{'−' if x < 0 else ''}${abs(float(x)):,.0f}"
 
 
 def total_page(chosen: list[str]) -> str:
@@ -168,12 +172,12 @@ def total_page(chosen: list[str]) -> str:
     value, low, high = view.total(chosen)
     lines = "".join(
         f"<li>{escape(ideas[k].name)}: " + (
-            f'<a href="/sum/{k}{_query(chosen)}#value">${ideas[k].value:,.0f}</a></li>'
+            f'<a href="/sum/{k}{_query(chosen)}#value">{_exact(ideas[k].value)}</a></li>'
             if ideas[k].value is not None else "nothing, its pilot cannot tell</li>")
         for k in chosen
     )
     return _page("The sum: your three", f'<main><p><a href="/board{_query(chosen)}">Back to the board page</a></p>'
                  f"<h1>Your three together</h1><ul>{lines}</ul>"
-                 f'<p>Added up: ${value:,.0f} a year, shown as <b id="total">{view.dollars(value)}</b>.</p>'
+                 f'<p>Added up: {_exact(value)} a year, shown as <b id="total">{view.dollars(value)}</b>.</p>'
                  f'<p>Range, from adding the three run by run: <b id="total_low">{view.dollars(low)}</b> to '
                  f'<b id="total_high">{view.dollars(high)}</b>.</p></main>')
