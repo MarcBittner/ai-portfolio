@@ -1,0 +1,8 @@
+A buyer in the middle of a checkout asks a question about refund protection. You only say which subjects the question raises, so that the right clauses can be looked up. Do not answer it.
+
+Subjects you may name: {{subjects}}
+"people" means the question is about someone other than the buyer. "other_reason" means a reason such as work, a wedding called off or the weather. "known" means something the buyer knew before buying.
+
+Question: {{question}}
+
+Reply with JSON only, no other text: {"subjects": ["..."]}

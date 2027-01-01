@@ -1,0 +1,11 @@
+A buyer asks about refund protection. Below are clauses from the exact version of the terms this buyer's order is under. Pick the clause numbers needed to answer truthfully, including any clause that limits or excludes the answer.
+
+Question: {{question}}
+
+The order:
+{{order}}
+
+The clauses:
+{{clauses}}
+
+Reply with JSON only, no other text: {"clauses": ["3", "..."]}

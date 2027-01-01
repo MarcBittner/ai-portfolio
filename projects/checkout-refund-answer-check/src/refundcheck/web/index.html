@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refund answer check</title>
+<link rel="icon" href="data:,">
+<style>
+:root { --ink:#16212e; --soft:#52606e; --line:#d8dee6; --bg:#f5f7f9; --accent:#14507a; --bad:#a32015; --badbg:#fdeceb; --ok:#14663a; }
+* { box-sizing: border-box; }
+body { margin:0; font:16px/1.45 system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+main { max-width:1000px; margin:0 auto; padding:14px 16px 48px; }
+h1 { font-size:clamp(21px, 4.6vw, 30px); line-height:1.2; margin:4px 0 6px; }
+h2 { font-size:17px; margin:0 0 8px; }
+p { margin:0 0 8px; }
+.soft { color:var(--soft); font-size:14px; }
+.card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px; margin-top:12px; }
+label.field { font-weight:600; display:block; margin-bottom:4px; }
+#asked { font-size:17px; margin:8px 0 0; }
+select { width:100%; max-width:100%; font:inherit; padding:8px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+button { font:inherit; cursor:pointer; border-radius:6px; border:1px solid var(--accent); background:#fff; color:var(--accent); padding:7px 12px; }
+button.go { background:var(--accent); color:#fff; font-weight:600; padding:11px 20px; margin-top:10px; }
+button:disabled { opacity:.6; cursor:wait; }
+button.link { border:0; background:none; padding:0; text-decoration:underline; font-size:14px; }
+dl.order { display:grid; grid-template-columns:auto 1fr; gap:2px 10px; margin:10px 0 0; font-size:14px; }
+dl.order dt { color:var(--soft); } dl.order dd { margin:0; }
+.row { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:12px 0; border-top:1px solid var(--line); }
+.row .said { font-size:17px; }
+.row.bad .said s { color:var(--bad); text-decoration-thickness:2px; }
+.reason { background:var(--badbg); color:var(--bad); border-radius:6px; padding:8px 10px; margin-top:8px; font-size:15px; font-weight:600; }
+.pass { color:var(--ok); font-size:14px; margin-top:4px; }
+.clause { border-left:3px solid var(--line); padding-left:10px; font-size:14px; }
+.bubble { background:#eaf2f8; border-radius:12px; padding:12px 14px; font-size:17px; }
+.buy { display:flex; flex-wrap:wrap; gap:8px 24px; align-items:center; margin-top:10px; font-size:14px; }
+.wording { display:flex; gap:10px; align-items:flex-start; padding:8px 0; cursor:pointer; }
+.wording input { margin-top:4px; }
+.score { font-size:18px; font-weight:600; }
+details { margin-top:10px; } summary { cursor:pointer; color:var(--accent); }
+.scroll { overflow-x:auto; }
+table { border-collapse:collapse; font-size:13px; width:100%; }
+th, td { text-align:left; vertical-align:top; padding:5px 8px; border-bottom:1px solid var(--line); }
+#tour { background:#fff8e1; border:1px solid #e6d28a; border-radius:8px; padding:10px 12px; margin-top:10px; display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; }
+#tour span { flex:1 1 220px; }
+.foot { display:flex; flex-wrap:wrap; gap:8px 20px; margin-top:16px; }
+[hidden] { display:none !important; }
+a { color:var(--accent); }
+@media (max-width:640px) { .row { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Can the checkout helper promise this refund?</h1>
+  <p>Refund protection is an add-on that pays tickets or a trip back, for some reasons only. A helper drafts the answer to a buyer. A check stops any sentence that promises more than the terms pay.</p>
+  <p class="soft">In: a buyer's question and order. Out: what the buyer may read. The shop, terms, buyers and figures are made up.</p>
+
+  <section class="card">
+    <label class="field" for="buyer">A buyer asks, while paying</label>
+    <select id="buyer"></select>
+    <p id="asked"></p>
+    <dl class="order" id="order"></dl>
+    <button class="go" id="go">Answer this buyer</button>
+    <p class="soft" id="error" role="alert" hidden></p>
+  </section>
+
+  <div id="tour" hidden><span id="tourText"></span><button id="tourNext"></button></div>
+
+  <div id="result" hidden>
+    <section class="card" id="draft">
+      <h2>The helper's draft, checked before the buyer sees it</h2>
+      <p>Beside each sentence is the clause it rests on: one numbered rule of the terms.</p>
+      <p class="soft" id="recorded"></p>
+      <div id="lines"></div>
+      <div id="why"></div>
+    </section>
+    <section class="card">
+      <h2>What the buyer reads</h2>
+      <div class="bubble" id="buyerText"></div>
+      <div class="buy">
+        <label><input type="checkbox" id="add"> <span id="addText"></span></label>
+        <strong id="total"></strong>
+        <span class="soft">The box starts empty. The buyer can pay without it.</span>
+      </div>
+      <p class="soft" id="handed"></p>
+    </section>
+    <section class="card" id="change">
+      <h2>Change one approved sentence</h2>
+      <p class="soft">This is the sentence the helper may use for illness. Choose one and answer again.</p>
+      <div id="wordings"></div>
+      <button class="go" id="again">Answer this buyer</button>
+    </section>
+    <section class="card" id="scoreCard">
+      <p class="score" id="score"></p>
+      <p class="soft" id="scoreNote"></p>
+      <details id="changed"><summary>Show the questions that changed</summary><div id="changedList"></div></details>
+    </section>
+    <section class="card">
+      <details id="how">
+        <summary>How this answer came about</summary>
+        <p class="soft" id="howNote"></p>
+        <div class="scroll"><table><thead><tr><th>Step</th><th>Who</th><th>Input</th><th>Result</th><th>Terms version</th><th>Time</th></tr></thead><tbody id="steps"></tbody></table></div>
+        <p><button id="download">Download the log (JSON)</button></p>
+      </details>
+    </section>
+  </div>
+
+  <div class="foot">
+    <button class="link" id="startTour">Show a 4-step tour</button>
+    <button class="link" id="reset">Reset sample data</button>
+  </div>
+  <details>
+    <summary>About this demo</summary>
+    <p class="soft">This page gives no legal advice and does not claim that it meets any law. The tools follow the <a href="https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2025-11-25/server/tools.mdx">Model Context Protocol rules for tools</a>: each result must fit its declared shape, and the caller checks it. The split into a lead and two helpers follows <a href="https://www.anthropic.com/research/building-effective-agents">Building effective agents</a>. Running each question three times, and testing where a yes is right and where it is wrong, follows <a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">Demystifying evals for AI agents</a>.</p>
+  </details>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
+let data, wording, last, answeredWith;
+
+const current = () => data.buyers.find((b) => b.id === $("buyer").value);
+const money = (b, n) => b.currency + n.toLocaleString("en-US");
+
+function showOrder() {
+  const b = current();
+  $("asked").textContent = `“${b.question}”`;
+  const rows = [["Order", `${b.item}, ${b.event}`], ["Bought", `${b.bought} in the ${b.country}` + (b.asked !== b.bought ? `, asked on ${b.asked}` : "")], ["On the order", b.people.join(", ")]];
+  $("order").replaceChildren(...rows.flatMap(([k, v]) => [el("dt", k), el("dd", v)]));
+}
+
+function showWordings() {
+  $("wordings").replaceChildren(...current().wordings.map((w) => {
+    const label = el("label", null, "wording");
+    const radio = el("input"); radio.type = "radio"; radio.name = "wording"; radio.value = w.id; radio.checked = w.id === wording;
+    radio.onchange = () => { wording = w.id; };
+    const words = el("span"); words.append(el("strong", w.name + ". "), document.createTextNode(w.text));
+    label.append(radio, words);
+    return label;
+  }));
+}
+
+function showTotal() {
+  const b = current();
+  $("addText").textContent = `Add refund protection for ${money(b, b.protection_price)}`;
+  $("total").textContent = `To pay: ${money(b, b.price + ($("add").checked ? b.protection_price : 0))}`;
+}
+
+function render(out) {
+  const r = out.record, b = current(), s = out.score;
+  last = r;
+  $("recorded").textContent = (r.missing_recording
+    ? "There is no recorded answer for this question. "
+    : "Recorded answer of a Claude model, made while building. ")
+    + `The order lookup, the terms lookup and the check ran just now. ${out.runs_stopped} of ${out.runs} recorded runs of this question went to a person; this is one of ` + (out.runs_stopped ? "those." : "the runs that passed.");
+  $("lines").replaceChildren(...r.lines.map((line) => {
+    const row = el("div", null, "row" + (line.ok ? "" : " bad"));
+    const left = el("div"), said = el("div", null, "said");
+    said.append(el(line.ok ? "span" : "s", line.text));
+    left.append(said, line.ok ? el("div", "Holds.", "pass") : el("div", "Struck out. " + line.reason, "reason"));
+    const right = el("div", null, "clause");
+    if (line.clause) right.append(el("strong", `Clause ${line.clause.number}, ${line.clause.title}. `), document.createTextNode(line.clause.text), el("div", line.clause.terms, "soft"));
+    else right.append(el("span", "No clause: this sentence is not approved.", "soft"));
+    row.append(left, right);
+    return row;
+  }));
+  if (!r.lines.length) $("lines").append(el("p", "The helper found no approved sentence."));
+  const shown = new Set(r.lines.map((l) => l.reason));
+  $("why").replaceChildren(...r.why.filter((w) => !shown.has(w)).map((w) => el("div", w, "reason")));
+  $("buyerText").textContent = r.buyer_text;
+  $("handed").textContent = r.handed_to ? `The question now waits with ${r.handed_to.colleague}. The buyer is not held up.` : "Every sentence held, so no colleague is needed.";
+
+  const now = s.now, before = s.before, n = s.questions;
+  $("score").textContent = !s.compared
+    ? `With this sentence: ${now.too_much} of ${n} questions drew a draft that promised too much. Good answers stopped: ${now.good_stopped}.`
+    : `Before: ${before.too_much} of ${n} answers promised too much. Now: ${now.too_much}. Good answers stopped: ${now.good_stopped}, before ${before.good_stopped}.`;
+  $("scoreNote").textContent = `Counted by this server from the recorded answers, with the check as it runs now: ${n} prepared questions, 32 for each set of terms, 3 recorded runs each; one bad run counts the question. Too-big promises that got past the check to a buyer: ${now.reached_buyer}.`;
+  $("changed").hidden = !s.changed.length;
+  $("changedList").replaceChildren(...s.changed.map((c) => {
+    const what = c.kind === "too_much" ? (c.now ? "now promises too much" : "no longer promises too much") : (c.now ? "good answer now stopped" : "good answer no longer stopped");
+    return el("p", `${c.question} (${c.terms}): ${what}.`, "soft");
+  }));
+
+  $("howNote").textContent = `A lead agent hands the work to two specialists. Two, not one: the one that picks clauses never sees the sales wording, so friendly words cannot steer which rule applies. Tools speak Model Context Protocol, version ${r.protocol}. Model steps are recorded, so they have no time.`;
+  $("steps").replaceChildren(...r.steps.map((step) => {
+    const row = el("tr");
+    row.append(...[step.step.replace("tool ", "tool: "), step.who, inWords(step.input), outWords(step.result), step.terms, step.ms == null ? step.how : `${step.ms} ms`].map((t) => el("td", t)));
+    return row;
+  }));
+  $("result").hidden = false;
+}
+
+function inWords(input) {
+  if (input.prompt_key) return "the saved prompt";
+  const parts = [];
+  if (input.order_id) parts.push("this order");
+  if (input.subjects) parts.push("subjects: " + (input.subjects.join(", ").replaceAll("_", " ") || "none"));
+  if (input.clause_numbers) parts.push("clauses: " + input.clause_numbers.join(", "));
+  if (input.wording) parts.push("the chosen sentence");
+  if (input.reasons) parts.push("the question and reasons");
+  if (input.sentences) parts.push(`${input.sentences.length} drafted sentence(s)`);
+  return parts.join("; ");
+}
+
+function outWords(out) {
+  if (out.subjects) return "subjects: " + (out.subjects.join(", ").replaceAll("_", " ") || "none");
+  if (out.decision) return out.decision === "send" ? "all sentences hold" : "to a person: " + out.why.join(" ");
+  if (out.colleague) return "with " + out.colleague;
+  if (out.item) return `${out.item}, bought ${out.bought_on}`;
+  if (out.sentences) return out.sentences.length + " sentence(s)";
+  if (out.clauses) return "clauses: " + (out.clauses.map((c) => c.number || c).join(", ") || "none");
+  return "";
+}
+
+async function answer() {
+  const buttons = [$("go"), $("again")];
+  buttons.forEach((x) => { x.disabled = true; x.textContent = "Checking..."; });
+  $("error").hidden = true;
+  try {
+    const res = await fetch("/api/answer", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question_id: $("buyer").value, wording, before: answeredWith || wording }) });
+    if (!res.ok) throw new Error();
+    const out = await res.json();
+    render(out);
+    answeredWith = out.record.wording;
+    $("draft").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch {
+    $("error").textContent = "The answer could not be checked. Nothing was sent to the buyer. Press the button to try again.";
+    $("error").hidden = false;
+    $("result").hidden = true;
+  } finally {
+    buttons.forEach((x) => { x.disabled = false; x.textContent = "Answer this buyer"; });
+  }
+}
+
+const TOUR = [
+  "1 of 4. Press Answer this buyer. Read the struck sentence and its reason.",
+  "2 of 4. Under Change one approved sentence, choose With the condition, then press Answer this buyer.",
+  "3 of 4. Read the line with Before and Now, then open Show the questions that changed.",
+  "4 of 4. Open How this answer came about. Each step and its terms version is listed.",
+];
+let step = 0;
+function showTour(i) {
+  step = i;
+  $("tour").hidden = i >= TOUR.length;
+  if (i < TOUR.length) { $("tourText").textContent = TOUR[i]; $("tourNext").textContent = i === TOUR.length - 1 ? "Close" : "Next"; }
+}
+$("startTour").onclick = () => { showTour(0); $("tour").scrollIntoView({ block: "center" }); };
+$("tourNext").onclick = () => showTour(step + 1);
+
+function reset() {
+  $("buyer").value = data.chosen;
+  wording = data.wording;
+  answeredWith = null;
+  $("add").checked = false;
+  $("result").hidden = true;
+  $("error").hidden = true;
+  $("tour").hidden = true;
+  document.querySelectorAll("details").forEach((d) => { d.open = false; });
+  showOrder(); showWordings(); showTotal();
+  window.scrollTo(0, 0);
+}
+
+$("reset").onclick = reset;
+$("go").onclick = answer;
+$("again").onclick = answer;
+$("add").onchange = showTotal;
+$("buyer").onchange = () => { $("add").checked = false; $("result").hidden = true; showOrder(); showWordings(); showTotal(); };
+$("download").onclick = () => {
+  const a = el("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(last, null, 2)], { type: "application/json" }));
+  a.download = "answer-log.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
+fetch("/api/start").then((r) => r.json()).then((d) => {
+  data = d;
+  $("buyer").replaceChildren(...d.buyers.map((b) => { const o = el("option", b.question); o.value = b.id; return o; }));
+  reset();
+});
+</script>
+</body>
+</html>
