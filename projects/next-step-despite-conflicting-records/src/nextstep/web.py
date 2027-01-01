@@ -69,6 +69,13 @@ def build_app(desk: Desk | None = None) -> Starlette:
     loose = json.loads((HERE / "data" / "loose_drafts.json").read_text())
     one_at_a_time = asyncio.Lock()  # the machine is small and each question builds its own database
 
+    # The same for every visitor, so it is worked out once and not once per visit.
+    held = [{"firm": d["firm"], "text": d["text"], "not_in_facts": draft.check(d["text"], p)}
+            for d in loose for p in [desk.propose(d["firm"], d["setting"])]]
+    first_visit = {"firms": [{"name": n, "lines": desk.lines(n)} for n in desk.firm_names],
+                   "today": day(TODAY, weekday=True), "counts": counts, "sql": SQL,
+                   "held": [h for h in held if h["not_in_facts"]]}
+
     async def ask_agent(firm: str, setting: str, new_entry: bool, with_claims: bool = False):
         args = {"firm": firm, "setting": setting, "new_entry": new_entry}
         async with one_at_a_time, Client(server) as client:
@@ -116,12 +123,7 @@ def build_app(desk: Desk | None = None) -> Starlette:
         return FileResponse(HERE / "static" / "index.html", headers={"Cache-Control": "no-cache"})
 
     async def start(request):
-        lines = await run_in_threadpool(lambda: {n: desk.lines(n) for n in desk.firm_names})
-        held = [{"firm": d["firm"], "text": d["text"], "not_in_facts": draft.check(d["text"], p)}
-                for d in loose for p in [desk.propose(d["firm"], d["setting"])]]
-        return JSONResponse({"firms": [{"name": n, "lines": lines[n]} for n in desk.firm_names],
-                             "today": day(TODAY, weekday=True), "counts": counts,
-                             "sql": SQL, "held": [h for h in held if h["not_in_facts"]]})
+        return JSONResponse(first_visit)
 
     async def next_step(request):
         state, body = await read(request)
