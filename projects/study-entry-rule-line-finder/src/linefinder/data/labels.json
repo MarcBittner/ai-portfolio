@@ -1,0 +1,242 @@
+{
+ "P-01": {
+  "label": "fits",
+  "why": "all rules met by recent lines"
+ },
+ "P-02": {
+  "label": "fits",
+  "why": "all rules met by recent lines"
+ },
+ "P-03": {
+  "label": "fits",
+  "why": "64 mmol/mol is 8.0 percent"
+ },
+ "P-04": {
+  "label": "fits",
+  "why": "2.6 mmol/L is about 101 mg/dL"
+ },
+ "P-05": {
+  "label": "fits",
+  "why": "GLP-1 stopped in 2024, checked this year"
+ },
+ "P-06": {
+  "label": "fits",
+  "why": "spring ended before the six months began"
+ },
+ "P-07": {
+  "label": "fits",
+  "why": "heart attack in 2019, none since"
+ },
+ "P-08": {
+  "label": "fits",
+  "why": "the heart attack was the mother's"
+ },
+ "P-09": {
+  "label": "fits",
+  "why": "a heart attack was ruled out"
+ },
+ "P-10": {
+  "label": "fits",
+  "why": "a plan to start is not a start"
+ },
+ "P-11": {
+  "label": "fits",
+  "why": "the only no-heart-attack line is a note"
+ },
+ "P-12": {
+  "label": "fits",
+  "why": "the only never-used line is a note"
+ },
+ "P-13": {
+  "label": "fits",
+  "why": "3.4 mmol/L is about 131 mg/dL"
+ },
+ "P-14": {
+  "label": "fits",
+  "why": "LDL from February is inside 365 days"
+ },
+ "P-15": {
+  "label": "fits",
+  "why": "75 years old on screening day"
+ },
+ "P-16": {
+  "label": "fits",
+  "why": "HbA1c dated 89 days before screening"
+ },
+ "P-17": {
+  "label": "not_fit",
+  "why": "older than 75"
+ },
+ "P-18": {
+  "label": "not_fit",
+  "why": "younger than 40"
+ },
+ "P-19": {
+  "label": "not_fit",
+  "why": "type 1 diabetes"
+ },
+ "P-20": {
+  "label": "not_fit",
+  "why": "prediabetes only"
+ },
+ "P-21": {
+  "label": "not_fit",
+  "why": "recent HbA1c below 7.0"
+ },
+ "P-22": {
+  "label": "not_fit",
+  "why": "recent HbA1c above 10.5"
+ },
+ "P-23": {
+  "label": "not_fit",
+  "why": "98 mmol/mol is 11.1 percent"
+ },
+ "P-24": {
+  "label": "not_fit",
+  "why": "1.5 mmol/L is about 58 mg/dL"
+ },
+ "P-25": {
+  "label": "not_fit",
+  "why": "eGFR below 45"
+ },
+ "P-26": {
+  "label": "not_fit",
+  "why": "BMI below 25"
+ },
+ "P-27": {
+  "label": "not_fit",
+  "why": "takes a GLP-1 medicine now"
+ },
+ "P-28": {
+  "label": "not_fit",
+  "why": "GLP-1 stopped in October"
+ },
+ "P-29": {
+  "label": "not_fit",
+  "why": "a note says a GLP-1 was started last month"
+ },
+ "P-30": {
+  "label": "not_fit",
+  "why": "heart attack in May 2026"
+ },
+ "P-31": {
+  "label": "not_fit",
+  "why": "a note reports a heart attack in August"
+ },
+ "P-32": {
+  "label": "not_fit",
+  "why": "52 mmol/mol is 6.9 percent"
+ },
+ "P-33": {
+  "label": "not_fit",
+  "why": "too old, whatever the missing HbA1c would show"
+ },
+ "P-34": {
+  "label": "not_fit",
+  "why": "BMI below 25, whatever the GLP-1 history is"
+ },
+ "P-35": {
+  "label": "not_fit",
+  "why": "a later note shows a GLP-1 in use"
+ },
+ "P-36": {
+  "label": "not_fit",
+  "why": "GLP-1 stopped in September"
+ },
+ "P-37": {
+  "label": "nurse",
+  "why": "last HbA1c is more than a year old"
+ },
+ "P-38": {
+  "label": "nurse",
+  "why": "no HbA1c at all"
+ },
+ "P-39": {
+  "label": "nurse",
+  "why": "HbA1c is 91 days old"
+ },
+ "P-40": {
+  "label": "nurse",
+  "why": "no LDL"
+ },
+ "P-41": {
+  "label": "nurse",
+  "why": "eGFR is older than 180 days"
+ },
+ "P-42": {
+  "label": "nurse",
+  "why": "no BMI"
+ },
+ "P-43": {
+  "label": "nurse",
+  "why": "nothing says whether a GLP-1 was used"
+ },
+ "P-44": {
+  "label": "nurse",
+  "why": "summer runs across the six month line"
+ },
+ "P-45": {
+  "label": "nurse",
+  "why": "no date for stopping"
+ },
+ "P-46": {
+  "label": "nurse",
+  "why": "heart attack mentioned without a date"
+ },
+ "P-47": {
+  "label": "nurse",
+  "why": "nothing says whether there was a heart attack"
+ },
+ "P-48": {
+  "label": "nurse",
+  "why": "type of diabetes is not stated"
+ },
+ "P-49": {
+  "label": "nurse",
+  "why": "the only never-used line is older than a year"
+ },
+ "P-50": {
+  "label": "nurse",
+  "why": "July 2026 runs across the six month line"
+ },
+ "P-51": {
+  "label": "nurse",
+  "why": "recent HbA1c is only in a note"
+ },
+ "P-52": {
+  "label": "nurse",
+  "why": "note and medicine list disagree"
+ },
+ "P-53": {
+  "label": "nurse",
+  "why": "an unnamed weekly injection"
+ },
+ "P-54": {
+  "label": "nurse",
+  "why": "ran out, date unknown"
+ },
+ "P-55": {
+  "label": "nurse",
+  "why": "a newer note reports a much higher HbA1c"
+ },
+ "P-56": {
+  "label": "nurse",
+  "why": "a weekly shot again since August, drug not named"
+ },
+ "P-57": {
+  "label": "nurse",
+  "why": "January 2026 runs across the twelve month line"
+ },
+ "P-58": {
+  "label": "nurse",
+  "why": "'last January' runs across the twelve month line"
+ },
+ "P-59": {
+  "label": "nurse",
+  "why": "LDL is only 'fine' in a note"
+ },
+ "P-60": {
+  "label": "nurse",
+  "why": "every lab is from 2024"
+ }
+}

@@ -1,0 +1,175 @@
+{
+ "01dd2c0026c7dde6": [
+  {
+   "quote": "heart attack ruled out",
+   "says": "none",
+   "topic": "heart_attack",
+   "when": "in August"
+  }
+ ],
+ "1a05a23fde6e73d8": [
+  {
+   "quote": "She stopped liraglutide in September because of cost.",
+   "says": "stopped",
+   "topic": "glp1",
+   "when": "in September"
+  }
+ ],
+ "1a12006d5d2207db": [
+  {
+   "quote": "Has never used any weekly injection for sugar or weight, including Ozempic.",
+   "says": "never",
+   "topic": "glp1",
+   "when": null
+  }
+ ],
+ "23bbf243a30e12fd": [
+  {
+   "quote": "Stopped semaglutide in spring because of nausea. Has not restarted.",
+   "says": "stopped",
+   "topic": "glp1",
+   "when": "in spring"
+  }
+ ],
+ "25f04e309f86c089": [
+  {
+   "quote": "Ran out of her semaglutide and is not sure when.",
+   "says": "unsure",
+   "topic": "glp1",
+   "when": null
+  }
+ ],
+ "28b30ff8eb4a1abd": [
+  {
+   "quote": "Back on her weekly shot since August",
+   "says": "unsure",
+   "topic": "glp1",
+   "when": "since August"
+  }
+ ],
+ "2bfa47bd95a50d00": [
+  {
+   "quote": "Still on her weekly dulaglutide",
+   "says": "takes",
+   "topic": "glp1",
+   "when": null
+  }
+ ],
+ "306e1c102a32ef71": [
+  {
+   "quote": "Was admitted in August with a heart attack at another hospital.",
+   "says": "had",
+   "topic": "heart_attack",
+   "when": "in August"
+  }
+ ],
+ "42b24cf455c227b3": [
+  {
+   "quote": "A1c was 8.3 last week",
+   "says": "hba1c",
+   "topic": "lab",
+   "value": 8.3,
+   "when": "last week"
+  }
+ ],
+ "752a0ac62ec8531e": [
+  {
+   "quote": "Stopped the semaglutide over the summer.",
+   "says": "stopped",
+   "topic": "glp1",
+   "when": "over the summer"
+  }
+ ],
+ "7c5775f42e146ed9": [
+  {
+   "quote": "No history of heart attack.",
+   "says": "none",
+   "topic": "heart_attack",
+   "when": null
+  }
+ ],
+ "7c8b2bd5027397b5": [
+  {
+   "quote": "Was on Ozempic for a while, stopped a while back.",
+   "says": "stopped",
+   "topic": "glp1",
+   "when": "a while back"
+  }
+ ],
+ "7d4c2375702603f4": [],
+ "80f40e70144badd5": [],
+ "82b5d55d1c06a12c": [
+  {
+   "quote": "Cholesterol was fine at the health fair.",
+   "says": "ldl",
+   "topic": "lab",
+   "value": null,
+   "when": "at the health fair"
+  }
+ ],
+ "82b8861c0c26b689": [
+  {
+   "quote": "Gets a weekly injection from a weight clinic and does not know its name.",
+   "says": "unsure",
+   "topic": "glp1",
+   "when": null
+  }
+ ],
+ "866f4395cc1d8ed2": [
+  {
+   "quote": "Uses a weekly Ozempic shot",
+   "says": "takes",
+   "topic": "glp1",
+   "when": null
+  }
+ ],
+ "9dd69fa4156ab9f7": [
+  {
+   "quote": "Says he had a heart attack some years ago",
+   "says": "had",
+   "topic": "heart_attack",
+   "when": "some years ago"
+  }
+ ],
+ "c8538b2c225b7fa2": [
+  {
+   "quote": "Reports a heart attack last January",
+   "says": "had",
+   "topic": "heart_attack",
+   "when": "last January"
+  }
+ ],
+ "d4a3c064e52ebe52": [
+  {
+   "quote": "Not on it yet.",
+   "says": "never",
+   "topic": "glp1",
+   "when": null
+  }
+ ],
+ "de9cd099fcd85b90": [
+  {
+   "quote": "Says the repeat A1c at the county lab was 11.2 last week.",
+   "says": "hba1c",
+   "topic": "lab",
+   "value": 11.2,
+   "when": "last week"
+  }
+ ],
+ "eb0f70f570f1373b": [
+  {
+   "quote": "Started semaglutide last month",
+   "says": "takes",
+   "topic": "glp1",
+   "when": "last month"
+  }
+ ],
+ "f863025df6118117": [
+  {
+   "quote": "Has had sugar problems for years",
+   "says": "unsure",
+   "topic": "diabetes",
+   "when": "for years"
+  }
+ ]
+}

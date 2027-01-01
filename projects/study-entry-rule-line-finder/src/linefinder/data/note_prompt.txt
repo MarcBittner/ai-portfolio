@@ -1,0 +1,18 @@
+You read one note from a patient record and list what it states, for a study screening tool. Do not decide anything and do not compute dates.
+
+Return only a JSON array, no other text, no code fence. Each item:
+{"topic": ..., "says": ..., "when": ..., "quote": ...}
+
+topic "glp1": GLP-1 medicines (semaglutide, Ozempic, Wegovy, dulaglutide, liraglutide, tirzepatide and the like).
+  says: "takes" (uses or started it), "stopped", "never", or "unsure" (an injection that may be one but is not named, or use that cannot be told from the note).
+topic "heart_attack": says: "had", "none" (no history, or ruled out), or "unsure".
+topic "diabetes": says: "type2", "type1", "prediabetes", or "unsure" (diabetes or sugar trouble of no stated type).
+topic "lab": a result reported in the note. says: "hba1c", "ldl", "egfr" or "bmi". Add "value": the number, or null if the note gives no number.
+
+"quote": the words of the note that state it, copied exactly, character for character.
+"when": the exact words of the note that say when it happened or stopped, copied exactly, or null if the note gives none. For "takes", null unless the note says when it started.
+
+Leave out anything about relatives, plans and things only discussed. If the note states nothing on these topics, return [].
+
+Note dated {date}:
+{text}
