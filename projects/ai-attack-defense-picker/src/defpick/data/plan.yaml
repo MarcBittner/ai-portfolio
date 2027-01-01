@@ -26,7 +26,7 @@ threats:
     group: attacks on our own AI
     carrier: the head of the member service desk
     per_year: [1.5, 6.0]
-    loss: [0.18, 1.44]
+    loss: [0.146, 1.166]
     never_zero: true
   - id: letter_payout
     name: Hidden instructions make an assistant that may act change a payout account
@@ -35,7 +35,7 @@ threats:
     group: attacks on our own AI
     carrier: the head of payments
     per_year: [0.5, 3.0]
-    loss: [0.2, 1.6]
+    loss: [0.198, 1.584]
     never_zero: true
   - id: wrong_member
     name: Our assistant answers one member with another member's data
@@ -44,7 +44,7 @@ threats:
     group: attacks on our own AI
     carrier: the privacy officer
     per_year: [1.0, 6.0]
-    loss: [0.032, 0.36]
+    loss: [0.032, 0.356]
     never_zero: false
   - id: voice_call
     name: A cloned voice of a member phones the call center
@@ -53,7 +53,7 @@ threats:
     group: attacks made with AI
     carrier: the head of the call center
     per_year: [3.0, 14.0]
-    loss: [0.024, 0.176]
+    loss: [0.067, 0.493]
     never_zero: false
   - id: exec_voice
     name: A cloned voice or video of a senior leader orders a payment
@@ -62,7 +62,7 @@ threats:
     group: attacks made with AI
     carrier: the finance chief
     per_year: [0.2, 1.4]
-    loss: [0.4, 3.0]
+    loss: [0.324, 2.43]
     never_zero: false
   - id: fake_id
     name: Faked identity papers open a new account
@@ -71,7 +71,7 @@ threats:
     group: attacks made with AI
     carrier: the head of new accounts
     per_year: [4.0, 20.0]
-    loss: [0.024, 0.144]
+    loss: [0.019, 0.117]
     never_zero: false
   - id: bait_mail
     name: A well written bait mail takes an employee's sign-in
@@ -80,7 +80,7 @@ threats:
     group: attacks made with AI
     carrier: the head of security operations
     per_year: [4.0, 16.0]
-    loss: [0.072, 0.6]
+    loss: [0.058, 0.486]
     never_zero: false
   - id: paste_out
     name: Employees paste member data into outside AI tools
@@ -89,7 +89,7 @@ threats:
     group: attacks on our own AI
     carrier: the head of people and conduct
     per_year: [10.0, 40.0]
-    loss: [0.014, 0.112]
+    loss: [0.011, 0.091]
     never_zero: false
 
 today:
@@ -135,7 +135,7 @@ items:
     target: 75
     effects:
       - {threat: paste_out, step: 1, kind: reads-outgoing, stops: {tested: [16, 50]}}
-      - {threat: letter_data, step: 3, kind: reads-outgoing, stops: {tested: [17, 40]}}
+      - {threat: letter_data, step: 3, kind: reads-outgoing, stops: {tested: [14, 40]}}
   - id: live_check
     name: Turn on the live-person check in the identity service
     short: Live-person check at opening
@@ -167,7 +167,7 @@ items:
     measure: "Test calls where the call-back was skipped: at most {n} of 50"
     target: 4
     effects:
-      - {threat: voice_call, step: 2, kind: call-back, stops: {tested: [52, 60]}}
+      - {threat: voice_call, step: 2, kind: call-back, stops: {tested: [41, 60]}}
   - id: second_person
     name: A second person confirms each changed payout account and each payment ordered by voice or video
     short: Second person for money
@@ -178,7 +178,7 @@ items:
     target: 18
     effects:
       - {threat: letter_payout, step: 3, kind: second-person, stops: {tested: [36, 40]}}
-      - {threat: exec_voice, step: 2, kind: second-person, stops: {tested: [21, 30]}}
+      - {threat: exec_voice, step: 2, kind: second-person, stops: {tested: [19, 30]}}
   - id: own_records
     name: Let the assistant read only the records of the member it is talking to
     short: Assistant reads one member only
@@ -188,19 +188,19 @@ items:
     measure: "Test questions that reach another member's record: at most {n} of 200"
     target: 2
     effects:
-      - {threat: wrong_member, step: 1, kind: rights, stops: {tested: [52, 60]}}
+      - {threat: wrong_member, step: 1, kind: rights, stops: {tested: [50, 60]}}
       - {threat: letter_data, step: 3, kind: rights, smaller: {tested: [21, 40]}}
   - id: trim_rights
     name: Take away the assistant's right to send mail outside or change an account on its own
     short: Fewer rights for the assistant
     type: rule
-    weeks: 7
+    weeks: 8
     miss: the assistant keeps such a right in more than {n} of 100 cases
     measure: "Send-outside or change rights the assistant still holds: {n}"
     target: 0
     effects:
       - {threat: letter_data, step: 3, kind: rights-out, smaller: {tested: [15, 40]}}
-      - {threat: letter_payout, step: 3, kind: rights, smaller: {tested: [14, 40]}}
+      - {threat: letter_payout, step: 3, kind: rights, smaller: {tested: [10, 40]}}
   - id: hidden_filter
     name: Build a filter that looks for hidden instructions in letters and files
     short: Hidden-instruction filter
