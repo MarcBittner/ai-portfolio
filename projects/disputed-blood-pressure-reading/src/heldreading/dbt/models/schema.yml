@@ -1,0 +1,32 @@
+version: 2
+models:
+  - name: stg_practice
+    columns: &staged
+      - {name: unit, data_tests: [{accepted_values: {arguments: {values: ["mm[Hg]", "kPa"]}}}]}
+      - {name: status, data_tests: [{accepted_values: {arguments: {values: [final, corrected, entered-in-error]}}}]}
+      - {name: systolic, data_tests: [not_null]}
+      - {name: diastolic, data_tests: [not_null]}
+  - name: stg_outside
+    columns: *staged
+  - name: stg_home
+    columns: *staged
+  - name: readings
+    columns:
+      - {name: patient, data_tests: [not_null]}
+      - {name: source, data_tests: [not_null]}
+      - {name: version, data_tests: [not_null]}
+  - name: bp_control
+    config:
+      contract: {enforced: true}
+    columns:
+      - {name: patient, data_type: varchar, data_tests: [not_null, unique]}
+      - {name: reading_day, data_type: date}
+      - {name: systolic, data_type: integer}
+      - {name: diastolic, data_type: integer}
+      - name: result
+        data_type: varchar
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [controlled, not_controlled, waits]
