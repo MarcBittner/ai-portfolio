@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next dollar budget plan</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <span>A made-up shop: every brand, customer and figure is invented.</span>
+  <button type="button" id="reset" class="quiet">Reset sample data</button>
+</header>
+<main>
+  <section id="intro">
+    <h1>Three brands, one ad budget: where should next month's money go?</h1>
+    <p>Ad platforms say what they sold. This page checks that against the shop's own orders, then shows what moving ad money would earn.</p>
+    <dl>
+      <div><dt>In</dt><dd>Last month's orders and ad spend, the platforms' claims, and finished tests in pairs of regions.</dd></div>
+      <div><dt>Out</dt><dd>One table by brand and kind of ad (social, search, video, marketplace), and what moving money would add in a year.</dd></div>
+    </dl>
+    <button type="button" id="check" class="primary">Check the numbers and show the plan</button>
+    <p id="error" role="alert" hidden></p>
+  </section>
+
+  <div id="result" hidden>
+    <section id="finding" class="card"></section>
+    <section id="say" class="card">
+      <h2>Read this aloud in the meeting</h2>
+      <p id="sentence"></p>
+    </section>
+
+    <section class="card" id="mover">
+      <h2>Move next month's money</h2>
+      <div class="pickers">
+        <label>Take it from <select id="from"></select></label>
+        <label>Give it to <select id="to"></select></label>
+      </div>
+      <label class="slider">Dollars moved: <output id="dollars-out"></output>
+        <input type="range" id="dollars" min="0" step="1000"></label>
+      <p id="limit" class="note"></p>
+      <div class="outcomes">
+        <div><span>Profit added in 12 months</span><b id="year"></b><span id="year-range"></span></div>
+        <div><span>Cash short, first 3 months</span><b id="gap"></b><span id="gap-when"></span></div>
+      </div>
+      <h3>Profit after ad spend from next month's new customers of these two rows, added up month by month</h3>
+      <div class="legend"><span><i class="now"></i>Spend as now</span><span><i class="after"></i>After the move</span><span><i class="band"></i>Likely range after</span></div>
+      <div id="chart"></div>
+      <details><summary>Show the chart as a table</summary><div class="scroll" id="chart-table"></div></details>
+    </section>
+
+    <section class="card">
+      <h2>Last month, brand by brand and channel by channel</h2>
+      <p class="note">Press any figure to see the query and the rows behind it. "Really added" means new customers who would not have come without the ads. A new customer is new to the company, not only to one brand.</p>
+      <div class="scroll">
+        <table id="plan">
+          <thead><tr>
+            <th>Brand and channel</th><th>Spent</th><th>New customers the platform claims</th>
+            <th>New customers the ads really added (range)</th><th>Cost for each: claimed, then added</th>
+            <th>Months until an added customer has paid it back</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card fine">
+      <h2>How far to trust it</h2>
+      <p>The row that gets money uses the return of the next dollar; the row that gives money away uses its average, the careful side, because the last dollars taken away brought less than that.</p>
+      <p>Tests of no ads ran <span id="weeks-off"></span>; tests of half as much money again ran <span id="weeks-more"></span>. A result holds for those weeks and regions.</p>
+      <p>Each profit range pairs the low end of one test with the high end of the other. It leaves out doubt about what a customer is worth later.</p>
+      <p id="count"></p>
+      <details><summary>Show the 40 made-up weeks</summary><div class="scroll" id="count-table"></div></details>
+      <p>Runs on DuckDB here; the SQL is kept to what Snowflake also speaks; not run on Snowflake.</p>
+    </section>
+  </div>
+  <aside id="tour" aria-live="polite">
+    <span id="tour-text"></span>
+    <button type="button" id="tour-close" class="quiet" hidden>Close tour</button>
+  </aside>
+</main>
+<dialog id="figure">
+  <form method="dialog"><button class="quiet">Close</button></form>
+  <div id="figure-body"></div>
+</dialog>
+<script src="/static/app.js"></script>
+</body>
+</html>

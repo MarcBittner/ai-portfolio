@@ -12393,5 +12393,10 @@
     "name": "work-order-manual-answers",
     "tag": "A field crew with a work order (its job sheet) needs to know what the manual says to do, and on which page.",
     "url": "https://work-order-manual-answers.demo.tanglement.ai"
+  },
+  {
+    "name": "next-dollar-budget-plan",
+    "tag": "Three online brands share one ad budget. Ad platforms can count a sale twice, or claim buyers who would have come anyway.",
+    "url": "https://next-dollar-budget-plan.demo.tanglement.ai"
   }
 ]

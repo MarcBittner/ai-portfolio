@@ -6,7 +6,7 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 2665](https://img.shields.io/badge/projects-2665-blueviolet)](#live-demos)
+[![Projects: 2666](https://img.shields.io/badge/projects-2666-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
 source-available (proprietary). 906 demos run as **[live demos](#live-demos)**;
@@ -184,7 +184,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 2474 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 2475 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -2667,6 +2667,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 2464 | **two-market-product-story** | A product page has to make you want the thing and work for everybody. This one shows a small radio on a stone ledge at night, for readers in the United States and in Germany, on desktop and phone. | Python · UI | [open ↗](https://two-market-product-story.demo.tanglement.ai) | [README](projects/two-market-product-story/README.md) |
 | 2465 | **when-your-county-peaked** | Most US counties had more people once than they have now, yet most Americans live in a county that has never been bigger. | FastAPI · UI | [open ↗](https://when-your-county-peaked.demo.tanglement.ai) | [README](projects/when-your-county-peaked/README.md) |
 | 2466 | **work-order-manual-answers** | A field crew with a work order (its job sheet) needs to know what the manual says to do, and on which page. | FastAPI · UI · LLM | [open ↗](https://work-order-manual-answers.demo.tanglement.ai) | [README](projects/work-order-manual-answers/README.md) |
+| 2467 | **next-dollar-budget-plan** | Three online brands share one ad budget. Ad platforms can count a sale twice, or claim buyers who would have come anyway. | FastAPI · UI | [open ↗](https://next-dollar-budget-plan.demo.tanglement.ai) | [README](projects/next-dollar-budget-plan/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
