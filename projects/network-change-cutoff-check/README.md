@@ -97,7 +97,7 @@ Tests: `TF_ACC=1 TF_ACC_TERRAFORM_PATH=$(command -v terraform) go test -race ./.
 - **Privacy:** no sign-in, no typed input. A random cookie names your private copy.
 - **Data:** 6 devices, 25 routes, 30 firewall rules, 1 address translation, 2 load balancer servers, 8 connections.
 - **Limits:** IPv4 only. Rules match destination ports, not source ports. One Terraform run at a time; 40 visitor copies.
-- **Measured:** about 130 MB at peak. A check took under 1 second on four cores, under 3 in a half-core container.
+- **Measured:** about 130 MB at peak. One plan took 0.5 s on four cores and 2.3 s in a half-core container; comparing took under 0.1 s.
 - **Assumptions:** firewalls track connections; translation happens after the rules; longest prefix beats lower preference number.
 - **Left out:** real devices or cloud accounts, a network map, free-text Terraform.
 - **Main choice:** a small comparison for these devices, not Batfish, which reads vendor configurations these devices do not have.
