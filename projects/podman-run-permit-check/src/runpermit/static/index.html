@@ -12,7 +12,7 @@
   <section class="ask">
     <h1>May this program run on our servers?</h1>
     <p>You look after a company's Linux servers. A team asks to run a program there in a <b>container</b> (a sealed box holding it and all it needs).</p>
-    <p class="io"><b>In:</b> the team's request. <b>Out:</b> yes, with a ready file that tells the server how to run it, or no, with the line to change in that file for each problem.</p>
+    <p class="io"><b>In:</b> the team's request. <b>Out:</b> yes, with the setup file the server needs to run it, or no, with each problem and how to fix it.</p>
     <label for="sample">Request to check (made up)</label>
     <select id="sample"></select>
     <p id="says" class="says"></p>
@@ -38,7 +38,7 @@
 </main>
 <footer>
   <details>
-    <summary>The 11 rules and where they come from</summary>
+    <summary>The 11 rules it is checked against</summary>
     <ul id="rules"></ul>
     <p>The install file is read by Podman, the program that runs containers: <a href="https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html">its documentation</a>.
        Why a service without administrator rights cannot use a port (a network door number) below 1024: <a href="https://github.com/containers/podman/blob/main/rootless.md">Podman's stated limits</a>.</p>
