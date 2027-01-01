@@ -364,7 +364,7 @@ class Rehearsal:
     """One failure, replayed up to the moment somebody acts, then continued once for each thing they could do."""
 
     def __init__(self, system: System, trigger: Trigger, until: float):
-        self.trigger, self.stop = trigger, WARMUP + trigger.seconds
+        self.system, self.stop = system, WARMUP + trigger.seconds
         self.acted = self.stop + until
         replay = Replay(system, pick_scale(system))
         replay.plan(trigger, float("inf"))

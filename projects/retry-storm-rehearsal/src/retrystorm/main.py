@@ -131,7 +131,8 @@ def _rehearse(case: Case) -> dict:
     return {
         "layers": [asdict(x) for x in got.layers],
         "pool": {"name": got.pool_name, "pods": pool.pods, "slots_per_pod": pool.slots_per_pod}
-        | {"backlog_per_pod": pool.backlog_per_pod, "in_flight_cap": pool.conn_limit, "capacity": look.capacity},
+        | {"backlog_per_pod": pool.backlog_per_pod, "capacity": look.capacity},
+        "cap": {"connections": pool.conn_limit, "pending": pool.pending_limit} if pool.conn_limit else None,
         "caller": got.caller_name,
         "callers": got.callers,
         "ready_s": got.ready_s,
@@ -175,13 +176,14 @@ def _flat(x) -> dict:
     return {k: (asdict(v) if hasattr(v, "__dataclass_fields__") else v) for k, v in vars(x).items() if k != "outcome"}
 
 
+# These two do not wait for a thread, so they answer while replays queue up.
 @app.get("/health")
-def health():
+async def health():
     return {"status": "ok"}
 
 
 @app.get("/api/sample")
-def get_sample():
+async def get_sample():
     return Case(manifests=sample())
 
 

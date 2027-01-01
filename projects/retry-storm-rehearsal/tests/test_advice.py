@@ -106,8 +106,11 @@ def test_the_capped_service_holds_up_to_its_own_capacity(fixes):
     assert advice.holds_to(sample(), Facts(), SLOW) is None
 
 
-def test_no_fix_is_pressed_on_a_failure_the_settings_do_not_make_worse():
+def test_settings_are_not_blamed_for_an_outage_they_do_not_prolong():
     # With every pod gone for a minute calls fail at once, nothing piles up, and it comes back alone.
     gone = Trigger("pods", 4, 60)
     assert advice.rehearse(sample(), Facts(), gone).outcome.recovered
-    assert not any(f.recommended for f in advice.fixes(sample(), Facts(), gone))
+    found = {f.key: f for f in advice.fixes(sample(), Facts(), gone)}
+    # No setting helps, so only more pods are offered: 280 / 100 = 3 must be left when four are gone.
+    assert [k for k, f in found.items() if f.recommended] == ["pods"]
+    assert found["pods"].pods == 7

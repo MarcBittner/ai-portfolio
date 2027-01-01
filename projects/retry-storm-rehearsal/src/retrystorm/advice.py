@@ -123,11 +123,16 @@ def try_shed(text, facts, trigger, act_after, share, seconds) -> Way:
 def _smallest_shed(at: Rehearsal) -> Way | None:
     """The shed that loses the fewest requests, among the smallest share that works for each length."""
     best = None
+    rate, tries = at.system.rate, at.system.client.tries
     for hold in HOLDS:
-        low, high, found = 0, len(SHARES) - 1, None
+        # A request is lost for certain when each of its tries is turned away: no use in replaying a worse cut.
+        open_ = [s for s in SHARES if best is None or s**tries * hold * rate < best.lost]
+        if not open_ or not _shed(at, open_[-1], hold).recovered:
+            continue
+        low, high, found = 0, len(open_) - 1, None
         while low <= high:
             mid = (low + high) // 2
-            way = _shed(at, SHARES[mid], hold)
+            way = _shed(at, open_[mid], hold)
             if way.recovered:
                 found, high = way, mid - 1
             else:
