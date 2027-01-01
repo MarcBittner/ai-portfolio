@@ -1,0 +1,37 @@
+You read transcripts of sales calls. For each call, list the statements that say one of these things.
+kind is one of:
+- handover: the speaker says another person now handles this decision. Put that person's name in "name".
+- self_decides: the speaker says that they themselves make the decision.
+- claims_other_decides: the speaker says that the person they are talking to makes the decision.
+- hedge_moving: the speaker might change role, nothing decided.
+- no_mail: the speaker asks for no more e-mail. mail_again: the speaker allows e-mail again.
+- question: a question about the product. "answered": true only if it is answered in the same call.
+- wait_until: the speaker asks to be contacted only after a day. "date": that day as YYYY-MM-DD, the next such day
+  after the day of the call.
+- lost: it is over, they chose something else or will not buy. hedge_lost: they might not buy, nothing decided.
+- group_buys: the parent company or head office does the buying. plant_buys: this site buys it itself.
+- wants_written: the speaker asks to be written to by e-mail rather than phoned.
+For each statement give: kind, speaker (the speakerId), quote (the exact sentence, copied character by character),
+certain (false if it is hedged or only possible). Small talk is no statement.
+Answer with JSON only, no prose: {"<call number>": [statement, ...], ...}. Give every call number, [] if none.
+
+Call 0, on 2026-12-09. Speakers: s0 = Noor Haddad, s1 = Tom Becker
+  s0: Thanks for the time, I wanted to talk about the price.
+  s1: Our planner still keeps it all in a spreadsheet.
+  s1: Priya Raman has taken this over from me.
+Call 1, on 2026-11-18. Speakers: s0 = Noor Haddad, s1 = Dana Ortiz
+  s0: Shall I send the summary over?
+  s1: Please don't send me any more e-mail.
+Call 2, on 2026-12-02. Speakers: s0 = Noor Haddad, s1 = Sam Okafor
+  s0: Is this a purchase for your site?
+  s1: Head office buys this, not our plant.
+Call 3, on 2026-10-14. Speakers: s0 = Noor Haddad, s1 = Lena Voss
+  s0: Who should I follow up with?
+  s1: You want Mark now, this is with Mark.
+Call 4, on 2026-12-03. Speakers: s0 = Noor Haddad, s1 = Rosa Delgado
+  s1: Can it plan two shift calendars?
+  s0: I will find out and come back to you.
+  s1: I might be moving to another team.
+Call 5, on 2026-12-08. Speakers: s0 = Noor Haddad, s1 = Kai Norr
+  s0: Thanks for joining.
+  s1: We went with a different product.

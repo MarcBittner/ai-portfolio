@@ -1,0 +1,156 @@
+You read transcripts of sales calls. For each call, list the statements that say one of these things.
+kind is one of:
+- handover: the speaker says another person now handles this decision. Put that person's name in "name".
+- self_decides: the speaker says that they themselves make the decision.
+- claims_other_decides: the speaker says that the person they are talking to makes the decision.
+- hedge_moving: the speaker might change role, nothing decided.
+- no_mail: the speaker asks for no more e-mail. mail_again: the speaker allows e-mail again.
+- question: a question about the product. "answered": true only if it is answered in the same call.
+- wait_until: the speaker asks to be contacted only after a day. "date": that day as YYYY-MM-DD, the next such day
+  after the day of the call.
+- lost: it is over, they chose something else or will not buy. hedge_lost: they might not buy, nothing decided.
+- group_buys: the parent company or head office does the buying. plant_buys: this site buys it itself.
+- wants_written: the speaker asks to be written to by e-mail rather than phoned.
+For each statement give: kind, speaker (the speakerId), quote (the exact sentence, copied character by character),
+certain (false if it is hedged or only possible). Small talk is no statement.
+Answer with JSON only, no prose: {"<call number>": [statement, ...], ...}. Give every call number, [] if none.
+
+Call 0, on 2026-11-29. Speakers: s0 = Noor Haddad, s1 = Dario Mertens
+  s0: We had an audit of the presses last month.
+  s1: Most of our work orders are on paper.
+  s1: I make this decision.
+Call 1, on 2026-09-09. Speakers: s0 = Noor Haddad, s1 = Frida Brandl
+  s0: The compressor was down most of Tuesday.
+  s1: We lubricate on a fixed round.
+Call 2, on 2026-11-25. Speakers: s0 = Noor Haddad, s1 = Frida Brandl
+  s0: We had an audit of the presses last month.
+  s1: Our planner still keeps it all in a spreadsheet.
+  s1: I'm the one who signs off on this.
+Call 3, on 2026-09-08. Speakers: s0 = Noor Haddad, s1 = Mona Celik
+  s0: The weekend crew is small.
+  s1: We run two lines on the night shift.
+Call 4, on 2026-09-02. Speakers: s0 = Noor Haddad, s1 = Nils Ulmer
+  s0: We run two lines on the night shift.
+  s1: The compressor was down most of Tuesday.
+Call 5, on 2026-12-08. Speakers: s0 = Noor Haddad, s1 = Nils Ulmer
+  s0: Most of our work orders are on paper.
+  s1: We lubricate on a fixed round.
+  s1: Send it to me by e-mail rather than calling.
+Call 6, on 2026-09-05. Speakers: s0 = Noor Haddad, s1 = Cleo Engel
+  s0: Spare parts take a while to arrive.
+  s1: Our planner still keeps it all in a spreadsheet.
+Call 7, on 2026-11-26. Speakers: s0 = Noor Haddad, s1 = Cleo Engel
+  s0: Most of our work orders are on paper.
+  s1: The compressor was down most of Tuesday.
+  s1: I'm the one who signs off on this.
+Call 8, on 2026-09-13. Speakers: s0 = Noor Haddad, s1 = Olga Celik
+  s0: We had an audit of the presses last month.
+  s1: The compressor was down most of Tuesday.
+Call 9, on 2026-09-14. Speakers: s0 = Noor Haddad, s1 = Liv Eckart
+  s0: We run two lines on the night shift.
+  s1: We run two lines on the night shift.
+Call 10, on 2026-11-27. Speakers: s0 = Noor Haddad, s1 = Liv Eckart
+  s0: We run two lines on the night shift.
+  s1: We run two lines on the night shift.
+  s1: It's my call.
+Call 11, on 2026-09-19. Speakers: s0 = Noor Haddad, s1 = Katja Drost
+  s0: We lubricate on a fixed round.
+  s1: Our planner still keeps it all in a spreadsheet.
+Call 12, on 2026-12-09. Speakers: s0 = Noor Haddad, s1 = Katja Drost
+  s0: We lubricate on a fixed round.
+  s1: The compressor was down most of Tuesday.
+  s1: It's my call.
+Call 13, on 2026-09-20. Speakers: s0 = Noor Haddad, s1 = Emil Mertens
+  s0: We run two lines on the night shift.
+  s1: The weekend crew is small.
+Call 14, on 2026-10-23. Speakers: s0 = Noor Haddad, s1 = Emil Mertens
+  s0: The compressor was down most of Tuesday.
+  s1: The compressor was down most of Tuesday.
+  s1: I'm the one who signs off on this.
+Call 15, on 2026-09-15. Speakers: s0 = Noor Haddad, s1 = Alma Arendt
+  s0: The compressor was down most of Tuesday.
+  s1: The weekend crew is small.
+Call 16, on 2026-10-26. Speakers: s0 = Noor Haddad, s1 = Alma Arendt
+  s0: The weekend crew is small.
+  s1: We run two lines on the night shift.
+  s1: I'm the one who signs off on this.
+Call 17, on 2026-09-14. Speakers: s0 = Noor Haddad, s1 = Olga Wendel
+  s0: We had an audit of the presses last month.
+  s1: Our planner still keeps it all in a spreadsheet.
+Call 18, on 2026-10-26. Speakers: s0 = Noor Haddad, s1 = Olga Wendel
+  s0: We run two lines on the night shift.
+  s1: Our planner still keeps it all in a spreadsheet.
+  s1: It's my call.
+Call 19, on 2026-09-10. Speakers: s0 = Noor Haddad, s1 = Felix Wendel
+  s0: The weekend crew is small.
+  s1: Most of our work orders are on paper.
+Call 20, on 2026-10-22. Speakers: s0 = Noor Haddad, s1 = Felix Wendel
+  s0: We lubricate on a fixed round.
+  s1: We had an audit of the presses last month.
+  s1: I make this decision.
+Call 21, on 2026-09-20. Speakers: s0 = Noor Haddad, s1 = Zeno Sandell
+  s0: The weekend crew is small.
+  s1: We had an audit of the presses last month.
+Call 22, on 2026-10-10. Speakers: s0 = Noor Haddad, s1 = Zeno Sandell
+  s0: Spare parts take a while to arrive.
+  s1: Our planner still keeps it all in a spreadsheet.
+  s1: I'm the one who signs off on this.
+Call 23, on 2026-09-02. Speakers: s0 = Noor Haddad, s1 = Sven Yilmaz
+  s0: We run two lines on the night shift.
+  s1: We lubricate on a fixed round.
+Call 24, on 2026-10-02. Speakers: s0 = Noor Haddad, s1 = Sven Yilmaz
+  s0: We lubricate on a fixed round.
+  s1: Our planner still keeps it all in a spreadsheet.
+  s1: I'm the one who signs off on this.
+Call 25, on 2026-09-07. Speakers: s0 = Noor Haddad, s1 = Lars Holm
+  s0: The weekend crew is small.
+  s1: The weekend crew is small.
+Call 26, on 2026-10-02. Speakers: s0 = Noor Haddad, s1 = Lars Holm
+  s0: Most of our work orders are on paper.
+  s1: Our planner still keeps it all in a spreadsheet.
+  s1: I'm the one who signs off on this.
+Call 27, on 2026-09-11. Speakers: s0 = Noor Haddad, s1 = Zeno Lorenz
+  s0: We had an audit of the presses last month.
+  s1: The weekend crew is small.
+Call 28, on 2026-10-05. Speakers: s0 = Noor Haddad, s1 = Zeno Lorenz
+  s0: We lubricate on a fixed round.
+  s1: We run two lines on the night shift.
+  s1: It's my call.
+Call 29, on 2026-09-01. Speakers: s0 = Noor Haddad, s1 = Pia Borg
+  s0: Spare parts take a while to arrive.
+  s1: Most of our work orders are on paper.
+Call 30, on 2026-10-30. Speakers: s0 = Noor Haddad, s1 = Pia Borg
+  s0: We run two lines on the night shift.
+  s1: Spare parts take a while to arrive.
+  s1: Anouk has taken this over from me.
+Call 31, on 2026-09-17. Speakers: s0 = Noor Haddad, s1 = Cleo Ulmer
+  s0: The compressor was down most of Tuesday.
+  s1: We lubricate on a fixed round.
+Call 32, on 2026-10-26. Speakers: s0 = Noor Haddad, s1 = Cleo Ulmer
+  s0: Most of our work orders are on paper.
+  s1: Spare parts take a while to arrive.
+  s1: Kuno has taken this over from me.
+Call 33, on 2026-09-09. Speakers: s0 = Noor Haddad, s1 = Hanne Lorenz
+  s0: We lubricate on a fixed round.
+  s1: The weekend crew is small.
+Call 34, on 2026-10-04. Speakers: s0 = Noor Haddad, s1 = Hanne Lorenz
+  s0: We run two lines on the night shift.
+  s1: Spare parts take a while to arrive.
+  s1: Milo has taken this over from me.
+Call 35, on 2026-09-03. Speakers: s0 = Noor Haddad, s1 = Wim Dahms
+  s0: We lubricate on a fixed round.
+  s1: Our planner still keeps it all in a spreadsheet.
+Call 36, on 2026-10-17. Speakers: s0 = Noor Haddad, s1 = Wim Dahms
+  s0: Our planner still keeps it all in a spreadsheet.
+  s1: We had an audit of the presses last month.
+  s1: You want Jutta now, this is with Jutta.
+Call 37, on 2026-09-14. Speakers: s0 = Noor Haddad, s1 = Katja Dahms
+  s0: We had an audit of the presses last month.
+  s1: We lubricate on a fixed round.
+Call 38, on 2026-10-23. Speakers: s0 = Noor Haddad, s1 = Katja Dahms
+  s0: Spare parts take a while to arrive.
+  s1: We run two lines on the night shift.
+  s1: Zeno has taken this over from me.
+Call 39, on 2026-09-12. Speakers: s0 = Noor Haddad, s1 = Bastian Corvin
+  s0: We lubricate on a fixed round.
+  s1: We run two lines on the night shift.
