@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stalled order money finder</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+<header id="first">
+  <h1>Where do we lose the most money, and why?</h1>
+  <p class="lead">For medical supplies sent to people at home. <b>In:</b> 600 made-up orders with the date of each step.
+  <b>Out:</b> the step that loses the most money, its reason, and the orders still to save.</p>
+  <div class="cards">
+    <div class="card hot"><span>Most money lost</span><strong id="money-step">Counting…</strong>
+      <em id="money-sum"></em></div>
+    <div class="card"><span>Most people lost (not the same)</span><strong id="people-step">Counting…</strong>
+      <em id="people-sum"></em></div>
+  </div>
+  <p id="why" class="why"></p>
+  <button id="prepare" class="primary" disabled>Prepare the requests</button>
+  <p class="small">A short note to each doctor's office naming what is missing. You approve each one. Nothing is sent for real.</p>
+  <div class="row minor">
+    <button id="reset">Reset sample data</button>
+    <button id="tour-open">Show me in 4 steps</button>
+  </div>
+  <p id="error" class="error" role="alert" hidden></p>
+</header>
+
+<section id="result" hidden>
+  <h2>Four made-up weeks later</h2>
+  <p id="verdict" class="verdict"></p>
+  <p id="effect-detail"></p>
+  <p id="moved"></p>
+  <div class="box"><table><thead><tr><th>Week</th><th>Requests sent</th><th>Paperwork complete so far</th>
+    <th>Money no longer standing still</th></tr></thead><tbody id="weeks"></tbody></table></div>
+  <p class="small">The replies are invented, by rules in one file of the code, and those rules make asking work. The lot that splits the requests into two halves
+  is drawn anew each time you send. To try another choice, press Reset sample data.</p>
+</section>
+
+<section id="requests" hidden>
+  <h2>Requests to approve</h2>
+  <p>Read the worker's note against the request. Strike any you would not send. Half of the approved ones, drawn by lot,
+  go out in week 1 and the other half in week 3, so the two can be compared. NPI is a doctor's US ID number. A real request would also name the patient; this demo holds no names.</p>
+  <p id="request-flag" class="small"></p>
+  <div class="row">
+    <button id="approve-all">Approve all</button>
+    <button id="strike-all">Strike all</button>
+  </div>
+  <ul id="letters" class="scroll"></ul>
+  <button id="send" class="primary">Send approved and run four weeks</button>
+  <p id="send-why" class="small" role="status"></p>
+</section>
+
+<section>
+  <h2>The four steps</h2>
+  <p class="small">Money means shipments that never happened: up to two for each order, the first and the second.</p>
+  <div class="box"><table><thead><tr><th>Step</th><th>Orders stopped</th><th>Money lost</th></tr></thead>
+    <tbody id="steps"></tbody></table></div>
+</section>
+
+<section>
+  <h2 id="reasons-title">Why orders stop there</h2>
+  <p class="small">"Paperwork" is the written order: the doctor's signed form asking for the supplies.
+  Counted from the note on each order that stands still. Notes read by: <b id="reader"></b>.</p>
+  <ul id="reasons" class="bars"></ul>
+</section>
+
+<section id="channel">
+  <h2 id="channel-title">Is one sales channel the problem?</h2>
+  <p id="channel-text"></p>
+  <div class="box"><table><thead><tr><th>Channel</th><th>Orders from Medicare patients</th><th>Paperwork complete, as counted</th>
+    <th>At the same insurer mix</th></tr></thead><tbody id="channels"></tbody></table></div>
+  <p class="small">Medicare is the US public insurance for older people. In this made-up data its orders finish paperwork less
+  often, in every channel. "Same insurer mix" gives each channel the same shares of the three insurer groups before comparing.</p>
+</section>
+
+<section>
+  <h2>Orders that can still be saved</h2>
+  <p id="saveable-count"></p>
+  <div class="box scroll"><table><thead><tr><th>Order</th><th>Money at stake</th><th>What is missing</th><th>Days waiting</th>
+    <th>Worker's note</th></tr></thead><tbody id="saveable"></tbody></table></div>
+</section>
+
+<section>
+  <h2>How well were the notes read?</h2>
+  <p id="measure"></p>
+  <ul id="misses"></ul>
+  <p class="small">The labels were set by the builder and saved before the model read any note. The notes are made up and much
+  cleaner than real ones, so this says little about how a model would do on yours.</p>
+</section>
+
+<footer>
+  <p>All orders, notes and replies are made up. This demo asks every insurer's orders for what
+  <a href="https://www.cms.gov/medicare-coverage-database/view/article.aspx?articleId=55426">Medicare's article A55426</a>
+  lists. In its words, a Standard Written Order (SWO) "must contain all of the following elements":</p>
+  <ul class="elements">
+    <li>Beneficiary's name or Medicare Beneficiary Identifier (MBI)</li>
+    <li>Order Date</li>
+    <li>General description of the item</li>
+    <li>Quantity to be dispensed, if applicable</li>
+    <li>Treating Practitioner Name or NPI</li>
+    <li>Treating practitioner's signature</li>
+  </ul>
+</footer>
+</main>
+
+<aside id="tour" hidden aria-live="polite">
+  <p id="tour-text"></p>
+  <p id="tour-why" class="small"></p>
+  <button id="tour-next" class="primary">Next</button>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>

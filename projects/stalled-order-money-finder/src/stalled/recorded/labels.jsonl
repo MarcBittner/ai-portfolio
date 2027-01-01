@@ -1,0 +1,60 @@
+{"order": "R-10032", "note": "Per queue review, waiting. Next touch 1 wk.", "label": "unclear"}
+{"order": "R-10038", "note": "2nd pass - cost concern, on hold. See tracker.", "label": "cost"}
+{"order": "R-10039", "note": "2nd pass - doctor hasn't sent the order at all. Flagged.", "label": "no_order"}
+{"order": "R-10040", "note": "missing order dt. See tracker.", "label": "order_date"}
+{"order": "R-10049", "note": "10/3 signed + dated, no quantity. -kept open", "label": "quantity"}
+{"order": "R-10051", "note": "Per queue review, rec'd order unsigned.", "label": "signature"}
+{"order": "R-10052", "note": "Fri pm: address came back undeliverable.", "label": "delivery"}
+{"order": "R-10053", "note": "can't match order to file, name and MBI blank.", "label": "beneficiary"}
+{"order": "R-10057", "note": "AM: order doesn't say what item. Flagged.", "label": "description"}
+{"order": "R-10059", "note": "AM: didn't pick up. Flagged.", "label": "not_reached"}
+{"order": "R-10069", "note": "Fri pm: phone rings out, no call back. Next touch 1 wk.", "label": "not_reached"}
+{"order": "R-10073", "note": "Fri pm: cancelled, using local pharmacy instead.", "label": "elsewhere"}
+{"order": "R-10076", "note": "10/3 says they have a box and a half left. Flagged.", "label": "has_supplies"}
+{"order": "R-10079", "note": "Follow-up: left vm again. -kept open", "label": "not_reached"}
+{"order": "R-10087", "note": "2nd pass - no answer x3.", "label": "not_reached"}
+{"order": "R-10100", "note": "initials by the MA only, prescriber line empty. Flagged.", "label": "signature"}
+{"order": "R-10105", "note": "Per queue review, phone rings out, no call back. Flagged.", "label": "not_reached"}
+{"order": "R-10114", "note": "Follow-up: something off w/ file, ask billing. Next touch 1 wk.", "label": "unclear"}
+{"order": "R-10121", "note": "doctor's signature missing.", "label": "signature"}
+{"order": "R-10133", "note": "Checked file. says copay is too high. -kept open", "label": "cost"}
+{"order": "R-10158", "note": "Follow-up: not interested, has another provider.", "label": "elsewhere"}
+{"order": "R-10163", "note": "Follow-up: mailbox full, couldn't leave msg.", "label": "not_reached"}
+{"order": "R-10174", "note": "AM: only a stamp where the dr should sign, can't use.", "label": "signature"}
+{"order": "R-10178", "note": "10/3 rec'd order unsigned.", "label": "signature"}
+{"order": "R-10183", "note": "AM: order date field left empty. Next touch 1 wk.", "label": "order_date"}
+{"order": "R-10184", "note": "no answer x3. Flagged.", "label": "not_reached"}
+{"order": "R-10195", "note": "AM: can't tell which dr - no name or NPI.", "label": "practitioner"}
+{"order": "R-10229", "note": "Follow-up: tried pt to get new date for call, nothing. Will look again Mon.", "label": "not_reached"}
+{"order": "R-10241", "note": "item field left empty by office.", "label": "description"}
+{"order": "R-10251", "note": "Per queue review, tried pt to get new date for call, nothing. Flagged.", "label": "not_reached"}
+{"order": "R-10286", "note": "Follow-up: quantity box blank.", "label": "quantity"}
+{"order": "R-10290", "note": "10/3 mailbox full, couldn't leave msg. Will look again Mon.", "label": "not_reached"}
+{"order": "R-10309", "note": "2nd pass - has extra from last delivery.", "label": "has_supplies"}
+{"order": "R-10310", "note": "10/3 asks for monthly supply but never says the number. Will look again Mon.", "label": "quantity"}
+{"order": "R-10325", "note": "Follow-up: says they have a box and a half left.", "label": "has_supplies"}
+{"order": "R-10330", "note": "Follow-up: they faxed it w/o signature. Next touch 1 wk.", "label": "signature"}
+{"order": "R-10337", "note": "10/3 qty and sig ok, date of order not filled in. See tracker.", "label": "order_date"}
+{"order": "R-10391", "note": "2nd pass - not interested, has another provider. Flagged.", "label": "elsewhere"}
+{"order": "R-10398", "note": "can't tell which dr - no name or NPI. Next touch 1 wk.", "label": "practitioner"}
+{"order": "R-10424", "note": "AM: they said it's taken care of but nothing changed. Flagged.", "label": "unclear"}
+{"order": "R-10428", "note": "Per queue review, something off w/ file, ask billing.", "label": "unclear"}
+{"order": "R-10433", "note": "10/3 left vm again. Flagged.", "label": "not_reached"}
+{"order": "R-10435", "note": "Checked file. has extra from last delivery. -kept open", "label": "has_supplies"}
+{"order": "R-10441", "note": "??", "label": "unclear"}
+{"order": "R-10442", "note": "AM: balked at the out of pocket amount. -kept open", "label": "cost"}
+{"order": "R-10446", "note": "2nd pass - wants to wait until deductible resets. Next touch 1 wk.", "label": "cost"}
+{"order": "R-10447", "note": "AM: description of item missing. See tracker.", "label": "description"}
+{"order": "R-10455", "note": "Checked file. tried pt to get new date for call, nothing. -kept open", "label": "not_reached"}
+{"order": "R-10458", "note": "AM: cost concern, on hold. See tracker.", "label": "cost"}
+{"order": "R-10462", "note": "Per queue review, initials by the MA only, prescriber line empty.", "label": "signature"}
+{"order": "R-10463", "note": "Fri pm: auth submitted, payer hasn't answered.", "label": "insurer_wait"}
+{"order": "R-10464", "note": "Fri pm: can't afford their share right now.", "label": "cost"}
+{"order": "R-10488", "note": "2nd pass - asked about price, wants to think, too expensive. Next touch 1 wk.", "label": "cost"}
+{"order": "R-10498", "note": "AM: prescriber name and NPI both blank.", "label": "practitioner"}
+{"order": "R-10499", "note": "2nd pass - initials by the MA only, prescriber line empty. Flagged.", "label": "signature"}
+{"order": "R-10506", "note": "Fri pm: moved to competitor.", "label": "elsewhere"}
+{"order": "R-10519", "note": "balked at the out of pocket amount.", "label": "cost"}
+{"order": "R-10540", "note": "asked about price, wants to think, too expensive. -kept open", "label": "cost"}
+{"order": "R-10542", "note": "Per queue review, no need to chase the dr, pt is with another co now.", "label": "elsewhere"}
+{"order": "R-10564", "note": "didn't pick up. Flagged.", "label": "not_reached"}
