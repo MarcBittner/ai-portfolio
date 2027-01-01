@@ -72,10 +72,10 @@ export function App({ model }: { model: Model }) {
               {/* Never hidden from a screen reader: it holds the page's heading. */}
               <div className="say" data-step="0">
                 <h1>Most US counties are past their peak. Most Americans don’t live there.</h1>
-                <p className="lead">Type your county: see when it had the most people, what it has now and its place
-                  among all {n(f.counties)}.</p>
-                <p className="gloss">Darker: longer ago. Past its peak: largest in an earlier census, the ten-year
-                  headcount. US Census counts, 1900 to 2020.</p>
+                <p className="lead">Type your county: see when it had the most people, how many live there now and
+                  its rank by people in 2020 among all {n(f.counties)}.</p>
+                <p className="gloss">Darker: longer ago. Gray: largest in 2020. Past its peak: it had more in an
+                  earlier census, the ten-year headcount. US Census counts, 1900 to 2020.</p>
               </div>
               <div className="say" data-step="1" aria-hidden={view.step !== 1}>
                 <h2>Every dot is a county, piled by its largest census</h2>
@@ -93,17 +93,17 @@ export function App({ model }: { model: Model }) {
               <Search model={model} onChoose={choose} />
               <div className="row">
                 <button className="primary" onClick={() => goTo(view.step === 0 ? 1 : 0)}>
-                  {view.step === 0 ? "Line them up by decade" : "Back to the map"}
+                  {view.step === 0 ? "Line up counties by decade" : "Back to the map"}
                 </button>
                 <label className="pick">
-                  <span className="hidden">Light up a state</span>
+                  <span className="hidden">Pick a state</span>
                   <select value={view.state ?? ""} onChange={(e) => setView({ ...view, state: e.target.value || null })}>
-                    <option value="">Light up a state</option>
+                    <option value="">Pick a state</option>
                     {model.states.map((s) => <option key={s}>{s}</option>)}
                   </select>
                 </label>
                 {changed && <button className="link" onClick={startOver}>Start over</button>}
-                {!changed && tour === null && <button className="link" onClick={() => toStop(0)}>Take the tour</button>}
+                {!changed && tour === null && <button className="link" onClick={() => toStop(0)}>Take the 4-step tour</button>}
               </div>
               {tour !== null && (
                 <div className="tour" role="status">

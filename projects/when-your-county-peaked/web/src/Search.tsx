@@ -18,7 +18,7 @@ export function Search({ model, onChoose }: { model: Model; onChoose: (i: number
       <label htmlFor={id}>Find your county</label>
       <input
         id={id} type="text" value={typed} maxLength={60} autoComplete="off" spellCheck={false}
-        placeholder="County name, such as Jewell" role="combobox" aria-expanded={found.length > 0}
+        placeholder="Type a county name" role="combobox" aria-expanded={found.length > 0}
         aria-controls={`${id}-list`} aria-autocomplete="list"
         aria-activedescendant={found.length ? `${id}-${at}` : undefined}
         onChange={(e) => { setTyped(e.target.value); setAt(0); setOpen(true); }}
