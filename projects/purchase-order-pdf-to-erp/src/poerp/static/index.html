@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Purchase order PDF to ERP</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <span class="brand">Order desk <small>all data made up</small></span>
+    <nav>
+      <button class="link" id="tour-start" disabled>Show me (4 steps)</button>
+      <button class="link" id="reset" disabled>Reset sample data</button>
+    </nav>
+  </header>
+  <main>
+    <h1>A hospital's order PDF, checked and put into the ERP</h1>
+    <p class="lead">For a medical supplier's order desk. <b>In:</b> a hospital's purchase order, emailed as a PDF.
+      <b>Out:</b> lines that match the agreed price and the stock go straight into the ERP (the company's order system).
+      A line with a problem waits for your decision.</p>
+    <div class="pick">
+      <label for="mail">The email that came in</label>
+      <select id="mail"></select>
+      <button class="primary" id="send" disabled>Read it and send it in</button>
+    </div>
+    <div id="down-banner" class="banner bad" hidden>The ERP is switched off for new orders.
+      <button id="erp-on">Switch it back on</button></div>
+    <div id="error" class="banner bad" role="alert" hidden></div>
+
+    <div class="work">
+      <section class="paper" aria-label="The PDF">
+        <div class="paper-top">
+          <strong id="paper-name">The PDF as it arrived</strong>
+          <button class="chip" id="to-lines" hidden>Back to the lines</button>
+          <span id="pages"></span>
+        </div>
+        <div class="sheet" id="sheet"><img id="page-img" alt="Page of the purchase order"><div id="boxes"></div></div>
+        <p class="small"><a id="pdf-link" hidden target="_blank" rel="noopener">Open the PDF file</a></p>
+      </section>
+
+      <section class="result" id="result" aria-live="polite">
+        <div id="empty" class="empty">
+          <p>Press the button. The page is read, each line is checked against the price agreement and the stock,
+            and the clean lines go to the ERP.</p>
+        </div>
+        <div id="order" hidden>
+          <div id="outcome" class="banner" hidden></div>
+          <div id="chips" class="chips"></div>
+          <p id="sentence" class="sentence"></p>
+          <div class="row" id="resend">
+            <button id="again">Send the same email again</button>
+            <button id="rev2" hidden>Send revision 2</button>
+          </div>
+          <div id="held"></div>
+          <div class="scroll"><table id="lines"></table></div>
+          <p class="small" id="read-by"></p>
+          <div id="erp"></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" id="change">
+      <h2>Change it yourself</h2>
+      <p>Change one thing in the email chosen above. A new PDF is written and goes the whole way.
+        An empty field stays as it is.</p>
+      <form id="form">
+        <label>Line <select id="c-line"></select></label>
+        <label>Quantity <input id="c-qty" type="number" min="1" max="100000" step="1"></label>
+        <label>Price per unit <input id="c-price" type="number" min="0.01" max="99999" step="0.01"></label>
+        <label>Item number <select id="c-item"></select></label>
+        <label>Stock of that item, in boxes <input id="c-stock" type="number" min="0" max="10000" step="1"></label>
+        <label>Send it as <select id="c-as">
+          <option value="new">a new order (new PO number if this one is in)</option>
+          <option value="revision">the next revision of the order that is in</option>
+          <option value="same">the same PO number, no new revision</option>
+        </select></label>
+        <button type="submit">Make the PDF and send it in</button>
+      </form>
+      <label class="check"><input type="checkbox" id="erp-down"> The ERP takes no orders (switch it off)</label>
+      <p class="small">The ERP here is a stand-in: a small separate service with its own database.</p>
+    </section>
+
+    <section class="panel" id="testset">
+      <h2>Measured on a made-up test set</h2>
+      <p id="testset-line"></p>
+      <div class="scroll"><table id="testset-table"></table></div>
+      <p class="small">The set is made up: the same code writes the PDFs, plants the defects and knows the answers.
+        <a href="/scope">What I would agree with the client first</a></p>
+    </section>
+  </main>
+  <div id="tour" class="tour" hidden role="dialog" aria-label="Tour">
+    <p id="tour-text"></p>
+    <button id="tour-close">Close tour</button>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
