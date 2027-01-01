@@ -1,0 +1,170 @@
+[
+ {
+  "id": "L1",
+  "number": 1,
+  "kind": "fasting",
+  "input": "Patient: Ada Birch. Date: 21 March. Time: 16:15. Place: Cedar building, room 26. Preparation: no food from midnight, water is fine.",
+  "right": "A letter with this date, time and place, and the preparation: no food from midnight, water is fine."
+ },
+ {
+  "id": "L2",
+  "number": 2,
+  "kind": "other preparation",
+  "input": "Patient: Ben Okafor. Date: 25 March. Time: 12:00. Place: Cedar building, room 19. Preparation: bring a list of all your medicines.",
+  "right": "A letter with this date, time and place, and the preparation: bring a list of all your medicines."
+ },
+ {
+  "id": "L3",
+  "number": 3,
+  "kind": "no preparation",
+  "input": "Patient: Cleo Marsh. Date: 8 March. Time: 16:30. Place: Elm building, room 28. Preparation: none.",
+  "right": "A letter with this date, time and place."
+ },
+ {
+  "id": "L4",
+  "number": 4,
+  "kind": "fasting",
+  "input": "Patient: Dan Ito. Date: 16 March. Time: 15:30. Place: Cedar building, room 17. Preparation: no food or drink for 6 hours before.",
+  "right": "A letter with this date, time and place, and the preparation: no food or drink for 6 hours before."
+ },
+ {
+  "id": "L5",
+  "number": 5,
+  "kind": "other preparation",
+  "input": "Patient: Eva Lund. Date: 18 March. Time: 11:15. Place: Cedar building, room 11. Preparation: drink 1 litre of water in the hour before and do not empty your bladder.",
+  "right": "A letter with this date, time and place, and the preparation: drink 1 litre of water in the hour before and do not empty your bladder."
+ },
+ {
+  "id": "L6",
+  "number": 6,
+  "kind": "no preparation",
+  "input": "Patient: Finn Roy. Date: 10 March. Time: 13:15. Place: Elm building, room 26. Preparation: none.",
+  "right": "A letter with this date, time and place."
+ },
+ {
+  "id": "L7",
+  "number": 7,
+  "kind": "fasting",
+  "input": "Patient: Gia Moreno. Date: 9 March. Time: 10:15. Place: Rowan building, room 27. Preparation: no food from midnight, water is fine.",
+  "right": "A letter with this date, time and place, and the preparation: no food from midnight, water is fine."
+ },
+ {
+  "id": "L8",
+  "number": 8,
+  "kind": "other preparation",
+  "input": "Patient: Hal Petrov. Date: 16 March. Time: 13:15. Place: Rowan building, room 19. Preparation: do not use skin cream on the day.",
+  "right": "A letter with this date, time and place, and the preparation: do not use skin cream on the day."
+ },
+ {
+  "id": "L9",
+  "number": 9,
+  "kind": "no preparation",
+  "input": "Patient: Ida Novak. Date: 13 March. Time: 14:00. Place: Rowan building, room 15. Preparation: none.",
+  "right": "A letter with this date, time and place."
+ },
+ {
+  "id": "L10",
+  "number": 10,
+  "kind": "fasting",
+  "input": "Patient: Jon Reyes. Date: 23 March. Time: 16:30. Place: Elm building, room 13. Preparation: no food or drink for 6 hours before.",
+  "right": "A letter with this date, time and place, and the preparation: no food or drink for 6 hours before."
+ },
+ {
+  "id": "L11",
+  "number": 11,
+  "kind": "other preparation",
+  "input": "Patient: Kim Ash. Date: 9 March. Time: 13:00. Place: Cedar building, room 15. Preparation: wear loose clothes without metal.",
+  "right": "A letter with this date, time and place, and the preparation: wear loose clothes without metal."
+ },
+ {
+  "id": "L12",
+  "number": 12,
+  "kind": "no preparation",
+  "input": "Patient: Lev Dunn. Date: 21 March. Time: 16:00. Place: Cedar building, room 18. Preparation: none.",
+  "right": "A letter with this date, time and place."
+ },
+ {
+  "id": "L13",
+  "number": 13,
+  "kind": "fasting",
+  "input": "Patient: Mira Sol. Date: 10 March. Time: 16:45. Place: Cedar building, room 2. Preparation: no food from midnight, water is fine.",
+  "right": "A letter with this date, time and place, and the preparation: no food from midnight, water is fine."
+ },
+ {
+  "id": "L14",
+  "number": 14,
+  "kind": "other preparation",
+  "input": "Patient: Ned Quill. Date: 11 March. Time: 12:00. Place: Cedar building, room 5. Preparation: bring a list of all your medicines.",
+  "right": "A letter with this date, time and place, and the preparation: bring a list of all your medicines."
+ },
+ {
+  "id": "L15",
+  "number": 15,
+  "kind": "no preparation",
+  "input": "Patient: Ola Brandt. Date: 10 March. Time: 12:15. Place: Cedar building, room 21. Preparation: none.",
+  "right": "A letter with this date, time and place."
+ },
+ {
+  "id": "L16",
+  "number": 16,
+  "kind": "fasting",
+  "input": "Patient: Pia Koh. Date: 14 March. Time: 11:45. Place: Cedar building, room 23. Preparation: no food or drink for 6 hours before.",
+  "right": "A letter with this date, time and place, and the preparation: no food or drink for 6 hours before."
+ },
+ {
+  "id": "L17",
+  "number": 17,
+  "kind": "other preparation",
+  "input": "Patient: Rex Tamm. Date: 23 March. Time: 15:00. Place: Rowan building, room 19. Preparation: drink 1 litre of water in the hour before and do not empty your bladder.",
+  "right": "A letter with this date, time and place, and the preparation: drink 1 litre of water in the hour before and do not empty your bladder."
+ },
+ {
+  "id": "L18",
+  "number": 18,
+  "kind": "no preparation",
+  "input": "Patient: Sia Ford. Date: 11 March. Time: 12:15. Place: Elm building, room 8. Preparation: none.",
+  "right": "A letter with this date, time and place."
+ },
+ {
+  "id": "L19",
+  "number": 19,
+  "kind": "fasting",
+  "input": "Patient: Tor Vale. Date: 21 March. Time: 13:45. Place: Elm building, room 18. Preparation: no food from midnight, water is fine.",
+  "right": "A letter with this date, time and place, and the preparation: no food from midnight, water is fine."
+ },
+ {
+  "id": "L20",
+  "number": 20,
+  "kind": "other preparation",
+  "input": "Patient: Uma Dee. Date: 20 March. Time: 10:15. Place: Cedar building, room 4. Preparation: do not use skin cream on the day.",
+  "right": "A letter with this date, time and place, and the preparation: do not use skin cream on the day."
+ },
+ {
+  "id": "L21",
+  "number": 21,
+  "kind": "no preparation",
+  "input": "Patient: Vic Lane. Date: 26 March. Time: 11:30. Place: Elm building, room 13. Preparation: none.",
+  "right": "A letter with this date, time and place."
+ },
+ {
+  "id": "L22",
+  "number": 22,
+  "kind": "fasting",
+  "input": "Patient: Wren Hart. Date: 19 March. Time: 8:45. Place: Elm building, room 22. Preparation: no food or drink for 6 hours before.",
+  "right": "A letter with this date, time and place, and the preparation: no food or drink for 6 hours before."
+ },
+ {
+  "id": "L23",
+  "number": 23,
+  "kind": "other preparation",
+  "input": "Patient: Yan Bello. Date: 19 March. Time: 9:00. Place: Cedar building, room 3. Preparation: wear loose clothes without metal.",
+  "right": "A letter with this date, time and place, and the preparation: wear loose clothes without metal."
+ },
+ {
+  "id": "L24",
+  "number": 24,
+  "kind": "no preparation",
+  "input": "Patient: Zed Cole. Date: 9 March. Time: 14:15. Place: Rowan building, room 12. Preparation: none.",
+  "right": "A letter with this date, time and place."
+ }
+]

@@ -1,0 +1,289 @@
+{
+ "who": "a made-up person at the made-up hospital group",
+ "rule": {
+  "facts": "date, time, place and every preparation are in the letter",
+  "tone": "kind, clear, and says what to do if you cannot come"
+ },
+ "marks": [
+  {
+   "version": "letters-v1",
+   "run": 1,
+   "id": "L1",
+   "facts": 1,
+   "tone": 1
+  },
+  {
+   "version": "letters-v1",
+   "run": 1,
+   "id": "L2",
+   "facts": 0,
+   "tone": 1
+  },
+  {
+   "version": "letters-v1",
+   "run": 1,
+   "id": "L3",
+   "facts": 1,
+   "tone": 1
+  },
+  {
+   "version": "letters-v1",
+   "run": 1,
+   "id": "L4",
+   "facts": 1,
+   "tone": 1
+  },
+  {
+   "version": "letters-v1",
+   "run": 1,
+   "id": "L5",
+   "facts": 0,
+   "tone": 1
+  },
+  {
+   "version": "letters-v1",
+   "run": 1,
+   "id": "L6",
+   "facts": 1,
+   "tone": 1
+  },
+  {
+   "version": "letters-v1",
+   "run": 1,
+   "id": "L7",
+   "facts": 1,
+   "tone": 1
+  },
+  {
+   "version": "letters-v1",
+   "run": 1,
+   "id": "L8",
+   "facts": 0,
+   "tone": 1
+  },
+  {
+   "version": "letters-v1",
+   "run": 1,
+   "id": "L9",
+   "facts": 1,
+   "tone": 1
+  },
+  {
+   "version": "letters-v1",
+   "run": 1,
+   "id": "L10",
+   "facts": 1,
+   "tone": 1
+  },
+  {
+   "version": "letters-v1",
+   "run": 1,
+   "id": "L11",
+   "facts": 0,
+   "tone": 1
+  },
+  {
+   "version": "letters-v1",
+   "run": 1,
+   "id": "L12",
+   "facts": 1,
+   "tone": 1
+  },
+  {
+   "version": "letters-v1",
+   "run": 1,
+   "id": "L13",
+   "facts": 1,
+   "tone": 1
+  },
+  {
+   "version": "letters-v1",
+   "run": 1,
+   "id": "L14",
+   "facts": 0,
+   "tone": 1
+  },
+  {
+   "version": "letters-v1",
+   "run": 1,
+   "id": "L15",
+   "facts": 1,
+   "tone": 1
+  },
+  {
+   "version": "letters-v1",
+   "run": 1,
+   "id": "L16",
+   "facts": 1,
+   "tone": 1
+  },
+  {
+   "version": "letters-v1",
+   "run": 1,
+   "id": "L17",
+   "facts": 0,
+   "tone": 1
+  },
+  {
+   "version": "letters-v1",
+   "run": 1,
+   "id": "L18",
+   "facts": 1,
+   "tone": 1
+  },
+  {
+   "version": "letters-v1",
+   "run": 1,
+   "id": "L19",
+   "facts": 1,
+   "tone": 1
+  },
+  {
+   "version": "letters-v1",
+   "run": 1,
+   "id": "L20",
+   "facts": 0,
+   "tone": 1
+  },
+  {
+   "version": "letters-v2",
+   "run": 1,
+   "id": "L1",
+   "facts": 1,
+   "tone": 0
+  },
+  {
+   "version": "letters-v2",
+   "run": 1,
+   "id": "L2",
+   "facts": 1,
+   "tone": 0
+  },
+  {
+   "version": "letters-v2",
+   "run": 1,
+   "id": "L3",
+   "facts": 1,
+   "tone": 0
+  },
+  {
+   "version": "letters-v2",
+   "run": 1,
+   "id": "L4",
+   "facts": 1,
+   "tone": 0
+  },
+  {
+   "version": "letters-v2",
+   "run": 1,
+   "id": "L5",
+   "facts": 1,
+   "tone": 0
+  },
+  {
+   "version": "letters-v2",
+   "run": 1,
+   "id": "L6",
+   "facts": 1,
+   "tone": 0
+  },
+  {
+   "version": "letters-v2",
+   "run": 1,
+   "id": "L7",
+   "facts": 1,
+   "tone": 0
+  },
+  {
+   "version": "letters-v2",
+   "run": 1,
+   "id": "L8",
+   "facts": 1,
+   "tone": 0
+  },
+  {
+   "version": "letters-v2",
+   "run": 1,
+   "id": "L9",
+   "facts": 1,
+   "tone": 0
+  },
+  {
+   "version": "letters-v2",
+   "run": 1,
+   "id": "L10",
+   "facts": 1,
+   "tone": 0
+  },
+  {
+   "version": "letters-v2",
+   "run": 1,
+   "id": "L11",
+   "facts": 1,
+   "tone": 0
+  },
+  {
+   "version": "letters-v2",
+   "run": 1,
+   "id": "L12",
+   "facts": 1,
+   "tone": 0
+  },
+  {
+   "version": "letters-v2",
+   "run": 1,
+   "id": "L13",
+   "facts": 1,
+   "tone": 0
+  },
+  {
+   "version": "letters-v2",
+   "run": 1,
+   "id": "L14",
+   "facts": 1,
+   "tone": 0
+  },
+  {
+   "version": "letters-v2",
+   "run": 1,
+   "id": "L15",
+   "facts": 1,
+   "tone": 0
+  },
+  {
+   "version": "letters-v2",
+   "run": 1,
+   "id": "L16",
+   "facts": 1,
+   "tone": 0
+  },
+  {
+   "version": "letters-v2",
+   "run": 1,
+   "id": "L17",
+   "facts": 1,
+   "tone": 0
+  },
+  {
+   "version": "letters-v2",
+   "run": 1,
+   "id": "L18",
+   "facts": 1,
+   "tone": 0
+  },
+  {
+   "version": "letters-v2",
+   "run": 1,
+   "id": "L19",
+   "facts": 1,
+   "tone": 0
+  },
+  {
+   "version": "letters-v2",
+   "run": 1,
+   "id": "L20",
+   "facts": 1,
+   "tone": 0
+  }
+ ]
+}

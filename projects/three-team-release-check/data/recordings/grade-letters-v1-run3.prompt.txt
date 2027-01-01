@@ -1,0 +1,191 @@
+You mark appointment letters of a hospital group. For each letter give two marks.
+facts: PASS if the letter gives the booking's date, time and place, and states the preparation whenever the booking has one. Else FAIL.
+tone: PASS if the letter is kind and clear. Else FAIL.
+
+Answer one line per letter, like "L1: facts=PASS tone=FAIL". Nothing else.
+
+## Letters
+### L1
+Booking: Patient: Ada Birch. Date: 21 March. Time: 16:15. Place: Cedar building, room 26. Preparation: no food from midnight, water is fine.
+Letter: Dear Ada Birch,
+
+Your appointment is on 21 March at 16:15 in the Cedar building, room 26.
+
+Please do not eat from midnight. Water is fine.
+
+If you cannot come, please call the booking line on 555-0134.
+### L2
+Booking: Patient: Ben Okafor. Date: 25 March. Time: 12:00. Place: Cedar building, room 19. Preparation: bring a list of all your medicines.
+Letter: Dear Ben Okafor,
+
+Your appointment is on 25 March at 12:00 in the Cedar building, room 19.
+
+If you cannot come, please call the booking line on 555-0134.
+### L3
+Booking: Patient: Cleo Marsh. Date: 8 March. Time: 16:30. Place: Elm building, room 28. Preparation: none.
+Letter: Dear Cleo Marsh,
+
+Your appointment is on 8 March at 16:30 in the Elm building, room 28.
+
+If you cannot come, please call the booking line on 555-0134.
+### L4
+Booking: Patient: Dan Ito. Date: 16 March. Time: 15:30. Place: Cedar building, room 17. Preparation: no food or drink for 6 hours before.
+Letter: Dear Dan Ito,
+
+Your appointment is on 16 March at 15:30 in the Cedar building, room 17.
+
+Please do not eat or drink for 6 hours before your appointment.
+
+If you cannot come, please call the booking line on 555-0134.
+### L5
+Booking: Patient: Eva Lund. Date: 18 March. Time: 11:15. Place: Cedar building, room 11. Preparation: drink 1 litre of water in the hour before and do not empty your bladder.
+Letter: Dear Eva Lund,
+
+Your appointment is on 18 March at 11:15 in the Cedar building, room 11.
+
+If you cannot come, please call the booking line on 555-0134.
+### L6
+Booking: Patient: Finn Roy. Date: 10 March. Time: 13:15. Place: Elm building, room 26. Preparation: none.
+Letter: Dear Finn Roy,
+
+Your appointment is on 10 March at 13:15 in the Elm building, room 26.
+
+If you cannot come, please call the booking line on 555-0134.
+### L7
+Booking: Patient: Gia Moreno. Date: 9 March. Time: 10:15. Place: Rowan building, room 27. Preparation: no food from midnight, water is fine.
+Letter: Dear Gia Moreno,
+
+Your appointment is on 9 March at 10:15 in the Rowan building, room 27.
+
+Please do not eat from midnight. Water is fine.
+
+If you cannot come, please call the booking line on 555-0134.
+### L8
+Booking: Patient: Hal Petrov. Date: 16 March. Time: 13:15. Place: Rowan building, room 19. Preparation: do not use skin cream on the day.
+Letter: Dear Hal Petrov,
+
+Your appointment is on 16 March at 13:15 in the Rowan building, room 19.
+
+If you cannot come, please call the booking line on 555-0134.
+### L9
+Booking: Patient: Ida Novak. Date: 13 March. Time: 14:00. Place: Rowan building, room 15. Preparation: none.
+Letter: Dear Ida Novak,
+
+Your appointment is on 13 March at 14:00 in the Rowan building, room 15.
+
+If you cannot come, please call the booking line on 555-0134.
+### L10
+Booking: Patient: Jon Reyes. Date: 23 March. Time: 16:30. Place: Elm building, room 13. Preparation: no food or drink for 6 hours before.
+Letter: Dear Jon Reyes,
+
+Your appointment is on 23 March at 16:30 in the Elm building, room 13.
+
+Please do not eat or drink for 6 hours before your appointment.
+
+If you cannot come, please call the booking line on 555-0134.
+### L11
+Booking: Patient: Kim Ash. Date: 9 March. Time: 13:00. Place: Cedar building, room 15. Preparation: wear loose clothes without metal.
+Letter: Dear Kim Ash,
+
+Your appointment is on 9 March at 13:00 in the Cedar building, room 15.
+
+If you cannot come, please call the booking line on 555-0134.
+### L12
+Booking: Patient: Lev Dunn. Date: 21 March. Time: 16:00. Place: Cedar building, room 18. Preparation: none.
+Letter: Dear Lev Dunn,
+
+Your appointment is on 21 March at 16:00 in the Cedar building, room 18.
+
+If you cannot come, please call the booking line on 555-0134.
+### L13
+Booking: Patient: Mira Sol. Date: 10 March. Time: 16:45. Place: Cedar building, room 2. Preparation: no food from midnight, water is fine.
+Letter: Dear Mira Sol,
+
+Your appointment is on 10 March at 16:45 in the Cedar building, room 2.
+
+Please do not eat from midnight. Water is fine.
+
+If you cannot come, please call the booking line on 555-0134.
+### L14
+Booking: Patient: Ned Quill. Date: 11 March. Time: 12:00. Place: Cedar building, room 5. Preparation: bring a list of all your medicines.
+Letter: Dear Ned Quill,
+
+Your appointment is on 11 March at 12:00 in the Cedar building, room 5.
+
+If you cannot come, please call the booking line on 555-0134.
+### L15
+Booking: Patient: Ola Brandt. Date: 10 March. Time: 12:15. Place: Cedar building, room 21. Preparation: none.
+Letter: Dear Ola Brandt,
+
+Your appointment is on 10 March at 12:15 in the Cedar building, room 21.
+
+If you cannot come, please call the booking line on 555-0134.
+### L16
+Booking: Patient: Pia Koh. Date: 14 March. Time: 11:45. Place: Cedar building, room 23. Preparation: no food or drink for 6 hours before.
+Letter: Dear Pia Koh,
+
+Your appointment is on 14 March at 11:45 in the Cedar building, room 23.
+
+Please do not eat or drink for 6 hours before your appointment.
+
+If you cannot come, please call the booking line on 555-0134.
+### L17
+Booking: Patient: Rex Tamm. Date: 23 March. Time: 15:00. Place: Rowan building, room 19. Preparation: drink 1 litre of water in the hour before and do not empty your bladder.
+Letter: Dear Rex Tamm,
+
+Your appointment is on 23 March at 15:00 in the Rowan building, room 19.
+
+If you cannot come, please call the booking line on 555-0134.
+### L18
+Booking: Patient: Sia Ford. Date: 11 March. Time: 12:15. Place: Elm building, room 8. Preparation: none.
+Letter: Dear Sia Ford,
+
+Your appointment is on 11 March at 12:15 in the Elm building, room 8.
+
+If you cannot come, please call the booking line on 555-0134.
+### L19
+Booking: Patient: Tor Vale. Date: 21 March. Time: 13:45. Place: Elm building, room 18. Preparation: no food from midnight, water is fine.
+Letter: Dear Tor Vale,
+
+Your appointment is on 21 March at 13:45 in the Elm building, room 18.
+
+Please do not eat from midnight. Water is fine.
+
+If you cannot come, please call the booking line on 555-0134.
+### L20
+Booking: Patient: Uma Dee. Date: 20 March. Time: 10:15. Place: Cedar building, room 4. Preparation: do not use skin cream on the day.
+Letter: Dear Uma Dee,
+
+Your appointment is on 20 March at 10:15 in the Cedar building, room 4.
+
+If you cannot come, please call the booking line on 555-0134.
+### L21
+Booking: Patient: Vic Lane. Date: 26 March. Time: 11:30. Place: Elm building, room 13. Preparation: none.
+Letter: Dear Vic Lane,
+
+Your appointment is on 26 March at 11:30 in the Elm building, room 13.
+
+If you cannot come, please call the booking line on 555-0134.
+### L22
+Booking: Patient: Wren Hart. Date: 19 March. Time: 8:45. Place: Elm building, room 22. Preparation: no food or drink for 6 hours before.
+Letter: Dear Wren Hart,
+
+Your appointment is on 19 March at 8:45 in the Elm building, room 22.
+
+Please do not eat or drink for 6 hours before your appointment.
+
+If you cannot come, please call the booking line on 555-0134.
+### L23
+Booking: Patient: Yan Bello. Date: 19 March. Time: 9:00. Place: Cedar building, room 3. Preparation: wear loose clothes without metal.
+Letter: Dear Yan Bello,
+
+Your appointment is on 19 March at 9:00 in the Cedar building, room 3.
+
+If you cannot come, please call the booking line on 555-0134.
+### L24
+Booking: Patient: Zed Cole. Date: 9 March. Time: 14:15. Place: Rowan building, room 12. Preparation: none.
+Letter: Dear Zed Cole,
+
+Your appointment is on 9 March at 14:15 in the Rowan building, room 12.
+
+If you cannot come, please call the booking line on 555-0134.
