@@ -9,17 +9,14 @@ public static class Sweep
     public static List<Box> Boxes(RunSpec run, IReadOnlyList<P> path)
     {
         var boxes = new List<Box>();
-        var i = 0;
-        while (i < path.Count)
+        if (path.Count == 1) boxes.Add(Hull(run, path[0], path[0]));
+        for (var i = 0; i + 1 < path.Count;)
         {
-            var from = path[i];
             var j = i + 1;
-            while (j < path.Count && SameLine(from, path[i + 1], path[j - 1], path[j])
-                   && Math.Abs(path[j].X - from.X) + Math.Abs(path[j].Y - from.Y) <= Chunk) j++;
-            var to = path[Math.Max(i, j - 1)];
-            boxes.Add(Hull(run, from, to));
-            if (j >= path.Count) break;
-            i = Math.Max(i + 1, j - 1);
+            while (j + 1 < path.Count && SameLine(path[i], path[i + 1], path[j], path[j + 1])
+                   && Math.Abs(path[j + 1].X - path[i].X) + Math.Abs(path[j + 1].Y - path[i].Y) <= Chunk) j++;
+            boxes.Add(Hull(run, path[i], path[j]));
+            i = j;
         }
         return boxes;
     }
