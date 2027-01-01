@@ -106,3 +106,12 @@ def test_raising_the_limit_live_drops_everyone():
     r = gate.live(change_files(), [("08:52", "raise")], main_files())
     at = r["times"].index("08:52:15")
     assert r["services"]["filter-api"]["served"][at] == 0
+
+
+def test_comment_names_what_to_do_before_the_pooler_is_merged(report):
+    line = next(x for x in gate.comment(report).splitlines() if "pgbouncer" in x)
+    assert "Before you merge: create the secret pgbouncer-users" in line
+
+
+def test_comment_does_not_speak_of_a_replay_that_was_not_run():
+    assert "Replayed" not in gate.comment(gate.check({}))

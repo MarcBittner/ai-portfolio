@@ -21,7 +21,7 @@ The services, files and traffic are invented.
 ## Try it
 
 1. Press **Reset sample data**. A pull request raises `maxReplicas` from 14 to 30. The answer is **Hold**: connections run out at 08:39, `classroom-api` answers 400 of 700 requests a second, and `overnight-risk-digest` does not run.
-2. Press **Compare the four fixes**. Only **Put a pooler in front** may ship without a condition. Capping the autoscaler leaves the filter short of processor time, and raising the limit is still 10 connections short.
+2. Press **Compare the four fixes**. Only **Put a pooler in front** is marked **Ship**; its card names the preparation. Capping the autoscaler leaves the filter short of processor time, and raising the limit is still 10 connections short.
 3. The change is live and it is 08:52. Press **Shrink the pool at once**. The rollout hangs, because new pods wait for connections that the old pods hold.
 4. Press **Cap first, then the pooler**. The cap frees connections, the rollout goes through, and everybody is served from 08:57.
 5. In **Put a pooler in front**, press **Apply to the files**. The answer turns to **Ship**. Set **Traffic** to 150% and it is held again.
@@ -40,7 +40,7 @@ The services, files and traffic are invented.
 
 ## Why it is built this way
 
-- **Two limits are checked together.** Too many connections and others are refused. Too few pods and requests wait. A fix must pass both. The limit: time per request is a fixed input.
+- **Two limits are checked together.** Too many connections and others are refused. Too few pods and requests get no answer. A fix must pass both. The limit: time per request is a fixed input.
 - **The autoscaler and the rollout follow the Kubernetes rules.** The replay uses the published CPU formula, its tolerance, the step limits, `maxSurge` and `maxUnavailable`. So a rollout can hang here too. The limit: it replays CPU targets only, and it assumes free nodes.
 - **A fix is a change to your file.** The value is replaced in place, so comments and order stay. The limit: the value must stand in the file itself.
 - **It gives no answer when a file is unclear.** A missing profile, a secret as pool size or a second metric gives **No answer** with the reason. The limit: settings under other names than `DB_POOL_SIZE` need `connections_per_pod` in the profile.
@@ -97,7 +97,7 @@ Then open http://localhost:8080. In a pipeline, run `python -m bellgate DIR --ba
 - **Assumptions:** a pod opens its whole pool at the start. A refused pod asks again every 15 seconds, while a real one can wait 5 minutes. So real recovery is slower.
 - **Data:** the time a request needs comes from `profile.yaml`, which you fill from traces and a profiler.
 - **Tests:** the expected numbers were worked out by hand from the sample files. Broken and hostile files are covered.
-- **Left out:** node scaling, read replicas, and a database that slows under load. The files do not hold those numbers.
+- **Left out:** node scaling, read replicas, and a database that slows under load.
 - **Main choice:** a replay, not only a sum. A sum cannot show a rollout that hangs.
 - **At ten times the size:** read traffic from the monitoring system and check each database on its own.
 - **Personal data:** none is needed, only service names and totals per second.

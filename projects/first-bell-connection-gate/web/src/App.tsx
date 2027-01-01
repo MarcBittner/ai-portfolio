@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { check, getSample } from "./api";
+import { check, getSample, Refused } from "./api";
 import { Morning } from "./Chart";
 import { Editor } from "./Editor";
 import { Rescue } from "./Rescue";
@@ -23,22 +23,25 @@ export function App() {
   const [work, setWork] = useState<Work | null>(null);
   const [report, setReport] = useState<Report | null>(null);
   const [busy, setBusy] = useState(true);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<Error | null>(null);
+  const wanted = useRef<Work | null>(null);
   const turn = useRef(0);
   const top = useRef<HTMLElement>(null);
 
   const run = useCallback(async (next: Work) => {
     const mine = ++turn.current;
     setBusy(true);
-    setError("");
-    setWork(next);
+    setError(null);
+    wanted.current = next;
     try {
       const r = await check(next.files, next.base, next.traffic);
       if (mine !== turn.current) return;
+      // Files and answer change together: an old answer must not stand beside files it does not speak of.
+      setWork(next);
       setReport(r);
       try { sessionStorage.setItem(KEY, JSON.stringify(next)); } catch { /* private mode: a reload starts over */ }
     } catch (e) {
-      if (mine === turn.current) setError((e as Error).message);
+      if (mine === turn.current) setError(e as Error);
     } finally {
       if (mine === turn.current) setBusy(false);
     }
@@ -47,12 +50,13 @@ export function App() {
   const reset = useCallback(async () => {
     const mine = ++turn.current;
     setBusy(true);
-    setError("");
+    setError(null);
+    wanted.current = null;
     try {
       const s = await getSample();
       if (mine === turn.current) await run({ ...s, traffic: 100, back: [] });
     } catch (e) {
-      if (mine === turn.current) { setError((e as Error).message); setBusy(false); }
+      if (mine === turn.current) { setError(e as Error); setBusy(false); }
     }
   }, [run]);
 
@@ -79,9 +83,10 @@ export function App() {
         <h1>Will this change run the shared database out of connections when school starts?</h1>
         <p className="lead">Autoscaler, pool size and <code>max_connections</code> sit in three files. Each looks right alone.
           This check adds them up, replays a school morning in 15-second steps, and says whether the change may ship.</p>
-        {error && <p className="error" role="alert">{error} <button onClick={() => (work ? run(work) : reset())}>Try again</button></p>}
+        {error && <p className="error stays" role="alert">{error.message.replace(/\.?$/, ".")}{report && " The answer on this page is still the one from before."}{" "}
+          {!(error instanceof Refused) && <button onClick={() => (wanted.current ? run(wanted.current) : reset())}>Try again</button>}</p>}
         {work && report ? (
-          <Answer work={work} report={report} busy={busy} undo={undo} apply={apply} replace={replace}
+          <Answer work={work} report={report} busy={busy} traffic={busy && wanted.current ? wanted.current.traffic : work.traffic} undo={undo} apply={apply} replace={replace}
             setTraffic={(traffic) => run({ ...work, traffic })} />
         ) : !error && <p className="quiet">Replaying the morning…</p>}
       </main>
@@ -90,13 +95,13 @@ export function App() {
 }
 
 interface AnswerProps {
-  work: Work; report: Report; busy: boolean; undo: () => void; apply: (f: Fix) => void;
+  work: Work; report: Report; busy: boolean; traffic: number; undo: () => void; apply: (f: Fix) => void;
   replace: (files: Files, base?: Files | null) => void; setTraffic: (t: number) => void;
 }
 
-function Answer({ work, report, busy, undo, apply, replace, setTraffic }: AnswerProps) {
+function Answer({ work, report, busy, traffic, undo, apply, replace, setTraffic }: AnswerProps) {
   const { verdict, replay, budget, before } = report;
-  const levels = [...new Set([...TRAFFIC, work.traffic])].sort((a, b) => a - b);
+  const levels = [...new Set([...TRAFFIC, traffic])].sort((a, b) => a - b);
   return (
     <div className={busy ? "busy" : ""} aria-busy={busy}>
       <section className="top">
@@ -105,6 +110,7 @@ function Answer({ work, report, busy, undo, apply, replace, setTraffic }: Answer
           <div className={`verdict ${verdict.level}`} aria-live="polite">
             <span className="badge">{WORD[verdict.level]}</span>
             <h2>{verdict.headline}</h2>
+            {verdict.level === "hold" && report.fixes.length > 0 && <a className="button primary" href="#fixes">Compare the four fixes</a>}
             <ul>{verdict.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
             {(verdict.level === "ship" || verdict.level === "condition") && <p>{edge(report)}</p>}
           </div>
@@ -113,11 +119,10 @@ function Answer({ work, report, busy, undo, apply, replace, setTraffic }: Answer
               <ul>{before.reasons.map((r) => <li key={r}>{r}</li>)}</ul></details>
           )}
           <div className="row">
-            <label>Traffic <select value={work.traffic} disabled={busy} onChange={(e) => setTraffic(Number(e.target.value))}>
+            <label>Traffic <select value={traffic} disabled={busy} onChange={(e) => setTraffic(Number(e.target.value))}>
               {levels.map((t) => <option key={t} value={t}>{t}% of last Monday</option>)}
             </select></label>
             {work.back.length > 0 && <button onClick={undo} disabled={busy}>Undo last change</button>}
-            {verdict.level === "hold" && <a className="button primary" href="#fixes">Compare the four fixes</a>}
           </div>
         </div>
         {replay && <div className="card"><Morning replay={replay} /></div>}

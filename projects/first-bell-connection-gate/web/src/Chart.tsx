@@ -52,7 +52,7 @@ export function Morning({ replay, marks = [] }: { replay: Replay; marks?: Mark[]
             label="Requests a second with no answer" />
         : <p className="quiet">None. Every request is answered.</p>}
       <p className="reading" aria-hidden={i === null}>
-        {i === null ? "Point at the chart to read one moment." : <>
+        {i === null ? "Point at the chart, or tap it, to read one moment." : <>
           <b>{replay.times[i]}</b>
           {names.map((n) => <span key={n}><i style={{ background: colour(n) }} />{n} {num(replay.used[n][i])}</span>)}
           <span>refused {num(replay.refused[i])}</span>
@@ -123,10 +123,11 @@ function Plot({ height, layers, over, limit, times, marks, hover, on, label }: P
         <path d={`M${limit.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("L")}`} className="limit" />
         <text x={LEFT + 6} y={y(limit[0]) - 6} className="strong">{num(limit[0])} the services may use</text>
       </>}
-      {marks.map((m, k) => (
-        <g key={m.at + m.text}><line x1={xm(m.at)} x2={xm(m.at)} y1={10} y2={bottom} className="mark" />
-          {limit && <text x={xm(m.at) + (k % 2 ? 5 : -5)} y={22 + (k >> 1) * 15} textAnchor={k % 2 ? "start" : "end"} className="strong">{short(m.at)} {m.text}</text>}</g>
-      ))}
+      {marks.map((m, k) => {
+        const right = k % 2 === 1 || xm(m.at) - LEFT < (m.text.length + 6) * 7; // no room left of the line on a phone
+        return <g key={m.at + m.text}><line x1={xm(m.at)} x2={xm(m.at)} y1={10} y2={bottom} className="mark" />
+          {limit && <text x={xm(m.at) + (right ? 5 : -5)} y={22 + (k >> 1) * 15} textAnchor={right ? "start" : "end"} className="strong">{short(m.at)} {m.text}</text>}</g>;
+      })}
       {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={10} y2={bottom} className="cross" />}
     </svg>
   );

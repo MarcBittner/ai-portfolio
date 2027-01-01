@@ -205,10 +205,13 @@ def comment(report: dict) -> str:
     ways = [f for f in report["fixes"] if f["level"] in ("ship", "condition")]
     if ways and report["verdict"]["level"] == "hold":
         lines += ["", "What would pass:"]
-        lines += [f"- {f['change']}{' (with a condition: ' + f['reasons'][0] + ')' if f['level'] == 'condition' else ''}"
-                  for f in ways]
-    lines += ["", (f"Replayed with {report['traffic']}% of the traffic in the export. Limits are fixed inputs, and query "
-              "time is taken as constant.")]
+        for f in ways:
+            condition = f" (with a condition: {f['reasons'][0]})" if f["level"] == "condition" else ""
+            first = "".join(f". {x}" for x in f["notes"] if x.startswith("Before you merge"))
+            lines.append(f"- {f['change']}{condition}{first}")
+    if report["replay"]:
+        lines += ["", (f"Replayed with {report['traffic']}% of the traffic in the export. Limits are fixed inputs, and query "
+                       "time is taken as constant.")]
     return "\n".join(lines)
 
 
