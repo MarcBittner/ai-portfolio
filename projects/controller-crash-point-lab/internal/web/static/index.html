@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controller crash-point lab</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <p class="name">Controller crash-point lab</p>
+    <h1>Kill the controller at any write. Does every customer still get the right servers?</h1>
+    <p class="lead">A Kubernetes controller moves bare-metal servers from one customer's cluster to the next. The lab runs
+      that controller once, then breaks it at every write, lets a controller recover, and checks who ended up with what.
+      For the engineer who decides whether a controller build may roll out.</p>
+  </div>
+  <button id="reset" type="button">Reset sample data</button>
+</header>
+<main>
+  <aside>
+    <section>
+      <h2><label for="sample">The change</label></h2>
+      <select id="sample">
+        <option value="handover">A customer leaves, two are waiting</option>
+        <option value="shrink">A live cluster gives back two workers</option>
+        <option value="repair">A control plane server needs repair</option>
+        <option value="own" hidden>My own manifests</option>
+      </select>
+      <p id="about" class="small"></p>
+      <details id="editor">
+        <summary>Edit the manifests</summary>
+        <label for="manifests" class="small">TenantCluster and Machine objects. The annotation
+          <code>lab.example.com/then</code> says what happens when the change begins: <code>delete</code>,
+          <code>keep</code> or <code>workers=N</code> on a cluster, <code>faulty</code> on a machine. A cluster without it
+          is a new order.</label>
+        <textarea id="manifests" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+        <button id="run" type="button">Run these manifests</button>
+      </details>
+      <p id="problem" class="problem" role="alert" hidden></p>
+    </section>
+    <section>
+      <h2>Guards in this build</h2>
+      <div id="guards"></div>
+    </section>
+  </aside>
+  <div class="work">
+    <section id="verdict" aria-live="polite"><h2>Running the change…</h2></section>
+    <section id="story" hidden></section>
+    <section>
+      <h2>Every write, every fault</h2>
+      <p class="small">Rows are the writes of the undisturbed run, in order. Press a cell to see what happened.</p>
+      <div class="scroll"><table id="grid"></table></div>
+      <dl class="legend">
+        <div><dt>Dies after</dt><dd>The write lands, then the process dies. Tried with both orders of the restarted queue.</dd></div>
+        <div><dt>Reply lost</dt><dd>The write lands, but the controller is told it timed out.</dd></div>
+        <div><dt>Refused</dt><dd>The write does not land, and the controller is told so.</dd></div>
+        <div><dt>Freezes</dt><dd>The process stands still just before the write and loses its lease. A new leader takes over. The old one wakes after each of the new leader's writes in turn, one run for each.</dd></div>
+        <div><dt>Old cache</dt><dd>The write lands, then the watch stalls: for one round the controller reads its cache as it was when the change began.</dd></div>
+      </dl>
+    </section>
+  </div>
+</main>
+<footer>Customers, servers and orders are invented. The Kubernetes API is an in-memory one and the hardware is simulated; the
+  controller is real Go code. The tests repeat runs on a real Kubernetes API server.
+  <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/controller-crash-point-lab">Source and README</a></footer>
+<script src="app.js"></script>
+</body>
+</html>
