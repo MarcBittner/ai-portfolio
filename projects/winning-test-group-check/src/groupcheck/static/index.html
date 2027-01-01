@@ -173,10 +173,10 @@ function counted(both) {
   const across = a => t.hurt[a] + t.small[a] + t.healthy[a];
   $("counts").textContent = `In ${c.tests} made-up tests with known truth: hurt groups released: ${num(t.hurt.release)} of ${num(sum("hurt"))}. ` +
     `Healthy groups stopped: ${num(t.healthy.stop)} of ${num(sum("healthy"))}. Cannot tell: ${num(across("wait"))}.`;
-  const named = f => `a true loss of ${(f.loss * 100).toFixed(1)}% in a group of ${num(f.users)} users (${f.label})`;
+  const named = f => `a group of ${num(f.users)} users (${f.label}) whose true loss was ${(f.loss * 100).toFixed(1)}%`;
   const [here, other] = [c.fooled, both.first.fooled];
   const missed = here.length
-    ? `What still fools it: released in these tests, ${here.slice(0, 2).map(named).join("; ")}.`
+    ? `What still fools it: in these tests it released ${here.slice(0, 2).map(named).join("; ")}.`
     : `No hurt users got the new version at this limit in these tests; ${num(t.hurt.wait)} hurt groups were left as cannot tell.` +
       (other.length ? ` What still fools it: in the other 100 tests it released ${named(other[0])}.` : "");
   $("counts2").textContent = `Hurt means a true loss over the limit. Smaller losses, under the limit (${num(sum("small"))} groups): ` +

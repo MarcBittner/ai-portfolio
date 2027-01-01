@@ -72,10 +72,11 @@ def test_all_days_count_for_a_group_that_was_up_in_week_one_only(prepared):
 def test_the_answer_for_the_prepared_test_at_each_limit(prepared):
     counts = prepared[2]
     five, ten, fifteen = (check(counts, limit) for limit in (0.05, 0.10, 0.15))
-    assert ten["total"]["change"] == pytest.approx(0.044, abs=0.005)
+    assert ten["total"]["change"] == pytest.approx(0.041, abs=0.005)
     assert ten["headline"] == (
-        "Release to ten groups. Stop for Spanish. Keep testing for tablets: 28 more days."
+        "Release to ten groups. Stop for Spanish. Keep testing for tablets: 35 more days."
     )
     assert ten["notes"] == ["Android looks weaker only because most Spanish speakers use it."]
+    assert five["headline"].startswith("Release to nine groups. Stop for Spanish.")
     assert fifteen["headline"] == "Release to eleven groups. Stop for Spanish."
     assert five["run_days"] > ten["run_days"] > fifteen["run_days"]

@@ -12,7 +12,7 @@ import numpy as np
 from groupcheck.shape import CELLS, DAYS
 from groupcheck.synth import prepared_events
 
-SEED = 198
+SEED = 44
 DBT = Path(__file__).parent / "dbt"
 
 

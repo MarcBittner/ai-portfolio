@@ -19,8 +19,8 @@ The sleep app, its users, the test and all figures are made up.
 
 ## Try it
 
-1. The first card shows **Old** 7.5%, **New** 7.8%, **Change** +4.4%. Press **Check every group**. It reads: release to ten groups, stop for Spanish, keep testing for tablets for 28 more days.
-2. Under **Largest loss any group may take**, choose **5 percent**. Tablets now need 203 more days, and the test had to run 231 days in all.
+1. The first card shows **Old** 7.5%, **New** 7.8%, **Change** +4.1%. Press **Check every group**. It reads: release to ten groups, stop for Spanish, keep testing for tablets for 35 more days.
+2. Under **Largest loss any group may take**, choose **5 percent**. Only nine groups are released: tablets need 217 more days and the older app version 14.
 3. Choose **15 percent**. Eleven groups are released and only Spanish stops.
 4. Choose **10 percent** again and press **Copy the answer**. You get four lines of text.
 5. Press **Show the SQL and its data tests** to see how app events became counts.

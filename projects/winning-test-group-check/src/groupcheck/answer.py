@@ -53,11 +53,12 @@ def four_lines(result):
     runs = [g for g in by["wait"] if g["days_more"] is not None and g["days_more"] <= YEAR]
     endless = [g for g in by["wait"] if g not in runs]
     parts = []
-    if runs:
-        last = RESTART + timedelta(days=max(g["days_more"] for g in runs) - 1)
+    for days in sorted({g["days_more"] for g in runs}):
+        last = RESTART + timedelta(days=days - 1)
+        who = _list([PEOPLE[g["key"][1]] for g in runs if g["days_more"] == days])
         parts.append(
-            f"{_list([PEOPLE[g['key'][1]] for g in runs])}, new users from {day(RESTART)} to "
-            f"{day(last)}, trials counted until {day(last + timedelta(days=7))}"
+            f"{who}, new users from {day(RESTART)} to {day(last)}, "
+            f"trials counted until {day(last + timedelta(days=7))}"
         )
     if endless:
         parts.append(f"no end date in reach for {_list([PEOPLE[g['key'][1]] for g in endless])}")
