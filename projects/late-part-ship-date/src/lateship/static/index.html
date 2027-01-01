@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A part is late: can the order still ship on time?</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<main>
+  <div class="tools">
+    <button type="button" class="link" id="tour-start">Show me around</button>
+    <button type="button" class="link" id="reset">Start over</button>
+  </div>
+  <h1>A part is late. Can eight robots still ship on time?</h1>
+  <p class="intro">You look after a customer's order. <b>In:</b> the order and the supplier's mail of this morning.
+    <b>Out:</b> what to order, and the day the customer reads. Another maker can help, but its first piece is measured
+    before use.</p>
+  <p class="facts" id="facts"></p>
+
+  <fieldset id="late">
+    <legend>How late is the part?</legend>
+    <label><input type="radio" name="late" value="2"><span>2 working days</span></label>
+    <label><input type="radio" name="late" value="5"><span>5 working days</span></label>
+    <label><input type="radio" name="late" value="10"><span>10 working days</span></label>
+  </fieldset>
+  <p class="why" id="late-why" hidden>Already ordered. Press Start over to try another mail.</p>
+  <button type="button" class="main" id="find">Find a way to keep the date</button>
+  <p class="why" id="find-why" hidden>Already ordered. Press Start over to see the proposal again.</p>
+
+  <div id="notice" class="notice" role="alert" hidden></div>
+
+  <section id="result" aria-live="polite" hidden>
+    <h2 id="sentence"></h2>
+    <p class="small" id="source"></p>
+    <ul class="offers" id="offers"></ul>
+    <div id="not-offered"></div>
+    <button type="button" class="main" id="yes">Yes, order this</button>
+    <p class="small">Nothing is ordered and nothing has moved until you press it.</p>
+  </section>
+
+  <section id="changed" hidden>
+    <h2>Ordered. Here is what changed.</h2>
+    <ul class="changes" id="changes"></ul>
+    <h3>Decided by</h3>
+    <p id="by"></p>
+    <h3>Known at that moment</h3>
+    <ul id="known"></ul>
+    <h3>What would go out</h3>
+    <p id="goes-out"></p>
+    <p class="small">Nothing is sent from this page.</p>
+    <details><summary>The plan, robot by robot</summary>
+      <div class="scroll"><table><thead><tr><th>Robot</th><th>Ready before</th><th>Ready now</th></tr></thead>
+        <tbody id="plan-rows"></tbody></table></div>
+    </details>
+  </section>
+
+  <section class="customer">
+    <h3>What the customer reads</h3>
+    <p id="customer"></p>
+  </section>
+
+  <p id="score" class="score" hidden></p>
+
+  <section>
+    <h3>The supplier's mail of this morning</h3>
+    <pre id="mail"></pre>
+  </section>
+
+  <details id="reading-box" hidden><summary>How the mail and the quotes were read</summary><div id="reading"></div></details>
+
+  <section>
+    <h3>The eight robots</h3>
+    <div id="robots"></div>
+  </section>
+
+  <footer>
+    <p>The shop, robot, maker, suppliers, parts, people, prices and dates are made up. Working days are Monday to
+      Friday.</p>
+    <p>In trade words: one store stands in for the stock and order system (ERP), the shop floor system (MES) and the
+      parts list of each robot (bill of materials). Measuring a new maker's first piece is a first article inspection.
+      No real system is connected.</p>
+  </footer>
+</main>
+
+<aside id="tour" hidden>
+  <p id="tour-text"></p>
+  <button type="button" id="tour-next">Next</button>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>

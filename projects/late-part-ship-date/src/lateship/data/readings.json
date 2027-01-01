@@ -1,7 +1,6 @@
 {
  "mail-10": {
   "sha256": "740eeb78c13b30f7449c7caaa9c495c0a89b8ab8fd4eae859364de2ea93dd32f",
-  "model": "claude-sonnet-5-6",
   "answer": {
    "offers": [
     {
@@ -46,7 +45,6 @@
  },
  "mail-2": {
   "sha256": "7183f2a791a23c1f7ff3f31a46676db5836cc78023961b184631daab9dce2787",
-  "model": "claude-sonnet-5-6",
   "answer": {
    "offers": [
     {
@@ -89,7 +87,6 @@
  },
  "mail-5": {
   "sha256": "06dc5a4f3899d0b7586fb7af6651240596e3ae815b0eedc2f9ab3464b816abfd",
-  "model": "claude-sonnet-5-6",
   "answer": {
    "offers": [
     {
@@ -134,7 +131,6 @@
  },
  "quote-k": {
   "sha256": "c43ee3fe4f8e5b5ceaa5b3603b4029d6097f1427f1d440aec660d991f1217862",
-  "model": "claude-sonnet-5-6",
   "answer": {
    "offers": [
     {
@@ -161,7 +157,6 @@
  },
  "quote-l": {
   "sha256": "0b2e6948dcb97f94606784f87332f47e0990c42a0c9b1845854c3720ce047a55",
-  "model": "claude-sonnet-5-6",
   "answer": {
    "offers": [
     {
@@ -188,7 +183,6 @@
  },
  "quote-m": {
   "sha256": "958bd1fedc9a5eb4bfbff7c011f7b955b187a60b62302146c233d17f87a15b9f",
-  "model": "claude-sonnet-5-6",
   "answer": {
    "offers": [
     {

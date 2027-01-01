@@ -64,8 +64,11 @@ def check(answer, text):
     return offers, questions
 
 
-def _complete(offers):
-    return bool(offers) and all(o[f] is not None for o in offers for f in NEEDED[o["kind"]])
+def _complete(name, offers):
+    wanted = ["air", "new_date"] if name.startswith("mail") else ["quote"]
+    return (sorted(o["kind"] for o in offers) == wanted
+            and all(o[f] is not None for o in offers for f in NEEDED[o["kind"]])
+            and all(1 <= o["pieces"] <= 5 for o in offers))
 
 
 def ask_gateway(url, prompt):
@@ -80,13 +83,13 @@ def ask_gateway(url, prompt):
         return json.load(response)["choices"][0]["message"]["content"]
 
 
-def read(name, text):
-    url = os.environ.get("LLM_GATEWAY_URL")
+def read(name, text, live=True):
+    url = os.environ.get("LLM_GATEWAY_URL") if live else None
     if url:
         try:
             answer = json.loads(ask_gateway(url, (DATA / "prompt.txt").read_text() + text))
             offers, questions = check(answer, text)
-            if _complete(offers):
+            if _complete(name, offers):
                 return {"source": "live", "offers": offers, "questions": questions}
         except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError):
             pass

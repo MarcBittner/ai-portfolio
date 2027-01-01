@@ -222,6 +222,9 @@ def propose(db, copy_id):
     names = [f"mail-{copy['late']}", "quote-k", "quote-l", "quote-m"]
     # Reading can take seconds with a live model, so it happens before the transaction.
     read = {name: reading.read(name, text_of(name)) for name in names}
+    # The page names one source, so a live reading counts only when every message got one.
+    if any(r["source"] != "live" for r in read.values()):
+        read = {name: reading.read(name, text_of(name), live=False) for name in names}
     with transaction(db):
         copy = copy_row(db, copy_id)
         if names[0] != f"mail-{copy['late']}":
