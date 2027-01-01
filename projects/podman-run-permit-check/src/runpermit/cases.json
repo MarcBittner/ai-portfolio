@@ -1,0 +1,383 @@
+{
+ "base": {
+  "name": "demo-app",
+  "image": "registry.corp.example/base/demo:1.0@sha256:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+  "user": "10001",
+  "ports": "8080:8080",
+  "program_folder": "/opt/demo",
+  "log_file": "",
+  "log_setting": "",
+  "folders": "",
+  "read_only": "yes",
+  "memory": "256m",
+  "processes": "100",
+  "rights": "",
+  "passwords": ""
+ },
+ "cases": [
+  {
+   "tries": "a clean request",
+   "change": {},
+   "broken": []
+  },
+  {
+   "tries": "no port at all",
+   "change": {
+    "ports": ""
+   },
+   "broken": []
+  },
+  {
+   "tries": "password kept as a secret",
+   "change": {
+    "passwords": "DB_PASSWORD=secret:db-password"
+   },
+   "broken": []
+  },
+  {
+   "tries": "log in a named folder",
+   "change": {
+    "log_file": "/var/log/demo/app.log",
+    "folders": "/var/log/demo"
+   },
+   "broken": []
+  },
+  {
+   "tries": "log in a folder below a named one",
+   "change": {
+    "log_file": "/var/lib/demo/a/b.log",
+    "folders": "/var/lib/demo"
+   },
+   "broken": []
+  },
+  {
+   "tries": "log folder below the program folder",
+   "change": {
+    "log_file": "/opt/demo/logs/app.log",
+    "folders": "/opt/demo/logs"
+   },
+   "broken": []
+  },
+  {
+   "tries": "scratch space named",
+   "change": {
+    "log_file": "/tmp/app.log",
+    "folders": "/tmp"
+   },
+   "broken": []
+  },
+  {
+   "tries": "port 1024 is allowed",
+   "change": {
+    "ports": "1024:80"
+   },
+   "broken": []
+  },
+  {
+   "tries": "memory at the ceiling",
+   "change": {
+    "memory": "4g"
+   },
+   "broken": []
+  },
+  {
+   "tries": "processes at the ceiling",
+   "change": {
+    "processes": "4096"
+   },
+   "broken": []
+  },
+  {
+   "tries": "public registry",
+   "change": {
+    "image": "docker.io/library/nginx:1.27@sha256:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+   },
+   "broken": [
+    "registry"
+   ]
+  },
+  {
+   "tries": "short name, no registry",
+   "change": {
+    "image": "nginx@sha256:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+   },
+   "broken": [
+    "registry"
+   ]
+  },
+  {
+   "tries": "look-alike registry",
+   "change": {
+    "image": "registry.corp.example.evil.example/base/demo@sha256:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+   },
+   "broken": [
+    "registry"
+   ]
+  },
+  {
+   "tries": "tag only",
+   "change": {
+    "image": "registry.corp.example/base/demo:1.0"
+   },
+   "broken": [
+    "digest"
+   ]
+  },
+  {
+   "tries": "latest from outside",
+   "change": {
+    "image": "quay.io/x/y:latest"
+   },
+   "broken": [
+    "registry",
+    "digest"
+   ]
+  },
+  {
+   "tries": "user named root",
+   "change": {
+    "user": "root"
+   },
+   "broken": [
+    "user"
+   ]
+  },
+  {
+   "tries": "user number zero",
+   "change": {
+    "user": "0"
+   },
+   "broken": [
+    "user"
+   ]
+  },
+  {
+   "tries": "full privileges",
+   "change": {
+    "rights": "privileged"
+   },
+   "broken": [
+    "rights"
+   ]
+  },
+  {
+   "tries": "network rights",
+   "change": {
+    "rights": "NET_ADMIN"
+   },
+   "broken": [
+    "rights"
+   ]
+  },
+  {
+   "tries": "two rights",
+   "change": {
+    "rights": "SYS_ADMIN,NET_RAW"
+   },
+   "broken": [
+    "rights"
+   ]
+  },
+  {
+   "tries": "writable file system",
+   "change": {
+    "read_only": "no"
+   },
+   "broken": [
+    "readonly"
+   ]
+  },
+  {
+   "tries": "log beside the program, read-only",
+   "change": {
+    "log_file": "/opt/demo/app.log"
+   },
+   "broken": [
+    "logfolder"
+   ]
+  },
+  {
+   "tries": "log beside the program, writable",
+   "change": {
+    "log_file": "/opt/demo/app.log",
+    "read_only": "no"
+   },
+   "broken": [
+    "readonly",
+    "logfolder"
+   ]
+  },
+  {
+   "tries": "program folder made writable",
+   "change": {
+    "log_file": "/opt/demo/app.log",
+    "folders": "/opt/demo"
+   },
+   "broken": [
+    "appfolder"
+   ]
+  },
+  {
+   "tries": "parent of the program made writable",
+   "change": {
+    "folders": "/opt"
+   },
+   "broken": [
+    "appfolder"
+   ]
+  },
+  {
+   "tries": "system settings made writable",
+   "change": {
+    "folders": "/etc/demo"
+   },
+   "broken": [
+    "appfolder"
+   ]
+  },
+  {
+   "tries": "system programs made writable",
+   "change": {
+    "folders": "/usr/local/bin"
+   },
+   "broken": [
+    "appfolder"
+   ]
+  },
+  {
+   "tries": "similar folder name is not the program",
+   "change": {
+    "folders": "/opt/demo-data"
+   },
+   "broken": []
+  },
+  {
+   "tries": "log folder not named",
+   "change": {
+    "log_file": "/var/lib/demo/app.log"
+   },
+   "broken": [
+    "logfolder"
+   ]
+  },
+  {
+   "tries": "similar prefix is not inside",
+   "change": {
+    "log_file": "/var/log/demo-x/a.log",
+    "folders": "/var/log/demo"
+   },
+   "broken": [
+    "logfolder"
+   ]
+  },
+  {
+   "tries": "no memory limit",
+   "change": {
+    "memory": ""
+   },
+   "broken": [
+    "memory"
+   ]
+  },
+  {
+   "tries": "memory over the ceiling",
+   "change": {
+    "memory": "8g"
+   },
+   "broken": [
+    "memory"
+   ]
+  },
+  {
+   "tries": "no process limit",
+   "change": {
+    "processes": ""
+   },
+   "broken": [
+    "processes"
+   ]
+  },
+  {
+   "tries": "processes over the ceiling",
+   "change": {
+    "processes": "50000"
+   },
+   "broken": [
+    "processes"
+   ]
+  },
+  {
+   "tries": "web port 80",
+   "change": {
+    "ports": "80:8080"
+   },
+   "broken": [
+    "port"
+   ]
+  },
+  {
+   "tries": "port 1023 and a high one",
+   "change": {
+    "ports": "9000:9000,1023:80"
+   },
+   "broken": [
+    "port"
+   ]
+  },
+  {
+   "tries": "password in plain text",
+   "change": {
+    "passwords": "DB_PASSWORD=Summer2026!"
+   },
+   "broken": [
+    "secret"
+   ]
+  },
+  {
+   "tries": "one of two passwords in plain text",
+   "change": {
+    "passwords": "A_KEY=secret:a-key,B_KEY=abc123"
+   },
+   "broken": [
+    "secret"
+   ]
+  },
+  {
+   "tries": "root on a low port",
+   "change": {
+    "user": "root",
+    "ports": "443:443"
+   },
+   "broken": [
+    "user",
+    "port"
+   ]
+  },
+  {
+   "tries": "everything wrong",
+   "change": {
+    "image": "docker.io/x/y:1",
+    "user": "root",
+    "ports": "80:80",
+    "read_only": "no",
+    "log_file": "/opt/demo/x.log",
+    "memory": "",
+    "processes": "",
+    "rights": "privileged",
+    "passwords": "P=x"
+   },
+   "broken": [
+    "registry",
+    "digest",
+    "user",
+    "rights",
+    "readonly",
+    "logfolder",
+    "memory",
+    "processes",
+    "port",
+    "secret"
+   ]
+  }
+ ]
+}
