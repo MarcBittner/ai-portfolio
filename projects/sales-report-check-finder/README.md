@@ -32,14 +32,14 @@ The shop chain, its stores and every sale are made up. Three errors were put in 
 | Five proposed checks | Each has a sentence, a learned limit, its count of false alarms, the rows it flagged and its SQL |
 | The November total | The total as sent, with the kept checks, and as the tills sold it |
 | Keep boxes | Dropping a check leaves its error in the total |
-| Show me in 4 steps | A short tour that closes on its last step |
+| Show me in 4 steps | A short tour |
 
 ## Why it is built this way
 
-- **Limits come from clean months only.** Each check has one query that learns from September and October and one that returns failing rows. November is never used to learn.
+- **Limits come from clean months only.** Queries learn from September and October, never November. The repeated-line check is fixed at one copy.
 - **False alarms are counted, not guessed.** For each of the 61 clean days, the limit is learned from the other 60 and tried on that day. A check that flags any of them is marked useless. The limit: 61 days cannot show a rare event.
 - **A holiday sale is not an error.** The number of sale lines in a day has a range that includes the September sale, so the November sale passes. A narrower rule, takings within 25% of the average day, rang on 9 clean days.
-- **One error needs one matching check.** The daily line count passes all three errors. The doubled day is no bigger than a sale day.
+- **A volume check alone misses all three.** The daily line count stays quiet: the doubled day is no bigger than a sale day.
 - **A useless check repairs nothing.** Its alarms cannot say which rows are wrong, so keeping it changes no total.
 
 ![The checks with their learned limits and the daily range chart](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/sales-report-check-finder/docs/detail.png)
@@ -48,12 +48,12 @@ The shop chain, its stores and every sale are made up. Three errors were put in 
 
 | Source | What it says, and what we took |
 |---|---|
-| [dbt data tests](https://docs.getdbt.com/docs/build/data-tests) | A data test is a SQL `select` that returns failing records, and zero rows means it passes. Every check here works like that |
+| [dbt data tests](https://docs.getdbt.com/docs/build/data-tests) | A data test is a SQL `select` returning failing records; zero rows passes. Each check here does that |
 | [dbt sources](https://docs.getdbt.com/docs/build/sources) | Freshness compares the newest load time with thresholds a person sets. Here the gap is per store and learned from sales dates |
 | [AWS Glue dynamic rules](https://docs.aws.amazon.com/glue/latest/dg/dqdl.html#dqdl-dynamic-rules) | Rules can compare a current metric with its historical values. Our learned ranges follow that idea |
 | [Great Expectations](https://docs.greatexpectations.io/docs/core/introduction/gx_overview) | An expectation is a verifiable assertion about data. Each check here is one sentence and one query |
 
-The app runs none of these products. It runs its own SQL in SQLite.
+None of these products runs here.
 
 ## Architecture
 
@@ -96,10 +96,10 @@ Then open http://localhost:8080.
 - **Privacy:** nothing a visitor does is stored. The kept checks travel with each request, so two visitors cannot see each other's changes.
 - **Limits:** five fixed checks. No upload, no typed queries, no sign-in.
 - **Data:** all rows are made up. The peso rate of 18 is made up too.
-- **Tests:** they cover the limits, the false alarms, the sale days, each dropped check and the dollar sums.
+- **Tests:** limits, false alarms, sale days, dropped checks, dollar sums.
 - **Assumption:** "what the tills really sold" is known because we made the data. Real work would wait for the store to send its file again.
-- **Repair:** the app applies each fix itself to show its worth. A real check only raises the alarm.
-- **Left out:** scheduling, alert routing and a score, so the page stays on one question.
+- **Repair:** the app applies each fix itself. A real check only raises the alarm.
+- **Left out:** scheduling and alert routing, to keep one question.
 - **Main choice:** simple limits a person can read. Not taken: a forecasting model, which is harder to explain when it rings.
 - **Ten times the size:** summarise each day once, then learn from the summaries instead of rescanning rows.
 - **Personal data:** none is held. With a real feed that names customers, read the privacy law that applies first.

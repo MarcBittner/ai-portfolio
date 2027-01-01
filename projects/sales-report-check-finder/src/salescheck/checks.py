@@ -182,7 +182,7 @@ class Shop:
         """The limit in words, from the `limits` table that `_learn` just filled."""
         rows = self.db.execute("SELECT * FROM limits").fetchall()
         if check.id == "repeat":
-            return "No receipt line appears twice in September or October."
+            return "One copy of each line. September and October never had more."
         if check.id == "quiet":
             every = sum(1 for r in rows if r["days_allowed"] == 0)
             rest = ", ".join(f"{r['store']} up to {r['days_allowed']} day" for r in rows if r["days_allowed"])
