@@ -93,6 +93,8 @@ def refused(_: Request, e: Exception):
 @app.exception_handler(RequestValidationError)
 def not_valid(_: Request, e: RequestValidationError):
     first = e.errors()[0]
+    if first["type"] == "json_invalid":
+        return JSONResponse({"detail": "The request is not valid JSON."}, 422)
     where = " ".join(str(x).replace("_", " ") for x in first["loc"] if x != "body")
     return JSONResponse({"detail": f"{where or 'The request'}: {first['msg']}."}, 422)
 

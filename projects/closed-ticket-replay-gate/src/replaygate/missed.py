@@ -37,7 +37,8 @@ class _Look:
         self.wrong = sum(1 << i for i, t in enumerate(tickets) if t.did != answer)
         self.total, self.all_wrong, self.tried = len(tickets), self.wrong.bit_count(), 0
         others = Counter(t.did for t in tickets if t.did != answer)
-        self.did = {a: sum(1 << i for i, t in enumerate(tickets) if t.did == a) for a, n in others.items() if n >= FEWEST}
+        self.did = {a: sum(1 << i for i, t in enumerate(tickets) if t.did == a) 
+                    for a, n in others.most_common(8) if n >= FEWEST}
         self.field_sets, self.word_sets = self._fields(), self._words()
 
     def counts(self, bits: int) -> tuple[int, int]:
@@ -68,7 +69,11 @@ class _Look:
         words = [w for w, n in sorted(often.items(), key=lambda kv: (-kv[1], kv[0]))[:400] if n >= 3]
         self.tried += len(words)
         # Counted with the same test the replay uses, so the promise and the replay agree.
-        return {w: sum(1 << i for i, t in enumerate(self.tickets) if holds(Condition(words=[w]), t)) for w in words}
+        out = {}
+        for w in words:
+            c, first = Condition(words=[w]), w.split()[0]
+            out[w] = sum(1 << i for i, t in enumerate(self.tickets) if first in t.text and holds(c, t))
+        return out
 
     def by_field(self, answer: str | None) -> list[tuple[int, list[Condition]]]:
         out = [(b, [Condition(field=f, value=v)]) for (f, v), b in self.field_sets.items()]
