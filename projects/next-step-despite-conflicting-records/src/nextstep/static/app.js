@@ -1,5 +1,6 @@
 const $ = id => document.getElementById(id);
-const visitor = localStorage.getItem("visitor") || crypto.randomUUID();
+const visitor = localStorage.getItem("visitor") ||
+  Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16)).join("-");
 localStorage.setItem("visitor", visitor);
 const NAMES = {salesforce: "Salesforce, unless empty", latest: "entered last", proven: "best proven"};
 const SOURCES = {recorded: "Written by: recorded answer of a Claude model, from the believed facts only.",
@@ -17,9 +18,12 @@ function el(tag, text, attrs = {}) {
 const setting = () => document.querySelector("input[name=setting]:checked").value;
 
 async function post(path, body) {
-  const reply = await fetch(path, {method: "POST", headers: {"X-Visitor": visitor}, body: JSON.stringify(body)});
-  const data = await reply.json().catch(() => ({error: "The page could not reach the server."}));
-  return {ok: reply.ok, data};
+  try {
+    const reply = await fetch(path, {method: "POST", headers: {"X-Visitor": visitor}, body: JSON.stringify(body)});
+    return {ok: reply.ok, data: await reply.json()};
+  } catch {
+    return {ok: false, data: {error: "The page could not reach the server. Try again."}};
+  }
 }
 
 function showLines() {
@@ -62,17 +66,18 @@ function showDraft(text, facts) {
   box.replaceChildren();
   let at = 0;
   const seen = new Set();
+  const low = text.toLowerCase();
   while (at < text.length) {
     let best = null;
     facts.forEach((fact, i) => {
-      const found = text.indexOf(fact.text, at);
+      const found = low.indexOf(fact.text.toLowerCase(), at);
       if (found >= 0 && !seen.has(i) && (!best || found < best.found ||
         (found === best.found && fact.text.length > best.fact.text.length))) best = {found, fact, i};
     });
     if (!best) break;
     const sup = el("sup");
     sup.append(markButton(best.i + 1, best.fact));
-    box.append(text.slice(at, best.found), el("mark", best.fact.text), sup);
+    box.append(text.slice(at, best.found), el("mark", text.slice(best.found, best.found + best.fact.text.length)), sup);
     seen.add(best.i);
     at = best.found + best.fact.text.length;
   }
@@ -154,7 +159,7 @@ async function sayYes() {
 }
 
 async function arrive() {
-  const {ok, data} = await post("/api/arrive", {firm: current.proposal.firm});
+  const {ok, data} = await post("/api/arrive", {firm: current.proposal.firm, setting: current.proposal.setting});
   if (!ok) { $("error").textContent = data.error; return; }
   $("arrive").disabled = true;
   $("arrive-note").textContent = `Arrived: ${data.arrived} The step above has not seen it yet. Now press yes.`;

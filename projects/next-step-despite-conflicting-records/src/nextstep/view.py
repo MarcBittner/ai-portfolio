@@ -34,7 +34,13 @@ class Firm:
                         if a["Website"] == domain and not a.get("ParentId") and not self.parent]
         self.people = {c["Id"]: f"{c['FirstName']} {c['LastName']}" for c in sf["Contact"]}
         family = {firm_id, self.account.get("ParentId")}
-        self.amount = next((o["Amount"] for o in sf["Opportunity"] if o["AccountId"] in family), None)
+        deal = next((o for o in sf["Opportunity"] if o["AccountId"] in family), None)
+        self.amount = deal["Amount"] if deal else None
+        # Who wrote the values a draft quotes outside the ranked claims, and when.
+        self.priced = (users.get(deal["LastModifiedById"], ""), day(deal["CreatedDate"])) if deal else ("", "")
+        self.made = (users.get(self.account["LastModifiedById"], ""), day(self.account["CreatedDate"]))
+        self.parent_made = (users.get(self.parent["LastModifiedById"], ""), day(self.parent["CreatedDate"])) \
+            if self.parent else ("", "")
 
     def value(self, claim: dict) -> str:
         """The claim's value as words."""
@@ -210,7 +216,7 @@ def draft_facts(firm: Firm, claims: list[dict], d: Decision) -> list[dict]:
             "entered": "", "true_as_of": "", "quote": ""}
     add("today", "Monday, December 14", source={**ours, "fact": "Today", "value": "Monday, December 14"})
     add("firm", firm.name, source={**ours, "system": "Salesforce", "fact": "Firm", "value": firm.name,
-                                   "field": "Account.Name", "who": "a colleague"})
+                                   "field": "Account.Name", "who": firm.made[0], "entered": firm.made[1]})
     person = d.person
     contact = top.get(("contact", ""))
     if person:
@@ -227,7 +233,7 @@ def draft_facts(firm: Firm, claims: list[dict], d: Decision) -> list[dict]:
     if d.step in ("call", "mail") and firm.amount:
         add("price", f"{firm.amount:,} dollars a year",
             source={**ours, "system": "Salesforce", "fact": "Price on file", "value": f"{firm.amount:,} dollars",
-                    "field": "Opportunity.Amount", "who": "a colleague"})
+                    "field": "Opportunity.Amount", "who": firm.priced[0], "entered": firm.priced[1]})
     if contact and contact["system"] == "call" and person == contact["value"]:
         add("call", f"{day(contact['true_as_of'])}", contact)
         add("quote", contact["quote"], contact)
@@ -240,7 +246,7 @@ def draft_facts(firm: Firm, claims: list[dict], d: Decision) -> list[dict]:
         add("parent", firm.parent["Name"], top[("buys", "")])
         add("owner", firm.parent_owner, source={**ours, "system": "Salesforce", "fact": "Owner",
                                                 "value": firm.parent_owner, "field": "Account.OwnerId",
-                                                "who": "a colleague"})
+                                                "who": firm.parent_made[0], "entered": firm.parent_made[1]})
         add("quote", top[("buys", "")]["quote"], top[("buys", "")]) if top[("buys", "")]["quote"] else None
     if d.step == "close":
         add("quote", top[("deal", "")]["quote"], top[("deal", "")]) if top[("deal", "")]["quote"] else None
@@ -251,7 +257,8 @@ def draft_facts(firm: Firm, claims: list[dict], d: Decision) -> list[dict]:
                 break
         for name in firm.sisters if d.rule == 0 else []:
             add("sister", name, source={**ours, "system": "Salesforce", "fact": "Firm on the same web domain",
-                                        "value": name, "field": "Account.Website", "who": "a colleague"})
+                                        "value": name, "field": "Account.Website", "who": firm.made[0],
+                                        "entered": firm.made[1]})
         if d.rule == 2:
             for fact in d.used[1:]:
                 winner = top[(fact, "")]

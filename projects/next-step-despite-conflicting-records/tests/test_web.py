@@ -43,7 +43,7 @@ def test_two_presses_make_one_task(client):
 
 def test_a_stale_yes_is_refused_with_the_changed_fact_and_the_step_is_worked_out_again(client):
     version = post(client, "/api/next", ASK).json()["proposal"]["version"]
-    post(client, "/api/arrive", {"firm": ASK["firm"]})
+    post(client, "/api/arrive", ASK)
     refused = post(client, "/api/yes", {**ASK, "version": version})
     assert refused.status_code == 409 and "Priya Raman filled in a web form" in refused.json()["changed"]
     again = post(client, "/api/next", ASK).json()
@@ -52,7 +52,7 @@ def test_a_stale_yes_is_refused_with_the_changed_fact_and_the_step_is_worked_out
 
 
 def test_visitors_do_not_see_each_other_and_reset_brings_back_the_first_visit(client):
-    post(client, "/api/arrive", {"firm": ASK["firm"]})
+    post(client, "/api/arrive", ASK)
     assert post(client, "/api/next", ASK, "visitor-two").json()["proposal"]["step"] == "call"
     assert post(client, "/api/next", ASK).json()["proposal"]["step"] == "wait"
     post(client, "/api/reset", {})

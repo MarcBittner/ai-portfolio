@@ -20,7 +20,7 @@ TABLE = (
     ("they asked to wait until a later day", "wait", "They named the day."),
     ("they said no to mail", "call", "Mail is ruled out, so phone."),
     ("they asked to get things in writing", "mail", "They prefer mail."),
-    ("none of the above", "call", "Nothing stands in the way of a call."),
+    ("nothing above applies", "call", "Nothing stands in the way of a call."),
 )
 _ASK_FACTS = ("contact", "wait_until", "deal", "buys")
 

@@ -18,21 +18,22 @@ class Desk:
         self.firm_names = [n for n in SHOWN if n in ids]
         self.firms = {n: Firm(self.book.data, ids[n]) for n in self.firm_names}
 
-    def _contact_of(self, name: str) -> str:
-        """Whoever is believed to decide today is the one who writes in."""
+    def _contact_of(self, name: str, setting: str) -> str:
+        """Whoever the chosen setting believes decides is the one who writes in."""
         firm = self.firms[name]
-        claims = self.book.claims("proven", firm.id)
+        claims = self.book.claims(setting, firm.id)
         believed = next((c["value"] for c in claims if c["fact"] == "contact" and c["rank"] == 1), None)
         return believed or next(c["Id"] for c in self.book.data["salesforce"]["Contact"] if c["AccountId"] == firm.id)
 
-    def new_entry_text(self, name: str) -> str:
-        person = self.firms[name].people[self._contact_of(name)]
+    def new_entry_text(self, name: str, setting: str) -> str:
+        person = self.firms[name].people[self._contact_of(name, setting)]
         return f"{person} filled in a web form today: come back on {day(NEW_ENTRY_DAY)}."
 
     def claims(self, name: str, setting: str, new_entry: bool = False) -> list[dict]:
         extra = None
         if new_entry:
-            extra = {"hs_history": [{"contact_id": self._contact_of(name), "hs_id": "new", "property": "follow_up_on",
+            writer = self._contact_of(name, setting)
+            extra = {"hs_history": [{"contact_id": writer, "hs_id": "new", "property": "follow_up_on",
                                      "value": NEW_ENTRY_DAY, "ts": NEW_ENTRY_AT, "sourceType": "FORM",
                                      "list_date": None, "current": True}]}
         return self.book.claims(setting, self.firms[name].id, extra)

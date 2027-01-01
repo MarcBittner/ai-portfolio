@@ -130,20 +130,20 @@ def build_app(desk: Desk | None = None) -> Starlette:
         p, facts = await ask_agent(firm, setting, new_entry, with_claims=True)
         written = await run_in_threadpool(draft.write, p)
         return JSONResponse({"proposal": p, "draft": written, "claims": facts["claims"],
-                             "arrived": desk.new_entry_text(firm) if new_entry else ""})
+                             "arrived": desk.new_entry_text(firm, setting) if new_entry else ""})
 
     async def arrive(request):
         state, body = await read(request)
-        firm = firm_of(body)
+        firm, setting = firm_of(body), setting_of(body)
         state["arrived"].add(firm)
-        return JSONResponse({"arrived": desk.new_entry_text(firm)})
+        return JSONResponse({"arrived": await run_in_threadpool(desk.new_entry_text, firm, setting)})
 
     async def yes(request):
         state, body = await read(request)
         firm, setting, version = firm_of(body), setting_of(body), str(body.get("version", ""))
         (p,) = await ask_agent(firm, setting, firm in state["arrived"])
         if version != p["version"]:
-            changed = desk.new_entry_text(firm) if firm in state["arrived"] else "The records changed."
+            changed = desk.new_entry_text(firm, setting) if firm in state["arrived"] else "The records changed."
             return JSONResponse({"error": "Your yes was for older facts, so nothing was prepared.",
                                  "changed": changed}, status_code=409)
         written = await run_in_threadpool(draft.write, p)
