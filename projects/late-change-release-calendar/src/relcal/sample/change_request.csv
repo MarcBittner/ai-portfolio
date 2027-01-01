@@ -1,0 +1,7 @@
+number,short_description,u_jira_key,state,start_date,end_date,cab_required,approval,test_plan,backout_plan,u_install_hours,u_check_hours,u_backout_hours,u_backout_rehearsed_on,u_backout_owner
+CHG0040101,Provider directory 5.4 to production,PRV-54,Scheduled,2027-01-14 20:00:00,2027-01-15 02:00:00,true,approved,System and acceptance test,Redeploy version 5.3,1,0.5,1,2027-01-07,Provider team lead
+CHG0040102,Pharmacy 4.6 to production,PHA-46,Assess,2027-01-28 21:00:00,2027-01-29 03:00:00,true,requested,System and acceptance test,Redeploy version 4.5 and rerun the night batch,2,1,2,2027-01-05,Pharmacy team lead
+CHG0040103,Eligibility 8.0 to production,ELG-80,New,2027-02-04 21:00:00,2027-02-05 03:00:00,true,not requested,System and acceptance test,Restore the member table copy and redeploy 7.9,2,1,2,2027-01-08,Eligibility team lead
+CHG0040104,Claims 7.2 to production,CLM-72,New,2027-02-18 21:00:00,2027-02-19 03:00:00,true,not requested,System and acceptance test,Restore the claims database and replay the day's claims,3,1,4,2026-12-16,Claims team lead
+CHG0040105,Reporting 3.1 to production,RPT-31,New,2027-03-02 22:00:00,2027-03-03 04:00:00,true,not requested,System and acceptance test,Switch the report schedule back to 3.0,1,1,1,,Reporting team lead
+CHG0040106,Member portal 2.9 to production,POR-29,New,2027-03-20 23:00:00,2027-03-21 05:00:00,true,not requested,System and acceptance test,Point the web address back to 2.8,2,1,1,2027-01-04,Portal team lead

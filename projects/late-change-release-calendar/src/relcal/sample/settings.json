@@ -1,0 +1,14 @@
+{
+  "today": "2027-01-11",
+  "shared_change": "new member ID format",
+  "holidays": ["2027-01-18", "2027-02-15"],
+  "clients": {
+    "Cedar": {"weekday": 3, "nth": null, "start_hour": 21, "end_hour": 3, "month_end_freeze": false,
+              "freezes": [["2027-02-15", "2027-02-19"]]},
+    "Alder": {"weekday": 3, "nth": null, "start_hour": 21, "end_hour": 3, "month_end_freeze": false, "freezes": []},
+    "Birch": {"weekday": 3, "nth": null, "start_hour": 21, "end_hour": 3, "month_end_freeze": true, "freezes": []},
+    "Dune": {"weekday": 1, "nth": null, "start_hour": 22, "end_hour": 4, "month_end_freeze": false, "freezes": []},
+    "Elm": {"weekday": 3, "nth": null, "start_hour": 20, "end_hour": 2, "month_end_freeze": false, "freezes": []},
+    "Fern": {"weekday": 5, "nth": 3, "start_hour": 23, "end_hour": 5, "month_end_freeze": false, "freezes": []}
+  }
+}
