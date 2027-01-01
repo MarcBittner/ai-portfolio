@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Move poker tables off a slow server</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>When may a slow server’s poker tables move?</h1>
+    <p class="lede">One computer (a server) cannot keep up with Sunday’s tournament, a poker competition.
+      Move some of its tables and see that nobody loses a hand, which is one round of cards.</p>
+    <p class="key">A table moves to another computer. Nobody changes seats.</p>
+    <dl class="io">
+      <div><dt>In</dt><dd>A made-up Sunday: 1,440 players at 160 tables on four servers. One falls behind at 8:40 PM.</dd></div>
+      <div><dt>Out</dt><dd>How long the move takes, what players feel, and a count of every hand, chip and click.</dd></div>
+    </dl>
+    <div class="act">
+      <label for="choice">When may a table move?</label>
+      <select id="choice">
+        <option value="now">Right now, in the middle of a hand</option>
+        <option value="between">Between two hands</option>
+        <option value="break">At the next break (8:55 PM)</option>
+      </select>
+      <button id="go" type="button">Move the tables</button>
+    </div>
+    <p id="starts" class="fine"></p>
+    <p id="status" class="status" role="status"></p>
+    <p class="fine">Players, chips (play money) and figures are all made up.
+      <button id="tour" type="button" class="link">Show me around</button>
+      <button id="reset" type="button" class="link">Reset sample data</button></p>
+  </header>
+
+  <section id="result" hidden aria-live="polite">
+    <p id="sentence" class="sentence"></p>
+
+    <h2>How long players on the slow server wait after a click</h2>
+    <p class="note">Seconds, minute by minute. Half of that minute’s clicks were answered faster.</p>
+    <div id="chart" class="chart"></div>
+
+    <h2>The count, before the move and after it</h2>
+    <div class="scroll">
+      <table class="count">
+        <thead><tr><th scope="col">What was counted</th><th scope="col">Before the move</th><th scope="col">After it</th></tr></thead>
+        <tbody id="count"></tbody>
+      </table>
+    </div>
+    <p id="replayed" class="note"></p>
+    <p id="release" class="release"></p>
+
+    <h2>For the person on call next Sunday</h2>
+    <ol id="leader"></ol>
+    <button id="copy" type="button" class="second">Copy these three sentences</button>
+    <span id="copied" class="note" role="status"></span>
+  </section>
+
+  <details id="proof">
+    <summary>How it is checked: 1,000 moves, and what this page stands on</summary>
+    <h3>1,000 moves of a table in the middle of a hand</h3>
+    <p id="made" class="note"></p>
+    <p class="note">Each trouble was tried in 200 moves.</p>
+    <div class="scroll"><table class="trials">
+      <thead><tr><th scope="col">Way of moving</th><th scope="col">Hands lost</th>
+        <th scope="col">Chips off</th><th scope="col">Clicks lost or doubled</th><th scope="col">Longest wait</th></tr></thead>
+      <tbody id="trials"></tbody>
+    </table></div>
+    <p id="honest"></p>
+    <p>The usual way stops new hands on the old server, waits up to a set time for the running hand, then ends the
+      old program by force. A hand still running is cancelled and its chips go back.</p>
+    <h3>The three choices, and which tables move</h3>
+    <p id="compare"></p>
+    <p>Tables move from the slow server only: as few as keep every server under three quarters of its strength for the
+      next half hour, with the players still to come. If the other servers have no room, nothing moves and the answer is
+      to start one more server first.</p>
+    <h3>What protects a hand here</h3>
+    <ul>
+      <li><b>One owner.</b> Each table has an owner number that rises with each move. The database refuses a line with an older number, so a slow server that wakes up cannot write into the hand.</li>
+      <li><b>The click on the way.</b> The front door stamps each click, holds it while the table moves and gives it to the new server. The turn clock goes by that stamp.</li>
+      <li><b>The click sent twice.</b> Each click has one number and is written once.</li>
+      <li><b>The same cards.</b> The order of the deck is written down before the hand begins. It stays out of this page and its data.</li>
+      <li><b>The count.</b> A separate program reads only the log (the written record) and the door’s list of clicks. It plays each moved hand again with PokerKit, a public poker program.</li>
+    </ul>
+    <h3>The new table software</h3>
+    <p>A quiet hour cannot show whether a new version is slow when busy. So it should go to a few tables first
+      and be watched through a busy evening before the rest get it.</p>
+    <h3>What is simple here</h3>
+    <ul>
+      <li>The servers, clicks and players are simulated on a pretend clock from a fixed starting number, so a run repeats.</li>
+      <li>In the evening, players at quick tables think 4 seconds on average and at quiet tables 22, which is slow. It is set so that one server falls behind.</li>
+      <li>A real poker room would use a database that survives the loss of a machine. SQLite stands in for it.</li>
+      <li>Fixed rules decide which tables move. No language model is called.</li>
+      <li>These 1,000 moves say nothing about troubles that were not tried.</li>
+    </ul>
+    <h3>Who runs it this way</h3>
+    <ul class="sources">
+      <li><a href="https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html">M. Kleppmann on locking</a>: a number that rises with each new owner lets a store turn away the old one.</li>
+      <li><a href="https://doc.akka.io/libraries/akka-core/current/typed/cluster-sharding-concepts.html">Akka Cluster Sharding</a>: moves small units between servers and holds their messages meanwhile.</li>
+      <li><a href="https://martinfowler.com/eaaDev/EventSourcing.html">M. Fowler on event sourcing</a>: state can be thrown away and built again from the log.</li>
+      <li><a href="https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/">Kubernetes</a>: the usual way of stopping a program, a grace period and then force.</li>
+      <li><a href="https://pypi.org/project/pokerkit/">PokerKit</a>: the public poker program used to replay moved hands.</li>
+    </ul>
+  </details>
+</main>
+
+<div id="guide" class="guide" hidden role="dialog" aria-label="Tour">
+  <p id="guide-text"></p>
+  <div><button id="guide-next" type="button">Next</button>
+    <button id="guide-close" type="button" class="link">Close</button></div>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

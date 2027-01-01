@@ -1,0 +1,146 @@
+{
+ "made_at": "2027-01-01 19:28 UTC",
+ "rows": {
+  "none": {
+   "moves": 200,
+   "move": {
+    "hands_lost": 0,
+    "chips_off": 0,
+    "clicks_wrong": 0,
+    "longest_pause": 5.8,
+    "late_refused": 0
+   },
+   "30": {
+    "hands_lost": 150,
+    "chips_off": 0,
+    "clicks_wrong": 0,
+    "longest_pause": 5.3,
+    "late_refused": 0
+   },
+   "120": {
+    "hands_lost": 35,
+    "chips_off": 0,
+    "clicks_wrong": 0,
+    "longest_pause": 5.0,
+    "late_refused": 0
+   }
+  },
+  "wake": {
+   "moves": 200,
+   "move": {
+    "hands_lost": 0,
+    "chips_off": 0,
+    "clicks_wrong": 0,
+    "longest_pause": 5.9,
+    "late_refused": 400
+   },
+   "30": {
+    "hands_lost": 146,
+    "chips_off": 0,
+    "clicks_wrong": 0,
+    "longest_pause": 5.4,
+    "late_refused": 0
+   },
+   "120": {
+    "hands_lost": 33,
+    "chips_off": 0,
+    "clicks_wrong": 0,
+    "longest_pause": 5.0,
+    "late_refused": 0
+   }
+  },
+  "dies": {
+   "moves": 200,
+   "move": {
+    "hands_lost": 0,
+    "chips_off": 0,
+    "clicks_wrong": 0,
+    "longest_pause": 8.7,
+    "late_refused": 0
+   },
+   "30": {
+    "hands_lost": 150,
+    "chips_off": 0,
+    "clicks_wrong": 0,
+    "longest_pause": 8.0,
+    "late_refused": 0
+   },
+   "120": {
+    "hands_lost": 35,
+    "chips_off": 0,
+    "clicks_wrong": 0,
+    "longest_pause": 7.7,
+    "late_refused": 0
+   }
+  },
+  "mid_click": {
+   "moves": 200,
+   "move": {
+    "hands_lost": 0,
+    "chips_off": 0,
+    "clicks_wrong": 0,
+    "longest_pause": 5.0,
+    "late_refused": 0
+   },
+   "30": {
+    "hands_lost": 149,
+    "chips_off": 0,
+    "clicks_wrong": 0,
+    "longest_pause": 5.3,
+    "late_refused": 0
+   },
+   "120": {
+    "hands_lost": 36,
+    "chips_off": 0,
+    "clicks_wrong": 0,
+    "longest_pause": 5.0,
+    "late_refused": 0
+   }
+  },
+  "resend": {
+   "moves": 200,
+   "move": {
+    "hands_lost": 0,
+    "chips_off": 0,
+    "clicks_wrong": 0,
+    "longest_pause": 8.9,
+    "late_refused": 0
+   },
+   "30": {
+    "hands_lost": 146,
+    "chips_off": 0,
+    "clicks_wrong": 0,
+    "longest_pause": 8.0,
+    "late_refused": 0
+   },
+   "120": {
+    "hands_lost": 33,
+    "chips_off": 0,
+    "clicks_wrong": 0,
+    "longest_pause": 8.0,
+    "late_refused": 0
+   }
+  }
+ },
+ "choices": {
+  "between": {
+   "slow_clicks": 127,
+   "held_clicks": 0,
+   "longest_held": 0,
+   "seconds_to_move": 142.9
+  },
+  "break": {
+   "slow_clicks": 5372,
+   "held_clicks": 0,
+   "longest_held": 0,
+   "seconds_to_move": 67.1
+  },
+  "now": {
+   "slow_clicks": 34,
+   "held_clicks": 9,
+   "longest_held": 6.7,
+   "seconds_to_move": 10.8
+  }
+ },
+ "best": "now"
+}
