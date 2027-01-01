@@ -9,21 +9,21 @@ export const PRICE_STEPS = [24, 29, 34, 39, 44, 49, 54, 59, 64, 69, 79, 89, 98, 
 
 export const GROUPS = ['Jackets', 'Shirts', 'Trousers', 'Knitwear'] as const;
 
-const f = (name: string, perYard: number, arrives: number): Fabric => ({ name, perYard, arrives });
+const f = (name: string, perYard: number, arrives: number, ...groups: string[]): Fabric => ({ name, perYard, arrives, groups });
 
 export const FABRICS: Fabric[] = [
-  f('Cotton twill', 6.2, 0),
-  f('Organic twill', 7.1, 1),
-  f('Cotton canvas', 5.4, 0),
-  f('Recycled shell', 6.8, 1),
-  f('Linen blend', 8.4, 1),
-  f('Cotton poplin', 4.1, 0),
-  f('Oxford cloth', 4.8, 0),
-  f('Tencel twill', 6.6, 3),
-  f('Cotton jersey', 3.6, 0),
-  f('Cotton yarn', 5.2, 0),
-  f('Merino yarn', 14.0, 0),
-  f('Cotton-linen yarn', 7.8, 2),
+  f('Cotton twill', 6.2, 0, 'Jackets', 'Trousers'),
+  f('Organic twill', 7.1, 1, 'Jackets', 'Trousers'),
+  f('Cotton canvas', 5.4, 0, 'Jackets', 'Trousers'),
+  f('Recycled shell', 6.8, 1, 'Jackets'),
+  f('Linen blend', 8.4, 1, 'Jackets', 'Shirts', 'Trousers'),
+  f('Cotton poplin', 4.1, 0, 'Shirts'),
+  f('Oxford cloth', 4.8, 0, 'Shirts'),
+  f('Tencel twill', 6.6, 3, 'Jackets', 'Shirts', 'Trousers'),
+  f('Cotton jersey', 3.6, 0, 'Shirts', 'Trousers', 'Knitwear'),
+  f('Cotton yarn', 5.2, 0, 'Knitwear'),
+  f('Merino yarn', 14.0, 0, 'Knitwear'),
+  f('Cotton-linen yarn', 7.8, 2, 'Knitwear'),
 ];
 
 type Row = [string, string, number, string, number, number, number, number, boolean?, string?];

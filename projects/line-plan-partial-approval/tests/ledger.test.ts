@@ -142,12 +142,16 @@ describe('300 random orders of proposals, answers, hand edits and undos', () => 
     for (let run = 0; run < 300; run++) {
       const r = random(run + 1);
       const pick = <T>(l: readonly T[]) => l[r(l.length)]!;
-      const target = (field: Field) =>
-        field === 'price' ? pick(PRICE_STEPS.slice(3, 16)) : field === 'month' ? r(4) : pick(FABRICS.slice(0, 7)).name;
+      const target = (field: Field, item: number) => {
+        const group = samplePlan()[item - 1]!.group;
+        const cloths = FABRICS.filter((f) => f.groups.includes(group) && f.arrives < 2);
+        return field === 'price' ? pick(PRICE_STEPS.slice(3, 16)) : field === 'month' ? 1 + r(3) : pick(cloths).name;
+      };
       const draft = (): Draft => {
         const field = pick(['price', 'fabric', 'fabric', 'month'] as const);
         // Few items, so that fields are written twice and fabrics run short.
-        return { item: pick([1, 3, 7, 8, 9, 10, 13]), field, to: target(field), reason: 'r' };
+        const item = pick([1, 3, 7, 7, 8, 8, 9, 9, 10, 13]);
+        return { item, field, to: target(field, item), reason: 'r' };
       };
       const s = ledger.newSession();
       const log: Played[] = [];
@@ -194,6 +198,6 @@ describe('300 random orders of proposals, answers, hand edits and undos', () => 
       }
     }
     // The orders must actually reach the hard cases.
-    for (const [name, count] of Object.entries(totals)) expect(count, name).toBeGreaterThan(10);
+    for (const [name, count] of Object.entries(totals)) expect(count, name).toBeGreaterThan(15);
   });
 });

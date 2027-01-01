@@ -44,6 +44,8 @@ function basicLimit(item: Item, field: Field, to: number | string): string | nul
   if (item.ordered) return `Item ${item.n} is already ordered from the factory, so it is locked.`;
   if (field === 'price' && !PRICE_STEPS.includes(to as number)) return `$${to} is not one of the brand's price steps.`;
   if (field === 'fabric' && !fabricByName(to as string)) return `${to} is not in the fabric library.`;
+  if (field === 'fabric' && !fabricByName(to as string)!.groups.includes(item.group))
+    return `${to} is not a cloth the library allows for ${item.group.toLowerCase()}.`;
   if (field === 'month' && !(typeof to === 'number' && MONTHS[to])) return 'The delivery month must be January to April.';
   return null;
 }

@@ -3,6 +3,8 @@ export interface Fabric {
   perYard: number;
   /** Index into MONTHS: the first delivery month the mill can serve. */
   arrives: number;
+  /** Item groups this cloth suits. */
+  groups: string[];
 }
 
 export interface Item {

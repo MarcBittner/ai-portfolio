@@ -34,6 +34,7 @@ describe('limits', () => {
   it('refuses a fabric not in the library', () => expect(limitError(plan, 1, 'fabric', 'Silk')).toMatch(/library/));
   it('refuses a fabric that arrives after delivery', () => expect(limitError(plan, 11, 'fabric', 'Tencel twill')).toMatch(/arrives/));
   it('refuses a delivery before the fabric arrives', () => expect(limitError(plan, 7, 'month', 0)).toMatch(/arrives/));
+  it('refuses a cloth that does not suit the item', () => expect(limitError(plan, 1, 'fabric', 'Merino yarn')).toMatch(/not a cloth/));
   it('allows a price on a step', () => expect(limitError(plan, 1, 'price', 168)).toBeNull());
 });
 
