@@ -1,0 +1,49 @@
+{
+  "note": "Made-up floors and drawings. Commands: dotnet Web.dll bench 1000; python3 tools/measure_ocr.py 100. Taken on one 4-core build machine, 4 second limit per search.",
+  "floors": {
+    "floors": 1000,
+    "runsPerFloor": 12,
+    "plain": {
+      "allFit": 59,
+      "runsFitted": 8935,
+      "medianMs": 127,
+      "p95Ms": 548,
+      "maxMs": 1643
+    },
+    "search": {
+      "allFit": 631,
+      "runsFitted": 11158,
+      "medianMs": 1193,
+      "p95Ms": 4001,
+      "maxMs": 4114
+    },
+    "notAllFit": {
+      "floors": 369,
+      "withAProof": 48,
+      "stoppedByLimit": 264
+    },
+    "checkerProblems": 0
+  },
+  "ocr": {
+    "drawingsClean": 50,
+    "drawingsSmudged": 50,
+    "clean": {
+      "fields": 800,
+      "right": 800,
+      "heldForAPerson": 0,
+      "wrongButAccepted": 0
+    },
+    "smudged": {
+      "fields": 800,
+      "right": 683,
+      "heldForAPerson": 116,
+      "wrongButAccepted": 1
+    }
+  },
+  "memory": {
+    "peakResidentMB": 110,
+    "containerLimitMB": 256,
+    "cpus": 0.5,
+    "on": "the sample floor, in an Ubuntu 24.04 container"
+  }
+}

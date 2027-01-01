@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Will the pipes and ducts fit above this ceiling?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<section id="first">
+  <div id="answer">
+    <h1>Will all pipes and ducts fit above this ceiling?</h1>
+    <p class="lede">A made-up floor. <b>In:</b> its steel and 12 runs (a run is one air duct, drain pipe or wire tube), with sizes read from a drawing. <b>Out:</b> a route for each run, or why one cannot fit.</p>
+    <div id="verdict" role="status" aria-live="polite"><p class="big">Reading the drawing and finding routes…</p></div>
+    <form id="change">
+      <label>Room above ceiling<select id="height"></select></label>
+      <label>Beam (steel)<select id="beam"></select></label>
+      <label>Move beam<select id="move"></select></label>
+      <label>Drawing<select id="version"><option value="A">Revision A</option><option value="B">Revision B</option></select></label>
+      <label>Scan<select id="scan"><option value="clean">Clean</option><option value="smudged">Smudged</option></select></label>
+      <button id="go" type="submit">Route again</button>
+    </form>
+  </div>
+  <figure id="view">
+    <canvas id="three" aria-label="The ceiling space in 3D. Drag to turn it."></canvas>
+    <figcaption><span class="key duct"></span>air duct <span class="key drain"></span>drain pipe <span class="key conduit"></span>conduit (wire tube) <span class="key steel"></span>steel <span class="key zone"></span>no-go zone. Drag to turn. Height drawn 3 times taller.</figcaption>
+  </figure>
+</section>
+
+<p class="links"><button type="button" class="plain" id="tour-start">Show me in 4 steps</button> <button type="button" class="plain" id="reset">Reset sample data</button></p>
+<div id="tour" hidden><p id="tour-text"></p><button type="button" id="tour-next">Next</button></div>
+
+<section id="changed" hidden><h2>What changed</h2><ul id="changes"></ul></section>
+
+<section>
+  <h2>Seen from above</h2>
+  <canvas id="plan" aria-label="Plan of the floor with every route"></canvas>
+  <h2>Seen from the side</h2>
+  <canvas id="side" aria-label="Side view with every route"></canvas>
+  <p class="note">Side view: looking north, height drawn 3 times taller. The bottom line is the ceiling, the top line the concrete slab above.</p>
+</section>
+
+<section>
+  <h2>Every run</h2>
+  <div class="box"><table><thead><tr><th>Run</th><th>What it is</th><th>Size (in)</th><th>Route</th></tr></thead><tbody id="runs"></tbody></table></div>
+  <p id="plain" class="note"></p>
+</section>
+
+<section>
+  <h2>The drawing the sizes come from</h2>
+  <p>Tesseract, a program that reads text in pictures, reads this made-up schedule (a list of sizes). A size is used only if two readings agree, it is confident and the size is in the catalog. Otherwise you decide.</p>
+  <div id="held"></div>
+  <img id="drawing" alt="The made-up size schedule" src="data:,">
+  <div class="box"><table><thead><tr><th>Run</th><th>Sizes read (in)</th></tr></thead><tbody id="schedule"></tbody></table></div>
+</section>
+
+<footer>
+  <h2>How far to trust it</h2>
+  <ul>
+    <li>Every layout shown is tested by a second program that shares no code with the route finder: no overlap, no cut steel, every end joined, every drain falling. <span id="checked"></span></li>
+    <li>"Proven" means no right-angle route exists. "Not found" only means this search found none.</li>
+    <li>The search may miss a layout that exists, and its routes are not the shortest possible. Method: <a href="https://arxiv.org/pdf/1812.06356">priority-based search</a> over A*.</li>
+    <li>Drain slopes follow the <a href="https://www.iccsafe.org/wp-content/uploads/2018_ipc_ess_p61.pdf">plumbing code table</a>: 1/4 in per foot up to 2.5 in pipe, 1/8 in from 3 to 6 in. Check the code adopted where you build.</li>
+    <li id="measured" hidden></li>
+    <li>The floor, the drawing, the catalog and every size are made up.</li>
+  </ul>
+</footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
