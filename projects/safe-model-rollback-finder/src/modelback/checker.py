@@ -108,7 +108,8 @@ def _score(model, release: str, table: pd.DataFrame, image: dict) -> tuple[np.nd
         names = [c.name for c in model.metadata.get_input_schema().inputs]
         missing = [n for n in names if n not in inputs.columns]
         if missing:
-            return None, "MLflow: the model is missing inputs " + ", ".join(INPUT_NAMES.get(n, n) for n in missing)
+            names = ", ".join(f"“{INPUT_NAMES.get(n, n)}”" for n in missing)
+            return None, f"MLflow: today's feature code no longer makes the input {names}"
         return None, f"MLflow: {str(error).splitlines()[0][:160]}"
 
 
@@ -204,6 +205,8 @@ def check(reg: Registry, night: str, way: str, version: int, stored=None, explai
 
     stop = next((k for k in ("incident", "approval", "image", "fingerprint", "loads", "replay")
                  if checks[k]["result"] == "fail"), None)
+    if not loads:
+        causes = sorted(causes, key=lambda c: c != "stay_renamed")  # what stops it from running comes first
     said = " ".join(
         CAUSES[c].format(since=pd.Timestamp(world.CHANGES.get(c, ("2026-01-01",))[0]).strftime("%B %Y"))
         for c in causes[:2]
@@ -214,8 +217,8 @@ def check(reg: Registry, night: str, way: str, version: int, stored=None, explai
         "approval": f"Its approval ran out on {_pretty(tags['approval_until'])}.",
         "image": f"Its image is gone: the rule keeps only the last {keep_count(terraform)}.",
         "fingerprint": "The stored model file is not the one that was registered.",
-        "loads": "It does not run. " + (error.replace("MLflow: ", "MLflow refuses: ") + "."
-                                        if error.startswith("MLflow") else said or error + "."),
+        "loads": f"MLflow refuses it: {error.removeprefix('MLflow: ')}." if error.startswith("MLflow")
+        else said or error + ".",
         "replay": said or "Its stored risks do not come out again, and no single known change explains it.",
     }[stop]
     return {

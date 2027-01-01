@@ -36,7 +36,7 @@ def per_thousand(wrong: int, year: int) -> str:
 def _passed_over(case: dict, year: int) -> dict:
     stored = f"{case['mismatches']} of {case['examples']} stored example patients"
     status = {
-        "replay": f"Loads without an error, but {stored} get a different risk.",
+        "replay": f"Loads without an error, but {stored} {'gets' if case['mismatches'] == 1 else 'get'} a different risk.",
         "loads": "Does not run.",
         "fingerprint": "Not the registered file.",
     }.get(case["stop"], "Not allowed.")

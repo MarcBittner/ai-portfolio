@@ -12,7 +12,7 @@ terraform = shutil.which("terraform")
 
 
 def run(*args, cwd):
-    return subprocess.run([terraform, *args], cwd=cwd, capture_output=True, text=True, timeout=240)
+    return subprocess.run([terraform, *args], check=False, cwd=cwd, capture_output=True, text=True, timeout=240)
 
 
 @pytest.mark.skipif(not terraform, reason="terraform is not installed")

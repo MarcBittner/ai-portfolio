@@ -48,6 +48,13 @@ def test_the_known_miss_is_shown(client):
     assert got["chosen"] == 7 and "2 of 1,000" in got["truth"]
 
 
+def test_sentences_read_well(client):
+    one = next(p for p in ask(client, night="n2")["passed_over"] if p["version"] == 8)
+    assert "1 of 40 stored example patients gets" in one["status"]
+    gone = next(p for p in ask(client, way="model_code_image")["passed_over"] if p["version"] == 8)
+    assert gone["status"] == "Does not run." and gone["reason"].startswith("It asks for the column")
+
+
 def test_audit_record(client):
     record = ask(client)["record"]
     assert record["asked_by"] and record["asked_at"].endswith("UTC")
