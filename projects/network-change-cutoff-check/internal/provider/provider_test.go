@@ -140,7 +140,7 @@ func TestAccAnotherObjectOfTheSameNameIsNotOverwritten(t *testing.T) {
 	}
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: factories,
-		Steps: []resource.TestStep{{Config: routeConfig("10.20.0.0/19"), ExpectError: regexp.MustCompile(`already on the device`)}},
+		Steps:                    []resource.TestStep{{Config: routeConfig("10.20.0.0/19"), ExpectError: regexp.MustCompile(`already on the device`)}},
 	})
 }
 
@@ -148,6 +148,6 @@ func TestAccBadValuesAreRefusedAtPlanTime(t *testing.T) {
 	lab(t)
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: factories,
-		Steps: []resource.TestStep{{Config: routeConfig("10.20.16.0/16"), PlanOnly: true, ExpectError: regexp.MustCompile(`Invalid value`)}},
+		Steps:                    []resource.TestStep{{Config: routeConfig("10.20.16.0/16"), PlanOnly: true, ExpectError: regexp.MustCompile(`Invalid value`)}},
 	})
 }

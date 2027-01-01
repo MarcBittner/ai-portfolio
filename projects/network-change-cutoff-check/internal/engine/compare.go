@@ -29,6 +29,7 @@ type Violation struct {
 	ID       string `json:"id"`
 	Standard string `json:"standard"`
 	Example  string `json:"example"`
+	Packet   Packet `json:"-"`
 }
 
 type Report struct {
@@ -40,6 +41,8 @@ type Report struct {
 	OpenPieces  int          `json:"open_pieces"`
 	Broken      []Violation  `json:"broken"`
 	Stopped     bool         `json:"stopped"`
+	// NewlyOpen is one packet that arrives now and did not before.
+	NewlyOpen *Packet `json:"-"`
 }
 
 // Standard is a rule the network must keep whatever the change.
@@ -246,7 +249,7 @@ func Compare(topo netmodel.Topology, before, after netmodel.Config) (Report, err
 		})
 	}
 	var lost, opened flows
-	broken := map[string]string{}
+	broken := map[string]Violation{}
 	s.each(func(src, dst span, sv service, p Packet) {
 		rep.Pieces++
 		b, a := s.before.walk(p, false), s.after.walk(p, false)
@@ -256,6 +259,9 @@ func Compare(topo netmodel.Topology, before, after netmodel.Config) (Report, err
 		}
 		if a.Arrived && !b.Arrived {
 			rep.OpenPieces++
+			if rep.NewlyOpen == nil && isPrivate(p.Dst) {
+				rep.NewlyOpen = &Packet{host(src), host(dst), p.Proto, p.Port}
+			}
 			opened.add(s.place(p.Src, true), s.place(p.Dst, false), sv)
 		}
 		for _, st := range Standards {
@@ -264,7 +270,8 @@ func Compare(topo netmodel.Topology, before, after netmodel.Config) (Report, err
 				if sv.proto == "tcp" || sv.proto == "udp" {
 					service = fmt.Sprintf("%s port %d", strings.ToUpper(sv.proto), sv.lo)
 				}
-				broken[st.ID] = fmt.Sprintf("%s (%s) to %s (%s), %s", s.place(p.Src, true), text(host(src)), s.place(p.Dst, false), text(host(dst)), service)
+				example := fmt.Sprintf("%s (%s) to %s (%s), %s", s.place(p.Src, true), text(host(src)), s.place(p.Dst, false), text(host(dst)), service)
+				broken[st.ID] = Violation{st.ID, st.Text, example, Packet{host(src), host(dst), p.Proto, p.Port}}
 			}
 		}
 		for i, c := range topo.Connections {
@@ -287,8 +294,8 @@ func Compare(topo netmodel.Topology, before, after netmodel.Config) (Report, err
 	}
 	rep.Lost, rep.Opened = lost.list(s.services), opened.list(s.services)
 	for _, st := range Standards {
-		if ex, ok := broken[st.ID]; ok {
-			rep.Broken = append(rep.Broken, Violation{st.ID, st.Text, ex})
+		if v, ok := broken[st.ID]; ok {
+			rep.Broken = append(rep.Broken, v)
 		}
 	}
 	rep.Stopped = len(rep.Broken) > 0

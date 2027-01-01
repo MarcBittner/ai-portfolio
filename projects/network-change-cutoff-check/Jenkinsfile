@@ -1,0 +1,20 @@
+// The same check the page runs, as a pipeline stage: exit code 1 stops the build.
+pipeline {
+  agent any
+  environment {
+    NETLAB_URL = 'http://devices.lab.example:9000'
+    PROVIDER_MIRROR = '/opt/terraform/mirror'
+  }
+  options {
+    disableConcurrentBuilds()
+  }
+  stages {
+    stage('Check the change') {
+      steps { sh 'cutoffcheck check -dir network' }
+    }
+    stage('Apply') {
+      when { branch 'main' }
+      steps { sh 'cutoffcheck apply -dir network' }
+    }
+  }
+}

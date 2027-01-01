@@ -1,0 +1,147 @@
+package web
+
+import (
+	"fmt"
+	"strings"
+
+	"cutoffcheck/internal/code"
+	"cutoffcheck/internal/engine"
+	"cutoffcheck/internal/netmodel"
+	"cutoffcheck/internal/pipeline"
+)
+
+type Path struct {
+	Title string       `json:"title"`
+	Hops  []engine.Hop `json:"hops"`
+}
+
+type Connection struct {
+	Text   string `json:"text"`
+	Works  bool   `json:"works"`
+	Worked bool   `json:"worked"`
+}
+
+type Result struct {
+	// Kind is "check" for a proposed change and "hand" for a change made on a device.
+	Kind        string             `json:"kind"`
+	Verdict     string             `json:"verdict"` // stopped, applied, nochange, restored
+	Headline    string             `json:"headline"`
+	Summary     string             `json:"summary"`
+	Change      string             `json:"change"`
+	Lines       []code.Line        `json:"lines"`
+	Path        *Path              `json:"path,omitempty"`
+	Connections []Connection       `json:"connections"`
+	Lost        []engine.Flow      `json:"lost"`
+	Opened      []engine.Flow      `json:"opened"`
+	Broken      []engine.Violation `json:"broken"`
+	Pieces      int                `json:"pieces"`
+	LostPieces  int                `json:"lost_pieces"`
+	OpenPieces  int                `json:"open_pieces"`
+	Found       []string           `json:"found"`
+	Plan        string             `json:"plan"`
+	Seconds     Seconds            `json:"seconds"`
+}
+
+type Seconds struct {
+	Plan  float64 `json:"plan"`
+	Check float64 `json:"check"`
+	Apply float64 `json:"apply"`
+}
+
+// planText keeps what a reader of terraform plan looks at.
+func planText(raw string) string {
+	var keep []string
+	on := false
+	for _, line := range strings.Split(raw, "\n") {
+		if strings.HasPrefix(line, "Terraform used the selected") || strings.HasPrefix(line, "Note: Objects have changed") ||
+			strings.HasPrefix(line, "No changes.") || strings.HasPrefix(line, "Terraform will perform") {
+			on = true
+		}
+		if strings.HasPrefix(line, "Saved the plan to") || strings.HasPrefix(line, "──") {
+			on = false
+		}
+		if on {
+			keep = append(keep, line)
+		}
+	}
+	return strings.TrimSpace(strings.Join(keep, "\n"))
+}
+
+func because(topo netmodel.Topology, t engine.Trace) string {
+	f := t.Fail
+	if f == nil {
+		return ""
+	}
+	where := "the " + strings.ToLower(topo.Name(f.Device))
+	why := map[string]string{
+		"state":       "drops it, because it never saw the request",
+		"loop":        "sends it round in a circle",
+		"noroute":     "has no route onward",
+		"discard":     "throws it away",
+		"nomember":    "has no server in service for it",
+		"private":     "would have to send it across the internet to a private address",
+		"translation": "has no translation for it",
+		"rule":        "drops it",
+	}[f.Kind]
+	if f.Kind == "rule" {
+		if f.Rule == "" {
+			why = "drops it: no firewall rule allows it"
+		} else {
+			why = "drops it: firewall rule '" + f.Rule + "' denies it"
+		}
+	}
+	if f.Way == "answer" {
+		return "The request arrives, but the answer does not come back: " + where + " " + why + "."
+	}
+	return "The request never arrives: " + where + " " + why + "."
+}
+
+func path(topo netmodel.Topology, p engine.Packet, t engine.Trace) *Path {
+	to := p.Destination()
+	service := "ping"
+	switch p.Proto {
+	case "tcp", "udp":
+		service = fmt.Sprintf("%s port %d", strings.ToUpper(p.Proto), p.Port)
+	case "other":
+		service = "another protocol"
+	}
+	return &Path{fmt.Sprintf("One packet: %s to %s, %s", p.Source(), to, service), t.Hops}
+}
+
+// answer turns the comparison into what the page shows.
+func answer(topo netmodel.Topology, after netmodel.Config, r pipeline.Result) (*Result, error) {
+	rep := r.Report
+	net, err := engine.Build(topo, after)
+	if err != nil {
+		return nil, err
+	}
+	out := &Result{Lost: rep.Lost, Opened: rep.Opened, Broken: rep.Broken, Pieces: rep.Pieces,
+		LostPieces: rep.LostPieces, OpenPieces: rep.OpenPieces}
+	var cut []engine.ConnResult
+	for _, c := range rep.Connections {
+		out.Connections = append(out.Connections, Connection{c.Sentence, c.After, c.Before})
+		if c.Before && !c.After {
+			cut = append(cut, c)
+		}
+	}
+	switch {
+	case len(cut) > 0:
+		out.Headline = cut[0].Short
+		if n := len(cut) - 1; n > 0 {
+			out.Headline += fmt.Sprintf(", and %d more", n)
+		}
+		out.Summary = because(topo, cut[0].Trace)
+		out.Path = path(topo, cut[0].Packet, cut[0].Trace)
+	case len(rep.Broken) > 0:
+		v := rep.Broken[0]
+		out.Headline = "breaks a written standard"
+		out.Summary = v.Standard + " Now it can: " + v.Example + "."
+		out.Path = path(topo, v.Packet, net.Walk(v.Packet))
+	case rep.NewlyOpen != nil:
+		out.Path = path(topo, *rep.NewlyOpen, net.Walk(*rep.NewlyOpen))
+	default:
+		first := rep.Connections[0]
+		out.Path = path(topo, first.Packet, first.Trace)
+	}
+	return out, nil
+}
