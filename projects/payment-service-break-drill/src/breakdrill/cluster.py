@@ -22,7 +22,7 @@ def find_binary(name):
 
 
 def run(*args, **kwargs):
-    done = subprocess.run(args, capture_output=True, text=True, timeout=60, **kwargs)
+    done = subprocess.run(args, check=False, capture_output=True, text=True, timeout=60, **kwargs)
     if done.returncode:
         raise RuntimeError(f"{args[0]} failed: {done.stderr.strip()[-600:]}")
     return done.stdout

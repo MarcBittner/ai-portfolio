@@ -23,6 +23,10 @@ class CallbackModule(CallbackBase):
         r = result._result
         parts = [r.get("stdout"), r.get("stderr"), r.get("msg") or r.get("skip_reason")]
         text = "\n".join(str(p) for p in parts if p)
+        # A database client prints the whole statement before its error; the error is the news.
+        errors = [line for line in str(r.get("stderr") or "").splitlines() if line.startswith("ERROR")]
+        if errors:
+            text = errors[0]
         if not text and "dest" in r:
             text = f"{r['dest']} {'written' if r.get('changed') else 'already as wanted'}"
         self.emit(task=result._task.get_name(), status=status, changed=bool(r.get("changed")), log=text[-700:])

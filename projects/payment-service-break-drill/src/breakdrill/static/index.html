@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Break a card payment service</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<div class="first">
+  <section class="intro">
+    <h1>Break a card payment service. See what payments survive.</h1>
+    <p class="lede">A small payment service is running here. <b>You pick</b> what fails.
+      <b>You get</b> time down, payments lost, payments doubled, and each repair step for an auditor.</p>
+    <p class="note">One small server stands in for AWS (Amazon's cloud): no AWS account or RDS, its database service, is used. Payments are made up.</p>
+  </section>
+
+  <section class="picture" id="picture" aria-label="The payment service">
+    <div class="counter"><span id="accepted">0</span> <span>payments accepted</span></div>
+    <div class="row one"><div class="part" id="p-nginx"><b>Front door</b><small>Nginx web server</small><em></em></div></div>
+    <div class="row">
+      <div class="part" id="p-app-1"><b>Application 1</b><em></em></div>
+      <div class="part" id="p-app-2"><b>Application 2</b><em></em></div>
+    </div>
+    <div class="row">
+      <div class="part" id="p-db-a"><b id="n-db-a">Primary database</b><small id="s-db-a">takes the writes</small><em></em></div>
+      <div class="part" id="p-db-b"><b id="n-db-b">Replica</b><small id="s-db-b">live second copy</small><em></em></div>
+    </div>
+    <div class="row">
+      <div class="part" id="p-backup"><b>Backup</b><small>taken during a drill</small><em></em></div>
+      <div class="part" id="p-archive"><b>Log copy</b><small>every database change</small><em></em></div>
+    </div>
+    <div class="part extra" id="p-db-c" hidden><b>Restored database</b><em></em></div>
+  </section>
+
+  <section class="controls" id="controls">
+    <label for="kind">What fails?</label>
+    <select id="kind">
+      <option value="primary">The primary database is lost</option>
+      <option value="table">Somebody deletes the payments table</option>
+      <option value="app">One application server stops</option>
+      <option value="cert">The security certificate expires</option>
+    </select>
+    <div id="when-box" hidden>
+      <label for="when">When is it deleted?</label>
+      <select id="when">
+        <option value="3">3 seconds after the backup</option>
+        <option value="8">8 seconds after the backup</option>
+        <option value="15">15 seconds after the backup</option>
+      </select>
+    </div>
+    <label for="weakness">Weaken one thing first?</label>
+    <select id="weakness"></select>
+    <button id="go" type="button">Take the primary database away</button>
+    <p class="promise">Promise to keep (made up): down 60 s at most, no payment lost or doubled.</p>
+    <p class="status" id="status" role="status"></p>
+    <p class="links"><button class="plain" id="tour-start" type="button">Show me around</button>
+      <button class="plain" id="reset" type="button">Reset sample data</button></p>
+  </section>
+</div>
+
+<section id="result" hidden>
+  <h2 id="verdict"></h2>
+  <p id="failed-step" class="failed-step"></p>
+  <dl class="numbers" id="numbers"></dl>
+  <h3>What happened, step by step</h3>
+  <p class="hint">Open a step for its log line, the Ansible task (Ansible is the tool that runs the repair) and the card industry rule, PCI DSS, it gives evidence for.</p>
+  <ol id="steps"></ol>
+</section>
+
+<details class="aws">
+  <summary>How each step would run on AWS</summary>
+  <div class="scroll"><table>
+    <thead><tr><th>Step here</th><th>AWS service</th><th>What changes there</th></tr></thead>
+    <tbody>
+      <tr><td>Move to the replica</td><td><a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.Failover.html">RDS Multi-AZ failover</a></td><td>AWS switches to its standby copy itself, typically in 60 to 120 seconds. No playbook moves the database.</td></tr>
+      <tr><td>Restore to the moment before the deletion</td><td><a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html">RDS point-in-time restore</a></td><td>Makes a new database instance. Logs are uploaded every five minutes, so the latest moment you can restore to can be minutes old.</td></tr>
+      <tr><td>Route around a stopped application server</td><td><a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html">Load balancer health checks</a>, <a href="https://docs.aws.amazon.com/autoscaling/ec2/userguide/health-checks-overview.html">EC2 Auto Scaling</a></td><td>The load balancer stops sending to it and Auto Scaling replaces the server.</td></tr>
+      <tr><td>Replace the certificate</td><td><a href="https://docs.aws.amazon.com/acm/latest/userguide/managed-renewal.html">Certificate Manager renewal</a></td><td>Can renew by itself when the domain is proved through DNS.</td></tr>
+      <tr><td>Never take a payment twice</td><td>None: it is your application's job</td><td>The same one-key-per-payment rule is needed.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="hint">PCI DSS numbers and wording: <a href="https://docs.aws.amazon.com/config/latest/developerguide/operational-best-practices-for-pci-dss-v4-excluding-global-resource-types.html">AWS's sample mapping for PCI DSS 4.0</a>. "Evidence for" means an auditor could look at it. It does not mean compliant.</p>
+</details>
+</main>
+
+<div class="tour" id="tour" hidden role="dialog" aria-labelledby="tour-text">
+  <p id="tour-text"></p>
+  <p class="tour-foot"><span id="tour-count"></span><button id="tour-next" type="button">Next</button></p>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

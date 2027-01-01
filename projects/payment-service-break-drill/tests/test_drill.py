@@ -62,6 +62,7 @@ def test_deleted_table_is_restored_to_the_moment_before(service):
     r = run["result"]
     assert r["recovered"] and (r["lost"], r["doubled"]) == (0, 0), run
     assert "DROP TABLE" in step(run, "audit")["log"]
+    assert step(run, "audit")["pci"]["id"] == "10.2.1"
 
 
 def test_without_the_binary_log_payments_after_the_backup_are_gone(service):
@@ -71,9 +72,11 @@ def test_without_the_binary_log_payments_after_the_backup_are_gone(service):
 
 
 def test_a_backup_nobody_restored_does_not_load(service):
-    r = service.run("table", weakness="untested", when=3)["result"]
+    run = service.run("table", weakness="untested", when=3)
+    r = run["result"]
     assert not r["recovered"] and r["lost"] == r["accepted"]
     assert r["verdict"]["step"] == "Load the backup"
+    assert "ERROR" in step(run, "load")["log"]
     assert service.client.pay(str(uuid.uuid4()))[0] == 201, "the service is put back after a failed run"
 
 

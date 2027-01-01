@@ -44,6 +44,14 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def do_GET(self):
+        try:
+            conn = connect()
+            conn.close()
+        except (pymysql.Error, OSError):
+            return self.reply(503, "database unavailable")
+        self.reply(200, "ok")
+
     def do_POST(self):
         length = int(self.headers.get("Content-Length") or 0)
         key = self.headers.get("Idempotency-Key", "")

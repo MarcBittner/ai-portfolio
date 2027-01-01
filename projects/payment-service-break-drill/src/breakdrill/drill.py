@@ -41,7 +41,7 @@ PCI = {
     "3.2.1": "Storage of account data is kept to a minimum.",
 }
 EVIDENCE = {
-    "backup": ("10.3.3", "AWS's sample mapping lists database backups under this number."),
+    "backup": ("10.3.3", "The requirement speaks of audit logs; AWS's sample mapping lists database backups under it."),
     "audit": ("10.2.1", "The audit log names the account, the time and the statement."),
     "renew": ("4.2.1", "Payments travel over TLS, and this replaces a certificate that ran out."),
     "count": ("3.2.1", "The stored payments were searched for anything shaped like a card number."),
@@ -174,6 +174,22 @@ class Service:
         elif key not in self.pending:
             self.pending.append(key)
 
+    def parts(self):
+        """Which parts of the service are alive right now, for the picture."""
+        cluster = self.cluster
+        if not self.ready:
+            return None
+        target = cluster.target()
+        parts = {name: "up" if port_open(DB_PORTS[name]) else "down" for name in DB_PORTS}
+        parts.update({name: "up" if port_open(port) else "down" for name, port in APP_PORTS.items()})
+        parts["nginx"] = "up" if cluster.running("nginx") else "down"
+        parts["archive"] = "up" if cluster.running("archive") else "down"
+        # The last payment answer tells whether the certificate and the table are usable.
+        parts["payments"] = "up" if not self.events or self.events[-1][1] else "down"
+        parts["primary"] = target
+        parts["backup"] = (cluster.backup / "base.sql").exists()
+        return parts
+
     # playbooks
     def _variables(self, name):
         # Every run starts clean: db-a takes the writes and db-b copies it, so the names are fixed.
@@ -269,7 +285,7 @@ class Service:
     def _step(self, run, step_id, title, log, status="ok", source="Drill controller", task=None):
         at = time.time() - run["broke_at"] if run["broke_at"] else None
         pci = None
-        if step_id in EVIDENCE:
+        if step_id in EVIDENCE and status == "ok":
             number, why = EVIDENCE[step_id]
             pci = {"id": number, "text": PCI[number], "why": why}
         step = {"id": step_id, "title": title, "log": log, "status": status, "source": source, "task": task,
@@ -298,7 +314,7 @@ class Service:
             run["phase"] = "The link to the replica is stalled"
             cluster.sql("db-b", "STOP SLAVE IO_THREAD")
             self._step(run, "stall", "The link to the replica stalls", "STOP SLAVE IO_THREAD on the replica, "
-                       "5 seconds before the loss. Payments keep arriving at the primary.", status="failed")
+                       "5 seconds before the loss. Payments keep arriving at the primary.", status="weak")
             time.sleep(5)
         # What monitoring last saw: was the primary still waiting for its replica?
         semi_sync = kind != "primary" or cluster.semi_sync("db-a")
@@ -365,7 +381,7 @@ class Service:
         shutil.copy(tls / "expired.crt", tls / "live.crt")
         cluster.reload_nginx()
         end = subprocess.run(["openssl", "x509", "-noout", "-enddate", "-in", str(tls / "live.crt")],
-                             capture_output=True, text=True, timeout=10).stdout.strip()
+                             capture_output=True, text=True, timeout=10, check=True).stdout.strip()
         self._step(run, "break", "The certificate has expired",
                    f"Nginx was reloaded with a certificate that says {end}.")
         return lambda: _handshake(str(tls / "ca.crt")), "The TLS handshake"
@@ -376,7 +392,7 @@ class Service:
             cluster.kill("archive")
             shutil.rmtree(cluster.backup / "binlog", ignore_errors=True)
             self._step(run, "archive", "Copy of the binary log", "Switched off: no copy of the binary log is "
-                       "being kept.", status="failed")
+                       "being kept.", status="weak")
         path = cluster.backup / "base.sql"
         dump = subprocess.run(
             [find_binary("mariadb-dump"), "-S", str(cluster.sock(cluster.target())), "-u", "root",
@@ -386,12 +402,12 @@ class Service:
             line = dump.index("INSERT INTO")
             path.write_text(dump[:line + (dump.index(";\n", line) - line) // 2])
             self._step(run, "backup", "Take a backup", "mariadb-dump wrote base.sql. The job stopped half way "
-                       "through the rows, and nobody restored the file to find out.", status="failed")
+                       "through the rows, and nobody restored the file to find out.", status="weak")
             return
         path.write_text(dump)
         replica = ["mariadb", "-S", str(cluster.sock("db-b"))]
-        subprocess.run([*replica, "-e", "SET sql_log_bin=0; DROP DATABASE IF EXISTS restore_test; "
-                        "CREATE DATABASE restore_test"], check=True, capture_output=True, timeout=30)
+        fresh = "SET sql_log_bin=0; DROP DATABASE IF EXISTS restore_test; CREATE DATABASE restore_test"
+        subprocess.run([*replica, "-e", fresh], check=True, capture_output=True, timeout=30)
         subprocess.run([*replica, "--init-command=SET sql_log_bin=0", "restore_test"], input=dump, text=True,
                        check=True, capture_output=True, timeout=30)
         back = cluster.sql("db-b", "SELECT COUNT(*) n FROM restore_test.payments")[0]["n"]
@@ -419,14 +435,13 @@ class Service:
                 card_like = cluster.sql(cluster.target(), "SELECT COUNT(*) n FROM shop.payments "
                                         "WHERE token REGEXP '[0-9]{13,19}'")[0]["n"]
         failed = next((s for s in run["steps"] if s["status"] == "failed"), None)
-        # A stalled link or a switched-off copy is the cause; name the step where the harm shows.
-        named = {"behind": "behind", "no_log": "replay", "untested": "load"}.get(run["weakness"])
-        failed = next((s for s in run["steps"] if s["id"] == named and s["status"] == "failed"), failed)
         verdict = rules.verdict(down, recovered, lost, doubled, failed["title"] if failed else None, rules.LIMITS)
-        self._step(run, "count", "Count the payments",
+        step = self._step(run, "count", "Count the payments",
                    f"Accepted (the shop was told yes): {len(accepted)}. Rows in the database now: {len(stored)}. "
                    f"Lost: {lost}. Doubled: {doubled}. Sent a second time: {len(resent)}, answered 'already "
                    f"recorded': {once}. Tokens that look like a card number: {card_like}.")
+        if not stored:
+            step["pci"] = None  # nothing was there to search
         run["result"] = {"down": down, "recovered": recovered, "accepted": len(accepted), "lost": lost,
                          "doubled": doubled, "resent": once, "refused": refused, "before": before,
                          "verdict": verdict}
