@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who loses their connection if you merge this change?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <span class="tag">Made-up company network</span>
+  <span class="tools">
+    <button id="tour-start" class="link" type="button">Guided tour (4 steps)</button>
+    <button id="reset" class="link" type="button">Reset sample data</button>
+  </span>
+</header>
+<main>
+  <h1>Who loses their connection if you merge this network change?</h1>
+  <p class="lead">In: one change to a small company network written as code. Out: which connections stop working, where, and which line does it.</p>
+
+  <form id="change" class="card">
+    <p class="cardtitle" id="cardtitle">A change waiting to be merged into the network's code</p>
+    <div class="picks">
+      <label>Line to change: a route (where traffic goes) or a firewall rule (what may pass) <select id="target" disabled></select></label>
+      <label>What to change <select id="field" disabled></select></label>
+      <label><span>New value <small id="now"></small></span> <select id="value" disabled></select></label>
+      <button id="check" class="primary" type="submit" disabled>Check this change</button>
+    </div>
+  </form>
+
+  <p id="status" role="status" class="status">Starting the lab: Terraform is building the network…</p>
+
+  <section id="result" hidden>
+    <h2 id="headline"></h2>
+    <p id="summary"></p>
+    <div id="short"></div>
+    <div id="broken"></div>
+    <ul id="found" class="found"></ul>
+
+    <div class="columns">
+      <div>
+        <h3 id="change-title">The line that does it</h3>
+        <p id="change-what" class="muted"></p>
+        <div class="scroll"><pre id="lines"></pre></div>
+        <p id="safe" hidden><button id="fill-safe" class="secondary" type="button">Fill in a tidier route that cuts nobody off</button></p>
+      </div>
+      <div>
+        <h3>What Terraform planned (what it would change)</h3>
+        <div class="scroll"><pre id="plan"></pre></div>
+      </div>
+    </div>
+
+    <h3>Device by device</h3>
+    <p id="path-title" class="muted"></p>
+    <ol id="path" class="path"></ol>
+
+    <h3>The eight connections the business lives on</h3>
+    <ul id="connections" class="connections"></ul>
+
+    <div class="columns">
+      <div><h3>All traffic that stops</h3><ul id="lost" class="flows"></ul></div>
+      <div><h3>All traffic newly let in</h3><ul id="opened" class="flows"></ul></div>
+    </div>
+    <p id="counted" class="muted"></p>
+  </section>
+
+  <section class="card" id="handcard">
+    <h3>Somebody changes a device by hand</h3>
+    <p>Not through the code. The next run has to find it, say what it did, and put it back.</p>
+    <div class="picks">
+      <label class="wide">What the hand does <select id="which" disabled></select></label>
+      <button id="hand" class="secondary" type="button" disabled>Make this hand change</button>
+    </div>
+  </section>
+
+  <details class="words">
+    <summary>Words used on this page</summary>
+    <dl>
+      <dt>Route</dt><dd>A line on a device saying where to send traffic for a range of addresses. The longest matching range wins, then the lower preference number.</dd>
+      <dt>Firewall rule</dt><dd>A line that allows or drops traffic. The first rule that matches decides.</dd>
+      <dt>10.20.0.0/19</dt><dd>A range of addresses. The smaller the number after the slash, the larger the range.</dd>
+      <dt>Terraform</dt><dd>A tool that reads the network written as code, lists what it would change (the plan), and then changes it (applies it).</dd>
+      <dt>Load balancer</dt><dd>A device that shares requests among several servers behind one address.</dd>
+      <dt>Address translation</dt><dd>The internet firewall replaces a private sender address with a public one on the way out.</dd>
+    </dl>
+  </details>
+</main>
+<aside id="tour" hidden>
+  <p><strong id="tour-step"></strong> <span id="tour-text"></span></p>
+  <button id="tour-next" type="button"></button>
+</aside>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "devices": [
+    {"id": "hq", "name": "Head office router", "firewall": false, "links": ["core"],
+     "networks": [{"cidr": "10.10.10.0/24", "name": "Head office staff"}]},
+    {"id": "wh", "name": "Warehouse router", "firewall": false, "links": ["core"],
+     "networks": [{"cidr": "10.20.10.0/24", "name": "Warehouse scanners"}, {"cidr": "10.20.20.0/24", "name": "Warehouse label printers"}]},
+    {"id": "core", "name": "Data center core router", "firewall": false, "links": ["hq", "wh", "fw", "edge"]},
+    {"id": "fw", "name": "Data center firewall", "firewall": true, "links": ["core", "lb"],
+     "networks": [{"cidr": "10.30.20.0/24", "name": "Data center servers"}]},
+    {"id": "lb", "name": "Order system load balancer", "firewall": false, "links": ["fw"],
+     "networks": [{"cidr": "10.30.10.0/24", "name": "Order system servers"}]},
+    {"id": "edge", "name": "Internet firewall", "firewall": true, "links": ["core", "internet"]}
+  ],
+  "connections": [
+    {"who": "Warehouse scanners", "verb": "reach", "what": "the order system", "source": "10.20.10.0/24", "destination": "10.30.5.10/32", "protocol": "tcp", "port": 443},
+    {"who": "Head office staff", "verb": "reach", "what": "the order system", "source": "10.10.10.0/24", "destination": "10.30.5.10/32", "protocol": "tcp", "port": 443},
+    {"who": "The order system", "verb": "reaches", "what": "its database", "source": "10.30.10.0/24", "destination": "10.30.20.5/32", "protocol": "tcp", "port": 5432},
+    {"who": "Head office staff", "verb": "reach", "what": "the payroll server", "source": "10.10.10.0/24", "destination": "10.30.20.8/32", "protocol": "tcp", "port": 443},
+    {"who": "The order system", "verb": "reaches", "what": "the label printers", "source": "10.30.10.0/24", "destination": "10.20.20.0/24", "protocol": "tcp", "port": 9100},
+    {"who": "Warehouse scanners", "verb": "reach", "what": "the name server", "source": "10.20.10.0/24", "destination": "10.30.20.53/32", "protocol": "udp", "port": 53},
+    {"who": "The order system", "verb": "reaches", "what": "the card payment service", "source": "10.30.10.0/24", "destination": "203.0.113.10/32", "protocol": "tcp", "port": 443},
+    {"who": "Head office staff", "verb": "reach", "what": "websites on the internet", "source": "10.10.10.0/24", "destination": "198.51.100.0/24", "protocol": "tcp", "port": 443}
+  ],
+  "database": "10.30.20.5/32",
+  "database_user": "10.30.10.0/24"
+}
