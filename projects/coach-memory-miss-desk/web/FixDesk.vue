@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
-import { splitSize } from "../src/gate.ts";
+import { firstFault } from "../src/diagnose.ts";
+import { gainLose, splitSize } from "../src/gate.ts";
 import type { Fate, Policy, Step } from "../src/types.ts";
 import {
   api, ApiError, day, draft, FADE, livePolicy, notice, refresh, samePolicy, state, STEPS, stepName, take, UPDATE, WRITE,
@@ -91,12 +92,15 @@ const runReplay = () => act("replay", async () => {
   result.value?.scrollIntoView({ behavior: "smooth", block: "start" });
 });
 const askCoach = () => act("ask", async () => {
-  reply.value = await api<Reply>("POST", "/api/reply", { caseId: props.caseId, policy: policy.value });
+  const mine = turn;
+  const r = await api<Reply>("POST", "/api/reply", { caseId: props.caseId, policy: policy.value });
+  if (mine === turn) reply.value = r; // otherwise another message or setting is on the screen by now
 });
 const release = (anyway: boolean) => act("release", async () => {
   const r = replay.value!;
   take(await api<State>("POST", "/api/release", { policy: r.policy, maxGrowth: r.maxGrowth, live: r.live, suite: r.suite, anyway }));
   replay.value = null;
+  said.value = "";
   notice.value = `Version ${state.value!.live} is live. The coach now answers every member with these settings.`;
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
@@ -104,11 +108,12 @@ const rollBack = () => act("rollback", async () => {
   take(await api<State>("POST", "/api/rollback", { live: state.value!.live, suite: state.value!.suite }));
   draft.policy = { ...livePolicy.value! };
   replay.value = null;
+  said.value = "";
   notice.value = `${state.value!.releases[0]!.note}. It is live as version ${state.value!.live}.`;
 });
 
 const faults = (step: Step) => (trace.value?.findings ?? []).flatMap((f) => f.faults.map((x, i) => ({ ...x, second: i > 0 }))).filter((f) => f.step === step);
-const firstFault = computed(() => trace.value?.findings.flatMap((f) => f.faults)[0]?.step ?? null);
+const brokeAt = computed(() => firstFault(trace.value?.findings ?? [])?.step ?? null);
 const count = (...fates: Fate[]) => trace.value!.rows.filter((r) => fates.includes(r.fate)).length;
 const counts = computed<Record<Step, string>>(() => {
   const all = trace.value!.rows.length;
@@ -142,12 +147,12 @@ const today = ref(4);
 const target = ref(3);
 const perSide = computed(() => splitSize(today.value / 100, target.value / 100));
 const weeks = computed(() => Math.ceil((2 * perSide.value) / weekly.value));
-const splitOk = computed(() => Number.isFinite(perSide.value) && weekly.value >= 1);
+const splitOk = computed(() => Number.isFinite(perSide.value));
 </script>
 
 <template>
   <section class="intro">
-    <h1 v-if="trace && !trace.ok">The coach got {{ trace.case.member }} wrong. Its memory broke at <em class="bad">{{ stepName(firstFault) }}</em>.</h1>
+    <h1 v-if="trace && !trace.ok">The coach got {{ trace.case.member }} wrong. Its memory broke at <em class="bad">{{ stepName(brokeAt) }}</em>.</h1>
     <h1 v-else-if="trace">With {{ isLive ? "the live" : "these" }} settings the coach gets {{ trace.case.member }} <em class="good">right</em>.</h1>
     <h1 v-else>Reading the conversation…</h1>
     <p>
@@ -247,7 +252,8 @@ const splitOk = computed(() => Number.isFinite(perSide.value) && weekly.value >=
     <button :disabled="!!busy" @click="mendIt">{{ busy === "mend" ? "Trying settings…" : "Mend this miss" }}</button>
     <button class="main" :disabled="!!busy || isLive" @click="runReplay">{{ busy === "replay" ? "Replaying…" : `Replay on all ${state!.cases.length} messages` }}</button>
     <button v-if="!isLive" class="quiet" :disabled="!!busy" @click="draft.policy = { ...livePolicy! }; said = ''">Back to live settings</button>
-    <p class="said" role="status">{{ said || (isLive ? "These are the live settings. Change one, or press one of the two fixes." : `Not live yet: ${changes(livePolicy!, policy).join("; ")}.`) }}</p>
+    <p class="said" role="status">{{ said || (isLive ? (trace.ok ? "These are the live settings, and this message is right. Pick a message that is wrong today, or change a setting."
+      : "Start here: press one of the two fixes, then replay it on every member.") : `Not live yet: ${changes(livePolicy!, policy).join("; ")}.`) }}</p>
   </section>
 
   <section v-if="replay" ref="result" class="result" :class="replay.decision.verdict">
@@ -256,7 +262,7 @@ const splitOk = computed(() => Number.isFinite(perSide.value) && weekly.value >=
     <p class="tested">Tested: {{ changes(state!.releases.find((r) => r.n === replay!.live)?.policy ?? replay.policy, replay.policy).join("; ") || "no change" }}</p>
     <ul v-if="replay.decision.reasons.length" class="reasons"><li v-for="r in replay.decision.reasons" :key="r.rule">{{ r.text }}</li></ul>
     <p v-else>
-      {{ replay.decision.better.length }} members gain and {{ replay.decision.worse.length }} lose<template v-if="replay.decision.worse.length"> ({{ replay.decision.worse.join(", ") }})</template>.
+      {{ gainLose(replay.decision.better.length, replay.decision.worse.length) }}<template v-if="replay.decision.worse.length"> ({{ replay.decision.worse.join(", ") }})</template>.
       Coin tosses do that well {{ (replay.decision.chance * 100).toFixed(1) }}% of the time; the limit is 5%.
     </p>
     <p class="numbers">
@@ -288,7 +294,7 @@ const splitOk = computed(() => Number.isFinite(perSide.value) && weekly.value >=
       </div>
     </div>
     <p v-if="replay.decision.stillSerious.length" class="small">
-      Still wrong, and serious: {{ replay.cases.filter((c) => replay!.decision.stillSerious.includes(c.id)).map((c) => c.member).join(", ") }}. This change does not touch them.
+      Still wrong, and serious: {{ replay.cases.filter((c) => replay!.decision.stillSerious.includes(c.id)).map((c) => c.member).join(", ") }}. This change does not put them right.
     </p>
     <template v-if="replay.decision.verdict !== 'hold' && !stale">
       <p class="row">
@@ -303,7 +309,8 @@ const splitOk = computed(() => Number.isFinite(perSide.value) && weekly.value >=
           <label>Corrected today, % <input v-model.number="today" type="number" min="0" max="100" step="0.1" /></label>
           <label>Worth having at, % <input v-model.number="target" type="number" min="0" max="100" step="0.1" /></label>
         </p>
-        <p v-if="splitOk"><b>{{ weeks }} {{ weeks === 1 ? "week" : "weeks" }}</b>: {{ perSide.toLocaleString("en-US") }} replies on each side show that fall 4 times out of 5, with a 5% risk of a false alarm.</p>
+        <p v-if="!(weekly >= 1)">Enter at least 1 reply a week.</p>
+        <p v-else-if="splitOk"><b>{{ weeks }} {{ weeks === 1 ? "week" : "weeks" }}</b>: {{ perSide.toLocaleString("en-US") }} replies on each side show that fall 4 times out of 5, with a 5% risk of a false alarm.</p>
         <p v-else>The second share must be lower than the first, and both between 0 and 100.</p>
       </details>
     </template>

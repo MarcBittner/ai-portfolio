@@ -42,6 +42,12 @@ const STEP_OF: Record<Exclude<Fate, "in">, Step> = {
   nothing: "write", unwritten: "write", closed: "update", limited: "update", unranked: "find", cut: "fit",
 };
 
+const ORDER: Step[] = ["write", "update", "find", "fit"];
+/** All faults of a case in the order of the steps. An early fault often causes a later one. */
+export const faultsInOrder = (findings: Finding[]): Fault[] =>
+  findings.flatMap((f) => f.faults).sort((a, b) => ORDER.indexOf(a.step) - ORDER.indexOf(b.step));
+export const firstFault = (findings: Finding[]): Fault | undefined => faultsInOrder(findings)[0];
+
 function reason(r: Placed, policy: Policy): string {
   switch (r.fate) {
     case "nothing": return "No rule saw anything to write down in this line.";

@@ -86,6 +86,9 @@ label.check input { width: 20px; height: 20px; flex: none; }
 
 .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .said { flex-basis: 100%; }
+/* The buttons stay in sight while the steps above them are read. */
+@media (min-height: 560px) { .actions { position: sticky; bottom: 0; z-index: 2; } }
+.actions { margin: 0 -24px; padding: 12px 24px; background: var(--paper); border-top: 1px solid var(--line); }
 
 .result { background: var(--card); border: 2px solid var(--line); border-radius: 8px; padding: 18px 20px; display: grid; gap: 12px; scroll-margin-top: 12px; }
 .result > * { min-width: 0; }
@@ -135,5 +138,17 @@ td .quiet { min-height: 36px; padding: 4px 12px; margin-right: 6px; }
   .what, .steps, .sides, .two { grid-template-columns: 1fr; }
   .bubble.member { margin-right: 12px; } .bubble.coach { margin-left: 12px; }
   .scroll td:nth-child(2) { min-width: 220px; }
-  .actions button { width: 100%; }
+  footer { padding: 0 14px 24px; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 -14px; padding: 8px 14px; }
+  .actions button { padding: 6px 8px; line-height: 1.25; }
+  .actions .main, .actions .quiet, .said { grid-column: 1 / -1; }
+  .said { order: -1; font-size: 0.875rem; }
+  /* On a phone each row of these tables is a card, so the marks and results are not off the screen. */
+  .stack, .stack tbody, .stack tr, .stack td { display: block; }
+  .stack thead, .stack td:empty { display: none; }
+  .stack tr { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .stack td { padding: 2px 0; border: 0; }
+  .stack td[data-name]::before { content: attr(data-name) ": "; color: var(--soft); }
+  .stack td.nowrap[data-name], .stack .nowrap[data-name] ~ td[data-name]:not(:empty) { display: inline-block; margin-right: 14px; }
+  .stack td .quiet { min-height: 42px; margin-top: 4px; }
 }

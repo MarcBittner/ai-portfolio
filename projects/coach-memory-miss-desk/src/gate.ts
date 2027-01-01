@@ -37,6 +37,9 @@ export function signTest(better: number, worse: number): number {
 
 const s = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
+export const gainLose = (better: number, worse: number) =>
+  `${s(better, "member")} ${better === 1 ? "gains" : "gain"} and ${worse} ${worse === 1 ? "loses" : "lose"}`;
+
 export function decide(outcomes: Outcome[], maxGrowth: number): Decision {
   const fixed = outcomes.filter((o) => !o.was && o.now);
   const broken = outcomes.filter((o) => o.was && !o.now);
@@ -60,12 +63,12 @@ export function decide(outcomes: Outcome[], maxGrowth: number): Decision {
   const growth = tokensWas ? (tokensNow / tokensWas - 1) * 100 : 0;
   if (growth > maxGrowth) reasons.push({ rule: "cost", text: `Notes take ${growth.toFixed(0)}% more prompt tokens per reply. Your limit is ${maxGrowth}%.` });
   if (!fixed.length && !broken.length) reasons.push({ rule: "same", text: "Every case ends the same as today, so there is nothing to release." });
-  else if (better.length <= worse.length) reasons.push({ rule: "gain", text: `${s(better.length, "member")} gain and ${worse.length} lose.` });
+  else if (better.length <= worse.length) reasons.push({ rule: "gain", text: `${gainLose(better.length, worse.length)}.` });
 
   let verdict: Decision["verdict"] = reasons.length ? "hold" : "release";
   if (verdict === "release" && chance > 0.05) {
     verdict = "thin";
-    reasons.push({ rule: "luck", text: `${s(better.length, "member")} gain and ${worse.length} lose. Coin tosses do that well ${(chance * 100).toFixed(1)}% of the time; the limit is 5%.` });
+    reasons.push({ rule: "luck", text: `${gainLose(better.length, worse.length)}. Coin tosses do that well ${(chance * 100).toFixed(1)}% of the time; the limit is 5%.` });
   }
   return {
     verdict, reasons, better, worse, chance, tokensWas, tokensNow,

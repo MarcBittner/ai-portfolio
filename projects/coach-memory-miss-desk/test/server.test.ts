@@ -3,6 +3,7 @@ import { createServer, type Server } from "node:http";
 import pg from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { cases, migrate, START, type StoredCase } from "../src/db.ts";
+import { firstFault } from "../src/diagnose.ts";
 import { mend, replay, run } from "../src/replay.ts";
 import { makeServer } from "../src/server.ts";
 
@@ -97,6 +98,13 @@ describe("replay on the sample", () => {
     expect(stuck.policy).toEqual(START);
     expect(stuck.left[0]!.why).toMatch(/No rule saw/);
   });
+  it("names the earliest broken step and mends that one first", async () => {
+    // The old newsletter day was left open (update) and took the room of the new one (fit). Closing it is enough.
+    const c = named("Coach planned for the old newsletter day");
+    expect(firstFault((await run(pool, [c], START)).get(c.id)!.findings)?.step).toBe("update");
+    expect((await replay(pool, all, START, START, 25)).cases.find((x) => x.id === c.id)!.step).toBe("update");
+    expect(await mend(pool, c, START)).toEqual({ policy: CHANGED, solved: true, left: [] });
+  });
 });
 
 describe("server", () => {
@@ -182,6 +190,17 @@ describe("server", () => {
     expect(r.status).toBe(422);
     expect(r.body.error).toMatch(message);
   });
+  it("explains a damaged memory of the page, so the page can start fresh", async () => {
+    for (const kept of [{ releases: [null] }, { cases: [null] }]) expect((await api("", "POST", "/api/workspace", kept)).status).toBe(422);
+  });
+  it("opens no workspace without its key, however the address is written", async () => {
+    for (const path of ["/api/state", "/%61pi/state", "//api/state", "/API/state", "/api/state/"]) {
+      const r = await api("", "GET", path);
+      expect([404, 410]).toContain(r.status);
+      expect(r.body.cases).toBeUndefined();
+    }
+    for (const path of ["/api/reset", "/%61pi/reset", "//api/reset", "/API/reset", "/api/reset/"]) expect([404, 410]).toContain((await api("", "POST", path, {})).status);
+  });
   it("answers broken requests in plain words", async () => {
     expect((await api(s.ws, "POST", "/api/replay", "{")).status).toBe(400);
     expect((await api(s.ws, "POST", "/api/replay", { policy: { ...START, notes: 99 }, maxGrowth: 25 })).status).toBe(422);
@@ -226,6 +245,20 @@ describe("the coach's reply", () => {
     const right = await model("Since Tom left the company you take these calls alone. Practise the hard part first.");
     expect(await right.ask(title, CHANGED)).toMatchObject({ by: "model" });
     right.stop();
+  });
+  it("does not hand the key of the workspace to the model gateway", async () => {
+    let visitor: unknown;
+    const fake = createServer((req, res) => {
+      visitor = req.headers["x-visitor-id"];
+      req.resume().on("end", () => res.writeHead(500).end());
+    }).listen(0);
+    process.env.LLM_GATEWAY_URL = `http://127.0.0.1:${(fake.address() as AddressInfo).port}`;
+    const s = await visit();
+    await api(s.ws, "POST", "/api/reply", { caseId: all[0]!.id, policy: START });
+    fake.close();
+    delete process.env.LLM_GATEWAY_URL;
+    expect(visitor).toMatch(/^[0-9a-f]{32}$/);
+    expect(s.ws.replaceAll("-", "")).not.toBe(visitor);
   });
   it("falls back when the model is gone, and says which coach answered", async () => {
     process.env.LLM_GATEWAY_URL = "http://127.0.0.1:9";

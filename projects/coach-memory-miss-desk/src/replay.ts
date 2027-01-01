@@ -1,4 +1,4 @@
-import { diagnose, place } from "./diagnose.ts";
+import { diagnose, faultsInOrder, firstFault, place } from "./diagnose.ts";
 import { decide, type Decision, type Outcome } from "./gate.ts";
 import { recall, type Db } from "./recall.ts";
 import type { StoredCase } from "./db.ts";
@@ -51,7 +51,7 @@ export async function replay(db: Db, list: StoredCase[], live: Policy, next: Pol
     const since = was.rows[0]?.saidOn ?? c.asked;
     const long = (Date.parse(c.asked) - Date.parse(since)) / DAY >= 180;
     outcomes.push({ caseId: c.id, member: c.memberKey, was: was.ok, now: now.ok, serious: c.serious, long, tokensWas: was.tokens, tokensNow: now.tokens });
-    const fault = (now.ok ? was : now).findings.flatMap((f) => f.faults)[0];
+    const fault = firstFault((now.ok ? was : now).findings);
     shown.push({ id: c.id, title: c.title, member: c.member, serious: c.serious, own: c.own, long, was: was.ok, now: now.ok, step: fault?.step ?? null, why: fault?.why ?? "" });
   }
   const names = new Map(list.map((c) => [c.memberKey, c.member]));
@@ -66,21 +66,19 @@ export const ROOM_MAX = 400;
 /** One careful change for the first fault that a setting can mend. Null when no setting can. */
 function nudge(findings: Finding[], rows: Placed[], policy: Policy): { policy: Policy; step: Step } | null {
   const kindOf = (id: string) => rows.find((r) => r.lineId === id)?.kind;
-  for (const f of findings) {
-    for (const fault of f.faults) {
-      const kind = kindOf(fault.lineId);
-      if (fault.step === "write" && kind) {
-        const write = kind === "limit" ? "limits" : "facts";
-        if (WRITE.indexOf(policy.write) < WRITE.indexOf(write)) return { step: "write", policy: { ...policy, write } };
-      }
-      if (fault.step === "update" && policy.update !== "changed") return { step: "update", policy: { ...policy, update: "changed" } };
-      if (fault.step === "find" || fault.step === "fit") {
-        if (kind === "health" && !policy.healthFirst) return { step: "fit", policy: { ...policy, healthFirst: true } };
-        if (fault.step === "find" && policy.fadeDays) return { step: "find", policy: { ...policy, fadeDays: 0 } };
-        const row = rows.find((r) => r.lineId === fault.lineId)!;
-        if (fault.step === "find" && policy.notes < NOTES_MAX && row.score >= 0.1) return { step: "find", policy: { ...policy, notes: policy.notes + 1 } };
-        if (fault.step === "fit" && policy.room < ROOM_MAX) return { step: "fit", policy: { ...policy, room: policy.room + 20 } };
-      }
+  for (const fault of faultsInOrder(findings)) {
+    const kind = kindOf(fault.lineId);
+    if (fault.step === "write" && kind) {
+      const write = kind === "limit" ? "limits" : "facts";
+      if (WRITE.indexOf(policy.write) < WRITE.indexOf(write)) return { step: "write", policy: { ...policy, write } };
+    }
+    if (fault.step === "update" && policy.update !== "changed") return { step: "update", policy: { ...policy, update: "changed" } };
+    if (fault.step === "find" || fault.step === "fit") {
+      if (kind === "health" && !policy.healthFirst) return { step: "fit", policy: { ...policy, healthFirst: true } };
+      if (fault.step === "find" && policy.fadeDays) return { step: "find", policy: { ...policy, fadeDays: 0 } };
+      const row = rows.find((r) => r.lineId === fault.lineId)!;
+      if (fault.step === "find" && policy.notes < NOTES_MAX && row.score >= 0.1) return { step: "find", policy: { ...policy, notes: policy.notes + 1 } };
+      if (fault.step === "fit" && policy.room < ROOM_MAX) return { step: "fit", policy: { ...policy, room: policy.room + 20 } };
     }
   }
   return null;

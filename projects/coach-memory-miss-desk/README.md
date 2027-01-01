@@ -39,7 +39,7 @@ All members, conversations and messages are invented.
 - **The fault is found by running it again.** When a step loses a note, that step is repaired by hand and the case runs once more, so a second fault behind the first one shows too. The limit: someone has to mark which past lines matter.
 - **One serious case holds a release.** So does a group of members that loses more than it gains, or a prompt that grows past your limit. The server replays again before it releases. The limit: a serious case that is wrong already does not hold.
 - **Members are counted, not messages.** A sign test asks how often coin tosses would do as well. Above 5% the answer is "Too little evidence". The limit: the sample is small and picked by hand.
-- **A model reply is checked against its notes.** If it ignores a note it was given, or brings up one it was not given, it is thrown away and the rule-based coach answers. The screen says who wrote the reply. The limit: these are word checks. They do not read meaning.
+- **A model reply is checked against the marked lines.** If it ignores a marked note it was given, or brings up a banned one it was not given, the rule-based coach answers instead. The screen says who wrote the reply. The limit: these checks compare words, not meaning.
 
 ![A quick fix held, with the members it would hurt](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/coach-memory-miss-desk/docs/detail.png)
 
@@ -86,10 +86,10 @@ Then open http://localhost:8080.
 ## Technical details
 
 - **Privacy:** each visitor has a separate workspace under a random key, with no sign-in. Your own cases stay in the browser and in the demo's database until a reset, a restart or 300 newer workspaces.
-- **Model:** with a gateway set, it receives the notes, the message and the workspace key, and only when you press **Ask the coach again**. The replay judges which notes reach the coach, not the wording.
+- **Model:** with a gateway set, it receives the notes, the message and a fingerprint of the workspace key, and only when you press **Ask the coach again**. The replay judges which notes reach the coach, not the wording.
 - **After a sleep:** the database starts empty. The page hands back your versions and cases, and the server checks them again.
 - **Two releases at once:** a release decided on an older version or test set is refused.
-- **Assumptions:** four characters count as one token.
+- **Assumption:** four characters are one token.
 - **Main choice:** notes are found by words and subjects, so a score can be worked out by hand. Embeddings were not taken; they would replace the score in `src/recall.sql`.
 - **Limits:** notes are written by English word rules with 19 subjects. A change told in other words is missed, as the Jonas case shows.
 - **Not included:** accounts, alerts and a live experiment. The page only works out its size.

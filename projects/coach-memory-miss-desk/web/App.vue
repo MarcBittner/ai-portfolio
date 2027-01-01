@@ -3,7 +3,7 @@ import { onMounted, onUnmounted, ref } from "vue";
 import AddMiss from "./AddMiss.vue";
 import FixDesk from "./FixDesk.vue";
 import TestSet from "./TestSet.vue";
-import { api, forget, notice, refresh, state, take, type State } from "./store.ts";
+import { api, draft, forget, notice, refresh, state, take, type State } from "./store.ts";
 
 const TABS = [["fix", "Find and fix"], ["test-set", "Test set"], ["add", "Add a miss"]] as const;
 type Tab = (typeof TABS)[number][0];
@@ -42,6 +42,7 @@ async function reset() {
     const s = await api<State>("POST", "/api/reset", {});
     forget();
     take(s);
+    draft.policy = null;
     notice.value = "Sample data is back: version 1 is live and your own misses are gone.";
     caseId.value = "";
     location.hash = "fix";

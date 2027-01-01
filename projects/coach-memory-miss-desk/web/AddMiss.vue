@@ -60,19 +60,19 @@ async function add() {
     <template v-if="lines.length">
       <h2>Mark the lines that matter for the new message</h2>
       <div class="scroll">
-        <table>
+        <table class="stack">
           <thead><tr><th>Said</th><th>Line</th><th>Read as</th><th>Mark</th><th>Which line says so?</th></tr></thead>
           <tbody>
             <tr v-for="(l, i) in lines" :key="i" :class="{ dim: l.speaker === 'coach' }">
               <td class="nowrap">{{ day(l.saidOn) }}</td>
               <td>{{ l.speaker === "coach" ? "Coach: " : "" }}{{ l.text }}</td>
-              <td>{{ l.speaker === "coach" ? "" : l.kind ? `${l.kind}, ${l.topic ?? "no subject"}${l.changes ? ", a change" : ""}` : "nothing to write down" }}</td>
-              <td>
+              <td data-name="Read as">{{ l.speaker === "coach" ? "" : l.kind ? `${l.kind}, ${l.topic ?? "no subject"}${l.changes ? ", a change" : ""}` : "nothing to write down" }}</td>
+              <td data-name="Mark">
                 <select v-if="l.speaker === 'member'" v-model="marks[i]!.want" :aria-label="`Mark for: ${l.text}`">
                   <option value="">No mark</option><option value="need">Coach must know</option><option value="ban">Must not come up</option>
                 </select>
               </td>
-              <td>
+              <td data-name="Line that says so">
                 <select v-if="marks[i]!.want === 'ban'" v-model="marks[i]!.because" aria-label="Which line says so?">
                   <option value="">Not said</option>
                   <option v-for="{ l: x, k } in later(i)" :key="k" :value="k">{{ x.text.length > 50 ? x.text.slice(0, 50) + "…" : x.text }}</option>

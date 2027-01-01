@@ -48,16 +48,16 @@ async function remove(id: string) {
       <p class="numbers"><span v-for="s in perStep" :key="s.id"><b>{{ s.n }}</b> at {{ s.name }}</span></p>
     </section>
     <div class="scroll">
-      <table>
+      <table class="stack">
         <thead><tr><th>Member</th><th>Case</th><th>History</th><th>Live</th><th v-if="hasDraft">New settings</th><th>Step</th><th></th></tr></thead>
         <tbody>
           <tr v-for="c in live.cases" :key="c.id">
             <td>{{ c.member }}</td>
             <td>{{ c.title }} <span v-if="c.serious" class="tag ban">Serious</span><span v-if="c.own" class="tag need">Yours</span></td>
-            <td class="nowrap">{{ c.long ? "180 days or more" : "Under 180 days" }}</td>
-            <td :class="c.was ? 'good' : 'bad'">{{ c.was ? "Right" : "Wrong" }}</td>
-            <td v-if="hasDraft" :class="c.now ? 'good' : 'bad'">{{ c.now ? "Right" : "Wrong" }}</td>
-            <td>{{ c.was && c.now ? "" : stepName(c.step) }}</td>
+            <td class="nowrap" data-name="History">{{ c.long ? "180 days or more" : "Under 180 days" }}</td>
+            <td data-name="Live" :class="c.was ? 'good' : 'bad'">{{ c.was ? "Right" : "Wrong" }}</td>
+            <td v-if="hasDraft" data-name="New settings" :class="c.now ? 'good' : 'bad'">{{ c.now ? "Right" : "Wrong" }}</td>
+            <td data-name="Step">{{ c.was && c.now ? "" : stepName(c.step) }}</td>
             <td class="nowrap">
               <button class="quiet" @click="emit('open', c.id)">Open</button>
               <button v-if="c.own" class="quiet" :disabled="busy" @click="remove(c.id)">Remove</button>

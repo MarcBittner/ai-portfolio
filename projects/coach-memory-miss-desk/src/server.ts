@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { extname, join } from "node:path";
@@ -117,7 +118,7 @@ function same(b: Body, live: Live) {
 async function restore(db: Db, ws: string, b: Body) {
   const kept = Array.isArray(b.releases) ? (b.releases as Body[]).slice(-50) : [];
   const seen = new Set<number>();
-  for (const r of kept) {
+  for (const r of kept.map((x) => x ?? {})) {
     const n = whole(r.n, "A version", 1, 100_000);
     if (seen.has(n)) throw no("A version is listed twice.");
     seen.add(n);
@@ -126,7 +127,7 @@ async function restore(db: Db, ws: string, b: Body) {
   }
   if (!kept.length) await first(db, ws);
   else await db.query("UPDATE workspace SET live = $2 WHERE id = $1", [ws, Math.max(...seen)]);
-  for (const c of Array.isArray(b.cases) ? (b.cases as Body[]).slice(0, MAX_OWN) : []) await storeOwn(db, ws, c);
+  for (const c of Array.isArray(b.cases) ? (b.cases as Body[]).slice(0, MAX_OWN) : []) await storeOwn(db, ws, c ?? {});
 }
 
 type Handler = (pool: pg.Pool, req: IncomingMessage, body: Body, id: string) => Promise<unknown>;
@@ -156,7 +157,8 @@ const ROUTES: Record<string, Handler> = {
     const { ws } = await enter(pool, req);
     const c = await one(pool, ws, b.caseId);
     const ran = (await run(pool, [c], readPolicy(b.policy))).get(c.id)!;
-    return answer(c, ran.rows, ws);
+    // The workspace key opens the workspace, so the gateway gets a fingerprint of it to count visitors by.
+    return answer(c, ran.rows, createHash("sha256").update(ws).digest("hex").slice(0, 32));
   },
   "POST /api/mend": async (pool, req, b) => {
     const { ws } = await enter(pool, req);
