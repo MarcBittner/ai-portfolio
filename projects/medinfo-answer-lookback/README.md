@@ -37,7 +37,7 @@ The medicine, the approved texts, the dates and the conversations are invented. 
 
 ## How the AI is kept honest
 
-- **An answer is judged by its own country and day.** Each sentence is matched to the approved text in force there, then doses, grades, percentages, times and the advised action are compared. The limit: this is word matching. What it cannot place is marked for a person to read.
+- **An answer is judged by its own country and day.** Each sentence is matched to the approved text in force there, then doses, grades, percentages, times and the advised action are compared. What it cannot place is marked for a person to read. The limit: this is word matching, so it can still pass a wrong answer or flag a right one.
 - **A fix is replayed before it counts.** The 24 questions run through the search again as if asked today. A fix passes when it cures this cause and harms no other answer in the log. The limit: where the served text changes, the replay assumes the assistant repeats it correctly.
 - **The clock starts when the assistant got the message.** You can set 1 business day or 24 hours. The limit: public holidays are not known, and the rules can miss a side effect in unusual words.
 - **A model can add a finding, not remove one.** A model finding is kept when its quote stands in the message. The screen says whether you see the rules alone or the rules and a model. The limit: a real quote can still be misread.

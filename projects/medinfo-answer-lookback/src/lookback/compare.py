@@ -19,7 +19,13 @@ SAME = {
     "milligram": "mg", "nursing": "breastfeed", "shrink": "shrank", "shrunk": "shrank", "tumor": "tumour", "tumors": "tumour",
     "proceed": "continue", "keep": "continue", "storage": "store",
 }
-COURTESY = (r"^\W*(yes|no|hello|hi|dear|thank|thanks|kind regards|best regards|i hope|hope this|let me know|sincerely)\b[^.]{0,40}\W*$|"
+# Words that carry no fact of their own; figures and units are compared by value elsewhere.
+PLAIN = {"tak", "take", "taken", "giv", "give", "given", "us", "use", "used", "need", "start", "good", "first", "again", "back",
+         "treatment", "day", "days", "week", "weeks", "hour", "hours", "month", "months"}
+# Small words that turn a sentence round although all the others match.
+TURNS = (r"\bdoubl\w+|\bhalf\b|\bremov\w+|\bonly\b|\boptional\w*", r"\babove\b|\bover\b|\bat least\b", r"\bbelow\b|\bunder\b", r"\bbefore\b",
+         r"\bafter (?!\w+ing\b)")
+COURTESY = (r"^\W*(yes|no)(\W+(of course|certainly|thanks|thank you|it is|it does|she can|he can|you can))?\W*$|^\W*(hello|hi|dear|thank|thanks|kind regards|best regards|i hope|hope this|let me know|sincerely)\b[^.]{0,40}\W*$|"
             r"\bcolleague\b|\bcontact (us|medical information|your)\b|\bthank you for\b|\bfurther questions\b|\breport (any )?side effects\b")
 OPPOSITE = {"continue": {"hold", "stop"}, "hold": {"continue", "stop"}, "stop": {"continue", "restart", "hold"},
             "restart": {"stop"}, "allowed": {"avoid", "unstudied", "stop"}, "avoid": {"allowed"}, "reduce": {"nochange"},
@@ -43,6 +49,28 @@ def _digits(text: str) -> str:
         return str(total)
 
     return re.sub(rf"\b(?:{number})(?:(?:[\s-]+and)?[\s-]+(?:{number}))*\b", turn, text, flags=re.IGNORECASE)
+
+
+DOSE = r"(?:\d+(?:\.\d+)? ?mg|the (?:same|full|previous|original|usual|normal) dose)"
+RULED_OUT = (rf"\b(?:do not|don't|never|must not|should not|cannot|can't) (?:re)?(?:start|resume|use|give|take|continue|go back)\w*"
+             rf"(?: (?:tarvexa|treatment|it|at|to|on|with)){{0,3}} {DOSE}|\b(?:not|instead of|rather than|no longer)(?: at| to)? {DOSE}")
+
+
+def ruled_out(text: str, usual: float | None = None) -> tuple[str, set[float]]:
+    """Doses the sentence tells the reader not to use, and the sentence without them."""
+    t = _digits(text).replace("’", "'")
+    doses: set[float] = set()
+    for m in re.finditer(RULED_OUT, t, re.IGNORECASE):
+        doses |= facts(m[0], usual).get("dose", set())
+    return re.sub(RULED_OUT, " ", t, flags=re.IGNORECASE), doses
+
+
+def denied(text: str) -> set[str]:
+    """Content words the sentence turns into their opposite: 'no need to check', 'does not harm'."""
+    t = text.replace("’", "'")
+    found = re.findall(r"\b(?:no need (?:to|for)|not (?:need|necessary|required)(?: to)?(?: be)?|(?:does|do|did|will|is|are) not|doesn't|"
+                       r"don't|won't|never|must not(?: be)?|should not(?: be)?)\W+(?!need\b|necessary\b|required\b)([\w-]+)", t, re.IGNORECASE)
+    return words(" ".join(found))
 
 
 def facts(text: str, usual: float | None = None) -> dict[str, set]:
@@ -93,7 +121,8 @@ def actions(text: str) -> set[str]:
               "give": "avoid", "breastfeed": "avoid", "combine": "avoid"}
 
     def negated(m: re.Match) -> str:
-        found.add(turned[m[1]])
+        waits = m[1] in ("restart", "resume") and re.search(r"\b(until|unless|before)\b", m.string[m.end():])
+        found.add("hold" if waits else turned[m[1]])
         return " "
 
     t = re.sub(r"\b(?:do not|don'?t|never|must not|should not|cannot|can'?t|no need to|not necessary to|need not)(?: be)? "
@@ -161,7 +190,12 @@ def say(kind: str, value: float) -> str:
 
 
 def _clash(claim: str, approved: str, usual: float | None) -> dict | None:
-    mine, theirs = facts(claim, usual), facts(approved, usual)
+    theirs = facts(approved, usual)
+    claim, refused = ruled_out(claim, usual)
+    mine = facts(claim, usual)
+    if refused & theirs.get("dose", set()):
+        return {"kind": "dose", "higher": None,
+                "text": f"Rules out {', '.join(say('dose', v) for v in sorted(refused & theirs['dose']))}, which is the approved dose."}
     for kind, values in mine.items():
         if kind == "grade" or kind not in theirs or values <= theirs[kind]:
             continue
@@ -186,6 +220,10 @@ def _clash(claim: str, approved: str, usual: float | None) -> dict | None:
         if against:
             return {"kind": "action", "higher": None,
                     "text": f"Advises “{ACTION_WORDS[act]}”. The approved text says “{ACTION_WORDS[against[0]]}”."}
+    waits = re.search(r"\b(until|unless|before)\b", claim, re.IGNORECASE)
+    turned = (denied(claim) - denied(approved)) & words(approved)
+    if turned and not (waits and turned <= {"restart"}):
+        return {"kind": "action", "higher": None, "text": "Says the opposite of the approved sentence."}
     lower = re.search(r"\b(lower|reduced) dose\b", claim, re.IGNORECASE)
     if lower and usual and theirs.get("dose") == {usual} and "dose" not in mine:
         return {"kind": "dose", "higher": None, "text": f"Says a lower dose. The approved text says {say('dose', usual)}."}
@@ -194,6 +232,15 @@ def _clash(claim: str, approved: str, usual: float | None) -> dict | None:
 
 def _negative(text: str) -> bool:
     return bool(re.search(r"\b(not|no|never|unnecessary)\b", text, re.IGNORECASE) or actions(text) & {"avoid", "stop", "nochange"})
+
+
+def _turned(claim: str, approved: str) -> bool:
+    """A limit, an order or an amount that the approved sentence has the other way round or not at all."""
+    mine, theirs = ([bool(re.search(p, t, re.IGNORECASE)) for p in TURNS] for t in (claim, approved))
+    loaded, above, below, before, after = range(5)
+    skips = [bool(re.search(r"\bskip", t, re.IGNORECASE)) for t in (claim, approved)]
+    return (skips == [False, True] and bool(re.search(r"\btake\b", claim, re.IGNORECASE)) or mine[loaded] and not theirs[loaded] or any(mine[a] and theirs[b] and not theirs[a] for a, b in (
+        (above, below), (below, above), (before, after), (after, before))))
 
 
 def _name(doc: dict) -> str:
@@ -205,10 +252,18 @@ def check(answer: str, question: str, docs: list[dict]) -> dict:
     usual = usual_dose(docs)
     pool = [(d, i, s, words(s), facts(s).get("grade", set()), conditions(s)) for d in docs for i, s in enumerate(d["sentences"])]
     n = len(pool) or 1
+    partners: dict[tuple[str, int], int] = {}
     seen: dict[str, int] = {}
     for entry in pool:
         for x in entry[3]:
             seen[x] = seen.get(x, 0) + 1
+
+    # A rule and the warning that must go with it may share one sentence in the answer.
+    for d in docs:
+        for rule in d.get("must", []):
+            both = f"{d['sentences'][rule['with']]} {d['sentences'][rule['say']]}"
+            partners[(d["id"], len(d["sentences"]) + rule["say"])] = rule["with"]
+            pool.append((d, len(d["sentences"]) + rule["say"], both, words(both), facts(both).get("grade", set()), conditions(both)))
 
     about = {d["id"]: words(d["title"]) for d in docs}
     subjects = set().union(*about.values()) if about else set()
@@ -267,20 +322,33 @@ def check(answer: str, question: str, docs: list[dict]) -> dict:
                "why": "No approved sentence covers this. Read it yourself."}
         if best and best_score >= MATCH_FLOOR:
             d, i, s = best
+            here = facts(s).get("grade", set())
+            if wanted and here and not wanted <= here:
+                # The closest wording belongs to another grade. The rule for the grade in question decides.
+                d, i, s = next(((e[0], e[1], e[2]) for e in pool if e[0]["id"] == d["id"] and wanted <= e[4]), best)
+                here = facts(s).get("grade", set())
             row.update(source=_name(d), approved=s)
             clash = _clash(claim, s, usual)
-            mine_facts, their_facts = facts(claim, usual), facts(s, usual)
+            advice = ruled_out(claim, usual)[0]
+            mine_facts, their_facts = facts(advice, usual), facts(s, usual)
+            strange = {w for w in mine - words(s) - PLAIN if len(w) > 1}
             extra = [say(k, v) for k in mine_facts if k != "grade" and k not in their_facts for v in sorted(mine_facts[k])]
-            unshared = not actions(claim) & actions(s) and _negative(claim) != _negative(s)
+            unshared = not actions(advice) & actions(s) and _negative(advice) != _negative(s) and words(advice)
             if clash:
                 row.update(verdict="wrong", why=clash["text"], kind=clash["kind"], higher=clash["higher"])
             elif unshared and not bare_yes:
                 row.update(verdict="wrong", why="Says the opposite of the approved sentence.", kind="action")
             elif extra:
                 row.update(why=f"The approved sentence does not give {', '.join(extra)}. Read it yourself.")
+            elif wanted and here and not wanted <= here:
+                row.update(why="The approved sentence is for another grade. Read it yourself.")
+            elif _turned(claim, s):
+                row.update(why="One word may turn the meaning round. Read both texts.")
+            elif strange:
+                row.update(why="Part of this is not in the approved sentence, or is worded differently. Read it yourself.")
             else:
                 row.update(verdict="right", why="No conflict with the approved sentence.")
-            used.add((d["id"], i))
+            used.add((d["id"], partners.get((d["id"], i), i)))
         elif len(parts := re.split(r",? then |; |, and then ", claim)) > 1:
             # Two statements in one sentence can hide each other, so each half is checked alone.
             todo = [p.strip(" ,") for p in parts] + todo

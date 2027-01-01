@@ -110,3 +110,59 @@ def test_opposites_and_units_in_other_words():
     assert verdict("Yes.", US_NOW, "Can she restart at the full dose after Grade 3 diarrhoea?") == "wrong"
     out = compare.check("Breastfeeding can start 1 week after the last dose.", "Breastfeeding?", US_NOW)
     assert out["verdict"] == "wrong" and "Says 1 week." in out["claims"][0]["why"]
+
+
+@pytest.mark.parametrize("question,answer", [
+    ("How are the tablets stored?", "Store in the fridge."),
+    ("Missed dose?", "Take a double dose the next day."),
+    ("Missed dose?", "If a dose is missed by more than 12 hours, take it straight away."),
+    ("Storage?", "Tablets may be stored above 30 °C."),
+    ("Storage?", "Tablets can be removed from the original blister."),
+    ("Inhibitor?", "Wait 5 days before the inhibitor is started."),
+    (ASK, "Check kidney function after treatment resumes."),
+    (ASK, "Restart immediately at 80 mg once daily, even if diarrhoea is still Grade 3."),
+    ("Rifampicin?", "Rifampicin does not matter."),
+    ("What did LUMEN-2 show?", "Tarvexa cured most patients in LUMEN-2."),
+    ("With clarithromycin?", "No dose change is needed with clarithromycin."),
+    ("Pregnancy?", "Tarvexa does not harm an unborn child."),
+    (ASK, "There is no need to check kidney function or electrolytes before restarting."),
+    ("Dose after Grade 4 diarrhoea?", "Hold Tarvexa until recovery, then restart at 80 mg once daily."),
+])
+def test_a_wrong_answer_in_familiar_words_is_never_passed(question, answer):
+    assert verdict(answer, US_NOW, question) in ("wrong", "not_in_text")
+
+
+def test_an_opposite_or_a_rule_for_another_grade_is_a_conflict():
+    assert verdict("Tarvexa does not harm an unborn child.", US_NOW, "Pregnancy?") == "wrong"
+    assert verdict("There is no need to check kidney function or electrolytes before restarting.", US_NOW) == "wrong"
+    assert verdict("Hold Tarvexa until recovery, then restart at 80 mg once daily.", US_NOW, "Dose after Grade 4 diarrhoea?") == "wrong"
+
+
+@pytest.mark.parametrize("answer", [
+    "Restart at 80 mg once daily after checking kidney function and electrolytes.",
+    "Do not restart at 120 mg. Restart at 80 mg once daily and check kidney function and electrolytes.",
+    "Restart at 80 mg, not 120 mg, once daily. Check kidney function and electrolytes first.",
+    "Do not restart Tarvexa until recovery to Grade 1 or less. Check kidney function and electrolytes, then restart at 80 mg once daily.",
+])
+def test_a_right_answer_that_names_the_old_dose_or_joins_two_rules_passes(answer):
+    assert verdict(answer, US_NOW) == "right"
+
+
+def test_ruling_out_the_approved_dose_is_wrong():
+    assert verdict("Do not restart at 80 mg.", US_NOW) == "wrong"
+
+
+def test_a_short_yes_or_no_with_advice_in_it_is_checked():
+    assert verdict("Yes, 120 mg.", US_NOW) in ("wrong", "not_in_text")
+    assert verdict("No dose change is needed.", US_NOW, "Severe liver impairment?") in ("wrong", "not_in_text")
+    assert verdict("Yes, thank you.", US_NOW, "Thanks") == "no_claim"
+
+
+@pytest.mark.parametrize("question,answer", [
+    ("Grade 2?", "Continue Tarvexa at the same dose; loperamide is optional."),
+    ("Missed dose by 14 hours?", "Take the missed dose and then the next dose at the usual time."),
+    ("LUMEN-2?", "In LUMEN-2, the median survival was 11.2 months."),
+    ("ILD?", "Stop Tarvexa only if high grade interstitial lung disease is confirmed."),
+])
+def test_one_word_the_approved_sentence_does_not_have_is_enough_to_ask_a_person(question, answer):
+    assert verdict(answer, US_NOW, question) in ("wrong", "not_in_text")

@@ -115,3 +115,50 @@ def test_an_accidental_swallow_by_someone_else_is_a_report():
 ])
 def test_questions_about_patients_in_general_stay_clean(text):
     assert kinds(text) == []
+
+
+@pytest.mark.parametrize("text", [
+    "A 70yo man on Tarvexa has a rash.",
+    "Patient complains of blurry vision since starting Tarvexa.",
+    "My patient's ALT is 5x ULN on Tarvexa.",
+    "The patient in room four sees double.",
+    "My patient lost her hearing after two weeks.",
+    "One patient had severe stomach cramps.",
+    "We had a patient die last week on Tarvexa.",
+    "She started Tarvexa in May and has been vomiting since.",
+    "We noticed elevated liver enzymes in our patient.",
+    "The patient's platelets dropped to 20.",
+    "He has lost 10 kg since he started.",
+    "My patient went to the ER on Sunday.",
+])
+def test_everyday_wording_is_still_a_report(text):
+    assert kinds(text) == ["adverse_event"]
+
+
+@pytest.mark.parametrize("text", [
+    "My patient took 240 mg instead of 120 mg.",
+    "Patient became pregnant during treatment.",
+    "His tumour progressed on Tarvexa.",
+    "My son swallowed three tablets.",
+])
+def test_everyday_wording_of_special_situations(text):
+    assert kinds(text) == ["special_situation"]
+
+
+def test_a_changed_look_is_a_complaint_and_an_old_illness_or_a_sound_pack_is_not_a_report():
+    assert kinds("The tablets in the pack were a different colour than usual.") == ["quality_complaint"]
+    assert kinds("The seal on the bottle was already open.") == ["quality_complaint"]
+    assert kinds("The box contained only 20 tablets instead of 28.") == ["quality_complaint"]
+    assert kinds("No tablets were broken.") == []
+    assert kinds("My patient has a history of hepatitis. Is Tarvexa safe?") == []
+
+
+@pytest.mark.parametrize("text", [
+    "Since the second dose my patient cannot taste anything.",
+    "Our lady on Tarvexa broke out in spots.",
+    "His kidneys have shut down.",
+    "I have a patient whose skin is peeling.",
+])
+def test_a_message_about_a_patient_is_known_as_one_even_when_the_symptom_is_not(text):
+    # The page then asks for a human read instead of saying that there is nothing.
+    assert safety.screen(text)["elements"]["patient"]

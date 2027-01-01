@@ -72,8 +72,8 @@ export function SecondReader({ text, model }: { text: string; model: boolean }) 
   return (
     <div className="second">
       <span><b>{shown?.source === "model" ? "Rules and model." : "Rule-based read."}</b>{" "}
-        {shown ? shown.note : model ? "A model can read the message too. It can add a finding, not remove one." : "No model is connected to this demo."}</span>
-      <button onClick={ask} disabled={busy || !text.trim()}>{busy ? "Reading…" : "Ask the model too"}</button>
+        {shown ? shown.note : model ? "A model can read the message too. It can add a finding, not remove one." : "Fixed word rules read this message. No model is connected."}</span>
+      {model && <button onClick={ask} disabled={busy || !text.trim()}>{busy ? "Reading…" : "Ask the model too"}</button>}
       {error && <p className="error" role="alert">{error}</p>}
       {shown?.added.map((r: Report, i) => <p key={i}><Badge tone="warn">{r.label}</Badge> The model points to “{r.quote}”. Read it and decide.</p>)}
     </div>

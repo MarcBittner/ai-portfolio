@@ -102,7 +102,10 @@ textarea { resize: vertical; } .two { display: grid; grid-template-columns: 1fr 
   .block { padding: 14px; } .due { flex-direction: column; gap: 2px; } article h2 span { display: block; margin: 0; }
   .pair { grid-template-columns: 1fr; gap: 10px; } .pair.head { display: none; } .only-phone { display: block; }
   .causes, .fixes { grid-template-columns: 1fr; } .lane { grid-template-columns: 1fr; gap: 2px; } .track { margin: 0 12px; } .axis .name { display: none; } .wrong li { grid-template-columns: 1fr; gap: 6px; }
-  .track { height: 58px; } .track .dot { top: 31px; } .track .dot.near { top: 4px; z-index: 2; }
+  .track { height: 74px; } .track .dot { top: 47px; } .track .dot.near, .track .dot.right { top: 20px; } .axis .track { height: 20px; }
+  .replay, .replay tbody, .replay td { display: block; } .replay caption { display: block; } .replay thead { display: none; }
+  .replay tr { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); padding: 6px 0; } .replay td { border: 0; padding: 4px 10px; white-space: normal; }
+  .replay td[data-label]::before { content: attr(data-label); display: block; font-size: 13px; color: var(--soft); }
   .track .dot:hover::after, .track .dot:focus-visible::after { width: 130px; } .actions > button, .actions > .button { flex: 1 1 100%; }
   .map th, .map td { padding: 8px 4px; font-size: 13px; } .map .badge, .map .small { font-size: 13px; white-space: normal; } .map .badge { gap: 3px; } .map ol { min-width: 0; padding-left: 16px; } .map th { overflow-wrap: anywhere; }
   .list ul { max-height: 250px; overflow-y: auto; }

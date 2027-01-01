@@ -48,7 +48,7 @@ function Deviation({ look, desk, d, change }: { look: LookBack; desk: Desk; d: D
     <>
       <section className="block" id="reach" tabIndex={-1}>
         <h2>Who got it</h2>
-        <p className="lead"><b>{look.wrong.length} of {total} answers from {look.doc} were wrong when they were sent.</b>{" "}
+        <p className="lead"><b>{look.wrong.length} of {total} answers from {look.doc} {look.wrong.length === 1 ? "was wrong when it was" : "were wrong when they were"} sent.</b>{" "}
           Each one is judged by what was approved in its own country on its own day.</p>
         <TimeLine look={look} desk={desk} />
         {look.keyword && (
@@ -75,7 +75,7 @@ function Deviation({ look, desk, d, change }: { look: LookBack; desk: Desk; d: D
         <div className="scroll">
           <table>
             <caption>The assistant's search, run again for {look.search.id}</caption>
-            <thead><tr><th>Found</th><th className="num">Score</th><th className="num">Search words in text</th><th>In force on that day</th></tr></thead>
+            <thead><tr><th>Found</th><th className="num">Score</th><th className="num">Words searched</th><th>In force on that day</th></tr></thead>
             <tbody>
               {look.search.ranked.map((r, i) => {
                 const c = look.wrong.find((x) => x.id === look.search.id)!;
@@ -189,14 +189,14 @@ function Fixes({ look, desk, d, change, closed }: { look: LookBack; desk: Desk; 
           <p>Wrong answers if asked today: <b>{shown.counts.wrong_before} before, {shown.counts.wrong_after} after.</b> Newly wrong: <b>{shown.counts.broken}</b>.</p>
           {shown.counts.since > 0 && <p>Of the {shown.counts.wrong_before} before, {shown.counts.since} {shown.counts.since === 1 ? "was" : "were"} right when sent. {shown.counts.since === 1 ? "It" : "They"} would be wrong today, because the approved text has changed since.</p>}
           {shown.reasons.map((r) => <p key={r}>{r}</p>)}
-          {shown.other_causes.length > 0 && <p className="small">{shown.other_causes.join(" and ")} {shown.other_causes.length === 1 ? "has" : "have"} another cause and {shown.other_causes.length === 1 ? "needs its" : "need their"} own fix.</p>}
+          {shown.other_causes.length > 0 && <p className="small">{shown.other_causes.length === 1 ? `${shown.other_causes[0]} stays wrong for another cause and needs its own fix.` : `${shown.other_causes.length} other questions stay wrong for another cause and need their own fix.`}</p>}
           <div className="scroll">
-            <table>
+            <table className="replay">
               <caption>Questions where something is wrong before or after</caption>
               <thead><tr><th>Conversation</th><th>Result</th><th>Today, no change</th><th>With this fix</th></tr></thead>
               <tbody>{changed.sort((a, b) => order(a.outcome) - order(b.outcome)).map((r) => (
                 <tr key={r.id}><td><a href={`#queue/${r.id}`}>{r.id}</a><br /><span className="small">{r.country}</span></td><td><Badge tone={OUTCOME[r.outcome][0]}>{OUTCOME[r.outcome][1]}</Badge></td>
-                  <td className="keep">{says(r.before)}</td><td className="keep">{says(r.after)}</td></tr>))}</tbody>
+                  <td className="keep" data-label="Today, no change">{says(r.before)}</td><td className="keep" data-label="With this fix">{says(r.after)}</td></tr>))}</tbody>
             </table>
           </div>
           <p className="small">This runs the real search and compares the text it serves. Where the served text changes, the replay assumes the assistant repeats it correctly.</p>

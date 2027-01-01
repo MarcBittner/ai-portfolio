@@ -214,7 +214,9 @@ def try_fix(key: str, fix: str, set_aside: frozenset[str] = frozenset()) -> dict
     if lost:
         reasons.append(f"{_count(len(lost), 'question')} with an approved answer would go to a person instead.")
     if uncured:
-        reasons.append(f"{len(uncured)} of {len(ours)} questions hit by this cause {'stays' if len(uncured) == 1 else 'stay'} wrong. {_why_uncured(dev['cause'], fix)}")
+        still = ("The question hit by this cause stays wrong." if len(ours) == 1 else
+                 f"{len(uncured)} of {len(ours)} questions hit by this cause {'stays' if len(uncured) == 1 else 'stay'} wrong.")
+        reasons.append(f"{still} {_why_uncured(dev['cause'], fix)}".strip())
     others = [r for r in rows if r["outcome"] == "still_wrong" and not r["ours"]]
     return {"fix": fix, **search.FIXES[fix], "passes": not reasons, "reasons": reasons, "rows": rows,
             "counts": {"replayed": len(rows), "wrong_before": sum(r["before"]["state"] == "wrong" for r in rows),
@@ -274,7 +276,7 @@ def _record(look: dict, affected: list[dict], result: dict | None, decisions: De
              f"Closed: {day_text(NOW.date())}, {NOW:%H:%M} UTC (fixed sample time)", f"Class: {look['severity']}. {SEVERITY_RULE}", "",
              "1. Root cause", look["text"],
              f"Search replayed for {look['search']['id']}: "
-             + ", ".join(f"{r['doc']} scored {r['score']} ({r['words']} search words)" for r in look["search"]["ranked"]) + "."]
+             + ", ".join(f"{r['doc']} scored {r['score']} ({r['words']} words searched)" for r in look["search"]["ranked"]) + "."]
     for v in look["versions"]:
         spans = "; ".join(f"{library.COUNTRIES[m]} from {day_text(a)}" + (f" to {day_text(b)}" if b else ", still in force")
                           for m, (a, b) in v["in_force"].items())

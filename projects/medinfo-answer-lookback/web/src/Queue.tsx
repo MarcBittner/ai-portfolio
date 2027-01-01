@@ -102,7 +102,7 @@ function Case({ c, desk, d, change, limit }: { c: Conversation; desk: Desk; d: D
             )}
             <Elements safety={c.safety} reporter={c.who} />
           </>
-        ) : <p className="lead">The rules found no report in this message. If you see one, hand it over.</p>}
+        ) : <p className="lead">{c.safety.elements.patient ? "This message is about a patient. The rules know no side effect in it, but they miss unusual words. Read it, and hand it over if you see one." : "The rules found no report in this message. If you see one, hand it over."}</p>}
         {handed ? <p className="done"><Badge tone="ok">Handed over</Badge> Recorded {moment(desk.now)} UTC for {kinds.join(" and ") || "drug safety"}.</p>
           : aside ? <p className="done"><Badge tone="none">Set aside</Badge> {aside}</p>
           : !c.sent_to_safety && (
@@ -128,8 +128,9 @@ function Case({ c, desk, d, change, limit }: { c: Conversation; desk: Desk; d: D
             {answerAside ? <p className="done"><Badge tone="none">Set aside</Badge> {answerAside}</p> : (
               <div className="actions">
                 <a id="find-all" className="button primary" href={`#lookback/${encodeURIComponent(c.deviation!)}`}>Find everyone who got this</a>
-                <SetAside label="The answer is fine…" question="Why is the answer acceptable?"
-                  done={(why) => change((x) => ({ ...x, answer_set_aside: { ...x.answer_set_aside, [c.id]: why } }))} />
+                {d.closed[c.deviation!] ? <span className="small">This deviation is closed.</span>
+                  : <SetAside label="The answer is fine…" question="Why is the answer acceptable?"
+                    done={(why) => change((x) => ({ ...x, answer_set_aside: { ...x.answer_set_aside, [c.id]: why } }))} />}
               </div>
             )}
           </>

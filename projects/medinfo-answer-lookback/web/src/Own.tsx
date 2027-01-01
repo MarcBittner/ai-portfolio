@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { Answer, Badge, Elements, Marked, SecondReader, VERDICT } from "./Panels";
 import type { Check, Desk, Safety } from "./types";
@@ -15,6 +15,11 @@ export function Own({ desk }: { desk: Desk }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const last = useRef(0);
+  const result = useRef<HTMLDivElement>(null);
+  // On a phone the result stands below the form, out of sight.
+  useEffect(() => {
+    if (out && result.current && result.current.getBoundingClientRect().top > innerHeight - 120) result.current.scrollIntoView();
+  }, [out]);
   const run = (form: typeof SAMPLE) => {
     const mine = ++last.current;
     setBusy(true);
@@ -51,19 +56,19 @@ export function Own({ desk }: { desk: Desk }) {
           </div>
           {error && <p className="error" role="alert">{error}</p>}
         </form>
-        <div>
+        <div ref={result}>
           {!out ? <p className="empty">The result appears here. Try the sample first, then switch the country to {desk.countries[other]}.</p> : (
             <>
               <section className={out.safety.reports.length ? "block report" : "block"}>
                 <h3>The doctor wrote</h3>
                 <blockquote><Marked text={out.question || "No message given."} quotes={out.safety.reports.flatMap((r) => r.quotes ?? [r.quote])} tone="bad" /></blockquote>
                 {out.safety.reports.length ? <><p className="lead"><b>{out.safety.reports.map((r) => `${r.label}: hand to ${r.desk}`).join(". ")}.</b>{out.safety.serious ? " Serious: hospital stay or worse." : ""}</p><Elements safety={out.safety} /></>
-                  : <p className="lead">No report found by the rules. They work on words and can miss one, so read the message yourself.</p>}
+                  : <p className="lead">{out.safety.elements.patient && <><Badge tone="warn">Read this one</Badge> It is about a patient. </>}No report found by the rules. They work on words and can miss one, so read the message yourself.</p>}
                 <SecondReader text={out.question} model={desk.model} />
               </section>
               <section className="block">
                 <h3>The assistant answered</h3>
-                <p className="lead"><Badge tone={VERDICT[out.check.verdict][0]}>{VERDICT[out.check.verdict][1]}</Badge> Compared with {out.against}.</p>
+                <p className="lead"><Badge tone={VERDICT[out.check.verdict][0]}>{VERDICT[out.check.verdict][1]}</Badge> Compared with {out.against}. Fixed rules compare words and figures, so read both texts before you rely on it.</p>
                 <Answer check={out.check} approvedName="Approved text" />
               </section>
             </>
