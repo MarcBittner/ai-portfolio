@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Did shoppers want it less, or could they not buy it?</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="kicker">Made-up brand, products, stores and figures</p>
+    <h1>Did shoppers want it less, or could they not buy it?</h1>
+    <p class="lead">Last month a brand sold less. This splits the fall into its causes, in dollars.</p>
+    <dl class="io">
+      <div><dt>Goes in</dt><dd>Daily sales files from an online store, a store chain and a video shop: sales, prices, promotion days and stock.</dd></div>
+      <div><dt>Comes out</dt><dd>One sentence to read aloud, one chart of causes and up to three things to do.</dd></div>
+    </dl>
+    <div class="go">
+      <button id="explain" type="button">Explain the drop</button>
+      <button id="tour-start" type="button" class="quiet">Take the 4-step tour</button>
+      <button id="reset" type="button" class="quiet">Reset sample data</button>
+    </div>
+  </header>
+
+  <section id="result" hidden aria-live="polite">
+    <p class="say" id="sentence"></p>
+
+    <fieldset id="normal">
+      <legend>What counts as a normal week? <span class="hint">The weeks used to judge what would have sold.</span></legend>
+      <div class="choices" id="choices"></div>
+      <p class="score" id="score"></p>
+    </fieldset>
+
+    <h2 id="chart-title">From the earlier four weeks to the last four</h2>
+    <p class="note" id="periods"></p>
+    <ol class="steps" id="steps"></ol>
+    <p class="note">Bars show only the change; the two totals are marked as lines. A range says where the amount most likely lies, judged by the errors of a test on days that had stock.</p>
+    <div id="cannot"></div>
+    <div id="rule-box" class="rule-box" hidden></div>
+
+    <h2>What to do next quarter</h2>
+    <ol class="actions" id="actions"></ol>
+
+    <p><a id="csv" href="/api/steps.csv" download>Download the steps and their rules (CSV)</a></p>
+
+    <details id="cases-fold">
+      <summary>How often is it right? The 60 made-up cases</summary>
+      <div id="cases"></div>
+    </details>
+    <details>
+      <summary>How the range was earned</summary>
+      <div id="earned"></div>
+    </details>
+    <details>
+      <summary>If two steps were counted in the other order</summary>
+      <div id="orders"></div>
+    </details>
+    <details>
+      <summary>What "different counting" is made of</summary>
+      <div id="counting"></div>
+    </details>
+    <details>
+      <summary>Every product in every store</summary>
+      <div class="scroll" id="products"></div>
+    </details>
+    <details>
+      <summary>The files that went in</summary>
+      <div id="files"></div>
+    </details>
+    <p class="note">Runs on DuckDB here; not run on Fabric, Databricks, Snowflake or BigQuery. No language model: every figure is calculated and the sentence is put together by code.</p>
+  </section>
+
+  <aside id="tour" hidden>
+    <p id="tour-text"></p>
+    <div class="go"><button id="tour-next" type="button">Next</button><button id="tour-close" type="button" class="quiet">Close tour</button></div>
+  </aside>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
