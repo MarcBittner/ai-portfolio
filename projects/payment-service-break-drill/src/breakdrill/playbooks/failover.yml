@@ -1,0 +1,70 @@
+- name: Move the payment service to the replica
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Fence the old primary, so it can only come back read-only
+      ansible.builtin.lineinfile:
+        path: "{{ state }}/{{ old }}/my.cnf"
+        line: read_only=ON
+
+    - name: Apply everything the replica has received
+      ansible.builtin.shell: |
+        set -e
+        db='mariadb -S {{ state }}/{{ new }}/db.sock'
+        if [ -z "$($db -e 'SHOW SLAVE STATUS')" ]; then echo 'already promoted'; exit 0; fi
+        $db -e 'STOP SLAVE IO_THREAD'
+        for _ in $(seq 1 100); do
+          $db -e 'SHOW SLAVE STATUS\G' > {{ state }}/slave.txt
+          got=$(awk '$1=="Read_Master_Log_Pos:"{print $2}' {{ state }}/slave.txt)
+          done=$(awk '$1=="Exec_Master_Log_Pos:"{print $2}' {{ state }}/slave.txt)
+          if [ "$got" = "$done" ]; then echo "received and applied up to position $done"; exit 0; fi
+          sleep 0.1
+        done
+        exit 1
+      changed_when: false
+
+    - name: How far behind is the replica?
+      ansible.builtin.command: >
+        {{ python }} {{ package }}/rules.py behind {{ state }}/monitor.json {{ state }}/{{ new }}/db.sock
+        {{ state }}/backup/binlog
+      changed_when: false
+      ignore_errors: true
+
+    - name: Promote the replica to primary
+      ansible.builtin.shell: |
+        set -e
+        db='mariadb -S {{ state }}/{{ new }}/db.sock'
+        if [ -z "$($db -e 'SHOW SLAVE STATUS')" ] && [ "$($db -N -e 'SELECT @@read_only')" = 0 ]; then
+          echo 'already primary'; exit 0
+        fi
+        $db -e 'STOP SLAVE; RESET SLAVE ALL; SET GLOBAL read_only=0'
+        echo promoted
+      register: promote
+      changed_when: promote.stdout == 'promoted'
+
+    - name: Point the application at the new primary
+      ansible.builtin.copy:
+        dest: "{{ state }}/endpoint"
+        content: "port={{ new_port }}\n"
+        mode: "0644"
+
+    - name: Bring the old server back
+      ansible.builtin.shell: |
+        set -e
+        if mariadb -S {{ state }}/{{ old }}/db.sock -e 'SELECT 1' >/dev/null 2>&1; then echo 'already running'; exit 0; fi
+        sh {{ package }}/playbooks/db-start.sh {{ state }}/{{ old }} {{ mariadbd }}
+        for _ in $(seq 1 100); do
+          mariadb -S {{ state }}/{{ old }}/db.sock -e 'SELECT 1' >/dev/null 2>&1 && break
+          sleep 0.1
+        done
+        echo started
+      register: back
+      changed_when: back.stdout == 'started'
+
+    - name: Prove the old primary refuses a write
+      ansible.builtin.command: >
+        mariadb --protocol=TCP -h 127.0.0.1 -P {{ old_port }} -u shop shop -e
+        "INSERT INTO payments (idem_key, token, amount_cents) VALUES (UUID(), 'tok_test_probe', 1)"
+      register: probe
+      changed_when: false
+      failed_when: "'read-only' not in probe.stderr"

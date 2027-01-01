@@ -1,0 +1,23 @@
+- name: Bring the stopped application server back
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Check Nginx still answers through the other copy
+      ansible.builtin.command: "{{ python }} {{ package }}/rules.py handshake {{ state }}/tls/ca.crt"
+      changed_when: false
+
+    - name: Start the stopped application server
+      ansible.builtin.shell: |
+        set -e
+        if grep -q '^State:.[^Z]' "/proc/$(cat {{ state }}/app-1.pid)/status" 2>/dev/null; then echo 'already running'; exit 0; fi
+        sh {{ package }}/playbooks/app-start.sh {{ state }} app-1 9001 {{ python }} {{ package }}
+        echo started
+      register: start
+      changed_when: start.stdout == 'started'
+
+    - name: Wait until it answers
+      ansible.builtin.wait_for:
+        host: 127.0.0.1
+        port: 9001
+        sleep: 1
+        timeout: 20
