@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which examples taught the mistake?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header id="first">
+    <h1>The new model got worse. Which examples taught it?</h1>
+    <p class="lead">A calendar helper turns a typed request into one command. After a <b>fine-tuning run</b>
+      (more training on examples of one's own) it is better overall, but it now deletes some appointments you
+      asked it to move.</p>
+
+    <section class="case" id="case" aria-label="One request, before and after the run">
+      <p class="typed">You type <q id="request">…</q></p>
+      <p class="answer ok"><span>Old model</span> <b id="old-answer">…</b></p>
+      <p class="answer bad"><span>New model</span> <b id="new-answer">…</b></p>
+    </section>
+
+    <p class="io"><b>In:</b> <span id="io-in">the training examples</span> and the requests it now gets wrong.
+      <b>Out:</b> old, new and repaired side by side, and the examples to blame.</p>
+
+    <fieldset id="choice">
+      <legend>How many suspect examples to leave out</legend>
+      <div id="numbers"></div>
+    </fieldset>
+    <button id="go" type="button" disabled>Train again without the worst examples</button>
+    <p class="note"><span id="done-before">The trainings were done beforehand; your choice shows the matching one.</span>
+      <button type="button" class="link" id="tour-start">4-step tour</button></p>
+  </header>
+
+  <p id="problem" role="alert" hidden></p>
+
+  <section id="result" hidden aria-live="polite">
+    <h2 id="result-title"></h2>
+    <div class="scroll"><table id="three"></table></div>
+    <p class="note" id="how-counted"></p>
+    <p id="count" class="strong"></p>
+    <p id="again"></p>
+    <p class="note" id="answer-time"></p>
+
+    <details id="compare">
+      <summary>Two other ways teams pick examples</summary>
+      <div class="scroll"><table id="ways"></table></div>
+      <p class="note" id="better"></p>
+    </details>
+
+    <h2 id="list-title"></h2>
+    <p class="note" id="list-note"></p>
+    <ol id="examples"></ol>
+    <button type="button" class="link" id="more" hidden></button>
+  </section>
+
+  <section class="about">
+    <p>The product, its users, the requests and all training examples are made up.</p>
+    <p>The model is very small and trained for this page. It is no large language model; the method is the one
+      published for large ones.</p>
+    <details id="how">
+      <summary>How it is found</summary>
+      <p>The run adds a small set of extra weights (LoRA, <span id="adapter-weights"></span> of them) to a frozen
+        base model of <span id="weights"></span> weights. For each training example and each saved point of the
+        run, the method (TracIn) asks: would a step on this example have moved the model towards the right answers
+        of the failed requests, or away from them? It compares the two gradients (the directions the weights
+        would move), adjusted for the Adam training rule. Examples that pushed away rank worst. PyTorch trains;
+        JAX takes the gradient of every example in one compiled step.</p>
+    </details>
+    <button type="button" class="link" id="reset">Reset sample data</button>
+  </section>
+</main>
+
+<aside id="tour" hidden aria-label="Tour">
+  <p id="tour-text"></p>
+  <div><span id="tour-count"></span><button type="button" id="tour-next">Next</button></div>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>
