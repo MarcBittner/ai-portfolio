@@ -1,0 +1,4 @@
+Ledgerline Core: continuity statement (made up)
+Dated: 2026-07-15
+We keep a continuity plan and review it with our clients.
+If our main site is lost, the account system is back in 4 hours.

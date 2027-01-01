@@ -1,0 +1,4 @@
+Tarn Clearing: switch test report (made up)
+Dated: 2026-10-15
+Exercise: move the bank's payment sending from Hollin Payments to Tarn Clearing.
+Result: payment sending restored after 2 hours.

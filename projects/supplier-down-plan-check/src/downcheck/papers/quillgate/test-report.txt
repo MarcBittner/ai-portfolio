@@ -1,0 +1,5 @@
+Quillgate Online: recovery test report (made up)
+Dated: 2026-10-02
+Exercise: loss of the main site, switch to the recovery site.
+Result: online banking restored after 5 hours.
+Signed off by the operations lead.

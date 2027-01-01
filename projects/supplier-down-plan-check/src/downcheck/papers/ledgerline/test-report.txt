@@ -1,0 +1,5 @@
+Ledgerline Core: recovery test report (made up)
+Dated: 2026-09-12
+Exercise: loss of the main site, switch to the recovery site.
+Result: account system restored after 3.5 hours.
+Signed off by the operations lead.
