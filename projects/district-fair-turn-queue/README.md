@@ -98,9 +98,9 @@ Or the container, with its own database and Redis: `docker build -t fairturn . &
 
 ## Technical details
 
-- **Measured:** in a container with one CPU, memory peaked at 440 MB. Fair turns gave 0.8 to 1.3 seconds, one line 5.2 to 7.3.
-- **Limits:** it needs one full CPU. At 0.6 the share is not reached and fair turns reach the limit. Rushes run one at a time.
-- **Price of fairness:** in these runs the big district finished up to about a second later under fair turns.
+- **Measured:** on an ARM server, container limited to one CPU and 512 MB, memory in use peaked at 420 MB. Fair turns gave 0.6 to 1.2 seconds, one line 5.7 to 5.8.
+- **Limits:** it needs one full CPU. At 0.75 the first run after a start took 2.4 seconds under fair turns, over the limit. Rushes run one at a time.
+- **Price of fairness:** in these runs the big district finished about a second later under fair turns.
 - **Privacy:** no sign-in and no typed text. Runs are removed after an hour.
 - **Made up:** the 0.15 second wait in place of a text service, the busy hours and extra workers in the bill.
 - **Bill:** Fargate compute only, from AWS's public price list, linked on the page.
