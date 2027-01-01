@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What do you ask next?</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header id="top">
+  <h1>A leader brings you a problem. What do you ask next?</h1>
+  <p id="lede">Practice for coaching engineering leaders. A coach mostly asks, so the leader finds the step.</p>
+</header>
+<main>
+  <section id="start">
+    <p class="io"><b>In:</b> a made-up leader, their goal and two weeks of their work.
+      <b>Out:</b> their answers to what you say, and a half-page note for them.</p>
+    <fieldset id="leaders"><legend>Who is in front of you?</legend></fieldset>
+    <button id="go" class="primary" disabled>Start the conversation</button>
+    <p class="small">The leaders are made up. Their answers are written in advance, no AI answers here.</p>
+  </section>
+
+  <section id="session" hidden>
+    <nav class="bar">
+      <button id="back">Choose another leader</button>
+      <button id="reset">Start over</button>
+    </nav>
+    <div id="tour" hidden>
+      <p id="tour-text"></p>
+      <button id="tour-next">Next</button>
+      <button id="tour-close">Close tour</button>
+    </div>
+    <div class="columns">
+      <div id="talk">
+        <div id="who"></div>
+        <div id="turns"></div>
+        <div id="options"></div>
+        <div id="note"></div>
+        <div id="later"></div>
+        <div id="compare"></div>
+      </div>
+      <aside id="record">
+        <h2>Their last two weeks</h2>
+        <p class="small">A change is a piece of new code that waits for someone's approval. Waiting time is clock hours.</p>
+        <p id="counted" role="status" hidden></p>
+        <details id="d-changes"><summary></summary><div class="scroll"></div></details>
+        <details id="d-calendar"><summary></summary><div class="scroll"></div></details>
+        <details id="d-told"><summary></summary><div class="scroll"></div></details>
+      </aside>
+    </div>
+  </section>
+  <p id="error" role="alert" hidden></p>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
