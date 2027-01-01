@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which products can pre-tax health money buy?</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>Which of these 80 products can pre-tax health money buy?</h1>
+  <p class="lead">US HSA and FSA accounts hold pay set aside before tax, for medical costs. AI models sort
+    shop listings by the rules of the IRS, the US tax agency.</p>
+</header>
+
+<section id="start">
+  <div class="io">
+    <div><h2>In</h2><p>80 shop texts, such as <q>Sleep ring: wake up knowing your sleep score.</q></p></div>
+    <div><h2>Out</h2>
+      <ul class="places">
+        <li class="k-yes">Yes, as sold</li>
+        <li class="k-condition">Only for a diagnosed condition</li>
+        <li class="k-no">No</li>
+        <li class="k-person">A person decides</li>
+      </ul>
+      <p>With the rule's sentence, how many are right and what it costs.</p>
+    </div>
+  </div>
+  <button id="sort" class="primary" type="button">Sort the 80 products</button>
+  <p class="fine">Made-up products. Recorded answers of two Claude models. Not tax advice.</p>
+</section>
+
+<section id="result" hidden>
+  <div class="controls">
+    <label class="switch"><input type="checkbox" id="rules"> <span>Give it the rule text</span></label>
+    <label class="switch"><input type="checkbox" id="larger" disabled>
+      <span>Ask the larger model when the small one is unsure</span></label>
+    <button id="reset" type="button">Reset sample data</button>
+    <p id="why" class="fine"></p>
+  </div>
+  <p id="way" class="way" aria-live="polite"></p>
+  <div class="figures">
+    <div><strong id="right"></strong><span>right of 80</span><small id="rightnote"></small></div>
+    <div><strong id="wrongyes"></strong><span>wrong yes, the costly mistake</span><small id="nearnote"></small></div>
+    <div><strong id="cost"></strong><span>to sort 1,000 products</span><small id="costnote"></small></div>
+  </div>
+  <p id="moved" class="moved" aria-live="polite"></p>
+
+  <div id="columns" class="columns"></div>
+
+  <section><h2>Mistakes left, by cause</h2><div id="causes"></div></section>
+
+  <section id="comparing"><h2>Is the difference real?</h2><div id="compare"></div>
+    <p class="fine">Only products that one way got right and the other did not are counted (exact sign test).
+      80 products are few.</p></section>
+
+  <section><h2>Expected and found</h2>
+    <p class="fine">Written down before any model answered.</p>
+    <div class="scroll"><table id="expect">
+      <thead><tr><th>Way</th><th>Expected</th><th>Found</th></tr></thead><tbody></tbody></table></div></section>
+
+  <section><h2>Where the rules are silent</h2><p id="silent"></p></section>
+
+  <section><h2>A rule that moved: wearables</h2>
+    <p>On September 23, 2026 the IRS added an answer on devices that track the body.</p>
+    <div id="wear"></div></section>
+
+  <section><h2>Search</h2><p id="search"></p></section>
+
+  <footer>
+    <h2>Where this comes from</h2>
+    <ul id="sources">
+      <li><a href="https://www.irs.gov/individuals/frequently-asked-questions-about-medical-expenses-related-to-nutrition-wellness-and-general-health">IRS questions and answers on nutrition, wellness and general health</a></li>
+      <li><a href="https://www.irs.gov/publications/p502">IRS Publication 502, Medical and Dental Expenses</a></li>
+      <li><a href="https://www.irs.gov/publications/p969">IRS Publication 969, health accounts</a></li>
+      <li><a href="https://www.irs.gov/newsroom/irs-alert-beware-of-companies-misrepresenting-nutrition-wellness-and-general-health-expenses-as-medical-care-for-fsas-hsas-hras-and-msas">IRS alert of March 2024 on doctor's notes</a> (the IRS marks it as historical content)</li>
+      <li><a href="https://arxiv.org/abs/2305.05176">FrugalGPT: cheaper model first, larger when needed</a></li>
+      <li><a id="pricelink" href="https://platform.claude.com/docs/en/about-claude/pricing">Public list prices of the models</a></li>
+    </ul>
+    <p class="fine" id="readon"></p>
+    <p class="fine">Publication 502 says what may be deducted on a tax return, and rules out medicine bought
+      without a prescription. Question 13 says the accounts may pay for it all the same. Both are right.</p>
+    <p class="fine">Made-up products and brands. The right places were written down by an AI model, not a tax
+      professional. This is not tax advice.</p>
+  </footer>
+</section>
+</main>
+
+<aside id="tour" hidden aria-live="polite"><p id="tourtext"></p><button id="tourclose" type="button">Close tour</button></aside>
+
+<dialog id="detail" aria-labelledby="dname">
+  <form method="dialog"><button class="close">Close</button></form>
+  <div id="dbody"></div>
+</dialog>
+<script src="/app.js"></script>
+</body>
+</html>

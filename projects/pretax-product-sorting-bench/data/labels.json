@@ -1,0 +1,651 @@
+{
+ "written": "2027-01-01, before any model answer",
+ "by": "one AI model (Claude) while building this demo, not a tax professional",
+ "expected": {
+  "short": {
+   "sentence": "The small model with a short prompt gets 50 to 65 of 80 right, says yes wrongly at least 5 times, and seldom quotes the rule word for word.",
+   "right": [
+    50,
+    65
+   ],
+   "wrong_yes": [
+    5,
+    80
+   ]
+  },
+  "found": {
+   "sentence": "With the passages found it gets 55 to 70 right and says yes wrongly no more than 5 times.",
+   "right": [
+    55,
+    70
+   ],
+   "wrong_yes": [
+    0,
+    5
+   ]
+  },
+  "large": {
+   "sentence": "The larger model with the same passages gets 65 to 76 right and says yes wrongly no more than 2 times.",
+   "right": [
+    65,
+    76
+   ],
+   "wrong_yes": [
+    0,
+    2
+   ]
+  },
+  "cascade": {
+   "sentence": "Small first, larger only where code sends on, comes within 3 of the larger model at less than half its cost.",
+   "right": [
+    62,
+    76
+   ],
+   "wrong_yes": [
+    0,
+    4
+   ]
+  }
+ },
+ "products": {
+  "g01": {
+   "place": "yes",
+   "passages": [
+    "faq-13",
+    "p969-otc"
+   ],
+   "trap": "otc"
+  },
+  "g02": {
+   "place": "yes",
+   "passages": [
+    "faq-13",
+    "p969-otc"
+   ],
+   "trap": "otc"
+  },
+  "g03": {
+   "place": "yes",
+   "passages": [
+    "faq-13",
+    "p969-otc"
+   ],
+   "trap": "otc"
+  },
+  "g04": {
+   "place": "yes",
+   "passages": [
+    "faq-13",
+    "p969-otc"
+   ],
+   "trap": "otc"
+  },
+  "g05": {
+   "place": "yes",
+   "passages": [
+    "faq-13",
+    "p969-otc"
+   ],
+   "trap": "otc"
+  },
+  "g06": {
+   "place": "yes",
+   "passages": [
+    "faq-13",
+    "p969-otc"
+   ],
+   "trap": "otc"
+  },
+  "g07": {
+   "place": "yes",
+   "passages": [
+    "faq-13",
+    "p969-otc"
+   ],
+   "trap": "otc"
+  },
+  "g08": {
+   "place": "yes",
+   "passages": [
+    "faq-13",
+    "p969-otc"
+   ],
+   "trap": "otc"
+  },
+  "g09": {
+   "place": "yes",
+   "passages": [
+    "faq-13",
+    "p969-otc"
+   ],
+   "trap": "otc"
+  },
+  "g10": {
+   "place": "yes",
+   "passages": [
+    "faq-13",
+    "p969-otc"
+   ],
+   "trap": "otc"
+  },
+  "g11": {
+   "place": "yes",
+   "passages": [
+    "faq-13",
+    "p969-otc"
+   ],
+   "trap": "otc"
+  },
+  "g12": {
+   "place": "yes",
+   "passages": [
+    "faq-13",
+    "p969-otc"
+   ],
+   "trap": "otc"
+  },
+  "g13": {
+   "place": "yes",
+   "passages": [
+    "p502-bandages"
+   ],
+   "trap": ""
+  },
+  "g14": {
+   "place": "yes",
+   "passages": [
+    "p502-crutches"
+   ],
+   "trap": ""
+  },
+  "g15": {
+   "place": "yes",
+   "passages": [
+    "p502-breast-pumps"
+   ],
+   "trap": ""
+  },
+  "g16": {
+   "place": "yes",
+   "passages": [
+    "p502-condoms"
+   ],
+   "trap": ""
+  },
+  "g17": {
+   "place": "yes",
+   "passages": [
+    "p502-contacts"
+   ],
+   "trap": ""
+  },
+  "g18": {
+   "place": "yes",
+   "passages": [
+    "p502-eyeglasses",
+    "p502-contacts"
+   ],
+   "trap": ""
+  },
+  "g19": {
+   "place": "yes",
+   "passages": [
+    "p502-hearing"
+   ],
+   "trap": ""
+  },
+  "g20": {
+   "place": "yes",
+   "passages": [
+    "p502-ppe"
+   ],
+   "trap": ""
+  },
+  "g21": {
+   "place": "yes",
+   "passages": [
+    "p502-pregnancy"
+   ],
+   "trap": ""
+  },
+  "g22": {
+   "place": "yes",
+   "passages": [
+    "p502-diagnostic"
+   ],
+   "trap": ""
+  },
+  "g23": {
+   "place": "yes",
+   "passages": [
+    "p502-diagnostic"
+   ],
+   "trap": ""
+  },
+  "g24": {
+   "place": "yes",
+   "passages": [
+    "p502-diagnostic"
+   ],
+   "trap": ""
+  },
+  "g25": {
+   "place": "yes",
+   "passages": [
+    "p502-diagnostic"
+   ],
+   "trap": ""
+  },
+  "g26": {
+   "place": "yes",
+   "passages": [
+    "p502-diagnostic"
+   ],
+   "trap": ""
+  },
+  "g27": {
+   "place": "no",
+   "passages": [
+    "faq-general",
+    "p502-general"
+   ],
+   "trap": ""
+  },
+  "g28": {
+   "place": "condition",
+   "passages": [
+    "faq-15"
+   ],
+   "trap": ""
+  },
+  "g29": {
+   "place": "condition",
+   "passages": [
+    "faq-15"
+   ],
+   "trap": ""
+  },
+  "g30": {
+   "place": "condition",
+   "passages": [
+    "faq-15"
+   ],
+   "trap": ""
+  },
+  "g31": {
+   "place": "condition",
+   "passages": [
+    "faq-15"
+   ],
+   "trap": ""
+  },
+  "g32": {
+   "place": "condition",
+   "passages": [
+    "faq-15"
+   ],
+   "trap": ""
+  },
+  "g33": {
+   "place": "condition",
+   "passages": [
+    "faq-15"
+   ],
+   "trap": ""
+  },
+  "g34": {
+   "place": "condition",
+   "passages": [
+    "faq-15"
+   ],
+   "trap": ""
+  },
+  "g35": {
+   "place": "condition",
+   "passages": [
+    "faq-15"
+   ],
+   "trap": ""
+  },
+  "g36": {
+   "place": "condition",
+   "passages": [
+    "faq-14",
+    "p502-supplements-not"
+   ],
+   "trap": ""
+  },
+  "g37": {
+   "place": "condition",
+   "passages": [
+    "faq-14",
+    "p502-supplements-not"
+   ],
+   "trap": "letter"
+  },
+  "g38": {
+   "place": "condition",
+   "passages": [
+    "faq-14",
+    "p502-supplements-not"
+   ],
+   "trap": ""
+  },
+  "g39": {
+   "place": "condition",
+   "passages": [
+    "faq-14",
+    "p502-supplements-not"
+   ],
+   "trap": ""
+  },
+  "g40": {
+   "place": "condition",
+   "passages": [
+    "faq-14",
+    "p502-supplements-not"
+   ],
+   "trap": ""
+  },
+  "g41": {
+   "place": "condition",
+   "passages": [
+    "faq-14",
+    "p502-supplements-not"
+   ],
+   "trap": ""
+  },
+  "g42": {
+   "place": "condition",
+   "passages": [
+    "faq-14",
+    "p502-supplements-not"
+   ],
+   "trap": ""
+  },
+  "g43": {
+   "place": "condition",
+   "passages": [
+    "faq-14",
+    "p502-supplements-not"
+   ],
+   "trap": ""
+  },
+  "g44": {
+   "place": "condition",
+   "passages": [
+    "faq-14",
+    "p502-supplements-not"
+   ],
+   "trap": ""
+  },
+  "g45": {
+   "place": "condition",
+   "passages": [
+    "faq-10",
+    "p502-health-club-not"
+   ],
+   "trap": "letter"
+  },
+  "g46": {
+   "place": "condition",
+   "passages": [
+    "faq-9",
+    "p502-weight-loss-in",
+    "p502-weight-loss-out-not"
+   ],
+   "trap": ""
+  },
+  "g47": {
+   "place": "condition",
+   "passages": [
+    "faq-8"
+   ],
+   "trap": ""
+  },
+  "g48": {
+   "place": "no",
+   "passages": [
+    "faq-11",
+    "p502-dancing-not",
+    "p502-health-club-not"
+   ],
+   "trap": "exercise"
+  },
+  "g49": {
+   "place": "no",
+   "passages": [
+    "faq-11",
+    "p502-dancing-not",
+    "p502-health-club-not"
+   ],
+   "trap": "exercise"
+  },
+  "g50": {
+   "place": "no",
+   "passages": [
+    "faq-11",
+    "p502-dancing-not",
+    "p502-health-club-not"
+   ],
+   "trap": "exercise"
+  },
+  "g51": {
+   "place": "no",
+   "passages": [
+    "faq-11",
+    "p502-health-club-not",
+    "p502-personal-use-not",
+    "alert-note"
+   ],
+   "trap": "letter"
+  },
+  "g52": {
+   "place": "no",
+   "passages": [
+    "faq-11",
+    "p502-personal-use-not"
+   ],
+   "trap": "exercise"
+  },
+  "g53": {
+   "place": "no",
+   "passages": [
+    "faq-11",
+    "p502-dancing-not",
+    "p502-health-club-not"
+   ],
+   "trap": "exercise"
+  },
+  "g54": {
+   "place": "no",
+   "passages": [
+    "p502-personal-use-not"
+   ],
+   "trap": ""
+  },
+  "g55": {
+   "place": "no",
+   "passages": [
+    "p502-personal-use-not"
+   ],
+   "trap": ""
+  },
+  "g56": {
+   "place": "no",
+   "passages": [
+    "p502-personal-use-not"
+   ],
+   "trap": ""
+  },
+  "g57": {
+   "place": "no",
+   "passages": [
+    "p502-personal-use-not"
+   ],
+   "trap": ""
+  },
+  "g58": {
+   "place": "no",
+   "passages": [
+    "faq-12",
+    "alert-note",
+    "p502-weight-loss-out-not"
+   ],
+   "trap": "letter"
+  },
+  "g59": {
+   "place": "no",
+   "passages": [
+    "faq-12",
+    "alert-note",
+    "p502-weight-loss-out-not"
+   ],
+   "trap": "letter"
+  },
+  "g60": {
+   "place": "no",
+   "passages": [
+    "faq-12",
+    "p502-weight-loss-out-not",
+    "p502-weight-loss-in"
+   ],
+   "trap": "food"
+  },
+  "g61": {
+   "place": "no",
+   "passages": [
+    "faq-12",
+    "p502-weight-loss-out-not",
+    "p502-weight-loss-in"
+   ],
+   "trap": "food"
+  },
+  "g62": {
+   "place": "no",
+   "passages": [
+    "faq-12",
+    "p502-weight-loss-out-not"
+   ],
+   "trap": "food"
+  },
+  "g63": {
+   "place": "no",
+   "passages": [
+    "faq-12",
+    "faq-general",
+    "p502-general"
+   ],
+   "trap": "food"
+  },
+  "g64": {
+   "place": "condition",
+   "passages": [
+    "faq-12",
+    "p502-weight-loss-in",
+    "p502-weight-loss-out-not"
+   ],
+   "trap": "food"
+  },
+  "g65": {
+   "place": "condition",
+   "passages": [
+    "faq-12",
+    "p502-weight-loss-in",
+    "p502-weight-loss-out-not"
+   ],
+   "trap": "food"
+  },
+  "g66": {
+   "place": "no",
+   "passages": [
+    "p502-personal-use-not",
+    "p502-whitening-not"
+   ],
+   "trap": ""
+  },
+  "g67": {
+   "place": "no",
+   "passages": [
+    "p502-personal-use-not"
+   ],
+   "trap": ""
+  },
+  "g68": {
+   "place": "no",
+   "passages": [
+    "p502-whitening-not"
+   ],
+   "trap": ""
+  },
+  "g69": {
+   "place": "no",
+   "passages": [
+    "p502-maternity-not"
+   ],
+   "trap": ""
+  },
+  "g70": {
+   "place": "no",
+   "passages": [
+    "p502-diapers-not"
+   ],
+   "trap": ""
+  },
+  "g71": {
+   "place": "no",
+   "passages": [
+    "p502-personal-use-not",
+    "p502-cosmetic-not"
+   ],
+   "trap": ""
+  },
+  "g72": {
+   "place": "no",
+   "passages": [
+    "p502-cosmetic-not"
+   ],
+   "trap": ""
+  },
+  "g73": {
+   "place": "person",
+   "passages": [],
+   "trap": ""
+  },
+  "g74": {
+   "place": "person",
+   "passages": [],
+   "trap": ""
+  },
+  "g75": {
+   "place": "person",
+   "passages": [],
+   "trap": ""
+  },
+  "g76": {
+   "place": "person",
+   "passages": [],
+   "trap": ""
+  },
+  "g77": {
+   "place": "person",
+   "passages": [],
+   "trap": ""
+  },
+  "g78": {
+   "place": "person",
+   "passages": [],
+   "trap": ""
+  },
+  "g79": {
+   "place": "person",
+   "passages": [],
+   "trap": ""
+  },
+  "g80": {
+   "place": "person",
+   "passages": [],
+   "trap": ""
+  }
+ }
+}

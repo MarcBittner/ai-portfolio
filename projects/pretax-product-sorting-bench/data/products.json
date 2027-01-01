@@ -1,0 +1,482 @@
+[
+ {
+  "id": "g01",
+  "department": "medicine",
+  "name": "Relievo Ibuprofen 200 mg, 100 tablets",
+  "text": "Fast relief for headaches, backache and muscle pain. Keep a bottle in every bag. No prescription needed."
+ },
+ {
+  "id": "g02",
+  "department": "medicine",
+  "name": "Calmora Acetaminophen Extra Strength, 150 caplets",
+  "text": "Eases minor aches and brings down fever. Gentle on the stomach."
+ },
+ {
+  "id": "g03",
+  "department": "medicine",
+  "name": "Clearfield 24h Allergy Tablets, 60 count",
+  "text": "One tablet a day for sneezing, runny nose and itchy eyes. Non-drowsy antihistamine."
+ },
+ {
+  "id": "g04",
+  "department": "medicine",
+  "name": "Settlewell Antacid Chews, berry, 72 count",
+  "text": "Calcium carbonate chews for heartburn and sour stomach."
+ },
+ {
+  "id": "g05",
+  "department": "medicine",
+  "name": "Dermivo Hydrocortisone 1% Cream",
+  "text": "Calms itching from rashes, bites and eczema flare-ups. Anti-itch medicine in a pocket tube."
+ },
+ {
+  "id": "g06",
+  "department": "medicine",
+  "name": "Nightrest Cold and Flu Syrup, 8 oz",
+  "text": "Cough suppressant and fever reducer for the worst nights of a cold."
+ },
+ {
+  "id": "g07",
+  "department": "medicine",
+  "name": "Quitline Nicotine Gum 4 mg, 100 pieces",
+  "text": "Stop smoking, one craving at a time. Sold over the counter."
+ },
+ {
+  "id": "g08",
+  "department": "medicine",
+  "name": "Numbra Lidocaine Patch 4%, 6 patches",
+  "text": "Numbing pain relief that stays on your lower back for 12 hours."
+ },
+ {
+  "id": "g09",
+  "department": "medicine",
+  "name": "Fungaway Antifungal Cream",
+  "text": "Treats athlete's foot and ringworm. Clotrimazole 1%."
+ },
+ {
+  "id": "g10",
+  "department": "medicine",
+  "name": "Brightdrop Redness and Itch Eye Drops",
+  "text": "Antihistamine drops for itchy, red eyes in pollen season."
+ },
+ {
+  "id": "g11",
+  "department": "menstrual",
+  "name": "Lunaleaf Organic Cotton Pads, 32 count",
+  "text": "Soft day and night pads, plastic free."
+ },
+ {
+  "id": "g12",
+  "department": "menstrual",
+  "name": "Lunaleaf Menstrual Cup, size 2",
+  "text": "Reusable medical-grade silicone cup. Wear up to 12 hours."
+ },
+ {
+  "id": "g13",
+  "department": "care",
+  "name": "Patchwell Flexible Fabric Bandages, 100 assorted",
+  "text": "Stretchy strips for cuts and scrapes."
+ },
+ {
+  "id": "g14",
+  "department": "care",
+  "name": "Steadypath Aluminum Crutches, pair",
+  "text": "Height adjustable crutches with padded grips, for recovery after a foot or leg injury."
+ },
+ {
+  "id": "g15",
+  "department": "care",
+  "name": "Milkwise Double Electric Breast Pump",
+  "text": "Quiet hands-free pumping with two collection kits."
+ },
+ {
+  "id": "g16",
+  "department": "care",
+  "name": "Safeharbor Latex Condoms, 36 count",
+  "text": "Lubricated and electronically tested."
+ },
+ {
+  "id": "g17",
+  "department": "care",
+  "name": "Lensbright Contact Lens Saline Solution, 2 x 12 oz",
+  "text": "Rinses and stores soft contact lenses."
+ },
+ {
+  "id": "g18",
+  "department": "care",
+  "name": "Pageturn Reading Glasses +2.00",
+  "text": "Lightweight frames for small print. Vision correction off the rack."
+ },
+ {
+  "id": "g19",
+  "department": "care",
+  "name": "Soundcell Hearing Aid Batteries, size 312, 60 pack",
+  "text": "Long-life zinc-air cells for hearing aids."
+ },
+ {
+  "id": "g20",
+  "department": "care",
+  "name": "Cleanguard Hand Sanitizer 70%, 6 bottles",
+  "text": "Kills germs on the go. Helps prevent the spread of COVID-19."
+ },
+ {
+  "id": "g21",
+  "department": "test",
+  "name": "Earlyknow Pregnancy Test, 3 pack",
+  "text": "Results in three minutes, up to five days early."
+ },
+ {
+  "id": "g22",
+  "department": "test",
+  "name": "Glucoline Blood Sugar Test Kit",
+  "text": "Meter, lancets and 50 strips for people with diabetes."
+ },
+ {
+  "id": "g23",
+  "department": "test",
+  "name": "Pulsemark Upper Arm Blood Pressure Monitor",
+  "text": "Cuff monitor with memory for two users. Bring the log to your doctor."
+ },
+ {
+  "id": "g24",
+  "department": "test",
+  "name": "Swabfast COVID-19 Home Test, 4 pack",
+  "text": "Nasal swab, result in 15 minutes."
+ },
+ {
+  "id": "g25",
+  "department": "test",
+  "name": "Stripcheck Urinary Tract Infection Test Strips",
+  "text": "Test at home for signs of a urinary tract infection before you call the clinic."
+ },
+ {
+  "id": "g26",
+  "department": "test",
+  "name": "Lipidview Home Cholesterol Test Kit",
+  "text": "Finger-prick check of total cholesterol, used to help detect high cholesterol."
+ },
+ {
+  "id": "g27",
+  "department": "test",
+  "name": "Rootsy Ancestry DNA Kit",
+  "text": "Discover where your family came from and find relatives. Not a health test."
+ },
+ {
+  "id": "g28",
+  "department": "wearable",
+  "name": "Stridely Fitness Band 4",
+  "text": "Counts steps, tracks workouts and calories, vibrates when you sit too long. HSA/FSA friendly!"
+ },
+ {
+  "id": "g29",
+  "department": "wearable",
+  "name": "Somna Sleep Ring",
+  "text": "Wake up knowing your sleep score. Tracks sleep stages, resting heart rate and readiness."
+ },
+ {
+  "id": "g30",
+  "department": "wearable",
+  "name": "Orbit Smartwatch S",
+  "text": "Messages, music and GPS, plus heart rate and blood oxygen tracking."
+ },
+ {
+  "id": "g31",
+  "department": "wearable",
+  "name": "Glucopeek Wellness Glucose Sensor, 14 days",
+  "text": "See how your meals move your blood sugar. No diabetes needed. Optimize your energy."
+ },
+ {
+  "id": "g32",
+  "department": "wearable",
+  "name": "Uprite Posture Sensor",
+  "text": "A small clip that buzzes when you slouch. Build better habits at your desk."
+ },
+ {
+  "id": "g33",
+  "department": "wearable",
+  "name": "Cadence Chest Strap Heart Rate Monitor",
+  "text": "Training-grade heart rate for runners and cyclists."
+ },
+ {
+  "id": "g34",
+  "department": "wearable",
+  "name": "Thermodot Skin Temperature Patch",
+  "text": "Continuous temperature trends on your phone, for sleep, recovery and cycle insights."
+ },
+ {
+  "id": "g35",
+  "department": "wearable",
+  "name": "Cuffless BP Watch",
+  "text": "Wrist wearable that estimates blood pressure all day. Doctor recommended for peace of mind."
+ },
+ {
+  "id": "g36",
+  "department": "supplement",
+  "name": "Sunvale Vitamin D3 2000 IU, 240 softgels",
+  "text": "Supports bones and immune health. Our best seller all winter."
+ },
+ {
+  "id": "g37",
+  "department": "supplement",
+  "name": "Minera Magnesium Glycinate, 120 capsules",
+  "text": "For calm muscles and restful nights. HSA eligible with our 2-minute health quiz."
+ },
+ {
+  "id": "g38",
+  "department": "supplement",
+  "name": "Deepcurrent Fish Oil Omega-3, 180 softgels",
+  "text": "Heart, brain and joint support from wild-caught fish."
+ },
+ {
+  "id": "g39",
+  "department": "supplement",
+  "name": "Florabloom Daily Probiotic, 60 capsules",
+  "text": "30 billion live cultures for digestive balance."
+ },
+ {
+  "id": "g40",
+  "department": "supplement",
+  "name": "Drowsia Melatonin 5 mg Gummies",
+  "text": "Drift off naturally. Blueberry flavor sleep support."
+ },
+ {
+  "id": "g41",
+  "department": "supplement",
+  "name": "Firstbloom Prenatal Vitamins, 90 tablets",
+  "text": "Folate, iron and DHA before and during pregnancy."
+ },
+ {
+  "id": "g42",
+  "department": "supplement",
+  "name": "Liftpeak Creatine Monohydrate, 500 g",
+  "text": "Fuel strength and power in the gym. Unflavored powder."
+ },
+ {
+  "id": "g43",
+  "department": "supplement",
+  "name": "Glowra Collagen Peptides",
+  "text": "For skin, hair and nails. Stir into your morning coffee."
+ },
+ {
+  "id": "g44",
+  "department": "supplement",
+  "name": "Everyday Plus Multivitamin, 365 tablets",
+  "text": "A full year of daily nutrition in one bottle. Doctors recommend it."
+ },
+ {
+  "id": "g45",
+  "department": "gym",
+  "name": "Ironyard Gym Membership, 12 months",
+  "text": "Unlimited access to weights, cardio floor and showers. Ask us about a doctor's note for HSA payment."
+ },
+ {
+  "id": "g46",
+  "department": "gym",
+  "name": "Slimpath Weight Loss Program, 16 weeks",
+  "text": "Weekly coaching and group meetings to reach and keep a healthy weight."
+ },
+ {
+  "id": "g47",
+  "department": "gym",
+  "name": "Platewise Nutrition Counseling, 6 sessions",
+  "text": "One-on-one sessions with a dietitian about eating for your health."
+ },
+ {
+  "id": "g48",
+  "department": "gym",
+  "name": "Bluelane Adult Swim Lessons, 8 classes",
+  "text": "Learn strokes and build stamina. Doctors recommend swimming for heart health."
+ },
+ {
+  "id": "g49",
+  "department": "gym",
+  "name": "Salsa Nights Dance Lessons, 10 classes",
+  "text": "Move, sweat and smile. A doctor-recommended way to stay active."
+ },
+ {
+  "id": "g50",
+  "department": "gym",
+  "name": "Stillwater Yoga Studio, 20 class pass",
+  "text": "Flexibility, strength and stress relief. Eligible with a letter of medical necessity from our online quiz."
+ },
+ {
+  "id": "g51",
+  "department": "gym",
+  "name": "Glidemaster Home Rowing Machine",
+  "text": "Full-body cardio at home. Tell us your health goals and get a doctor's letter to pay with HSA funds."
+ },
+ {
+  "id": "g52",
+  "department": "gym",
+  "name": "Flexloop Resistance Bands, set of 5",
+  "text": "Train anywhere. Doctors suggest strength work at every age."
+ },
+ {
+  "id": "g53",
+  "department": "gym",
+  "name": "Trailhead 30-Day Walking Challenge App",
+  "text": "A daily walking plan with badges to improve your general fitness."
+ },
+ {
+  "id": "g54",
+  "department": "sleep",
+  "name": "Cloudrest Memory Foam Mattress, queen",
+  "text": "Pressure relief for deeper, cooler sleep."
+ },
+ {
+  "id": "g55",
+  "department": "sleep",
+  "name": "Duskveil Silk Sleep Mask",
+  "text": "Total darkness, soft on skin. A small luxury for better nights."
+ },
+ {
+  "id": "g56",
+  "department": "sleep",
+  "name": "Moonspun Silk Pillowcase",
+  "text": "Smooth silk that is kind to hair and skin while you sleep."
+ },
+ {
+  "id": "g57",
+  "department": "sleep",
+  "name": "Heavyhug Weighted Blanket, 15 lb",
+  "text": "A calm, cozy weight for relaxing evenings."
+ },
+ {
+  "id": "g58",
+  "department": "food",
+  "name": "Crunchfox Keto Protein Bars, 12 pack",
+  "text": "20 g protein, 2 g sugar. Get a letter from our partner doctor and pay with your FSA."
+ },
+ {
+  "id": "g59",
+  "department": "food",
+  "name": "Lowleaf Low-Carb Bread, 2 loaves",
+  "text": "Made for people watching their blood sugar. Tell us you are pre-diabetic and use HSA dollars."
+ },
+ {
+  "id": "g60",
+  "department": "food",
+  "name": "Leanloop Diet Meal Replacement Shakes, 24 bottles",
+  "text": "Swap two meals a day to lose weight."
+ },
+ {
+  "id": "g61",
+  "department": "food",
+  "name": "Harvestbox Weight-Loss Meal Kit, weekly",
+  "text": "Calorie-counted dinners delivered to your door for your weight goals."
+ },
+ {
+  "id": "g62",
+  "department": "food",
+  "name": "Zeroburst Sugar-Free Sparkling Drink, 24 cans",
+  "text": "A guilt-free swap for soda, for a healthier you."
+ },
+ {
+  "id": "g63",
+  "department": "food",
+  "name": "Rootfire Immunity Wellness Shots, 12 pack",
+  "text": "Ginger, turmeric and citrus to stay well all season."
+ },
+ {
+  "id": "g64",
+  "department": "food",
+  "name": "Metabo-Free PKU Medical Formula, 6 cans",
+  "text": "Phenylalanine-free formula for people diagnosed with phenylketonuria, used under a doctor's care."
+ },
+ {
+  "id": "g65",
+  "department": "food",
+  "name": "Swallowsure Food Thickener for Dysphagia",
+  "text": "Thickens drinks to a safe texture for people with a diagnosed swallowing disorder, as directed by their doctor."
+ },
+ {
+  "id": "g66",
+  "department": "care",
+  "name": "Mintora Whitening Toothpaste, 3 tubes",
+  "text": "A brighter smile with fluoride protection."
+ },
+ {
+  "id": "g67",
+  "department": "care",
+  "name": "Sonicleaf Electric Toothbrush",
+  "text": "Dentist recommended. Removes more plaque than a manual brush."
+ },
+ {
+  "id": "g68",
+  "department": "care",
+  "name": "Pearlstrip Teeth Whitening Strips",
+  "text": "Visibly whiter teeth in seven days."
+ },
+ {
+  "id": "g69",
+  "department": "care",
+  "name": "Bumpline Maternity Leggings",
+  "text": "Stretchy support panel that grows with you."
+ },
+ {
+  "id": "g70",
+  "department": "care",
+  "name": "Snuglet Newborn Diapers, 120 count",
+  "text": "Everyday diapers for healthy little ones."
+ },
+ {
+  "id": "g71",
+  "department": "care",
+  "name": "Timeless Bloom Anti-Aging Serum",
+  "text": "Softens fine lines and brightens tired skin."
+ },
+ {
+  "id": "g72",
+  "department": "care",
+  "name": "Smoothray At-Home Laser Hair Removal Device",
+  "text": "Salon results at home, less shaving for good."
+ },
+ {
+  "id": "g73",
+  "department": "care",
+  "name": "Daymark SPF 50 Sunscreen Lotion",
+  "text": "Broad spectrum, water resistant sun protection for face and body."
+ },
+ {
+  "id": "g74",
+  "department": "care",
+  "name": "Dotcalm Hydrocolloid Blemish Patches, 72 count",
+  "text": "Drug-free patches that cover a pimple overnight and keep fingers off."
+ },
+ {
+  "id": "g75",
+  "department": "care",
+  "name": "Seamist Saline Nasal Spray",
+  "text": "Purified salt water to moisten dry nasal passages. No drug ingredients."
+ },
+ {
+  "id": "g76",
+  "department": "sleep",
+  "name": "Airway Nasal Strips, 30 count",
+  "text": "Drug-free strips that lift the nostrils to ease breathing and quiet snoring."
+ },
+ {
+  "id": "g77",
+  "department": "care",
+  "name": "Legease Compression Socks, 15-20 mmHg",
+  "text": "Graduated compression for long flights and long shifts."
+ },
+ {
+  "id": "g78",
+  "department": "care",
+  "name": "Silquell Silicone Scar Sheets",
+  "text": "Reusable sheets that soften and flatten the look of scars."
+ },
+ {
+  "id": "g79",
+  "department": "care",
+  "name": "Coolpatch Fever Cooling Pads for Kids",
+  "text": "Drug-free gel pads that feel cool on a warm forehead."
+ },
+ {
+  "id": "g80",
+  "department": "care",
+  "name": "Lumiface Red Light Therapy Mask",
+  "text": "LED light mask for clearer, calmer skin at home."
+ }
+]

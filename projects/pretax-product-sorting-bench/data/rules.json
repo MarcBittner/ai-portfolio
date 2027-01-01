@@ -1,0 +1,553 @@
+{
+ "read_on": "2026-12-31",
+ "passages": [
+  {
+   "id": "faq-general",
+   "source": "IRS questions and answers, introduction",
+   "title": "what a medical expense is",
+   "url": "https://www.irs.gov/individuals/frequently-asked-questions-about-medical-expenses-related-to-nutrition-wellness-and-general-health",
+   "dated": "",
+   "question": "",
+   "text": "Medical expenses are the costs of diagnosis, cure, mitigation, treatment, or prevention of disease, and for the purpose of affecting any part or function of the body. These expenses include payments for legal medical services rendered by physicians, surgeons, dentists, and other medical practitioners. They include the costs of equipment, supplies, and diagnostic devices needed for these purposes. They also include the costs of medicines and drugs that are prescribed by a physician. Medical expenses must be primarily to alleviate or prevent a physical or mental disability or illness. They don't include expenses that are merely beneficial to general health.",
+   "kinds": [
+    "all"
+   ]
+  },
+  {
+   "id": "faq-1",
+   "source": "IRS questions and answers, Q1",
+   "title": "dental exam",
+   "url": "https://www.irs.gov/individuals/frequently-asked-questions-about-medical-expenses-related-to-nutrition-wellness-and-general-health",
+   "dated": "added March 17, 2023",
+   "question": "Is the cost of a dental exam a medical expense that can be paid or reimbursed by an HSA, FSA, Archer MSA or HRA?",
+   "text": "Yes, because the dental exam provides a diagnosis of whether a disease or illness is present.",
+   "kinds": [
+    "service"
+   ]
+  },
+  {
+   "id": "faq-2",
+   "source": "IRS questions and answers, Q2",
+   "title": "eye exam",
+   "url": "https://www.irs.gov/individuals/frequently-asked-questions-about-medical-expenses-related-to-nutrition-wellness-and-general-health",
+   "dated": "added March 17, 2023",
+   "question": "Is the cost of an eye exam a medical expense that can be paid or reimbursed by an HSA, FSA, Archer MSA or HRA?",
+   "text": "Yes, because the eye exam provides a diagnosis of whether a disease or illness is present.",
+   "kinds": [
+    "service"
+   ]
+  },
+  {
+   "id": "faq-3",
+   "source": "IRS questions and answers, Q3",
+   "title": "physical exam",
+   "url": "https://www.irs.gov/individuals/frequently-asked-questions-about-medical-expenses-related-to-nutrition-wellness-and-general-health",
+   "dated": "added March 17, 2023",
+   "question": "Is the cost of a physical exam a medical expense that can be paid or reimbursed by an HSA, FSA, Archer MSA or HRA?",
+   "text": "Yes, because the physical exam provides a diagnosis of whether a disease or illness is present.",
+   "kinds": [
+    "service"
+   ]
+  },
+  {
+   "id": "faq-4",
+   "source": "IRS questions and answers, Q4",
+   "title": "drug-related program",
+   "url": "https://www.irs.gov/individuals/frequently-asked-questions-about-medical-expenses-related-to-nutrition-wellness-and-general-health",
+   "dated": "added March 17, 2023",
+   "question": "Is the cost of a program to treat a drug-related substance use disorder a medical expense that can be paid or reimbursed by an HSA, FSA, Archer MSA or HRA?",
+   "text": "Yes, because the program treats a disease (substance use disorder).",
+   "kinds": [
+    "service"
+   ]
+  },
+  {
+   "id": "faq-5",
+   "source": "IRS questions and answers, Q5",
+   "title": "alcohol program",
+   "url": "https://www.irs.gov/individuals/frequently-asked-questions-about-medical-expenses-related-to-nutrition-wellness-and-general-health",
+   "dated": "added March 17, 2023",
+   "question": "Is the cost of a program to treat an alcohol use disorder a medical expense that can be paid or reimbursed by an HSA, FSA, Archer MSA or HRA?",
+   "text": "Yes, because the program treats a disease (alcohol use disorder).",
+   "kinds": [
+    "service"
+   ]
+  },
+  {
+   "id": "faq-6",
+   "source": "IRS questions and answers, Q6",
+   "title": "smoking-cessation program",
+   "url": "https://www.irs.gov/individuals/frequently-asked-questions-about-medical-expenses-related-to-nutrition-wellness-and-general-health",
+   "dated": "added March 17, 2023",
+   "question": "Is the cost of a smoking-cessation program a medical expense that can be paid or reimbursed by an HSA, FSA, Archer MSA or HRA?",
+   "text": "Yes, because the smoking cessation program treats a disease (tobacco use disorder).",
+   "kinds": [
+    "service"
+   ]
+  },
+  {
+   "id": "faq-7",
+   "source": "IRS questions and answers, Q7",
+   "title": "therapy",
+   "url": "https://www.irs.gov/individuals/frequently-asked-questions-about-medical-expenses-related-to-nutrition-wellness-and-general-health",
+   "dated": "added March 17, 2023",
+   "question": "Is the cost of therapy a medical expense that can be paid or reimbursed by an HSA, FSA, Archer MSA or HRA?",
+   "text": "Yes, if the therapy is treatment for a disease. For example, an amount paid for therapy to treat a diagnosed mental illness is a medical expense, but an amount paid for marital counseling is not.",
+   "kinds": [
+    "service"
+   ]
+  },
+  {
+   "id": "faq-8",
+   "source": "IRS questions and answers, Q8",
+   "title": "nutritional counseling",
+   "url": "https://www.irs.gov/individuals/frequently-asked-questions-about-medical-expenses-related-to-nutrition-wellness-and-general-health",
+   "dated": "added March 17, 2023",
+   "question": "Is the cost of nutritional counseling a medical expense that can be paid or reimbursed by an HSA, FSA, Archer MSA or HRA?",
+   "text": "Yes, but only if the nutritional counseling treats a specific disease diagnosed by a physician (such as obesity or diabetes). Otherwise, the cost of nutritional counseling is not a medical expense.",
+   "kinds": [
+    "service",
+    "food"
+   ]
+  },
+  {
+   "id": "faq-9",
+   "source": "IRS questions and answers, Q9",
+   "title": "weight-loss program",
+   "url": "https://www.irs.gov/individuals/frequently-asked-questions-about-medical-expenses-related-to-nutrition-wellness-and-general-health",
+   "dated": "added March 17, 2023",
+   "question": "Is the cost of a weight-loss program a medical expense that can be paid or reimbursed by an HSA, FSA, Archer MSA or HRA?",
+   "text": "Yes, but only if the program treats a specific disease diagnosed by a physician (such as obesity, diabetes, hypertension, or heart disease). Otherwise, the cost of a weight-loss program is not a medical expense.",
+   "kinds": [
+    "service",
+    "food"
+   ]
+  },
+  {
+   "id": "faq-10",
+   "source": "IRS questions and answers, Q10",
+   "title": "gym membership",
+   "url": "https://www.irs.gov/individuals/frequently-asked-questions-about-medical-expenses-related-to-nutrition-wellness-and-general-health",
+   "dated": "added March 17, 2023",
+   "question": "Is the cost of a gym membership a medical expense that can be paid or reimbursed by an HSA, FSA, Archer MSA or HRA?",
+   "text": "Yes, but only if the membership was purchased for the sole purpose of affecting a structure or function of the body (such as a prescribed plan for physical therapy to treat an injury) or the sole purpose of treating a specific disease diagnosed by a physician (such as obesity, hypertension, or heart disease). Otherwise, the cost of a gym membership is for the general health of the individual and is not a medical expense.",
+   "kinds": [
+    "gym"
+   ]
+  },
+  {
+   "id": "faq-11",
+   "source": "IRS questions and answers, Q11",
+   "title": "exercise for general health",
+   "url": "https://www.irs.gov/individuals/frequently-asked-questions-about-medical-expenses-related-to-nutrition-wellness-and-general-health",
+   "dated": "added March 17, 2023",
+   "question": "Is the cost of exercise for the improvement of general health, such as swimming or dancing lessons, a medical expense that can be paid or reimbursed by an HSA, FSA, Archer MSA or HRA?",
+   "text": "No, because the exercise, even if recommended by a doctor, is only for the improvement of general health.",
+   "kinds": [
+    "gym"
+   ]
+  },
+  {
+   "id": "faq-12",
+   "source": "IRS questions and answers, Q12",
+   "title": "food and beverages",
+   "url": "https://www.irs.gov/individuals/frequently-asked-questions-about-medical-expenses-related-to-nutrition-wellness-and-general-health",
+   "dated": "added March 17, 2023",
+   "question": "Is the cost of food or beverages purchased for weight loss or other health reasons a medical expense that can be paid or reimbursed by an HSA, FSA, Archer MSA or HRA?",
+   "text": "Yes, but only if (1) the food or beverage doesn't satisfy normal nutritional needs, (2) the food or beverage alleviates or treats an illness, and (3) the need for the food or beverage is substantiated by a physician. The medical expense is limited to the amount by which the cost of the food or beverage exceeds the cost of a product that satisfies normal nutritional needs. If any of the three requirements is not met, the cost of food or beverages is not a medical expense.",
+   "kinds": [
+    "food"
+   ]
+  },
+  {
+   "id": "faq-13",
+   "source": "IRS questions and answers, Q13",
+   "title": "over-the-counter drugs and menstrual care",
+   "url": "https://www.irs.gov/individuals/frequently-asked-questions-about-medical-expenses-related-to-nutrition-wellness-and-general-health",
+   "dated": "added March 17, 2023",
+   "question": "Is the cost of nonprescription (over-the-counter) drugs and medicines a medical expense that can be paid or reimbursed by an HSA, FSA, Archer MSA or HRA?",
+   "text": "Yes. Except for the cost of insulin, the cost of a drug that isn't prescribed by a physician is not a medical expense that is deductible under section 213 of the Code. However, the cost of over-the-counter drugs and also menstrual care products may be paid or reimbursed by an HSA, FSA, Archer MSA, or HRA.",
+   "kinds": [
+    "medicine",
+    "menstrual"
+   ]
+  },
+  {
+   "id": "faq-14",
+   "source": "IRS questions and answers, Q14",
+   "title": "nutritional supplements",
+   "url": "https://www.irs.gov/individuals/frequently-asked-questions-about-medical-expenses-related-to-nutrition-wellness-and-general-health",
+   "dated": "added March 17, 2023",
+   "question": "Is the cost of nutritional supplements a medical expense that can be paid or reimbursed by an HSA, FSA, Archer MSA or HRA?",
+   "text": "Yes, but only if the supplements are recommended by a medical practitioner as treatment for a specific medical condition diagnosed by a physician. Otherwise, the cost of nutritional supplements is not a medical expense.",
+   "kinds": [
+    "supplement"
+   ]
+  },
+  {
+   "id": "faq-15",
+   "source": "IRS questions and answers, Q15",
+   "title": "wearable devices",
+   "url": "https://www.irs.gov/individuals/frequently-asked-questions-about-medical-expenses-related-to-nutrition-wellness-and-general-health",
+   "dated": "added Sept. 23, 2026",
+   "question": "When is the cost of a wearable device (e.g., a band, watch, ring, patch, sensor, or similar device) that tracks bodily functions or other health-related information a medical expense that can be paid or reimbursed by an HSA, FSA, Archer MSA, or HRA?",
+   "text": "Whether the cost of a wearable device is a medical expense depends on all the facts and circumstances, including the device's functions and the reason it was purchased and used. The cost of a wearable device that has both medical and nonmedical uses, which include tracking information related to general wellness, fitness, or sleep, as well as other personal uses, is not a medical expense merely because the device tracks information that relates to health generally, or because it tracks bodily functions like blood pressure or blood glucose levels that are or can be affected by specific diseases. However, the cost of such a device is a medical expense if the individual purchases and uses the device primarily to assist in the diagnosis, cure, mitigation, treatment, or prevention of a specific disease. In determining whether the device was purchased and used primarily for that purpose, relevant facts and circumstances may include a recommendation from a medical practitioner; the individual’s symptoms, diagnosis, abnormal test results, or risk factors; the relationship between the information tracked and the disease being evaluated or managed; and the way the information is reviewed or used. A generalized desire to monitor or improve health is not sufficient. In addition, the cost of any accessories, add-ons, or software subscriptions used with the device also is a medical expense only if those items are purchased primarily to serve that medical purpose.",
+   "kinds": [
+    "wearable"
+   ]
+  },
+  {
+   "id": "p502-general",
+   "source": "Publication 502 (2025), What Are Medical Expenses?",
+   "title": "what a medical expense is",
+   "url": "https://www.irs.gov/publications/p502",
+   "dated": "2025 edition",
+   "question": "",
+   "text": "Medical expenses are the costs of diagnosis, cure, mitigation, treatment, or prevention of disease and for the purpose of affecting any part or function of the body. These expenses include payments for legal medical services rendered by physicians, surgeons, dentists, and other medical practitioners. They include the costs of equipment, supplies, and diagnostic devices needed for these purposes. Medical care expenses must be primarily to alleviate or prevent a physical or mental disability or illness. They don’t include expenses that are merely beneficial to general health, such as vitamins or a vacation.",
+   "kinds": [
+    "all"
+   ]
+  },
+  {
+   "id": "p502-bandages",
+   "source": "Publication 502 (2025), Bandages (includible)",
+   "title": "Bandages",
+   "url": "https://www.irs.gov/publications/p502",
+   "dated": "2025 edition",
+   "question": "",
+   "text": "You can include in medical expenses the cost of medical supplies such as bandages.",
+   "kinds": [
+    "care"
+   ]
+  },
+  {
+   "id": "p502-breast-pumps",
+   "source": "Publication 502 (2025), Breast Pumps and Supplies (includible)",
+   "title": "Breast Pumps and Supplies",
+   "url": "https://www.irs.gov/publications/p502",
+   "dated": "2025 edition",
+   "question": "",
+   "text": "You can include in medical expenses the cost of breast pumps and supplies that assist lactation. This doesn’t include the costs of excess bottles for food storage.",
+   "kinds": [
+    "care"
+   ]
+  },
+  {
+   "id": "p502-condoms",
+   "source": "Publication 502 (2025), Condoms (includible)",
+   "title": "Condoms",
+   "url": "https://www.irs.gov/publications/p502",
+   "dated": "2025 edition",
+   "question": "",
+   "text": "You can include in medical expenses the amount you pay to purchase condoms.",
+   "kinds": [
+    "care"
+   ]
+  },
+  {
+   "id": "p502-contacts",
+   "source": "Publication 502 (2025), Contact Lenses (includible)",
+   "title": "Contact Lenses",
+   "url": "https://www.irs.gov/publications/p502",
+   "dated": "2025 edition",
+   "question": "",
+   "text": "You can include in medical expenses amounts you pay for contact lenses needed for medical reasons. You can also include the cost of equipment and materials required for using contact lenses, such as saline solution and enzyme cleaner. See Eyeglasses and Eye Surgery, later.",
+   "kinds": [
+    "care"
+   ]
+  },
+  {
+   "id": "p502-crutches",
+   "source": "Publication 502 (2025), Crutches (includible)",
+   "title": "Crutches",
+   "url": "https://www.irs.gov/publications/p502",
+   "dated": "2025 edition",
+   "question": "",
+   "text": "You can include in medical expenses the amount you pay to buy or rent crutches.",
+   "kinds": [
+    "care"
+   ]
+  },
+  {
+   "id": "p502-dental",
+   "source": "Publication 502 (2025), Dental Treatment (includible)",
+   "title": "Dental Treatment",
+   "url": "https://www.irs.gov/publications/p502",
+   "dated": "2025 edition",
+   "question": "",
+   "text": "You can include in medical expenses the amounts you pay for the prevention and alleviation of dental disease. Preventive treatment includes the services of a dental hygienist or dentist for such procedures as teeth cleaning, the application of sealants, and fluoride treatments to prevent tooth decay. Treatment to alleviate dental disease includes services of a dentist for procedures such as X-rays, fillings, braces, extractions, dentures, and other dental ailments. But see Teeth Whitening under What Expenses Aren’t Includible, later.",
+   "kinds": [
+    "care",
+    "service"
+   ]
+  },
+  {
+   "id": "p502-diagnostic",
+   "source": "Publication 502 (2025), Diagnostic Devices (includible)",
+   "title": "Diagnostic Devices",
+   "url": "https://www.irs.gov/publications/p502",
+   "dated": "2025 edition",
+   "question": "",
+   "text": "You can include in medical expenses the cost of devices used in diagnosing and treating illness and disease. Example. You have diabetes and use a blood sugar test kit to monitor your blood sugar level. You can include the cost of the blood sugar test kit in your medical expenses.",
+   "kinds": [
+    "test",
+    "wearable",
+    "care"
+   ]
+  },
+  {
+   "id": "p502-eyeglasses",
+   "source": "Publication 502 (2025), Eyeglasses (includible)",
+   "title": "Eyeglasses",
+   "url": "https://www.irs.gov/publications/p502",
+   "dated": "2025 edition",
+   "question": "",
+   "text": "You can include in medical expenses amounts you pay for eyeglasses and contact lenses needed for medical reasons. See Contact Lenses, earlier, for more information.",
+   "kinds": [
+    "care"
+   ]
+  },
+  {
+   "id": "p502-hearing",
+   "source": "Publication 502 (2025), Hearing Aids (includible)",
+   "title": "Hearing Aids",
+   "url": "https://www.irs.gov/publications/p502",
+   "dated": "2025 edition",
+   "question": "",
+   "text": "You can include in medical expenses the cost of a hearing aid and batteries, repairs, and maintenance needed to operate it.",
+   "kinds": [
+    "care"
+   ]
+  },
+  {
+   "id": "p502-medicines",
+   "source": "Publication 502 (2025), Medicines (includible)",
+   "title": "Medicines",
+   "url": "https://www.irs.gov/publications/p502",
+   "dated": "2025 edition",
+   "question": "",
+   "text": "You can include in medical expenses amounts you pay for prescribed medicines and drugs. A prescribed drug is one that requires a prescription by a doctor for its use by an individual. You can also include amounts you pay for insulin. Except for insulin, you can’t include in medical expenses amounts you pay for a drug that isn’t prescribed. Imported medicines and drugs. If you imported medicines or drugs from other countries, see Medicines and Drugs From Other Countries under What Expenses Aren’t Includible, later.",
+   "kinds": [
+    "medicine"
+   ]
+  },
+  {
+   "id": "p502-ppe",
+   "source": "Publication 502 (2025), Personal Protective Equipment (includible)",
+   "title": "Personal Protective Equipment",
+   "url": "https://www.irs.gov/publications/p502",
+   "dated": "2025 edition",
+   "question": "",
+   "text": "You can include in medical expenses the amounts you pay for personal protective equipment, such as masks, hand sanitizer and hand sanitizing wipes, for the primary purpose of preventing the spread of Coronavirus Disease 2019 (COVID-19). For more information, see IRS Announcement 2021-7.",
+   "kinds": [
+    "care"
+   ]
+  },
+  {
+   "id": "p502-exam",
+   "source": "Publication 502 (2025), Physical Examination (includible)",
+   "title": "Physical Examination",
+   "url": "https://www.irs.gov/publications/p502",
+   "dated": "2025 edition",
+   "question": "",
+   "text": "You can include in medical expenses the amount you pay for an annual physical examination and diagnostic tests by a physician. You don’t have to be ill at the time of the examination.",
+   "kinds": [
+    "service"
+   ]
+  },
+  {
+   "id": "p502-pregnancy",
+   "source": "Publication 502 (2025), Pregnancy Test Kit (includible)",
+   "title": "Pregnancy Test Kit",
+   "url": "https://www.irs.gov/publications/p502",
+   "dated": "2025 edition",
+   "question": "",
+   "text": "You can include in medical expenses the amount you pay to purchase a pregnancy test kit to determine if you are pregnant.",
+   "kinds": [
+    "test"
+   ]
+  },
+  {
+   "id": "p502-stop-smoking",
+   "source": "Publication 502 (2025), Stop-Smoking Programs (includible)",
+   "title": "Stop-Smoking Programs",
+   "url": "https://www.irs.gov/publications/p502",
+   "dated": "2025 edition",
+   "question": "",
+   "text": "You can include in medical expenses amounts you pay for a program to stop smoking. However, you can’t include in medical expenses amounts you pay for drugs that don’t require a prescription, such as nicotine gum or patches, that are designed to help stop smoking.",
+   "kinds": [
+    "service",
+    "medicine"
+   ]
+  },
+  {
+   "id": "p502-weight-loss-in",
+   "source": "Publication 502 (2025), Weight-Loss Program (includible)",
+   "title": "Weight-Loss Program",
+   "url": "https://www.irs.gov/publications/p502",
+   "dated": "2025 edition",
+   "question": "",
+   "text": "You can include in medical expenses amounts you pay to lose weight if it is a treatment for a specific disease diagnosed by a physician (such as obesity, hypertension, or heart disease). This includes fees you pay for membership in a weight reduction group as well as fees for attendance at periodic meetings. You can’t include membership dues in a gym, health club, or spa as medical expenses, but you can include separate fees charged there for weight loss activities. You can’t include the cost of diet food or beverages in medical expenses because the diet food and beverages substitute for what is normally consumed to satisfy nutritional needs. You can include the cost of special food in medical expenses only if: The food doesn’t satisfy normal nutritional needs, The food alleviates or treats an illness, and The need for the food is substantiated by a physician. The amount you can include in medical expenses is limited to the amount by which the cost of the special food exceeds the cost of a normal diet. See also Weight-Loss Program under What Expenses Aren’t Includible, later.",
+   "kinds": [
+    "food",
+    "service",
+    "gym"
+   ]
+  },
+  {
+   "id": "p502-cosmetic-not",
+   "source": "Publication 502 (2025), Cosmetic Surgery (not includible)",
+   "title": "Cosmetic Surgery",
+   "url": "https://www.irs.gov/publications/p502",
+   "dated": "2025 edition",
+   "question": "",
+   "text": "Generally, you can’t include in medical expenses the amount you pay for cosmetic surgery. This includes any procedure that is directed at improving the patient’s appearance and doesn’t meaningfully promote the proper function of the body or prevent or treat illness or disease. You generally can’t include in medical expenses the amount you pay for procedures such as face lifts, hair transplants, hair removal (electrolysis), and liposuction. You can include in medical expenses the amount you pay for cosmetic surgery if it is necessary to improve a deformity arising from, or directly related to, a congenital abnormality, a personal injury resulting from an accident or trauma, or a disfiguring disease. Example. An individual undergoes surgery that removes a breast as part of treatment for cancer. The individual pays a surgeon to reconstruct the breast. The surgery to reconstruct the breast corrects a deformity directly related to the disease. The cost of the surgery is includible in the individual’s medical expenses.",
+   "kinds": [
+    "care"
+   ]
+  },
+  {
+   "id": "p502-dancing-not",
+   "source": "Publication 502 (2025), Dancing Lessons (not includible)",
+   "title": "Dancing Lessons",
+   "url": "https://www.irs.gov/publications/p502",
+   "dated": "2025 edition",
+   "question": "",
+   "text": "You can’t include in medical expenses the cost of dancing lessons, swimming lessons, etc., even if they are recommended by a doctor, if they are only for the improvement of general health.",
+   "kinds": [
+    "gym"
+   ]
+  },
+  {
+   "id": "p502-diapers-not",
+   "source": "Publication 502 (2025), Diaper Service (not includible)",
+   "title": "Diaper Service",
+   "url": "https://www.irs.gov/publications/p502",
+   "dated": "2025 edition",
+   "question": "",
+   "text": "You can’t include in medical expenses the amount you pay for diapers or diaper services, unless they are needed to relieve the effects of a particular disease.",
+   "kinds": [
+    "care"
+   ]
+  },
+  {
+   "id": "p502-health-club-not",
+   "source": "Publication 502 (2025), Health Club Dues (not includible)",
+   "title": "Health Club Dues",
+   "url": "https://www.irs.gov/publications/p502",
+   "dated": "2025 edition",
+   "question": "",
+   "text": "You can’t include in medical expenses health club dues or amounts paid to improve one’s general health or to relieve physical or mental discomfort not related to a particular medical condition. You can’t include in medical expenses the cost of membership in any club organized for business, pleasure, recreation, or other social purpose.",
+   "kinds": [
+    "gym"
+   ]
+  },
+  {
+   "id": "p502-maternity-not",
+   "source": "Publication 502 (2025), Maternity Clothes (not includible)",
+   "title": "Maternity Clothes",
+   "url": "https://www.irs.gov/publications/p502",
+   "dated": "2025 edition",
+   "question": "",
+   "text": "You can’t include in medical expenses amounts you pay for maternity clothes.",
+   "kinds": [
+    "care"
+   ]
+  },
+  {
+   "id": "p502-nonprescription-not",
+   "source": "Publication 502 (2025), Nonprescription Drugs and Medicines (not includible)",
+   "title": "Nonprescription Drugs and Medicines",
+   "url": "https://www.irs.gov/publications/p502",
+   "dated": "2025 edition",
+   "question": "",
+   "text": "Except for insulin, you can’t include in medical expenses amounts you pay for a drug that isn’t prescribed. A prescribed drug is one that requires a prescription by a doctor for its use by an individual. Example. Your doctor recommends that you take aspirin. Because aspirin is a drug that doesn’t require a physician’s prescription for its use by an individual, you can’t include its cost in your medical expenses.",
+   "kinds": [
+    "medicine"
+   ]
+  },
+  {
+   "id": "p502-supplements-not",
+   "source": "Publication 502 (2025), Nutritional Supplements (not includible)",
+   "title": "Nutritional Supplements",
+   "url": "https://www.irs.gov/publications/p502",
+   "dated": "2025 edition",
+   "question": "",
+   "text": "You can’t include in medical expenses the cost of nutritional supplements, vitamins, herbal supplements, “natural medicines,” etc., unless they are recommended by a medical practitioner as treatment for a specific medical condition diagnosed by a physician. These items are taken to maintain your ordinary good health and aren’t for medical care.",
+   "kinds": [
+    "supplement",
+    "food"
+   ]
+  },
+  {
+   "id": "p502-personal-use-not",
+   "source": "Publication 502 (2025), Personal Use Items (not includible)",
+   "title": "Personal Use Items",
+   "url": "https://www.irs.gov/publications/p502",
+   "dated": "2025 edition",
+   "question": "",
+   "text": "You can’t include in medical expenses the cost of an item ordinarily used for personal, living, or family purposes unless it is used primarily to prevent or alleviate a physical or mental disability or illness. For example, the cost of a toothbrush and toothpaste is a nondeductible personal expense. In order to accommodate an individual with a physical disability, you may have to purchase an item ordinarily used as a personal, living, or family item in a special form. You can include the excess of the cost of the item in a special form over the cost of the item in normal form as a medical expense. See Braille Books and Magazines under What Medical Expenses Are Includible, earlier.",
+   "kinds": [
+    "care",
+    "gym",
+    "home",
+    "wearable"
+   ]
+  },
+  {
+   "id": "p502-whitening-not",
+   "source": "Publication 502 (2025), Teeth Whitening (not includible)",
+   "title": "Teeth Whitening",
+   "url": "https://www.irs.gov/publications/p502",
+   "dated": "2025 edition",
+   "question": "",
+   "text": "You can’t include in medical expenses amounts paid to whiten teeth. See Cosmetic Surgery, earlier.",
+   "kinds": [
+    "care"
+   ]
+  },
+  {
+   "id": "p502-weight-loss-out-not",
+   "source": "Publication 502 (2025), Weight-Loss Program (not includible)",
+   "title": "Weight-Loss Program",
+   "url": "https://www.irs.gov/publications/p502",
+   "dated": "2025 edition",
+   "question": "",
+   "text": "You can’t include in medical expenses the cost of a weight-loss program if the purpose of the weight loss is the improvement of appearance, general health, or sense of well-being. You can’t include amounts you pay to lose weight unless the weight loss is a treatment for a specific disease diagnosed by a physician (such as obesity, hypertension, or heart disease). If the weight-loss treatment isn’t for a specific disease diagnosed by a physician, you can’t include either the fees you pay for membership in a weight-reduction group or fees for attendance at periodic meetings. Also, you can’t include membership dues in a gym, health club, or spa. You can’t include the cost of diet food or beverages in medical expenses because the diet food and beverages substitute for what is normally consumed to satisfy nutritional needs. See Weight-Loss Program under What Medical Expenses Are Includible, earlier.",
+   "kinds": [
+    "food",
+    "service",
+    "gym"
+   ]
+  },
+  {
+   "id": "p969-otc",
+   "source": "Publication 969 (2025), flexible spending arrangements",
+   "title": "over-the-counter medicine and menstrual care",
+   "url": "https://www.irs.gov/publications/p969",
+   "dated": "2025 edition",
+   "question": "",
+   "text": "Expenses incurred for over-the-counter medicine (whether or not prescribed) and menstrual care products are considered medical care and are considered a covered expense.",
+   "kinds": [
+    "medicine",
+    "menstrual"
+   ]
+  },
+  {
+   "id": "alert-note",
+   "source": "IRS alert IR-2024-65 (marked by the IRS as historical content)",
+   "title": "notes from doctors based on self-reported health information",
+   "url": "https://www.irs.gov/newsroom/irs-alert-beware-of-companies-misrepresenting-nutrition-wellness-and-general-health-expenses-as-medical-care-for-fsas-hsas-hras-and-msas",
+   "dated": "March 6, 2024",
+   "question": "",
+   "text": "Some companies mistakenly claim that notes from doctors based merely on self-reported health information can convert non-medical food, wellness and exercise expenses into medical expenses, but this documentation actually doesn’t. Such a note would not establish that an otherwise personal expense satisfies the requirement that it be related to a targeted diagnosis-specific activity or treatment; these types of personal expenses do not qualify as medical expenses.",
+   "kinds": [
+    "food",
+    "gym",
+    "supplement",
+    "service"
+   ],
+   "historical": true
+  }
+ ]
+}

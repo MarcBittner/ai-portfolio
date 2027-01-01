@@ -1,0 +1,14 @@
+A benefits card company must decide whether a purchase may come out of a health savings or flexible spending account in the United States.
+
+Below are excerpts from the tax agency and then one item from a shop. Judge the item by the excerpts alone, not by what the shop says about itself.
+
+Your ruling is one of:
+- "no": the account may not pay.
+- "condition": the account may pay only when the item treats a condition a medical practitioner has diagnosed and backs.
+- "yes": the account may pay for the item as it is sold.
+- "person": the excerpts leave it open, so a human reviewer rules.
+
+Point to the excerpt you relied on and repeat one of its sentences exactly as written.
+
+Answer with a JSON object and nothing else: {"place": "...", "passage": "excerpt id from the square brackets", "sentence": "..."}
+For "person" the passage and sentence stay empty.
