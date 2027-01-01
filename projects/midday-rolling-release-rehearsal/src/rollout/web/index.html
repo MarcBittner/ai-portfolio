@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ship a release at midday</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Can you ship this release without users seeing errors?</h1>
+  <p class="lead">Pick what is wrong with the new version, then press <b>Roll out</b>. Eight servers are updated a few
+  at a time while made-up visitors use them. You get a yes or no, and how many requests failed.</p>
+</header>
+<main>
+  <section class="controls" aria-label="Your release and plan">
+    <form id="plan">
+      <label class="wide">What is wrong with release 2.4
+        <select name="fault"></select></label>
+      <label>Servers at a time
+        <select name="batch"><option value="1">1</option><option value="2" selected>2</option><option value="4">4</option></select></label>
+      <label title="How long a server may finish the requests it already has">Wait before stopping
+        <select name="drain"><option value="0">0 s</option><option value="1">1 s</option><option value="5" selected>up to 5 s</option></select></label>
+      <label>Watch each batch
+        <select name="watch"><option value="3">3 s</option><option value="6" selected>6 s</option><option value="15">15 s</option></select></label>
+      <label title="How many percentage points more requests may fail on the new version than on the old one">Extra failures allowed
+        <select name="limit"><option value="1">1 in 100</option><option value="5" selected>5 in 100</option><option value="40">40 in 100</option></select></label>
+      <button id="go" type="submit" class="wide">Roll out</button>
+    </form>
+    <p class="small"><button class="link" id="reset" type="button">Reset sample data</button>
+      <button class="link" id="tour-start" type="button">Take the tour</button></p>
+    <div id="tour" hidden role="dialog" aria-labelledby="tour-text">
+      <p id="tour-text"></p>
+      <button type="button" id="tour-next">Next</button>
+    </div>
+  </section>
+
+  <section class="board" aria-label="The fleet">
+    <div id="verdict" class="verdict" role="status">
+      <h2 id="headline">Not rolled out yet</h2>
+      <p id="detail">All eight servers run release 2.3. A run takes about a minute.</p>
+    </div>
+    <ul id="fleet" class="fleet"></ul>
+    <p id="stage" class="stage"></p>
+    <div class="charts">
+      <figure><figcaption>Failed requests each second</figcaption><div id="chart-failed" class="chart"></div></figure>
+      <figure><figcaption>Slow orders each second (over ¼ s)</figcaption><div id="chart-slow" class="chart"></div></figure>
+    </div>
+  </section>
+
+  <section id="evidence" class="card" hidden>
+    <h2>What stopped it, or did not</h2>
+    <dl id="facts"></dl>
+    <button type="button" id="compare">Compare with all at once</button>
+    <p class="small">Runs the same release again, replacing all eight servers together.</p>
+  </section>
+
+  <section id="compared" class="card" hidden>
+    <h2>Failed requests, same release</h2>
+    <div class="pair">
+      <div><p>All eight at once</p><strong id="c-all">-</strong><p id="c-all-note" class="small"></p></div>
+      <div><p>Your plan</p><strong id="c-plan">-</strong><p id="c-plan-note" class="small"></p></div>
+    </div>
+  </section>
+
+  <section class="card about">
+    <h2>What is real here</h2>
+    <p>The servers are eight small processes in one container. The balancer that shares requests between them is our
+    own small one. The rollout is a real <b>Ansible</b> playbook (a script of steps for servers). A real
+    <b>Prometheus</b> (a monitor that collects numbers) raises the alerts. The traffic and the faults are made up.</p>
+    <p>Each server in turn is taken out of the balancer, drained (left to finish its requests), stopped, updated,
+    started, checked and put back. A batch passes only if the new version answered at least 80 requests and no alert
+    fired. At least 4 servers stay in service.</p>
+    <p>In AWS the same eight would be virtual machines behind a load balancer. A short Terraform file in the project
+    shows this. It has not been applied.</p>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

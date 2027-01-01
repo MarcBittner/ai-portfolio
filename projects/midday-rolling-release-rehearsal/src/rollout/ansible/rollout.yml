@@ -1,0 +1,42 @@
+---
+- name: Roll out the release in batches
+  hosts: fleet
+  gather_facts: false
+  serial: "{{ batch }}"
+  max_fail_percentage: 0
+  vars: {release_file: "{{ new_file }}", version: "{{ new_version }}"}
+  tasks:
+    - name: Look at what the server runs
+      server_state: {root: "{{ root }}", url: "{{ lb }}", server: "{{ inventory_hostname }}", wanted: "{{ release_file }}"}
+      register: seen
+
+    - name: Note which servers need the release
+      ansible.builtin.set_fact: {needs: "{{ seen.needs }}"}
+
+    - name: Keep the minimum number of servers serving
+      ansible.builtin.assert:
+        that: (lookup('ansible.builtin.url', lb + '/state', wantlist=true) | select('search', ' 1 ') | length) - (leaving | int) >= (minimum | int)
+        fail_msg: "taking out this batch would leave fewer than {{ minimum }} servers serving"
+        quiet: true
+      vars:
+        leaving: "{{ ansible_play_batch | map('extract', hostvars) | selectattr('needs') | map(attribute='seen') | selectattr('inside') | list | length }}"
+      run_once: true
+
+    - name: Replace the server
+      ansible.builtin.include_tasks: tasks/replace.yml
+
+    - name: Watch the batch under traffic
+      ansible.builtin.pause: {seconds: "{{ watch }}"}
+      when: ansible_play_batch | map('extract', hostvars) | selectattr('needs') | list | length > 0
+      run_once: true
+
+    - name: Ask Prometheus whether the batch may stay
+      rollout_gate:
+        url: "{{ prometheus }}"
+        new: "{{ new_version }}"
+        old: "{{ old_version }}"
+        servers: "{{ ansible_play_batch }}"
+        watch: "{{ watch }}"
+        least: "{{ least }}"
+      when: ansible_play_batch | map('extract', hostvars) | selectattr('needs') | list | length > 0
+      run_once: true

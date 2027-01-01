@@ -1,0 +1,33 @@
+---
+# One server's turn: out, drain, install, start, check, back in. Included by rollout and rollback.
+- name: Take out of the balancer
+  lb: {url: "{{ lb }}", server: "{{ inventory_hostname }}", state: out}
+  when: needs
+
+- name: Drain, letting requests in flight finish
+  lb: {url: "{{ lb }}", server: "{{ inventory_hostname }}", state: drained, seconds: "{{ drain }}"}
+  when: needs
+
+- name: Stop the server
+  fleet_service: {root: "{{ root }}", state: stopped}
+  when: needs
+
+- name: Install the release
+  ansible.builtin.copy: {src: "{{ release_file }}", dest: "{{ root }}/release.json", mode: "0644"}
+  when: needs
+
+- name: Start the server
+  fleet_service: {root: "{{ root }}", state: started, name: "{{ inventory_hostname }}", port: "{{ port }}", script: "{{ server_script }}"}
+  when: needs
+
+- name: Check health
+  ansible.builtin.uri: {url: "http://127.0.0.1:{{ port }}/health", timeout: 2}
+  register: health
+  until: health.status == 200
+  retries: 3
+  delay: 0.4
+  when: needs
+
+- name: Put back in the balancer
+  lb: {url: "{{ lb }}", server: "{{ inventory_hostname }}", version: "{{ version }}", state: in}
+  when: needs
