@@ -18,6 +18,10 @@ def money(value: float) -> str:
     return f"{value:.1f}"
 
 
+def amount(value: float) -> str:
+    return "less than 0.1 million" if value < 0.05 else f"{money(value)} million"
+
+
 def count(n: int) -> str:
     return WORDS[n].lower() if n < len(WORDS) else str(n)
 
@@ -65,7 +69,7 @@ def lowers(e: Engine, chosen: set[str], name: str) -> list[str]:
 def threat_rows(e: Engine, chosen: set[str]) -> list[dict]:
     rows = []
     for key, threat in e.threats.items():
-        row = {"id": key, "name": threat["name"], "short": threat["short"], "trade": threat["trade"],
+        row = {"id": key, "tag": threat["tag"], "name": threat["name"], "short": threat["short"], "trade": threat["trade"],
                "group": threat["group"], "carrier": threat["carrier"]}
         for label, plan in (("today", set()), ("after", chosen)):
             draws = e.threat_draws(key, plan)
@@ -90,11 +94,11 @@ def price_line(e: Engine, free: set[str], forced: set[str], first: str) -> str:
     gain = e.loss(without(e, forced, {first})) - e.loss(forced)
     pushed = free - forced
     lost = e.loss(without(e, free, pushed)) - e.loss(free)
-    text = f"Putting this first takes {item['weeks']} weeks, lowers expected loss by {money(gain)} million"
+    text = f"Putting this first takes {item['weeks']} weeks, lowers expected loss by {amount(gain)}"
     if pushed:
         what = "one item" if len(pushed) == 1 else f"{count(len(pushed))} items"
         names = join([lower_first(e.item[n]["short"]) for n in sorted(pushed)])
-        text += f" and pushes out {what} that would have lowered it by {money(lost)} million ({names})"
+        text += f" and pushes out {what} that would have lowered it by {amount(lost)} ({names})"
     added = forced - free - e.with_needed(first)
     if added:
         text += f". The weeks left over go to {join([lower_first(e.item[n]['short']) for n in sorted(added)])}"
@@ -171,7 +175,7 @@ def settling_test(e: Engine, chosen: set[str], rival: set[str]) -> dict | None:
             break
     if best is None or not best["settled"]:
         return None
-    best["text"] = (f"The test that would settle it best: try {lower_first(e.item[best['item']]['short'])} "
+    best["text"] = (f"The test that would settle it best: try “{e.item[best['item']]['short']}” "
                     f"{best['tries']} times against “{e.threats[best['threat']]['short'].lower()}”. In "
                     f"{best['settled']} of {OUTCOMES} possible results the two plans are then clearly apart.")
     return best
@@ -192,7 +196,7 @@ def run(quarter: str = "1", first: str | None = None) -> dict:
     rows = threat_rows(e, chosen)
     open_rows = [r for r in rows if r["open"]]
     order = in_order(e, chosen, first)
-    steps = [{"id": n, "name": e.item[n]["name"], "short": e.item[n]["short"], "weeks": e.item[n]["weeks"],
+    steps = [{"id": n, "name": e.item[n]["name"], "short": e.item[n]["short"], "tag": e.item[n]["tag"], "weeks": e.item[n]["weeks"],
               "type": e.item[n]["type"], "lowers": lowers(e, chosen, n),
               "measure": e.item[n]["measure"].format(n=e.item[n]["target"])} for n in order]
     still, beats = e.still_best(chosen, rival)
@@ -204,7 +208,7 @@ def run(quarter: str = "1", first: str | None = None) -> dict:
     these = f"these {count(len(chosen))}" if len(chosen) > 1 else "this one"
     sentence = f"Build {these}: {falls}"
     if close:
-        sentence = f"Too close to call between these two. With the first, {falls}"
+        sentence = f"Too close to call between these two. With the first list below, {falls}"
     rank = e.ranking()
     left = e.loss(rank) - after
     if rank == chosen:
@@ -221,8 +225,8 @@ def run(quarter: str = "1", first: str | None = None) -> dict:
         "quarter": quarter, "first": first, "sentence": sentence, "today": money(today), "after": money(after),
         "weeks_used": e.weeks(chosen), "weeks_available": e.data["weeks_available"],
         "chosen": steps, "threats": rows,
-        "open": [{"name": r["short"], "carrier": r["carrier"]} for r in open_rows],
-        "not_built": [e.item[n]["short"] for n in e.names if n not in chosen],
+        "open": [{"name": r["short"], "tag": r["tag"], "carrier": r["carrier"]} for r in open_rows],
+        "not_built": [e.item[n]["tag"] for n in e.names if n not in chosen],
         "ranking": ranking,
         "change": None if not first else {
             "price": price_line(e, free, chosen, first),

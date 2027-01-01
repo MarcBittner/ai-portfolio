@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which AI attack defenses first?</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --ink:#16202c; --soft:#556173; --line:#dde2e9; --blue:#1857b6; --grey:#9aa3ad; --warn:#fff6dd; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 system-ui,sans-serif; color:var(--ink); background:#f6f7f9; }
+  main { max-width:68rem; margin:0 auto; padding:1rem; }
+  h1 { font-size:clamp(1.45rem,3.6vw,2.2rem); line-height:1.2; margin:.2rem 0 .6rem; }
+  h2 { font-size:1.15rem; margin:0 0 .5rem; }
+  p { margin:.4rem 0; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:1rem; margin:0 0 1rem; }
+  .soft { color:var(--soft); font-size:.92rem; }
+  button, .button { font:inherit; font-weight:600; background:var(--blue); color:#fff; border:0; border-radius:8px;
+    padding:.65rem 1.1rem; cursor:pointer; text-decoration:none; display:inline-block; }
+  button.plain { background:#fff; color:var(--blue); border:1px solid var(--blue); padding:.3rem .8rem; }
+  select { font:inherit; padding:.45rem; max-width:100%; border-radius:8px; border:1px solid var(--grey); }
+  a { color:var(--blue); }
+  #sentence { font-size:1.45rem; font-weight:700; line-height:1.3; margin:.2rem 0 .8rem; }
+  .cols { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr)); gap:1rem; }
+  ol, ul { padding-left:1.3rem; margin:.4rem 0; }
+  li { margin:.25rem 0; }
+  .tag { font-size:.75rem; font-weight:600; border:1px solid var(--line); border-radius:99px; padding:0 .5rem;
+    white-space:nowrap; color:var(--soft); }
+  .change { background:var(--warn); border-radius:8px; padding:.6rem .8rem; margin-top:.6rem; }
+  .threat { border-top:1px solid var(--line); padding:.5rem 0; }
+  .bar { display:grid; grid-template-columns:3rem 1fr 8.5rem; gap:.5rem; align-items:center; font-size:.85rem; }
+  .track { position:relative; height:16px; }
+  .fill { position:absolute; left:0; top:3px; height:10px; border-radius:3px; background:var(--grey); }
+  .after .fill { background:var(--blue); }
+  .range { position:absolute; top:7px; height:2px; background:var(--ink); }
+  .scroll { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:.9rem; }
+  th, td { text-align:left; padding:.35rem .6rem .35rem 0; border-bottom:1px solid var(--line); }
+  pre { background:#f2f4f7; padding:.7rem; border-radius:8px; overflow-x:auto; font-size:.8rem; }
+  summary { cursor:pointer; font-weight:600; padding:.3rem 0; }
+  #tour { position:sticky; bottom:.5rem; background:var(--ink); color:#fff; border-radius:10px; padding:.7rem 1rem;
+    display:flex; gap:.8rem; align-items:center; flex-wrap:wrap; }
+  #tour span { flex:1 1 14rem; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <section class="card">
+    <h1>Which defenses against AI attacks should we build first this quarter?</h1>
+    <p><b>Goes in:</b> 8 threats, 6 tools we own, 11 things our teams could do, and 24 engineer-weeks.<br>
+       <b>Comes out:</b> what to build, how much it saves, and what stays open.</p>
+    <p class="soft"><b>Expected loss:</b> what these attacks would cost in an average year.<br>
+       <b>Engineer-week:</b> one engineer for one week.<br>
+       The firm and every figure are made up.</p>
+    <button id="go">Choose what to build</button>
+  </section>
+  <p id="error" class="card" role="alert" hidden></p>
+
+  <div id="result" hidden>
+    <section class="card">
+      <p id="which" class="soft"></p>
+      <p id="sentence" aria-live="polite"></p>
+      <label for="first">Somebody wants this built first:</label>
+      <select id="first"></select>
+      <div id="change" class="change" hidden></div>
+    </section>
+    <div class="cols">
+      <section class="card">
+        <h2 id="buildhead"></h2>
+        <ol id="chosen"></ol>
+        <p id="ranking" class="soft"></p>
+      </section>
+      <section class="card">
+        <h2>How sure is this?</h2>
+        <p id="sure"></p>
+        <div id="rival"></div>
+        <h2>What stays open</h2>
+        <ul id="open"></ul>
+        <p class="soft">Open means the plan takes away less than half of that threat's expected loss.</p>
+        <p><a class="button" id="board">The one page for the board</a></p>
+      </section>
+    </div>
+    <section class="card">
+      <h2>Eight threats, today and after</h2>
+      <p class="soft">Million dollars a year. Grey is today, blue is after the plan. The thin line is the range:
+        9 of 10 draws fall inside it. A draw is one guess at every uncertain figure at once.</p>
+      <div id="bars"></div>
+      <p class="soft">Hidden instructions are never marked as solved: some attempts always get through.</p>
+    </section>
+    <section class="card">
+      <details><summary>Where each figure comes from</summary>
+        <p class="soft">“Tested” is our own test: [stopped, tries]. More tries give a narrower range. “Seller” is a
+          seller's claim nobody here has tried; we count it as anything from 0 up to the claim. That is a choice
+          of this tool. <a id="download">Download the whole file</a>.</p>
+        <p class="soft" id="tools"></p>
+        <div id="lines"></div>
+      </details>
+      <details><summary>The names our trade uses</summary>
+        <div id="trade"></div>
+        <p class="soft">The two groups follow a draft from the US standards institute (NIST IR 8596).</p>
+      </details>
+      <details><summary>How the choice is made</summary>
+        <ul>
+          <li>Each defense stops an attack at one step of it. A later step only works on what got through.</li>
+          <li>Two defenses of the same kind at the same step miss mostly the same attacks, so only the better one
+            counts. This is deliberately careful.</li>
+          <li>Taking rights from an assistant shrinks the loss of an attack. A filter only makes attacks succeed
+            less often.</li>
+          <li>For hidden instructions at least 5 of 100 attempts always get through.</li>
+          <li>All 2048 mixes of the eleven items are tried; the one that fits the weeks and loses least wins.</li>
+          <li>Two plans less than 0.1 million apart count as too close to call.</li>
+          <li>No language model takes part anywhere.</li>
+        </ul>
+      </details>
+      <details><summary>Compared with ranking each item by itself, on 400 made-up quarters</summary>
+        <p class="soft">The usual way: rank by loss removed per week, each item judged alone, and take what fits.
+          Overlap means several items working on the same threats.</p>
+        <div class="scroll"><table id="count"></table></div>
+      </details>
+    </section>
+    <p><a id="other"></a> · <button class="plain" id="reset">Reset sample data</button></p>
+    <div id="tour">
+      <span id="tourtext"></span>
+      <button class="plain" id="next"></button>
+    </div>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const KIND = {own: "use what we own", rule: "change a rule or a right", build: "build new"};
+const TOUR = [
+  "1 of 3. The sentence above is the answer. Below it: what to build, in order.",
+  "2 of 3. In the menu, choose “Cloned-voice detector (suggested)” and read what it costs.",
+  "3 of 3. Press “The one page for the board”. It carries the same figures."
+];
+let step = 0;
+
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+const fill = (id, nodes) => $(id).replaceChildren(...nodes);
+const params = () => new URLSearchParams(location.search);
+
+function query(quarter, first) {
+  const q = new URLSearchParams({quarter});
+  if (first) q.set("first", first);
+  return "?" + q;
+}
+
+async function load() {
+  const quarter = params().get("quarter") || "1", first = params().get("first") || "";
+  $("error").hidden = true;
+  let run;
+  try {
+    const response = await fetch("/api/run" + query(quarter, first));
+    run = await response.json();
+    if (!response.ok) throw new Error(typeof run.detail === "string" ? run.detail : "The address is not valid.");
+  } catch (problem) {
+    $("error").textContent = problem.message + " Press “Choose what to build” to start again.";
+    $("error").hidden = false;
+    $("result").hidden = true;
+    return;
+  }
+  show(run);
+}
+
+function bar(label, value, top, cls) {
+  const row = el("div", undefined, "bar " + cls);
+  const track = el("div", undefined, "track");
+  const solid = el("div", undefined, "fill"), range = el("div", undefined, "range");
+  solid.style.width = 100 * value.mean / top + "%";
+  range.style.left = 100 * value.low / top + "%";
+  range.style.width = 100 * (value.high - value.low) / top + "%";
+  track.append(solid, range);
+  row.append(el("span", label), track,
+             el("span", `${value.mean.toFixed(2)} (${value.low.toFixed(2)}–${value.high.toFixed(2)})`));
+  return row;
+}
+
+function show(run) {
+  const quarter = run.quarter;
+  $("result").hidden = false;
+  $("which").textContent = quarter === "2" ? "The second quarter: more letters with hidden instructions arrive."
+                                          : "This quarter";
+  $("sentence").textContent = run.sentence;
+
+  const menu = [new Option("nobody", "")];
+  for (const item of run.items)
+    menu.push(new Option(item.short + (item.id === "voice_detector" ? " (suggested)" : ""), item.id));
+  fill("first", menu);
+  $("first").value = run.first || "";
+  $("change").hidden = !run.change;
+  if (run.change) fill("change", [run.change.price, run.change.reason, run.change.worth].filter(Boolean)
+                                   .map(text => el("p", text)));
+
+  $("buildhead").textContent = `Build, in this order (${run.weeks_used} of ${run.weeks_available} engineer-weeks)`;
+  fill("chosen", run.chosen.map(item => {
+    const li = el("li");
+    li.append(el("b", item.name), ` · ${item.weeks} weeks `, el("span", KIND[item.type], "tag"),
+              el("div", "Lowers: " + item.lowers.join("; "), "soft"));
+    return li;
+  }));
+  $("ranking").textContent = run.ranking;
+
+  const sure = run.sure;
+  let text = `No mix that fits does better in ${sure.still_best} of ${sure.draws} draws.`;
+  if (sure.runner) text += ` It beats the next best plan in ${sure.beats_runner} of ${sure.draws}; ` +
+                           `they are ${sure.gap} million apart.`;
+  $("sure").textContent = text;
+  const rival = [];
+  if (sure.runner) rival.push(el("p", "Next best: " + sure.runner.join("; ") + ".", "soft"));
+  if (sure.test) rival.push(el("p", sure.test.text, "change"));
+  else if (sure.close) rival.push(el("p", "No single test of the sizes tried would pull them apart.", "change"));
+  fill("rival", rival);
+
+  fill("open", run.open.length ? run.open.map(o => el("li", `${o.name}: carried by ${o.carrier} until next quarter`))
+                               : [el("li", "None")]);
+  $("board").href = "/board" + query(quarter, run.first);
+
+  const top = Math.max(...run.threats.map(t => t.today.high));
+  fill("bars", run.threats.map(t => {
+    const box = el("div", undefined, "threat");
+    const head = el("p");
+    head.append(el("b", t.name), " ");
+    if (t.open) head.append(el("span", "stays open", "tag"));
+    box.append(head, bar("today", t.today, top, ""), bar("after", t.after, top, "after"));
+    return box;
+  }));
+
+  $("download").href = "/data.yaml?quarter=" + quarter;
+  $("tools").textContent = "Tools we own: " + run.tools.join(", ") + ".";
+  fill("lines", run.items.map(item => {
+    const box = el("details");
+    box.append(el("summary", item.short), el("pre", run.lines[item.id]));
+    return box;
+  }));
+  fill("trade", ["attacks on our own AI", "attacks made with AI"].flatMap(group => {
+    const list = el("ul");
+    list.append(...run.threats.filter(t => t.group === group).map(t => el("li", `${t.short}: ${t.trade}`)));
+    return [el("p", group[0].toUpperCase() + group.slice(1)), list];
+  }));
+
+  const head = el("tr");
+  head.append(...["Overlap", "Ranking left more open", "By, middle case", "Ranking just as good"].map(h => el("th", h)));
+  fill("count", [head, ...run.count.map(row => {
+    const tr = el("tr");
+    tr.append(...[row.overlap, `${row.ranking_left_more} of ${row.quarters}`, `${row.middle.toFixed(2)} million`,
+                  `${row.ranking_as_good} of ${row.quarters}`].map(c => el("td", c)));
+    return tr;
+  })]);
+
+  $("other").href = query(quarter === "2" ? "1" : "2", "");
+  $("other").textContent = quarter === "2" ? "Back to this quarter" : "A quarter where it is too close to call";
+  tour();
+}
+
+function tour() {
+  $("tour").hidden = step >= TOUR.length;
+  $("tourtext").textContent = TOUR[step] || "";
+  $("next").textContent = step === TOUR.length - 1 ? "Close tour" : "Next";
+}
+
+$("go").onclick = () => {
+  history.pushState(null, "", query(params().get("quarter") || "1", params().get("first")));
+  load().then(() => $("sentence").scrollIntoView({behavior: "smooth", block: "center"}));
+};
+$("first").onchange = () => {
+  history.pushState(null, "", query(params().get("quarter") || "1", $("first").value));
+  load();
+};
+$("next").onclick = () => { step += 1; tour(); };
+$("reset").onclick = () => { location.href = "/"; };
+window.onpopstate = () => location.search ? load() : ($("result").hidden = true);
+if (location.search) load();
+</script>
+</body>
+</html>

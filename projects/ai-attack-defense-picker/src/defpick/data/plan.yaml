@@ -21,6 +21,7 @@ tools:
 threats:
   - id: letter_data
     name: A letter or file with hidden instructions makes our assistant send out member data
+    tag: Data leak
     short: Hidden instructions leak data
     trade: Indirect prompt injection with data exfiltration
     group: attacks on our own AI
@@ -30,6 +31,7 @@ threats:
     never_zero: true
   - id: letter_payout
     name: Hidden instructions make an assistant that may act change a payout account
+    tag: Payout change
     short: Hidden instructions change a payout
     trade: Indirect prompt injection against an agent with tools
     group: attacks on our own AI
@@ -39,6 +41,7 @@ threats:
     never_zero: true
   - id: wrong_member
     name: Our assistant answers one member with another member's data
+    tag: Wrong member
     short: Answer shows another member's data
     trade: Sensitive information disclosure through retrieval
     group: attacks on our own AI
@@ -48,6 +51,7 @@ threats:
     never_zero: false
   - id: voice_call
     name: A cloned voice of a member phones the call center
+    tag: Cloned caller
     short: Cloned voice at the call center
     trade: Voice cloning against phone authentication
     group: attacks made with AI
@@ -57,6 +61,7 @@ threats:
     never_zero: false
   - id: exec_voice
     name: A cloned voice or video of a senior leader orders a payment
+    tag: Fake leader
     short: Fake leader orders a payment
     trade: Deepfake executive impersonation
     group: attacks made with AI
@@ -66,6 +71,7 @@ threats:
     never_zero: false
   - id: fake_id
     name: Faked identity papers open a new account
+    tag: Faked papers
     short: Faked identity papers
     trade: Synthetic identity documents at onboarding
     group: attacks made with AI
@@ -75,6 +81,7 @@ threats:
     never_zero: false
   - id: bait_mail
     name: A well written bait mail takes an employee's sign-in
+    tag: Bait mail
     short: Bait mail takes a sign-in
     trade: AI-written phishing for credentials
     group: attacks made with AI
@@ -84,6 +91,7 @@ threats:
     never_zero: false
   - id: paste_out
     name: Employees paste member data into outside AI tools
+    tag: Pasted data
     short: Member data pasted outside
     trade: Shadow AI data leakage
     group: attacks on our own AI
@@ -115,121 +123,132 @@ today:
 items:
   - id: signin_keys
     name: Require a sign-in step that a bait mail cannot copy
+    tag: Copy-proof sign-in
     short: Copy-proof sign-in
     type: own
     weeks: 3
     tool: signin
     miss: the new sign-in step can be got round in more than {n} of 100 tries
-    measure: "Staff accounts on the new sign-in step: at least {n} of 100"
+    measure: "Staff on the new sign-in: {n} of 100 or more"
     target: 90
     effects:
       - {threat: bait_mail, step: 2, kind: second-step, stops: {tested: [37, 40]}}
   - id: leak_block
     name: Switch on the block for member data in outside AI tools and outgoing mail
+    tag: Paste block
     short: Block on pasted member data
     type: own
     weeks: 2
     tool: leak
     miss: the block lets more than {n} of 100 pastes through
-    measure: "Test pastes of made-up member data that are stopped: at least {n} of 100"
+    measure: "Test pastes stopped: {n} of 100 or more"
     target: 75
     effects:
       - {threat: paste_out, step: 1, kind: reads-outgoing, stops: {tested: [16, 50]}}
       - {threat: letter_data, step: 3, kind: reads-outgoing, stops: {tested: [14, 40]}}
   - id: live_check
     name: Turn on the live-person check in the identity service
+    tag: Live-person check
     short: Live-person check at opening
     type: own
     weeks: 3
     tool: idcheck
     miss: the live-person check is fooled in more than {n} of 100 tries
-    measure: "Test openings with faked papers that are turned away: at least {n} of 100"
+    measure: "Faked test openings refused: {n} of 100 or more"
     target: 60
     effects:
       - {threat: fake_id, step: 2, kind: live-person, stops: {tested: [11, 40]}}
   - id: action_log
     name: Log every action our assistants take
+    tag: Action log
     short: Log of assistant actions
     type: own
     weeks: 2
     tool: logs
     miss: actions are missing from the log in more than {n} of 100 cases
-    measure: "Actions in a test run that appear in the log: at least {n} of 100"
+    measure: "Test actions logged: {n} of 100 or more"
     target: 99
     effects:
       - {threat: letter_payout, step: 3, kind: noticed-later, smaller: {tested: [13, 40]}}
   - id: callback
     name: Call back on the number on file before anything changes; a voice alone opens nothing
+    tag: Call-back
     short: Call-back on the number on file
     type: rule
     weeks: 6
     miss: call-backs are missed in more than {n} of 100 calls
-    measure: "Test calls where the call-back was skipped: at most {n} of 50"
+    measure: "Test calls skipping call-back: {n} of 50 at most"
     target: 4
     effects:
       - {threat: voice_call, step: 2, kind: call-back, stops: {tested: [41, 60]}}
   - id: second_person
     name: A second person confirms each changed payout account and each payment ordered by voice or video
+    tag: Second approver
     short: Second person for money
     type: rule
     weeks: 4
     miss: the second person misses more than {n} of 100 false requests
-    measure: "False requests in a drill that the second person stops: at least {n} of 20"
+    measure: "False drill requests stopped: {n} of 20 or more"
     target: 18
     effects:
       - {threat: letter_payout, step: 3, kind: second-person, stops: {tested: [36, 40]}}
       - {threat: exec_voice, step: 2, kind: second-person, stops: {tested: [19, 30]}}
   - id: own_records
     name: Let the assistant read only the records of the member it is talking to
+    tag: Own records only
     short: Assistant reads one member only
     type: rule
     weeks: 8
     miss: other members' records are still reachable in more than {n} of 100 tries
-    measure: "Test questions that reach another member's record: at most {n} of 200"
+    measure: "Tries reaching another member: {n} of 200 at most"
     target: 2
     effects:
       - {threat: wrong_member, step: 1, kind: rights, stops: {tested: [50, 60]}}
       - {threat: letter_data, step: 3, kind: rights, smaller: {tested: [21, 40]}}
   - id: trim_rights
     name: Take away the assistant's right to send mail outside or change an account on its own
+    tag: Fewer rights
     short: Fewer rights for the assistant
     type: rule
     weeks: 8
     miss: the assistant keeps such a right in more than {n} of 100 cases
-    measure: "Send-outside or change rights the assistant still holds: {n}"
+    measure: "Send or change rights left: {n}"
     target: 0
     effects:
       - {threat: letter_data, step: 3, kind: rights-out, smaller: {tested: [15, 40]}}
       - {threat: letter_payout, step: 3, kind: rights, smaller: {tested: [10, 40]}}
   - id: hidden_filter
     name: Build a filter that looks for hidden instructions in letters and files
+    tag: Instruction filter
     short: Hidden-instruction filter
     type: build
     weeks: 9
     miss: the filter misses more than {n} of 100 planted instructions
-    measure: "Planted instructions in a test set that the filter catches: at least {n} of 100"
+    measure: "Planted instructions caught: {n} of 100 or more"
     target: 60
     effects:
       - {threat: letter_data, step: 1, kind: reads-text, stops: {seller: 90}}
       - {threat: letter_payout, step: 1, kind: reads-text, stops: {seller: 90}}
   - id: voice_detector
     name: Add a cloned-voice detector to the call center
+    tag: Voice detector
     short: Cloned-voice detector
     type: build
     weeks: 9
     miss: the detector misses more than {n} of 100 cloned voices
-    measure: "Cloned test voices the detector catches: at least {n} of 100"
+    measure: "Cloned test voices caught: {n} of 100 or more"
     target: 70
     effects:
       - {threat: voice_call, step: 1, kind: hears-voice, stops: {seller: 95}}
   - id: agent_watch
     name: Build a watch that stops an assistant acting out of pattern
+    tag: Action watch
     short: Watch on assistant actions
     type: build
     weeks: 9
     needs: action_log
     miss: the watch misses more than {n} of 100 unusual actions
-    measure: "Unusual test actions the watch stops: at least {n} of 100"
+    measure: "Unusual test actions stopped: {n} of 100 or more"
     target: 60
     effects:
       - {threat: letter_payout, step: 2, kind: watches-actions, stops: {seller: 80}}

@@ -15,7 +15,7 @@ def _result(rng):
     if rng.random() < 0.35:
         return {"seller": int(rng.integers(50, 96))}
     tries = int(rng.integers(20, 101))
-    return {"tested": [int(round(tries * rng.uniform(0.2, 0.9))), tries]}
+    return {"tested": [round(tries * rng.uniform(0.2, 0.9)), tries]}
 
 
 def quarter(number: int) -> dict:
