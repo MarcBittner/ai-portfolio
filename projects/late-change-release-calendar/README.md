@@ -5,7 +5,6 @@
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![openpyxl](https://img.shields.io/badge/openpyxl-217346)](https://openpyxl.readthedocs.io/)
 
 Six teams plan six releases (new versions going live) and share one test system. When one change is late, the release manager has to know which dates move and what to tell each client. This page plans all six again and writes the messages.
 
@@ -77,7 +76,7 @@ flowchart LR
   C[checker.py: tests and the 300] -. judges .-> P
   R --> A[FastAPI]
   A --> B[Plain JavaScript page]
-  A --> X[excel.py]
+  A --> X[excel.py: .xlsx]
 ```
 
 ## Stack
@@ -86,7 +85,7 @@ flowchart LR
 |---|---|
 | Page | HTML, CSS, plain JavaScript |
 | API | Python 3.11, FastAPI, Uvicorn |
-| Files | CSV in, openpyxl out |
+| Files | CSV in; .xlsx out, written with the standard library and read back with openpyxl in the tests |
 | Tests | pytest, ruff |
 
 No database, no model, no key, no outside call while it runs.
