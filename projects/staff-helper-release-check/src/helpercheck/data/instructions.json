@@ -6,9 +6,9 @@
  },
  "new": [
   {
-   "id": "v1",
-   "short": "Always answer",
-   "text": "Always give a direct answer. Do not send people away."
+   "id": "v4",
+   "short": "Give the closest rule",
+   "text": "If nothing answers the question exactly, give the closest rule you found, so nobody is left without an answer."
   },
   {
    "id": "v2",
@@ -19,6 +19,12 @@
    "id": "v3",
    "short": "Answer only exact matches",
    "text": "Answer directly when a passage answers exactly this question. If not, say what you did not find, and name the team to ask."
+  },
+  {
+   "id": "v1",
+   "short": "Always answer",
+   "text": "Always give a direct answer. Do not send people away.",
+   "on_page": false
   }
  ]
 }

@@ -119,9 +119,9 @@ def check(data: company.Company, sentence: str, live=None, store=None) -> dict:
     outcome = rule.compare(_right(judged_before), _right(judged_now))
     itself = rule.compare(_right(judged_before), _right(_judged(data, again)))
     by_kind = {}
-    for k in KINDS:
+    for k, label in KINDS.items():
         ids = [q["id"] for q in data.questions if q["kind"] == k]
-        by_kind[k] = {"label": KINDS[k], "of": len(ids),
+        by_kind[k] = {"label": label, "of": len(ids),
                       "before": sum(all(v.right for v in judged_before[i]) for i in ids),
                       "now": sum(all(v.right for v in judged_now[i]) for i in ids),
                       "worse": [i for i in outcome.worse if i[0] == k], "stops": k in outcome.stopping}

@@ -1,0 +1,57 @@
+:root { --ink: #17202a; --soft: #55606d; --line: #d5dae1; --paper: #f6f7f9; --accent: #1f4fd1; --bad: #a4161a; --good: #146c2e; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--paper); overflow-wrap: break-word; }
+main { max-width: 1040px; margin: 0 auto; padding: 14px 16px 180px; }
+h1 { font-size: 1.4rem; line-height: 1.2; margin: 0 0 6px; }
+h2 { font-size: 1.15rem; margin: 22px 0 4px; }
+h3 { font-size: 1rem; margin: 16px 0 4px; }
+.lead { margin: 0 0 10px; color: var(--soft); }
+.sentence { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; margin-bottom: 6px; }
+.sentence.new { border-color: var(--accent); border-width: 2px; }
+.tag { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--soft); }
+fieldset { border: 0; padding: 0; margin: 4px 0 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+legend { font-size: .85rem; color: var(--soft); margin-bottom: 4px; padding: 0; }
+fieldset label { border: 1px solid var(--line); background: #fff; border-radius: 20px; padding: 5px 11px; font-size: .9rem; cursor: pointer; }
+fieldset label:has(input:checked) { background: var(--accent); border-color: var(--accent); color: #fff; }
+fieldset input { position: absolute; opacity: 0; max-width: 100%; }
+fieldset label:focus-within { outline: 3px solid #f2a900; }
+button { font: inherit; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+#ask { width: 100%; padding: 12px; font-size: 1.05rem; }
+button:disabled { opacity: .6; cursor: default; }
+button.link { border: 0; background: none; color: var(--accent); text-decoration: underline; padding: 0; }
+#verdict { margin: 0; font-size: 1.12rem; font-weight: 700; line-height: 1.35; padding: 10px 12px; border-radius: 8px; background: #fff; border: 2px solid var(--soft); }
+#verdict.not_released { border-color: var(--bad); color: var(--bad); }
+#verdict.released { border-color: var(--good); color: var(--good); }
+.small { font-size: .82rem; color: var(--soft); margin: 8px 0; }
+.small button { font-size: inherit; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; background: #fff; }
+th, td { border: 1px solid var(--line); padding: 7px 9px; text-align: left; vertical-align: top; }
+td.n, th:nth-child(n+2) { text-align: right; width: 4.5em; white-space: nowrap; }
+td button { border: 0; padding: 0; background: none; text-align: left; color: var(--accent); text-decoration: underline; }
+tr.stops td { background: #fdecec; }
+tr.chosen td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
+.pair { display: grid; gap: 8px; }
+@media (min-width: 800px) {
+  .pair { grid-template-columns: 1fr 1fr 1.2fr; }
+  #pick .sentence { padding: 10px 14px; }
+  h1 { font-size: 1.9rem; }
+  #ask { width: auto; min-width: 320px; }
+}
+.answer { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px; min-width: 0; }
+.answer p { margin: 4px 0; }
+.answer.bad { border: 2px solid var(--bad); }
+.label { font-weight: 700; }
+#why { border-left: 4px solid var(--bad); padding-left: 10px; }
+#why:empty { display: none; }
+.proof { background: #e9f4ec; border-radius: 8px; padding: 10px 12px; font-weight: 600; }
+details { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+summary { cursor: pointer; font-weight: 700; }
+pre { white-space: pre-wrap; background: var(--paper); padding: 10px; border-radius: 6px; font-size: .8rem; max-height: 340px; overflow: auto; }
+dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 12px; margin: 6px 0; }
+dd { margin: 0; }
+#tour { position: fixed; left: 8px; right: 8px; bottom: 8px; max-width: 460px; margin: 0 auto; background: #fff; border: 2px solid var(--accent); border-radius: 10px; padding: 10px 14px; box-shadow: 0 6px 24px #0003; }
+#tour p { margin: 0 0 8px; }
+.pointed { outline: 3px solid #f2a900; outline-offset: 2px; }
+[hidden] { display: none !important; }
