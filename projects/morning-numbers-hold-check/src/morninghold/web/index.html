@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which numbers can we use?</title>
+<link rel="icon" href="data:,">
+<style>
+:root { --ink:#17212b; --soft:#52606d; --line:#d5dce3; --bg:#f6f7f9; --held:#8a4b00; --heldbg:#fff4e0;
+  --good:#1c6b45; --action:#1f4fbf; }
+* { box-sizing: border-box; }
+body { margin:0; font:16px/1.45 system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+main { max-width:1180px; margin:0 auto; padding:20px 16px 48px; }
+h1 { font-size:clamp(1.45rem, 4.5vw, 2.1rem); line-height:1.15; margin:0 0 10px; }
+h2 { font-size:1.15rem; margin:0 0 8px; }
+p { margin:0 0 10px; }
+.when, .small { color:var(--soft); font-size:.9rem; }
+.files { list-style:none; margin:14px 0; padding:0; max-width:640px; }
+.files li { background:#fff; border:1px solid var(--line); border-radius:8px; padding:7px 12px; margin:0 0 6px; }
+.files li.changed { border:2px solid var(--held); background:var(--heldbg); }
+.tag { font-weight:700; color:var(--held); }
+button { font:inherit; cursor:pointer; }
+button.go { background:var(--action); color:#fff; border:0; border-radius:8px; padding:12px 20px; font-weight:600; }
+button.go:disabled { background:#8c96a3; cursor:default; }
+button.link { background:none; border:0; padding:0; color:var(--action); text-decoration:underline; }
+.sentence { font-size:clamp(1.15rem, 3vw, 1.5rem); font-weight:700; margin:18px 0 12px; }
+.teams { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; align-items:start; }
+.team, .box { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px; min-width:0; }
+.num { border-top:1px solid var(--line); }
+.num > button { display:block; width:100%; text-align:left; background:none; border:0; padding:9px 6px; color:inherit; }
+.num.held > button { background:var(--heldbg); }
+.num .title { display:block; }
+.num .value { display:block; font-size:1.45rem; font-weight:700; font-variant-numeric:tabular-nums; }
+.num .night { display:block; font-size:.85rem; color:var(--good); }
+.num.held .night { color:var(--held); font-weight:700; }
+.detail { padding:6px; font-size:.92rem; }
+pre { overflow-x:auto; white-space:pre-wrap; overflow-wrap:anywhere; background:#f0f2f5; padding:8px; border-radius:6px; font-size:.78rem; }
+.box { margin-top:16px; }
+fieldset { border:0; padding:0; margin:0 0 10px; }
+legend { font-weight:700; padding:0; margin-bottom:6px; }
+label { display:block; padding:4px 0; }
+.result { font-weight:700; margin-top:10px; }
+summary { cursor:pointer; font-weight:700; }
+.table { overflow-x:auto; }
+table { border-collapse:collapse; margin:8px 0; }
+th, td { border:1px solid var(--line); padding:5px 10px; text-align:left; vertical-align:top; }
+.tour { border:2px solid var(--action); background:#eaf0ff; border-radius:8px; padding:8px 12px; margin:10px 0;
+  max-width:640px; }
+.tour button { margin-right:14px; }
+footer { margin-top:20px; }
+@media (max-width:860px) { .teams { grid-template-columns:minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main>
+<h1>Last night's loan data came in wrong. Which numbers can we use?</h1>
+<p>A small-business lender gets four files every night. One changed without notice.
+Press the button to see which numbers each team can still use.</p>
+<p class="when">Wednesday, 7 AM. Credit, Finance and Operations open their numbers at 8.
+The lender, its loans, borrowers and money are made up.</p>
+<ul class="files" id="files"></ul>
+<div id="tour-check"></div>
+<p><button class="go" id="check">Check last night's files</button></p>
+<p id="tour-offer"><button class="link" id="start-tour">Show me in 4 steps</button></p>
+<p class="result" id="error" role="alert"></p>
+
+<section id="results" hidden>
+  <p class="sentence" id="sentence" aria-live="polite"></p>
+  <div id="tour-calls"></div>
+  <p class="small">Press a number to see how it is made and why it is good or held.</p>
+  <div class="teams" id="teams"></div>
+  <p class="small" id="mixed"></p>
+
+  <div class="box">
+    <div id="tour-repair"></div>
+    <fieldset id="readings"><legend>What does the new column amount_received mean?</legend></fieldset>
+    <p><button class="go" id="approve">Approve this repair</button></p>
+    <p class="small" id="approve-note">Your yes is recorded. The sum must also match what the bank received.</p>
+    <p class="result" id="result" aria-live="polite"></p>
+    <p class="small" id="log-line" hidden><a href="/api/log" download>Download the log of repairs (JSON)</a></p>
+  </div>
+
+  <details class="box" id="count">
+    <summary>How often is this right?</summary>
+    <div id="count-body">Counting now.</div>
+  </details>
+
+  <footer><button class="link" id="reset">Reset sample data</button></footer>
+</section>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+};
+let state, tour = 0, message = "", logged = false, choice = "same";
+const open = new Set();
+
+async function call(path, body) {
+  $("error").textContent = "";
+  try {
+    const answer = await fetch(path, body === undefined ? {} : {
+      method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+    if (!answer.ok) throw new Error();
+    return await answer.json();
+  } catch (error) {
+    $("error").textContent = "The server did not answer. Nothing changed. Press again.";
+    return null;
+  }
+}
+
+function card(number) {
+  const box = el("div", undefined, "num" + (number.held ? " held" : ""));
+  const button = el("button");
+  button.type = "button";
+  button.id = "num-" + number.key;
+  button.setAttribute("aria-expanded", open.has(number.key));
+  button.append(el("span", number.title, "title"), el("span", number.value, "value"),
+    el("span", number.night_words, "night"));
+  button.onclick = () => {
+    open.has(number.key) ? open.delete(number.key) : open.add(number.key);
+    render();
+    $("num-" + number.key).focus();
+  };
+  box.append(button);
+  if (open.has(number.key)) {
+    const detail = el("div", undefined, "detail");
+    if (number.key === "calls") detail.id = "calls-detail";
+    number.path.forEach(line => detail.append(el("p", line)));
+    detail.append(el("p", number.why), el("p", "The SQL that makes it:", "small"), el("pre", number.sql));
+    box.append(detail);
+  }
+  return box;
+}
+
+const STEPS = {
+  1: ["tour-check", "Press Check last night's files."],
+  2: ["tour-calls", "Open Borrowers to call today, under Operations, and read why it is held."],
+  3: ["tour-repair", "Leave the first reading chosen and press Approve this repair. It will be refused."],
+  4: ["tour-repair", "Choose the payment without the late fee and press Approve this repair."],
+};
+
+function renderTour() {
+  ["tour-check", "tour-calls", "tour-repair"].forEach(id => $(id).replaceChildren());
+  $("tour-offer").hidden = tour > 0 || Boolean(state.loaded);
+  if (!tour) return;
+  let [where, text] = STEPS[tour];
+  let target = $(where);
+  if (tour === 2 && $("calls-detail")) {
+    target = $("calls-detail");
+    text = "Read below why this number is held, then press Next step.";
+  }
+  const box = el("div", undefined, "tour");
+  box.setAttribute("role", "status");
+  box.append(el("p", `Step ${tour} of 4. ${text}`));
+  if (tour === 2) {
+    const next = el("button", "Next step", "link");
+    next.onclick = () => { tour = 3; render(); $("tour-repair").scrollIntoView({behavior: "smooth"}); };
+    box.append(next);
+  }
+  const close = el("button", "Close tour", "link");
+  close.onclick = () => { tour = 0; render(); };
+  box.append(close);
+  target.prepend(box);
+}
+
+function render() {
+  $("files").replaceChildren(...state.files.map(file => {
+    const item = el("li", file.words, file.changed ? "changed" : "");
+    if (file.changed) item.append(" ", el("span", "changed", "tag"), el("div", file.note, "small"));
+    return item;
+  }));
+  $("check").disabled = state.checked;
+  $("check").textContent = state.checked ? "Last night's files are checked" : "Check last night's files";
+  $("results").hidden = !state.checked;
+  if (!state.checked) { renderTour(); return; }
+  $("sentence").textContent = state.sentence;
+  $("teams").replaceChildren(...state.teams.map(team => {
+    const box = el("div", undefined, "team");
+    box.append(el("h2", team.team), ...team.numbers.map(card));
+    return box;
+  }));
+  $("mixed").textContent = state.mixed_nights;
+  const fieldset = $("readings");
+  fieldset.replaceChildren(fieldset.querySelector("legend"), ...state.readings.map(reading => {
+    const label = el("label");
+    const input = el("input");
+    input.type = "radio";
+    input.name = "reading";
+    input.value = reading.key;
+    input.checked = reading.key === (state.loaded || choice);
+    input.disabled = Boolean(state.loaded);
+    input.onchange = () => { choice = reading.key; };
+    label.append(input, " " + reading.words);
+    return label;
+  }));
+  $("approve").disabled = Boolean(state.loaded);
+  $("approve-note").textContent = state.loaded
+    ? "This night is loaded, so it cannot be approved again. Reset sample data to start over."
+    : "Your yes is recorded. The sum must also match what the bank received.";
+  $("result").textContent = message;
+  $("log-line").hidden = !logged;
+  renderTour();
+}
+
+async function countNow() {
+  const body = $("count-body");
+  const data = await call("/api/count");
+  if (!data) { body.textContent = "The count did not arrive. Close and open this line to try again."; return; }
+  const table = el("table");
+  const head = table.insertRow();
+  ["", "This page: holds single numbers", "Usual way: holds all that is built from the failed file"]
+    .forEach(text => head.append(el("th", text)));
+  [["Wrong numbers let through", "wrong_let_through", data.wrong_numbers],
+   ["Good numbers held for nothing", "held_for_nothing", data.good_numbers]].forEach(([words, key, all]) => {
+    const row = table.insertRow();
+    row.append(el("th", words), el("td", `${data.ours[key]} of ${all}`), el("td", `${data.usual[key]} of ${all}`));
+  });
+  const wrap = el("div", undefined, "table");
+  wrap.append(table);
+  body.replaceChildren(
+    el("p", `${data.changes} prepared changes to the files, each tried on ${data.nights} made-up nights and judged `
+      + `for each of 12 numbers: ${data.answers} answers. A number is wrong when the change moves it on any night. `
+      + "The checks were settled on 20 other changes."), wrap,
+    el("p", "The usual way holds more by design. That is the price of holding a whole file, not a fault of it."),
+    el("p", "Got through:"));
+  const list = el("ul");
+  data.got_through.forEach(item => list.append(el("li", `${item.change}: ${item.numbers.join(", ")}`)));
+  if (!data.got_through.length) list.append(el("li", "none"));
+  body.append(list);
+  if (state.usual_held) body.append(el("p",
+    `For last night the usual way would hold ${state.usual_held} numbers.`));
+}
+
+$("check").onclick = async () => {
+  $("check").disabled = true;
+  const next = await call("/api/check", {});
+  if (!next) { $("check").disabled = false; return; }
+  state = next;
+  if (tour === 1) tour = 2;
+  render();
+  $("sentence").scrollIntoView({behavior: "smooth"});
+};
+$("approve").onclick = async () => {
+  const reading = document.querySelector("input[name=reading]:checked").value;
+  const next = await call("/api/repair", {reading});
+  if (!next) return;
+  state = next;
+  message = next.result.message;
+  logged = next.result.outcome !== "already" || logged;
+  if (tour === 3 && next.result.outcome === "refused") tour = 4;
+  else if (tour >= 2 && next.result.outcome === "loaded") tour = 0;
+  render();
+  if ($("count").open) countNow();
+};
+$("count").ontoggle = () => { if ($("count").open) countNow(); };
+$("start-tour").onclick = () => { tour = !state.checked ? 1 : state.loaded ? 0 : 2; render(); };
+$("reset").onclick = async () => {
+  const next = await call("/api/reset", {});
+  if (!next) return;
+  state = next;
+  tour = 0; message = ""; logged = false; choice = "same";
+  open.clear();
+  $("count").open = false;
+  render();
+  window.scrollTo(0, 0);
+};
+call("/api/state").then(next => {
+  if (!next) return;
+  state = next;
+  if (state.loaded) message = "This night is already loaded.";
+  render();
+});
+</script>
+</body>
+</html>
