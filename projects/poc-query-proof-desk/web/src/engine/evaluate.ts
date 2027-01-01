@@ -171,13 +171,14 @@ const PREFIX: Record<Table, string> = { employees: "employee", trainings: "train
 
 function walk(env: Env, segs: string[]): Cell {
   let row = env.root;
+  let record = "";
   for (const [i, s] of segs.entries()) {
     const rel = Object.hasOwn(RELATIONS[row.table], s) ? RELATIONS[row.table][s] : null;
     if (!rel) {
       const v = row.fields[s] ?? null;
       if (env.seen) {
         const at = segs.join(".");
-        env.seen.set(at, { text: `${at} is ${v === null ? "blank" : v}`, blank: v === null ? at : null });
+        env.seen.set(at, { text: `${at} is ${v === null ? "blank" : v}${record}`, blank: v === null ? at : null });
       }
       return v;
     }
@@ -195,6 +196,7 @@ function walk(env: Env, segs: string[]): Cell {
       return null;
     }
     row = next;
+    if (rel.many) record = ` (${row.fields.name ?? row.id})`;
   }
   return row.id;
 }
@@ -218,18 +220,21 @@ function tally(env: Env, rel: string[], where: Expr | null): { yes: number; mayb
   const rows = related(env, rel);
   let yes = 0;
   let maybe = 0;
+  const hits: string[] = [];
   for (const r of rows) {
     const seen = env.seen ? new Map<string, Seen>() : null;
     const t = where ? anyRow(env.db, env.snap, r, where, joinsOf(env.db, r.table, where), env.cautious, seen).truth : true;
-    if (t === true) yes++;
-    else if (t === null) {
+    if (t === true) {
+      yes++;
+      if (env.seen && hits.length < 4) hits.push(String(r.fields.name ?? r.id));
+    } else if (t === null) {
       maybe++;
       for (const s of seen?.values() ?? []) {
         if (s.blank) env.seen!.set(r.id + s.blank, { text: `${PREFIX[r.table]} ${r.fields.name ?? r.id}: ${s.text}`, blank: `${s.blank} of ${r.fields.name ?? `${PREFIX[r.table]} ${r.id}`}` });
       }
     }
   }
-  env.seen?.set(rel.join(".") + "#", { text: rows.length ? `${yes} of ${rows.length} ${rel.join(".")} match` : `no ${rel.join(".")}`, blank: null });
+  env.seen?.set(rel.join(".") + "#", { text: rows.length ? `${yes} of ${rows.length} ${rel.join(".")} match${hits.length ? `: ${hits.join(", ")}${yes > hits.length ? ", ..." : ""}` : ""}` : `no ${rel.join(".")}`, blank: null });
   return { yes, maybe, all: rows.length };
 }
 
