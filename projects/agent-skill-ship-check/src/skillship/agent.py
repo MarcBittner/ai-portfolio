@@ -31,7 +31,7 @@ def later_result(task, changed):
     git = repos.repo()
     tree = git.merge_later(git.commit_change(dict(changed)))
     if tree is None:
-        return "the later commits do not merge"
+        return "the later code changes do not merge"
     return repos.run_checks(git.files(tree), task, every_check=True)
 
 
@@ -83,7 +83,7 @@ def work(task, rules):
     if finished:
         later = later_result(task, tuple(sorted(changed.items())))
         holds = not later
-        steps.append("Still right with the later commits on top." if holds else f"Later it breaks: {later}")
+        steps.append("Still right with the later code changes on top." if holds else f"Later it breaks: {later}")
     else:
         steps.append(f"A person has to step in: {failed}")
     cost = (sum(map(len, read)) * PRICE_READ + sum(map(len, written)) * PRICE_WRITTEN) / 4 / 1_000_000

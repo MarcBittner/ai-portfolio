@@ -23,7 +23,7 @@ class Kind:
 
 
 KINDS = (
-    Kind("volume_weight", "Volume weight of {k} boxes of one size, to 3 places", "length, width, height", "units",
+    Kind("volume_weight", "Volume weight of one box size, times a count of {k}, to 3 places", "length, width, height", "units",
          "round(length * width * height * {k} / units.VOLUME_DIVISOR, 3)",
          "round(length * width * height * {k} / 5000, 3)",
          "round(length * width * width * {k} / units.VOLUME_DIVISOR, 3)",
