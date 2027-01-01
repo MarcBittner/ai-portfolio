@@ -71,6 +71,7 @@ function ruleControls(release) {
   const change = () => {
     const value = Math.min(100, Math.max(0, Math.round(Number(number.value) || 0)));
     rules[release.client] = { may_break: value, never: kinds.value };
+    chosen = { client: release.client, number: null }; // if this now stops, open its case
     run();
   };
   number.addEventListener("change", change);
@@ -87,6 +88,11 @@ function line(release) {
     el("p", { class: "note" }, release.total_note),
     other ? el("p", { class: "note warn" }, `A rule on the average alone would ${release.average_rule} it.`) : null,
     ...release.notes.map((n) => el("p", { class: "note warn" }, n)),
+    release.decision === "stop" ? el("button", { onclick: () => {
+      chosen = { client: release.client, number: null };
+      render();
+      $("opencase").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    } }, "Show the broken case") : null,
     ruleControls(release));
 }
 
@@ -162,7 +168,7 @@ const STEPS = [
   { text: "Step 1 of 4. Check all three releases.", button: "Check", show: "lines", act: run },
   { text: "Step 2 of 4. The claims total rose, yet it is stopped. Read the broken case.", button: "Show the case", show: "case", act: () => {} },
   { text: "Step 3 of 4. Change one client's rule: let the spare parts finder break only 1 case.", button: "Set it to 1", show: "line-parts",
-    act: () => { rules.parts = { may_break: 1, never: "safety part" }; return run(); } },
+    act: () => { rules.parts = { may_break: 1, never: "safety part" }; chosen = { client: "parts", number: null }; return run(); } },
   { text: "Step 4 of 4. See how often the check is right, next to the average rule.", button: "Show and close", show: "count", act: () => {} },
 ];
 let step = -1;
