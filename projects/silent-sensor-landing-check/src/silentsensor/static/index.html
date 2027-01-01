@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silent sensor landing check</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<main>
+  <header>
+    <h1>A sensor goes silent in flight. Does this software still land safely?</h1>
+    <p class="lead">A made-up cargo aircraft with no crew brings a parcel down to a pad. Its height sensor fails on the way. Pick a <b>build</b> (one version of its software). You get the landing, the software's own log, and whether that build may go to a <b>ground test</b> (a trial on real equipment).</p>
+  </header>
+
+  <form id="controls">
+    <label for="build">Build: how long it waits for the height sensor before calling it lost (1000 ms is one second)</label>
+    <div class="row">
+      <select id="build">
+        <option value="60">Waits 60 ms</option>
+        <option value="200">Waits 200 ms</option>
+        <option value="500" selected>Waits 500 ms</option>
+        <option value="changed">Waits 200 ms, changed after signing</option>
+      </select>
+      <button id="run" type="submit">Run the landing</button>
+    </div>
+  </form>
+
+  <aside id="tour" hidden>
+    <p id="tour-text" aria-live="polite"></p>
+    <button id="tour-close" type="button">Close tour</button>
+  </aside>
+
+  <section class="flight" aria-label="The landing">
+    <figure>
+      <svg id="drawing" role="img" aria-label="Side view of the aircraft above the landing pad"></svg>
+      <figcaption id="caption">Not flown yet.</figcaption>
+    </figure>
+    <div class="log">
+      <h2>The software's log</h2>
+      <p id="log-empty">It appears as the aircraft comes down.</p>
+      <ol id="log"></ol>
+    </div>
+  </section>
+
+  <p id="problem" role="alert" hidden></p>
+
+  <section id="answer" aria-live="polite" hidden>
+    <h2 id="verdict"></h2>
+    <p id="reason"></p>
+    <p id="this-landing"></p>
+    <pre id="diff" hidden></pre>
+    <p id="counts"></p>
+    <p id="rule" class="quiet"></p>
+    <p id="fingerprint" class="quiet"></p>
+    <details id="missed">
+      <summary>What this build still misses</summary>
+      <div class="scroll">
+        <table>
+          <thead><tr><th scope="col">What was wrong</th><th scope="col">Landings</th><th scope="col">Hard landings</th><th scope="col">Fault never noticed</th></tr></thead>
+          <tbody id="kinds"></tbody>
+        </table>
+      </div>
+      <p class="quiet">A fault that is never noticed does not always harm: a short silence can be over before the waiting time is up.</p>
+    </details>
+  </section>
+
+  <footer>
+    <p>A simulation in your browser. No aircraft and no circuit board is connected. The aircraft, builds and figures are made up.</p>
+    <p class="row"><button id="tour-start" type="button" class="plain">Show me in 3 steps</button> <button id="reset" type="button" class="plain">Reset sample data</button></p>
+  </footer>
+</main>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

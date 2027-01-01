@@ -18,7 +18,7 @@ def value(section: str, name: str) -> int:
 
 
 def run(cmd: list[str], **kwargs) -> subprocess.CompletedProcess:
-    return subprocess.run(cmd, capture_output=True, text=True, timeout=240, cwd=ROOT, **kwargs)
+    return subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=240, cwd=ROOT, **kwargs)
 
 
 def node() -> str | None:

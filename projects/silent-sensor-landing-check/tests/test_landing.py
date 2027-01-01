@@ -3,9 +3,7 @@ import re
 import shutil
 
 import pytest
-from helpers import CASES, ROOT, SETUP, STATIC, case_lines, node, run, value
-
-from helpers import browser_run
+from helpers import CASES, ROOT, SETUP, STATIC, browser_run, case_lines, node, run, value
 
 WAITS = SETUP["waits_ms"]
 needs_node = pytest.mark.skipif(not node(), reason="node is not installed")
