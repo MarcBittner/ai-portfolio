@@ -10,16 +10,16 @@
 <body>
 <main>
   <h1>Does this step need an AI agent, or only a rule?</h1>
-  <p class="lead">A seller of surplus goods describes how an item gets listed. Press the button: each step is tested on 600 past items.</p>
-  <p class="inout"><b>In:</b> the description below and a record of past decisions. <b>Out:</b> for each step, a rule, an AI agent, a redesign or leave it.</p>
+  <p class="lead">A firm that auctions surplus goods describes how it lists an item. Press “Check every step” to see, step by step, whether a short fixed rule would have decided 600 past items as the staff did.</p>
+  <p class="inout"><b>In:</b> the description below and what the staff decided on those items. <b>Out,</b> for each step: a fixed rule, an AI agent (software that reads and judges), a redesign of the step, or leave it as it is.</p>
   <blockquote><p id="story" class="clamp"></p></blockquote>
   <button id="more" class="link" type="button" hidden>show all</button>
   <div class="actions">
     <button id="go" type="button">Check every step</button>
     <button id="tour-start" class="quiet" type="button">Take the tour</button>
-    <button id="reset" class="quiet" type="button">Reset sample data</button>
+    <button id="reset" class="quiet" type="button" hidden>Start over</button>
   </div>
-  <p class="small">The seller, its people, items, past cases and all figures are made up.</p>
+  <p class="small">The firm, its people, items, past cases and all figures are made up.</p>
   <p id="error" class="error" role="alert" hidden></p>
 
   <section id="result" hidden>

@@ -35,6 +35,7 @@ async function check(next, before) {
 
 function draw() {
   $("result").hidden = false;
+  $("reset").hidden = false;
   $("headline").textContent = result.headline;
   $("moved").textContent = result.moved;
   $("moved").hidden = !result.moved;
@@ -229,6 +230,7 @@ function reset() {
   result = null;
   open = null;
   allowed = 3;
+  $("reset").hidden = true;
   $("result").hidden = true;
   $("error").hidden = true;
   document.querySelector('input[value="3"]').checked = true;

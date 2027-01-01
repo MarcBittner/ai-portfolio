@@ -13,7 +13,7 @@ change. This app answers from what people actually decided before, not from opin
 
 **Live demo: [rule-or-agent.demo.tanglement.ai](https://rule-or-agent.demo.tanglement.ai)**
 
-The seller of surplus goods, its people, items, past cases and all figures are made up.
+The auction firm, its people, items, past cases and all figures are made up.
 
 ![Seven steps drawn as lanes, each with its answer](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/rule-or-agent-step-check/docs/screenshot.png)
 
@@ -23,7 +23,7 @@ The seller of surplus goods, its people, items, past cases and all figures are m
 2. Press the **Sales channel** box. A three-line rule repeats 196 of 200 newer decisions. Always answering "online auction" would repeat 151.
 3. Press **Inspection visit**. The limit changed on 14 September 2026, so the old rule fails. **Download for the developer** gives the new rule and 200 test cases.
 4. Under "How many wrong decisions in 100 may this step make?" choose **1**. Sales channel becomes "A rule, in part": the rule takes 91 of 100 items, a person gets 9.
-5. Choose **8**. Minimum price becomes a rule, and the line on top says so. **Reset sample data** brings back the first visit.
+5. Choose **8**. Minimum price becomes a rule, and the line on top says so. **Start over** brings back the first visit.
 
 ## What it does
 
