@@ -1,0 +1,27 @@
+SamAccountName,ObjectClass,operatingSystem,msDS-SupportedEncryptionTypes,pwdLastSet,servicePrincipalName
+LA-FS1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/la-fs1.lakeview.example
+LA-APP1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/la-app1.lakeview.example
+LA-PRN1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/la-prn1.lakeview.example
+LA-RDS1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/la-rds1.lakeview.example
+LA-SQL1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/la-sql1.lakeview.example
+LA-MGMT1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/la-mgmt1.lakeview.example
+svc-web,user,,,2024-03-11,HTTP/svc-web.lakeview.example
+svc-sql,user,,,2024-03-11,HTTP/svc-sql.lakeview.example
+svc-scan,user,,,2024-03-11,HTTP/svc-scan.lakeview.example
+svc-sync,user,,,2024-03-11,HTTP/svc-sync.lakeview.example
+svc-av,user,,,2024-03-11,HTTP/svc-av.lakeview.example
+LA-PC01$,computer,Windows 11 Pro,,2026-06-01,HOST/la-pc01.lakeview.example
+LA-PC02$,computer,Windows 11 Pro,,2026-06-01,HOST/la-pc02.lakeview.example
+LA-PC03$,computer,Windows 11 Pro,,2026-06-01,HOST/la-pc03.lakeview.example
+LA-PC04$,computer,Windows 11 Pro,,2026-06-01,HOST/la-pc04.lakeview.example
+LA-PC05$,computer,Windows 11 Pro,,2026-06-01,HOST/la-pc05.lakeview.example
+LA-PC06$,computer,Windows 11 Pro,,2026-06-01,HOST/la-pc06.lakeview.example
+LA-PC07$,computer,Windows 11 Pro,,2026-06-01,HOST/la-pc07.lakeview.example
+LA-PC08$,computer,Windows 11 Pro,,2026-06-01,HOST/la-pc08.lakeview.example
+LA-PC09$,computer,Windows 11 Pro,,2026-06-01,HOST/la-pc09.lakeview.example
+LA-PC10$,computer,Windows 11 Pro,,2026-06-01,HOST/la-pc10.lakeview.example
+LA-PC11$,computer,Windows 11 Pro,,2026-06-01,HOST/la-pc11.lakeview.example
+LA-PLOTTER$,computer,Linux,,2026-06-01,HOST/la-plotter.lakeview.example
+LA-PRINTER2$,computer,Linux,,2026-06-01,HOST/la-printer2.lakeview.example
+LA-ARCHIVE$,computer,Linux,,2026-06-01,HOST/la-archive.lakeview.example
+svc-render,user,,,2021-04-12,HTTP/svc-render.lakeview.example

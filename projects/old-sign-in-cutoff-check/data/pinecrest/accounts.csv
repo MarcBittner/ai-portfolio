@@ -1,0 +1,26 @@
+SamAccountName,ObjectClass,operatingSystem,msDS-SupportedEncryptionTypes,pwdLastSet,servicePrincipalName
+PA-FS1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/pa-fs1.pinecrest.example
+PA-APP1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/pa-app1.pinecrest.example
+PA-PRN1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/pa-prn1.pinecrest.example
+PA-RDS1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/pa-rds1.pinecrest.example
+PA-SQL1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/pa-sql1.pinecrest.example
+PA-MGMT1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/pa-mgmt1.pinecrest.example
+svc-web,user,,,2024-03-11,HTTP/svc-web.pinecrest.example
+svc-sql,user,,,2024-03-11,HTTP/svc-sql.pinecrest.example
+svc-scan,user,,,2024-03-11,HTTP/svc-scan.pinecrest.example
+svc-sync,user,,,2024-03-11,HTTP/svc-sync.pinecrest.example
+svc-av,user,,,2024-03-11,HTTP/svc-av.pinecrest.example
+PA-PC01$,computer,Windows 11 Pro,,2026-06-01,HOST/pa-pc01.pinecrest.example
+PA-PC02$,computer,Windows 11 Pro,,2026-06-01,HOST/pa-pc02.pinecrest.example
+PA-PC03$,computer,Windows 11 Pro,,2026-06-01,HOST/pa-pc03.pinecrest.example
+PA-PC04$,computer,Windows 11 Pro,,2026-06-01,HOST/pa-pc04.pinecrest.example
+PA-PC05$,computer,Windows 11 Pro,,2026-06-01,HOST/pa-pc05.pinecrest.example
+PA-PC06$,computer,Windows 11 Pro,,2026-06-01,HOST/pa-pc06.pinecrest.example
+PA-PC07$,computer,Windows 11 Pro,,2026-06-01,HOST/pa-pc07.pinecrest.example
+PA-PC08$,computer,Windows 11 Pro,,2026-06-01,HOST/pa-pc08.pinecrest.example
+PA-PC09$,computer,Windows 11 Pro,,2026-06-01,HOST/pa-pc09.pinecrest.example
+PA-PC10$,computer,Windows 11 Pro,,2026-06-01,HOST/pa-pc10.pinecrest.example
+PA-PC11$,computer,Windows 11 Pro,,2026-06-01,HOST/pa-pc11.pinecrest.example
+svc-taxfile,user,,,2009-04-17,HTTP/svc-taxfile.pinecrest.example
+PA-LEDGERBOX$,computer,Linux,,2026-06-01,HOST/pa-ledgerbox.pinecrest.example
+svc-payroll,user,,,2022-01-09,HTTP/svc-payroll.pinecrest.example

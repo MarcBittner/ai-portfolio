@@ -1,0 +1,6 @@
+{
+ "name": "Pinecrest Accounting",
+ "domain": "pinecrest.example",
+ "aes_since": "2012-02-20",
+ "log_days": 30
+}
