@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which part of this payment must wait?</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#1b2430;--soft:#5b6676;--line:#d9dee6;--bg:#f5f6f8;--card:#fff;--pay:#14633a;--hold:#9a3412;--accent:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:920px;margin:0 auto;padding:16px}
+h1{font-size:1.6rem;line-height:1.2;margin:4px 0 8px}
+h2{font-size:1.1rem;margin:0 0 8px}
+p{margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.soft,.made{color:var(--soft);font-size:.88rem}
+button{font:inherit;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:8px;padding:9px 16px;cursor:pointer;max-width:100%}
+button.plain{background:#fff;color:var(--accent)}
+button.quiet{background:none;border:0;color:var(--accent);text-decoration:underline;padding:9px 4px}
+button:disabled{background:#e5e7eb;border-color:#c7ccd5;color:#4b5563;cursor:not-allowed}
+button.fig{background:none;border:0;border-bottom:1px dashed var(--accent);color:inherit;border-radius:0;padding:0;text-align:left}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.scroll{overflow-x:auto}
+@media(max-width:640px){.record{font-size:.8rem}.record th,.record td{padding-right:5px}.two pre{font-size:10.8px;padding:8px}}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.asked td,.asked th{padding:2px 10px 2px 0;font-size:.9rem}
+.num{text-align:right;white-space:nowrap}
+.sentence{font-size:1.2rem;font-weight:600}
+.word{display:inline-block;font-weight:700;border:2px solid;border-radius:6px;padding:0 8px;text-transform:uppercase;font-size:.85rem}
+.pay{color:var(--pay)}.hold{color:var(--hold)}.released{color:var(--soft)}
+.why{color:var(--hold);font-size:.92rem}
+.lines .line{border-top:1px solid var(--line);padding:10px 0}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.facts span{display:block;color:var(--soft);font-size:.8rem}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fbfbfc;border:1px solid var(--line);border-radius:8px;padding:10px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:4px 0;max-width:100%}
+mark{background:#fde68a;border-bottom:2px solid #b45309;color:inherit}
+mark.differs{background:#fff;border:2px dotted var(--hold)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two>div{min-width:0}
+label.choice{display:block;padding:5px 0}
+input[type=number]{font:inherit;width:6em;max-width:100%;padding:4px}
+dialog{border:1px solid var(--line);border-radius:10px;width:min(640px,94vw);padding:14px}
+dialog::backdrop{background:rgba(15,23,42,.45)}
+.tour{border:2px solid var(--accent);position:sticky;bottom:8px;z-index:2;box-shadow:0 4px 18px rgba(0,0,0,.15)}
+.lit{outline:3px solid var(--accent);outline-offset:3px}
+.error{color:var(--hold);font-weight:600}
+@media(max-width:640px){.two{grid-template-columns:1fr}.facts{grid-template-columns:1fr 1fr}h1{font-size:1.35rem}main{padding:12px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>Which part of this builder's payment must wait?</h1>
+  <p id="lead">A builder wants $70,335 of a construction loan. The tool reads the bills, the inspector's note and the past payments, and says what can be paid.</p>
+  <div class="scroll"><table class="asked" aria-label="The five lines asked for"><thead><tr><th>Asked for</th><th class="num">Amount</th></tr></thead><tbody id="asked"></tbody></table></div>
+  <p class="soft">The lender keeps back 10 percent of each payment until the end, so these are 90 percent of the bills.</p>
+  <div class="row">
+    <button id="check">Check this request</button>
+    <button class="quiet" id="tourStart">Show me in 4 steps</button>
+    <button class="quiet" id="reset">Reset sample data</button>
+  </div>
+  <p class="made">Made-up builder, houses, tradespeople, loans and figures.</p>
+  <p id="error" class="error" role="alert"></p>
+
+  <section id="result" class="card" aria-live="polite" hidden>
+    <p class="sentence" id="sentence"></p>
+    <p id="moved"></p>
+    <p class="soft" id="readline"></p>
+    <div class="lines" id="lines"></div>
+    <div id="both"></div>
+    <div id="approveBox">
+      <button id="approve">Approve the four lines</button>
+      <p class="soft" id="approveNote"></p>
+    </div>
+  </section>
+
+  <section id="change" class="card" hidden>
+    <h2>What does the builder send for the plumbing?</h2>
+    <form id="choices"></form>
+    <button id="send">Check this paper</button>
+    <p class="soft">A new paper makes a new version of the request. An approved version never changes.</p>
+  </section>
+
+  <section class="card">
+    <h2>The papers in this request</h2>
+    <div class="row" id="papers"></div>
+    <p class="soft">A waiver is a signed paper in which a tradesperson gives up the claim on the house once paid.</p>
+  </section>
+
+  <details class="card" id="countBox">
+    <summary><strong>How often does it find a fault? 40 made-up requests</strong></summary>
+    <div id="count"><p>Counting…</p></div>
+    <div id="time" hidden>
+      <h2>Time, on assumed minutes</h2>
+      <details><summary>Change the assumed minutes</summary>
+        <p><label>Assumed minutes by hand, per request <input type="number" id="mHand" value="45" min="1" max="600"></label></p>
+        <p><label>Assumed minutes with the tool, per request <input type="number" id="mTool" value="6" min="0" max="600"></label></p>
+        <p><label>Assumed extra minutes for each held request <input type="number" id="mHeld" value="15" min="0" max="600"></label></p>
+      </details>
+      <p id="timeLine"></p>
+      <p>Before this goes live, time 20 real requests by hand: that is the number to compare with.</p>
+    </div>
+  </details>
+
+  <section class="card">
+    <h2>Record</h2>
+    <p class="soft">Who did what, on which version. It is only added to.</p>
+    <div class="scroll"><table class="record"><thead><tr><th>Who</th><th>When</th><th>What</th><th>Version</th><th class="num">Sum</th></tr></thead><tbody id="record"></tbody></table></div>
+  </section>
+
+  <p class="soft" id="readby"></p>
+  <p class="soft">A payment like this is also called a draw, the 10 percent kept back is called retainage, and the plumber's paper is a lien waiver.</p>
+  <p class="soft"><a href="/workflow">Workflow</a> · <a href="/runbook">Runbook</a> · <a href="/docs">REST calls</a></p>
+
+  <div id="tour" class="card tour" hidden>
+    <p id="tourText"></p>
+    <div class="row"><button id="tourNext">Next</button><button class="plain" id="tourEnd">Close</button></div>
+  </div>
+</main>
+<dialog id="viewer">
+  <h2 id="viewerTitle"></h2>
+  <div id="viewerBody"></div>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const NAMES = {framing:"Framing", roof:"Roof", plumbing:"Plumbing", wiring:"Wiring", windows:"Windows", site:"Site costs"};
+const FAULTS = {paid_other_house:"Paid on the builder's other house", sent_twice:"Sent twice with a new number",
+  other_address:"Bill names another address", not_seen:"Work not seen", over_budget:"Line over its budget",
+  moved_no_yes:"Money moved without a yes", waiver_short:"Waiver does not cover", bills_short:"Bills add up to less"};
+let start, state, countData, tourAt = -1;
+
+const money = c => "$" + (c / 100).toLocaleString("en-US", {minimumFractionDigits: c % 100 ? 2 : 0});
+function el(tag, attrs = {}, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "onclick") node.onclick = v; else if (k === "class") node.className = v; else node.setAttribute(k, v);
+  }
+  node.append(...kids.filter(k => k !== null && k !== undefined && k !== ""));
+  return node;
+}
+async function call(url, body) {
+  const res = await fetch(url, body === undefined ? {} : {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(data && typeof data.detail === "string" ? data.detail : "That did not work. Press Reset sample data and try again.");
+  return data;
+}
+async function act(url, body) {
+  $("error").textContent = "";
+  try { state = await call(url, body); render(); return true; }
+  catch (e) { $("error").textContent = e.message; $("error").scrollIntoView({block: "nearest"}); return false; }
+}
+
+function markedText(text, marks) {
+  // Column padding would wrap on a narrow screen and split a work line from its amount.
+  const close = s => s.replace(/ {3,}/g, "  ");
+  text = close(text);
+  marks = marks.map(([w, c]) => [close(w), c]);
+  const spans = [];
+  const from0 = new Map();
+  for (const [words, cls] of marks) {
+    if (!words) continue;
+    // The same words twice (two lines of one price) mark two places, not one.
+    let at = text.indexOf(words, from0.get(words) || 0);
+    if (at < 0) at = text.indexOf(words);
+    if (at >= 0) { spans.push([at, at + words.length, cls]); from0.set(words, at + words.length); }
+  }
+  spans.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+  const pre = el("pre");
+  let done = 0;
+  for (const [from, to, cls] of spans) {
+    if (from < done) continue;
+    pre.append(text.slice(done, from), el("mark", {class: cls}, text.slice(from, to)));
+    done = to;
+  }
+  pre.append(text.slice(done));
+  return pre;
+}
+async function openPaper(id, words = []) {
+  const paper = await call(`/api/paper/${id}?version=${state && state.version || 0}`);
+  $("viewerTitle").textContent = paper.title;
+  $("viewerBody").replaceChildren(markedText(paper.text, words.map(w => [w, ""])));
+  $("viewer").showModal();
+  const first = $("viewerBody").querySelector("mark");
+  if (first) first.scrollIntoView({block: "center"});
+}
+const figure = (text, f) => f ? el("button", {class: "fig", type: "button", onclick: () => openPaper(f.paper, f.words)}, text) : el("span", {}, text);
+
+async function bothBills(compare) {
+  const version = state.version;
+  const [sent, paid] = await Promise.all([call(`/api/paper/${compare.paper}?version=${version}`), call("/api/paper/paid-bill")]);
+  if (!state.result || state.version !== version) return;
+  const marks = side => [...side.same.map(w => [w, ""]), ...side.differs.map(w => [w, "differs"])];
+  $("both").replaceChildren(el("div", {class: "card", id: "bothCard"},
+    el("h2", {}, "The two bills side by side"),
+    el("p", {class: "soft"}, "Filled marks say the same thing in both. Dotted boxes differ."),
+    el("div", {class: "two"},
+      el("div", {}, el("strong", {}, "Sent with this request"), markedText(sent.text, marks(compare.left))),
+      el("div", {}, el("strong", {}, "Paid June 12, other house"), markedText(paid.text, marks(compare.right))))));
+}
+
+function lineBlock(row) {
+  const word = {pay: "pay", hold: "hold", released: "released"}[row.verdict];
+  const box = el("div", {class: "line", id: "line-" + row.line},
+    el("div", {class: "row"}, el("strong", {}, NAMES[row.line]), el("span", {class: "word " + word}, word),
+      row.verdict === "released" ? el("span", {class: "soft"}, `in version ${row.released_in}`) : null));
+  const says = row.bill_says_cents === null ? "no bill" : money(row.bill_says_cents);
+  const fact = (label, node) => el("div", {}, el("span", {}, label), node);
+  box.append(el("div", {class: "facts"},
+    fact("Asked, 10% kept back", figure(money(row.payable), row.asked)),
+    row.verdict === "released" ? null : fact("The bill says", figure(says, row.bill)),
+    row.verdict === "released" ? null : fact("The inspector saw", figure(row.seen, row.seen_at))));
+  for (const reason of row.reasons) {
+    box.append(el("p", {class: "why"}, reason.figure ? figure(reason.text, reason.figure) : reason.text),
+      el("p", {class: "soft"}, `Ask ${reason.who}: ${reason.question}`));
+  }
+  return box;
+}
+
+function render() {
+  const r = state.result;
+  $("result").hidden = $("change").hidden = !r;
+  $("check").disabled = !!r;
+  $("check").textContent = r ? "Checked: see below" : "Check this request";
+  $("record").replaceChildren(...(state.record.length ? state.record.map(e => el("tr", {},
+    el("td", {}, e.who), el("td", {}, e.at), el("td", {}, e.what), el("td", {}, String(e.version)),
+    el("td", {class: "num"}, e.cents === null ? "" : money(e.cents)))) : [el("tr", {}, el("td", {colspan: "5"}, "Nothing yet."))]));
+  if (!r) { $("both").replaceChildren(); return; }
+  $("sentence").textContent = r.sentence;
+  $("moved").textContent = r.moved;
+  $("moved").hidden = !r.moved;
+  $("readline").textContent = `Version ${state.version}. Papers read: ${r.reading.papers}. Read twice: ${r.reading.twice}. Given to a person: ${r.reading.person}. Readings are recorded.`;
+  $("lines").replaceChildren(...r.lines.map(lineBlock));
+  $("both").replaceChildren();
+  const held = r.lines.flatMap(l => l.reasons).find(x => x.compare);
+  if (held) bothBills(held.compare);
+  const pay = r.lines.filter(l => l.verdict === "pay");
+  const approved = state.released.some(x => x.version === state.version);
+  const total = pay.reduce((sum, l) => sum + l.payable, 0);
+  const many = ["", "the one", "the two", "the three", "the four", "all five"][pay.length];
+  $("approve").textContent = approved ? "Approved" : !pay.length ? "Nothing to approve" : `Approve ${many} line${pay.length === 1 ? "" : "s"}`;
+  $("approve").disabled = approved || !pay.length;
+  $("approveNote").textContent = approved ? `${money(total)} released on paper: no bank is connected.`
+    : !pay.length ? "There is no line marked pay to approve."
+    : "Nothing is released before a person approves. A held line cannot be approved from here.";
+  for (const input of $("choices").querySelectorAll("input")) input.checked = input.value === state.choice;
+}
+
+async function showCount() {
+  if (countData) return;
+  countData = await call("/api/count");
+  const c = countData, t = c.rows.tool, w = c.rows.worksheet;
+  const row = (name, x) => el("tr", {}, el("th", {}, name), el("td", {}, `${x.found} of ${c.faulted}`),
+    el("td", {}, `${x.held_for_nothing} of ${c.right}`), el("td", {}, `${x.papers} of ${c.papers}`));
+  const table = (head, rows) => el("div", {class: "scroll"}, el("table", {}, el("thead", {}, el("tr", {}, ...head.map(h => el("th", {}, h)))), el("tbody", {}, ...rows)));
+  $("count").replaceChildren(
+    el("p", {class: "soft"}, `${c.requests} made-up requests, ${c.papers} papers, four bill layouts, some badly scanned. ${c.faulted} have one planted fault, ${c.right} are right but odd. Seed ${c.seed}.`),
+    table(["", "Faults found", "Right requests held for nothing", "Papers a person had to read"], [row("The usual worksheet", w), row("With this tool", t)]),
+    el("p", {}, `Missed by the tool: ${c.misses.length ? c.misses.map(m => `${m.id}, ${FAULTS[m.fault].toLowerCase()}`).join("; ") : "none of the planted faults"}. Needless holds: ${c.needless.length ? c.needless.map(n => `${n.id}, ${NAMES[n.line].toLowerCase()}: ${n.why}`).join("; ") : "none"}.`),
+    el("p", {}, `In so small a test up to about ${c.could_slip} of 100 such faults could still slip through.`),
+    el("p", {}, `One real miss, outside the eight kinds: the same bill sent again with its last day of work moved by one day. Run just now, that line says "${c.outside.verdict}".`),
+    el("p", {class: "soft"}, `The worksheet asks: do the bills add up to the request, is each line within its budget, is a waiver there, is the inspector's visit recent. Papers a person reads with the tool: the bills of held lines and any paper read twice without success.`),
+    table(["Planted fault", "Planted", "Tool", "Worksheet"], Object.entries(c.by_kind).map(([k, x]) => el("tr", {}, el("td", {}, FAULTS[k]), el("td", {}, String(x.planted)), el("td", {}, String(x.tool)), el("td", {}, String(x.worksheet))))),
+    el("p", {class: "soft"}, `Measured now: the checks took ${c.check_seconds} seconds for all ${c.requests} requests. The recorded readings took ${Math.round(c.reading_seconds)} seconds in total when they were made.`));
+  $("time").hidden = false;
+  timeLine();
+}
+function timeLine() {
+  const c = countData, val = id => Math.max(0, Number($(id).value) || 0);
+  const hand = c.requests * val("mHand"), tool = c.requests * val("mTool") + c.held_requests * val("mHeld");
+  const diff = Math.round(Math.abs(hand - tool) / 60 * 10) / 10;
+  $("timeLine").textContent = `For these ${c.requests} requests, assumed: ${hand} minutes by hand, ${tool} with the tool (${c.held_requests} held). The assumed ${tool <= hand ? "saving" : "extra time"} is ${diff} hours.`;
+}
+
+const TOUR = [
+  ["check", "Step 1 of 4. Press Check this request. Each budget line gets pay or hold."],
+  ["line-plumbing", "Step 2 of 4. The plumbing is held. Below the lines, both bills are shown."],
+  ["change", "Step 3 of 4. Choose The same bill with a new number, then press Check this paper."],
+  ["approve", "Step 4 of 4. Press Approve the four lines. Nothing was released before."],
+];
+function tour(step) {
+  document.querySelectorAll(".lit").forEach(n => n.classList.remove("lit"));
+  tourAt = step;
+  $("tour").hidden = step < 0;
+  if (step < 0) return;
+  $("tourText").textContent = TOUR[step][1];
+  $("tourNext").textContent = step === TOUR.length - 1 ? "Finish" : "Next";
+  const target = $(TOUR[step][0]);
+  if (target && target.offsetParent) { target.classList.add("lit"); target.scrollIntoView({block: "center", behavior: "smooth"}); }
+}
+
+$("check").onclick = () => act("/api/check", {});
+$("reset").onclick = async () => { if (await act("/api/reset", {})) { tour(-1); $("choices").reset(); $("countBox").open = false; for (const [id, v] of [["mHand", 45], ["mTool", 6], ["mHeld", 15]]) $(id).value = v; if (countData) timeLine(); window.scrollTo(0, 0); } };
+$("send").onclick = () => {
+  const picked = $("choices").querySelector("input:checked");
+  if (!picked) { $("error").textContent = "Choose one of the three papers first."; $("error").scrollIntoView({block: "nearest"}); return; }
+  if (picked.value === state.choice) { $("error").textContent = "That paper is the one just checked. Choose another."; $("error").scrollIntoView({block: "nearest"}); return; }
+  act("/api/paper", {choice: picked.value}).then(ok => ok && $("result").scrollIntoView({behavior: "smooth"}));
+};
+$("approve").onclick = () => act("/api/approve", {version: state.version, lines: state.result.lines.filter(l => l.verdict === "pay").map(l => l.line)});
+$("countBox").ontoggle = () => { if ($("countBox").open) showCount().catch(e => { $("count").textContent = e.message; }); };
+for (const id of ["mHand", "mTool", "mHeld"]) $(id).oninput = () => countData && timeLine();
+$("tourStart").onclick = async () => {
+  if (state && state.result && !(await act("/api/reset", {}))) return;
+  $("choices").reset();
+  tour(0);
+};
+$("tourEnd").onclick = () => tour(-1);
+$("tourNext").onclick = async () => {
+  if (tourAt === TOUR.length - 1) return tour(-1);
+  if (!state.result && !(await act("/api/check", {}))) return;
+  tour(tourAt + 1);
+};
+
+(async () => {
+  try {
+    start = await call("/api/start");
+    $("asked").replaceChildren(...start.lines.map(l => el("tr", {}, el("td", {}, NAMES[l.line]), el("td", {class: "num"}, money(l.payable)))));
+    $("choices").replaceChildren(...Object.entries(start.choices).map(([value, label]) => el("label", {class: "choice"}, el("input", {type: "radio", name: "choice", value}), " " + label)));
+    $("papers").replaceChildren(...start.papers.map(p => el("button", {class: "plain", type: "button", onclick: () => openPaper(p.id)}, p.title)));
+    $("readby").textContent = `Papers were read by a Claude model (${start.model_name}) on ${start.recorded}. These are recorded readings; no model runs on this page. The model reads; code does every sum and verdict.`;
+    state = await call("/api/state");
+    render();
+  } catch (e) { $("error").textContent = e.message; }
+})();
+</script>
+</body>
+</html>
