@@ -42,7 +42,7 @@ async function follow(token, setting) {
         : "Starting your rush.";
     } else {
       $("status").textContent = `Running "${NAMES[setting]}": ${state.received} applications received, ` +
-        `${state.confirmed} confirmed.`;
+        `${state.confirmed} confirmed. The buttons wait until this run ends.`;
     }
     await pause(600);
   }
@@ -253,6 +253,8 @@ $("reset").addEventListener("click", reset);
 $("tour-start").addEventListener("click", () => tour(0));
 $("tour-next").addEventListener("click", () => tour(step + 1));
 $("tour-close").addEventListener("click", () => tour(-1));
+
+call("/api/info").then((info) => { $("wait").textContent = info.text_service_seconds; });
 
 // A reload keeps this visitor's own answers.
 (async () => {

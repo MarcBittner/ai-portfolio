@@ -21,7 +21,7 @@ from .cleanup import forget
 from .db import district_tx
 from .models import Application, Pupil, Run
 from .names import BIG, FIRST, LAST, NUMBERS
-from .queues import PENDING, redis, waiting_key
+from .queues import ALL_QUEUES, PENDING, redis, waiting_key
 
 log = logging.getLogger("conductor")
 KEEP = timedelta(hours=1)
@@ -57,7 +57,8 @@ def confirmed(run):
 def execute(run, port):
     # A third worker left from the last run would give this one a head start.
     wait_for(lambda: not redis().exists("scale:running"), time.time() + 30, "the third worker did not stop")
-    redis().delete("scale:events", *[waiting_key(n) for n in NUMBERS])
+    # Nothing of an earlier run that failed may still wait in a line.
+    redis().delete("scale:events", *ALL_QUEUES, *[waiting_key(n) for n in NUMBERS])
     seed_pupils(run.id)
     sends = rush.plan()
     keys = {n: district_key(n, run.id, run.setting) for n in NUMBERS}
@@ -88,7 +89,6 @@ def execute(run, port):
     result = results.build(run.id, run.setting, started, sends, sent, events)
     result["ways"] = found["ways"]
     result["run_seconds"] = round(time.time() - started, 1)
-    ways.forget_copy(run.id)
     return result
 
 
@@ -121,6 +121,9 @@ def main():
         except Exception:
             log.exception("run failed")
             Run.objects.filter(id=run.id).update(status="failed")
+        finally:
+            # The copy without protection never outlives its run.
+            ways.forget_copy(run.id)
         redis().delete("runs:now")
 
 

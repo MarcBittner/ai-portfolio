@@ -12,8 +12,9 @@ from . import audit, limits, pricing
 from .cleanup import forget
 from .db import district_tx
 from .models import Application, Run
-from .names import DISTRICTS, NUMBERS
+from .names import NUMBERS
 from .queues import PENDING, SETTINGS, redis
+from .tasks import TEXT_SERVICE_SECONDS
 
 STATIC = Path(__file__).with_name("static")
 TYPES = {"app.js": "text/javascript", "style.css": "text/css"}
@@ -43,7 +44,7 @@ def health(request):
 
 
 def info(request):
-    return JsonResponse({"districts": list(DISTRICTS), "price": pricing.summary()})
+    return JsonResponse({"text_service_seconds": TEXT_SERVICE_SECONDS})
 
 
 def _body(request):
