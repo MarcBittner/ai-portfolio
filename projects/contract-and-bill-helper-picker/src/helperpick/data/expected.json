@@ -3,6 +3,7 @@
   "patterns": [
    "\\b12\\s*(%|percent)"
   ],
+  "say": "12 percent",
   "places": [
    "AM2-2"
   ]
@@ -11,6 +12,7 @@
   "patterns": [
    "\\b8\\s*(%|percent)"
   ],
+  "say": "8 percent",
   "places": [
    "RA-5"
   ]
@@ -19,6 +21,7 @@
   "patterns": [
    "\\b15\\s*(%|percent)"
   ],
+  "say": "15 percent",
   "places": [
    "AM3-3"
   ]
@@ -27,6 +30,7 @@
   "patterns": [
    "^\\W*no\\b"
   ],
+  "say": "No",
   "places": [
    "RA-8",
    "AM2-4",
@@ -37,6 +41,7 @@
   "patterns": [
    "\\b60\\b"
   ],
+  "say": "60 days",
   "places": [
    "RA-15"
   ]
@@ -45,6 +50,7 @@
   "patterns": [
    "\\b45\\b"
   ],
+  "say": "45 days",
   "places": [
    "AM2-5"
   ]
@@ -53,6 +59,7 @@
   "patterns": [
    "\\b90\\s*days"
   ],
+  "say": "90 days",
   "places": [
    "RA-4"
   ]
@@ -61,6 +68,7 @@
   "patterns": [
    "\\b7\\s*(%|percent)"
   ],
+  "say": "7 percent",
   "places": [
    "AM1-2"
   ]
@@ -69,6 +77,7 @@
   "patterns": [
    "\\b(1|one)\\s*hour"
   ],
+  "say": "Within 1 hour",
   "places": [
    "SP-4"
   ]
@@ -77,6 +86,7 @@
   "patterns": [
    "\\b35\\s*days"
   ],
+  "say": "35 days",
   "places": [
    "BK-3"
   ]
@@ -85,6 +95,7 @@
   "patterns": [
    "\\b72\\b"
   ],
+  "say": "72 hours",
   "places": [
    "DA-5"
   ]
@@ -93,6 +104,7 @@
   "patterns": [
    "30(th)? sep(tember)?,? 2026|sep(tember)? 30(th)?,? 2026|2026-09-30"
   ],
+  "say": "30 September 2026",
   "places": [
    "TL-2"
   ]
@@ -101,6 +113,7 @@
   "patterns": [
    "\\b900(\\.00)?\\b"
   ],
+  "say": "900 US dollars",
   "places": [
    "SP-2"
   ]
@@ -117,6 +130,7 @@
   "patterns": [
    "\\b12\\s*(%|percent)"
   ],
+  "say": "12 percent of the unused value",
   "places": [
    "AM1-6"
   ]
@@ -356,6 +370,7 @@
   "patterns": [
    "\\b(3|three)\\b"
   ],
+  "say": "3 invoices",
   "places": [
    "AM2-2",
    "INV-07",

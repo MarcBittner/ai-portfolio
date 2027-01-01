@@ -119,6 +119,11 @@ QUESTIONS = [
      value(r"\b(3|three)\b"), ["AM2-2", "INV-07", "INV-08", "INV-09"]),
 ]
 
+# What the page shows as the right answer where it is words; amounts and yes or no are shown from the fields above.
+SAY = {"C1": "12 percent", "C2": "8 percent", "C3": "15 percent", "C4": "No", "C5": "60 days", "C6": "45 days", "C7": "90 days", "C8": "7 percent",
+       "C9": "Within 1 hour", "C10": "35 days", "C11": "72 hours", "C12": "30 September 2026", "C13": "900 US dollars", "C16": "12 percent of the unused value",
+       "B16": "3 invoices"}
+
 MENU = ["B1", "C1", "C5", "F1", "F7", "F8", "B8", "B11"]
 
 
@@ -126,7 +131,7 @@ def main():
     data = ROOT / "src" / "helperpick" / "data"
     data.mkdir(exist_ok=True)
     questions = {"menu": MENU, "questions": [{"id": i, "group": g, "text": q} for i, g, q, _, _ in QUESTIONS]}
-    expected = {i: {**e, "places": p} for i, _, _, e, p in QUESTIONS}
+    expected = {i: {**e, **({"say": SAY[i]} if i in SAY else {}), "places": p} for i, _, _, e, p in QUESTIONS}
     (data / "questions.json").write_text(json.dumps(questions, indent=1) + "\n")
     (data / "expected.json").write_text(json.dumps(expected, indent=1) + "\n")
 
