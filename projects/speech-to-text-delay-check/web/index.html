@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speech to text: is the smaller model quick enough?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>Can a smaller speech model get talk into text fast enough?</h1>
+  <p>A speech model turns talk into text. Here the full model meets a copy shrunk to smaller numbers (8-bit), measured on an ordinary processor, with no graphics card.</p>
+</header>
+
+<form id="ask">
+  <fieldset id="speakers">
+    <legend>In: people who stop speaking at the same moment</legend>
+    <label><input type="radio" name="speakers" value="1"><span>1</span></label>
+    <label><input type="radio" name="speakers" value="2"><span>2</span></label>
+    <label><input type="radio" name="speakers" value="4" checked><span>4</span></label>
+    <label><input type="radio" name="speakers" value="8"><span>8</span></label>
+  </fieldset>
+  <div id="limitbox">
+    <label for="limit">and the longest wait for their text: <output id="limitout"></output></label>
+    <input type="range" id="limit" min="300" max="5000" step="100" value="1000">
+  </div>
+  <p class="out">Out: which of four ways is quick enough, how long people wait, and what it writes wrong.</p>
+  <button id="go" type="submit">Find the way to serve it</button>
+  <p class="minor">
+    <button type="button" id="tourstart" class="link">Show me around</button>
+    <button type="button" id="startover" class="link">Reset sample data</button>
+  </p>
+</form>
+
+<p id="error" role="alert" hidden></p>
+
+<section id="answer" hidden aria-live="polite">
+  <h2 id="headline"></h2>
+  <div class="scroll">
+    <table id="ways">
+      <thead><tr><th>Way to serve</th><th>Wait, slowest in 100</th><th>Typical wait</th><th>Wrong words in 100</th><th>Size, MB</th><th>In time?</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="note" id="samples"></p>
+  <ul id="findings"></ul>
+  <p class="note">Wait: from the moment a speaker stops until their text is ready. In batches: the sentences are worked on together, once all have arrived.</p>
+
+  <div id="listen">
+    <h3>Hear ten of the recordings</h3>
+    <p class="note">Text is tidied before words are compared (lower case, no punctuation). <mark class="wrong">wrong</mark> <mark class="extra">extra</mark> <del>missing</del></p>
+    <ol id="clips"></ol>
+  </div>
+
+  <div id="how">
+    <h3>How it was measured</h3>
+    <ul id="method"></ul>
+  </div>
+</section>
+</main>
+
+<aside id="tour" hidden aria-label="Tour">
+  <p id="tourtext"></p>
+  <button type="button" id="tournext"></button>
+</aside>
+<script src="app.js"></script>
+</body>
+</html>
