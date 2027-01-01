@@ -29,6 +29,8 @@ export function yes(s: Session, proposalId: number, who = "lead") {
   return decide(s, { proposalId, yes: true, with: v.with, versions, who });
 }
 
+export const versionOf = (s: Session, itemId: number) => s.items[itemId - 1].version;
+
 export function hand(s: Session, itemId: number, field: Field, to: number | string, who = "lead") {
   return edit(s, { itemId, field, to, version: s.items[itemId - 1].version, who });
 }

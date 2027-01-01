@@ -1,5 +1,5 @@
 import { MONTHS, samplePlan, type Field, type Item, type Month } from "./data";
-import { applyChange, checkChange, newProblems, verdict, type Proposal } from "./rules";
+import { applyChange, checkChange, newProblems, sameValues, verdict, type Proposal } from "./rules";
 
 export type Who = "lead" | "pricing";
 export type Status = "waiting" | "yes" | "no" | "closed";
@@ -43,10 +43,11 @@ function log(s: Session, who: string, text: string) {
 export const newSession = (): Session => ({ items: samplePlan(), request: null, record: [], seq: 0, hand: {} });
 
 export function startRequest(s: Session, r: NewRequest): void {
-  if (JSON.stringify(s.items) !== JSON.stringify(samplePlan())) {
+  if (!sameValues(s.items, samplePlan())) {
     log(s, "Program", "Put the sample plan back for a new request.");
   }
-  s.items = samplePlan();
+  // Versions only go up, so a yes given for the plan before this request is still refused.
+  s.items = samplePlan().map((i) => ({ ...i, version: s.items[i.id - 1].version + 1 }));
   s.hand = {};
   s.request = {
     ...r, applied: [], undone: false,

@@ -74,6 +74,9 @@ function checkValue(items: Item[], c: Change): string | null {
   return item[c.field] === c.to ? `Item ${item.id} already has that ${c.field}.` : null;
 }
 
+export const sameValues = (a: Item[], b: Item[]) =>
+  JSON.stringify(a.map((i) => ({ ...i, version: 0 }))) === JSON.stringify(b.map((i) => ({ ...i, version: 0 })));
+
 export function applyChange(items: Item[], c: Change): Item[] {
   return items.map((i) => (i.id === c.itemId ? { ...i, [c.field]: c.to, version: i.version + 1 } : i));
 }

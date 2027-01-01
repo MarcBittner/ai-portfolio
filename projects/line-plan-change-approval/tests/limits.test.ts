@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { samplePlan } from "../src/domain/data";
 import { checkChange } from "../src/domain/rules";
 import { decide, edit } from "../src/domain/session";
-import { hand, offWool, prop, started, yes } from "./helpers";
+import { hand, offWool, prop, started, versionOf, yes } from "./helpers";
 
 describe("limits held by the program", () => {
   const plan = samplePlan();
@@ -23,10 +23,11 @@ describe("limits held by the program", () => {
 
   it("refuses a yes given for an older version of an item", () => {
     const s = started([prop(1, 13, "price", 79)]);
+    const seen = versionOf(s, 13);
     hand(s, 13, "month", 3);
-    expect(decide(s, { proposalId: 1, yes: true, with: [], versions: { 13: 1 }, who: "lead" }))
+    expect(decide(s, { proposalId: 1, yes: true, with: [], versions: { 13: seen }, who: "lead" }))
       .toMatchObject({ ok: false, status: 409 });
-    expect(edit(s, { itemId: 13, field: "price", to: 89, version: 1, who: "lead" })).toMatchObject({ ok: false, status: 409 });
+    expect(edit(s, { itemId: 13, field: "price", to: 89, version: seen, who: "lead" })).toMatchObject({ ok: false, status: 409 });
     expect(yes(s, 1)).toEqual({ ok: true });
   });
 
@@ -39,10 +40,11 @@ describe("limits held by the program", () => {
 
   it("does a yes once when it is pressed twice", () => {
     const s = started([prop(1, 13, "price", 79)]);
-    const d = { proposalId: 1, yes: true, with: [], versions: { 13: 1 }, who: "lead" };
+    const before = versionOf(s, 13);
+    const d = { proposalId: 1, yes: true, with: [], versions: { 13: before }, who: "lead" };
     expect(decide(s, d)).toEqual({ ok: true });
     expect(decide(s, d)).toMatchObject({ ok: false, status: 409 });
-    expect(s.items[12].version).toBe(2);
+    expect(versionOf(s, 13)).toBe(before + 1);
   });
 
   it("lets the pricing colleague say yes to prices only", () => {

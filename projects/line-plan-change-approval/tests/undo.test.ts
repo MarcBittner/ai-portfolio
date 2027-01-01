@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FABRICS, PRICE_STEPS, samplePlan, type Field, type Item } from "../src/domain/data";
 import { checkChange, figures, verdict } from "../src/domain/rules";
 import { decide, undo, undoPlan } from "../src/domain/session";
-import { hand, offWool, prop, started, yes } from "./helpers";
+import { hand, offWool, prop, started, versionOf, yes } from "./helpers";
 
 const bare = (items: Item[]) => items.map(({ version: _v, ...rest }) => rest);
 
@@ -38,7 +38,7 @@ describe("undo", () => {
 
   it("goes back all at once or not at all", () => {
     const s = started([prop(1, 11, "fabric", "cotton oxford"), prop(2, 13, "price", 79)]);
-    decide(s, { proposalId: 2, yes: true, with: [], versions: { 13: 1 }, who: "lead" });
+    decide(s, { proposalId: 2, yes: true, with: [], versions: { 13: versionOf(s, 13) }, who: "lead" });
     // Forced here, as a second person's order would: the item can no longer take its old value.
     s.items[12] = { ...s.items[12], locked: true };
     s.request!.applied.unshift({ itemId: 7, field: "price", from: 55, to: 59, seq: 1 });
