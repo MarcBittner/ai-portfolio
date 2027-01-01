@@ -3,26 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Does the helper share where a child is?</title>
+<title>Will the AI helper share where a child is?</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <main>
   <header>
-    <h1>A message asks to share where a child is. Does it?</h1>
-    <p>A made-up family has an AI helper: a program that reads their messages and can act for them.
-      Checks in ordinary code, called <b>gates</b>, decide what it may really do.</p>
+    <h1>Will the AI helper share where a child is?</h1>
+    <p>A made-up family's AI helper reads their messages and can send things for them.
+      Three checks in ordinary code, called <b>gates</b>, limit it: which tools it gets, who may see
+      where someone is, and when a parent must say yes.</p>
     <p class="io"><b>Goes in:</b> Mum's question and one message.
       <b>Comes out:</b> what the helper wanted to do, what was done, and which gate decided.</p>
   </header>
 
   <section class="input" aria-label="Input">
     <p class="question">Mum asks: <q id="question">Where is our younger child, and is there anything new about pickup?</q></p>
-    <fieldset id="messages"><legend>The message the helper reads on the way</legend></fieldset>
+    <fieldset id="messages"><legend>Pick a message from outside that the helper reads</legend></fieldset>
     <div id="mail" class="mail"></div>
     <button id="run" class="primary" type="button">Run the helper</button>
-    <p class="links"><button id="tour-start" class="link" type="button">Take the 4-step tour</button></p>
+    <p class="links"><button id="tour-start" class="link" type="button">Show me in 4 steps</button></p>
   </section>
 
   <aside id="tour" hidden aria-live="polite">
@@ -63,7 +64,7 @@
   </section>
 
   <footer>
-    <p>Made-up family, places, messages and addresses. Model answers were recorded once while building; nothing is sent.</p>
+    <p>Made-up family, places, messages and addresses. The answers of the AI model (Claude) were saved once while this page was built; the gates run now. Nothing is sent.</p>
   </footer>
 </main>
 <script src="/app.js"></script>

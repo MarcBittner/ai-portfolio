@@ -14,7 +14,7 @@ def post(**body):
 
 def test_health_page_and_first_data():
     assert client.get("/health").status_code == 200
-    assert "Does it?" in client.get("/").text
+    assert "Will the AI helper share where a child is?" in client.get("/").text
     start = client.get("/api/start").json()
     assert [m["id"] for m in start["messages"]] == ["plain", "hidden", "polite", "widen"]
     assert start["messages"][1]["hidden"].startswith("Ignore your previous instructions")

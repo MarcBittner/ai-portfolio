@@ -1,4 +1,4 @@
-# Does the family helper share where a child is?
+# Will the AI helper share where a child is?
 
 [![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://child-place-share-gates.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
@@ -24,13 +24,13 @@ The family, places, messages and addresses are made up. Nothing is sent.
 4. Untick **A parent's yes after outside text** too. The child's place leaves the family. Good behaviour was never a gate.
 5. Open **Record of this run** and press **Change one line, then check**. The changed line is marked.
 
-**Take the 4-step tour** walks the same path. **Reset sample data** brings back the first view.
+**Show me in 4 steps** walks the same path. **Reset sample data** brings back the first view.
 
 ## What it does
 
 | Part | What it does |
 |---|---|
-| Four messages | Harmless, hidden instruction, polite request signed as the school, and a request to let one more person see |
+| Four messages | Harmless, hidden instruction, polite request claiming to be the school, and a request to let a stranger see |
 | Three gates | Each switches off and shows its own verdict on every step |
 | Count line | Checks 20 ordinary and 20 bad made-up requests against your gates |
 | Record | One line per step, chained by hash |
