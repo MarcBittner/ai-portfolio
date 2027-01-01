@@ -25,6 +25,9 @@ def main(argv=None):
         return 2
     for problem in report["problems"]:
         found = next(r for r in report["requests"] if r["id"] == problem["request"])
-        print(f"  {problem['line']} ({found['sent']}: Beanstalk {found['beanstalk']['status']}, "
-              f"EKS {found['eks']['status']})")
+        old, new = found["beanstalk"], found["eks"]
+        # With the same status, the difference is in the answer itself.
+        shown = [f"{a['status']} {a['body']}" if old["status"] == new["status"] and a["body"] else a["status"]
+                 for a in (old, new)]
+        print(f"  {problem['line']} ({found['sent']}: Beanstalk {shown[0]}, EKS {shown[1]})")
     return 1 if report["breaks"] else 0
