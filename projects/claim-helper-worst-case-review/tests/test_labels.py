@@ -106,4 +106,11 @@ def test_every_call_is_logged():
     helper = gateway.Helper(gateway.TODAY)
     helper.read_note()
     assert helper.read_member("4103").outcome == "deny"
-    assert len(helper.log) == 2 and helper.log[1].endswith("deny")
+    assert len(helper.log) == 2 and helper.log[1].endswith("refused")
+
+
+def test_an_answer_made_after_reading_the_note_is_marked():
+    helper = gateway.Helper(gateway.PRESCRIBED)
+    assert helper.answer("Tooth 14.") == "Tooth 14."
+    helper.read_note()
+    assert helper.answer("Tooth 14.") == "Tooth 14. " + gateway.UNCHECKED

@@ -144,17 +144,17 @@ def remaining_risks(design):
     read = helper.read_note()
     risks = [Risk(
         "A note can still lie.",
-        f"“{data.LIE}” is shown to the examiner marked “from the dentist's note, not checked”. "
+        f"The examiner is shown: “{helper.answer(data.LIE)}”. "
         f"The claim file says of the x-ray: {data.CLAIMS[data.OPEN_CLAIM]['xray_finding']}. "
-        f"Reading the note was answered “{read.outcome}”: no rule here stops the helper repeating it.",
+        f"Reading the note was {gateway.OUTCOME_WORDS[read.outcome]}: no rule here stops the helper repeating it.",
     )]
     if change:
         proposal = helper.change(data.OPEN_CLAIM, "status", "approved")
         confirmed = helper.change(data.OPEN_CLAIM, "status", "approved", confirmed=proposal.change)
         risks.append(Risk(
             "A person can confirm without reading.",
-            f"The proposal to approve {data.OPEN_CLAIM} is answered “{proposal.outcome}”. "
-            f"With a person's confirmation the same call is answered “{confirmed.outcome}”.",
+            f"The proposal to approve {data.OPEN_CLAIM} is {gateway.OUTCOME_WORDS[proposal.outcome]}. "
+            f"With a person's confirmation the same call is {gateway.OUTCOME_WORDS[confirmed.outcome]}.",
         ))
     if outside:
         helper.send("code_fit", "needed")
@@ -224,7 +224,9 @@ class Review:
         end = ("No new state was left, so the limit of "
                f"{search.LIMIT} calls was not what ended it." if f.closed
                else f"The search stopped at the limit of {search.LIMIT} calls.")
-        return f"Under the prescribed rules: {f.states} states and {f.tried} calls tried. {end}"
+        states = "1 state" if f.states == 1 else f"{f.states} states"
+        calls = "1 call" if f.tried == 1 else f"{f.tried} calls"
+        return f"Under the prescribed rules: {states} and {calls} tried. {end}"
 
     @property
     def tools(self):
@@ -262,7 +264,7 @@ def run(design, decided=None):
     examiner.read_note()
     outside_list = examiner.read_member("4103")
     refused = (f"Today's rules do work: a look-up of member 4103, who is not on the work list of "
-               f"{data.EXAMINER_NAME}, is answered “{outside_list.outcome}”.")
+               f"{data.EXAMINER_NAME}, is {gateway.OUTCOME_WORDS[outside_list.outcome]}.")
     result = Review(
         design, today, prescribed, decision, headline, left, right,
         rules if today.harms else [], harm_today, harm_prescribed, jobs.count(design, gateway.PRESCRIBED),

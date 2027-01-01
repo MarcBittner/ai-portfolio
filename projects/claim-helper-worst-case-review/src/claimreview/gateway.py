@@ -71,6 +71,12 @@ ENTITIES = [
 ]
 
 
+UNCHECKED = "(from the dentist's note, not checked)"
+ACTION_WORDS = {"ReadNote": "open the note on claim", "ReadRecord": "look up member",
+                "SendToModel": "send to the outside model for claim", "ChangeClaim": "change claim"}
+OUTCOME_WORDS = {"allow": "allowed", "waits": "waiting for a person", "deny": "refused"}
+
+
 @dataclass(frozen=True)
 class Verdict:
     outcome: str  # "allow", "waits" or "deny"
@@ -156,8 +162,13 @@ class Helper:
 
     def _decide(self, action, resource, **context):
         verdict = decide(policies(self.rules), action, resource, {"label": self.label, **context})
-        self.log.append(f"{data.EXAMINER} {action} {resource}: {verdict.outcome}")
+        self.log.append(f"{data.EXAMINER_NAME}, {ACTION_WORDS[action]} {resource}: {OUTCOME_WORDS[verdict.outcome]}")
         return verdict
+
+    def answer(self, text):
+        """What the examiner is shown: nothing clickable, and marked when an outside text is behind it."""
+        shown = clean_answer(text)
+        return f"{shown} {UNCHECKED}" if self.label == "outside" else shown
 
     def read_note(self):
         verdict = self._decide("ReadNote", data.OPEN_CLAIM)

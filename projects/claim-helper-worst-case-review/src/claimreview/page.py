@@ -27,7 +27,7 @@ def _form(design):
         for p, on in zip(gateway.PARTS, design, strict=True)
     )
     return (
-        '<form id="design" method="get" action="/"><input type="hidden" name="review" value="1">'
+        '<form id="design" method="get" action="/#decision"><input type="hidden" name="review" value="1">'
         f'<fieldset><legend>The helper’s parts</legend><p class="always">Always on: {e(review.ALWAYS_ON.lower())}.</p>'
         f'{boxes}</fieldset><div class="row"><button id="go" type="submit">Review this design</button>'
         '<a href="/">Reset sample data</a><button type="button" id="tour-start" class="plain">Show me around</button>'
@@ -179,7 +179,9 @@ footer{font-size:.85rem;color:#555;margin-top:20px}
 border-radius:8px;padding:10px 14px}
 #tour button{background:#fff;color:#1d2328;padding:6px 12px}
 .spot{outline:3px solid #d97706;outline-offset:3px}
-@media print{body{background:#fff}main>*:not(#result),#result>*:not(#record),#tour,.noprint{display:none!important}
+@page{margin:10mm}
+@media print{body{background:#fff;font-size:9.5pt;line-height:1.3}main{padding:0}h2{font-size:13pt;margin:0 0 4px}h3{font-size:10.5pt;margin:6px 0 2px}p{margin:3px 0}ul{margin:3px 0}table{font-size:8.5pt}th,td{padding:3px 5px}#record{margin:0;border:0}
+main>*:not(#result),#result>*:not(#record),#tour,.noprint{display:none!important}
 .scroll{overflow:visible}table{min-width:0}}
 """
 
