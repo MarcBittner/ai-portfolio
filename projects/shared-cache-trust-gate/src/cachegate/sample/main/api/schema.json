@@ -1,0 +1,4 @@
+{
+  "chat": ["model", "messages", "max_tokens"],
+  "embed": ["model", "input"]
+}

@@ -1,0 +1,4 @@
+{
+  "max_batch_tokens": 32768,
+  "max_wait_ms": 12
+}

@@ -1,0 +1,4 @@
+{
+  "main": {"REGION": "us-east", "CI": "true"},
+  "change": {"REGION": "us-east", "CI": "true"}
+}

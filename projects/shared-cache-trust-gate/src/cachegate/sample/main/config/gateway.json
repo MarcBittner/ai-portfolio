@@ -1,0 +1,5 @@
+{
+  "listen_port": 8443,
+  "kv_cache_mb": 4096,
+  "kb_per_token": 160
+}
