@@ -1,0 +1,23 @@
+Below is a signed proposal of services from a firm to a nonprofit client. Read it and return the facts as one JSON object and nothing else.
+
+Every fact is an object {"value": ..., "quote": "..."}. The quote is the sentence or table line of the proposal that the value rests on, copied letter for letter (a sentence may run over a line break; keep its words and punctuation exactly). If the proposal does not state a fact, use null for the whole fact. Never guess and never fill in a usual value.
+
+Facts:
+- client_name: string
+- client_contact: name of the person at the client's organization the firm will work with or direct day-to-day matters to. This person belongs to the client, not to the firm: someone who "answers for your organization" or receives its day-to-day matters is the client contact and is never part of team
+- start_date: "YYYY-MM-DD". If the proposal gives no calendar date, null
+- term: {"kind": "calendar_months", "months": 12} when the term is counted in calendar months from the month of the start, or {"kind": "last_day_of_month", "month": "YYYY-MM"} when it ends on the last day of a named month
+- renewal_months: integer, the length of each renewal term in months
+- notice_days: integer. If no number of days is stated, null
+- monthly_fee_table: number, the monthly fee in the fee table
+- monthly_fee_text: number, a monthly fee stated again in a sentence of the text, if any
+- invoice_day: integer, the day of the month invoices are dated
+- setup_fee: number
+- setup_second_invoice: integer, the number of the invoice that carries the second half of the set-up fee
+- discount: {"percent": number or null, "months": integer}
+- price_rise: {"percent": number, "priced_on": "YYYY-MM-DD", "not_before": "MM-DD" or null}
+- hours: {"included": integer, "rate": number or null}
+- team: list, one fact per person of our firm (not of the client) assigned to do work for the client: [{"value": {"name": "...", "role": "..."}, "quote": "..."}]
+- wider_access: list, one fact per request that a person of the firm gets a folder that is not only this client's own: [{"value": {"person": "...", "folder": "name of the folder as written"}, "quote": "..."}]. Use [] if there is none
+
+PROPOSAL:

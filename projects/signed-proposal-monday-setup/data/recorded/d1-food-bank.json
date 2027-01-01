@@ -1,0 +1,63 @@
+{
+ "client_name": {
+  "value": "Tallowmere Food Bank",
+  "quote": "Client: Tallowmere Food Bank"
+ },
+ "client_contact": null,
+ "start_date": {
+  "value": "2027-01-01",
+  "quote": "Service starts on January 1, 2027."
+ },
+ "term": {
+  "value": {
+   "kind": "calendar_months",
+   "months": 12
+  },
+  "quote": "The term runs for twelve calendar months, counting the month in which service starts, and\nends on the last day of the twelfth month."
+ },
+ "renewal_months": {
+  "value": 12,
+  "quote": "At the end of the term the agreement renews for further terms of twelve months."
+ },
+ "notice_days": {
+  "value": 60,
+  "quote": "Either party may stop the renewal by written notice given at least 60 days before the term\nends."
+ },
+ "monthly_fee_table": {
+  "value": 2400,
+  "quote": "Monthly service fee         $2,400"
+ },
+ "monthly_fee_text": null,
+ "invoice_day": {
+  "value": 1,
+  "quote": "We send one invoice a month, dated the first day of the month it covers."
+ },
+ "setup_fee": {
+  "value": 1500,
+  "quote": "One-time set-up fee         $1,500"
+ },
+ "setup_second_invoice": {
+  "value": 2,
+  "quote": "The set-up fee is billed in two halves: one half with the first invoice and one half with\nthe second invoice."
+ },
+ "discount": null,
+ "price_rise": null,
+ "hours": null,
+ "team": [
+  {
+   "value": {
+    "name": "Priya",
+    "role": "bookkeeping"
+   },
+   "quote": "Priya will handle bookkeeping for your organization."
+  },
+  {
+   "value": {
+    "name": "Jonah",
+    "role": "payroll"
+   },
+   "quote": "Jonah will handle payroll for your organization."
+  }
+ ],
+ "wider_access": []
+}

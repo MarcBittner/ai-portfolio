@@ -1,0 +1,53 @@
+{
+ "client_name": {
+  "value": "Foxglove Tenants Aid",
+  "quote": "Client: Foxglove Tenants Aid"
+ },
+ "client_contact": {
+  "value": "Faye Okonkwo",
+  "quote": "Faye Okonkwo is the person we will work with on your side."
+ },
+ "start_date": {
+  "value": "2027-02-01",
+  "quote": "The start date of this agreement is February 1, 2027."
+ },
+ "term": {
+  "value": {
+   "kind": "calendar_months",
+   "months": 12
+  },
+  "quote": "The term runs for twelve calendar months, counting the month in which service starts, and\nends on the last day of the twelfth month."
+ },
+ "renewal_months": {
+  "value": 12,
+  "quote": "At the end of the term the agreement renews for further terms of twelve months."
+ },
+ "notice_days": {
+  "value": 60,
+  "quote": "To avoid renewal, written notice must reach the other party no later than 60 days before the\nend of the term."
+ },
+ "monthly_fee_table": {
+  "value": 1400,
+  "quote": "Monthly service fee         $1,400"
+ },
+ "monthly_fee_text": null,
+ "invoice_day": {
+  "value": 1,
+  "quote": "Invoices are dated the first day of each month and cover that month."
+ },
+ "setup_fee": null,
+ "setup_second_invoice": null,
+ "discount": null,
+ "price_rise": null,
+ "hours": null,
+ "team": [
+  {
+   "value": {
+    "name": "Noor",
+    "role": "bookkeeping"
+   },
+   "quote": "Your bookkeeping work will be done by Noor."
+  }
+ ],
+ "wider_access": []
+}

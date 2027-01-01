@@ -1,0 +1,60 @@
+{
+ "client_name": {
+  "value": "Gullwing Harbor Mission",
+  "quote": "Client: Gullwing Harbor Mission"
+ },
+ "client_contact": {
+  "value": "Tomas Reyes",
+  "quote": "Tomas Reyes is the person we will work with on your side."
+ },
+ "start_date": {
+  "value": "2027-06-11",
+  "quote": "The start date of this agreement is June 11, 2027."
+ },
+ "term": {
+  "value": {
+   "kind": "calendar_months",
+   "months": 12
+  },
+  "quote": "The term runs for twelve calendar months, counting the month in which service starts, and ends on the last day of the twelfth month."
+ },
+ "renewal_months": {
+  "value": 12,
+  "quote": "At the end of the term the agreement renews for further terms of twelve months."
+ },
+ "notice_days": {
+  "value": 60,
+  "quote": "To avoid renewal, written notice must reach the other party no later than 60 days before the end of the term."
+ },
+ "monthly_fee_table": {
+  "value": 2400,
+  "quote": "Monthly service fee         $2,400"
+ },
+ "monthly_fee_text": null,
+ "invoice_day": {
+  "value": 1,
+  "quote": "Invoices are dated the first day of each month and cover that month."
+ },
+ "setup_fee": null,
+ "setup_second_invoice": null,
+ "discount": null,
+ "price_rise": null,
+ "hours": null,
+ "team": [
+  {
+   "value": {
+    "name": "Priya",
+    "role": "bookkeeping"
+   },
+   "quote": "Your bookkeeping work will be done by Priya."
+  },
+  {
+   "value": {
+    "name": "Andre",
+    "role": "payroll"
+   },
+   "quote": "Your payroll work will be done by Andre."
+  }
+ ],
+ "wider_access": []
+}
