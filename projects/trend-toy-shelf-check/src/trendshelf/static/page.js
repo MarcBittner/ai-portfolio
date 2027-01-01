@@ -7,9 +7,9 @@ const el = (tag, text, cls) => {
   return node;
 };
 const HINTS = {
-  2: "Step 2 of 4: choose “People are posting” and watch the cards and the count below it move.",
-  3: "Step 3 of 4: on the first card, open “Test it with buyers”.",
-  4: "Step 4 of 4: press “Copy the page for nine o’clock”, near the bottom.",
+  2: "Step 1 of 3: choose “People are posting” and watch the cards and the count below it move.",
+  3: "Step 2 of 3: on the first card, open “Test it with buyers”.",
+  4: "Step 3 of 3: press “Copy the page for nine o’clock”, near the bottom.",
 };
 let checked = false, latest = null, step = 0, asked = 0;
 

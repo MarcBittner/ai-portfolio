@@ -1,6 +1,6 @@
 # Which trends are worth making a toy for
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://trend-toy-shelf-check-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://trend-toy-shelf-check.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -10,7 +10,7 @@
 Whoever picks the next toys sees many trends. Some are only loud, and some are over before a toy
 reaches a shop. This page says which of 14 are worth a toy.
 
-**Live demo: [trend-toy-shelf-check-demo.tanglement.dev](https://trend-toy-shelf-check-demo.tanglement.dev)**
+**Live demo: [trend-toy-shelf-check.demo.tanglement.ai](https://trend-toy-shelf-check.demo.tanglement.ai)**
 
 The toy maker, trends, posts, searches, sales, costs and people are all made up.
 
@@ -39,8 +39,8 @@ The toy maker, trends, posts, searches, sales, costs and people are all made up.
 - **People are counted, not posts.** Near copies of one video count once. Accounts that only repost each other count as one. Declared paid and gifted posts are left out. An undeclared one is missed.
 - **Growth is compared fairly.** It is set against the whole site's growth and the same weeks a year before. Search figures are used only as a ratio to one steady word in the same request.
 - **A price cut is not demand.** Sales count only at normal price, with stock on the shelf, in stores that had the item before.
-- **Both mistakes are shown.** The limits come from 80 past trends, and every count from the other 80, replayed week by week with only what had arrived. With first sales the rule finds 13 of 22 sellers and wrongly lists 3. For 9 of those 13 a 24 week toy arrives late. Posting and searching barely differs from posting alone: 18 found, 34 wrong.
-- **The model only reads.** It sorts untagged posts and writes two sentences per card. Of 60 posts sorted by hand it put 58 under the right trend. Code rejects sentences with figures, unknown posts or safety claims. Code alone ranks the trends. Answers are recorded from a Claude model; with `LLM_GATEWAY_URL` set, a live one is tried first.
+- **Both mistakes are shown.** The limits come from 80 past trends, and every count from the other 80, replayed week by week with only what had arrived. With first sales the rule finds 13 of 22 sellers and wrongly lists 3. For 9 of those 13 a 24 week toy reaches the shelf after the extra sales have halved. Posting and searching barely differs from posting alone: 18 found, 34 wrong.
+- **The model only reads.** It sorts untagged posts and writes two sentences per card. Of 60 posts sorted by hand it put 57 under the right trend. Code rejects sentences with figures, unknown posts or safety claims. Code alone ranks the trends. Answers are recorded from a Claude model; with `LLM_GATEWAY_URL` set, a live one is tried first.
 
 The past trends are invented. The counts show that the method works as written, not how well it would do in a real market.
 
@@ -48,9 +48,9 @@ The past trends are invented. The counts show that the method works as written, 
 
 ## Who runs it this way
 
-These pages could not be opened directly while building. Each line rests on search excerpts of them.
+Each page was opened on 1 January 2027.
 
-- [Exploding Topics](https://explodingtopics.com/methodology): several kinds of source, reviewed by analysts.
+- [Exploding Topics](https://explodingtopics.com/methodology): a trend service that scores several kinds of source on growth, speed, seasonality and more, then has analysts review the top ones. This page adds the count of its own mistakes.
 - [Google Trends help](https://support.google.com/trends/answer/4365533?hl=en): figures are shares scaled 0 to 100, and low volume shows as 0.
 - [A published stopping rule](https://www.evanmiller.org/sequential-ab-testing.html): fix N first; a lead of twice the square root of N wins; at N in all, stop without a winner.
 - [CPSC](https://www.cpsc.gov/Business--Manufacturing/Business-Education/Toy-Safety): toys for children of 12 and under need an outside laboratory test.

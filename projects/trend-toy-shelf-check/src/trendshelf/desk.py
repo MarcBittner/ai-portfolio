@@ -316,8 +316,8 @@ class Desk:
                 f"{k['sold']} that later sold, put {k['wrong']} on the page that did not, and "
                 f"{ahead}.",
                 f"For {k['over_by_shelf_day']} of the {k['found']} found, a toy taking "
-                f"{self.settings['typical_weeks_to_shelf']} weeks would have reached the shelf "
-                "after the extra sales had fallen below half.")
+                f"{self.settings['typical_weeks_to_shelf']} weeks (the usual time) "
+                "would have reached the shelf after the extra sales had fallen below half.")
 
     def model_line(self):
         right = sum(self.placed.get(h["post"], "none") == h["trend"] for h in self.hand)
