@@ -9,8 +9,8 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
 A release that runs well in the commercial cloud can get stuck half-way into GovCloud. By then the database has changed,
-and the old release may no longer work on it. This page rehearses the promotion first. It shows where it would stop,
-whether the old release can come back from there, and how to change the release so it can.
+and the old release may no longer work on it. For the engineer who promotes it, this page rehearses the promotion first. It shows where it would stop,
+and how to make sure the old release can come back.
 
 **Live demo: [govcloud-rollback-rehearsal-demo.tanglement.dev](https://govcloud-rollback-rehearsal-demo.tanglement.dev)**
 
@@ -38,7 +38,7 @@ The product, releases, accounts, models and data are invented.
 
 ## How the AI is kept honest
 
-- **PostgreSQL judges the SQL, not the model.** The migration and the SQL of both releases run in a real PostgreSQL inside your browser. The limit: it knows only the statements and sample rows you give it.
+- **PostgreSQL judges the SQL, not the model.** The migration and the SQL of both releases run in a real PostgreSQL inside your browser. The limit: it knows only the statements and sample rows you give it. Without SQL of the old release, or without the image list of the destination, the answer stays HOLD.
 - **A model draft passes the same eight checks as the rules' version.** One lets both releases write, then compares the old and the new column row by row. Another compares the final tables with those of the original migration. A failed draft is dropped, and the page names the check. The limit: speed and locks on large tables are not tested.
 - **The screen says who wrote the SQL.** Fixed rules write the first version. A model is asked only when you press **Ask a model for its version**. The limit: if no model answers, you keep the version of the rules.
 - **The rules say no when they have to guess.** A changed column type, or a required column whose rows hold several values, is left to a person with the reason. The limit: constraints on a renamed column are refused too.
@@ -97,6 +97,6 @@ Then open http://localhost:8080. In a pipeline, run `node src/cli.ts` in `web` w
 - **Limits:** a rehearsal that takes longer than 30 seconds is stopped. Reloading the page starts over.
 - **Assumptions:** the destination file is true, and Argo CD waits for each wave.
 - **Left out:** FIPS endpoints, custom resource definitions, IAM permissions and cluster capacity.
-- **Main choice:** the database runs in the page, so files from inside a boundary need not leave it. The option not taken, a PostgreSQL on the server, would run visitors' SQL there.
+- **Main choice:** the database runs in the page, so files from inside a boundary need not leave it. A PostgreSQL on the server would run visitors' SQL there.
 - **At ten times the size:** run the command in the pipeline and fill the destination file by a nightly job.
-- **People's data:** none is needed. Use made-up rows: production rows fall under the rules of their boundary.
+- **People's data:** none is needed. Use made-up rows.

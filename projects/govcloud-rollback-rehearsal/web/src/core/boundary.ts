@@ -78,6 +78,9 @@ const keyOf = (o: Obj, leaf: Leaf): string => {
 };
 
 const REGION = /^[a-z]{2}(-[a-z]+)+-\d$/;
+// A URL with or without a login, or a bare AWS host as SMTP_HOST or DB_HOST hold it.
+const HOST = /https?:\/\/(?:[^\s/@]*@)?([^\s/:"'@]+)|([\w-]+(?:\.[\w-]+)*\.amazonaws\.com)\b/g;
+const AWS_REGION = /\.([a-z]{2}(?:-[a-z]+)+-\d)\.(?:[\w-]+\.)*amazonaws\.com$/;
 const inCluster = (h: string) => !h.includes(".") || /(\.svc|\.local|\.internal)$/.test(h) || /^(127|10)\./.test(h);
 
 export function unchecked(d: Destination): string[] {
@@ -105,6 +108,10 @@ export function checkBoundary(objects: Obj[], runningObjects: Obj[], d: Destinat
     const where = { step, object: `${o.kind} ${o.name}`, template: o.template };
     const edit = (l: Leaf, from: string, to: string): Edit => ({ doc: o.doc, path: l.path, from, to });
     const pod = podOf(o);
+    // Argo CD waits for Jobs and for the pods of a Deployment, not for those a CronJob starts later.
+    const waits = o.kind !== "CronJob";
+    const kind = waits ? ("stop" as const) : ("leaves" as const);
+    const stuck = waits ? "The pods stay in ImagePullBackOff and the sync waits for them until it fails." : "The sync does not wait for a CronJob, so it goes on. Each scheduled run then stays in ImagePullBackOff.";
 
     for (const ref of new Set(pod ? containers(pod).map((c) => String(c.image ?? "")).filter(Boolean) : [])) {
       const leaf = o.leaves.find((l) => l.path.at(-1) === "image" && l.value === ref);
@@ -114,23 +121,23 @@ export function checkBoundary(objects: Obj[], runningObjects: Obj[], d: Destinat
       if (problem === "registry") {
         const copy = held(i, d);
         out.push({
-          ...where, line, kind: "stop", found: ref, controls: ["SC-7"],
+          ...where, line, kind, noPods: true, found: ref, controls: ["SC-7"],
           title: `${shown(i)} comes from a registry outside the boundary`,
-          why: `The nodes can only pull from ${d.registry}. The pods stay in ImagePullBackOff and the sync waits for them until it fails.`,
+          why: `The nodes can only pull from ${d.registry}. ${stuck}`,
           ...(copy && leaf
             ? { fix: { label: "Pull the copy inside the boundary", edits: [edit(leaf, i.registry, d.registry!)] } }
             : { todo: `No copy exists in the destination. Copy and sign it first: crane copy ${ref} ${d.registry}/${i.repository}${i.tag ? `:${i.tag}` : ""}` }),
         });
       } else if (problem === "missing")
         out.push({
-          ...where, line, kind: "stop", found: ref, controls: ["CM-8"],
+          ...where, line, kind, noPods: true, found: ref, controls: ["CM-8"],
           title: `${shown(i)} is not in the destination registry`,
-          why: "The pods stay in ImagePullBackOff and the sync waits for them until it fails.",
+          why: stuck,
           todo: "Copy the image in and sign it, then add it to the destination file.",
         });
       else if (problem === "unsigned")
         out.push({
-          ...where, line, kind: "stop", found: ref, controls: ["CM-14"],
+          ...where, line, kind, noPods: true, found: ref, controls: ["CM-14"],
           title: `${shown(i)} is not signed`,
           why: "The admission policy of the destination refuses pods with an unsigned image.",
           todo: "Sign the image, then set signed: true in the destination file.",
@@ -159,7 +166,7 @@ export function checkBoundary(objects: Obj[], runningObjects: Obj[], d: Destinat
         if (maker !== undefined && maker <= step) continue;
         const leaf = o.leaves.find((l) => l.value === w.name && ["name", "secretName"].includes(String(l.path.at(-1))) && l.path.length > 2);
         out.push({
-          ...where, line: leaf?.line ?? o.line, kind: "stop", found: w.name, controls: ["CM-6"],
+          ...where, line: leaf?.line ?? o.line, kind, noPods: true, found: w.name, controls: ["CM-6"],
           title: `${w.kind} ${w.name} does not exist yet`,
           why: maker === undefined
             ? "Nothing creates it, here or in the destination. The container cannot be created."
@@ -214,8 +221,9 @@ export function checkBoundary(objects: Obj[], runningObjects: Obj[], d: Destinat
         }
         continue;
       }
-      for (const [, host] of l.value.matchAll(/(?:https?:\/\/)([^\s/:"'@]+)/g)) {
-        const region = /\.([a-z]{2}(?:-[a-z]+)+-\d)\.amazonaws\.com$/.exec(host)?.[1];
+      for (const [, inUrl, bare] of l.value.matchAll(HOST)) {
+        const host = inUrl ?? bare;
+        const region = AWS_REGION.exec(host)?.[1];
         if (region && d.regions && !d.regions.includes(region))
           out.push({
             ...at, kind: "leaves", found: `${key}: ${l.value}`, controls: ["SC-7", "SA-9(5)"],

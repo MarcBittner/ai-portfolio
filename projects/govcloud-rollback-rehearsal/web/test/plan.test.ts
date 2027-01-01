@@ -165,6 +165,71 @@ describe("rules of the sync", () => {
   });
 });
 
+describe("no GO without proof", () => {
+  const ready = async (): Promise<Bundle> => {
+    const b = fixAll(sample(), await run(sample()));
+    return { ...b, migrations: "ALTER TABLE indicators RENAME COLUMN expires_at TO valid_until; ALTER TABLE indicators ADD COLUMN handling text; CREATE TABLE triage_notes (indicator_id integer, note text);" };
+  };
+
+  it("holds when no SQL of the running release is listed", async () => {
+    const r = await run({ ...(await ready()), runningQueries: "" });
+    expect(r.verdict).toMatchObject({ go: false, case: "not proven" });
+  });
+
+  it("does not call a stop safe when the way back is not proven", async () => {
+    const r = await run({ ...sample(), migrations: (await ready()).migrations, runningQueries: "" });
+    expect(r.stop).toBe(3);
+    expect(r.verdict).toMatchObject({ go: false, case: "not proven" });
+  });
+
+  it("counts failing SQL even when its workload name is mistyped", async () => {
+    const b = await ready();
+    const r = await run({ ...b, runningQueries: "-- intel_api: list\nSELECT expires_at FROM indicators;\n-- feed-worker: read\nSELECT 1;" });
+    expect(r.verdict).toMatchObject({ go: false, case: "no way back" });
+  });
+
+  it("holds when the destination file does not list its images", async () => {
+    const b = sample("4.7.3");
+    const r = await run({ ...b, destination: "name: X\npartition: aws-us-gov\n" });
+    expect(r.verdict).toMatchObject({ go: false, case: "not proven" });
+  });
+
+  it("names the workloads whose SQL is missing in the answer itself", async () => {
+    const b = sample("4.7.3");
+    b.destination = b.destination.replace("images:\n", "images:\n  - { repository: hub/intel-api, tag: 4.7.2, signed: true }\n");
+    b.runningQueries = b.runningQueries.slice(0, b.runningQueries.indexOf("-- nightly-export"));
+    const r = await run(b);
+    expect(r.verdict.go).toBe(true);
+    expect(r.verdict.reason).toContain("nightly-export");
+  });
+});
+
+describe("what does and does not hold up a sync", () => {
+  it("does not wait for the pods of a CronJob", async () => {
+    const b = sample();
+    b.candidate = applyEdits(b.candidate, (await run(b)).findings.flatMap((f) => f.fix?.edits ?? [])).replace("hub/nightly-export:2.3.1", "hub/nightly-export:2.4.0");
+    const r = await run(b);
+    expect(r.stop).toBeNull();
+    expect(r.findings).toMatchObject([{ kind: "leaves", object: "CronJob nightly-export" }]);
+    const col = r.workloads.indexOf("nightly-export");
+    expect(r.steps.map((s) => s.cells[col].runs)).toEqual([["4.7.2"], ["4.7.2"], ["4.7.2"], [], [], []]);
+  });
+
+  it("knows that Recreate has already taken the old pods away when the new ones cannot start", async () => {
+    const b = sample();
+    b.candidate = b.candidate.replace("  replicas: 2\n  selector:\n    matchLabels:\n      app: feed-worker", "  strategy: { type: Recreate }\n  replicas: 2\n  selector:\n    matchLabels:\n      app: feed-worker");
+    const r = await run(b);
+    expect(r.steps[3].cells[r.workloads.indexOf("feed-worker")]).toMatchObject({ runs: [], blocked: true });
+  });
+
+  it.each(["email-smtp.us-east-1.amazonaws.com", "https://user:word@sqs.us-east-1.amazonaws.com/q", "db.x1.us-east-1.rds.amazonaws.com:5432"])("sees the commercial host in %s", async (host) => {
+    const b = sample();
+    b.candidate = b.candidate.replace("https://sqs.us-gov-west-1.amazonaws.com/444455556666/feed-items", host);
+    const r = await run(b);
+    expect(r.findings.some((f) => f.found.includes(host) && f.fix)).toBe(true);
+  });
+});
+
 describe("the reader's own input", () => {
   it.each([
     ["candidate", "kind: [", "not valid YAML"],

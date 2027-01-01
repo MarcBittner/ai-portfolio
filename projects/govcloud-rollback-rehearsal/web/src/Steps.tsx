@@ -3,7 +3,7 @@ import { count } from "./core/rehearse.ts";
 import type { Failure } from "./core/types.ts";
 
 function CellView({ cell, untouched }: { cell: Cell; untouched: boolean }) {
-  if (cell.state === "absent") return <span className="quiet">not running</span>;
+  if (cell.state === "absent") return <span className={cell.blocked ? "bad" : "quiet"}>not running{cell.blocked && <small>new pods do not start</small>}</span>;
   const n = cell.failures.length;
   return (
     <span className={cell.state === "broken" ? "bad" : cell.state === "ok" ? "fine" : "quiet"}>
@@ -36,6 +36,7 @@ export function Steps({ report: r, selected, onSelect }: { report: Report; selec
     <section id="steps">
       <h2>The sync, step by step</h2>
       <p className="lead">Argo CD applies one wave, waits until it is healthy, then starts the next. Press a step to see what fails.</p>
+      <p className="small swipe">Swipe the table sideways to see each workload.</p>
       <div className="scroll">
         <table className="steps">
           <thead>
@@ -57,7 +58,7 @@ export function Steps({ report: r, selected, onSelect }: { report: Report; selec
                   </th>
                   <td>{off ? <span className="quiet">not reached</span> : x.arrival === "stops" ? <span className="bad">Stops here</span> : <span className="fine">Yes</span>}</td>
                   <td>
-                    {off ? <span className="quiet">–</span> : x.back.ok ? <span className="fine">Yes</span> : (
+                    {off ? <span className="quiet">–</span> : x.back.ok ? (x.back.proven ? <span className="fine">Yes</span> : <span className="bad">Not proven</span>) : (
                       <span className="bad">
                         No
                         <small>
@@ -80,8 +81,10 @@ export function Steps({ report: r, selected, onSelect }: { report: Report; selec
         <p className="small">Applies {s.applies.join(", ")}.</p>
         {causes.map((f) => <p key={f.title}><span className="bad">Stops:</span> {f.object}: {f.title}. {f.why}</p>)}
         {live.length > 0 && <p><span className="bad">Failing while this step runs:</span> {live.join(", ")}.</p>}
-        {s.back.ok ? (
-          <p><span className="fine">{r.from} can come back from here.</span> {r.db.running.length ? "Its images can be pulled, its listed SQL works, and no data is gone." : "Its images can be pulled. No SQL of it is listed, so the tables are not proven."}</p>
+        {s.back.ok && !s.back.proven ? (
+          <p><span className="bad">It is not proven that {r.from} can come back from here.</span> List its SQL under Old SQL, and the images the destination holds under Destination.</p>
+        ) : s.back.ok ? (
+          <p><span className="fine">{r.from} can come back from here.</span> Its images can be pulled, its listed SQL works, and no data is gone.</p>
         ) : (
           <>
             <p><b>Going back to {r.from} from here:</b></p>

@@ -45,6 +45,11 @@ class Engine {
     return this.ready;
   }
 
+  /** Ends work nobody waits for any more, so that a statement without an end cannot hold up the next rehearsal. */
+  cancel(): void {
+    if (this.waiting.size) this.stop();
+  }
+
   private stop(): void {
     this.worker?.terminate();
     this.worker = null;

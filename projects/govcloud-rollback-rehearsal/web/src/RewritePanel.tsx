@@ -30,7 +30,7 @@ export function RewritePanel({ draft, report: r, busy, onUse, onAsk, onClose }: 
     <section id="rewrite" className="rewrite">
       <h2>{good ? "A migration with a way back" : "This draft did not pass"}</h2>
       <p><span className="tag">{draft.source}</span></p>
-      <p>The release only adds. What would cut off {r.from} moves to a clean-up that you run later.</p>
+      <p>The release only adds. What would cut off {r.from} moves to a clean-up that you run later. Not tested here: how long each statement locks a large table.</p>
       <ul className="checks">
         {draft.checks.map((c) => (
           <li key={c.id} className={c.ok ? "pass" : c.ok === false ? "fail" : "skip"}>

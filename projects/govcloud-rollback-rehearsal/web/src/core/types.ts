@@ -44,6 +44,8 @@ export interface Finding {
   object: string;
   title: string;
   why: string;
+  /** the pods of the object cannot start */
+  noPods?: boolean;
   line: number;
   found: string;
   template?: string;

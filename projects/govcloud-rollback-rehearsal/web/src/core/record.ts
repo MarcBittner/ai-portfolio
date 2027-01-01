@@ -39,7 +39,7 @@ export function changeRecord(r: Report, prints: string[], applied: Applied[], re
     "- Approved by: ____________________", "",
     "## Steps and way back (CM-4, CP-10)", "",
     `| Step | Applies | Arrives | ${r.from} can come back |`, "|---|---|---|---|",
-    ...r.steps.map((s) => `| ${s.label} | ${cellText(s.applies.join(", "))} | ${s.arrival} | ${s.arrival === "not reached" ? "not reached" : s.back.ok ? "yes" : `no: ${cellText(backReason(s.back, r.from))}`} |`), "",
+    ...r.steps.map((s) => `| ${s.label} | ${cellText(s.applies.join(", "))} | ${s.arrival} | ${s.arrival === "not reached" ? "not reached" : s.back.ok ? (s.back.proven ? "yes" : "not proven") : `no: ${cellText(backReason(s.back, r.from))}`} |`), "",
   ];
   out.push("## Open findings", "");
   if (!r.findings.length) out.push("None.");

@@ -45,7 +45,7 @@ export function App() {
       if (keep) setPast((p) => [...p, keep]);
       setState({ bundle, report, applied, rewrite });
       setText(bundle);
-      const open = report.stop ?? report.steps.findIndex((s) => !s.back.ok);
+      const open = report.stop ?? report.steps.findIndex((s) => !s.back.ok || !s.back.proven);
       setSelected(open < 0 ? report.steps.length - 1 : open);
     } catch (e) {
       if (mine !== turn.current) return;
@@ -64,6 +64,7 @@ export function App() {
     setSample(s.id);
     setText(s.bundle);
     setPast([]);
+    engine.cancel();
     void rehearse(s.bundle, [], null, null, `Rehearsing ${s.id}.`);
   }, [rehearse]);
 
@@ -161,7 +162,7 @@ export function App() {
         <div>
           <p className="name">GovCloud rollback rehearsal</p>
           <h1>Before you promote: where would the sync stop, and can the old release still come back?</h1>
-          <p className="small">The release shown is invented. <a href="#files">Use your own files</a> further down.</p>
+          <p className="small">For the engineer who promotes a Helm release into GovCloud with Argo CD and Flyway. The release shown is invented. <a href="#files">Use your own files</a> further down.</p>
         </div>
         <div className="tools">
           <label>

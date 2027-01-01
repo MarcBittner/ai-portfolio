@@ -14,7 +14,7 @@ export function Findings({ report: r, busy, onFix }: { report: Report; busy: boo
         {r.findings.map((f) => (
           <li key={`${f.object} ${f.line} ${f.title}`}>
             <p>
-              <span className={`tag ${f.kind}`}>{f.kind === "stop" ? "Stops the sync" : "Starts, but is wrong"}</span>
+              <span className={`tag ${f.kind}`}>{f.kind === "stop" ? "Stops the sync" : "Arrives, but is wrong"}</span>
               <b>{f.title}</b>
             </p>
             <p>{f.why}</p>

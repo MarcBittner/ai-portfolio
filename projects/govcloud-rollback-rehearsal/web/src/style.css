@@ -33,6 +33,7 @@ section { background: var(--paper); border: 1px solid var(--line); border-radius
 .busy { background: #fff7dc; border: 1px solid #e3cf85; border-radius: 6px; padding: 10px 14px; }
 .problem { background: var(--badback); border: 1px solid var(--bad); border-radius: 6px; padding: 10px 14px; }
 .scroll { overflow-x: auto; }
+.swipe { display: none; }
 table { border-collapse: collapse; width: 100%; }
 .steps { min-width: 860px; }
 th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
@@ -82,5 +83,6 @@ footer { color: var(--soft); font-size: 14px; }
   .actions button, .actions .file { width: 100%; justify-content: center; }
   h1 { font-size: 19px; }
   .steps { min-width: 760px; }
+  .swipe { display: block; }
   th, td { padding: 8px; }
 }

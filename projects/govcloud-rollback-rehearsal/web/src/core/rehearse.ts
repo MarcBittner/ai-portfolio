@@ -14,7 +14,10 @@ export interface Cell {
 }
 
 export interface WayBack {
+  /** nothing found that prevents it */
   ok: boolean;
+  /** false: the files do not say enough to know */
+  proven: boolean;
   failures: Failure[];
   lost: Lost[];
   missingImages: string[];
@@ -30,7 +33,7 @@ export interface StepReport {
   back: WayBack;
 }
 
-export type Case = "go" | "stranded" | "safe stop" | "no way back" | "leaves" | "new release breaks";
+export type Case = "go" | "stranded" | "safe stop" | "no way back" | "leaves" | "not proven" | "new release breaks";
 
 export interface Report {
   from: string;
@@ -115,10 +118,11 @@ export function judge(running: Obj[], candidate: Obj[], d: Destination, db: DbRu
 
   const cell = (w: string, k: number): Cell => {
     const at = stepOf(w);
-    const blocked = findings.some((f) => f.kind === "stop" && f.step === k && k === at && f.object.endsWith(` ${w}`));
-    const recreate = fresh.get(w)?.spec.strategy?.type === "Recreate";
+    const cron = fresh.get(w)?.kind === "CronJob";
+    const blocked = findings.some((f) => f.noPods && f.step === at && (k === at || (cron && k > at)) && f.object.endsWith(` ${w}`));
+    const atOnce = cron || fresh.get(w)?.spec.strategy?.type === "Recreate";
     const isNew = old.has(w) ? changed(w) && k >= at : k >= at;
-    const oldRuns = old.has(w) && (!changed(w) || k < at || blocked || (k === at && !recreate));
+    const oldRuns = old.has(w) && (!changed(w) || k < at || (k === at && !atOnce));
     const newRuns = isNew && !blocked;
     const failures: Failure[] = [];
     const proof: QueryResult[] = [];
@@ -140,6 +144,7 @@ export function judge(running: Obj[], candidate: Obj[], d: Destination, db: DbRu
     return { runs, state, failures, blocked };
   };
 
+  const sqlListed = !db.statements || db.running.some((r) => r.before === null);
   const wayBack = (k: number): WayBack => {
     const moved = [...old.keys()].filter((w) => changed(w) && stepOf(w) <= k);
     const tablesMoved = migrated(k);
@@ -153,9 +158,10 @@ export function judge(running: Obj[], candidate: Obj[], d: Destination, db: DbRu
       const i = parseImage(ref);
       return `${i.repository}:${i.digest ?? i.tag}`;
     });
-    const failures = tablesMoved ? broke(db.running.filter((r) => old.has(r.query.workload)), "after", "running") : [];
+    const failures = tablesMoved ? broke(db.running, "after", "running") : [];
     const lost = tablesMoved ? db.lost : [];
-    return { ok: !failures.length && !lost.length && !missingImages.length, failures, lost, missingImages };
+    const proven = (!tablesMoved || sqlListed) && (d.images !== null || !needed.length);
+    return { ok: !failures.length && !lost.length && !missingImages.length, proven, failures, lost, missingImages };
   };
 
   const reports: StepReport[] = steps.map((s, k) => ({
@@ -168,16 +174,16 @@ export function judge(running: Obj[], candidate: Obj[], d: Destination, db: DbRu
     back: wayBack(k),
   }));
 
+  const silent = db.statements ? workloads.filter((w) => old.has(w) && !queriesOf(db.running, w).length) : [];
   if (db.statements) {
-    const silent = workloads.filter((w) => old.has(w) && !queriesOf(db.running, w).length);
-    if (silent.length) notes.push(`No SQL is listed for ${silent.join(", ")} in ${from}. If it uses this database, the way back is not proven for it.`);
+    if (silent.length) notes.push(`No SQL is listed for ${silent.join(", ")} in ${from}. Where they use this database, the way back is not proven.`);
     const silentNew = workloads.filter((w) => fresh.has(w) && changed(w) && !queriesOf(db.candidate, w).length);
     if (silentNew.length) notes.push(`No SQL is listed for ${silentNew.join(", ")} in ${to}.`);
   }
 
   return {
     from, to, destination: d, steps: reports, workloads, untouched: workloads.filter((w) => !changed(w)), findings, stop, db, notes, unchecked: unchecked(d),
-    verdict: decide(from, to, d, reports, findings, stop, workloads),
+    verdict: decide(from, to, d, reports, findings, stop, workloads, silent, sqlListed),
   };
 }
 
@@ -191,14 +197,20 @@ function backReason(b: WayBack, from: string): string {
 }
 export { backReason };
 
-function decide(from: string, to: string, d: Destination, steps: StepReport[], findings: Finding[], stop: number | null, workloads: string[]): Report["verdict"] {
+function decide(from: string, to: string, d: Destination, steps: StepReport[], findings: Finding[], stop: number | null, workloads: string[], silent: string[], sqlListed: boolean): Report["verdict"] {
   const hold = (c: Case, headline: string, reason: string) => ({ go: false, case: c, headline, reason });
+  const unproven = [
+    d.images ? "" : "The destination file does not list its images.",
+    sqlListed ? "" : `The migration changes the tables, and no SQL of ${from} that works today is listed.`,
+  ].filter(Boolean).join(" ");
   if (stop !== null) {
     const s = steps[stop];
     const cause = findings[0];
     const at = `${s.label} stops: ${cause.title}.`;
     if (!s.back.ok)
       return hold("stranded", `${to} gets stuck half-way into ${d.name}, and ${from} cannot come back.`, `${at} By then ${backReason(s.back, from)}.`);
+    if (!s.back.proven)
+      return hold("not proven", `${to} does not get into ${d.name}, and whether ${from} can come back is not proven.`, `${at} ${unproven}`);
     return hold("safe stop", `${to} does not get into ${d.name}, but ${from} can come back.`, `${at} At that point ${from} still works.`);
   }
   const noBack = steps.find((s) => !s.back.ok);
@@ -208,6 +220,7 @@ function decide(from: string, to: string, d: Destination, steps: StepReport[], f
   if (bad)
     return hold("new release breaks", `${to} does not work on the tables it gets.`, `${bad.s.label}: "${bad.w}: ${bad.c.failures[0].query}" fails. ${bad.c.failures[0].error}`);
   if (findings.length)
-    return hold("leaves", `${to} starts in ${d.name}, but not as authorised.`, `${findings[0].object}: ${findings[0].title}.`);
-  return { go: true, case: "go", headline: `${to} can go into ${d.name}.`, reason: `In this rehearsal no step stops it, and ${from} can come back from each of the ${steps.length} steps.` };
+    return hold("leaves", `${to} would get into ${d.name}, but part of it would not work or would cross the boundary.`, `${findings[0].object}: ${findings[0].title}.`);
+  if (steps.some((s) => !s.back.proven)) return hold("not proven", `Whether ${from} can come back is not proven.`, unproven);
+  return { go: true, case: "go", headline: `${to} can go into ${d.name}.`, reason: `In this rehearsal no step stops it, and ${from} can come back from each of the ${steps.length} steps.${silent.length ? ` No SQL is listed for ${silent.join(", ")}, so the tables are not proven there.` : ""}` };
 }
