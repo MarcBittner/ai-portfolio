@@ -42,5 +42,6 @@ function markets(): Plugin {
 export default defineConfig({
   plugins: [markets()],
   build: { target: "es2022", assetsInlineLimit: 0, chunkSizeWarningLimit: 900, modulePreload: false },
-  test: { fileParallelism: false },
+  // The browser tests draw the scene in software, which takes its time on a busy runner.
+  test: { fileParallelism: false, testTimeout: 180_000, hookTimeout: 60_000 },
 });

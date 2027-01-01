@@ -135,6 +135,30 @@ describe("scrolling stays the visitor's", () => {
   });
 });
 
+describe("drawing only when something moves", () => {
+  it("is idle while nothing moves, and stops once the story is off screen", async () => {
+    const { page, close } = await open();
+    const frames = () => page.getAttribute("#canvas", "data-frames");
+    await page.waitForTimeout(1500);
+    const rest = await frames();
+    await page.waitForTimeout(1500);
+    expect(await frames()).toBe(rest);
+    await close();
+  });
+
+  it("turns for a press made before the 3D has arrived", async () => {
+    const { page, close } = await open({
+      live: false,
+      before: (p) => p.route(/stage-.*\.js/, async (r) => { await new Promise((done) => setTimeout(done, 2500)); await r.continue(); }),
+    });
+    await page.click("#turn");
+    await page.waitForFunction(() => document.querySelector<HTMLCanvasElement>("#canvas")!.dataset.frames !== undefined, null, { timeout: 60_000 });
+    expect(Number(await page.getAttribute("#canvas", "data-frames"))).toBeGreaterThan(0);
+    await page.waitForFunction(() => document.querySelector("#angle")!.getAttribute("aria-valuetext") === "Front", null, { timeout: 60_000 });
+    await close();
+  });
+});
+
 describe("two markets, two screens", () => {
   it("changes the market in place, at the same spot", async () => {
     const { page, errors, close } = await open();
@@ -221,7 +245,9 @@ describe("without 3D or without script", () => {
     for (const [path, words] of [["/", "Nothing hidden inside."], ["/de/", "Innen gibt es nichts zu verstecken."]] as const) {
       const { page, close } = await open({ path, live: false, javaScriptEnabled: false, viewport: PHONE });
       expect(await page.isVisible(`text=${words}`)).toBe(true);
-      expect(await page.locator("#motion").isDisabled()).toBe(true);
+      for (const id of ["#motion", "#reset", "#turn", "#add", '[data-screen="phone"]']) expect(await page.locator(id).isDisabled(), id).toBe(true);
+      // Playwright's text selectors skip <noscript>, so ask for the line itself.
+      expect(await page.isVisible('[data-k="turn.noscript"]')).toBe(true);
       expect(await overflow(page)).toBe(0);
       await close();
     }
@@ -360,7 +386,8 @@ describe("budgets on a slowed phone", () => {
 
     for (const press of ["#turn", "#left", "#right", '[data-market="de"]', "#motion"]) {
       await page.tap(press);
-      await page.waitForTimeout(700);
+      // Let the automatic turn end: this browser draws in software, which is not a phone's graphics chip.
+      await page.waitForTimeout(press === "#turn" ? 6000 : 700);
     }
     for (let i = 1; i < 4; i++) await toScene(page, i);
     await page.tap("#add");

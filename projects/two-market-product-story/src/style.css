@@ -41,6 +41,9 @@ h2 { font-size: var(--t-title); }
 button, a, input { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--c-ink); outline-offset: 3px; }
 .action { text-shadow: none; background: var(--c-ink); color: var(--c-night); border: 0; border-radius: 99px; padding: var(--s-3) var(--s-6); min-height: 48px; font-weight: 500; cursor: pointer; margin-top: var(--s-2); }
+.action:disabled { opacity: .45; cursor: default; }
+html:not(.js) #turn { display: none; }
+.turning ~ noscript .hint, .copy .hint { font-size: var(--t-small); }
 .quiet { background: var(--c-night); border: 1px solid var(--c-line); border-radius: 99px; padding: var(--s-2) var(--s-5); min-height: 44px; cursor: pointer; }
 .quiet:disabled { color: var(--c-ink-soft); cursor: default; }
 .controls { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; max-width: 24rem; }

@@ -31,7 +31,7 @@ export function body(m: Market): string {
   const hero = `<h1 class="name">Ombrel</h1>
 ${t("tagline", "p", 'class="lead"')}
 <div class="turning">
-<button type="button" class="action" id="turn" data-k="turn">${esc(m.turn!)}</button>
+<button type="button" class="action" id="turn" data-k="turn" disabled>${esc(m.turn!)}</button>
 <div class="controls" id="controls" hidden>
 <button type="button" class="quiet" id="left" data-k="turn.left">${esc(m["turn.left"]!)}</button>
 <button type="button" class="quiet" id="right" data-k="turn.right">${esc(m["turn.right"]!)}</button>
@@ -40,7 +40,7 @@ ${t("tagline", "p", 'class="lead"')}
 ${t("turn.hint", "p", 'class="hint"')}
 </div>
 </div>
-<noscript><div class="sides">${["90", "180", "270"]
+<noscript>${t("turn.noscript", "p", 'class="hint"')}<div class="sides">${["90", "180", "270"]
     .map((a) => `<img src="${still(`whole-${a}`, "wide", m)}" alt="${esc(`${m[a === "90" ? "view.left" : a === "180" ? "view.back" : "view.right"]!}`)}" width="1440" height="900" loading="lazy">`)
     .join("")}</div></noscript>`;
 
@@ -52,7 +52,7 @@ ${t("inside.body", "p")}
 ${t("home.body", "p")}
 <p class="price">${t("price", "strong")} ${t("price.note")}</p>
 ${t("ships", "p", 'class="ships"')}
-<button type="button" class="action" id="add" data-k="bag.add">${esc(m["bag.add"]!)}</button>
+<button type="button" class="action" id="add" data-k="bag.add" disabled>${esc(m["bag.add"]!)}</button>
 <div class="bag" id="bag" role="status"></div>`;
 
   const copy: Record<string, string> = {

@@ -64,12 +64,12 @@ function stopSpin() {
   spin = 0;
 }
 
-function turnAround() {
+async function turnAround() {
   $("#turn").hidden = true;
   $("#controls").hidden = false;
   slider.focus({ preventScroll: true });
-  if (noWebgl) return setAngle(180);
-  if (!state.motion) return setAngle(180);
+  if (!stage && !noWebgl) await load3d();
+  if (noWebgl || !state.motion) return setAngle(180);
   const began = performance.now();
   stage?.moving(true);
   const frame = (now: number) => {
@@ -224,7 +224,10 @@ function drag() {
   main.addEventListener("pointercancel", end);
 }
 
-async function load3d() {
+let loading: Promise<void> | undefined;
+const load3d = () => (loading ??= build3d());
+
+async function build3d() {
   try {
     const { createStage } = await import("./scene/stage");
     stage = await createStage({
@@ -271,8 +274,7 @@ for (const b of $$<HTMLButtonElement>("[data-screen]")) {
     });
   });
 }
-$<HTMLButtonElement>("#motion").disabled = false;
-$<HTMLButtonElement>("#reset").disabled = false;
+for (const id of ["#motion", "#reset", "#turn", "#add"]) $<HTMLButtonElement>(id).disabled = false;
 $("#motion").addEventListener("click", () => setMotion(!state.motion));
 $("#reset").addEventListener("click", reset);
 $("#turn").addEventListener("click", turnAround);
