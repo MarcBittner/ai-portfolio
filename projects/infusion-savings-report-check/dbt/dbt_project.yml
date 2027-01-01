@@ -1,0 +1,9 @@
+name: infusionsave
+version: "1.0"
+profile: infusionsave
+model-paths: ["models"]
+models:
+  infusionsave:
+    +materialized: table
+flags:
+  send_anonymous_usage_stats: false

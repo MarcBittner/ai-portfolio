@@ -1,0 +1,3 @@
+src/infusionsave/data/
+dbt/target/
+dbt/logs/
