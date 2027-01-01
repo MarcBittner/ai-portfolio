@@ -41,20 +41,25 @@ def recent_charges(bundle: Bundle, months: int = 12) -> list[dict]:
 
 def app_list(bundle: Bundle, level: int, months: int = 12) -> dict[str, dict]:
     """level 1: behind the sign-in; 2: adds the Google log; 3: adds the card statement."""
-    found = {r["app"]: {"how": "signin", "owner": r["owner"]} for r in bundle.signin}
+    found = {r["app"]: {"how": "signin", "owner": r["owner"], "role": "who owns the app here"}
+             for r in bundle.signin}
     if level >= 2:
-        names = {u["primaryEmail"].lower(): u["name"]["fullName"] for u in bundle.google_users}
+        names = {u["primaryEmail"].lower(): u["name"]["fullName"]
+                 for u in bundle.google_users if not u.get("suspended")}
         for event in sorted(bundle.token_events, key=lambda e: e["time"]):
             app = LOG_NAMES.get(event["app_name"], event["app_name"])
-            found.setdefault(app, {"how": "log", "owner": names.get(event["email"], event["email"])})
+            entry = found.setdefault(app, {"how": "log", "owner": "Finance", "role": "who can say who pays for it"})
+            if entry["owner"] == "Finance" and event["email"] in names:
+                entry.update(owner=names[event["email"]], role="who first opened it with Google")
     if level >= 3:
         for charge in sorted(recent_charges(bundle, months), key=lambda c: c["date"]):
             app = name_charge(charge["description"])
             if not app:
                 continue
-            entry = found.setdefault(app, {"how": "card", "owner": charge["card_holder"]})
+            payer = {"owner": charge["card_holder"], "role": "whose card pays for it"}
+            entry = found.setdefault(app, {"how": "card", **payer})
             if entry["how"] == "log":
-                entry["owner"] = charge["card_holder"]
+                entry.update(payer)
     return found
 
 

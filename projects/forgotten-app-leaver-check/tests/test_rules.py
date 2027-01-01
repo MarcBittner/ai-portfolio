@@ -222,3 +222,18 @@ def test_the_figures_on_the_page_are_the_ones_a_fresh_count_gives():
     import score
 
     assert json.loads(score.OUT.read_text()) == score.score()
+
+
+def test_the_named_person_still_works_here_and_is_called_what_they_are():
+    gone = {p["name"] for p in run()["people"]}
+    for level in (1, 2, 3):
+        assert all(entry["owner"] not in gone for entry in apps.app_list(firm(), level).values())
+    assert "who first opened it with Google" in finding("Jonah Pratt", "Slotpick", 2)["next_step"]
+    assert "whose card pays for it" in run()["card"]["next_step"]
+
+    broken = files.load(files.DATA)
+    for user in broken.google_users:
+        if user["primaryEmail"] == "jonah.pratt@example.com":
+            broken.token_events.insert(0, {"time": min(e["time"] for e in broken.token_events),
+                                           "email": user["primaryEmail"], "app_name": "PollSnap"})
+    assert apps.app_list(broken, 2)["Pollsnap"]["owner"] != "Jonah Pratt"

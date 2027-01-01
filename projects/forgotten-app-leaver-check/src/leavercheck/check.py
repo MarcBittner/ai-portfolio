@@ -74,14 +74,15 @@ def _how_found(how: str, result: str) -> str:
     return f"{first[how]} It is not behind the company sign-in{reach}"
 
 
-def _next_step(finding: dict, owner: str, job: dict | None) -> str:
+def _next_step(finding: dict, entry: dict, job: dict | None) -> str:
+    owner, named = entry["owner"], f"{entry['owner']}, {entry['role']},"
     today = f"today, {TODAY:%A}, {long_date(TODAY)}"
     if finding["result"] == "open" and job:
-        return f"Hand over the {job['job']} first, then close the account. Owner: {owner}, {today}."
+        return f"Hand over the {job['job']} first, then close the account. {named} is asked {today}."
     if finding["result"] == "open":
-        return f"{owner}, who owns the app here, closes the account {today}."
+        return f"{named} closes the account {today}."
     if finding["result"] == "ask":
-        return f"{owner}, who owns the app here, says whose account it is {today}."
+        return f"{named} says whose account it is {today}."
     if finding["result"] == "time not proven":
         return f"{owner} gets the removal record from the app {today}."
     return f"{owner} takes up the repair below {today}."
@@ -113,7 +114,7 @@ def _findings(bundle: Bundle, directory: Directory, found: dict, checked: list[s
                 }
                 finding["cause"], finding["repair"] = _cause(bundle, person, app, entry["how"], finding)
                 finding["how_found"] = _how_found(entry["how"], result)
-                finding["next_step"] = _next_step(finding, entry["owner"], job)
+                finding["next_step"] = _next_step(finding, entry, job)
                 if result == "open":
                     finding["days_open"] = (TODAY - person.latest["last_day"]).days
                     finding["price"] = apps.monthly_price(bundle, app)
