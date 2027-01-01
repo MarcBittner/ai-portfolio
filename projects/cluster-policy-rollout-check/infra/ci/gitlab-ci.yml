@@ -1,0 +1,19 @@
+# A merge request job: plan each unit, then refuse the merge while a workspace is held.
+# The inventory comes from a job of your own that exports the jobs and groups of each workspace.
+stages: [plan, check]
+
+plan:
+  stage: plan
+  script:
+    - cd infra/live
+    - terragrunt run --all --non-interactive --json-out-dir "$CI_PROJECT_DIR/plans" -- plan
+  artifacts:
+    paths: [plans]
+    expire_in: 1 day
+
+policy-rollout-check:
+  stage: check
+  image: python:3.11-slim
+  script:
+    - pip install .
+    - python -m policy_rollout --plans plans --inventory inventory.json

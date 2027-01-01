@@ -1,0 +1,7 @@
+{
+  "autoscale.max_workers": {
+    "type": "range",
+    "maxValue": 32,
+    "isOptional": true
+  }
+}
