@@ -25,7 +25,7 @@ const W = 260, H = 84;
                 @for (g of missing(i); track g) { <rect class="gap" [attr.x]="g * 13" y="0" width="12" height="${H}" /> }
                 @for (d of lines(i); track $index) { <polyline [attr.points]="d" /> }
               </svg>
-              <label>Samples, a comma after each
+              <label>20 samples, separated by commas
                 <textarea rows="3" spellcheck="false" [ngModel]="texts()[i]" (ngModelChange)="edit(i, $event)"></textarea></label>
               <div class="scroll"><table>
                 <thead><tr><th></th>@for (n of f.names; track n) { <th>{{ n }}</th> }</tr></thead>

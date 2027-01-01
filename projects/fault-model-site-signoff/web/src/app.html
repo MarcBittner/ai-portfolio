@@ -1,7 +1,7 @@
 <header>
   <div>
     <h1>Fault model site sign-off</h1>
-    <p>A new fault detection model is ready in the notebook. At which customer fab may it stop tools this week?</p>
+    <p>For the manager of the data scientists and engineers who built a new fault detection model. At which customer fab may it stop tools this week?</p>
   </div>
   <div class="row">
     <button type="button" (click)="ownOpen.set(!ownOpen())" [attr.aria-expanded]="ownOpen()">Use my own wafers</button>
@@ -12,7 +12,7 @@
 @if (ownOpen()) {
   <own-wafers [error]="error()" [busy]="busy()" (use)="useOwn($event)" (closed)="ownOpen.set(false); error.set('')" />
 } @else if (error()) {
-  <p class="error" role="alert">{{ error() }} @if (!result()) { <button type="button" (click)="ask()">Try again</button> }</p>
+  <p class="error top" role="alert">{{ error() }} <button type="button" [disabled]="busy()" (click)="ask()">Try again</button></p>
 }
 
 @if (result(); as r) {
@@ -89,7 +89,8 @@
           }
         </div>
         <p class="hint">Counted only on wafers from lots the model never saw, run after its last training wafer at that site.
-          <b>Go live:</b> the model stops tools. <b>Run beside:</b> it logs, today's limits stop the tools. <b>Hold:</b> do not install.</p>
+          <b>Go live:</b> the model stops tools. <b>Run beside:</b> it logs, today's limits stop the tools. <b>Hold:</b> do not install.
+          @if (!r.sample) { Your file has no prices. Until you open a site and write its own, a false stop and a faulty wafer let through count $1,000 each. }</p>
       </section>
 
       <section class="two">
@@ -111,14 +112,15 @@
           <p class="hint">Change a rule and the decisions above change with it.</p>
           <div class="fields">
             <label>Different alarms allowed, % of wafers
-              <input type="number" min="0" max="100" step="0.1" [ngModel]="rules().max_disagree_pct" (ngModelChange)="setRule('max_disagree_pct', $event)"></label>
+              <input type="number" min="0" max="100" step="0.1" [ngModel]="typedRules().max_disagree_pct" (ngModelChange)="setRule('max_disagree_pct', $event)"></label>
             <label>Fault lots needed at a site
-              <input type="number" min="1" max="1000" step="1" [ngModel]="rules().min_fault_lots" (ngModelChange)="setRule('min_fault_lots', $event)"></label>
+              <input type="number" min="1" max="1000" step="1" [ngModel]="typedRules().min_fault_lots" (ngModelChange)="setRule('min_fault_lots', $event)"></label>
             <label>Good wafers needed per chamber
-              <input type="number" min="1" step="1" [ngModel]="rules().min_good_per_chamber" (ngModelChange)="setRule('min_good_per_chamber', $event)"></label>
+              <input type="number" min="1" step="1" [ngModel]="typedRules().min_good_per_chamber" (ngModelChange)="setRule('min_good_per_chamber', $event)"></label>
             <label>False stops allowed in 100 good wafers, each chamber
-              <input type="number" min="0" max="100" step="0.5" [ngModel]="rules().max_false_per_100" (ngModelChange)="setRule('max_false_per_100', $event)"></label>
+              <input type="number" min="0" max="100" step="0.5" [ngModel]="typedRules().max_false_per_100" (ngModelChange)="setRule('max_false_per_100', $event)"></label>
           </div>
+          @if (ruleProblem()) { <p class="error" role="alert">{{ ruleProblem() }}</p> }
         </div>
       </section>
     }

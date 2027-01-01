@@ -23,9 +23,12 @@ export class App {
   readonly place = signal(fromHash(location.hash));
   readonly settings = signal<Record<string, Setting>>({});
   readonly rules = signal<Rules>({ ...RULES });
+  /** What the visitor typed, also when it is no rule yet. */
+  readonly typedRules = signal<Record<keyof Rules, number | null>>({ ...RULES });
   readonly own = signal<{ csv: string; name: string; level: number } | null>(null);
   readonly result = signal<Result | null>(null);
   readonly error = signal('');
+  readonly ruleProblem = signal('');
   readonly busy = signal(false);
   readonly ownOpen = signal(false);
   readonly headline = computed(() => headline(this.result()?.sites ?? []));
@@ -52,6 +55,8 @@ export class App {
   }
 
   go(action: Action): void {
+    const open = this.site();
+    if (action.level !== undefined && open) return this.setSite(open.site, { ...open.setting, level: action.level });
     location.hash = toHash({ ...this.place(), ...action });
   }
 
@@ -86,10 +91,12 @@ export class App {
 
   setRule(key: keyof Rules, value: number | null): void {
     const [low, high] = LIMITS[key];
+    this.typedRules.update(r => ({ ...r, [key]: value }));
     if (value === null || !(value >= low && value <= high) || (low === 1 && !Number.isInteger(value))) {
-      this.error.set(`Our rules: write a ${low === 1 ? 'whole ' : ''}number from ${low} to ${high.toLocaleString('en-US')}.`);
+      this.ruleProblem.set(`Write a ${low === 1 ? 'whole ' : ''}number from ${low} to ${high.toLocaleString('en-US')}. Until then the old rule counts.`);
       return;
     }
+    this.ruleProblem.set('');
     this.rules.update(r => ({ ...r, [key]: value }));
     this.askSoon();
   }
@@ -113,7 +120,9 @@ export class App {
     this.own.set(null);
     this.settings.set({});
     this.rules.set({ ...RULES });
+    this.typedRules.set({ ...RULES });
     this.ownOpen.set(false);
+    this.ruleProblem.set('');
     this.error.set('');
     const start = { site: null, split: 'wafers', build: 'rc1' } as const;
     this.place.set(start);

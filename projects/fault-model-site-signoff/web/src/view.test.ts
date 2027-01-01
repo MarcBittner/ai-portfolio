@@ -19,7 +19,10 @@ describe('place in the address', () => {
 
 describe('guide', () => {
   const held = site('Lindmoor', 'hold', 'same_answer');
-  const misses = site('Harrow Point', 'hold', 'misses');
+  const misses = { ...site('Harrow Point', 'hold', 'misses'), limits: { missed: 18, cost_week: 1633 }, curve: [
+    { level: 0.05, missed: 2, cost_week: 2060 }, { level: 0.2, missed: 8, cost_week: 778 },
+    { level: 0.4, missed: 18, cost_week: 930 }, { level: 0.5, missed: 22, cost_week: 700 },
+  ] } as Site;
   it('starts with the training', () => {
     expect(guide(result('wafers', 'rc1', [held]))?.action).toEqual({ split: 'lots' });
   });
@@ -30,8 +33,17 @@ describe('guide', () => {
   });
   it('then goes to the site that lets too many through, and ends when nothing is held', () => {
     expect(guide(result('lots', 'rc3', [misses]))?.action).toEqual({ site: 'Harrow Point' });
-    expect(guide(result('lots', 'rc3', [misses]), 'Harrow Point')?.action).toBeNull();
-    expect(guide(result('lots', 'rc3', [site('Harrow Point', 'beside', 'level')]))).toBeNull();
+    expect(guide(result('lots', 'rc3', [misses]), 'Harrow Point')?.action).toEqual({ level: 0.2 });
+    expect(guide(result('lots', 'rc3', [site('Harrow Point', 'beside', 'level')]))?.text).toContain('Harrow Point');
+    expect(guide(result('lots', 'rc3', [site('Northfield', 'go_live', null)]))).toBeNull();
+  });
+  it('says what is wrong at the held site, and never that a cheaper model is no better', () => {
+    expect(guide(result('lots', 'rc3', [misses]))?.text).toBe('At Harrow Point the model lets more faulty wafers through than today\'s limits.');
+    expect(guide(result('lots', 'rc3', [{ ...misses, blocked_by: 'cost' }]))?.text).toBe('At Harrow Point the model costs more than today\'s limits.');
+  });
+  it('offers only a level that is cheaper than the limits and lets no more wafers through', () => {
+    const none = { ...misses, curve: [{ level: 0.5, missed: 22, cost_week: 700 }, { level: 0.1, missed: 2, cost_week: 1633 }] } as Site;
+    expect(guide(result('lots', 'rc3', [none]), 'Harrow Point')).toEqual({ text: 'No alarm level beats today\'s limits here. The model needs more training.', label: '', action: null });
   });
   it('has nothing to say about a visitor\'s own wafers', () => {
     expect(guide({ ...result('lots', 'rc1', [held]), sample: null })).toBeNull();
@@ -55,6 +67,7 @@ describe('words and numbers', () => {
     expect(parseTrace('1, 2.5,,4', 4)).toEqual([1, 2.5, null, 4]);
     expect(parseTrace('1\t\t3', 3)).toEqual([1, null, 3]);
     expect(parseTrace('1, x', 2)).toBe('"x" is not a number.');
+    expect(parseTrace('1, 1e300', 2)).toBe('"1e300" is out of range. Use a number from -100,000 to 100,000.');
     expect(parseTrace('1, 2', 3)).toBe('2 places found, 3 needed. Leave a place empty for a missing sample.');
   });
 });

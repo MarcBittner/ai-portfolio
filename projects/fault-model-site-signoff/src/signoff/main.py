@@ -1,7 +1,8 @@
+import asyncio
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
-from threading import Thread
+from threading import Lock, Thread
 from typing import Annotated, Literal
 
 import numpy as np
@@ -17,6 +18,11 @@ from .judge import Policy, SiteSetting, judge
 
 WEB = Path(os.environ.get("WEB_DIST", Path(__file__).parents[2] / "web" / "dist" / "web" / "browser"))
 MAX_BODY = 4_000_000
+# The server is small: a few full-size files at the same moment would use up its memory and stop it for everybody.
+BIG_BODY = 200_000
+WAIT_FOR_SLOT = 40
+UPLOAD_SECONDS = 60
+_own_file = Lock()
 Money = Annotated[float, Field(ge=0, le=1_000_000, allow_inf_nan=False)]
 Level = Annotated[float, Field(ge=0.01, le=0.99, allow_inf_nan=False)]
 Split = Literal["wafers", "lots"]
@@ -34,7 +40,12 @@ app = FastAPI(title="Fault model site sign-off", lifespan=lifespan)
 
 
 class BodyLimit:
-    """Reads the body before the app does, and stops at the limit whatever length the sender declared."""
+    """Reads the body before the app does, and stops at the limit whatever length the sender declared.
+
+    At most three big bodies are held at a time. The next one waits for a place, and is told so if none comes free.
+    """
+
+    slots = asyncio.Semaphore(3)
 
     def __init__(self, inner):
         self.inner = inner
@@ -42,19 +53,41 @@ class BodyLimit:
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http" or scope["method"] != "POST":
             return await self.inner(scope, receive, send)
-        parts, size, more = [], 0, True
-        while more:
-            message = await receive()
-            if message["type"] == "http.disconnect":
-                return None
-            parts.append(message.get("body", b""))
-            size += len(parts[-1])
-            more = message.get("more_body", False)
-            if size > MAX_BODY:
-                refusal = JSONResponse({"detail": "The file is larger than 4 MB. Send fewer weeks or fewer sites."}, 413)
-                return await refusal(scope, receive, send)
-        body = [{"type": "http.request", "body": b"".join(parts), "more_body": False}]
-        return await self.inner(scope, lambda: _next(body, receive), send)
+        held = None
+        try:
+            parts, size, more, until = [], 0, True, None
+            while more:
+                left = None if until is None else max(0, until - asyncio.get_running_loop().time())
+                try:
+                    message = await asyncio.wait_for(receive(), left)
+                except TimeoutError:
+                    return await _refuse(408, "The file took too long to arrive. Try again.", scope, receive, send)
+                if message["type"] == "http.disconnect":
+                    return None
+                parts.append(message.get("body", b""))
+                size += len(parts[-1])
+                more = message.get("more_body", False)
+                if size > MAX_BODY:
+                    text = "The file is larger than 4 MB. Send fewer weeks or fewer sites."
+                    return await _refuse(413, text, scope, receive, send)
+                if size > BIG_BODY and held is None:
+                    try:
+                        await asyncio.wait_for(self.slots.acquire(), WAIT_FOR_SLOT)
+                    except TimeoutError:
+                        text = "Other files are being judged right now. Try again in a minute."
+                        return await _refuse(503, text, scope, receive, send)
+                    held = self.slots
+                    until = asyncio.get_running_loop().time() + UPLOAD_SECONDS
+            body = [{"type": "http.request", "body": b"".join(parts), "more_body": False}]
+            parts.clear()
+            return await self.inner(scope, lambda: _next(body, receive), send)
+        finally:
+            if held is not None:
+                held.release()
+
+
+async def _refuse(status: int, text: str, scope, receive, send) -> None:
+    await JSONResponse({"detail": text}, status)(scope, receive, send)
 
 
 async def _next(body: list, receive):
@@ -105,6 +138,13 @@ async def unreadable(_, error: RequestValidationError) -> JSONResponse:
 
 
 def answer(q: Question) -> dict:
+    if q.csv is None:
+        return work_out(q)
+    with _own_file:
+        return work_out(q)
+
+
+def work_out(q: Question) -> dict:
     if q.csv is not None:
         try:
             rows = intake.read(q.csv)

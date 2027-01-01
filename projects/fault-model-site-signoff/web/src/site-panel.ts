@@ -6,6 +6,10 @@ import { CostChart } from './cost-chart';
 import { TracePanel } from './trace-panel';
 import { money, VERDICTS } from './view';
 
+/** A price field can be empty or wrong while the visitor types. */
+type Draft = { level: number; false_stop_cost: number | null; missed_wafer_cost: number | null };
+const isCost = (x: number | null): x is number => x !== null && x >= 0 && x <= 1_000_000;
+
 @Component({
   selector: 'site-panel',
   imports: [CostChart, DecimalPipe, FormsModule, TracePanel],
@@ -23,8 +27,8 @@ export class SitePanel {
   readonly stateNames = { pass: 'Passed', fail: 'Failed', open: 'Too early' } as const;
   readonly money = money;
   /** What the visitor typed, shown at once; the judged site follows a moment later. */
-  readonly draft = signal<Setting | null>(null);
-  readonly shown = computed(() => this.draft() ?? this.site().setting);
+  readonly draft = signal<Draft | null>(null);
+  readonly shown = computed<Draft>(() => this.draft() ?? this.site().setting);
   readonly run = signal<string | null>(null);
   readonly note = signal<Note | null>(null);
   readonly noteBusy = signal(false);
@@ -36,20 +40,20 @@ export class SitePanel {
     effect(() => { name(); untracked(() => this.run.set(null)); });
     effect(() => {
       this.site();
-      untracked(() => { this.draft.set(null); this.note.set(null); this.copied.set(''); });
+      untracked(() => { this.draft.set(null); this.problem.set(''); this.note.set(null); this.copied.set(''); });
     });
   }
 
   change(key: keyof Setting, value: number | null): void {
-    const [low, high] = key === 'level' ? [0.01, 0.99] : [0, 1_000_000];
-    if (value === null || !Number.isFinite(value) || value < low || value > high) {
-      this.problem.set(key === 'level' ? 'The alarm level must be from 0.01 to 0.99.' : 'Write an amount from 0 to 1,000,000.');
+    const next = { ...this.shown(), [key]: value } as Draft;
+    this.draft.set(next);
+    const { level, false_stop_cost, missed_wafer_cost } = next;
+    if (!isCost(false_stop_cost) || !isCost(missed_wafer_cost)) {
+      this.problem.set('Write an amount from 0 to 1,000,000. Until then the old amount counts.');
       return;
     }
     this.problem.set('');
-    const next = { ...this.shown(), [key]: value };
-    this.draft.set(next);
-    this.setting.emit(next);
+    this.setting.emit({ level, false_stop_cost, missed_wafer_cost });
   }
 
   async write(): Promise<void> {

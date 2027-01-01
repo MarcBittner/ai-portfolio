@@ -3,7 +3,7 @@ import { DecimalPipe } from '@angular/common';
 import { CurvePoint, Tally } from './api';
 import { money } from './view';
 
-const W = 560, H = 230, LEFT = 62, RIGHT = 14, TOP = 16, BOTTOM = 40;
+const W = 560, H = 230, LEFT = 72, RIGHT = 14, TOP = 16, BOTTOM = 40;
 
 @Component({
   selector: 'cost-chart',

@@ -46,7 +46,7 @@
 <section class="two">
   <div>
     <h3>Chambers</h3>
-    <div class="scroll"><table>
+    <div class="scroll"><table class="tight">
       <thead><tr><th>Chamber</th><th>Good wafers</th><th>False stops</th><th>In 100</th><th>Result</th></tr></thead>
       <tbody>
         @for (c of s.chambers; track c.name) {
@@ -80,7 +80,7 @@
   @if (s.disagree_runs.length) {
     <p>{{ s.disagree | number }} of {{ s.wafers | number }} wafers. The latest {{ s.disagree_runs.length }}:
       @if (fromSample()) { press one to see its trace and both calculations. }</p>
-    <div class="scroll"><table>
+    <div class="scroll"><table class="tight">
       <thead><tr><th>Wafer</th><th>Chamber</th><th>Notebook score</th><th>Product score</th>@if (fromSample()) {<th>Trace</th>}</tr></thead>
       <tbody>
         @for (x of s.disagree_runs; track x.run) {

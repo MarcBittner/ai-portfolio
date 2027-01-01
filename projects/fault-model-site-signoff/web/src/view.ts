@@ -1,7 +1,8 @@
-import type { Build, Result, Split, Verdict } from './api';
+import type { Build, Result, Site, Split, Verdict } from './api';
 
 export interface Place { site: string | null; split: Split; build: Build }
-export type Action = Partial<Place>;
+/** `level` sets the alarm level of the open site; the rest changes the address. */
+export type Action = Partial<Place> & { level?: number };
 export interface Guide { text: string; label: string; action: Action | null }
 
 export const SPLITS: Record<Split, string> = { wafers: 'Wafers picked at random', lots: 'Whole lots kept apart' };
@@ -42,7 +43,7 @@ export function guide(r: Result, open: string | null = null): Guide | null {
   if (!r.sample) return null;
   if (r.sample.split === 'wafers') {
     return {
-      text: 'The test used wafers from the same lots as the training. Keep whole lots apart and test again.',
+      text: 'Keep whole lots out of the training, test on those, and each site gets an honest answer.',
       label: 'Retrain, whole lots apart', action: { split: 'lots' },
     };
   }
@@ -59,11 +60,29 @@ export function guide(r: Result, open: string | null = null): Guide | null {
         label: 'Load build rc3', action: { build: 'rc3' } };
   }
   const misses = r.sites.find(s => s.blocked_by === 'misses' || s.blocked_by === 'cost');
-  if (!misses) return null;
-  return open === misses.site
-    ? { text: 'Move the alarm level to 0.20 and watch the checks.', label: '', action: null }
-    : { text: `At ${misses.site} the model is no better than today's limits at this alarm level.`, label: `Open ${misses.site}`,
-      action: { site: misses.site } };
+  if (misses) {
+    if (open !== misses.site) {
+      const fault = misses.blocked_by === 'misses' ? 'lets more faulty wafers through' : 'costs more';
+      return { text: `At ${misses.site} the model ${fault} than today's limits.`, label: `Open ${misses.site}`,
+        action: { site: misses.site } };
+    }
+    const better = bestLevel(misses);
+    return better === null
+      ? { text: "No alarm level beats today's limits here. The model needs more training.", label: '', action: null }
+      : { text: `At level ${better.toFixed(2)} the model lets no more faulty wafers through than today's limits, and it costs less.`,
+        label: `Set alarm level ${better.toFixed(2)}`, action: { level: better } };
+  }
+  const moved = r.sites.find(s => s.blocked_by === 'level');
+  return moved ? { text: `${moved.site} runs beside today's limits: the wafers that helped to pick the new level cannot also prove it. `
+    + 'New fault lots have to.', label: '', action: null } : null;
+}
+
+/** The cheapest level that beats today's limits on cost and lets no more faulty wafers through. */
+function bestLevel(s: Site): number | null {
+  const limits = s.limits;
+  if (!limits) return null;
+  const fit = s.curve.filter(p => p.missed <= limits.missed && p.cost_week < limits.cost_week);
+  return fit.length ? fit.reduce((a, b) => (b.cost_week < a.cost_week ? b : a)).level : null;
 }
 
 export function money(value: number | null): string {
@@ -76,6 +95,8 @@ export function parseTrace(text: string, places: number): (number | null)[] | st
   const cells = text.trim().split(/[,;\t]/).map(c => c.trim());
   const bad = cells.find(c => c !== '' && !Number.isFinite(Number(c)));
   if (bad !== undefined) return `"${bad.slice(0, 20)}" is not a number.`;
+  const wide = cells.find(c => Math.abs(Number(c)) > 100_000);
+  if (wide !== undefined) return `"${wide.slice(0, 20)}" is out of range. Use a number from -100,000 to 100,000.`;
   if (cells.length !== places) {
     return `${cells.length} places found, ${places} needed. Leave a place empty for a missing sample.`;
   }

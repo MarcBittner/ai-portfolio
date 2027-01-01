@@ -1,3 +1,7 @@
+import asyncio
+import threading
+import time
+
 import httpx
 import pytest
 from fastapi.testclient import TestClient
@@ -132,3 +136,59 @@ def test_a_model_answer_without_text_falls_back(monkeypatch):
 def test_health_does_not_wait_for_training(monkeypatch):
     monkeypatch.setattr(main.release, "train", lambda *_: 1 / 0)
     assert client.get("/health").json() == {"status": "ok"}
+
+
+def test_only_one_big_file_is_worked_on_at_a_time(monkeypatch):
+    running, most = 0, 0
+    guard, real = threading.Lock(), main.intake.read
+
+    def slow(text):
+        nonlocal running, most
+        with guard:
+            running += 1
+            most = max(most, running)
+        time.sleep(0.05)
+        with guard:
+            running -= 1
+        return real(text)
+
+    monkeypatch.setattr(main.intake, "read", slow)
+    csv = client.get("/api/sample-file").text
+
+    async def many():
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test", timeout=60) as c:
+            return await asyncio.gather(*(c.post("/api/judge", json={"csv": csv}) for _ in range(5)))
+
+    assert [r.status_code for r in asyncio.run(many())] == [200] * 5
+    assert most == 1
+
+
+def test_when_too_many_big_files_wait_the_next_one_gets_a_plain_answer(monkeypatch):
+    monkeypatch.setattr(main, "WAIT_FOR_SLOT", 0.05)
+    monkeypatch.setattr(main.BodyLimit, "slots", asyncio.Semaphore(0))
+    r = client.post("/api/judge", json={"csv": "x" * 300_000})
+    assert r.status_code == 503 and "Try again" in r.json()["detail"]
+    assert client.post("/api/judge", json={}).status_code == 200
+
+
+def test_an_upload_that_stalls_gives_its_place_back(monkeypatch):
+    monkeypatch.setattr(main, "UPLOAD_SECONDS", 0.05)
+    monkeypatch.setattr(main.BodyLimit, "slots", asyncio.Semaphore(1))
+    sent = []
+
+    async def stalled():
+        parts = [{"type": "http.request", "body": b"x" * 300_000, "more_body": True}]
+
+        async def receive():
+            if parts:
+                return parts.pop()
+            await asyncio.sleep(60)
+
+        async def send(message):
+            sent.append(message)
+
+        await app({"type": "http", "method": "POST", "path": "/api/judge", "headers": [], "query_string": b""}, receive, send)
+
+    asyncio.run(stalled())
+    assert sent[0]["status"] == 408 and not main.BodyLimit.slots.locked()
