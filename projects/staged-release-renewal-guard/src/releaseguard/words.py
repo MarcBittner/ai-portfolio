@@ -83,7 +83,8 @@ def next_step(release: str, d: dict, share: int) -> str:
     more = d["more"]
     if more["units"] is None:
         return "Next: the fall sits right at your limit. More users will not settle it; decide on the limit."
-    need = f"About {more['units']:,} more {UNIT[more['metric']]} are needed on the new version"
+    amount = f"About {more['units']:,} more" if more["units"] >= 20 else "Only a few more"
+    need = f"{amount} {UNIT[more['metric']]} are needed on the new version"
     if more["if_equal"]:
         need += ", if both versions do equally well"
     if more["days"] is None:
