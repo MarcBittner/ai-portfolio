@@ -1,0 +1,25 @@
+sources:
+  - name: raw
+    tables:
+      - name: events
+        description: The analytics tool's export, one row for each message it kept.
+        columns:
+          - name: event_type
+          - name: user_id
+          - name: device_id
+          - name: time
+            description: Milliseconds since 1970, UTC.
+          - name: insert_id
+          - name: event_properties
+          - name: server_upload_time
+      - name: bills
+        description: Reports from the payment service. One bill can be reported more than once.
+        columns:
+          - name: report_id
+          - name: bill_id
+          - name: user_id
+          - name: product
+          - name: status
+          - name: amount_cents
+          - name: bill_time
+          - name: reported_at
