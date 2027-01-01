@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fee change ripple check</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <header class="top">
+    <span>Made-up bank · made-up data</span>
+    <button type="button" class="link" id="tour-start">Show me how (4 steps)</button>
+  </header>
+  <h1>One fee change: what breaks, how to test, when done?</h1>
+  <p class="lead">You answer for a change at a made-up bank, which charges fees with five small programs and a database. Pick the change it wants.</p>
+  <p class="inout"><strong>Goes in:</strong> one change request. <strong>Comes out:</strong> the programs it touches, test results, a dated plan, and whether this change also closes the auditors' point A-14: one person can change a fee and also approve it.</p>
+  <form id="form">
+    <label for="change">The change</label>
+    <select id="change"></select>
+    <fieldset>
+      <legend>Developer's code to test</legend>
+      <label><input type="radio" name="draft" value="first" checked> First attempt</label>
+      <label><input type="radio" name="draft" value="corrected"> Fixed version</label>
+    </fieldset>
+    <button type="submit" id="run">Run the tests</button>
+  </form>
+  <p id="status" role="status"></p>
+  <p id="summary"></p>
+
+  <section id="touched" aria-labelledby="touched-title">
+    <h2 id="touched-title">What the change touches</h2>
+    <p id="request"></p>
+    <p class="hint">Found by asking the database which columns each program reads, and by reading the compiled programs. An orange box is touched.</p>
+    <div id="map"></div>
+    <div id="others"></div>
+    <p class="byhand" id="byhand"></p>
+  </section>
+
+  <section aria-labelledby="tests-title">
+    <h2 id="tests-title">Test cases</h2>
+    <p class="hint">Each case runs on a fresh copy of the data, with the programs as they are today and as changed.</p>
+    <div id="verdict"></div>
+    <div id="cases"></div>
+    <div id="contract"></div>
+  </section>
+
+  <section aria-labelledby="plan-title">
+    <h2 id="plan-title">Plan with dates</h2>
+    <p id="plan-summary"></p>
+    <div class="scroll" id="plan"></div>
+    <p class="hint">Each role is one person. Weekends are skipped. No release in the last three working days of a month or the first of the next. Public holidays are not counted.</p>
+  </section>
+
+  <section aria-labelledby="audit-title" id="audit">
+    <h2 id="audit-title">Audit point A-14 <span id="badge" class="badge">Open</span></h2>
+    <p>An audit point is a weakness the auditors wrote down. This one: the person who changes a fee can also approve it. The fixed version adds the two-person rule; when its tests pass, it is released into your own copy of the system.</p>
+    <p id="waiting"></p>
+    <button type="button" id="approve">Approve my own fee change</button>
+    <p id="approval" role="status"></p>
+    <div id="proof"></div>
+  </section>
+
+  <footer>
+    <a id="document" class="button" href="/change-document">Print the change document</a>
+    <button type="button" id="reset">Reset sample data</button>
+  </footer>
+</main>
+<aside id="tour" hidden aria-live="polite">
+  <p id="tour-text"></p>
+  <button type="button" id="tour-next">Next</button>
+</aside>
+<script src="/app.js"></script>
+</body>
+</html>
