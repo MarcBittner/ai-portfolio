@@ -37,9 +37,9 @@ The client, its customers, orders and prices are invented. The model answers are
 
 ## How the AI is kept honest
 
-- **A clean run is not taken as proof.** With no mistake in 120 answers, up to 2.5% could still be wrong (one-sided 95% limit). The price uses that limit, not the count seen. The limit: it assumes next month's orders resemble the ones tried.
-- **The model has to win on price.** Each step is priced four ways, from hand work to model only. The price includes mistakes, clerk time and upkeep. The limit: the prices are typed in by you.
-- **A check does not pick a new winner.** A month counts as proof if the rules were fixed before it was opened. It can keep a way, change whether a clerk confirms it, or send the step back to hand work. The limit: nothing stops you reading a month elsewhere first.
+- **A clean run is not taken as proof.** With no mistake in 120 answers, up to 2.5% could still be wrong (one-sided 95% limit). The price uses that limit, not the count seen. The limit: it assumes next month's orders resemble those tried.
+- **The model has to win on price.** Each step is priced four ways, from hand work to model only. The price includes mistakes, clerk time and upkeep. The limit: you type in the prices.
+- **A check does not pick a new winner.** A month counts as proof if the rules were fixed before it was opened. It can keep a way, change whether a clerk confirms it, or send it back to hand work. The limit: nothing stops you reading a month elsewhere first.
 - **Code checks what the model says.** A code must be in the catalogue, an order number must stand in the mail, a date must fall in the next 120 days, and item quotes must be found in the mail. What fails goes to the clerk. The limit: a wrong but plausible answer passes.
 - **The screen says if a model answered.** Without `LLM_GATEWAY_URL`, or when the call fails, a lookup, text rule or word match stands in and a clerk confirms it. The limit: a connected model is not the recorded one, so a clerk confirms it too.
 
