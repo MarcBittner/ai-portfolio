@@ -93,6 +93,7 @@ def view(name):
         "mixed_checked": len(checked) - sum(n for _, n in res["groups"].values()),
         "cabinets": [{"serial": s, "how": how, "status": rec.cabinets[s]["Status"]}
                      for s, how in sorted(res["hits"].items())],
+        "safety_file": rec.safety,
         "next_checks": [{"serial": s, "washer": key[0], "station": rec.cabinets[s]["Station"],
                          "status": analysis.STATUS[rec.cabinets[s]["Status"]]}
                         for s, key in res["next_checks"]],

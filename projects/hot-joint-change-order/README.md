@@ -30,32 +30,30 @@ The cabinet, its parts, the plant, customers, readings, prices and the safety fi
 
 | Part | What it does |
 |---|---|
-| Trace | Follows washer batches through work orders, notes per cabinet and spare kits |
-| Washer or tool | Splits the checked cabinets into four groups and runs an exact test on each comparison |
-| Three repairs | Cost and weeks side by side: one can be approved, one is refused, one is held |
-| Change order | Parts list old and new, stock and cabinets, cost lines, bench test, approval |
-| Practice count | 60 cases with a hidden cause: 41 right, 3 wrong, 16 "cannot tell yet" |
+| Trace | Follows washer batches through work orders and spare kits |
+| Washer or tool | Four groups of checked cabinets and an exact test |
+| Change order | Three repairs side by side, parts list, cost, bench test, approval |
 
 ## Why it is built this way
 
-- **Built-in parts, not dates.** Both washers lay in the same bins for weeks. A work order that took both, with no note, puts its cabinets under "may have it, look first".
-- **Two suspects are separated.** Most second washers went in at one station with its own tool. Washers are compared within a station and stations within a washer, with Fisher's exact test. A group under five cabinets means "cannot tell".
-- **A cool joint at low load proves nothing.** Heat grows with the square of the current. Readings under 40 % load count for neither side. That limit is this made-up product's own.
-- **The server refuses, not just the page.** An approval is refused when the washer or tightening value is not in the safety file, or the test is missing or failed. Tests send such requests directly.
-- **The practice cases can go wrong, and do.** Three verdicts are wrong. In 43 of 44 cases that got a list, the list held every affected cabinet. The deciding code cannot import the hidden answers.
+- **Built-in parts, not dates.** A work order that took both washers, with no note, puts its cabinets under "may have it, look first".
+- **Two suspects are separated.** Washers are compared within a station and stations within a washer, with Fisher's exact test. A group under five cabinets means "cannot tell".
+- **A cool joint at low load proves nothing.** Readings under 40 % load count for neither side. That limit is this made-up product's own.
+- **The server refuses, not just the page.** No approval without an allowed washer, the file's tightening value and a passed test.
+- **The practice count shows misses.** Of 60 cases: 41 right, 3 wrong, 16 "cannot tell yet". In 43 of 44 lists, every affected cabinet was there.
 
 ![The refused repair and the test table](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/hot-joint-change-order/docs/detail.png)
 
 ## Who runs it this way
 
-Opened while building: [SciPy](https://pypi.org/project/scipy/), whose `fisher_exact` documents the exact test for a two by two table. The app's own few lines are tested against it and its published example.
+Opened while building: [SciPy](https://pypi.org/project/scipy/), whose `fisher_exact` is the exact test for a two by two table. The app's own lines are tested against it.
 
-The four pages below **could not be opened** from the build machine. What is said of them comes from search result excerpts only.
+These four **could not be opened** from the build machine. Read only as search excerpts:
 
-- [IAEI Magazine, answers by UL](https://iaeimagazine.org/magazine/2001/2001november/modifications-affect-ul-listing): the mark applies to products as originally manufactured.
-- [UL on recognized components](https://www.ul.com/thecodeauthority/knowledge/ul-component-recognition-classification): components have conditions of acceptability.
-- [Oracle Engineering manual](https://docs.oracle.com/cd/A60725_05/html/comnls/us/eng/ref03.htm): a change order says what happens to stock and work in process.
-- [EC&M on spring washers](https://www.ecmweb.com/content/article/20890080/how-to-use-belleville-washers-correctly): their use in bolted electrical joints.
+- [UL answers in IAEI Magazine](https://iaeimagazine.org/magazine/2001/2001november/modifications-affect-ul-listing): the mark applies to products as first made.
+- [UL on recognized components](https://www.ul.com/thecodeauthority/knowledge/ul-component-recognition-classification): they have conditions of use.
+- [Oracle Engineering manual](https://docs.oracle.com/cd/A60725_05/html/comnls/us/eng/ref03.htm): a change order covers stock and work in process.
+- [EC&M](https://www.ecmweb.com/content/article/20890080/how-to-use-belleville-washers-correctly): spring washers in bolted electrical joints.
 
 ## Architecture
 
@@ -104,13 +102,13 @@ Then open http://localhost:8080.
 
 ## Technical details
 
-- **Privacy:** a typed name stays in memory, in that visitor's own copy, until reset or restart.
-- **Limits:** request bodies to 4 KB, names to 60 characters, 500 visitor copies, five approvals each. No sign-in, so the role is whatever the visitor picks.
-- **Data:** part lists and work records are CSV files shaped like common parts and ERP exports. Neither Arena nor NetSuite is connected or has been tried.
-- **Tests:** mixed batches, spare kits, both counts by date, four groups, low load, three repairs, direct approval requests, practice cases.
-- **Assumptions:** sites survey all electrical gear in a set month, so young cabinets can have readings. Bench record and safety limits are invented and quote no standard.
-- **Left out:** field report board, trend charts, purchasing, messages to customers, scores for people.
-- **Choice:** fixed rules and an exact test, not a model. A fitted model could weigh more causes but would be harder to check on counts this small.
-- **Ten times the size:** keep records in a server database, compute the trace when records change, and store approvals durably.
-- **People's data:** only the typed name, on this server. A real system would hold approver names and customer sites, under the privacy law where they are.
-- **Site work:** power off, by a qualified person, and the safety lab is asked first. This is a careful reading, not legal advice.
+- **Privacy:** a typed name stays in memory, in that visitor's own copy.
+- **Limits:** short requests and names, 500 visitor copies, no sign-in.
+- **Data:** CSV files shaped like parts and ERP exports. Neither Arena nor NetSuite is connected or has been tried.
+- **Tests:** trace, both date counts, four groups, low load, three repairs, direct requests, practice cases.
+- **Assumptions:** sites survey all electrical gear in a set month. Bench record and safety limits are invented.
+- **Left out:** report board, trend charts, purchasing, customer messages, scores for people.
+- **Choice:** fixed rules and an exact test, not a model, which would be harder to check on small counts.
+- **Ten times the size:** a server database, stored approvals, traces computed when records change.
+- **People's data:** a real system would hold approver names and customer sites, under local privacy law.
+- **Site work:** power off, qualified person, safety lab asked first. Not legal advice.

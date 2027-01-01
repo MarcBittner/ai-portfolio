@@ -101,6 +101,8 @@ function changeOrder() {
     el("h2", { style: "margin-top:1em" }, `Change order, draft: ${o.title}`),
     el("p", { class: "verdict " + CLASS[o.state], id: "verdict" }, o.reason),
     o.trade_off ? el("p", {}, o.trade_off) : null,
+    el("details", {}, el("summary", {}, "The safety file of this cabinet (made up)"),
+      table(["Line", "Subject", "Value"], state.result.safety_file.map((x) => [x.Line, x.Subject, x.Value]))),
     el("h3", {}, "Root cause: what fails and why"),
     el("p", {}, `${o.cause} ${state.result.ruling}`),
     el("h3", {}, "Corrective action: parts list, per cabinet"),
