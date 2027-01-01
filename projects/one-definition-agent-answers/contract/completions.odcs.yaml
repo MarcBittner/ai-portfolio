@@ -1,0 +1,61 @@
+apiVersion: v3.1.0
+kind: DataContract
+id: training-completions
+name: Yearly course completions
+version: 1.0.0
+status: active
+description:
+  purpose: One definition of who finished the yearly course, read by the monthly report and by AI agents.
+  limitations: All firms and people are made up.
+schema:
+  - name: lms_attempts
+    physicalType: delta table
+    description: The learning system. One row for every attempt, times in UTC.
+    properties:
+      - {name: attempt_id, logicalType: string, required: true, description: One attempt.}
+      - {name: account_id, logicalType: string, required: true, description: "Login. One person may have two."}
+      - name: staff_no
+        logicalType: string
+        description: Number of the person in the personnel system.
+        quality:
+          - {metric: nullValues, mustBeLessOrEqualTo: 1, unit: percent, description: At most 1 percent empty.}
+      - {name: client_id, logicalType: string, required: true, description: The firm whose row this is.}
+      - {name: job_title, logicalType: string, required: true, description: Typed in by the learner.}
+      - {name: course_code, logicalType: string, required: true, description: Course.}
+      - {name: started_at, logicalType: timestamp, required: true, description: "Start, UTC."}
+      - {name: last_page_at, logicalType: timestamp, description: "Last page opened, UTC."}
+      - {name: test_score, logicalType: integer, description: Test result in percent.}
+      - {name: tested_at, logicalType: timestamp, description: "Test handed in, UTC."}
+  - name: hr_people
+    physicalType: delta table
+    description: The personnel system. One row for each person, local dates.
+    properties:
+      - {name: staff_no, logicalType: string, required: true, primaryKey: true, description: One person.}
+      - {name: client_id, logicalType: string, required: true, description: Employer.}
+      - {name: full_name, logicalType: string, required: true, classification: restricted, description: Name.}
+      - {name: job_title, logicalType: string, required: true, description: Job.}
+      - {name: home_clinic, logicalType: string, required: true, description: Where the person is counted.}
+      - {name: second_clinic, logicalType: string, description: Second place of work. Not counted again.}
+      - {name: hired_on, logicalType: date, required: true, description: "Local date."}
+      - {name: left_on, logicalType: date, description: "Local date. Empty while employed."}
+      - {name: course_recorded_on, logicalType: date, description: "Typed in by a manager, often late."}
+  - name: completion_by_person
+    physicalType: delta table
+    description: The curated table. One row for each person of each firm. No names.
+    dataGranularityDescription: One person per firm.
+    properties:
+      - {name: client_id, logicalType: string, required: true, partitioned: true, description: Rows are cut on this.}
+      - {name: staff_no, logicalType: string, required: true, description: One person.}
+      - {name: job_title, logicalType: string, required: true, description: Job.}
+      - {name: home_clinic, logicalType: string, required: true, description: Clinic or branch.}
+      - {name: employed, logicalType: boolean, required: true, description: Employed on the last day counted.}
+      - {name: passed_on, logicalType: date, description: "Latest local date the person passed the test."}
+      - {name: last_page_on, logicalType: date, description: "Latest local date the person opened the last page."}
+    customProperties:
+      - {property: finishedMeans, value: passed_test, description: "passed_test or opened_last_page"}
+      - {property: finishedWithin, value: calendar_year, description: "calendar_year or days_365"}
+      - {property: passMark, value: 80}
+      - {property: smallestGroup, value: 10, description: A smaller group is not given.}
+slaProperties:
+  - {property: frequency, value: 1, unit: d}
+  - {property: latency, value: 1, unit: d}

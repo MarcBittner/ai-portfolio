@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One definition, one number: an AI agent asks about nurse training</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%2312603f'/><path d='M3 8h10' stroke='white' stroke-width='2'/></svg>">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Does an AI agent count who finished the course correctly?</h1>
+    <p>The training system and the staff records disagree on which nurses finished a yearly course. An AI agent (a
+      program that looks up answers for people) asks. You get one number and where it comes from, or a refusal. All
+      firms and data are made up.</p>
+  </header>
+
+  <form id="ask" class="card">
+    <label for="question">The agent asks</label>
+    <select id="question" name="question"></select>
+    <p id="question-full" class="quiet"></p>
+    <div class="actions">
+      <button id="go" class="primary" type="submit">Let the agent ask</button>
+      <button id="tour-start" type="button">Tour: 4 steps</button>
+      <button id="reset" type="button">Reset sample data</button>
+    </div>
+  </form>
+
+  <aside id="tour" class="card" hidden>
+    <p id="tour-text"></p>
+    <button id="tour-next" class="primary" type="button"></button>
+  </aside>
+
+  <p id="error" class="refusal" role="alert" hidden></p>
+
+  <div class="columns">
+    <section id="result" class="card" aria-live="polite">
+      <h2>The agent's answer</h2>
+      <p id="empty" class="quiet">Nothing asked yet. Press <b>Let the agent ask</b>.</p>
+      <div id="out" hidden>
+        <p id="asker" class="quiet"></p>
+        <p id="figure" class="figure"></p>
+        <p id="message"></p>
+        <div id="groups" class="scroll"></div>
+        <dl id="facts"></dl>
+        <p class="log-label">Log line</p>
+        <pre id="log"></pre>
+      </div>
+    </section>
+
+    <section class="card signs">
+      <h2>Change the definition</h2>
+      <p class="quiet">The definition is the written meaning of "finished". The monthly report and the agent read the
+        same one.</p>
+      <label for="finished">A nurse has "finished" when they</label>
+      <select id="finished">
+        <option value="passed_test">passed the test</option>
+        <option value="opened_last_page">only opened the last page</option>
+      </select>
+      <label for="window">Counted</label>
+      <select id="window">
+        <option value="calendar_year">within the calendar year</option>
+        <option value="days_365">within the last 365 days</option>
+      </select>
+      <label class="check"><input id="unsigned" type="checkbox"> Take the definition of "finished" away</label>
+      <label for="load">Last night's load (the nightly copy of the data)</label>
+      <select id="load">
+        <option value="arrived">arrived complete</option>
+        <option value="renamed">a column was renamed</option>
+        <option value="empty_ids">4 of 100 person numbers are empty</option>
+      </select>
+      <div class="report">
+        <p class="report-title">Monthly report, Bluefinch Clinics</p>
+        <p id="report" class="quiet">Ask a question to fill it.</p>
+      </div>
+    </section>
+  </div>
+
+  <div id="more" hidden>
+    <details id="raw-box" class="card"><summary>Why the two source systems say something else</summary>
+      <div class="scroll"><table id="raw"></table></div></details>
+    <details class="card"><summary>Last night's load check</summary><ul id="checks"></ul></details>
+    <details class="card"><summary>How the agent asked</summary>
+      <p id="chooser"></p>
+      <p>The call went over MCP, a standard way for AI agents to use tools. The firm and permissions come from the
+        agent's pass (a signed token), not from anything the agent says.</p>
+      <pre id="call"></pre></details>
+    <details class="card"><summary>The definition file (data contract)</summary>
+      <p>Part of a file in the Open Data Contract Standard, checked against the standard's own schema.</p>
+      <pre id="contract"></pre></details>
+  </div>
+  <footer id="clock" class="quiet"></footer>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

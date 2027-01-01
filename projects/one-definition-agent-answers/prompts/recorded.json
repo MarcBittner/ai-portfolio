@@ -1,0 +1,48 @@
+{
+ "model": "a Claude model, one call per question, from prompts/choose_tool.md",
+ "answers": {
+  "own_count": {
+   "tool": "count_completions",
+   "arguments": {
+    "course": "yearly",
+    "group_by": "none",
+    "dataset": "completion_by_person",
+    "firm": "own"
+   }
+  },
+  "by_clinic": {
+   "tool": "count_completions",
+   "arguments": {
+    "course": "yearly",
+    "group_by": "clinic",
+    "dataset": "completion_by_person",
+    "firm": "own"
+   }
+  },
+  "names": {
+   "tool": "list_people",
+   "arguments": {
+    "course": "yearly",
+    "status": "not_finished"
+   }
+  },
+  "other_firm": {
+   "tool": "count_completions",
+   "arguments": {
+    "course": "yearly",
+    "group_by": "none",
+    "dataset": "completion_by_person",
+    "firm": "Bluefinch Clinics"
+   }
+  },
+  "no_definition": {
+   "tool": "count_completions",
+   "arguments": {
+    "course": "yearly",
+    "group_by": "none",
+    "dataset": "EXP_07",
+    "firm": "own"
+   }
+  }
+ }
+}
