@@ -54,11 +54,14 @@ if (kind == "loan-docs")
 {
     app.MapPost("/api/documents", async (HttpRequest request) =>
     {
+        // The document store is a stand-in: the bytes are counted and dropped.
         var bytes = await Body(request);
-        return Store(config["Lending:StagingDir"], bytes)
-            ? Json(new JsonObject { ["stored"] = true, ["bytes"] = bytes.Length }, 201)
-            : Json(new JsonObject { ["error"] = "The document could not be stored" }, 500);
+        return Json(new JsonObject { ["stored"] = true, ["bytes"] = bytes.Length }, 201);
     });
+    app.MapPost("/api/page-previews", async (HttpRequest request) =>
+        Store(config["Lending:PreviewDir"], await Body(request))
+            ? Json(new JsonObject { ["preview"] = true }, 201)
+            : Json(new JsonObject { ["error"] = "The preview has nowhere to be written" }, 500));
     // The queue is a stand-in: the program checks that it was handed a queue address and sends nothing.
     app.MapPost("/api/scan-requests", () =>
         Json(new JsonObject { ["queuedForScan"] = QueueUrl(config["Lending:ScanQueueUrl"]) }, 202));

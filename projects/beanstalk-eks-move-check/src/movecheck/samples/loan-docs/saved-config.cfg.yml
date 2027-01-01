@@ -44,5 +44,5 @@ OptionSettings:
     ASPNETCORE_ENVIRONMENT: Production
     Lending__Branch: made-up-branch-014
     Lending__MaxFilesPerLoan: '10'
-    Lending__StagingDir: /var/lending/incoming
+    Lending__PreviewDir: /var/lending/previews
     Lending__ScanApiKey: mk-demo-scan-7f3a9c41e8
