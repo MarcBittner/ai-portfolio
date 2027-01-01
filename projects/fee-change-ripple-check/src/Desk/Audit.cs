@@ -58,7 +58,7 @@ public static class Audit
         catch (PostgresException e) when (e.SqlState is PostgresErrorCodes.CheckViolation or PostgresErrorCodes.RaiseException)
         {
             refusal = e.SqlState == PostgresErrorCodes.CheckViolation
-                ? "the database rule two_people was broken" : e.MessageText;
+                ? "the database's two-person rule" : e.MessageText;
         }
         await db.Run("ROLLBACK TO SAVEPOINT attempt");
         return new(what, refusal is null ? "Accepted" : "Refused: " + refusal, (refusal is not null) == refuse);

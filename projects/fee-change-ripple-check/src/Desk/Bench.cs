@@ -10,7 +10,7 @@ namespace FeeChange.Desk;
 
 public sealed record Field(string Program, string Name, string Old, string New, string Expected, bool Ok);
 
-public sealed record CaseResult(int No, string Title, List<Field> Fields)
+public sealed record CaseResult(int No, string Title, List<Field> Fields, string OldLine, string NewLine)
 {
     public bool Passed => Fields.All(f => f.Ok);
 }
@@ -21,7 +21,7 @@ public sealed record Pair(bool NewWriter, bool NewReader, int Lines, int Refused
     public bool Ok => Refused == 0;
 }
 
-public sealed record RunResult(List<CaseResult> Cases, List<Pair> Pairs, bool WayBackHolds, bool ReaderFirst)
+public sealed record RunResult(List<CaseResult> Cases, List<Pair> Pairs, bool WayBackHolds, bool ReaderFirst, bool LoaderChanged)
 {
     public bool Passed => Cases.All(c => c.Passed) && WayBackHolds
         && Pairs.Where(p => p.NewWriter && p.NewReader).All(p => p.Ok);
@@ -45,7 +45,7 @@ public static class Bench
         var back = await Execute(work.Db, Release.Current, cases, next.Migration, Release.Current);
 
         var results = cases.Select(c => new CaseResult(c.No, c.Title,
-            Compare(c, next, old[c.No], now[c.No]))).ToList();
+            Compare(c, next, old[c.No], now[c.No]), old[c.No].Line, now[c.No].Line)).ToList();
 
         var pairs = new List<Pair>();
         foreach (var newWriter in new[] { false, true })
@@ -57,7 +57,9 @@ public static class Bench
         var readerFirst = pairs.Any(p => p.NewWriter && !p.NewReader && !p.Ok)
             && pairs.Any(p => !p.NewWriter && p.NewReader && p.Ok)
             && pairs.Any(p => p.NewWriter && p.NewReader && p.Ok);
-        return new(results, pairs, wayBack, readerFirst);
+        var loaderChanged = !next.Loader.Codes.SequenceEqual(Release.Current.Loader.Codes)
+            || !next.Loader.LineLengths.SequenceEqual(Release.Current.Loader.LineLengths);
+        return new(results, pairs, wayBack, readerFirst, loaderChanged);
     }
 
     private static Pair Read(bool newWriter, bool newReader, LoaderSpec spec, IEnumerable<string> lines)

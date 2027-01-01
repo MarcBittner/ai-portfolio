@@ -44,7 +44,7 @@ public static class Changes
 
     public static readonly IReadOnlyList<Change> All =
     [
-        new("reason", "Students up to 25 pay no fee, under a new reason code",
+        new("reason", "Student waiver up to 25, new reason code",
             "Waive the monthly fee for students up to age 25, and record it under its own reason code.",
             Student("STUDENT", """
                 ALTER TABLE fee_reason ALTER COLUMN code TYPE varchar(7);
@@ -55,11 +55,11 @@ public static class Changes
             {
                 Loader = LoaderSpec.Current with { Codes = [.. LoaderSpec.Current.Codes, "STU"] },
             }),
-        new("age", "Only the age limit: students up to 25, under the youth code",
+        new("age", "Only the age limit, reusing a code",
             "Waive the monthly fee for students up to age 25, using the reason code the youth waiver already has.",
             Student("YTH", "", included: false),
             Student("YTH", "")),
-        new("number", "A longer account number: 10 digits become 12",
+        new("number", "Account numbers go from 10 to 12 digits",
             "Open new accounts with 12-digit account numbers.",
             Base with { Numbers = new AccountNumber(12), Migration = Base.Migration + LongFirst },
             Base with

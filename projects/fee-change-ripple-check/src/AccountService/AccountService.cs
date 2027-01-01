@@ -27,7 +27,7 @@ public sealed class Accounts : IBankProgram
 
     /// <summary>Audit point A-14, held by the database itself: a direct insert is refused too.</summary>
     public const string TwoPeopleRule = """
-        ALTER TABLE fee_change ADD CONSTRAINT two_people CHECK (approved_by IS NULL OR approved_by <> requested_by);
+        ALTER TABLE fee_change ADD CONSTRAINT two_people CHECK (approved_by <> requested_by);
         CREATE FUNCTION fee_needs_approval() RETURNS trigger LANGUAGE plpgsql AS $$
         BEGIN
             IF NOT EXISTS (SELECT 1 FROM fee_change c WHERE c.id = NEW.change_id AND c.new_fee_cents = NEW.fee_cents
