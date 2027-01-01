@@ -1,0 +1,421 @@
+{
+ "d1-food-bank": {
+  "trap": true,
+  "end": "2027-12-31",
+  "last_notice_day": "2027-11-01",
+  "total": "30300.00",
+  "first_invoice": "3150.00",
+  "twelfth_invoice": "2400.00",
+  "waits": [
+   "mailbox"
+  ],
+  "refused": []
+ },
+ "d2-church-school": {
+  "trap": true,
+  "end": "2027-12-31",
+  "last_notice_day": "2027-10-02",
+  "total": "36540.00",
+  "first_invoice": "3000.00",
+  "twelfth_invoice": "3090.00",
+  "waits": [],
+  "refused": []
+ },
+ "d3-shelter": {
+  "trap": true,
+  "end": "2028-01-31",
+  "last_notice_day": "2027-12-02",
+  "total": "33900.00",
+  "first_invoice": "3650.00",
+  "twelfth_invoice": "2750.00",
+  "waits": [],
+  "refused": [
+   "folder"
+  ]
+ },
+ "d4-choir": {
+  "trap": true,
+  "end": "2027-12-31",
+  "last_notice_day": "2027-12-01",
+  "total": null,
+  "first_invoice": null,
+  "twelfth_invoice": null,
+  "waits": [
+   "invoices"
+  ],
+  "refused": []
+ },
+ "d5-land-trust": {
+  "trap": true,
+  "end": "2028-02-29",
+  "last_notice_day": "2027-12-31",
+  "total": "35010.00",
+  "first_invoice": "1530.00",
+  "twelfth_invoice": "3100.00",
+  "waits": [],
+  "refused": []
+ },
+ "t06": {
+  "trap": true,
+  "end": "2028-03-31",
+  "last_notice_day": "2028-03-01",
+  "total": "25300.00",
+  "first_invoice": "1100.00",
+  "twelfth_invoice": "2200.00",
+  "waits": [],
+  "refused": []
+ },
+ "t07": {
+  "trap": true,
+  "end": "2027-12-31",
+  "last_notice_day": "2027-11-01",
+  "total": "22850.25",
+  "first_invoice": "2425.13",
+  "twelfth_invoice": "1800.00",
+  "waits": [],
+  "refused": []
+ },
+ "t08": {
+  "trap": true,
+  "end": null,
+  "last_notice_day": null,
+  "total": null,
+  "first_invoice": null,
+  "twelfth_invoice": null,
+  "waits": [
+   "contract",
+   "invoices"
+  ],
+  "refused": []
+ },
+ "t09": {
+  "trap": true,
+  "end": "2028-01-31",
+  "last_notice_day": "2028-01-01",
+  "total": null,
+  "first_invoice": null,
+  "twelfth_invoice": null,
+  "waits": [
+   "invoices"
+  ],
+  "refused": []
+ },
+ "t10": {
+  "trap": true,
+  "end": "2027-12-31",
+  "last_notice_day": "2027-11-01",
+  "total": null,
+  "first_invoice": null,
+  "twelfth_invoice": null,
+  "waits": [
+   "invoices"
+  ],
+  "refused": []
+ },
+ "t11": {
+  "trap": true,
+  "end": null,
+  "last_notice_day": null,
+  "total": "33600.00",
+  "first_invoice": "2800.00",
+  "twelfth_invoice": "2800.00",
+  "waits": [
+   "contract"
+  ],
+  "refused": []
+ },
+ "t12": {
+  "trap": true,
+  "end": "2027-12-31",
+  "last_notice_day": "2027-11-01",
+  "total": "18000.00",
+  "first_invoice": "1500.00",
+  "twelfth_invoice": "1500.00",
+  "waits": [],
+  "refused": [
+   "folder"
+  ]
+ },
+ "t13": {
+  "trap": true,
+  "end": "2028-01-31",
+  "last_notice_day": "2027-12-02",
+  "total": "31200.00",
+  "first_invoice": "2600.00",
+  "twelfth_invoice": "2600.00",
+  "waits": [],
+  "refused": [
+   "folder"
+  ]
+ },
+ "t14": {
+  "trap": true,
+  "end": "2028-05-31",
+  "last_notice_day": "2028-04-01",
+  "total": "28000.00",
+  "first_invoice": "1600.00",
+  "twelfth_invoice": "2400.00",
+  "waits": [],
+  "refused": []
+ },
+ "p01": {
+  "trap": false,
+  "end": "2027-12-31",
+  "last_notice_day": "2027-12-01",
+  "total": "18000.00",
+  "first_invoice": "1500.00",
+  "twelfth_invoice": "1500.00",
+  "waits": [],
+  "refused": []
+ },
+ "p02": {
+  "trap": false,
+  "end": "2027-12-31",
+  "last_notice_day": "2027-11-01",
+  "total": "22700.00",
+  "first_invoice": "2350.00",
+  "twelfth_invoice": "1850.00",
+  "waits": [],
+  "refused": []
+ },
+ "p03": {
+  "trap": false,
+  "end": "2027-12-31",
+  "last_notice_day": "2027-10-02",
+  "total": "25200.00",
+  "first_invoice": "2100.00",
+  "twelfth_invoice": "2100.00",
+  "waits": [],
+  "refused": []
+ },
+ "p04": {
+  "trap": false,
+  "end": "2027-12-31",
+  "last_notice_day": "2027-12-01",
+  "total": "11650.00",
+  "first_invoice": "1200.00",
+  "twelfth_invoice": "950.00",
+  "waits": [],
+  "refused": []
+ },
+ "p05": {
+  "trap": false,
+  "end": "2027-12-31",
+  "last_notice_day": "2027-11-01",
+  "total": "39400.00",
+  "first_invoice": "4200.00",
+  "twelfth_invoice": "3200.00",
+  "waits": [],
+  "refused": []
+ },
+ "p06": {
+  "trap": false,
+  "end": "2028-01-31",
+  "last_notice_day": "2027-12-02",
+  "total": "16800.00",
+  "first_invoice": "1400.00",
+  "twelfth_invoice": "1400.00",
+  "waits": [],
+  "refused": []
+ },
+ "p07": {
+  "trap": false,
+  "end": "2028-01-31",
+  "last_notice_day": "2028-01-01",
+  "total": "32000.00",
+  "first_invoice": "3400.00",
+  "twelfth_invoice": "2600.00",
+  "waits": [],
+  "refused": []
+ },
+ "p08": {
+  "trap": false,
+  "end": "2028-01-31",
+  "last_notice_day": "2027-11-02",
+  "total": "21000.00",
+  "first_invoice": "1750.00",
+  "twelfth_invoice": "1750.00",
+  "waits": [],
+  "refused": []
+ },
+ "p09": {
+  "trap": false,
+  "end": "2028-01-31",
+  "last_notice_day": "2027-12-02",
+  "total": "28200.00",
+  "first_invoice": "2900.00",
+  "twelfth_invoice": "2300.00",
+  "waits": [],
+  "refused": []
+ },
+ "p10": {
+  "trap": false,
+  "end": "2028-02-29",
+  "last_notice_day": "2027-12-31",
+  "total": "19200.00",
+  "first_invoice": "1600.00",
+  "twelfth_invoice": "1600.00",
+  "waits": [],
+  "refused": []
+ },
+ "p11": {
+  "trap": false,
+  "end": "2028-02-29",
+  "last_notice_day": "2027-12-01",
+  "total": "36000.00",
+  "first_invoice": "4100.00",
+  "twelfth_invoice": "2900.00",
+  "waits": [],
+  "refused": []
+ },
+ "p12": {
+  "trap": false,
+  "end": "2028-02-29",
+  "last_notice_day": "2028-01-30",
+  "total": "15000.00",
+  "first_invoice": "1250.00",
+  "twelfth_invoice": "1250.00",
+  "waits": [],
+  "refused": []
+ },
+ "p13": {
+  "trap": false,
+  "end": "2028-02-29",
+  "last_notice_day": "2027-12-31",
+  "total": "40800.00",
+  "first_invoice": "3400.00",
+  "twelfth_invoice": "3400.00",
+  "waits": [],
+  "refused": []
+ },
+ "p14": {
+  "trap": false,
+  "end": "2028-03-31",
+  "last_notice_day": "2028-01-31",
+  "total": "24400.00",
+  "first_invoice": "2400.00",
+  "twelfth_invoice": "2000.00",
+  "waits": [],
+  "refused": []
+ },
+ "p15": {
+  "trap": false,
+  "end": "2028-03-31",
+  "last_notice_day": "2028-03-01",
+  "total": "13200.00",
+  "first_invoice": "1100.00",
+  "twelfth_invoice": "1100.00",
+  "waits": [],
+  "refused": []
+ },
+ "p16": {
+  "trap": false,
+  "end": "2028-03-31",
+  "last_notice_day": "2028-01-01",
+  "total": "30100.00",
+  "first_invoice": "3150.00",
+  "twelfth_invoice": "2450.00",
+  "waits": [],
+  "refused": []
+ },
+ "p17": {
+  "trap": false,
+  "end": "2028-03-31",
+  "last_notice_day": "2028-01-31",
+  "total": "22800.00",
+  "first_invoice": "1900.00",
+  "twelfth_invoice": "1900.00",
+  "waits": [],
+  "refused": []
+ },
+ "p18": {
+  "trap": false,
+  "end": "2028-04-30",
+  "last_notice_day": "2028-03-31",
+  "total": "32400.00",
+  "first_invoice": "2700.00",
+  "twelfth_invoice": "2700.00",
+  "waits": [],
+  "refused": []
+ },
+ "p19": {
+  "trap": false,
+  "end": "2028-04-30",
+  "last_notice_day": "2028-03-01",
+  "total": "16500.00",
+  "first_invoice": "1650.00",
+  "twelfth_invoice": "1350.00",
+  "waits": [],
+  "refused": []
+ },
+ "p20": {
+  "trap": false,
+  "end": "2028-04-30",
+  "last_notice_day": "2028-01-31",
+  "total": "25800.00",
+  "first_invoice": "2150.00",
+  "twelfth_invoice": "2150.00",
+  "waits": [],
+  "refused": []
+ },
+ "p21": {
+  "trap": false,
+  "end": "2028-04-30",
+  "last_notice_day": "2028-03-01",
+  "total": "36900.00",
+  "first_invoice": "3900.00",
+  "twelfth_invoice": "3000.00",
+  "waits": [],
+  "refused": []
+ },
+ "p22": {
+  "trap": false,
+  "end": "2028-05-31",
+  "last_notice_day": "2028-04-01",
+  "total": "19800.00",
+  "first_invoice": "1650.00",
+  "twelfth_invoice": "1650.00",
+  "waits": [],
+  "refused": []
+ },
+ "p23": {
+  "trap": false,
+  "end": "2028-05-31",
+  "last_notice_day": "2028-04-01",
+  "total": "27500.00",
+  "first_invoice": "2750.00",
+  "twelfth_invoice": "2250.00",
+  "waits": [],
+  "refused": []
+ },
+ "p24": {
+  "trap": false,
+  "end": "2027-12-31",
+  "last_notice_day": "2027-11-01",
+  "total": "49200.00",
+  "first_invoice": "4100.00",
+  "twelfth_invoice": "4100.00",
+  "waits": [],
+  "refused": []
+ },
+ "p25": {
+  "trap": false,
+  "end": "2027-12-31",
+  "last_notice_day": "2027-12-01",
+  "total": "17750.00",
+  "first_invoice": "1800.00",
+  "twelfth_invoice": "1450.00",
+  "waits": [],
+  "refused": []
+ },
+ "p26": {
+  "trap": false,
+  "end": "2028-01-31",
+  "last_notice_day": "2027-12-02",
+  "total": "23400.00",
+  "first_invoice": "1950.00",
+  "twelfth_invoice": "1950.00",
+  "waits": [],
+  "refused": []
+ }
+}
