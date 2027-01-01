@@ -1,0 +1,66 @@
+--- a/firmware/src/heater.c
++++ b/firmware/src/heater.c
+@@ -1,7 +1,7 @@
+ #include "warmer.h"
+ 
+ /* Heater power in percent, by whole degrees still missing. */
+-static const int POWER_TABLE[] = {20, 35, 55, 80, 100};
++static const int POWER_TABLE[] = {20, 40, 60, 80, 100};
+ 
+ void heater_control(warmer_t *w, int tenths)
+ {
+--- a/firmware/src/line.c
++++ b/firmware/src/line.c
+@@ -1,11 +1,10 @@
+ #include "warmer.h"
+ 
+-/* Small bubbles close together add up: clear fluid lowers the count slowly. */
++/* Air seen on three readings in a row stops the device. */
+ void air_check(warmer_t *w, int air)
+ {
+     if (!air) {
+-        if (w->air_ms > 0)
+-            w->air_ms -= TICK_MS;
++        w->air_ms = 0;
+         return;
+     }
+     w->air_ms += TICK_MS;
+@@ -18,10 +17,8 @@
+ 
+ void flow_check(warmer_t *w, int pulses)
+ {
+-    if (pulses > 0) {
+-        w->quiet_ms = 0;
++    if (pulses > 0)
+         return;
+-    }
+     w->quiet_ms += TICK_MS;
+     if (w->quiet_ms >= NO_FLOW_MS)
+         alarm_raise(w, ALARM_FLOW);
+--- a/firmware/src/power.c
++++ b/firmware/src/power.c
+@@ -1,6 +1,6 @@
+ #include "warmer.h"
+ 
+-/* Resting voltage of the made-up battery pack and the minutes it still gives. */
++/* Voltage of the made-up battery pack and the minutes it still gives. */
+ static const int LEVEL_MV[] = {11000, 11400, 11800, 12200};
+ static const int LEVEL_MIN[] = {5, 15, 30, 60};
+ 
+--- a/firmware/src/run.c
++++ b/firmware/src/run.c
+@@ -16,14 +16,6 @@
+ {
+     if (tenths >= OVERTEMP_TENTHS)
+         return 0;
+-    if (w->pause_ms >= LONG_PAUSE_MS) {
+-        w->started = 0;
+-        w->heater_power = 0;
+-        w->restarts += 1;
+-        w->pause_ms = 0;
+-        alarm_raise(w, ALARM_CHECK);
+-        return 0;
+-    }
+     w->paused = 0;
+     w->pause_ms = 0;
+     return 1;

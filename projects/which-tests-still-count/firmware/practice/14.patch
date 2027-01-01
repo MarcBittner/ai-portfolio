@@ -1,0 +1,12 @@
+--- a/firmware/src/run.c
++++ b/firmware/src/run.c
+@@ -42,9 +42,5 @@
+         alarm_raise(w, ALARM_SENSOR);
+         return 0;
+     }
+-    if (!s->heater_ok) {
+-        alarm_raise(w, ALARM_HEATER);
+-        return 0;
+-    }
+     return 1;
+ }

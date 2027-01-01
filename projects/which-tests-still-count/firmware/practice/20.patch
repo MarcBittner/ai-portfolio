@@ -1,0 +1,45 @@
+--- a/firmware/src/device.c
++++ b/firmware/src/device.c
+@@ -20,7 +20,7 @@
+         alarm_raise(w, ALARM_SENSOR);
+         return;
+     }
+-    tenths = filter_temperature(w, tenths);
++    tenths = smooth_temperature(w, tenths);
+     if (w->paused && !resume_run(w, tenths))
+         return;
+     overtemp_stop(w, tenths);
+--- a/firmware/src/temp.c
++++ b/firmware/src/temp.c
+@@ -8,7 +8,7 @@
+     return raw;
+ }
+ 
+-int filter_temperature(warmer_t *w, int tenths)
++int smooth_temperature(warmer_t *w, int tenths)
+ {
+     int i, sum = 0;
+ 
+--- a/firmware/src/warmer.h
++++ b/firmware/src/warmer.h
+@@ -40,7 +40,7 @@
+ } warmer_t;
+ 
+ int read_temperature(int raw);
+-int filter_temperature(warmer_t *w, int tenths);
++int smooth_temperature(warmer_t *w, int tenths);
+ void heater_control(warmer_t *w, int tenths);
+ void overtemp_stop(warmer_t *w, int tenths);
+ void air_check(warmer_t *w, int air);
+--- a/firmware/tests/t02.c
++++ b/firmware/tests/t02.c
+@@ -6,7 +6,7 @@
+     int i;
+ 
+     for (i = 0; i < 4; i++)
+-        filter_temperature(&w, 360);
+-    CHECK(filter_temperature(&w, 440) == 380);
++        smooth_temperature(&w, 360);
++    CHECK(smooth_temperature(&w, 440) == 380);
+     return 0;
+ }

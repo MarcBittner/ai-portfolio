@@ -1,0 +1,9 @@
+--- a/firmware/options.txt
++++ b/firmware/options.txt
+@@ -1,5 +1,5 @@
+ -std=c11
+--O1
++-O2
+ -ffunction-sections
+ -fdata-sections
+ -fno-inline

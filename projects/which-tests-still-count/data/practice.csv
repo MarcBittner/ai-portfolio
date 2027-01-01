@@ -1,0 +1,25 @@
+ID,Change,Patch
+1,"Correct a comment in the heater code",firmware/practice/01.patch
+2,"Correct a comment in the shared header",firmware/practice/02.patch
+3,"Lay out the flow check differently",firmware/practice/03.patch
+4,"Raise the too-hot limit",firmware/practice/04.patch
+5,"Raise the target temperature",firmware/practice/05.patch
+6,"Change the shared length of one tick",firmware/practice/06.patch
+7,"Change one number in the power table",firmware/practice/07.patch
+8,"Change one number in the battery table",firmware/practice/08.patch
+9,"Change one number in the alarm table",firmware/practice/09.patch
+10,"Round the average instead of cutting it",firmware/practice/10.patch
+11,"Widen the range of the sensor",firmware/practice/11.patch
+12,"Wait longer before stopping for air",firmware/practice/12.patch
+13,"Wait longer before the flow alarm",firmware/practice/13.patch
+14,"Drop the heater check at start",firmware/practice/14.patch
+15,"Change the battery requirement to 30 minutes",firmware/practice/15.patch
+16,"Change the air requirement to 0.2 seconds",firmware/practice/16.patch
+17,"Loosen test 5 after it passed",firmware/practice/17.patch
+18,"Loosen test 10 after it passed",firmware/practice/18.patch
+19,"Change a compiler option",firmware/practice/19.patch
+20,"Give a function a new name, same content",firmware/practice/20.patch
+21,"Add a branch for very fast flow that no test takes",firmware/practice/21.patch
+22,"Check the flow before the air",firmware/practice/22.patch
+23,"Forget to switch the heater off on pause",firmware/practice/23.patch
+24,"Allow a longer pause before the new self check",firmware/practice/24.patch

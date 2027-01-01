@@ -1,0 +1,11 @@
+--- a/firmware/src/warmer.h
++++ b/firmware/src/warmer.h
+@@ -10,7 +10,7 @@
+ #define FILTER_N 4
+ #define AIR_STOP_MS 300
+ #define NO_FLOW_MS 3000
+-#define LONG_PAUSE_MS 300000
++#define LONG_PAUSE_MS 600000
+ #define LOW_BATTERY_MIN 20
+ 
+ enum alarm { ALARM_NONE, ALARM_AIR, ALARM_HOT, ALARM_SENSOR, ALARM_HEATER, ALARM_FLOW, ALARM_BATTERY, ALARM_CHECK };

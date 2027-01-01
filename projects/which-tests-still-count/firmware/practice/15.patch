@@ -1,0 +1,11 @@
+--- a/data/requirements.csv
++++ b/data/requirements.csv
+@@ -10,7 +10,7 @@
+ REQ-09,Heater off while paused,"While the device is paused the heater is off and the length of the pause is counted.",Standing fluid is heated,6,pause_run pause_tick,"Software team, Tom"
+ REQ-10,Check sensor and heater at start,"Before heating, the device checks that the sensor reads a possible value and that the heater answers.",The device heats with a broken part,9,self_test,"Software team, Tom"
+ REQ-11,Show the most urgent alarm,"When several alarms are raised the device shows the most urgent one.",Staff react to the smaller problem first,11,alarm_raise,"Software team, Lena"
+-REQ-12,Warn when the battery is low,"The device raises the battery alarm when fewer than 20 minutes are left.",The device stops without warning,13,battery_check,"Software team, Tom"
++REQ-12,Warn when the battery is low,"The device raises the battery alarm when fewer than 30 minutes are left.",The device stops without warning,13,battery_check,"Software team, Tom"
+ REQ-13,Estimate the battery minutes,"The minutes left are read from the battery voltage.",The warning comes too late,14,battery_minutes,"Software team, Tom"
+ REQ-14,Warm cold fluid and then hold it,"From a cold start the whole device heats at full power and switches off once the fluid is warm.",Patient gets cold fluid,12,device_step,"Software team, Lena"
+ REQ-15,Air stops the whole device,"With air in the line the whole device switches the heater off and shows the air alarm.",Air reaches the patient while the fluid is still heated,15,device_step,"Software team, Lena"
