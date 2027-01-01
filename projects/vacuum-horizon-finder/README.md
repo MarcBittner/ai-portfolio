@@ -6,7 +6,7 @@
 [![Go](https://img.shields.io/badge/Go-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 [![PostgreSQL 15](https://img.shields.io/badge/PostgreSQL-15-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 
-A Postgres table keeps growing. VACUUM runs on time and removes nothing, because something old
+A Postgres table keeps growing. VACUUM runs and removes nothing, because something old
 still needs the dead rows. This tool tells the engineer on call who that is, in which order to
 release them, what each release costs, and who only looks guilty.
 
@@ -70,7 +70,7 @@ flowchart LR
 
 ## Run it
 
-Needs Go 1.25 and the PostgreSQL server programs, version 15 or newer. Postgres refuses to start as root, so use an ordinary user. Set `PG_BIN` if `initdb` is in an unusual place.
+Needs Go 1.25 and PostgreSQL server programs, version 15 or newer. Postgres refuses to start as root, so use an ordinary user. Set `PG_BIN` if `initdb` is in an unusual place.
 
 ```bash
 cd projects/vacuum-horizon-finder
