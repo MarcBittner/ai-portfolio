@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What may the agent show you?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>An agent looks up a customer. What may it show you?</h1>
+  <p>Pick who asks and what. You get what that person sees, what stays locked, who says yes to a change,
+     and the result of 60 test questions.</p>
+</header>
+
+<div id="tour" hidden>
+  <p id="tourText"></p>
+  <button type="button" id="tourNext" class="plain">Next</button>
+</div>
+
+<form id="form">
+  <label for="request">Who asks, and what</label>
+  <select id="request"></select>
+  <p id="who" class="quote"></p>
+  <label for="connection">Whose sign-in does the agent use for customer records?</label>
+  <select id="connection">
+    <option value="builder">The builder's own: one sign-in for all</option>
+    <option value="own">Each person's own sign-in</option>
+    <option value="service">A service account acting for the person</option>
+  </select>
+  <button id="ask" type="submit">Ask the agent</button>
+  <p class="small">A made-up service desk: its customers, people, articles and figures are invented.
+    <button type="button" id="showTour" class="link">Show me in 4 steps</button></p>
+</form>
+<p id="problem" role="alert" hidden></p>
+
+<div id="result" hidden>
+  <p id="stale" hidden>You changed the choice above. Press "Ask the agent" again.</p>
+  <section aria-labelledby="seesTitle">
+    <h2 id="seesTitle">What this person sees</h2>
+    <div id="talk"></div>
+    <div id="cardBox"></div>
+    <p id="cardMessage" role="status" hidden></p>
+  </section>
+  <section aria-labelledby="testTitle">
+    <h2 id="testTitle">Can it go live?</h2>
+    <p id="verdict"></p>
+    <p id="live"></p>
+    <p id="cost"></p>
+    <p class="small">No Microsoft product runs here. A small Python server re-creates, for this one case, the access
+      rules of Dataverse, Microsoft's business database. The agent's choice of article and action is a recorded
+      answer of a Claude model. Rights, card, yes and write run live.</p>
+    <details>
+      <summary>Why does the builder's own test look the way it does?</summary>
+      <p id="why"></p>
+    </details>
+    <details>
+      <summary>Which of the 60 went wrong for the people who ask</summary>
+      <h3>Showed or changed too much</h3><ul id="tooMuch"></ul>
+      <h3>Refused something allowed</h3><ul id="refused"></ul>
+    </details>
+    <details>
+      <summary>The sum behind the cost</summary>
+      <p id="sum"></p>
+      <p>Rates: 2 Copilot Credits for a generated answer, 5 for a tool call, 13 for 100 flow steps (a card takes 3:
+        send, wait, write), one credit 1 cent at pay as you go. It is an estimate from public rates. Prices differ by
+        region and change; last checked 1 January 2027, against third-party summaries only. Users with a Microsoft 365
+        Copilot license can be billed differently; that is not in this sum.</p>
+      <p><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-messages-management">Rate page</a>,
+         <a href="https://azure.microsoft.com/en-us/pricing/details/copilot-studio/">price page</a></p>
+    </details>
+    <details>
+      <summary>Words used here</summary>
+      <dl>
+        <dt>Sign-off</dt><dd>The architect's signature that the agent may go live. It holds for one version of the
+          instructions, articles, rights, test questions and connection.</dd>
+        <dt>Rights</dt><dd>What a person may read or change. Each role and team adds some; none takes any away.</dd>
+        <dt>Business unit</dt><dd>A department in the customer database. A right can reach your own records, your
+          unit, that unit and those below it, or everything.</dd>
+        <dt>Locked field</dt><dd>A "secured column": it needs its own permission, for reading and for changing.</dd>
+        <dt>Version check</dt><dd>A change is sent with the version that was read (ETag, If-Match). If somebody
+          changed the record since, it is refused with error 412.</dd>
+      </dl>
+    </details>
+    <p><a href="/evaluation.csv">Download the 60 questions (CSV)</a><br>
+       <a href="/connector.json">Download the connector definition (OpenAPI 2.0)</a></p>
+    <button type="button" id="reset" class="plain">Start again</button>
+  </section>
+</div>
+<p id="resetNote" role="status" hidden></p>
+</main>
+<script src="/static/adaptivecards.min.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
