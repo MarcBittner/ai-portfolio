@@ -25,21 +25,21 @@ workspace model registry; no Databricks workspace is used here.
 
 1. Press **Reset sample data**. The page reads **Held. Version 3 stays in service.** Under it, the new answer on
    clearing a jam has lost the lockout warning and fails ANSWER.
-2. Under **Pick one repair for the next build** choose **Cut the pages by section, not by length**, then press
+2. Under **Pick one fix and test a new version** choose **Split the manual by section for search, not by length**, then press
    **Build and judge**. It is still held: no way of cutting pages brings back a warning the edition dropped.
 3. Choose **Restore the dropped warning in the manual** and press **Build and judge**. The page reads
    **Released. Version 6 now answers.** All three checks pass 30 of 30.
 4. In **Technician's question** pick **What torque do the tape sealer knife clamp bolts take?** and press
-   **Ask both**. The serving version says 9 N·m. The one before it still says 12 N·m.
+   **Ask both**. The version in use says 9 N·m. The one before it still says 12 N·m.
 
 ## What it does
 
 | Part | What it does |
 |---|---|
 | Verdict | Released, held or rolled back, with the first rule that refused |
-| Question that hurts most | Old answer and new answer, the page each names, and the check that failed |
+| Worst new mistake | Old answer and new answer, the page each names, and the check that failed |
 | Three checks | SEARCH: right page found. GROUNDING: says only what its pages say. ANSWER: every needed fact and warning |
-| Ask two versions | The serving version and the other one answer the same question |
+| Ask two versions | The version in use and the other one answer the same question |
 | Note for the plant manager | What is held, why, and who has to do what, written from the results by rule |
 | Model registry | Every version, its scores, its decision and its MLflow run. **Roll back** restores the version before |
 

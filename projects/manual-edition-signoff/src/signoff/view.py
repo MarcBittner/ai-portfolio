@@ -47,7 +47,7 @@ def note(decision, last, serving, new, old, champion):
         for row in dropped:
             lines.append(f"Your manual team: put the warning back on page {row['page']}, \"{row['title']}\".")
         if ours:
-            lines.append("Our team: repair how the manual is cut for "
+            lines.append("Our team: change how the manual is split for "
                          + ", ".join(f"\"{row['title']}\"" for row in ours) + ".")
     elif decision == "released":
         lines.append(f"The new build is released. Technicians are now answered from {edition}.")
@@ -60,7 +60,7 @@ def note(decision, last, serving, new, old, champion):
     wrong = [r for r in current if not rules.passed(r)]
     if wrong:
         listed = ", ".join(str(p) for p in sorted({full[BY_ID[r["id"]]["section"]]["page"] for r in wrong}))
-        lines.append(f"Until it is fixed: the serving version fails {len(wrong)} of the {len(current)} questions. "
+        lines.append(f"Until it is fixed: the version in use fails {len(wrong)} of the {len(current)} questions. "
                      f"For those, technicians should read the new printed manual ({'pages' if ',' in listed else 'page'} {listed}).")
     return lines
 

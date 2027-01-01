@@ -64,7 +64,7 @@ button.link { border:0; padding:0; background:none; text-decoration:underline; f
 <body>
 <main>
 <h1>May the assistant answer from the new manual today?</h1>
-<p class="lead">A repair assistant answers technicians from a packing line's manual. A new edition arrived.
+<p class="lead">A repair assistant answers technicians from a packing line's manual, and the manual has a new edition.
   <b>In:</b> the new edition and 30 test questions. <b>Out:</b> released or held, and why. All data is made up.</p>
 <p class="error" id="error" role="alert" hidden></p>
 <div class="top">
@@ -73,7 +73,7 @@ button.link { border:0; padding:0; background:none; text-decoration:underline; f
     <div class="small" id="why"></div>
   </div>
   <div class="card" id="change">
-    <label for="repair">Pick one repair for the next build</label>
+    <label for="repair">Pick one fix and test a new version</label>
     <select id="repair"></select>
     <div class="row">
       <button class="main" id="build" disabled>Build and judge</button>
@@ -105,8 +105,8 @@ button.link { border:0; padding:0; background:none; text-decoration:underline; f
   <h2>Ask two versions the same question</h2>
   <label for="q">Technician's question</label>
   <select id="q"></select>
-  <p><button id="ask-both">Ask both</button> <span class="small soft">The serving version is loaded by the registry's
-    <i>champion</i> alias, the name that marks the version in use.</span></p>
+  <p><button id="ask-both">Ask both</button> <span class="small soft">The version in use is loaded by the registry's
+    <i>champion</i> alias, the name that marks it.</span></p>
   <div class="answers" id="asked"></div>
 </section>
 
@@ -119,7 +119,7 @@ button.link { border:0; padding:0; background:none; text-decoration:underline; f
 <section class="card" id="versions">
   <h2>Versions in the model registry</h2>
   <div class="scroll"><table>
-    <thead><tr><th>Version</th><th>Manual and repairs</th><th>Search, grounding, answer</th><th>Decision and MLflow run</th></tr></thead>
+    <thead><tr><th>Version</th><th>Manual and fixes</th><th>Search, grounding, answer</th><th>Decision and MLflow run</th></tr></thead>
     <tbody id="version-rows"></tbody>
   </table></div>
   <p class="row"><button id="rollback" disabled>Roll back</button><span class="small soft" id="rollback-why"></span></p>
@@ -156,7 +156,8 @@ async function api(path, body) {
 function fail(e) { $("error").textContent = e.message; $("error").hidden = false; }
 function ok() { $("error").hidden = true; }
 
-function answerBox(title, a) {
+function answerBox(title, a, named) {
+  if (named) title += ": version " + a.version + ", " + (a.edition.startsWith("Edition 3") ? "old" : "new") + " manual";
   const box = el("div", undefined, "answer" + (a.steps && !a.passed ? " bad" : ""));
   box.append(el("h3", title), el("div", a.text, "text"));
   const pages = a.cited.length ? "Page named: " + a.cited.join(", ") + "." : "No page named.";
@@ -188,19 +189,19 @@ function render() {
   $("repair").replaceChildren(...s.repairs.map(r => {
     const o = el("option", r.applied ? r.label + " (already in)" : r.label); o.value = r.id; o.disabled = r.applied; return o; }));
   const open = s.repairs.filter(r => !r.applied);
-  if (!open.length) $("repair").add(new Option("All three repairs are in", ""));
+  if (!open.length) $("repair").add(new Option("All three fixes are in", ""));
   $("repair").value = open.some(r => r.id === chosen) ? chosen : open.length ? open[0].id : "";
   $("repair").disabled = $("build").disabled = !open.length;
-  $("build-why").textContent = open.length ? "Repairs add up: each build keeps the ones before." :
-    "All three repairs are in. Reset sample data to start again.";
+  $("build-why").textContent = open.length ? "A version is the assistant set up one way. Each new one keeps the fixes before it." :
+    "All three fixes are in. Reset sample data to start again.";
 
   const h = s.headline;
   $("worst-title").textContent = ({ released: "One answer the release puts right", "rolled back": "One answer that is wrong again" }[s.decision] ||
-    "The question that hurts most") + (h.safety ? " (safety)" : "");
+    "The worst new mistake") + (h.safety ? " (safety)" : "");
   $("question").textContent = h.question;
   $("answers").replaceChildren(
-    answerBox("Version " + h.old.version + ", " + h.old.edition, h.old),
-    answerBox("Version " + h.new.version + ", " + h.new.edition, h.new));
+    answerBox({ released: "Used before", "rolled back": "In use again" }[s.decision] || "In use now", h.old, true),
+    answerBox({ released: "In use now", "rolled back": "Taken back" }[s.decision] || "Held back", h.new, true));
 
   $("h-old").textContent = "Version " + s.against;
   $("h-new").textContent = "Version " + s.build;
@@ -221,7 +222,7 @@ function render() {
   $("version-rows").replaceChildren(...s.versions.map(v => {
     const tr = el("tr");
     const manual = el("td", v.edition), decision = el("td", v.decision);
-    manual.append(el("div", v.repairs.join("; ") || "no repairs", "small soft"));
+    manual.append(el("div", v.repairs.join("; ") || "no fixes", "small soft"));
     decision.append(el("div", v.run, "small soft"));
     tr.append(el("td", v.version + (v.champion ? " (champion)" : "")), manual,
       el("td", [v.scores.search, v.scores.grounding, v.scores.answer].join(" · ")), decision);
@@ -268,7 +269,7 @@ $("ask-both").onclick = async () => {
   try {
     const r = await api("/api/ask", { question_id: $("q").value });
     $("asked").replaceChildren(
-      answerBox("Serving: version " + r.serving.version + ", answered in " + r.serving.seconds + " s", r.serving),
+      answerBox("In use: version " + r.serving.version + ", answered in " + r.serving.seconds + " s", r.serving),
       answerBox(({ released: "Before it: version ", "rolled back": "Taken back: version " }[state.decision] || "Held back: version ") + r.other.version, r.other));
   } catch (e) { fail(e); }
   busy(false);
@@ -284,9 +285,9 @@ for (const [id, path] of [["rollback", "/api/rollback"], ["reset", "/api/reset"]
 
 const TOUR = [
   ["worst", "1. The verdict above, and here the answer that matters most: before and after, with the check that failed."],
-  ["change", "2. Pick a repair and press Build and judge. The same 30 questions run again."],
+  ["change", "2. Pick a fix and press Build and judge. The same 30 questions run again."],
   ["scores", "3. The three scores move. The release rules decide, and the note for the plant manager follows."],
-  ["ask", "4. Pick a question and press Ask both to compare the serving version with the other one."]];
+  ["ask", "4. Pick a question and press Ask both to compare the version in use with the other one."]];
 let step = -1;
 function tour(i) {
   document.querySelectorAll(".tour-on").forEach(e => e.classList.remove("tour-on"));

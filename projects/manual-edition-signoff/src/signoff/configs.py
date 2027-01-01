@@ -1,7 +1,7 @@
 """What a build is made of, and the builds the registry starts with."""
 
 REPAIRS = {
-    "sections": ("Cut the pages by section, not by length", {"chunking": "section"}),
+    "sections": ("Split the manual by section for search, not by length", {"chunking": "section"}),
     "warnings": ("Keep warnings attached to their procedure", {"attach": True}),
     "restore": ("Restore the dropped warning in the manual", {"edition": "ed4r"}),
 }

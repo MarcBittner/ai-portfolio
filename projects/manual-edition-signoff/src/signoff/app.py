@@ -74,13 +74,13 @@ def create_app(state_dir=None):
     def build(body: Build, request: Request, response: Response):
         sid = visitor(request, response)
         if body.repair not in configs.REPAIRS:
-            raise HTTPException(422, "Pick a repair from the list.")
+            raise HTTPException(422, "Pick a fix from the list.")
         with guard:
             if running(sid):
                 return jobs[sid]
             now = view.state(registry, sid, load, run_name)
             if any(r["id"] == body.repair and r["applied"] for r in now["repairs"]):
-                raise HTTPException(409, "The last build already has this repair.")
+                raise HTTPException(409, "The newest version already has this fix.")
             job = jobs[sid] = {"running": True, "done": 0, "total": len(QUESTIONS), "error": ""}
 
         def work():
