@@ -149,8 +149,8 @@ $("tour-next").onclick = async () => {
   tour(step + 1);
 };
 $("ask").onclick = ask;
-$("reset").onclick = async () => {
-  await fetch("/api/reset", { method: "POST" }).catch(() => {});
+$("reset").onclick = () => {
+  fetch("/api/reset", { method: "POST" }).catch(() => {});
   tour(-1);
   document.querySelector("input[name=version]").checked = true;
   showSentence();
