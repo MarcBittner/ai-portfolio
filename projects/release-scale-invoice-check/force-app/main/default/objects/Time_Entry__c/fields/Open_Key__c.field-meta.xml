@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Open_Key__c</fullName>
+    <label>Open Key</label>
+    <description>OPEN while the entry is not billed. External ID, so the field has an index.</description>
+    <externalId>true</externalId>
+    <length>4</length>
+    <type>Text</type>
+</CustomField>

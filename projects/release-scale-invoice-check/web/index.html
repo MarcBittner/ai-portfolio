@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>At which law firm will the release break?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main>
+  <h1>At which law firm will Thursday's release break?</h1>
+  <p class="lede">An AI assistant added a button, <b>Bill the whole month</b>, that turns all time not yet billed into invoices. Put that code in, and see at each of 12 made-up law firms whether it finishes and bills right.</p>
+  <p class="terms">A <b>matter</b> is one client's case. A <b>time entry</b> is one piece of work a lawyer bills for.</p>
+
+  <fieldset id="repairs" hidden>
+    <legend>Try a repair</legend>
+    <div id="choices"></div>
+    <p id="cost"></p>
+  </fieldset>
+  <button id="run" class="primary" type="button" disabled>Run it at all 12 firms</button>
+  <p id="tour"><span id="step">Step 1 of 4: press the button.</span> <button id="end-tour" class="link" type="button" hidden>End tour</button></p>
+  <details id="code"><summary id="code-name">Show the code</summary><pre id="source"></pre></details>
+
+  <section aria-live="polite">
+    <p id="verdict" hidden></p>
+    <p id="notes" hidden></p>
+  </section>
+  <div class="box">
+    <table id="firms" class="before">
+      <caption>Each firm with its number of time entries. Read: entries the code was handed.</caption>
+      <thead><tr><th>Firm</th><th>Run</th><th class="num">Read</th><th>Invoices</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <details id="trust"><summary>How often is this check wrong?</summary><div id="trust-body"></div></details>
+
+  <footer>
+    <p>An invoice is <b>right</b> when matter, hours, discount and total are the same to the cent as those of a plain calculation written separately from the code under test. The agreed discount is a percent off what a matter's month comes to above $10,000.</p>
+    <p>This is not Salesforce. The code runs in our own interpreter with Salesforce's published limits for records and queries; its time limit cannot be judged here.</p>
+    <p>Each firm here is a stand-in, made up from a few counts of a firm. The product, the law firms, their clients, hours and all figures are made up.</p>
+    <button id="reset" type="button">Reset sample data</button>
+  </footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
