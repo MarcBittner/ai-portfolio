@@ -1,0 +1,3 @@
+429 Too many tokens in flight, retry after the given delay
+503 No warm replica for this model
+413 The batch is larger than the limit of this model

@@ -1,0 +1,31 @@
+export type Tree = { files: Record<string, string>; env: Record<string, string> };
+export type Pair = { main: Tree; change: Tree };
+export type Status = "ok" | "failed" | "stopped" | "blocked";
+export type Shown = { status: Status; message: string; log: string; ms: number };
+export type Verdict = "wrong" | "failed" | "blocked" | "stopped" | "unstable" | "hold" | "share";
+export type Read = { kind: string; name: string; declared: string | null; changed: boolean };
+export type Quick = { name: string; test: boolean; cached: boolean; served: Shown };
+export type Target = Quick & {
+  run: string;
+  verdict: Verdict;
+  real: Shown;
+  again: Shown;
+  main_key: string;
+  asked_key: string;
+  real_key: string;
+  because_of: string[];
+  unstable_because: string[];
+  unread: string[];
+  reads: Read[];
+  add: [string, string][];
+  compared: string;
+  diff: { path: string; lines: string[] }[];
+  why: string;
+};
+export type Checked = {
+  targets: Target[];
+  safe_to_merge: boolean;
+  counts: Record<Verdict, number>;
+  hidden_failures: string[];
+  seconds: number;
+};
