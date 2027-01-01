@@ -21,7 +21,7 @@ US Census counts, 1900 to 2020.
 ## Try it
 
 1. Type `jewell` in **Find your county** and press Enter. A ring marks the county, with the sentence "Jewell County, Kansas had the most people in 1900 or before: 19,420. In 2020 it had 2,932." and its counts as one line.
-2. Press **Line up counties by decade**. Each county leaves the map and becomes a dot in the pile for its largest census. The 2020 pile holds 1,237. Your county keeps its ring.
+2. Press **Pile counties by decade**. Each county leaves the map and becomes a dot in the pile for its largest census. The 2020 pile holds 1,237. Your county keeps its ring.
 3. Scroll down. Each dot takes the size of its people in 2020. The last pile holds 76.5 in 100 Americans. The counties that were largest by 1950 hold 6.8 in 100.
 4. Press **Start over**. The map returns as on the first visit.
 

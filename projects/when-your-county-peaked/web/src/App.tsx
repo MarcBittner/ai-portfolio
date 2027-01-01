@@ -93,7 +93,7 @@ export function App({ model }: { model: Model }) {
               <Search model={model} onChoose={choose} />
               <div className="row">
                 <button className="primary" onClick={() => goTo(view.step === 0 ? 1 : 0)}>
-                  {view.step === 0 ? "Line up counties by decade" : "Back to the map"}
+                  {view.step === 0 ? "Pile counties by decade" : "Back to the map"}
                 </button>
                 <label className="pick">
                   <span className="hidden">Pick a state</span>
