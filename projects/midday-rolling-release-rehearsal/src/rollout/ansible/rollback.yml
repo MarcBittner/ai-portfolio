@@ -1,0 +1,44 @@
+---
+# Puts every server back on the previous release. Also repairs a run that was broken off.
+# Servers that are already out of the balancer go first: restoring them costs no capacity.
+- name: Sort the servers by whether they are serving
+  hosts: fleet
+  gather_facts: false
+  vars: {release_file: "{{ old_file }}"}
+  tasks:
+    - name: Look at what the server runs
+      server_state: {root: "{{ root }}", url: "{{ lb }}", server: "{{ inventory_hostname }}", wanted: "{{ release_file }}"}
+      register: seen
+
+    - name: Group by serving or not
+      ansible.builtin.group_by: {key: "{{ 'serving' if seen.inside else 'idle' }}"}
+
+- name: Restore the servers that are not serving
+  hosts: idle
+  gather_facts: false
+  serial: "{{ batch }}"
+  vars: {release_file: "{{ old_file }}", version: "{{ old_version }}", needs: true}
+  tasks:
+    - name: Restore the server
+      ansible.builtin.include_tasks: tasks/replace.yml
+
+- name: Restore the serving servers
+  hosts: serving
+  gather_facts: false
+  serial: "{{ batch }}"
+  max_fail_percentage: 0
+  vars: {release_file: "{{ old_file }}", version: "{{ old_version }}"}
+  tasks:
+    - name: Note which servers need the old release
+      ansible.builtin.set_fact: {needs: "{{ seen.needs }}"}
+
+    - name: Keep the minimum number of servers serving
+      ansible.builtin.assert:
+        that: (lookup('ansible.builtin.url', lb + '/state', wantlist=true) | select('search', ' 1 ') | length) - (leaving | int) >= (minimum | int)
+        quiet: true
+      vars:
+        leaving: "{{ ansible_play_batch | map('extract', hostvars) | selectattr('needs') | list | length }}"
+      run_once: true
+
+    - name: Restore the server
+      ansible.builtin.include_tasks: tasks/replace.yml
