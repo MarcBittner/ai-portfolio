@@ -48,6 +48,7 @@
   .alert { background:var(--high-bg); border-left:4px solid var(--high); color:var(--high); padding:8px 10px; font-weight:600; margin:8px 0; }
   .answers { display:grid; gap:8px; margin:10px 0; }
   .answers button { text-align:left; }
+  .wait { flex-basis:100%; margin:0; font-weight:600; color:var(--accent); font-size:.9rem; }
   .moved { font-weight:600; color:var(--accent); }
   .quality { font-size:1.1rem; font-weight:650; }
   pre { overflow-x:auto; background:#10222a; color:#e6f0ef; padding:12px; border-radius:8px; font-size:.8rem; }
@@ -133,8 +134,10 @@ const el = (tag, props = {}, ...children) => {
 let shown = null;   // the patient whose result is on screen
 let step = 0;
 
-async function call(path, body) {
+async function call(path, body, pressed) {
   $("error").hidden = true;
+  const wait = pressed && el("p", { className: "wait", textContent: "Working: running all the checks again, about 2 seconds\u2026" });
+  if (wait) { wait.setAttribute("role", "status"); pressed.after(wait); }
   const buttons = [...document.querySelectorAll("button:not(#tour button)")].filter((b) => !b.disabled);
   buttons.forEach((b) => { b.disabled = true; });
   try {
@@ -149,6 +152,7 @@ async function call(path, body) {
     return null;
   } finally {
     buttons.forEach((b) => { b.disabled = false; });
+    if (wait) wait.remove();
   }
 }
 
@@ -185,9 +189,9 @@ function askCard(view) {
     el("ul", {}, ...ask.records.map((r) => el("li", { textContent: r }))),
     el("p", { className: "small", textContent: "Only someone who can look at the paper chart or the device answers this. The head of data does not decide a blood pressure. Here you answer in the nurse's place to see what follows." }),
     el("div", { className: "answers" }, ...choices.map(([value, text]) =>
-      el("button", { type: "button", textContent: text, disabled: done, onclick: () => answer(value) }))),
+      el("button", { type: "button", textContent: text, disabled: done, onclick: (e) => answer(value, e.currentTarget) }))),
     el("p", { className: "small", textContent: done ? `Answered: ${ask.answer}. Press Undo to change it.` : "Not answered yet." }),
-    el("button", { type: "button", id: "undo", textContent: done ? "Undo" : "Undo (nothing to take back yet)", disabled: !done, onclick: () => answer("undo") }),
+    el("button", { type: "button", id: "undo", textContent: done ? "Undo" : "Undo (nothing to take back yet)", disabled: !done, onclick: (e) => answer("undo", e.currentTarget) }),
     view.moved && el("p", { className: "moved", textContent: view.moved }),
     view.log.length ? el("details", {}, el("summary", { textContent: "What was written down" }),
       el("ul", {}, ...view.log.map((t) => el("li", { textContent: t })))) : null,
@@ -213,11 +217,11 @@ function render(view) {
 }
 
 async function build() {
-  const view = await call("/api/build", { patient: $("patient").value });
+  const view = await call("/api/build", { patient: $("patient").value }, $("build"));
   if (view) render(view);
 }
-async function answer(value) {
-  const view = await call("/api/answer", { patient: shown, answer: value });
+async function answer(value, button) {
+  const view = await call("/api/answer", { patient: shown, answer: value }, button);
   if (view) render(view);
 }
 

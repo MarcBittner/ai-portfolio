@@ -2,6 +2,7 @@
 
 import copy
 import re
+import sys
 from pathlib import Path
 
 import pytest
@@ -162,3 +163,22 @@ def test_a_blocked_run_shows_no_number(client, monkeypatch):
     monkeypatch.setattr(warehouse, "run", blocked)
     reply = client.post("/api/build", json=HER)
     assert reply.status_code == 422 and "no number" in reply.json()["error"]
+
+
+def test_loading_the_records_does_not_search_for_a_missing_package_per_value(monkeypatch):
+    seen = []
+
+    class Watch:
+        def find_spec(self, name, path=None, target=None):
+            seen.append(name)
+
+    practice.build({})
+    monkeypatch.setattr(sys, "meta_path", [Watch(), *sys.meta_path])
+    practice.build({})
+    assert seen.count("pandas") <= 1
+
+
+def test_the_pressed_button_says_what_it_is_doing_and_how_long():
+    page = (SRC / "static" / "index.html").read_text()
+    assert "about 2 seconds" in page
+    assert page.count("e.currentTarget") == 2 and "$(\"build\"));" in page

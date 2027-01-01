@@ -1,13 +1,19 @@
 """Loads the records into DuckDB and runs dbt on them, for real, every time."""
 
 import contextlib
+import importlib.util
 import os
+import sys
 import tempfile
 import threading
 from pathlib import Path
 
 import duckdb
 from dbt.cli.main import dbtRunner
+
+# DuckDB looks for pandas at every bound value; absent, that is a disk search each time (a second a press).
+if importlib.util.find_spec("pandas") is None:
+    sys.modules["pandas"] = None
 
 PROJECT = str(Path(__file__).parent / "dbt")
 WORK = Path(tempfile.mkdtemp(prefix="held-reading-"))
