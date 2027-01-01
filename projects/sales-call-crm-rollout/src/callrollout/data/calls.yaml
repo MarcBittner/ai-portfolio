@@ -1,0 +1,505 @@
+# Invented sales calls. Each has its labels, the right answers: an empty one means the call does not say.
+# Order of answers: fleet_size, current_provider, contract_end, next_meeting, decision_maker, main_need
+- id: C01
+  date: 2026-09-01
+  answers: ["46", RoadTally, 2027-03, 2026-09-09, Dana Whitlock, compliance]
+  text: |
+    Rep: How many vehicles are you running today?
+    Buyer: We run 46 trucks out of two yards.
+    Rep: And what software are you on right now?
+    Buyer: RoadTally. That contract ends in March 2027.
+    Buyer: What brought me here is the hours logs. We failed two inspections on logs this summer.
+    Rep: Who signs off on something like this?
+    Buyer: Dana Whitlock signs. She owns the place.
+    Rep: Let's book the demo for September 9.
+    Buyer: Good.
+- id: C02
+  date: 2026-09-02
+  answers: ["118", FleetBeam, 2026-12, 2026-09-08, Marcus Oyelaran, safety]
+  text: |
+    Buyer: We have 118 vans on the road, all last mile.
+    Rep: What do you use for cameras?
+    Buyer: FleetBeam. Half the cameras are dead and we had a rear-end crash with no video.
+    Rep: When is that up?
+    Buyer: The agreement expires in December.
+    Rep: Who approves the spend?
+    Buyer: Marcus Oyelaran approves anything over ten thousand.
+    Rep: Can we meet again on September 8?
+    Buyer: Works for me.
+- id: C03
+  date: 2026-09-03
+  answers: ["38", "", "", 2026-09-10, Lena Forsberg, fuel]
+  text: |
+    Rep: Last time you told me 45 trucks. Still right?
+    Buyer: No, we had 45 trucks last year. We sold seven in the spring, never replaced them.
+    Rep: And no system in place today?
+    Buyer: Paper and a whiteboard. We did trial HaulSight once, it never went live.
+    Buyer: Diesel is killing us. Two drivers idle all night and I can't prove it.
+    Rep: Would you be the one signing?
+    Buyer: I recommend it. Lena Forsberg puts her name on the contract.
+    Rep: Same time a week from today?
+    Buyer: Sure.
+- id: C04
+  date: 2026-09-04
+  answers: ["22", TruckLedger, 2026-11, 2026-09-11, Priya Raman, maintenance]
+  text: |
+    Buyer: We're at 22 trucks, mostly dump trucks.
+    Buyer: We use TruckLedger for now. It renews in November.
+    Rep: What is not working?
+    Buyer: Breakdowns. We miss oil changes and then a truck is in the repair shop for a week.
+    Rep: Who signs the contract on your side?
+    Buyer: I do. Priya Raman, operations.
+    Rep: I'll hold September 11 for the follow-up.
+    Buyer: See you then.
+- id: C05
+  date: 2026-09-08
+  answers: ["210", HaulSight, 2027-06, 2026-09-10, Graham Tully, safety]
+  text: |
+    Rep: So you moved off RoadTally?
+    Buyer: Two years ago. HaulSight runs everything now, all 210 tractors.
+    Rep: Locked in for long?
+    Buyer: Through June next year.
+    Buyer: Fuel is fine, compliance is fine. It is the crashes. Our insurer wants cameras in every cab.
+    Rep: Who has the last word?
+    Buyer: Used to be our COO, Anita Velez. She left in July, so now it's Graham Tully in finance.
+    Rep: I can show you the cameras Thursday.
+    Buyer: Thursday is good.
+- id: C06
+  date: 2026-09-09
+  answers: ["64", FleetBeam, 2027-01, 2026-09-16, Joel Santangelo, compliance]
+  text: |
+    Buyer: We operate 64 vehicles in three states.
+    Buyer: FleetBeam is what the drivers use for hours of service.
+    Rep: When does the contract end?
+    Buyer: It ends in January 2027.
+    Rep: And the reason you called?
+    Buyer: We got fined. The logs don't match the audit report.
+    Rep: Who signs?
+    Buyer: Joel Santangelo signs off.
+    Rep: September 16 for the audit walkthrough?
+    Buyer: Yes please.
+- id: C07
+  date: 2026-09-10
+  answers: ["75", RoadTally, "", "", Helen Abara, maintenance]
+  text: |
+    Buyer: Seventy-five trucks. And 120 trailers, but I don't care about tracking those.
+    Rep: What are you running on them?
+    Buyer: RoadTally. I honestly have no idea when the contract is up, legal has it.
+    Buyer: What hurts is engines. We had three trucks towed last month because nobody saw the fault codes.
+    Rep: Could we do a demo next week?
+    Buyer: Let me check with Helen Abara first. It's her budget and her call. I'll email you a day.
+    Rep: No problem, I'll wait for your mail.
+- id: C08
+  date: 2026-09-11
+  answers: ["31", "", "", 2026-09-15, Tom Birchall, compliance]
+  text: |
+    Buyer: We run 31 trucks, grain mostly.
+    Rep: Any system today?
+    Buyer: No, all on paper logs. That's the problem, the state auditor wants them electronic.
+    Rep: Who decides?
+    Buyer: Tom Birchall decides, he's the general manager.
+    Rep: Demo on September 15?
+    Buyer: Ok.
+- id: C09
+  date: 2026-09-14
+  answers: ["157", TruckLedger, 2027-02, 2026-09-22, Ruth Kessler, fuel]
+  text: |
+    Rep: Is it still 140 units?
+    Buyer: 140 was before we bought the Dayton yard. That added 17, all on the road now.
+    Rep: Still with TruckLedger?
+    Buyer: Yes. Signed a three year deal in February 2024, so you can do the math.
+    Buyer: I need to get the fuel bill down. That's the whole project.
+    Rep: And Ruth Kessler is still the one who signs?
+    Buyer: Still Ruth.
+    Rep: I have Monday or Tuesday next week.
+    Buyer: Monday I'm travelling. Take the other one.
+- id: C10
+  date: 2026-09-15
+  answers: ["52", HaulSight, 2026-10, 2026-09-24, Ines Calder, safety]
+  text: |
+    Buyer: We have 52 vans and HaulSight on all of them.
+    Rep: When does it renew?
+    Buyer: Renews in October, so we need to move.
+    Rep: What would make you switch?
+    Buyer: Video. We had a crash and could not show whose fault the accident was.
+    Rep: Who signs off?
+    Buyer: Ines Calder, our safety director, signs.
+    Rep: September 24 works?
+    Buyer: Yes.
+- id: C11
+  date: 2026-09-16
+  answers: ["90", "", "", 2026-09-18, Victor Nakamura, maintenance]
+  text: |
+    Buyer: We run 90 trucks. By spring it should be 130.
+    Rep: And FleetBeam is your provider?
+    Buyer: FleetBeam pitched us last week, that's all. We have nothing installed.
+    Buyer: The trucks are old. I want to know which one breaks before it breaks.
+    Rep: Are you signing?
+    Buyer: Me and my brother talk about it, but it's Victor Nakamura's signature the bank accepts.
+    Rep: Let's do the day after tomorrow.
+    Buyer: Fine, morning.
+- id: C12
+  date: 2026-09-17
+  answers: ["19", RoadTally, 2026-12, 2026-09-23, Carla Jimenez, compliance]
+  text: |
+    Buyer: We have 19 trucks.
+    Buyer: We're on RoadTally, the contract expires in December.
+    Rep: What's the main headache?
+    Buyer: Logs. An inspection takes me two days of paperwork.
+    Rep: And who approves?
+    Buyer: Carla Jimenez approves, she's the controller.
+    Rep: September 23 then.
+    Buyer: Yep.
+- id: C13
+  date: 2026-09-18
+  answers: ["340", FleetBeam, 2027-09, 2026-09-29, "", safety]
+  text: |
+    Buyer: 340 vehicles across six branches.
+    Rep: On FleetBeam still?
+    Buyer: Yes, we renewed it this month for one more year.
+    Rep: So September 2027. What would you change?
+    Buyer: Drivers on their phones. I've buried one driver. I don't want to do it again.
+    Rep: Who signs a deal this size?
+    Buyer: A committee. They haven't named anyone yet.
+    Rep: I'd like to show the in-cab alerts on the 29th.
+    Buyer: The 29th is good.
+- id: C14
+  date: 2026-09-21
+  answers: ["27", TruckLedger, 2027-04, 2026-09-25, Owen Petrakis, fuel]
+  text: |
+    Buyer: We operate 27 rigs.
+    Buyer: TruckLedger is the system. It ends in April 2027.
+    Rep: What matters most?
+    Buyer: Fuel. Idling and fuel cards, we lose money on both.
+    Rep: Who signs the contract?
+    Buyer: Owen Petrakis signs.
+    Rep: September 25 at ten?
+    Buyer: Good.
+- id: C15
+  date: 2026-09-22
+  answers: ["61", HaulSight, 2026-12, 2026-10-06, Bernadette Cole, compliance]
+  text: |
+    Rep: Sixty trucks, right?
+    Buyer: 61 as of Friday.
+    Buyer: We went from TruckLedger to HaulSight in 2023 and I regret it. We're stuck till the end of the year.
+    Buyer: Everyone sells me cameras and fuel savings. I want one thing, hours of service that hold up when the auditor comes.
+    Rep: Is that your decision?
+    Buyer: Mine until last week. Bernadette Cole took over purchasing, she decides now.
+    Rep: Two weeks from today?
+    Buyer: Yes, same time.
+- id: C16
+  date: 2026-09-23
+  answers: ["84", RoadTally, 2027-05, 2026-09-30, Simon Achterberg, safety]
+  text: |
+    Buyer: We run 84 trucks and RoadTally is in all of them.
+    Rep: When does the contract end?
+    Buyer: May 2027 it ends.
+    Rep: What made you take the call?
+    Buyer: Our safety score. Two accidents this quarter.
+    Rep: Who signs?
+    Buyer: Simon Achterberg signs, he is the CFO.
+    Rep: I'll send an invite for September 30.
+    Buyer: Thanks.
+- id: C17
+  date: 2026-09-24
+  answers: ["48", FleetBeam, 2026-11, 2026-10-01, Nadia Brandt, maintenance]
+  text: |
+    Buyer: So it's 36 box trucks and a dozen vans.
+    Rep: And you said FleetBeam.
+    Buyer: Right. We already gave notice, last day is November 30.
+    Rep: What did it not do?
+    Buyer: It never told us when a service was due. We ran two engines dry.
+    Rep: Would Nadia Brandt join the demo? She signs, correct?
+    Buyer: Correct, and she will.
+    Rep: Next Thursday, October 1?
+    Buyer: Put it in.
+- id: C18
+  date: 2026-09-25
+  answers: ["73", "", "", 2026-10-02, Felix Moreau, fuel]
+  text: |
+    Buyer: We have 73 trucks, no software at all.
+    Rep: What is the goal?
+    Buyer: Fuel. We spend more on diesel than on wages.
+    Rep: Who approves a purchase?
+    Buyer: Felix Moreau approves it.
+    Rep: October 2?
+    Buyer: October 2.
+- id: C19
+  date: 2026-09-28
+  answers: ["130", RoadTally, 2026-12, "", Yusuf Demir, compliance]
+  text: |
+    Buyer: We run 130 tractors.
+    Rep: On what?
+    Buyer: RoadTally, and HaulSight is in the final two with you to replace it.
+    Rep: Timing?
+    Buyer: Our fiscal year closes in June and RoadTally runs out halfway through it, end of December.
+    Buyer: I don't care about gadgets. Get me through an audit.
+    Rep: And Yusuf Demir signs?
+    Buyer: Yusuf, yes.
+    Rep: Demo on Wednesday?
+    Buyer: No, don't book anything until I've read the security paper. I'll call you.
+- id: C20
+  date: 2026-09-29
+  answers: ["41", TruckLedger, 2027-01, 2026-10-07, Margit Sorensen, maintenance]
+  text: |
+    Buyer: We have 41 vehicles on TruckLedger.
+    Rep: When does that renew?
+    Buyer: It renews in January 2027.
+    Rep: What is missing?
+    Buyer: Maintenance. Repairs are on a spreadsheet and we miss half of them.
+    Rep: Who signs off?
+    Buyer: Margit Sorensen signs off.
+    Rep: October 7 for the demo?
+    Buyer: Perfect.
+- id: C21
+  date: 2026-09-30
+  answers: ["205", HaulSight, 2027-03, 2026-10-09, Desmond Clarke, safety]
+  text: |
+    Rep: How many trucks?
+    Buyer: 215 on the books, ten of those are scrap waiting for pickup. So count what actually runs.
+    Rep: Understood. HaulSight in all of them?
+    Buyer: All of them. The term is eighteen months from last September.
+    Buyer: Cameras. We settled a claim we should have won.
+    Rep: Who has final approval?
+    Buyer: Legal reviews, Karen Lindqvist. But the yes comes from Desmond Clarke.
+    Rep: Friday next week?
+    Buyer: Friday the 9th, yes.
+- id: C22
+  date: 2026-10-01
+  answers: ["33", FleetBeam, 2026-12, 2026-10-08, Alma Rosetti, compliance]
+  text: |
+    Buyer: We operate 33 trucks with FleetBeam.
+    Buyer: Contract expires December 2026.
+    Rep: Why look around now?
+    Buyer: The logs. Roadside inspection fails and the driver is out of service.
+    Rep: Who decides?
+    Buyer: Alma Rosetti decides.
+    Rep: October 8?
+    Buyer: Yes.
+- id: C23
+  date: 2026-10-02
+  answers: ["57", "", "", 2026-10-13, Pieter Vanhoutte, safety]
+  text: |
+    Buyer: We run 57 buses for schools.
+    Rep: What do you use today?
+    Buyer: The district had TruckLedger before us. We started clean, nothing in the buses.
+    Buyer: Parents ask about one thing, is my kid safe. I need video and I need driver coaching.
+    Rep: Who approves?
+    Buyer: The board votes, Pieter Vanhoutte signs for it.
+    Rep: Monday the 12th?
+    Buyer: That's a holiday. The day after.
+- id: C24
+  date: 2026-10-05
+  answers: ["98", RoadTally, 2027-07, 2026-10-14, Gwen Talbot, fuel]
+  text: |
+    Buyer: We have 98 trucks, RoadTally everywhere.
+    Rep: Until when?
+    Buyer: The agreement ends in July 2027.
+    Rep: And your goal?
+    Buyer: Cut fuel by ten percent. Idling first.
+    Rep: Who signs?
+    Buyer: Gwen Talbot signs.
+    Rep: October 14 in the morning?
+    Buyer: Good.
+- id: C25
+  date: 2026-10-06
+  answers: ["166", TruckLedger, 2027-08, 2026-10-15, Ivo Castellan, maintenance]
+  text: |
+    Rep: I have 180 vehicles in my notes.
+    Buyer: That was with the rentals. Without them it's 166, and the rentals went back in August.
+    Rep: Same TruckLedger contract?
+    Buyer: It was due this August and it rolled over for twelve months before I could stop it.
+    Buyer: They sell it as a safety tool. I just want trucks that start in the morning.
+    Rep: Who can sign this?
+    Buyer: I can up to five thousand. For this it's Ivo Castellan.
+    Rep: Thursday next week, the 15th?
+    Buyer: Ok.
+- id: C26
+  date: 2026-10-07
+  answers: ["24", HaulSight, 2026-11, 2026-10-12, Lorna Pike, safety]
+  text: |
+    Buyer: We run 24 vans on HaulSight.
+    Rep: When is it up?
+    Buyer: Contract expires in November.
+    Rep: What do you want to fix?
+    Buyer: We had a crash in May. I want cameras.
+    Rep: Who signs off on it?
+    Buyer: Lorna Pike signs off.
+    Rep: October 12?
+    Buyer: October 12 is fine.
+- id: C27
+  date: 2026-10-08
+  answers: ["112", FleetBeam, 2027-10, 2026-10-20, Ray Dufresne, fuel]
+  text: |
+    Buyer: 112 trucks. FleetBeam, two more payments a year, last one October next year and then it's over.
+    Rep: What would you want from us?
+    Buyer: Somebody is stealing diesel. I see it in the card statement, not in the truck.
+    Rep: Do you own the budget?
+    Buyer: No. My boss Claire Hobart asked for quotes, but her boss signs. That's Ray Dufresne.
+    Rep: How is the 19th?
+    Buyer: Make it the 20th.
+- id: C28
+  date: 2026-10-09
+  answers: ["70", RoadTally, 2026-12, 2026-10-16, Sanjay Mehrotra, compliance]
+  text: |
+    Buyer: We operate 70 tractors on RoadTally.
+    Buyer: The contract ends in December.
+    Rep: What is the trouble?
+    Buyer: Every audit finds missing logs.
+    Rep: Who approves the switch?
+    Buyer: Sanjay Mehrotra approves.
+    Rep: October 16?
+    Buyer: Deal.
+- id: C29
+  date: 2026-10-12
+  answers: ["", HaulSight, "", 2026-10-19, "", fuel]
+  text: |
+    Rep: How many trucks do you have?
+    Buyer: Our biggest customer has 300 trucks. I'd rather not say ours on a first call.
+    Rep: Fair. What do you use?
+    Buyer: HaulSight.
+    Rep: And what is the one thing to fix?
+    Buyer: Miles per gallon. We're at five, we should be at seven.
+    Rep: Who would sign, and when does HaulSight end?
+    Buyer: First call. Ask me next time.
+    Rep: Next Monday, the 19th?
+    Buyer: Fine.
+- id: C30
+  date: 2026-10-13
+  answers: ["145", FleetBeam, 2027-02, 2026-10-21, Astrid Holm, maintenance]
+  text: |
+    Buyer: We have 145 trucks with FleetBeam on board.
+    Rep: When does it renew?
+    Buyer: Renews in February 2027.
+    Rep: What's the pain?
+    Buyer: Breakdowns. Repair costs doubled.
+    Rep: Who signs?
+    Buyer: Astrid Holm signs, she's VP of operations.
+    Rep: October 21?
+    Buyer: Great.
+- id: C31
+  date: 2026-10-14
+  answers: ["88", TruckLedger, 2026-12, 2026-10-22, Noel Ferreira, safety]
+  text: |
+    Buyer: I told your colleague 80. It's 88 trucks, I forgot the night fleet.
+    Rep: And RoadTally on them?
+    Buyer: TruckLedger. I get them mixed up myself.
+    Rep: Until?
+    Buyer: They want ninety days notice and I gave it on October 1. So it ends right before New Year.
+    Buyer: My insurance went up forty percent after the last pile-up.
+    Rep: Who signs, you or Noel Ferreira?
+    Buyer: He does.
+    Rep: A week from tomorrow?
+    Buyer: Done.
+- id: C32
+  date: 2026-10-15
+  answers: ["29", "", "", 2026-10-23, Petra Lindgren, maintenance]
+  text: |
+    Buyer: We run 29 trucks, nothing installed.
+    Rep: What do you need first?
+    Buyer: Maintenance reminders. We skip oil changes and pay for it in repairs.
+    Rep: Who decides?
+    Buyer: Petra Lindgren decides.
+    Rep: October 23?
+    Buyer: Yes.
+- id: C33
+  date: 2026-10-16
+  answers: ["62", RoadTally, 2027-04, 2026-10-27, Colm Gallagher, compliance]
+  text: |
+    Buyer: We run 62 trucks. Two are at the body shop today but they're ours.
+    Rep: With RoadTally?
+    Buyer: Since April last year, on a two year deal.
+    Buyer: The safety people want cameras, but that's not why I'm calling. We can't pass a log audit.
+    Rep: Who makes the decision?
+    Buyer: Colm Gallagher. I'm only the messenger.
+    Rep: Tuesday the 20th?
+    Buyer: I'm out all that week. The Tuesday after.
+- id: C34
+  date: 2026-10-19
+  answers: ["53", HaulSight, 2027-01, 2026-10-28, Beth Amundsen, fuel]
+  text: |
+    Buyer: We have 53 rigs. HaulSight in each one.
+    Rep: When does the agreement end?
+    Buyer: It ends in January 2027.
+    Rep: What would a win look like?
+    Buyer: Lower fuel bill. Less idling.
+    Rep: Who approves that?
+    Buyer: Beth Amundsen approves.
+    Rep: October 28?
+    Buyer: Ok.
+- id: C35
+  date: 2026-10-20
+  answers: ["240", FleetBeam, 2027-06, 2026-11-03, Marguerite Dunn, maintenance]
+  text: |
+    Buyer: 240 vehicles, I checked this morning.
+    Buyer: We tried RoadTally in one branch and pulled it. The other branches stayed on FleetBeam, and now that branch is back on it too.
+    Rep: When can you leave?
+    Buyer: Middle of next year, June.
+    Buyer: Mechanics find out about a fault when the driver calls from the roadside.
+    Rep: Who will sign?
+    Buyer: Marguerite Dunn, unless it's over a million, and it isn't.
+    Rep: First Tuesday of November?
+    Buyer: That works.
+- id: C36
+  date: 2026-10-21
+  answers: ["36", TruckLedger, 2026-12, 2026-10-29, Jonas Weil, safety]
+  text: |
+    Buyer: We operate 36 vans on TruckLedger.
+    Buyer: The contract expires in December 2026.
+    Rep: What is top of the list?
+    Buyer: Accidents. We need cameras and coaching.
+    Rep: Who signs?
+    Buyer: Jonas Weil signs.
+    Rep: October 29?
+    Buyer: See you.
+- id: C37
+  date: 2026-10-22
+  answers: ["174", HaulSight, 2027-10, 2026-11-05, Delia Ortega, compliance]
+  text: |
+    Rep: You told me 150 last time.
+    Buyer: Plus 24 since the merger. They drive for us already.
+    Rep: And the new ones, same HaulSight?
+    Buyer: They had FleetBeam, we moved them over in a weekend.
+    Buyer: HaulSight has us until a year from now, exactly a year.
+    Buyer: What keeps me up is the federal rule on hours. Cameras are a nice extra.
+    Rep: Is Warren Pike still signing?
+    Buyer: Warren retired. Delia Ortega.
+    Rep: Two weeks from today?
+    Buyer: Good.
+- id: C38
+  date: 2026-10-23
+  answers: ["80", RoadTally, 2027-03, 2026-10-30, Hugo Lefebvre, fuel]
+  text: |
+    Buyer: We run 80 trucks with RoadTally.
+    Rep: When does it end?
+    Buyer: The contract ends in March 2027.
+    Rep: What's the target?
+    Buyer: Fuel. Price went up and nobody watches idling.
+    Rep: Who signs?
+    Buyer: Hugo Lefebvre signs.
+    Rep: October 30?
+    Buyer: Yes.
+- id: C39
+  date: 2026-10-26
+  answers: ["59", "", "", 2026-11-10, Imogen Shaw, safety]
+  text: |
+    Buyer: We're 59 trucks since we let the lease on eleven others go.
+    Rep: And TruckLedger?
+    Buyer: We cancelled it, it's been off since August. Right now there is nothing in the cabs.
+    Buyer: Don't talk to me about fuel. A driver fell asleep on the interstate.
+    Rep: Who signs?
+    Buyer: I'd love to say me. Imogen Shaw.
+    Rep: How about November 3?
+    Buyer: That's election day, I'm a poll worker. One week later.
+- id: C40
+  date: 2026-10-27
+  answers: ["15", FleetBeam, 2026-11, 2026-11-04, Arne Bjorkman, compliance]
+  text: |
+    Buyer: We have 15 trucks on FleetBeam.
+    Buyer: It renews in November and I do not want it to.
+    Rep: Why not?
+    Buyer: Logs get lost. I failed an inspection for it.
+    Rep: Who approves the change?
+    Buyer: Arne Bjorkman approves it.
+    Rep: November 4?
+    Buyer: Yes, thank you.

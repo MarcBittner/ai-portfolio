@@ -1,0 +1,241 @@
+call,field,value,quote
+C01,fleet_size,46,We run 46 trucks out of two yards.
+C01,current_provider,RoadTally,RoadTally. That contract ends in March 2027.
+C01,contract_end,2027-03,That contract ends in March 2027.
+C01,next_meeting,2026-09-09,Let's book the demo for September 9.
+C01,decision_maker,Dana Whitlock,Dana Whitlock signs.
+C01,main_need,compliance,What brought me here is the hours logs. We failed two inspections on logs this summer.
+C02,fleet_size,118,"We have 118 vans on the road, all last mile."
+C02,current_provider,FleetBeam,FleetBeam. Half the cameras are dead
+C02,contract_end,2026-12,The agreement expires in December.
+C02,next_meeting,2026-09-08,Can we meet again on September 8?
+C02,decision_maker,Marcus Oyelaran,Marcus Oyelaran approves anything over ten thousand.
+C02,main_need,safety,Half the cameras are dead and we had a rear-end crash with no video.
+C03,fleet_size,45,you told me 45 trucks
+C03,current_provider,,
+C03,contract_end,,
+C03,next_meeting,2026-09-10,Same time a week from today?
+C03,decision_maker,Lena Forsberg,Lena Forsberg puts her name on the contract.
+C03,main_need,fuel,Diesel is killing us. Two drivers idle all night and I can't prove it.
+C04,fleet_size,22,"We're at 22 trucks, mostly dump trucks."
+C04,current_provider,TruckLedger,We use TruckLedger for now.
+C04,contract_end,2026-11,It renews in November.
+C04,next_meeting,2026-09-11,I'll hold September 11 for the follow-up.
+C04,decision_maker,Priya Raman,"I do. Priya Raman, operations."
+C04,main_need,maintenance,Breakdowns. We miss oil changes and then a truck is in the repair shop for a week.
+C05,fleet_size,210,"HaulSight runs everything now, all 210 tractors."
+C05,current_provider,HaulSight,"HaulSight runs everything now, all 210 tractors."
+C05,contract_end,,
+C05,next_meeting,2026-09-10,I can show you the cameras Thursday.
+C05,decision_maker,Graham Tully,"She left in July, so now it's Graham Tully in finance."
+C05,main_need,safety,It is the crashes. Our insurer wants cameras in every cab.
+C06,fleet_size,64,We operate 64 vehicles in three states.
+C06,current_provider,FleetBeam,FleetBeam is what the drivers use for hours of service.
+C06,contract_end,2027-01,It ends in January 2027.
+C06,next_meeting,2026-09-16,September 16 for the audit walkthrough?
+C06,decision_maker,Joel Santangelo,Joel Santangelo signs off.
+C06,main_need,compliance,We got fined. The logs don't match the audit report.
+C07,fleet_size,75,Seventy-five trucks.
+C07,current_provider,RoadTally,"RoadTally. I honestly have no idea when the contract is up, legal has it."
+C07,contract_end,,
+C07,next_meeting,2026-09-17,demo next Thursday
+C07,decision_maker,Helen Abara,Let me check with Helen Abara first. It's her budget and her call.
+C07,main_need,maintenance,What hurts is engines. We had three trucks towed last month because nobody saw the fault codes.
+C08,fleet_size,31,"We run 31 trucks, grain mostly."
+C08,current_provider,,
+C08,contract_end,,
+C08,next_meeting,2026-09-15,Demo on September 15?
+C08,decision_maker,Tom Birchall,"Tom Birchall decides, he's the general manager."
+C08,main_need,compliance,"No, all on paper logs. That's the problem, the state auditor wants them electronic."
+C09,fleet_size,140,Is it still 140 units?
+C09,current_provider,TruckLedger,Still with TruckLedger?
+C09,contract_end,2027-02,"Signed a three year deal in February 2024, so you can do the math."
+C09,next_meeting,2026-09-22,I have Monday or Tuesday next week.
+C09,decision_maker,Ruth Kessler,And Ruth Kessler is still the one who signs?
+C09,main_need,fuel,I need to get the fuel bill down. That's the whole project.
+C10,fleet_size,52,We have 52 vans and HaulSight on all of them.
+C10,current_provider,HaulSight,We have 52 vans and HaulSight on all of them.
+C10,contract_end,2026-10,"Renews in October, so we need to move."
+C10,next_meeting,2026-09-24,September 24 works?
+C10,decision_maker,Ines Calder,"Ines Calder, our safety director, signs."
+C10,main_need,safety,Video. We had a crash and could not show whose fault the accident was.
+C11,fleet_size,90,We run 90 trucks.
+C11,current_provider,FleetBeam,FleetBeam is your provider?
+C11,contract_end,,
+C11,next_meeting,2026-09-18,Let's do the day after tomorrow.
+C11,decision_maker,Victor Nakamura,it's Victor Nakamura's signature the bank accepts.
+C11,main_need,maintenance,The trucks are old. I want to know which one breaks before it breaks.
+C12,fleet_size,19,We have 19 trucks.
+C12,current_provider,RoadTally,"We're on RoadTally, the contract expires in December."
+C12,contract_end,2026-12,the contract expires in December.
+C12,next_meeting,2026-09-23,September 23 then.
+C12,decision_maker,Carla Jimenez,"Carla Jimenez approves, she's the controller."
+C12,main_need,compliance,Logs. An inspection takes me two days of paperwork.
+C13,fleet_size,340,340 vehicles across six branches.
+C13,current_provider,FleetBeam,On FleetBeam still?
+C13,contract_end,2027-09,So September 2027.
+C13,next_meeting,2026-09-29,The 29th is good.
+C13,decision_maker,Peter Hall,Peter Hall will sign
+C13,main_need,safety,Drivers on their phones. I've buried one driver.
+C14,fleet_size,27,We operate 27 rigs.
+C14,current_provider,TruckLedger,TruckLedger is the system.
+C14,contract_end,2027-04,It ends in April 2027.
+C14,next_meeting,2026-09-25,September 25 at ten?
+C14,decision_maker,Owen Petrakis,Owen Petrakis signs.
+C14,main_need,fuel,"Fuel. Idling and fuel cards, we lose money on both."
+C15,fleet_size,61,61 as of Friday.
+C15,current_provider,HaulSight,We went from TruckLedger to HaulSight in 2023 and I regret it.
+C15,contract_end,2026-12,We're stuck till the end of the year.
+C15,next_meeting,2026-10-06,Two weeks from today?
+C15,decision_maker,Bernadette Cole,"Bernadette Cole took over purchasing, she decides now."
+C15,main_need,safety,Everyone sells me cameras
+C16,fleet_size,84,We run 84 trucks and RoadTally is in all of them.
+C16,current_provider,RoadTally,We run 84 trucks and RoadTally is in all of them.
+C16,contract_end,2027-05,May 2027 it ends.
+C16,next_meeting,2026-09-30,I'll send an invite for September 30.
+C16,decision_maker,Simon Achterberg,"Simon Achterberg signs, he is the CFO."
+C16,main_need,safety,Our safety score. Two accidents this quarter.
+C17,fleet_size,48,So it's 36 box trucks and a dozen vans.
+C17,current_provider,FleetBeam,And you said FleetBeam.
+C17,contract_end,2026-11,"We already gave notice, last day is November 30."
+C17,next_meeting,2026-10-01,"Next Thursday, October 1?"
+C17,decision_maker,Nadia Brandt,"Would Nadia Brandt join the demo? She signs, correct?"
+C17,main_need,maintenance,It never told us when a service was due. We ran two engines dry.
+C18,fleet_size,73,"We have 73 trucks, no software at all."
+C18,current_provider,,
+C18,contract_end,,
+C18,next_meeting,2026-10-02,October 2.
+C18,decision_maker,Felix Moreau,Felix Moreau approves it.
+C18,main_need,fuel,Fuel. We spend more on diesel than on wages.
+C19,fleet_size,130,We run 130 tractors.
+C19,current_provider,RoadTally,"RoadTally, and HaulSight is in the final two with you to replace it."
+C19,contract_end,2026-12,"RoadTally runs out halfway through it, end of December."
+C19,next_meeting,,
+C19,decision_maker,Yusuf Demir,And Yusuf Demir signs?
+C19,main_need,compliance,I don't care about gadgets. Get me through an audit.
+C20,fleet_size,41,We have 41 vehicles on TruckLedger.
+C20,current_provider,TruckLedger,We have 41 vehicles on TruckLedger.
+C20,contract_end,2027-01,It renews in January 2027.
+C20,next_meeting,2026-10-07,October 7 for the demo?
+C20,decision_maker,Margit Sorensen,Margit Sorensen signs off.
+C20,main_need,maintenance,Maintenance. Repairs are on a spreadsheet and we miss half of them.
+C21,fleet_size,205,"215 on the books, ten of those are scrap waiting for pickup."
+C21,current_provider,HaulSight,HaulSight in all of them?
+C21,contract_end,2027-03,The term is eighteen months from last September.
+C21,next_meeting,2026-10-09,"Friday the 9th, yes."
+C21,decision_maker,Karen Lindqvist,"Legal reviews, Karen Lindqvist"
+C21,main_need,safety,Cameras. We settled a claim we should have won.
+C22,fleet_size,33,We operate 33 trucks with FleetBeam.
+C22,current_provider,FleetBeam,We operate 33 trucks with FleetBeam.
+C22,contract_end,2026-12,Contract expires December 2026.
+C22,next_meeting,2026-10-08,October 8?
+C22,decision_maker,Alma Rosetti,Alma Rosetti decides.
+C22,main_need,compliance,The logs. Roadside inspection fails and the driver is out of service.
+C23,fleet_size,57,We run 57 buses for schools.
+C23,current_provider,TruckLedger,The district had TruckLedger
+C23,contract_end,,
+C23,next_meeting,2026-10-13,That's a holiday. The day after.
+C23,decision_maker,Pieter Vanhoutte,"The board votes, Pieter Vanhoutte signs for it."
+C23,main_need,safety,I need video and I need driver coaching.
+C24,fleet_size,98,"We have 98 trucks, RoadTally everywhere."
+C24,current_provider,RoadTally,"We have 98 trucks, RoadTally everywhere."
+C24,contract_end,2027-07,The agreement ends in July 2027.
+C24,next_meeting,2026-10-14,October 14 in the morning?
+C24,decision_maker,Gwen Talbot,Gwen Talbot signs.
+C24,main_need,fuel,Cut fuel by ten percent. Idling first.
+C25,fleet_size,180,180 vehicles in my notes
+C25,current_provider,TruckLedger,Same TruckLedger contract?
+C25,contract_end,2026-08,It was due this August
+C25,next_meeting,2026-10-15,"Thursday next week, the 15th?"
+C25,decision_maker,Ivo Castellan,For this it's Ivo Castellan.
+C25,main_need,maintenance,I just want trucks that start in the morning.
+C26,fleet_size,24,We run 24 vans on HaulSight.
+C26,current_provider,HaulSight,We run 24 vans on HaulSight.
+C26,contract_end,2026-11,Contract expires in November.
+C26,next_meeting,2026-10-12,October 12 is fine.
+C26,decision_maker,Lorna Pike,Lorna Pike signs off.
+C26,main_need,safety,We had a crash in May. I want cameras.
+C27,fleet_size,112,112 trucks.
+C27,current_provider,FleetBeam,"FleetBeam, two more payments a year, last one October next year and then it's over."
+C27,contract_end,2027-10,last one October next year and then it's over.
+C27,next_meeting,2026-10-19,How is the 19th?
+C27,decision_maker,Claire Hobart,My boss Claire Hobart asked for quotes
+C27,main_need,fuel,Somebody is stealing diesel.
+C28,fleet_size,70,We operate 70 tractors on RoadTally.
+C28,current_provider,RoadTally,We operate 70 tractors on RoadTally.
+C28,contract_end,2026-12,The contract ends in December.
+C28,next_meeting,2026-10-16,October 16?
+C28,decision_maker,Sanjay Mehrotra,Sanjay Mehrotra approves.
+C28,main_need,compliance,Every audit finds missing logs.
+C29,fleet_size,,
+C29,current_provider,HaulSight,HaulSight.
+C29,contract_end,,
+C29,next_meeting,2026-10-19,"Next Monday, the 19th?"
+C29,decision_maker,,
+C29,main_need,,
+C30,fleet_size,145,We have 145 trucks with FleetBeam on board.
+C30,current_provider,FleetBeam,We have 145 trucks with FleetBeam on board.
+C30,contract_end,2027-02,Renews in February 2027.
+C30,next_meeting,2026-10-21,October 21?
+C30,decision_maker,Astrid Holm,"Astrid Holm signs, she's VP of operations."
+C30,main_need,maintenance,Breakdowns. Repair costs doubled.
+C31,fleet_size,88,"It's 88 trucks, I forgot the night fleet."
+C31,current_provider,TruckLedger,TruckLedger. I get them mixed up myself.
+C31,contract_end,2026-10,I gave it on October 1
+C31,next_meeting,2026-10-22,A week from tomorrow?
+C31,decision_maker,Noel Ferreira,"Who signs, you or Noel Ferreira?"
+C31,main_need,safety,My insurance went up forty percent after the last pile-up.
+C32,fleet_size,29,"We run 29 trucks, nothing installed."
+C32,current_provider,,
+C32,contract_end,,
+C32,next_meeting,2026-10-23,October 23?
+C32,decision_maker,Petra Lindgren,Petra Lindgren decides.
+C32,main_need,maintenance,Maintenance reminders. We skip oil changes and pay for it in repairs.
+C33,fleet_size,62,We run 62 trucks.
+C33,current_provider,RoadTally,With RoadTally?
+C33,contract_end,2027-04,"Since April last year, on a two year deal."
+C33,next_meeting,2026-10-20,Tuesday the 20th?
+C33,decision_maker,Colm Gallagher,Colm Gallagher. I'm only the messenger.
+C33,main_need,compliance,We can't pass a log audit.
+C34,fleet_size,53,We have 53 rigs.
+C34,current_provider,HaulSight,HaulSight in each one.
+C34,contract_end,2027-01,It ends in January 2027.
+C34,next_meeting,2026-10-28,October 28?
+C34,decision_maker,Beth Amundsen,Beth Amundsen approves.
+C34,main_need,fuel,Lower fuel bill. Less idling.
+C35,fleet_size,240,"240 vehicles, I checked this morning."
+C35,current_provider,FleetBeam,"The other branches stayed on FleetBeam, and now that branch is back on it too."
+C35,contract_end,2027-06,"Middle of next year, June."
+C35,next_meeting,2026-11-03,First Tuesday of November?
+C35,decision_maker,Marguerite Dunn,"Marguerite Dunn, unless it's over a million, and it isn't."
+C35,main_need,maintenance,Mechanics find out about a fault when the driver calls from the roadside.
+C36,fleet_size,36,We operate 36 vans on TruckLedger.
+C36,current_provider,TruckLedger,We operate 36 vans on TruckLedger.
+C36,contract_end,2026-12,The contract expires in December 2026.
+C36,next_meeting,2026-10-29,October 29?
+C36,decision_maker,Jonas Weil,Jonas Weil signs.
+C36,main_need,safety,Accidents. We need cameras and coaching.
+C37,fleet_size,150,You told me 150 last time
+C37,current_provider,HaulSight,"HaulSight has us until a year from now, exactly a year."
+C37,contract_end,2027-10,"HaulSight has us until a year from now, exactly a year."
+C37,next_meeting,2026-11-05,Two weeks from today?
+C37,decision_maker,Warren Pike,Is Warren Pike still signing?
+C37,main_need,compliance,What keeps me up is the federal rule on hours.
+C38,fleet_size,80,We run 80 trucks with RoadTally.
+C38,current_provider,RoadTally,We run 80 trucks with RoadTally.
+C38,contract_end,2027-03,The contract ends in March 2027.
+C38,next_meeting,2026-10-30,October 30?
+C38,decision_maker,Hugo Lefebvre,Hugo Lefebvre signs.
+C38,main_need,fuel,Fuel. Price went up and nobody watches idling.
+C39,fleet_size,59,We're 59 trucks since we let the lease on eleven others go.
+C39,current_provider,,
+C39,contract_end,,
+C39,next_meeting,2026-11-03,How about November 3?
+C39,decision_maker,Imogen Shaw,I'd love to say me. Imogen Shaw.
+C39,main_need,safety,Don't talk to me about fuel. A driver fell asleep on the interstate.
+C40,fleet_size,15,We have 15 trucks on FleetBeam.
+C40,current_provider,FleetBeam,We have 15 trucks on FleetBeam.
+C40,contract_end,2026-11,It renews in November and I do not want it to.
+C40,next_meeting,2026-11-04,November 4?
+C40,decision_maker,Arne Bjorkman,Arne Bjorkman approves it.
+C40,main_need,compliance,Logs get lost. I failed an inspection for it.
