@@ -58,7 +58,7 @@ function showBoard() {
   $("why").replaceChildren(
     el("b", "Why: "),
     `${board.reason.text} on ${board.reason.count} of those ${top.people}, more than any other reason. `,
-    cleared ? `"Paperwork" is the doctor's signed order for the supplies. ${s.channel} looks worse at finishing paperwork, but only because more of the people it brings are on Medicare, the US insurance for older people.`
+    cleared ? `"Paperwork" is the doctor's signed order for the supplies. The ${s.channel} sales channel looks worse at finishing paperwork, but only because more of the people it brings are on Medicare, the US insurance for older people.`
       : `${s.channel} also does worse.`,
   );
   $("steps").replaceChildren(...board.steps.map((x) =>
