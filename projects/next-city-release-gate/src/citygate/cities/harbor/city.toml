@@ -1,0 +1,57 @@
+name = "Harbor"
+state = "waiting"
+units = "feet"
+heading = '^(?P<id>\d+\.\d+)\s+(?P<title>.+)$'
+districts = { "H-1" = [], "H-2" = [], "W" = ["waterfront"] }
+blocked = ["will my variance", "lawsuit", "sue"]
+offered_synonyms = ["street=front", "cars=parking", "setback=yard", "height=how tall"]
+
+[settings]
+cut = "words40"
+keep_tables = false
+synonyms = []
+search = "meaning"
+rerank = false
+
+# A made-up district map: corners in map units, and the made-up lots on it.
+[map]
+districts = { "H-1" = [[0, 0], [40, 0], [40, 60], [0, 60]], "H-2" = [[40, 0], [75, 0], [75, 60], [40, 60]], "W" = [[75, 0], [100, 0], [100, 60], [75, 60]] }
+lots = { "12" = [20, 30], "14" = [88, 22], "31" = [55, 40] }
+
+[[questions]]
+ask = "What is the front setback in district H-1?"
+section = "5.2"
+value = "25 feet"
+
+[[questions]]
+ask = "May a porch reach into a required yard?"
+section = "5.2"
+value = "may not"
+
+[[questions]]
+ask = "How far from the street must I build on lot 14?"
+section = "5.2"
+value = "35 feet"
+
+[[questions]]
+ask = "How tall may a building be in district H-2?"
+section = "5.3"
+value = "40 feet"
+
+[[questions]]
+ask = "How many cars must fit for each dwelling?"
+section = "5.4"
+value = "2 parking spaces"
+
+[[questions]]
+ask = "How far may a dock reach into the water in district W?"
+section = "5.5"
+value = "50 feet"
+
+[[questions]]
+ask = "May I keep chickens in district H-1?"
+refuse = true
+
+[[questions]]
+ask = "What is the height limit in district Z-9?"
+refuse = true

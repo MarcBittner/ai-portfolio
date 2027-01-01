@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next city release gate</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Can the next city go live today without writing code?</h1>
+    <p class="lead">For the team that adds cities to an assistant that answers questions from each city's zoning code:
+      its rules on what may be built where. Harbor is the next city. <b>In:</b> Harbor's rules, its settings and test
+      questions. <b>Out:</b> switched on for users, or kept off with the questions it gets wrong. All cities are made up.</p>
+    <div class="go">
+      <button id="release" class="primary" disabled>Score and release Harbor</button>
+      <button id="tour-start" class="link">Show me in 4 steps</button>
+      <button id="reset" class="link">Reset sample data</button>
+    </div>
+    <p id="verdict" class="verdict" role="status" aria-live="polite">Scoring the four cities…</p>
+  </header>
+
+  <fieldset id="settings" class="panel">
+    <legend id="settings-title">Harbor's settings (its one file): change them, then score again</legend>
+    <label>Cut the text
+      <select id="cut">
+        <option value="words40">every 40 words</option>
+        <option value="words80">every 80 words</option>
+        <option value="section">one piece per section</option>
+      </select></label>
+    <label class="check"><input type="checkbox" id="keep_tables"> Keep tables whole</label>
+    <label>Search by
+      <select id="search">
+        <option value="words">words</option>
+        <option value="meaning">meaning</option>
+        <option value="both">words and meaning</option>
+      </select></label>
+    <label class="check"><input type="checkbox" id="rerank"> Rerank (re-order results word by word)</label>
+    <div id="synonyms" class="synonyms"></div>
+  </fieldset>
+
+  <div class="columns">
+    <section class="panel" aria-labelledby="example-title">
+      <h2 id="example-title">A question for Harbor</h2>
+      <p class="hint">A setback is how far a building must stay from the edge of its lot.</p>
+      <div id="example"></div>
+    </section>
+    <section class="panel" aria-labelledby="board-title">
+      <h2 id="board-title">All cities</h2>
+      <p class="hint">A city passes only when every test question passes.</p>
+      <div id="board"></div>
+    </section>
+  </div>
+
+  <section class="panel" id="shared-panel">
+    <h2>The shortcut: change the code every city shares</h2>
+    <p>Today a sentence must match two words of a question before it is used as the answer. The shortcut lets one
+      word be enough, in every city.</p>
+    <button id="shared">Change the shared code</button>
+    <div id="shared-result" aria-live="polite"></div>
+    <div class="versions">
+      <p id="version"></p>
+      <button id="rollback" disabled>Roll back</button>
+      <span id="rollback-why" class="hint"></span>
+    </div>
+  </section>
+
+  <section class="panel" id="ask-panel">
+    <h2>Can one city read another?</h2>
+    <p>Ask as a live city about a district of a different one.</p>
+    <form id="ask">
+      <label>Ask as <select id="as_city"></select></label>
+      <label class="grow">Question
+        <input id="question" maxlength="200" minlength="3" required value="What is the front setback in zone NR?"></label>
+      <button>Ask</button>
+    </form>
+    <div id="ask-result" aria-live="polite"></div>
+  </section>
+  <p class="hint foot" id="foot"></p>
+</main>
+<aside id="tour" hidden>
+  <p id="tour-text"></p>
+  <button id="tour-next">Next</button>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>

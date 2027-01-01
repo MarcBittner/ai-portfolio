@@ -1,0 +1,18 @@
+5.1 Districts
+Harbor has three districts. H-1 is the hillside homes district. H-2 is the town homes district. W is the waterfront district.
+
+5.2 Required yards
+Every building keeps the open yards below, measured in feet from the lot line. A porch or steps may not reach into a required yard.
+| District | Front yard | Side yard | Rear yard |
+| H-1 | 25 | 8 | 30 |
+| H-2 | 15 | 5 | 20 |
+| W | 35 | 12 | 40 |
+
+5.3 Height
+In district H-1 no building may be taller than 30 feet. In district H-2 no building may be taller than 40 feet. In district W no building may be taller than 35 feet.
+
+5.4 Parking
+Each dwelling needs 2 parking spaces. Parking may not be placed in a required front yard.
+
+5.5 Docks
+A private dock in district W may reach no more than 50 feet into the water.

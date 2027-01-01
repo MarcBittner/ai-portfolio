@@ -3124,6 +3124,12 @@ cd projects/arbiter
 ./run.sh setup && ./run.sh demo    # then ./run.sh serve — proxy + UI at http://localhost:8030
 ```
 
+### [next-city-release-gate](https://next-city-release-gate.demo.tanglement.ai) — v0.1.0
+
+Can a zoning-code assistant take on a new city by a settings file alone? Every city is scored on test questions, and
+the new one is switched on only when all pass. PostgreSQL with pgvector and row rules, FastAPI.
+[Code](projects/next-city-release-gate/)
+
 ## Roadmap
 
 See [ROADMAP.md](ROADMAP.md) for the prioritized cross-cutting plan and each
