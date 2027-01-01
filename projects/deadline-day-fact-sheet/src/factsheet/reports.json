@@ -1,0 +1,7 @@
+[
+  {"name": "comparison", "title": "Trade comparison page", "uses": ["minutes", "threes", "height"]},
+  {"name": "salary", "title": "Contract one-pager", "uses": ["pay"]},
+  {"name": "load", "title": "Running load report", "uses": ["distance"]},
+  {"name": "fit", "title": "Opponent fit page", "uses": ["distance", "threes"]},
+  {"name": "lineup", "title": "Tonight's line-up", "uses": ["minutes", "status", "limit"]}
+]
