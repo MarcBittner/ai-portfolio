@@ -83,7 +83,7 @@ function missDetail(m) {
   const names = ["Own computer or phone", "Shared counter computer", "Forgetful browser", "Older computer", "Payment terminal"];
   return `<p><b>${missName(m)}</b> (${m.set === "work" ? "worked on" : "laid aside"}, ${KINDS[m.kind]}): ` +
     `the right answer was ${SAID[m.right]}, the check said ${SAID[m.said]}.</p>` +
-    '<div class="box"><table><thead><tr><th>Group</th><th>Shops on new</th><th>Old</th><th>New</th><th>Answer</th></tr></thead><tbody>' +
+    '<div class="box"><table class="groups"><thead><tr><th>Group</th><th>Shops on new</th><th>Old</th><th>New</th><th>Answer</th></tr></thead><tbody>' +
     m.groups.map((g, i) => `<tr><td>${names[i]}</td><td>${g[0]}</td><td>${g[1]}</td><td>${g[2]}</td><td>${g[3]}</td></tr>`).join("") +
     "</tbody></table></div>";
 }
@@ -106,7 +106,7 @@ function fillCounts() {
     "The usual way: one success figure for all traffic, new against old on the same days, stop when more than 2 points lower.</p>" +
     countTable("work") + countTable("aside") +
     `<p>Where the usual way wins: it never says cannot tell, and it had its 200 tries after one day in ` +
-    `${counts.work.usual_had_enough_after_one_day + counts.aside.usual_had_enough_after_one_day} of 1,200 runs, while this check waits five days. ` +
+    `${(counts.work.usual_had_enough_after_one_day + counts.aside.usual_had_enough_after_one_day).toLocaleString("en-US")} of 1,200 runs, while this check waits five days. ` +
     "It also catches more small falls. This check is not made to see a fall of 3 to 5 points.</p>" +
     `<p>Total over all 60: a good release stopped, this check ${stopped("check")} of ${good("check")}, ` +
     `the usual way ${stopped("usual")} of ${good("usual")}.</p>` +
@@ -116,8 +116,8 @@ function fillCounts() {
 
 const TOUR = [
   ["check", "Press “Check before tomorrow”. The total got better, and the answer is still stop."],
-  ["next", "Under “Who gets it next?” choose every shop except shared-computer shops, then press again."],
-  ["next", "Now choose password first and press again. No shop has tried it, so the answer is not yet."],
+  ["next", "Under “Who gets it next?” choose “All but shared-computer shops”, then press again."],
+  ["next", "Now choose “All, password first if shared” and press again. No shop has tried it, so the answer is not yet."],
   ["reset", "“Reset sample data” brings back the first visit. That is the tour."],
 ];
 let step = -1;

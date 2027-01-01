@@ -20,8 +20,8 @@
     <label for="next">Who gets it next?</label>
     <select id="next">
       <option value="all">Every shop</option>
-      <option value="not_shared">Every shop except shared-computer shops</option>
-      <option value="password_first">Every shop; shared computers: password first</option>
+      <option value="not_shared">All but shared-computer shops</option>
+      <option value="password_first">All, password first if shared</option>
     </select>
     <button id="check" type="button" disabled>Check before tomorrow</button>
     <p id="status" role="status">Loading the week of events…</p>
@@ -43,7 +43,7 @@
     <div id="extra"></div>
 
     <h3 id="groups-title"></h3>
-    <div class="box"><table>
+    <div class="box"><table class="groups">
       <thead><tr><th>Group</th><th>Shops on new</th><th>Old</th><th>New</th><th>Answer</th></tr></thead>
       <tbody id="groups"></tbody>
     </table></div>

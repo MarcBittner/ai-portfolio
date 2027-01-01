@@ -202,7 +202,7 @@ export function judge({ events, filed, record, choice, next }) {
     sentence = `Stop: shops that ${said(worst.id)} get in on the first try ${worst.new} times in 100, before ${worst.old}.`;
     speedLine = `The speed does not count yet: its quality figure fell for ${broken.length === 1 ? "one group" : `${broken.length} groups`}.`;
   } else if (verdict === "go") {
-    sentence = `Go: each of the ${going.length} groups that gets it next held up.`;
+    sentence = `Go: all ${going.length} groups that get it next held up.`;
     speedLine = "The speed counts for these shops: their quality figure held in every group.";
   } else if (unsure.some((g) => g.untried)) {
     sentence = "Not yet: no shop has tried the password-first version on a shared computer, so there is nothing to judge it by.";
