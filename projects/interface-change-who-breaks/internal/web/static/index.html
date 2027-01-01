@@ -11,7 +11,7 @@
 <main>
   <header>
     <h1>You change a shared service. Which teams break?</h1>
-    <p>Four teams' programs call a made-up service for network connections. Its .proto file gives each value it sends a name and a number. Change it, and their old programs really call the changed service.</p>
+    <p>Four teams' programs call a made-up service for network connections. Its interface file (.proto) gives each value a name, and a number that programs find it by. Change the file, and the old programs really call the service.</p>
     <p class="out">Per team: <span class="chip safe">safe</span>, <span class="chip stops">stops</span> with an error, or worse, <span class="chip wrong">reads wrong</span> unnoticed.</p>
   </header>
 
