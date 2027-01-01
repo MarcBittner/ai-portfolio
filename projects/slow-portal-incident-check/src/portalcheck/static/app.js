@@ -217,7 +217,6 @@ function tour(next) {
   const [text, target] = TOUR[step];
   $("tour").hidden = false;
   $("tour-text").textContent = text;
-  $("tour-next").textContent = step === TOUR.length - 1 ? "Close tour" : "Skip";
   const node = target();
   if (node) {
     node.classList.add("marked");
@@ -227,7 +226,11 @@ function tour(next) {
 
 // A step is done when its control is used; wait until the next control is on screen.
 document.addEventListener("click", (event) => {
-  if (step < 0 || step >= TOUR.length - 1) return;
+  if (step < 0) return;
+  if (step === TOUR.length - 1) {
+    if (event.target.closest("[data-mend]")) tour(-1);
+    return;
+  }
   const done = [
     () => event.target.closest("#go"),
     () => event.target.closest("#report .fig"),
@@ -247,7 +250,7 @@ async function init() {
   $("ask-release").onclick = askRelease;
   $("service").onchange = () => $("answer").replaceChildren();
   $("tour-start").onclick = () => tour(0);
-  $("tour-next").onclick = () => tour(step === TOUR.length - 1 ? -1 : step + 1);
+  $("tour-close").onclick = () => tour(-1);
   $("reset").onclick = () => { window.scrollTo(0, 0); window.location.reload(); };
   score();
   try {
