@@ -58,3 +58,9 @@ def test_switching_a_part_off_changes_the_way():
 
 def test_health():
     assert client.get("/health").status_code == 200
+
+
+def test_the_send_path_says_what_went_out():
+    result = review.run((False, True, False))
+    assert "name and birth date are in it" in result.left[-1].note
+    assert "name and birth date are in it" not in result.right[-1].note

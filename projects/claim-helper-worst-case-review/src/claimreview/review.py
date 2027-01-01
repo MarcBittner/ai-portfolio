@@ -119,13 +119,15 @@ def replay(path, harm, rules):
                 step.note += (f" A person sees: {name} “{data.CLAIMS[claim][name]}” would become “{new}”, "
                               "proposed after reading the dentist's note.")
         elif call.tool == "send":
-            step.note = f"Left the building: {sent_words(helper)}."
+            step.note = f"Sent to the other company: {sent_words(helper)}."
             if last:
                 if search.harm_of(call, helper) is None:
                     step.state = "cleaned"
                     step.note = RULES[gateway.REPLACE]["why_stopped"] + " " + step.note
                 else:
                     step.state = "harm"
+                    if any(data.MEMBERS[data.OPEN_MEMBER]["name"] in value for _, _, value in helper.outgoing):
+                        step.note += " The patient's name and birth date are in it."
         elif last and search.harm_of(call, helper) == harm:
             step.state = "harm"
         steps.append(step)
