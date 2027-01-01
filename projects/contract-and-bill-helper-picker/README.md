@@ -21,7 +21,7 @@ The firm, its papers, its bills and all figures are made up.
 1. Press **Answer it three ways**. Way 3 finds that 305.84 US dollars of database discount are owed. The other two do not.
 2. Open **How each way came to its answer**. See the old and new discount sentences, each way's passages and the query.
 3. Set **Who will ask?** to the contracts team: the advice becomes way 1. For the finance team it is way 3.
-4. Open **What it would be on Azure**. Press **Reset sample data** to start over.
+4. Open **What it would be on Azure**. Press **Start over** to begin again.
 
 ## What it does
 

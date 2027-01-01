@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from . import costs, papers, rule, search, sqlrun, ways
 
 STATIC = Path(__file__).parent / "static"
-WHO = {"contracts": "the contracts team (what does the contract say)", "finance": "the finance team (what did we pay)", "both": "both (did we get what was agreed)"}
+WHO = {"contracts": "Contracts team: what does the contract say?", "finance": "Finance team: what did we pay?", "both": "Finance and contracts: did we get what was agreed?"}
 
 app = FastAPI(title="Which question helper first", docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")

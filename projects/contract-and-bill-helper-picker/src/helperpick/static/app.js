@@ -172,7 +172,7 @@ function reset() {
 const show = (node) => node.scrollIntoView({ behavior: "smooth", block: "start" });
 
 const TOUR = [
-  { text: () => "Step 1 of 4. The head of finance asks whether the agreed database discount arrived. Ask all three helpers.", button: "Answer it", act: async () => { $("question").value = start.menu[0].id; full(); await answer(); } },
+  { text: () => "Step 1 of 4. The head of finance asks whether the agreed database discount arrived. Ask all three programs.", button: "Answer it", act: async () => { $("question").value = start.menu[0].id; full(); await answer(); } },
   {
     text: () => {
       const old = last.answers.filter((a) => a.old.length).map((a) => a.way);
