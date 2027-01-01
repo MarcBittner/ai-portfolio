@@ -1,0 +1,174 @@
+<main id="top">
+  <header>
+    <h1>Can we ship this update without breaking classroom headsets?</h1>
+    <p class="lead">
+      A made-up nursing class: six learners on six headsets, two of them on an older app that cannot be updated today.
+      <strong>In:</strong> one change to the service the headsets report to. <strong>Out:</strong> ship or do not ship, with the proof.
+      The headsets are simulated.
+    </p>
+  </header>
+
+  <div class="ask">
+    <label for="update">Update waiting to ship</label>
+    <div class="row">
+      <select id="update" [value]="chosen()" (change)="chosen.set($any($event.target).value)">
+        @for (u of updates(); track u.id) {
+          <option [value]="u.id" [selected]="u.id === chosen()">{{ u.name }}</option>
+        }
+      </select>
+      <button class="primary" type="button" [disabled]="busy()" (click)="check()">Check this update</button>
+    </div>
+    <small>A field is one named value in the result a headset sends, such as the score.</small>
+  </div>
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  @if (report(); as r) {
+    <section class="verdict" [class.ship]="r.ship" aria-live="polite">
+      <h2>{{ r.verdict }}</h2>
+      <p>Checked: {{ r.name }}. {{ r.reason }}</p>
+    </section>
+
+    <div class="proof">
+      <section>
+        <h3>The change in the code</h3>
+        <pre class="diff">@for (line of r.changes; track $index) {<span [class.out]="line.sign === '-'" [class.in]="line.sign === '+'">{{ line.sign }} {{ line.text }}
+</span>}</pre>
+        <p class="note">− line taken out, + line put in. ResultV1 is a result as the older app sends it, ResultV2 as the newer one does.</p>
+      </section>
+      @if (older(); as old) {
+        <section>
+          <h3>What an older headset sends</h3>
+          <pre>POST {{ old.path }}
+{{ pretty(old.request) }}</pre>
+        </section>
+        <section>
+          <h3>The answer it {{ r.ship ? 'gets' : 'would get' }}</h3>
+          <p class="status" [class.bad]="old.status !== 200">{{ meaning(old.status) }}</p>
+          <pre>{{ pretty(old.response) }}</pre>
+        </section>
+      }
+    </div>
+
+    <details class="checks" open>
+      <summary>The two checks in full</summary>
+      <h3>1. Comparing the two descriptions of the service</h3>
+      <p class="note">oasdiff compares the description the live service generates with the one the updated service generates.</p>
+      <ul>
+        @for (f of r.findings; track $index) {
+          <li><strong>{{ f.breaking ? 'Breaking' : 'Warning' }}</strong> in {{ f.version }}: {{ f.text }}</li>
+        } @empty {
+          <li>No breaking change found.</li>
+        }
+      </ul>
+      <h3>2. Playing every headset's requests against the updated service</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Headset app</th><th>Headsets</th><th>Requests sent</th><th>Refused</th><th>Answer</th></tr></thead>
+          <tbody>
+            @for (p of replays(); track p.app) {
+              <tr><td>{{ p.app }}</td><td>{{ p.headsets }}</td><td>{{ p.sent }}</td><td>{{ p.refused }}</td><td>{{ p.status }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </details>
+  } @else if (!error()) {
+    <p class="verdict waiting">Checking the update…</p>
+  }
+
+  <p class="tourbar">
+    @if (step() === 0) {
+      <button type="button" class="link" (click)="go(1)">Take the 4-step tour</button>
+    }
+  </p>
+
+  <section id="class">
+    <h2>Run the class</h2>
+    <p>Then see that each learner's result is counted once, also when a headset loses its connection and sends again.</p>
+    @if (run(); as c) {
+      <p class="note">{{ c.runsOn }}</p>
+    }
+    <div class="actions">
+      <div>
+        <button type="button" [disabled]="busy() || !!why('start') || !report()" (click)="startClass()">Start the class</button>
+        <small>{{ why('start') }}</small>
+      </div>
+      <div>
+        <label for="headset">Headset to disconnect</label>
+        <select id="headset" [disabled]="!!why('drop') && !!run()" (change)="headset.set(+$any($event.target).value)">
+          @for (n of [1, 2, 3, 4, 5, 6]; track n) {
+            <option [value]="n" [selected]="n === headset()">Headset {{ n }} ({{ n > 4 ? 'older' : 'newer' }} app)</option>
+          }
+        </select>
+        <button type="button" [disabled]="busy() || !!why('drop')" (click)="act('drop')">Drop its connection</button>
+        <small>{{ why('drop') }}</small>
+      </div>
+      <div>
+        <button type="button" [disabled]="busy() || !!why('reconnect')" (click)="act('reconnect')">Bring it back</button>
+        <small>{{ why('reconnect') }}</small>
+      </div>
+      <div>
+        <button type="button" [disabled]="busy() || !!why('changed-score')" (click)="act('changed-score')">Send one result again with another score</button>
+        <small>{{ why('changed-score') }}</small>
+      </div>
+      <div>
+        <button type="button" [disabled]="busy() || !!why('close')" (click)="act('close')">Close the class</button>
+        <small>{{ why('close') || 'Results that arrive afterwards are marked late.' }}</small>
+      </div>
+    </div>
+
+    @if (run(); as c) {
+      <p class="event" aria-live="polite">{{ c.lastEvent }}</p>
+      <dl class="counters">
+        <div><dt>Results sent</dt><dd>{{ c.counters.sent }}</dd></div>
+        <div><dt>Results stored</dt><dd>{{ c.counters.stored }}</dd></div>
+        <div><dt>Repeats not counted again</dt><dd>{{ c.counters.repeats }}</dd></div>
+        <div><dt>Refused</dt><dd>{{ c.counters.refused }}</dd></div>
+      </dl>
+      <h3>Class list, as the instructor sees it{{ c.closed ? ' (class closed)' : '' }}</h3>
+      <div class="scroll">
+        <table class="roster">
+          <thead><tr><th>Learner</th><th>Headset</th><th>Score</th><th>Steps counted</th><th>Late</th><th>Still missing</th></tr></thead>
+          <tbody>
+            @for (l of c.learners; track l.headset) {
+              <tr [class.offline]="!l.online">
+                <td>{{ l.learner }}</td>
+                <td>{{ l.headset }}, app {{ l.app }}{{ l.online ? '' : ', offline' }}{{ l.waiting ? ', holding ' + l.waiting : '' }}</td>
+                <td>{{ l.score }} of {{ l.max }}</td>
+                <td>{{ l.counted }} of {{ l.steps }}</td>
+                <td>{{ l.late }}</td>
+                <td>{{ l.missing.length ? l.missing.join(', ') : 'Nothing' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (c.refusals.length) {
+        <h3>Refused results</h3>
+        <ul class="refused">
+          @for (line of c.refusals; track line) {
+            <li>{{ line }}</li>
+          }
+        </ul>
+      }
+    }
+  </section>
+
+  <footer>
+    <button type="button" (click)="reset()">Reset sample data</button>
+    <p>
+      Patients, classes, learners, headsets and results are made up. This page stores data in SQLite; the database tests
+      also run against SQL Server 2022. The same check runs as a command that exits with 0 (ship) or 1 (do not ship).
+    </p>
+  </footer>
+</main>
+
+@if (step() > 0) {
+  <aside class="tour" aria-label="Tour">
+    <p><strong>Step {{ step() }} of {{ tour.length }}.</strong> {{ tour[step() - 1].text }}</p>
+    <button type="button" (click)="go(step() + 1)">{{ step() === tour.length ? 'Finish tour' : 'Next' }}</button>
+  </aside>
+}
