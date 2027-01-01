@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>May these documents go to the other side today?</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="tag">Made-up supply contract dispute. All people, documents and figures are invented.</p>
+    <h1>May these documents go to the other side today?</h1>
+    <p>A supplier must hand its relevant documents (those that bear on the dispute) to the buyer.
+      Once sent, a mistake cannot be fully taken back. This checks the set first.</p>
+    <p><strong>Goes in:</strong> 24,000 files from six mailboxes and one shared folder, with the review so far.<br>
+      <strong>Comes out:</strong> an answer with three reasons: every file accounted for, how much was missed,
+      and legal advice about to leave.</p>
+    <form id="form">
+      <fieldset>
+        <legend>Software put the likeliest files first. Where did people stop reading?</legend>
+        <label><input type="radio" name="depth" value="4000" checked> people read the top 4,000</label>
+        <label><input type="radio" name="depth" value="6500"> the top 6,500</label>
+        <label><input type="radio" name="depth" value="10000"> the top 10,000</label>
+      </fieldset>
+      <div class="actions">
+        <button type="submit" id="check" class="main">Check before sending</button>
+        <button type="button" id="tour-start" class="link">Show a 4-step tour</button>
+        <button type="button" id="reset" class="link">Reset sample data</button>
+      </div>
+    </form>
+  </header>
+
+  <p id="error" class="error" role="alert" hidden></p>
+
+  <section id="out" hidden aria-live="polite">
+    <h2 id="answer"></h2>
+    <p id="before-after" class="change" hidden></p>
+    <ol id="lines"></ol>
+    <p id="cost" class="cost"></p>
+
+    <h3 id="held-title">Held back for the company's lawyer</h3>
+    <p class="hint">An e-mail goes out with its attachments, so both are held together. Software never decides
+      that something is privileged: it holds the document and a lawyer decides.</p>
+    <div id="holds"></div>
+
+    <h3>Where every file went</h3>
+    <p class="hint">Press a place to list its files. The places add up to <strong id="total"></strong>.</p>
+    <div id="places"></div>
+    <p id="processing" class="hint"></p>
+    <div id="place-files" hidden></div>
+
+    <h3>What was missed</h3>
+    <p id="sample-intro"></p>
+    <div class="scroll"><table id="parts"></table></div>
+    <details>
+      <summary>How the share is worked out, and the words lawyers use for it</summary>
+      <p>Found = size of the part found relevant, times the relevant share of its sample. "Called wrongly" and
+        "never read" are worked out the same way. Share found = found / (found + called wrongly + never read).
+        This share is called <em>recall</em>. The relevant share of the never-read pile is called
+        <em>elusion</em>. The range comes from redrawing each sample 4,000 times.</p>
+      <p>The formulas, the sample sizes (500, 500, 2,000) and the 70 to 80 percent figure follow a validation
+        protocol a federal court ordered in January 2018 for one antitrust case
+        (<a href="https://cloudninedisco.wpengine.com/wp-content/uploads/2018/07/In-re-Broiler-Chicken-Antitrust-Litig._2018-07-19-20_22_07-0400.pdf">order</a>).
+        It is not general law. It says the share is not the only sign of an adequate review, so this page never
+        says a review passed.</p>
+    </details>
+    <h4 id="missed-title"></h4>
+    <p id="search-limit" class="hint"></p>
+    <div id="missed"></div>
+
+    <h3>What the other side would get</h3>
+    <p id="production"></p>
+    <div class="actions">
+      <a id="download" class="button" download>Download the set</a>
+      <span id="blocked" class="error"></span>
+    </div>
+    <p class="hint">Two files. A <em>load file</em> (the data file that tells the other side's software what each
+      document is) gives every document a <em>Bates number</em> (a stamped number both sides can point to), keeps
+      each <em>family</em> (an e-mail and its attachments) together and records where copies were held. A second
+      list says what is kept back without revealing it.</p>
+
+    <h3>Record of the lawyer's decisions</h3>
+    <div class="scroll"><table id="record"></table></div>
+    <p id="record-empty" class="hint">No decision yet.</p>
+
+    <h3>How the check itself was tested</h3>
+    <p id="test-summary"></p>
+    <details><summary>Show every trap</summary><div class="scroll"><table id="traps"></table></div></details>
+  </section>
+
+  <footer>
+    <p>The first review by software is a text classifier (TF-IDF and logistic regression) taught by made-up readers
+      on 800 files. It is not a language model. The reading of the sample by an expert is imitated by the labels
+      written with each made-up file. This is not legal advice and does not say a court would accept the result.</p>
+    <p>Rules the design follows:
+      <a href="https://www.law.cornell.edu/rules/frcp/rule_26">Federal Rule of Civil Procedure 26</a>
+      (say what is kept back without revealing it; the signing lawyer certifies after a reasonable inquiry),
+      <a href="https://www.law.cornell.edu/rules/fre/rule_502">Federal Rule of Evidence 502</a>
+      (reasonable steps against disclosure by mistake),
+      <a href="https://www.cftc.gov/media/14201/enfdatadeliverystandards061026/download">a federal agency's data
+      delivery standards</a> (used as a public example of the file form).</p>
+  </footer>
+</main>
+<aside id="tour" hidden>
+  <p id="tour-text"></p>
+  <div class="actions"><button type="button" id="tour-next"></button>
+    <button type="button" id="tour-close" class="link">Close</button></div>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>
