@@ -31,20 +31,19 @@ The practice, the patients, the staff and all figures are made up.
 
 | Part | What it does |
 |---|---|
-| Timeline | At most 12 values, newest first, each with unit, time, source and **How it got here** |
-| Question for the nurse | Three answers: the practice's record, the outside record, or measure again |
-| What the doctor sees | The latest pressure, and a warning for a disputed reading |
-| Quality number | Patients under control, as a range while an answer is missing |
-| Health plan file | The same counts as a CSV download |
-| How often the rules are wrong | Both kinds of error, counted on made-up pairs the limits were not set on |
+| Timeline | Up to 12 values with time, source and **How it got here** |
+| Nurse's question | Practice's record, outside record, or measure again |
+| Doctor's view | Latest pressure and any dispute |
+| Quality number | A range while an answer is missing, also as a CSV file |
+| Error count | How often the rules are wrong |
 
 ## Why it is built this way
 
-- **Rules decide, and each says why.** A pair of records is the same reading, two readings, a newer version or a disagreement. A disagreement, or a case the rules cannot settle, goes to a person. No model or score is used, because none is needed for this decision.
-- **Identity of a reading comes before the measure.** The measure takes the lowest upper and lowest lower number of a day. Applied to two copies of one reading, that would quietly choose 128/82.
-- **One definition.** `bp_control.sql` is the only place that compares with 140 and 90, and a test searches the code for a second one. The model has an enforced contract, and failing dbt tests block the number.
-- **An answer deletes nothing.** The wrong record gets a new FHIR version marked entered in error. A Provenance record says who, when, why and which earlier version. Undo writes another version.
-- **Errors are shown both ways.** On 100 held-back pairs, 1 of 19 real disagreements slipped through, and 1 of 81 harmless pairs went to the nurse. Two more harmless pairs got the wrong answer. The first 200 pairs set the limits: 1 minute and 3 mm Hg.
+- **Rules decide, and each says why.** Same reading, two readings, newer version or disagreement. What the rules cannot settle goes to a person. No model is needed.
+- **Identity comes before the measure.** The measure takes a day's lowest numbers. On two copies of one reading that would quietly choose 128/82.
+- **One definition.** Only `bp_control.sql` compares with 140 and 90, and a test checks it. Its contract is enforced, and a failing dbt test blocks the number.
+- **An answer deletes nothing.** The wrong record gets a new version marked entered in error, with a Provenance record of who, when and why.
+- **Both errors are shown.** On 100 pairs that did not set the limits, 1 of 19 real disagreements slipped through and 1 of 81 harmless pairs went to the nurse. Two more got the wrong answer.
 
 ![The held line with both numbers and the doctor's warning](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/disputed-blood-pressure-reading/docs/detail.png)
 
@@ -79,15 +78,15 @@ flowchart LR
 | Data | dbt-core with dbt-duckdb, run on every press |
 | Tests | pytest, ruff |
 
-The page does not run these. In a larger setup the parts would sit here:
+The page does not run the tools below. This is where each part would sit:
 
 | Tool | Place |
 |---|---|
-| Medplum | Holds the FHIR records and versions, and syncs them to Redshift |
-| Airbyte | Brings in outside feeds it does not already hold |
-| Redshift | Runs the dbt models |
-| Airflow | Starts the dbt run |
-| Tableau | Reads the quality model for reports |
+| Medplum | FHIR records and versions |
+| Airbyte | Outside feeds |
+| Redshift | Where dbt runs |
+| Airflow | Starts the run |
+| Tableau | Reports |
 
 ## Run it
 
@@ -109,10 +108,10 @@ Then open http://localhost:8080.
 
 - **Privacy:** no sign-in, no free text, no uploads; each visitor's answers stay in memory for up to an hour.
 - **Limits:** someone else using the home cuff, a wrong number with a wrong time, or a wrong number both records repeat can pass.
-- **Rounding:** a difference up to 3 mm Hg counts as rounding, so 139 and 141 pass as one reading.
+- **Rounding:** up to 3 mm Hg apart, and at most 1 minute, counts as one reading, so 139 and 141 pass as one.
 - **Data:** 96 made-up adults with high blood pressure. Pregnant patients are left out entirely, because other limits apply and the measure excludes them.
 - **Pairs:** the generator wrote down each pair's truth before the rules existed; the mix of cases is our own, not a measured rate.
-- **Tests:** the traps, the answers, undo, the warning on held cases, blocking dbt checks and visitor separation.
+- **Tests:** traps, answers, undo, warnings, blocking checks, visitor separation.
 - **Assumptions:** one practice clock (US Eastern), and a nurse who can check the paper or device.
 - **Left out:** patient matching, diagnosis, risk scores, other measures, sign-in and real uploads.
 - **Main choice:** fixed rules and a person; the option not taken was a scored or model-written judgement.

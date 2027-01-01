@@ -64,7 +64,7 @@ async def _warm(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="Disputed blood pressure reading", lifespan=_warm, docs_url=None, redoc_url=None)
+app = FastAPI(title="Disputed blood pressure reading", lifespan=_warm, docs_url=None, redoc_url=None, openapi_url=None)
 
 
 @app.exception_handler(warehouse.ChecksFailed)

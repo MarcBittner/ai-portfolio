@@ -234,8 +234,6 @@ def view(patient: str, visitor: dict[str, list[str]]) -> dict:
         "log": log,
         "sql": out["sql"],
         "tests": out["tests"],
-        "patients_in_number": out["quality"]["patients"],
-        "questions_this_year": QUESTIONS_THIS_YEAR,
     }
 
 
@@ -268,5 +266,7 @@ def count() -> dict:
         "gap_minutes": rules.GAP_MINUTES,
         "rounding": rules.ROUNDING_MMHG,
         "total": len(pairs.generate()),
+        "questions_this_year": QUESTIONS_THIS_YEAR,
+        "patients": len(CHARTS),
         "setting": pairs.SETTING_PAIRS,
     }

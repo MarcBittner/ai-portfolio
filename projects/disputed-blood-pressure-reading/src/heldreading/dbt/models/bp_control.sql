@@ -12,7 +12,8 @@ latest as (
 ),
 that_day as (
     -- several readings on one day: the lowest upper and the lowest lower number
-    select patient, day, min(systolic) as systolic, min(diastolic) as diastolic, bool_or(held) as held
+    select patient, day, count(*) as readings,
+        min(systolic) as systolic, min(diastolic) as diastolic, bool_or(held) as held
     from countable join latest using (patient, day)
     group by patient, day
 )
@@ -22,7 +23,7 @@ select
     case when not t.held then t.systolic end::integer as systolic,
     case when not t.held then t.diastolic end::integer as diastolic,
     case
-        when t.patient is null then 'not_controlled'
+        when coalesce(t.readings, 0) = 0 then 'not_controlled'
         when t.held then 'waits'
         when t.systolic < 140 and t.diastolic < 90 then 'controlled'
         else 'not_controlled'

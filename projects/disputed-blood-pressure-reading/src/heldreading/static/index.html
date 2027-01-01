@@ -77,7 +77,7 @@
 
   <section id="result" hidden aria-live="polite">
     <p class="headline" id="headline"></p>
-    <p class="small">Whether two records are one reading is decided first, so the report's lowest-number rule never picks between two copies.</p>
+    <p class="small">Whether two records are one reading is decided first, so the report's lowest-number rule never picks between two copies. Fixed rules decide this; no AI model is needed or used.</p>
     <div class="grid">
       <div>
         <div class="card"><h2>Her timeline, newest first</h2><ol class="time" id="timeline"></ol></div>
@@ -205,8 +205,7 @@ function render(view) {
     : [el("p", { className: "small", textContent: "No reading in dispute." })]));
   askCard(view);
   $("sql").textContent = view.sql;
-  $("tests").textContent = `dbt ran just now: the model's contract held and ${view.tests} tests passed. ` +
-    `In these made-up records of ${view.patients_in_number} patients, the rules raised ${view.questions_this_year} questions in 2026, about one every ${Math.round(51 / Math.max(view.questions_this_year, 1))} weeks.`;
+  $("tests").textContent = `dbt ran just now: the model's contract held and ${view.tests} tests passed.`;
   $("result").hidden = false;
   spot();
 }
@@ -223,7 +222,9 @@ async function answer(value) {
 async function loadCount() {
   const c = await call("/api/count");
   if (!c) return;
+  const weekly = c.questions_this_year / 51;  // January 1 to December 21
   $("count").replaceChildren(
+    el("p", { textContent: `How many questions: ${c.questions_this_year} in 2026 for these ${c.patients} made-up patients, ${weekly < 1 ? "less than one" : "about " + Math.round(weekly)} a week.` }),
     el("p", { textContent: `Real disagreements that slipped through: ${c.slipped} of ${c.disagreements}.` }),
     el("p", { textContent: `Harmless pairs sent to the nurse: ${c.asked_needlessly} of ${c.harmless}.` }),
     el("p", { textContent: `Harmless pairs given the wrong one of the other answers: ${c.wrong_otherwise} of ${c.harmless}.` }),
