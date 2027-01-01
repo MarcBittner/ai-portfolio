@@ -12238,5 +12238,10 @@
     "name": "payment-service-break-drill",
     "tag": "If you run card payments and lose a server or data now: how long are you down, what is lost, and can you show the auditor?",
     "url": "https://payment-service-break-drill.demo.tanglement.ai"
+  },
+  {
+    "name": "permit-assistant-sign-off",
+    "tag": "A permit office needs quick answers, and sometimes a change to a file. An assistant can read and draft.",
+    "url": "https://permit-assistant-sign-off.demo.tanglement.ai"
   }
 ]

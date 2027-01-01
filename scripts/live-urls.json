@@ -2218,5 +2218,6 @@
  "supplier-short-payment-check": "https://supplier-short-payment-check.demo.tanglement.ai",
  "teacher-mail-name-mask": "https://teacher-mail-name-mask.demo.tanglement.ai",
  "team-move-access-planner": "https://team-move-access-planner.demo.tanglement.ai",
- "payment-service-break-drill": "https://payment-service-break-drill.demo.tanglement.ai"
+ "payment-service-break-drill": "https://payment-service-break-drill.demo.tanglement.ai",
+ "permit-assistant-sign-off": "https://permit-assistant-sign-off.demo.tanglement.ai"
 }
