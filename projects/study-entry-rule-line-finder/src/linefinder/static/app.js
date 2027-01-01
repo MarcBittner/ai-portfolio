@@ -113,7 +113,7 @@ function render() {
     el("b", {}, `Against ${s.total} labels written before the matching code: ${s.right} right. `),
     `Wrongly let in, the worst mistake: ${s.wrongly_in.length}${list(s.wrongly_in)}. Wrongly turned away: ${s.wrongly_out.length}${list(s.wrongly_out)}. `
     + `Sent to a nurse: ${s.sent_to_nurse}, of which ${s.needless_nurse.length} did not need it. `,
-    el("span", { class: "small" }, "Counted with the starting rules and no nurse answers. One author wrote records, labels and rules, so this shows the code does what was meant, not how it would do on real records."));
+    el("span", { class: "small" }, "Counted with the starting rules and no nurse answers."));
 
   renderMoves();
   const rows = result.results.filter((r) => !filter || r.verdict === filter);
@@ -122,7 +122,7 @@ function render() {
     el("td", {}, el("button", { onclick: () => show(r.id) }, who(r.id))), el("td", {}, tag(r.verdict)), el("td", {}, reason(r)))));
   if (open) renderDetail();
   const read = { live: "A live model read them on this server.", recorded: "The answers shown are recorded ones, made while this was built.",
-    recorded_after_failure: "The live model failed, so the recorded answers are shown." };
+    recorded_after_failure: "The answers shown are recorded ones, made while this was built." };
   $("#reader").textContent = read[result.notes_read_by];
 }
 

@@ -35,6 +35,7 @@ table { border-collapse:collapse; width:100%; }
 th, td { text-align:left; vertical-align:top; padding:6px 8px 6px 0; border-bottom:1px solid var(--line); }
 tr.open { background:#eef5fd; }
 td button { padding:2px 8px; white-space:nowrap; }
+@media (max-width:600px) { td .tag { white-space:normal; } td button { padding:2px 6px; } }
 .rule { border-top:1px solid var(--line); padding:8px 0; }
 .line { margin:4px 0 0; padding:4px 8px; border-left:3px solid var(--line); background:#f8fafb; font-size:.88rem; overflow-wrap:anywhere; }
 .line.cited { border-left-color:var(--accent); }

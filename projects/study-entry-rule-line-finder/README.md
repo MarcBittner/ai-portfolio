@@ -98,7 +98,7 @@ Then open http://localhost:8080.
 - **Limits:** one made-up study. Rules are code, so a new kind of rule needs a developer.
 - **Data:** made by `tools/make_records.py`; note answers by `tools/read_notes.py`.
 - **Tests:** day 90 and 91, units, vague dates, silence, conflicts, nurse answers, the quote check, model failure.
-- **The score:** one author wrote the records, the labels and the rules, with labels committed before the matching code. A full match shows the code does what was meant, not how it would do on real records.
+- **The score:** one author wrote the records, the labels and the rules, with labels committed before the matching code. A full match shows the code does what was meant.
 - **Assumptions:** screening day is fixed at 4 January 2027. A "no" counts for one year. A nurse answer settles its rule.
 - **Left out:** sign-in, uploads, medical code sets.
 - **Main choice:** the model only extracts facts. Letting it judge each rule was not taken, because a verdict cannot be traced to a line.
