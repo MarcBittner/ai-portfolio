@@ -2670,6 +2670,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 2467 | **next-dollar-budget-plan** | Three online brands share one ad budget. Ad platforms can count a sale twice, or claim buyers who would have come anyway. | FastAPI · UI | [open ↗](https://next-dollar-budget-plan.demo.tanglement.ai) | [README](projects/next-dollar-budget-plan/README.md) |
 | 2468 | **bad-gauge-order-trace** | A plant finds that its test gauge was reading too low. This app finds the orders whose instruments need a second test, and which the customer already has. | FastAPI · UI | [open ↗](https://bad-gauge-order-trace.demo.tanglement.ai) | [README](projects/bad-gauge-order-trace/README.md) |
 | 2469 | **hot-joint-change-order** | One power cabinet ran hot at a customer. This traces which others hold the same part, checks the cause and drafts the change order. | Python · UI | [open ↗](https://hot-joint-change-order.demo.tanglement.ai) | [README](projects/hot-joint-change-order/README.md) |
+| 2470 | **earned-or-bought-post-sorter** | Someone reporting on social media must say which posts worked. This sorts last week's posts into real hits and bought views, and checks the client note. | Python · UI | [open ↗](https://earned-or-bought-post-sorter.demo.tanglement.ai) | [README](projects/earned-or-bought-post-sorter/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
