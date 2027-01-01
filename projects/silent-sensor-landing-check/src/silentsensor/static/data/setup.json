@@ -1,0 +1,55 @@
+{
+  "chosen": "2027-01-01, before the first run of any landing. Nothing here is changed to make a result nicer.",
+  "aircraft": {
+    "start_height_mm": {"value": 18000, "why": "High enough that the fast part of the landing lasts about four seconds."},
+    "descent_mm_s": {"value": 3500, "why": "A brisk but ordinary final descent for a small made-up cargo aircraft."},
+    "max_brake_mm_s2": {"value": 2500, "why": "About a quarter of gravity: what the made-up rotors have to spare with a parcel on board."},
+    "max_push_mm_s2": {"value": 2500, "why": "The same limit in the other direction."},
+    "speed_response_ms": {"value": 250, "why": "Time constant of the speed loop. Textbook first-order response."},
+    "motor_lag_empty_ms": {"value": 80, "why": "Motors do not answer at once."},
+    "motor_lag_full_ms": {"value": 140, "why": "A full load answers later."},
+    "full_load_g": {"value": 5000, "why": "The largest made-up parcel, 5 kg."},
+    "gust_mm_s2": {"value": 300, "why": "Gusts push up or down by at most 0.3 m/s per second."}
+  },
+  "messages": {
+    "period_ms": {"value": 20, "why": "Every sensor sends 50 messages a second."},
+    "height_noise_mm": {"value": 20, "why": "A short-range height sensor is good to a couple of centimetres."},
+    "baro_noise_mm": {"value": 100, "why": "Height from air pressure jumps by about 10 cm."},
+    "baro_offset_mm": {"value": 800, "why": "Height from air pressure can be wrong by most of a metre as weather changes."},
+    "speed_noise_mm_s": {"value": 50, "why": "Vertical speed from the motion sensor."},
+    "speed_bias_mm_s": {"value": 30, "why": "A motion sensor drifts a little."}
+  },
+  "line": {
+    "pause_per_10ms_in_100000": {"value": 100, "why": "About one pause in every ten seconds of a busy data line."},
+    "short_percent": {"value": 85, "why": "Most pauses are short."},
+    "short_min_ms": {"value": 20, "why": "One message missed."},
+    "short_max_ms": {"value": 90, "why": "Most pauses stay under 100 ms."},
+    "medium_percent": {"value": 12, "why": "Some are longer."},
+    "medium_min_ms": {"value": 100, "why": "Five messages held back."},
+    "medium_max_ms": {"value": 180, "why": "Still under a fifth of a second."},
+    "long_min_ms": {"value": 200, "why": "The remaining 3 percent."},
+    "long_max_ms": {"value": 400, "why": "The longest pause a healthy line is given here."},
+    "late_growth_percent": {"value": 50, "why": "When messages fall behind, half of each passing moment is added to their delay."}
+  },
+  "limits": {
+    "slow_at_mm": {"value": 4000, "why": "The height at which the software starts to slow down."},
+    "landing_mm_s": {"value": 600, "why": "The speed asked for in the last metres."},
+    "max_age_ms": {"value": 150, "why": "A height older than this is not where the aircraft is now."},
+    "old_for_ms": {"value": 100, "why": "One old message after a pause is normal; a tenth of a second of them is not."},
+    "stuck_window_ms": {"value": 500, "why": "Long enough to see movement, short enough to act."},
+    "stuck_min_move_mm": {"value": 250, "why": "Only judge the number when the motion sensor says the aircraft moved this far."},
+    "stuck_max_percent": {"value": 30, "why": "A number that moved less than this share of that distance is standing still."},
+    "good_run": {"value": 25, "why": "Half a second of good messages before a silent sensor is believed again."},
+    "last_stretch_mm": {"value": 6000, "why": "Below this the software never goes back to the fast descent."},
+    "hold_ms": {"value": 1500, "why": "How long to wait in the air for the sensor before landing without it."},
+    "slow_high_mm_s": {"value": 1000, "why": "Without the height sensor: speed while air pressure says well above the pad."},
+    "slow_low_mm_s": {"value": 500, "why": "Without the height sensor: speed near the pad."},
+    "slow_low_below_mm": {"value": 3000, "why": "Air pressure is rough, so go slow early."}
+  },
+  "judge": {
+    "hard_mm_s": {"value": 1000, "why": "A touchdown faster than 1.0 m/s is a hard landing."},
+    "hard_allowed": {"value": 0, "why": "Ready means no hard landing in the 96."},
+    "broken_allowed": {"value": 2, "why": "Ready means at most 2 of the 32 good landings broken off."}
+  },
+  "waits_ms": [60, 200, 500]
+}
