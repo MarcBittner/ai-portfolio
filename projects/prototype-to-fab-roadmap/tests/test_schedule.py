@@ -5,7 +5,7 @@ from plans import item, person, plan
 
 from fabroadmap.changes import apply
 from fabroadmap.sample import sample_plan
-from fabroadmap.schedule import chances, simulate, typical
+from fabroadmap.schedule import chances, overruns, simulate, typical
 
 
 def ends(p):
@@ -86,3 +86,11 @@ def test_the_fast_replay_and_the_plain_one_agree_day_by_day():
             for i, it in enumerate(p.items):
                 end = fast[i, r]
                 assert (None if np.isnan(end) else int(end)) == by_name[it.name], (it.name, factor)
+
+
+def test_two_lucky_ai_items_do_not_change_the_pace():
+    past = [("Port to C++", False, 5, 6)] * 5 + [("Port to C++", True, 5, 1)] * 4
+    p = plan([person("A", "Port to C++")], [item("X", ("Port to C++", "A", 6))], history=past)
+    assert set(overruns(p, "Port to C++", True)) == {1.2}
+    p.history.append(p.history[-1])
+    assert set(overruns(p, "Port to C++", True)) == {0.2}

@@ -28,7 +28,7 @@ HEADERS = {
     "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer"}
 
 app = FastAPI(title="Prototype to fab roadmap", docs_url=None, redoc_url=None, openapi_url=None)
-_workers = BoundedSemaphore(2)
+_workers = BoundedSemaphore(1)  # the advice is the only slow answer; everything else goes past it
 
 
 class Ask(BaseModel):
@@ -124,8 +124,7 @@ def sample():
 @app.post("/api/look")
 def look_at(ask: Ask):
     plan = _plan(ask)
-    with worker():
-        return look(plan, ask.changes)
+    return look(plan, ask.changes)
 
 
 @app.post("/api/advice")
@@ -137,10 +136,7 @@ def advice(ask: Ask):
 
 @app.post("/api/note")
 def monday_note(ask: Ask):
-    plan = _plan(ask)
-    with worker():
-        seen = look(plan, ask.changes)
-    return note.write(seen)
+    return note.write(look(_plan(ask), ask.changes))
 
 
 @app.post("/api/import")

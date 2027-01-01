@@ -1,13 +1,17 @@
 """Which few changes save the most promises, found by replaying the whole roadmap with each of them."""
+
+from itertools import zip_longest
+
 import numpy as np
 
 from .changes import Refused, apply, possible
 from .plan import SUPPORT, Plan, is_check
-from .schedule import ai_state, chance_table, measured, overruns, typical
+from .schedule import ai_state, chance_table, horizon, measured, overruns, typical
 
 WORTH_IT = 0.01  # a change has to save this share of all the money on the roadmap
 BATCH = 40
 MOVED = 0.10
+WORK, FEWEST = 40_000, 40  # bounds the changes tried on a large roadmap, so that an answer takes seconds
 
 
 def loss(plan: Plan, chance: np.ndarray) -> float:
@@ -91,15 +95,25 @@ def _replay(plan: Plan, changes: list[dict]) -> Plan | None:
 
 
 def shortlist(plan: Plan) -> list[dict]:
-    """All changes on a roadmap of ordinary size. On a very large one, hand-overs only from people others wait for."""
+    """All changes on a roadmap of ordinary size. On a large one a fixed number, the most telling of each sort in turn."""
     options = possible(plan)
-    if len(options) <= 200:
+    most = max(FEWEST, WORK // (len(plan.items) * horizon(plan)))
+    if len(options) <= most:
         return options
-    waited = {w["person"] for w in typical(plan)["waits"]}
+    waiting: dict[str, int] = {}
+    for w in typical(plan)["waits"]:
+        waiting[w["person"]] = waiting.get(w["person"], 0) + w["days"]
+    cost = {i.name: i.cost for i in plan.items}
     owner = {(i.name, s.kind): s.owner for i in plan.items for s in i.steps}
-    rest = [c for c in options if c["type"] != "hand"]
-    hand = [c for c in options if c["type"] == "hand" and owner[c["item"], c["step"]] in waited]
-    return rest + hand[:max(0, 200 - len(rest))]
+    first = {
+        "hand": lambda c: -waiting.get(owner[c["item"], c["step"]], 0),
+        "support": lambda c: -waiting.get(c["from"], 0),
+        "pause": lambda c: cost[c["item"]],
+        "top": lambda c: -cost[c["item"]],
+        "ai": lambda c: -cost[c["item"]]}
+    sorts = [sorted((c for c in options if c["type"] == kind), key=key) for kind, key in first.items()]
+    turns = [c for turn in zip_longest(*sorts) for c in turn if c]
+    return turns[:most]
 
 
 def explain(plan: Plan, changes: list[dict]) -> list[dict]:

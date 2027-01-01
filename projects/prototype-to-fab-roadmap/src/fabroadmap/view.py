@@ -8,7 +8,7 @@ ON_TRACK, AT_RISK = 0.8, 0.5
 
 
 def status(paused: bool, chance: float) -> str:
-    return "stopped" if paused else "on track" if chance >= ON_TRACK else "at risk" if chance >= AT_RISK else "will miss"
+    return "stopped" if paused else "on track" if chance >= ON_TRACK else "at risk" if chance >= AT_RISK else "likely to miss"
 
 
 def replay(base: Plan, changes: list[dict]) -> tuple[Plan, list[dict]]:

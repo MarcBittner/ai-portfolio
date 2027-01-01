@@ -4,7 +4,7 @@ import itertools
 import pytest
 from plans import item, person, plan
 
-from fabroadmap.advice import advise, ai_by_item, expected_loss, losses
+from fabroadmap.advice import advise, ai_by_item, expected_loss, losses, shortlist
 from fabroadmap.changes import Refused, apply, possible
 from fabroadmap.sample import sample_plan
 
@@ -111,3 +111,13 @@ def test_two_steps_are_as_good_as_trying_every_pair():
 
 def test_the_same_plan_gets_the_same_advice_twice():
     assert advise(sample_plan(), 3) == advise(sample_plan(), 3)
+
+
+def test_a_large_roadmap_tries_a_bounded_number_of_changes():
+    people = [person(f"p{n}", "Port to C++", "Review", "Support", support=1) for n in range(20)]
+    items = [item(f"i{n}", ("Port to C++", f"p{n % 5}", 9), ("Review", f"p{5 + n % 3}", 3), cost=n + 1, release=2)
+             for n in range(20)]
+    p = plan(people, items, freezes=(10, 12))
+    assert len(possible(p)) > 400
+    tried = shortlist(p)
+    assert len(tried) == 40 and {c["type"] for c in tried} == {"hand", "support", "pause", "top"}

@@ -2,6 +2,7 @@
 explanation, and code checks it before anybody reads it."""
 import os
 import re
+from math import floor
 from threading import BoundedSemaphore
 
 import httpx
@@ -17,12 +18,17 @@ PROMISE = r"\b(guarantee\w*|promis\w+|definitely|certainly|for sure|will (ship|m
 _slots = BoundedSemaphore(4)
 
 
+def money(k: float) -> str:
+    """Rounded the way the page does it, so that the note and the page never differ by one."""
+    return f"${floor(k + 0.5):,}k"
+
+
 def lines(view: dict) -> list[str]:
     out = []
     for number, week in enumerate(view["freezes"], 1):
         here = [i for i in view["items"] if i["release"] == number and not i["paused"]]
-        for status, words in (("on track", "on track"), ("at risk", "at risk"), ("will miss", "likely to miss")):
-            names = [f"{i['name']} ({round(i['chance'] * 100)}%)" for i in here if i["status"] == status]
+        for status, words in (("on track", "on track"), ("at risk", "at risk"), ("likely to miss", "likely to miss")):
+            names = [f"{i['name']} ({floor(i['chance'] * 100 + 0.5)}%)" for i in here if i["status"] == status]
             if names:
                 out.append(f"Release {number}, freeze at the end of week {week}, {words}: {', '.join(names)}.")
     stopped = [i["name"] for i in view["items"] if i["paused"]]
@@ -32,8 +38,8 @@ def lines(view: dict) -> list[str]:
 
 
 def explanation(view: dict) -> str:
-    text = (f"The plan now leaves ${round(view['loss'])}k at risk. Before the changes it was ${round(view['base_loss'])}k."
-            if view["changes"] else f"The plan leaves ${round(view['loss'])}k at risk.")
+    text = (f"The plan now leaves {money(view['loss'])} at risk. Before the changes it was {money(view['base_loss'])}."
+            if view["changes"] else f"The plan leaves {money(view['loss'])} at risk.")
     busiest = view["busiest"]
     if busiest:
         text += f" Work waits longest for the {busiest['name']}: {busiest['waiting']} days over {len(busiest['items'])} items."

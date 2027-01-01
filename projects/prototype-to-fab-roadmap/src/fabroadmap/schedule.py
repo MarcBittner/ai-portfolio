@@ -25,10 +25,12 @@ def measured(plan: Plan, kind: str, ai: bool) -> np.ndarray:
 
 
 def overruns(plan: Plan, kind: str, ai: bool) -> np.ndarray:
-    """The overruns to draw from. Too few finished steps of one sort: take both sorts. Still too few: as planned."""
-    own = measured(plan, kind, ai)
+    """The overruns to draw from. With too few finished steps AI keeps the pace of work by hand. Still too few: as planned."""
+    own, by_hand = measured(plan, kind, ai), measured(plan, kind, False)
     if len(own) >= ENOUGH:
         return own
+    if len(by_hand) >= ENOUGH:
+        return by_hand
     both = np.sort(np.concatenate([own, measured(plan, kind, not ai)]))
     return both if len(both) >= ENOUGH else np.ones(1)
 
