@@ -56,8 +56,10 @@ def run(rows: dict[str, list[tuple]]) -> dict:
             for name, columns in TABLES.items():
                 con.execute(f"create or replace table {name} ({columns})")
                 if rows[name]:
-                    marks = ", ".join("?" * len(rows[name][0]))
-                    con.executemany(f"insert into {name} values ({marks})", rows[name])
+                    # one statement: row by row DuckDB takes seconds for a thousand rows
+                    one = "(" + ", ".join("?" * len(rows[name][0])) + ")"
+                    many = ", ".join([one] * len(rows[name]))
+                    con.execute(f"insert into {name} values {many}", [v for row in rows[name] for v in row])
         result = dbtRunner(manifest=manifest).invoke(["build", *FLAGS])
         if not result.success:
             bad = [r.node.name for r in result.result or [] if r.status in ("error", "fail")]

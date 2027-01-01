@@ -261,7 +261,10 @@ $("patient").onchange = () => { $("result").hidden = true; shown = null; };
 $("reset").onclick = async () => {
   if (await call("/api/reset", {})) { $("result").hidden = true; shown = null; $("patient").selectedIndex = 0; tour(0); window.scrollTo(0, 0); }
 };
-$("show-tour").onclick = () => { $("patient").selectedIndex = 0; if (shown !== $("patient").value) { $("result").hidden = true; shown = null; } tour(1); };
+$("show-tour").onclick = async () => {
+  // The tour starts from the first visit, or its third step would find the question already answered.
+  if (await call("/api/reset", {})) { $("result").hidden = true; shown = null; $("patient").selectedIndex = 0; tour(1); }
+};
 $("tour-next").onclick = () => tour(step + 1);
 $("tour-close").onclick = () => tour(0);
 $("count-box").ontoggle = () => { if ($("count-box").open && !$("count").childElementCount) loadCount(); };
