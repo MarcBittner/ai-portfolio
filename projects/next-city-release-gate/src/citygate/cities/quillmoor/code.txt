@@ -1,0 +1,17 @@
+3.1 Districts
+Quillmoor has three districts. R-1 is for single homes. R-2 is for homes of up to four units. C-1 is for shops and offices.
+
+3.2 Front setbacks
+The front setback is the open strip between the street and a building. In district R-1 the front setback is at least 30 feet. In district R-2 the front setback is at least 20 feet. In district C-1 no front setback is required.
+
+3.3 Side and rear setbacks
+In district R-1 the side setback is at least 10 feet and the rear setback is at least 25 feet. In district R-2 the side setback is at least 6 feet and the rear setback is at least 20 feet.
+
+4.1 Building height
+In district R-1 no building may be taller than 30 feet. In district R-2 no building may be taller than 38 feet. In district C-1 no building may be taller than 50 feet.
+
+4.2 Fences
+A fence in a front yard may be no taller than 4 feet. A fence in a side or rear yard may be no taller than 6 feet.
+
+5.1 Parking
+Each home needs 2 parking spaces. A shop needs 1 parking space for every 300 square feet of floor area.

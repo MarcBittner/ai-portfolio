@@ -1,0 +1,17 @@
+Section 4.1 Districts
+Tessmere has two residential districts, RA and RB, and one business district, B.
+
+Section 4.2 Lot coverage
+In district RA buildings may cover no more than 35 percent of a lot. In district RB buildings may cover no more than 45 percent of a lot.
+
+Section 4.3 Accessory apartments
+One accessory apartment of no more than 600 square feet is allowed on a lot in district RA.
+
+Section 4.4 Height
+In district RA no building may be taller than 32 feet. In district B no building may be taller than 45 feet.
+
+Section 4.5 Home occupations
+A home occupation may have no more than 1 employee who does not live in the home.
+
+Section 4.3 Accessory apartments (amended March 2026)
+One accessory apartment of no more than 850 square feet is allowed on a lot in district RA or RB.

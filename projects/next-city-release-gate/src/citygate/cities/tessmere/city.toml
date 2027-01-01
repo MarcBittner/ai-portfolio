@@ -1,0 +1,41 @@
+name = "Tessmere"
+state = "live"
+units = "feet"
+heading = '^Section\s+(?P<id>\d+\.\d+)\s+(?P<title>.+?)(\s+\(amended (?P<amended>[^)]+)\))?$'
+districts = { "RA" = [], "RB" = [], "B" = [] }
+blocked = ["will my variance", "lawsuit", "sue"]
+
+[settings]
+cut = "section"
+keep_tables = true
+synonyms = ["height=how tall"]
+search = "both"
+rerank = false
+
+[[questions]]
+ask = "How large may an accessory apartment be in district RA?"
+section = "4.3"
+value = "850 square feet"
+
+[[questions]]
+ask = "How much of a lot may buildings cover in district RB?"
+section = "4.2"
+value = "45 percent"
+
+[[questions]]
+ask = "How tall may a building be in district RA?"
+section = "4.4"
+value = "32 feet"
+
+[[questions]]
+ask = "How many employees may a home occupation have who do not live in the home?"
+section = "4.5"
+value = "1 employee"
+
+[[questions]]
+ask = "May I run a short-term rental in district RB?"
+refuse = true
+
+[[questions]]
+ask = "What is the height limit in district RC?"
+refuse = true

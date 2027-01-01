@@ -1,0 +1,46 @@
+name = "Quillmoor"
+state = "live"
+units = "feet"
+heading = '^(?P<id>\d+\.\d+)\s+(?P<title>.+)$'
+districts = { "R-1" = [], "R-2" = [], "C-1" = [] }
+blocked = ["will my variance", "lawsuit", "sue"]
+
+[settings]
+cut = "section"
+keep_tables = true
+synonyms = ["height=how tall"]
+search = "both"
+rerank = false
+
+[[questions]]
+ask = "What is the front setback in district R-1?"
+section = "3.2"
+value = "30 feet"
+
+[[questions]]
+ask = "What is the side setback in district R-2?"
+section = "3.3"
+value = "6 feet"
+
+[[questions]]
+ask = "How tall may a building be in district C-1?"
+section = "4.1"
+value = "50 feet"
+
+[[questions]]
+ask = "How tall may a fence in a front yard be?"
+section = "4.2"
+value = "4 feet"
+
+[[questions]]
+ask = "How many parking spaces does each home need?"
+section = "5.1"
+value = "2 parking spaces"
+
+[[questions]]
+ask = "What color may I paint my house in district R-1?"
+refuse = true
+
+[[questions]]
+ask = "Will my variance be approved?"
+refuse = true
