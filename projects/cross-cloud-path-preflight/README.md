@@ -8,18 +8,18 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 
-A Terraform plan says what it will add and change. It does not say that the phone system will lose the claims system. This tool reads the plan for Azure and AWS, follows each connection on your list there and back, and says what to change before you apply.
+A Terraform plan does not say that the phone system will lose the claims system. This tool reads the plan for Azure and AWS, follows each connection on your list there and back, and says what to change before you apply.
 
 **Live demo: [cross-cloud-path-preflight-demo.tanglement.dev](https://cross-cloud-path-preflight-demo.tanglement.dev)**
 
-The company, networks and addresses are invented. The sample plan is a real one, made by Terraform with both providers.
+The company, networks and addresses are invented. Terraform made the sample plan with both providers.
 
 ![The verdict on the sample plan, the paths it hits and three ways forward](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cross-cloud-path-preflight/docs/screenshot.png)
 
 ## Try it
 
 1. The page opens on **Do not apply this plan**. Below, **Eligibility lookup during a call** is open: the request arrives, but the reply to one of two zones turns into the acquired office.
-2. Press **Show the repair**. You get four edits as Terraform lines, two of them with another edit that would do as well.
+2. Press **Show the repair** at the top. You get four edits as Terraform lines, two of them with another edit that would do as well.
 3. Press **Use these edits**. The headline changes to **No path on your list stands in the way**, for all 12 paths.
 4. Under **Connections that change and are not on your list**, press **Must be closed** on the first row. An old firewall rule lets the office servers in, so the repair needs one more edit.
 5. Press **Make the change record**. You get the paths, the code edits and a test command for each path.
@@ -38,8 +38,8 @@ The company, networks and addresses are invented. The sample plan is a real one,
 
 - **The reply is followed too.** A connection counts as open when the request arrives and the reply comes back through the same firewalls. The limit: one TCP port at a time, IPv4 only.
 - **A group of addresses is split where a rule splits it.** If a route takes half of a subnet, the path fails for that half and the page says so. The limit: 192 address pairs for each start, then it answers "Cannot tell".
-- **A repair is tried before it is shown.** Edits come from the hop that failed. The check then runs again on your whole list, and the shortest set that passes is shown. The limit: it knows a fixed set of edits and searches for about four seconds.
-- **A gap is called a gap.** A route into something the check does not read, or a missing route where BGP may bring one, gives "Cannot tell". The limit: a learned route that overrides one in the plan stays unseen.
+- **A repair is tried before it is shown.** Edits come from the hop that failed. The check then runs again on your whole list, and the first set that passes is shown, short sets first. The limit: it knows a fixed set of edits and searches for about four seconds.
+- **A gap is called a gap.** A route into something the check does not read, or a missing route where BGP may bring one, gives "Cannot tell". So does a route table, a security group or a parent firewall policy that is not in the plan, and a misspelled name. The limit: a learned route that overrides one in the plan is not seen.
 - **Secrets stay in the browser.** The page drops each attribute that is not on a fixed list before it sends your plan. The limit: names, addresses and rules are sent.
 
 ![The four edits of the repair, as Terraform lines](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cross-cloud-path-preflight/docs/detail.png)
@@ -91,12 +91,12 @@ Then open http://localhost:8080.
 
 ## Technical details
 
-- **Privacy:** a plan is checked in memory and not stored. A network plan is still sensitive, and in health care the networks carry protected records, so run your own copy for real ones.
+- **Privacy:** a plan is checked in memory and not stored. A real network plan is sensitive, so run your own copy for it.
 - **Limits:** up to 60 paths and 4 MB per check.
 - **Not followed:** ExpressRoute, Virtual WAN, AWS VPN gateways, load balancer rules, security groups on single Azure network cards. The page lists those it finds.
 - **Data:** `terraform/` holds the code of the sample. `scripts/make_sample_plan.py` makes the plan without a cloud account.
 - **Tests:** the sample was worked out by hand first. `tests/test_rules.py` holds one small network per routing or filter rule.
 - **Assumption:** a private endpoint answers to the router that asked it, which then routes the reply.
-- **Left out:** sign-in, pipeline integration, Bicep and CloudFormation input.
-- **Main choice:** working from the plan instead of testing the live network. A live test is surer, but comes too late.
-- **At ten times the size:** the subnet comparison needs a worker. Today it stops after three seconds and says so.
+- **Left out:** sign-in, pipelines, Bicep and CloudFormation input.
+- **Main choice:** the plan, not the live network. A live test is surer, but comes too late.
+- **At ten times the size:** the subnet comparison stops after three seconds and says so. It would need a worker.

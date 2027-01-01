@@ -164,7 +164,7 @@ def _close(c: Checker, e: Estate, s, port) -> list[Edit]:
         sub = s.request.ignored_nsg
         if sub.res.type == "azurerm_subnet":
             value = "Enabled" if low(sub.values.get("private_endpoint_network_policies")) == "routetableenabled" else "NetworkSecurityGroupEnabled"
-            out.append(_set(sub.res, {"private_endpoint_network_policies": value}, f"Apply the security group to private endpoints in {sub.name}", "Azure leaves it out until the subnet's network policies cover security groups."))
+            out.append(_set(sub.res, {"private_endpoint_network_policies": value}, f"Apply the network security group to private endpoints in {sub.name}", "Azure leaves it out until the subnet's network policies cover security groups."))
     end = s.request.end
     if end and end.address in e.subnet_nsg and not s.request.ignored_nsg:
         nsg = e.subnet_nsg[end.address][0]
@@ -251,7 +251,7 @@ def _nsg_rule(e: Estate, nsg, direction, access, src, dst, port, before) -> list
         "priority": number, "direction": direction.capitalize(), "access": access, "protocol": "Tcp", "source_port_range": "*",
         "destination_port_range": str(port), "source_address_prefix": src, "destination_address_prefix": dst,
     }  # fmt: skip
-    title = f"{access} port {port} from {src} in security group {nsg.values.get('name')}"
+    title = f"{access} port {port} from {src} in network security group {nsg.values.get('name')}"
     return [_add("azurerm_network_security_rule", f"{slug(nsg.values.get('name'))}_{slug(name)}", values, title, f"Priority {number}, so it is read before the rule that decides now.")]
 
 

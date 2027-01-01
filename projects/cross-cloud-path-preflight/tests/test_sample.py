@@ -4,6 +4,8 @@ Office network 10.60.64.0/18 = 10.60.64.0 to 10.60.127.255. Contact center zone 
 Zone a is 10.60.16.0/20, outside it. So replies to zone b turn into the office, replies to zone a do not.
 """
 
+import copy
+
 import pytest
 
 from pathcheck.check import check
@@ -116,3 +118,29 @@ def test_safe_part_keeps_every_path_of_today_and_drops_the_new_one():
     }
     v = verdicts(check(PLAN, PATHS, safe["changes"]))
     assert [k for k, x in v.items() if x not in ("works", "shut")] == ["office-claims", "office-intake"]
+
+
+@pytest.mark.parametrize("want", ["open", "closed"])
+@pytest.mark.parametrize(
+    ("start", "end"),
+    [
+        (["azurerm_subnet.typo"], "azurerm_subnet.desktops"),
+        (["azurerm_subnet.desktops", "azurerm_subnet.typo"], "azurerm_subnet.claims_private"),
+        (["azurerm_subnet.desktops"], "azurerm_subnet.typo"),
+        (["azurerm_subnet.desktops"], "aws_vpc.contact"),
+        (["azurerm_virtual_network.hub"], "azurerm_subnet.desktops"),
+    ],
+)
+def test_a_name_that_is_not_in_the_plan_is_never_called_closed(start, end, want):
+    row = check(PLAN, [{"from": start, "to": end, "port": 443, "want": want}])["paths"][0]
+    assert row["verdict"] == "unsure"
+    assert "plan" in row["after"]["text"] or "subnet" in row["after"]["text"]
+
+
+def test_a_start_that_the_plan_removes_is_closed():
+    held = {"azurerm_subnet.desktops": {"hold": True}}
+    gone = copy.deepcopy(PLAN)
+    del gone.after["azurerm_subnet.desktops"]
+    p = [{"from": "azurerm_subnet.desktops", "to": "api.claims.internal", "port": 443, "want": "closed"}]
+    assert check(gone, p)["paths"][0]["verdict"] == "shut"
+    assert check(gone, p, held)["paths"][0]["verdict"] == "stays_open"

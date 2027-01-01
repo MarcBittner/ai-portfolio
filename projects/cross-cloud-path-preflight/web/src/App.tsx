@@ -25,6 +25,7 @@ export function App() {
   const [own, setOwn] = useState(false);
   const [text, setText] = useState<string | null>(null);
   const [copied, setCopied] = useState("");
+  const [round, setRound] = useState(0); // a new plan or a reset also empties the forms below
   const running = useRef(false);
   const top = useRef<HTMLDivElement>(null);
 
@@ -59,6 +60,7 @@ export function App() {
       setSample(s);
       setShowRepair(false);
       setOwn(false);
+      setRound((n) => n + 1);
       await run({ plan: null, note: SAMPLE_NOTE, paths: s.paths, changes: {} }, firstBad);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -74,6 +76,10 @@ export function App() {
     }
   }, [reset]);
 
+  const toggleRepair = () => {
+    setShowRepair(!showRepair);
+    if (!showRepair) go("repair");
+  };
   const go = (id: string) => setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
 
   if (!work || !report)
@@ -122,6 +128,11 @@ export function App() {
           </p>
         </div>
         <div className="buttons">
+          {ways.repair && (
+            <button className="primary" disabled={busy} onClick={toggleRepair}>
+              {showRepair ? "Hide the repair" : "Show the repair"}
+            </button>
+          )}
           <button
             disabled={busy || !sample}
             onClick={() => {
@@ -147,14 +158,16 @@ export function App() {
             if (ok) {
               setOwn(false);
               setShowRepair(false);
+              setRound((n) => n + 1);
             }
             return ok;
           }}
         />
       )}
       {error && (
-        <p className="error" role="alert">
-          {error}
+        <p className="error notice" role="alert">
+          <span>{error}</span>
+          <button onClick={() => setError("")}>Close</button>
         </p>
       )}
 
@@ -214,7 +227,7 @@ export function App() {
                     <td className="num">{ways.safe.found ? `${ways.safe.good} of ${ways.safe.total}` : "none found"}</td>
                     <td>
                       {ways.safe.found
-                        ? `Hold back ${ways.safe.held.length} of ${report.changes.length} changes. Everything of today keeps working. ${ways.safe.lost.length ? `${count(ways.safe.lost.length, "path still does", "paths still do")} not work.` : ""}`
+                        ? `Hold back ${ways.safe.held.length} of ${report.changes.length} changes. What is right today on your list stays right. ${ways.safe.lost.length ? `${count(ways.safe.lost.length, "path still does", "paths still do")} not work.` : ""}`
                         : "No small set of changes to hold back keeps today's paths as they are."}
                     </td>
                     <td>
@@ -232,15 +245,12 @@ export function App() {
                     <td className={`num ${ways.repair.found ? "ok" : ""}`}>
                       {ways.repair.good} of {ways.repair.total}
                     </td>
-                    <td>{ways.repair.edits.length ? `${count(ways.repair.edits.length, "edit", "edits")} to the code. ${ways.repair.found ? "The change does what it was meant to do." : "Not everything can be repaired here."}` : "No edit found that helps."}</td>
+                    <td>{ways.repair.edits.length ? `${count(ways.repair.edits.length, "edit", "edits")} to the code. ${ways.repair.found ? "Then every path on your list is as it should be." : "Not everything can be repaired here."}` : "No edit found that helps."}</td>
                     <td>
                       <button
                         className="primary"
                         disabled={busy}
-                        onClick={() => {
-                          setShowRepair(!showRepair);
-                          if (!showRepair) go("repair");
-                        }}
+                        onClick={toggleRepair}
                       >
                         {showRepair ? "Hide the repair" : "Show the repair"}
                       </button>
@@ -289,13 +299,13 @@ export function App() {
             </li>
           ))}
         </ul>
-        <AddPath key={work.note} places={report.places} busy={busy} add={(p) => addPaths([p])} />
-        <PathsJson paths={report.paths.map(spec)} busy={busy} use={(paths) => run({ ...work, paths }, firstBad)} />
+        <AddPath key={`add-${round}`} places={report.places} busy={busy} add={(p) => addPaths([p])} />
+        <PathsJson key={`json-${round}`} paths={report.paths.map(spec)} busy={busy} use={(paths) => run({ ...work, paths }, firstBad)} />
       </section>
 
       <section>
         <h2>Connections that change and are not on your list</h2>
-        <p>Every pair of subnets was compared on ports 22, 443, 1433 and 3389. Security groups of single AWS machines are not counted here. {report.scan_note}</p>
+        <p>Compared on ports 22, 443, 1433 and 3389: each pair of subnets that exists both today and after the plan, without gateway, firewall and DNS resolver subnets. Security groups of single AWS machines are not counted here. {report.scan_note}</p>
         {report.unlisted.length === 0 && <p>None.</p>}
         <ul className="unlisted">
           {report.unlisted.map((u) => (
@@ -321,7 +331,7 @@ export function App() {
         </ul>
       </section>
 
-      <PlannedChanges r={report} busy={busy} set={setChange} clear={clearChange} />
+      <PlannedChanges key={`changes-${round}`} r={report} busy={busy} set={setChange} clear={clearChange} />
 
       <section>
         <h2>Change record</h2>
@@ -338,7 +348,6 @@ export function App() {
               go("record");
             } catch (e) {
               setError(e instanceof Error ? e.message : String(e));
-              top.current?.scrollIntoView();
             } finally {
               setBusy(false);
             }

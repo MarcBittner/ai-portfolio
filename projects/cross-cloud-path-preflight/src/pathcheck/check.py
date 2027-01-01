@@ -176,6 +176,9 @@ def representatives(cidrs, cuts) -> list:
 
 
 def ask(e: Estate, path: dict, cuts=None) -> Answer:
+    gap = missing(e, path)
+    if gap:
+        return Answer("unknown", text=gap)
     starts = []
     for what in path["from"]:
         found = ends(e, what)
@@ -211,19 +214,39 @@ def ask(e: Estate, path: dict, cuts=None) -> Answer:
     return Answer(state, samples, name_leg, tried=len(samples))
 
 
+def is_host(to: str) -> bool:
+    return bool(re.fullmatch(r"(?=.*[a-zA-Z])[\w-]+(\.[\w-]+)+", to)) and not re.match(r"(aws|azurerm|module)[_.]", to)
+
+
+def missing(e: Estate, path) -> str:
+    """Why a start or an end cannot be placed. Without this a spelling mistake would look like a closed path."""
+    to = path["to"]
+    for what in [*path["from"], *([] if ip(to) or net(to) or is_host(to) else [to])]:
+        found = ends(e, what)
+        if not found and what not in e.names:
+            return f"{what} is not in this plan. Check the spelling."
+        if found and not found[0]:
+            return f"{what} has no subnet that this plan knows. Name a subnet or a machine."
+    return ""
+
+
 def goal(e: Estate, path, start: Subnet, cuts):
     """(addresses, networks they must be in, security groups, name lookup)"""
     to = path["to"]
     found = ends(e, to)
     if found:
         subnets, fixed, groups = found
+        if to in e.assumed:
+            leg = Leg()
+            leg.note(f"{to} gets its address when the plan is applied. Tried here with {e.assumed[to]}", "azure", subnets[0].net.name)
+            return fixed, [subnets[0].net], groups, leg
         return fixed or representatives([c for s in subnets for c in s.cidrs], cuts or breakpoints(e)), [s.net for s in subnets], groups, None
     a = ip(to)
     if a:
         return [a], None, None, None
     if net(to):
         return representatives([net(to)], cuts or breakpoints(e)), None, None, None
-    if not re.fullmatch(r"(?=.*[a-zA-Z])[\w-]+(\.[\w-]+)+", to) or re.match(r"(aws|azurerm|module)[_.]", to):
+    if not is_host(to):
         return [], None, None, Leg().stop("absent", f"{to} does not exist here", "", "", state="blocked")
     if path["want"] == "closed":
         # Whoever is not meant to get in does not need the name, only the address.
@@ -294,12 +317,14 @@ def verdict(path, today: Answer, after: Answer) -> str:
             return "unsure"
         if today.state == "open":
             return "breaks"
+        if today.state == "unknown":
+            return "unsure"
         return "missing" if path["new"] else "broken"
     if after.state in ("closed", "absent"):
         return "shut"
     if after.state == "unknown":
         return "unsure"
-    return "opens" if today.state in ("closed", "absent") else "stays_open"
+    return "stays_open" if today.state in ("open", "partly") else "opens"
 
 
 def show_answer(path, a: Answer, like: Sample | None = None) -> dict:
@@ -348,8 +373,8 @@ def reason(a: Answer, s: Sample | None) -> str:
     if s.reply and s.reply.state != "open":
         return "The request arrives, the reply does not. " + s.reply.hops[-1].text
     if s.request.allowed:
-        address, _, rule = s.request.allowed[-1]
-        return f"Firewall rule {rule} in {address.split('.')[-1]} lets it through."
+        _, collection, rule = s.request.allowed[-1]
+        return f"Firewall rule {rule} in {collection} lets it through."
     return "The request arrives and the reply comes back."
 
 
@@ -518,7 +543,7 @@ def findings(today: Estate, after: Estate) -> list[dict]:
     for a, (g, _) in after.subnet_nsg.items():
         s = after.subnets[a]
         if any(ps is s for _, _, ps in after.endpoints) and low(s.values.get("private_endpoint_network_policies")) not in ("enabled", "networksecuritygroupenabled"):
-            out.append({"level": "risk", "text": f"Security group {g.values.get('name')} does not protect the private endpoints in {s.name}: network policies on that subnet {policy_text(s.values)}.", "by": [s.address]})
+            out.append({"level": "risk", "text": f"Network security group {g.values.get('name')} does not protect the private endpoints in {s.name}: network policies on that subnet {policy_text(s.values)}.", "by": [s.address]})
     return out
 
 

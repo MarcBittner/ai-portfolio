@@ -9,7 +9,7 @@ export function Repair({ r, busy, use }: { r: NonNullable<Report["ways"]["repair
       <h2>{r.found ? `The repair: ${count(r.edits.length, "edit", "edits")}` : "No full repair found"}</h2>
       <p>
         {r.found
-          ? "Each edit was tried against every path on your list. These together make all of them right."
+          ? "These edits were tried together against every path on your list, and all of them come out right."
           : r.edits.length
             ? `The best set of edits found makes ${r.good} of ${r.total} paths right. The rest needs a person.`
             : "This tool knows no edit that helps here. Open the path and read the last hop."}

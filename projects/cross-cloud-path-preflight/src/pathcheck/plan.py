@@ -19,7 +19,7 @@ READ = {
     "aws_route53_resolver_rule_association", "aws_route53_zone", "aws_route53_zone_association", "aws_route_table",
     "aws_route_table_association", "aws_security_group", "aws_security_group_rule", "aws_subnet", "aws_vpc",
     "aws_vpc_peering_connection", "aws_vpc_security_group_egress_rule", "aws_vpc_security_group_ingress_rule",
-    "aws_vpn_connection", "azurerm_firewall", "azurerm_firewall_network_rule_collection",
+    "aws_vpn_connection", "azurerm_firewall", "azurerm_firewall_network_rule_collection", "azurerm_firewall_policy",
     "azurerm_firewall_policy_rule_collection_group", "azurerm_ip_group", "azurerm_linux_virtual_machine",
     "azurerm_local_network_gateway", "azurerm_network_interface", "azurerm_network_security_group", "azurerm_network_security_rule", "azurerm_private_dns_a_record",
     "azurerm_private_dns_zone", "azurerm_private_dns_zone_virtual_network_link", "azurerm_private_endpoint",
@@ -49,7 +49,7 @@ KEYS = set(
     source_port_range source_port_ranges destination_port_range destination_port_ranges source_address_prefix
     source_address_prefixes destination_address_prefix destination_address_prefixes source_application_security_group_ids
     destination_application_security_group_ids ip_configuration private_ip_address public_ip_address_id ip_address
-    firewall_policy_id azure_firewall_name network_rule_collection application_rule_collection rule action protocols
+    firewall_policy_id base_policy_id azure_firewall_name network_rule_collection application_rule_collection rule action protocols
     source_addresses destination_addresses destination_ports source_ip_groups destination_ip_groups destination_fqdns cidrs
     private_service_connection private_connection_resource_id private_dns_zone_group private_dns_zone_ids
     private_dns_zone_name zone_name records virtual_network_gateway_id local_network_gateway_id gateway_address

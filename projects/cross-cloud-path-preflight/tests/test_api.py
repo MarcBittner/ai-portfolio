@@ -45,6 +45,7 @@ def test_every_offered_alternative_passes_too():
 def test_record_names_the_edits_and_says_it_is_no_measurement():
     fixed = ask().json()["ways"]["repair"]["changes"]
     text = web.post("/api/record", json={"paths": PATHS, "changes": fixed}).json()["text"]
+    assert next(x for x in text.splitlines() if x.startswith("| Acquired examiners to the claims app")).count("works, new") == 1
     assert "12 of 12" in text and "not a measurement" in text
     assert '+ destination_cidr_block = "10.60.96.0/24"' in text
     assert "nc -vz -w 5 api.claims.internal 443" in text
@@ -60,6 +61,8 @@ def test_record_names_the_edits_and_says_it_is_no_measurement():
         json.dumps({"paths": PATHS, "changes": {"azurerm_route_table.firewall": {"values": {"id": 5, "route": ["x", 7], "name": []}}}}).encode(),
         json.dumps({"paths": PATHS, "changes": {"evil.thing": {"values": {}}}}).encode(),
         json.dumps({"paths": PATHS * 10}).encode(),
+        b'{"paths": [], "changes": {"aws_vpc.contact": {"values": {"cidr_block": NaN}}}}',
+        json.dumps({"paths": PATHS, "changes": {"aws_ec2_transit_gateway_route.acquired": {"values": {"rule_no": 1}}}}).replace('"rule_no": 1', '"rule_no": 1e999').encode(),
         b"x" * (MAX_BYTES + 1),
     ],
 )  # fmt: skip
@@ -82,3 +85,9 @@ def test_visitors_do_not_see_each_other():
     with ThreadPoolExecutor(6) as pool:
         got = list(pool.map(lambda i: ask(changes=fixed if i % 2 else {}).json()["decision"], range(12)))
     assert got == ["stop", "go"] * 6
+
+
+def test_an_unknown_address_leads_back_to_the_page():
+    r = web.get("/foo", headers={"accept": "text/html"})
+    assert r.status_code == 404 and '<a href="/">' in r.text
+    assert web.get("/api/foo").json() == {"error": "There is nothing at this address."}

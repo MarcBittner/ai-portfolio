@@ -38,6 +38,7 @@ def firewall(*rules):
     rows = [{"name": f"f{i}", "protocols": ["TCP"], "source_addresses": [a], "destination_addresses": [b], "destination_ports": [p]} for i, (a, b, p) in enumerate(rules)]
     return [
         subnet("AzureFirewallSubnet", "hub", "10.0.1.0/24"),
+        ("azurerm_firewall_policy", "p", {"id": "pol"}),
         ("azurerm_firewall", "fw", {"firewall_policy_id": "pol", "ip_configuration": [{"subnet_id": "azurerm_subnet.AzureFirewallSubnet", "private_ip_address": "10.0.1.4"}]}),
         ("azurerm_firewall_policy_rule_collection_group", "g", {"firewall_policy_id": "pol", "priority": 100, "network_rule_collection": [{"name": "c", "priority": 100, "action": "Allow", "rule": rows}]}),
     ]
@@ -248,3 +249,56 @@ def test_azure_refuses_a_peering_between_overlapping_networks():
     rows = [vnet("hub", "10.0.0.0/16"), vnet("old", "10.0.128.0/17")]
     found = findings(estate(*rows), estate(*rows, peer("hub", "old"), peer("old", "hub")))
     assert sum(f["level"] == "refused" for f in found) == 2
+
+
+# ------------------------------------------------------------------ gaps: what the plan does not hold is never "closed" or "open"
+
+
+def test_a_route_table_or_security_group_outside_the_plan_is_a_gap():
+    rt = ("azurerm_subnet_route_table_association", "z", {"subnet_id": "azurerm_subnet.a1", "route_table_id": "/x/routeTables/elsewhere"})
+    group = ("azurerm_subnet_network_security_group_association", "z", {"subnet_id": "azurerm_subnet.a2", "network_security_group_id": "/x/groups/elsewhere"})
+    for row in (rt, group):
+        assert go(estate(*ONE, row), b="azurerm_subnet.a2").state == "unknown"
+
+
+def test_an_aws_route_table_outside_the_plan_is_a_gap_even_with_a_main_table():
+    main = ("aws_default_route_table", "m", {"vpc_id": "aws_vpc.x", "route": []})
+    rows = [("aws_vpc", "x", {"cidr_block": "10.5.0.0/16", "default_route_table_id": "aws_default_route_table.m"}), aws_subnet("x1", "x", "10.5.1.0/24"), main]
+    other = ("aws_route_table_association", "z", {"subnet_id": "aws_subnet.x1", "route_table_id": "rtb-elsewhere"})
+    assert go(estate(*rows), a="aws_subnet.x1", b="10.9.0.4").state == "closed"
+    assert go(estate(*rows, other), a="aws_subnet.x1", b="10.9.0.4").state == "unknown"
+
+
+def policy(**v):
+    return ("azurerm_firewall_policy", "p", {"id": "pol", **v})
+
+
+def test_a_parent_firewall_policy_is_read_first_and_is_a_gap_when_it_is_elsewhere():
+    rows = [*SPOKES, *PEERED, *[r for r in firewall(("10.1.0.0/16", "10.2.0.0/16", "443")) if r[0] != "azurerm_firewall_policy"], *table("rt", ["a1", "b1"], TO_FW)]
+    assert go(estate(*rows, policy())).state == "open"
+    assert go(estate(*rows, policy())).state == "open" and go(estate(*rows, policy()), port=22).state == "closed"
+    assert go(estate(*rows, policy(base_policy_id="/elsewhere"))).state == "unknown"
+    deny = {"name": "no", "protocols": ["TCP"], "source_addresses": ["*"], "destination_addresses": ["*"], "destination_ports": ["443"]}
+    parent = [
+        ("azurerm_firewall_policy", "parent", {"id": "top"}),
+        ("azurerm_firewall_policy_rule_collection_group", "top", {"firewall_policy_id": "top", "priority": 900, "network_rule_collection": [{"name": "t", "priority": 900, "action": "Deny", "rule": [deny]}]}),
+    ]
+    assert go(estate(*rows, policy(base_policy_id="top"), *parent)).state == "closed"
+
+
+def test_a_firewall_policy_outside_the_plan_may_hold_more_rules():
+    rows = [*SPOKES, *PEERED, *[r for r in firewall(("10.1.0.0/16", "10.2.0.0/16", "443")) if r[0] != "azurerm_firewall_policy"], *table("rt", ["a1", "b1"], TO_FW)]
+    assert go(estate(*rows), port=22).state == "unknown"
+
+
+def test_a_new_private_endpoint_without_an_address_still_ignores_the_security_group():
+    rows = [(t, n, {k: v for k, v in x.items() if not (t == "azurerm_private_endpoint" and k == "ip_configuration")}) for t, n, x in endpoint("Disabled")]
+    assert go(estate(*rows), b="azurerm_private_endpoint.db", port=1433, want="closed").state == "open"
+    named = go(estate(*rows, link("l", "a")), b="claims.database.windows.net", port=1433)
+    assert named.state == "unknown", "an address nobody knows yet must not be shown as the answer to a name"
+
+
+def test_network_acl_does_not_count_inside_one_subnet():
+    shut = ("aws_network_acl", "n", {"subnet_ids": ["aws_subnet.y1"], "ingress": [], "egress": []})
+    assert go(estate(*TGW, *BACK, shut), a="aws_subnet.y1", b="10.6.1.9").state == "open"
+    assert go(estate(*TGW, *BACK, shut), **XY).state == "closed"

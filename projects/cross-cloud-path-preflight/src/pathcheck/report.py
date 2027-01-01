@@ -72,7 +72,7 @@ def record(plan: Plan, paths, changes) -> str:
         "|---|---|---|---|---|---|---|",
     ]
     for p in r["paths"]:
-        cells = [p["name"], ", ".join(p["from"]), p["to"], str(p["port"]), p["want"], WORD[p["verdict"]], p["after"]["text"]]
+        cells = [p["name"], ", ".join(p["from"]), p["to"], str(p["port"]), p["want"], "works, new" if p["new"] and p["verdict"] == "works" else WORD[p["verdict"]], p["after"]["text"]]
         lines.append("| " + " | ".join(x.replace("|", "/").replace("\n", " ") for x in cells) + " |")
     held = [a for a, x in changes.items() if x.get("hold")]
     edits = [(a, x) for a, x in changes.items() if "values" in x]

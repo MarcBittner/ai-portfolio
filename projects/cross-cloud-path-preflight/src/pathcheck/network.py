@@ -114,6 +114,14 @@ class Estate:
         for r in {**(other or {}), **resources}.values():
             self.own.setdefault(r.type, []).append(r)
         self._cache: dict = {}
+        # Every start and end a path may name, on either side of the plan. Anything else is a spelling mistake.
+        self.names = {*resources, *(other or {})}
+        for r in [*(other or {}).values(), *resources.values()]:
+            if r.type == "azurerm_virtual_network":
+                self.names |= {f"{r.address}/{b.get('name')}" for b in many(r.values.get("subnet")) if isinstance(b, dict)}
+        # Subnets that use a route table or a network security group this plan does not hold.
+        self.rt_gaps: set[str] = set()
+        self.nsg_gaps: set[str] = set()
         # Routes learned over BGP are not in a plan. Where one may exist, "no route" is not an answer.
         self.bgp = any(r.values.get("bgp_enabled") or r.values.get("enable_bgp") for r in self.of("azurerm_virtual_network_gateway_connection"))
         self.bgp = self.bgp or any(r.values.get("static_routes_only") is False for r in self.of("aws_vpn_connection"))
@@ -190,23 +198,43 @@ class Estate:
             if s.res.type == "azurerm_virtual_network":
                 if low(s.values.get("route_table_id")) in self.route_tables:
                     self.subnet_rt[s.address] = (self.route_tables[low(s.values["route_table_id"])], s.res.address)
+                elif s.values.get("route_table_id"):
+                    self.rt_gaps.add(s.address)
                 nsg = self.by_id(s.values.get("security_group"), "azurerm_network_security_group")
                 if nsg:
                     self.subnet_nsg[s.address] = (nsg, s.res.address)
+                elif s.values.get("security_group"):
+                    self.nsg_gaps.add(s.address)
         for r in self.of("azurerm_subnet_route_table_association"):
             s, t = self.subnet_ids.get(low(r.values.get("subnet_id"))), self.route_tables.get(low(r.values.get("route_table_id")))
             if s and t:
                 self.subnet_rt[s.address] = (t, r.address)
+            elif s:
+                self.rt_gaps.add(s.address)
         for r in self.of("azurerm_subnet_network_security_group_association"):
             s = self.subnet_ids.get(low(r.values.get("subnet_id")))
             g = self.by_id(r.values.get("network_security_group_id"), "azurerm_network_security_group")
             if s and g:
                 self.subnet_nsg[s.address] = (g, r.address)
+            elif s:
+                self.nsg_gaps.add(s.address)
 
         self.endpoints = []  # (address text, private endpoint, subnet)
         for r in self.of("azurerm_private_endpoint"):
             a = first(r.values.get("ip_configuration")).get("private_ip_address") or first(r.values.get("private_service_connection")).get("private_ip_address")
             self.endpoints.append((a if ip(a) else None, r, self.subnet_ids.get(low(r.values.get("subnet_id")))))
+        # A new endpoint gets its address on apply. Until then it is tried at the next free one.
+        self.assumed: dict[str, str] = {}
+        taken = {a for a, _, _ in self.endpoints}
+        for i, (a, r, s) in enumerate(self.endpoints):
+            if a is None and s and s.cidrs:
+                a = str(s.cidrs[0].network_address + 4)
+                while a in taken:
+                    a = str(ip(a) + 1)
+                if ip(a) in s.cidrs[0]:
+                    taken.add(a)
+                    self.assumed[r.address] = a
+                    self.endpoints[i] = (a, r, s)
 
         self.firewalls = []  # (ip, firewall, subnet)
         for r in self.of("azurerm_firewall"):
@@ -219,13 +247,13 @@ class Estate:
                 self.firewalls.append((a, r, s))
 
     def azure_routes_of_table(self, table: Res) -> list[tuple[dict, str]]:
-        own = [r for r in self.own.get("azurerm_route", []) if low(r.values.get("route_table_name")) == low(table.values.get("name"))]
+        own = [r for r in self.own.get("azurerm_route", []) if low(r.values.get("route_table_name")) == low(table.values.get("name")) and same_group(r, table)]
         names = {low(r.values.get("name")) for r in own}
         out = [(b, table.address) for b in many(table.values.get("route")) if isinstance(b, dict) and low(b.get("name")) not in names]
         return out + [(r.values, r.address) for r in own if self.res.get(r.address) is r]
 
     def nsg_rules(self, nsg: Res, direction) -> list[tuple[dict, str]]:
-        own = [r for r in self.own.get("azurerm_network_security_rule", []) if low(r.values.get("network_security_group_name")) == low(nsg.values.get("name"))]
+        own = [r for r in self.own.get("azurerm_network_security_rule", []) if low(r.values.get("network_security_group_name")) == low(nsg.values.get("name")) and same_group(r, nsg)]
         names = {low(r.values.get("name")) for r in own}
         out = [(b, nsg.address) for b in many(nsg.values.get("security_rule")) if isinstance(b, dict) and low(b.get("name")) not in names]
         out += [(r.values, r.address) for r in own if self.res.get(r.address) is r]
@@ -371,6 +399,8 @@ class Estate:
 
     def _firewall_allows(self, fw: Res, src, dst, port):
         rules, complete = self.firewall_rules(fw)
+        if self.policies(fw)[1]:
+            return None, "its policy has a parent that is not in this plan, and the rules of the parent come first", None, None, None
         for action, rule, collection, address in rules:
             if not {"tcp", "any"} & {low(p) for p in many(rule.get("protocols"))}:
                 continue
@@ -387,18 +417,29 @@ class Estate:
                 return None, f"{name} uses names or groups this check cannot place", address, collection, rule
             return action == "allow", name, address, collection, rule
         if not complete:
-            return None, "no network rule matches, but the policy has a parent or application rules this check does not read", None, None, None
+            return None, "no network rule in this plan matches, but the policy also has application rules, or is itself not in this plan", None, None, None
         return False, "no rule allows it, and the firewall drops what no rule allows", None, None, None
+
+    def policies(self, fw: Res) -> tuple[list[str], bool, bool]:
+        """(ids of its policies, parent first; a parent is missing; the policy itself is in this plan)"""
+        chain, at = [], low(fw.values.get("firewall_policy_id"))
+        while at and at not in chain:
+            chain.insert(0, at)
+            r = self.by_id(at, "azurerm_firewall_policy")
+            if not r:
+                return chain, len(chain) > 1, len(chain) > 1
+            at = low(r.values.get("base_policy_id"))
+        return chain, False, True
 
     def firewall_rules(self, fw: Res):
         key = ("fw", fw.address)
         if key in self._cache:
             return self._cache[key]
-        out, complete = [], True
-        policy = low(fw.values.get("firewall_policy_id"))
-        if policy:
-            groups = [g for g in self.of("azurerm_firewall_policy_rule_collection_group") if low(g.values.get("firewall_policy_id")) == policy]
-            for g in sorted(groups, key=lambda g: int(g.values.get("priority") or 0)):
+        out = []
+        chain, _, complete = self.policies(fw)
+        if chain:
+            groups = [g for g in self.of("azurerm_firewall_policy_rule_collection_group") if low(g.values.get("firewall_policy_id")) in chain]
+            for g in sorted(groups, key=lambda g: (chain.index(low(g.values["firewall_policy_id"])), int(g.values.get("priority") or 0))):
                 complete = complete and not many(g.values.get("application_rule_collection"))
                 cols = [c for c in many(g.values.get("network_rule_collection")) if isinstance(c, dict)]
                 for c in sorted(cols, key=lambda c: int(c.get("priority") or 0)):
@@ -441,6 +482,8 @@ class Estate:
             s, t = self.subnet_ids.get(low(r.values.get("subnet_id"))), tables.get(r.values.get("route_table_id"))
             if s and t:
                 self.aws_rt[s.address] = (t, r.address)
+            elif s:
+                self.rt_gaps.add(s.address)
         self.main_rt: dict[str, Res] = {}
         for n in self.nets.values():
             if n.cloud == "aws":
@@ -631,7 +674,7 @@ class Estate:
             listed = first(pe.values.get("private_dns_zone_group"))
             target = first(pe.values.get("private_service_connection")).get("private_connection_resource_id")
             if zones & {low(z) for z in many(listed.get("private_dns_zone_ids"))} and isinstance(target, str):
-                out[low(target.rsplit("/", 1)[-1])] = (a, pe.address)
+                out[low(target.rsplit("/", 1)[-1])] = (None if pe.address in self.assumed else a, pe.address)
         return out
 
     def _resolve_azure(self, n, name, leg):
@@ -733,7 +776,7 @@ class Estate:
         if start.net.cloud == "aws":
             if not reply and groups and not self._sg(leg, start, groups, True, dst, (), port):
                 return leg
-            if not self._acl(leg, start, True, dst, aim):
+            if not inside(dst, start.cidrs) and not self._acl(leg, start, True, dst, aim):
                 return leg
         while True:
             if (here.address, came) in seen:
@@ -756,14 +799,15 @@ class Estate:
             return leg.stop("no_host", f"Arrives in {here.name}, where no subnet holds {dst}", cloud, here.name, leg.hops[-1].by if leg.hops else (), wrong=here, route=came, subnet=leg.ctx.get("last"))
         if cloud == "azure" and not reply:
             endpoint = next((pe for a, pe, _ in self.endpoints if a and ip(a) == dst), None)
-            if endpoint and target.address in self.subnet_nsg and low(target.values.get("private_endpoint_network_policies")) not in ("enabled", "networksecuritygroupenabled"):
-                nsg = self.subnet_nsg[target.address][0]
-                leg.ignored_nsg = target
-                leg.note(f"Security group {nsg.values.get('name')} is attached to {target.name} but not applied to private endpoints: network policies on this subnet {policy_text(target.values)}", "azure", here.name, [target.address])
+            if endpoint and low(target.values.get("private_endpoint_network_policies")) not in ("enabled", "networksecuritygroupenabled"):
+                nsg = self.subnet_nsg.get(target.address, (None,))[0]
+                if nsg:
+                    leg.ignored_nsg = target
+                    leg.note(f"Network security group {nsg.values.get('name')} is attached to {target.name} but not applied to private endpoints: network policies on this subnet {policy_text(target.values)}", "azure", here.name, [target.address])
             elif not self._nsg(leg, target, "inbound", src, dst, port):
                 return leg
         if cloud == "aws":
-            if not self._acl(leg, target, False, src, aim):
+            if target is not start and not self._acl(leg, target, False, src, aim):
                 return leg
             if not reply and dst_groups and not self._sg(leg, target, dst_groups, False, src, groups, port):
                 return leg
@@ -773,15 +817,18 @@ class Estate:
 
     def _nsg(self, leg, s, direction, src, dst, port):
         nsg, by = self.subnet_nsg.get(s.address, (None, None))
+        if s.address in self.nsg_gaps:
+            leg.stop("gap", f"{s.name} uses a network security group that is not in this plan", "azure", s.net.name, state="unknown")
+            return False
         if not nsg:
             return True
         ok, text, rule_by, rule = self.nsg_allows(s, nsg, direction, src, dst, port)
         name = nsg.values.get("name")
         if ok:
-            leg.note(f"Security group {name} lets it {'out' if direction == 'outbound' else 'in'}: {text}", "azure", s.net.name, rule_by)
+            leg.note(f"Network security group {name} lets it {'out' if direction == 'outbound' else 'in'}: {text}", "azure", s.net.name, rule_by)
             return True
         word = "may stop it" if ok is None else "stops it"
-        leg.stop("nsg", f"Security group {name} on {s.name} {word}: {text}", "azure", s.net.name, rule_by or [nsg.address], state="unknown" if ok is None else "blocked", nsg=nsg, rule=rule, direction=direction)
+        leg.stop("nsg", f"Network security group {name} on {s.name} {word}: {text}", "azure", s.net.name, rule_by or [nsg.address], state="unknown" if ok is None else "blocked", nsg=nsg, rule=rule, direction=direction)
         return False
 
     def _sg(self, leg, s, groups, egress, other, other_groups, port):
@@ -803,6 +850,8 @@ class Estate:
     def _azure_step(self, leg, s, src, dst, port, reply, guarded, came):
         n, r = s.net, self.route_at(s, dst)
         leg.ctx["last"] = s
+        if s.address in self.rt_gaps:
+            return leg.halt("gap", f"{s.name} uses a route table that is not in this plan", "azure", n.name, state="unknown")
         where = {"gateway": f"The VPN gateway in {n.name}", "firewall": f"The firewall subnet of {n.name}"}.get(s.role, f"Subnet {s.name}")
         if r is None:
             return leg.halt("no_route", f"{where} has no route to {dst}", "azure", n.name, route=None, subnet=s)
@@ -868,6 +917,8 @@ class Estate:
     def _aws_step(self, leg, s, dst, came):
         n = s.net
         leg.ctx["last"] = s
+        if s.address in self.rt_gaps and not inside(dst, n.cidrs):
+            return leg.halt("gap", f"{s.name} uses a route table that is not in this plan", "aws", n.name, state="unknown")
         r = max((r for r in self.aws_routes(s) if dst in r.prefix), key=lambda r: (r.prefix.prefixlen, -r.rank), default=None)
         if r is None:
             known = s.address in self.aws_rt or n.address in self.main_rt
@@ -930,6 +981,11 @@ class Estate:
                         leg.note(f"Transit gateway {name} sends it through the VPN to Azure: {r.label}", "aws", name, [*r.by, vpn.address])
                         return "go", s, "vpn"
         return leg.halt("leaves", f"Transit gateway {name} sends it to a site that is not in this plan", "aws", name, r.by, state="unknown")
+
+
+def same_group(a: Res, b: Res) -> bool:
+    """Two Azure resources of the same name can live in two resource groups."""
+    return low(a.values.get("resource_group_name")) == low(b.values.get("resource_group_name"))
 
 
 def policy_text(subnet: dict) -> str:
