@@ -20,14 +20,14 @@ The floor, the drawing and every size are made up.
 1. Open the page. It reads **11 of 12 runs fit.** Drain pipe D-3 does not: beam B-3 leaves 2 in under it and the pipe needs 3 in.
 2. Set **Room above ceiling** to **28 in** and press **Route again**. It reads **12 of 12 runs fit.** Under **What changed**: D-3 now fits.
 3. Press **Reset sample data**. With **Beam (steel)** on **B-3**, set **Move beam** to **48 in east** and press **Route again**. All 12 fit.
-4. Press **Reset sample data**. Set **Scan** to **Smudged** and press **Route again**. Sizes the reader is unsure of wait beside their cut-out of the drawing. Pick **16 in** for S-3 width and press **Use this size**.
+4. Press **Reset sample data**. Set **Drawing picture** to **Smudged scan** and press **Route again**. Sizes the reader is unsure of wait beside their cut-out of the drawing. Pick **16 in** for S-3 width and press **Use this size**.
 
 ## What it does
 
 | Part | What it does |
 |---|---|
 | Verdict | How many runs fit, why one does not, and changes that were tried and work |
-| Controls | Ceiling space, move a beam, drawing revision A or B, clean or smudged scan |
+| Controls | Ceiling space, move a beam, drawing version A or B, clean or smudged picture |
 | Views | 3D, plan from above and section from the side, drawn on canvas |
 | Every run | Size and route length, and how many runs the plain way would fit |
 | Drawing | The schedule as read by Tesseract, with unsure sizes left for a person |

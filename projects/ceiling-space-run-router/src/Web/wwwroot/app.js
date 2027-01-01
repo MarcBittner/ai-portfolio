@@ -60,7 +60,7 @@ function show() {
   const good = answer.fitted === answer.total;
   box.className = good ? "good" : "bad";
   if (good) lines.push(el("p", "Every run has a route, clear of the steel and of each other."));
-  const word = { Proven: "Proven", Gap: "Proven: these cannot all pass", TimedOut: "Not decided", NotFound: "Not found" };
+  const word = { Proven: "Proven: no such route exists", Gap: "Proven: these cannot all pass", TimedOut: "Not decided", NotFound: "Not found" };
   answer.misses.slice(0, 2).forEach(m => {
     lines.push(el("p", `Run ${m.tag} does not: ${m.reason}. (${word[m.verdict]}.)`));
     if (m.fixes.length) lines.push(el("p", "What would let it fit: " + m.fixes.map(f =>
@@ -131,8 +131,8 @@ function showChanges(before, was) {
     const a = was.moves[b] || 0, z = shownAs.moves[b] || 0;
     if (a !== z) out.push(`Beam ${b}: ${moveWords(a).toLowerCase()}, now ${moveWords(z).toLowerCase()}.`);
   }
-  if (was.version !== shownAs.version) out.push(`Drawing: revision ${was.version}, now revision ${shownAs.version}.`);
-  if (was.scan !== shownAs.scan) out.push(`Scan: ${was.scan}, now ${shownAs.scan}.`);
+  if (was.version !== shownAs.version) out.push(`Drawing version: ${was.version}, now ${shownAs.version}.`);
+  if (was.scan !== shownAs.scan) out.push(`Drawing picture: ${was.scan}, now ${shownAs.scan}.`);
   const rerouted = [];
   for (const run of answer.runs) {
     const old = before.runs.find(r => r.tag === run.tag);
@@ -328,7 +328,7 @@ const TOUR = [
   "The answer is at the top: 11 of 12 runs fit, and why the twelfth does not. The red dashed line shows it.",
   "Set “Room above ceiling” to 28 in, as if the ceiling were 2 in lower. Then press “Route again”.",
   "Read “What changed”: every run was found anew, and D-3 now fits.",
-  "Set “Scan” to Smudged and press “Route again”. Sizes the reader is not sure of wait for you under “The drawing the sizes come from”.",
+  "Set “Drawing picture” to Smudged scan and press “Route again”. Sizes the reader is not sure of wait for you under “The drawing the sizes come from”.",
 ];
 let step = 0;
 function showTour() {

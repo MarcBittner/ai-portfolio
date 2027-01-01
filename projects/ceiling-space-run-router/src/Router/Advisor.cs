@@ -75,7 +75,7 @@ public static class Advisor
             if (Try(changed, run, now, clock) is null) continue;
             var fitted = Count($"h{lower}", changed, counts);
             var room = changed.Height / Units.Inch;
-            fixes.Add(new Fix($"lower the ceiling by {lower} in (Room above ceiling: {room} in)", room, null, null, fitted));
+            fixes.Add(new Fix($"{lower} in more room above the ceiling (set it to {room} in)", room, null, null, fitted));
             break;
         }
         var beams = floor.Obstacles.Where(o => o.Kind == SteelKind.Beam)

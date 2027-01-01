@@ -56,7 +56,7 @@ public class ApiTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Equal("D-3", miss.GetProperty("tag").GetString());
         Assert.Equal("Proven", miss.GetProperty("verdict").GetString());
         var fixes = miss.GetProperty("fixes").EnumerateArray().Select(f => f.GetProperty("text").GetString()).ToList();
-        Assert.Equal(["lower the ceiling by 2 in (Room above ceiling: 28 in)", "move beam B-3 48 in east"], fixes);
+        Assert.Equal(["2 in more room above the ceiling (set it to 28 in)", "move beam B-3 48 in east"], fixes);
         Assert.Equal(0, answer.GetProperty("checkerProblems").GetArrayLength());
     }
 
