@@ -223,7 +223,7 @@ async function renderPractice() {
       const x = p.table[c][kind];
       table.append(el("tr", {}, el("td", { textContent: `${title} (${x.cases} cases)` }), el("td", { textContent: name }),
         el("td", { textContent: `${x.missed_bad} of ${x.bad_total}` }), el("td", { textContent: fmt(x.good_tested) }),
-        el("td", { textContent: kind === "check_piece_changed" ? `${x.accused} of ${x.cases}` : "not possible" })));
+        el("td", { textContent: kind === "check_piece_changed" ? `${x.accused} of ${x.cases}` : "gauge was off" })));
     }
   }
   box.replaceChildren(

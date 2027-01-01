@@ -31,10 +31,10 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 tr.chosen td { background: #e7f1f2; }
 .state { white-space: nowrap; font-weight: 600; }
 .state.delivered { color: var(--warn); }
-.serials { display: flex; flex-wrap: wrap; gap: .35rem; max-width: min(860px, 82vw); }
+.serials { display: flex; flex-wrap: wrap; gap: .35rem; max-width: min(860px, calc(100vw - 88px)); }
 .serials button { background: var(--card); padding: .15rem .45rem; font-size: .85rem; font-variant-numeric: tabular-nums; }
 .serials button[aria-pressed="true"] { background: var(--accent); color: #fff; }
-.way { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-top: .6rem; max-width: min(860px, 82vw); }
+.way { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-top: .6rem; max-width: min(860px, calc(100vw - 88px)); }
 .way div { border: 1px solid var(--line); border-radius: 8px; padding: .5rem .65rem; background: var(--bg); }
 .way h3 { font-size: .85rem; margin: 0 0 .25rem; color: var(--accent); }
 .way p { margin: .15rem 0; font-size: .875rem; }

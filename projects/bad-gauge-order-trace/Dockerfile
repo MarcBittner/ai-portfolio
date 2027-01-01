@@ -2,13 +2,15 @@
 FROM python:3.11-slim AS tables
 RUN apt-get update && apt-get install -y --no-install-recommends default-jre-headless procps && rm -rf /var/lib/apt/lists/*
 WORKDIR /build
-RUN pip install --no-cache-dir "pyspark==4.0.1" "deltalake>=1.0" "pyarrow>=17" "duckdb>=1.4" "numpy>=2.0"
+COPY requirements-build.lock ./
+RUN pip install --no-cache-dir -r requirements-build.lock
 COPY src/ src/
 ENV PYTHONPATH=/build/src
 RUN python -m gaugetrace.build /build/data
 
 FROM python:3.11-slim
-RUN pip install --no-cache-dir "fastapi>=0.115" "uvicorn>=0.30" "duckdb>=1.4" "numpy>=2.0"
+COPY requirements.lock /tmp/
+RUN pip install --no-cache-dir -r /tmp/requirements.lock
 RUN useradd --create-home --uid 1001 app
 WORKDIR /app
 COPY src/ src/
