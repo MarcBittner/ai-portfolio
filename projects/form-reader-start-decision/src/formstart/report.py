@@ -50,6 +50,10 @@ def number_word(n):
     return ("no", "one", "two", "three", "four")[n]
 
 
+def in_step(days):
+    return "under 0.1 days" if days < 0.05 else f"{days:.1f} days"
+
+
 def money(value):
     return f"${value:,.0f}"
 
@@ -136,7 +140,7 @@ def _step_row(row, today, pilot, done):
     changes = [(b - a, name) for (name, a), (_, b) in zip(before, after, strict=True)]
     growth, grown = max(changes)
     grown = grown if growth >= 0.5 else ""
-    items = [{"name": STEP_NAMES[name], "today": f"{a:.1f}", "pilot": f"{b:.1f}", "grown": name == grown}
+    items = [{"name": STEP_NAMES[name], "today": in_step(a), "pilot": in_step(b), "grown": name == grown}
              for (name, a), (_, b) in zip(before, after, strict=True)]
     if grown:
         a, b = dict(before)[grown], dict(after)[grown]
@@ -179,8 +183,15 @@ def _summary(rows, sentence, team, done, money_line, points):
     ]
     held = [NAMES[r["group"]][1] for r in rows if r["answer"] != "start"]
     started = [r for r in rows if r["answer"] == "start"]
-    risks = [f"{r['pilot']['open']} pilot cases of the {NAMES[r['group']][1]} group are still open."
-             for r in rows if r["answer"] != "start"]
+    risks = []
+    for r in rows:
+        name = NAMES[r["group"]][1]
+        if r["answer"] == "hold":
+            risks.append(f"Starting the {name} group would repeat the pilot: {pct(r['pilot']['shipped_by_day'])} "
+                         f"shipped within {DAY} days instead of {pct(r['today']['shipped_by_day'])}.")
+        elif r["answer"] == "tell":
+            risks.append(f"Nobody knows yet whether the {name} group does worse: only {r['pilot']['watched']} of "
+                         f"its cases have been watched for {DAY} days.")
     risks.append("The pilot ran with the day team only. Its figures are assumed to hold for the evening team "
                  "once trained." if done == "training" else "The evening team is not trained yet.")
     risks.append("Lower cost per case never decides a start.")

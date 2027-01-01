@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>May we start the AI form reader on Monday?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>May we start the AI form reader for everyone on Monday?</h1>
+    <p class="lead">An AI reads the forms that sign patients up for help getting their medicine. A six-week pilot (a trial run) has tried it.</p>
+    <dl class="flow">
+      <div><dt>Goes in</dt><dd>Patient cases before and during the pilot, already loaded.</dd></div>
+      <div><dt>Comes out</dt><dd>An answer for each patient group and a page for the executives.</dd></div>
+    </dl>
+    <button id="check" class="primary" type="button">Check the pilot</button>
+    <p class="small">Made-up program, medicine, teams and cases. The pilot's results are made up; no form is read on this page.</p>
+    <p class="small"><button id="tour-start" class="link" type="button">Show me in 4 steps</button></p>
+    <p id="error" class="error" role="alert" hidden></p>
+  </header>
+
+  <div id="result" hidden>
+    <section id="answer" aria-live="polite">
+      <p id="sentence" class="sentence"></p>
+      <p id="team"></p>
+      <p id="money" class="money"></p>
+      <div class="choice">
+        <label for="done">What gets done before Monday?</label>
+        <select id="done">
+          <option value="nothing">Nothing more</option>
+          <option value="training">The evening team finishes its training</option>
+          <option value="income">A person checks the income papers of the free-medicine group</option>
+        </select>
+        <button id="reset" type="button">Reset sample data</button>
+      </div>
+      <p id="more" class="note" hidden></p>
+    </section>
+
+    <section>
+      <h2>Each group: today → pilot</h2>
+      <div class="scroll">
+        <table id="groups">
+          <thead><tr><th>Patient group</th><th>Answer</th><th>Shipped within 14 days</th><th>Middle days to first shipment</th><th>Still open</th><th>Cost per case</th><th>Sent back for an error by day 14</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="count" class="count"></div>
+      <p class="small"><a id="csv" href="/api/groups.csv">Download the group table (CSV, opens in Excel)</a></p>
+    </section>
+
+    <section id="steps" hidden>
+      <h2 id="steps-title"></h2>
+      <div id="steps-rows"></div>
+      <p id="steps-text" class="strong"></p>
+      <p id="steps-note" class="small"></p>
+    </section>
+
+    <section id="points">
+      <h2>Open points</h2>
+      <ul></ul>
+    </section>
+
+    <section id="summary">
+      <h2 id="summary-title"></h2>
+      <div class="actions">
+        <button id="copy" type="button">Copy summary</button>
+        <button id="print" type="button">Print summary</button>
+        <span id="copied" role="status"></span>
+      </div>
+      <div id="summary-body"></div>
+    </section>
+
+    <details>
+      <summary>How this is decided</summary>
+      <ul>
+        <li><b>The rule, written before the count.</b> Start when the 90 percent interval of the change in the share shipped by day 14 lies wholly above minus 5 points, and the change in the share sent back lies wholly below plus 3 points. Hold when either lies wholly on the wrong side. Otherwise: too few cases to tell, which is never a Start. Fewer than 30 cases watched for 14 days, today or in the pilot, is also too few. Cost never buys a Start.</li>
+        <li><b>Open cases count.</b> A young pilot has many cases not yet shipped. An average of shipped cases leaves out the slow ones. The share shipped by day 14 counts each open case for as long as it was watched (Kaplan-Meier estimate, Greenwood interval). A cancelled case counts as not shipped.</li>
+        <li><b>Middle days</b> is the day by which half of the cases had shipped. <b>Sent back</b> is estimated the same way as the shipped share.</li>
+        <li><b>Like with like.</b> Every group is compared with itself. The all-groups line uses today's mix of groups, because the pilot took in more easy cases.</li>
+        <li><b>Income check.</b> It was tried only in the last two pilot weeks, so that choice is judged on those cases alone.</li>
+        <li><b>Cost per case</b> is the minutes of work at each step times <a href="https://api.bls.gov/publicAPI/v2/timeseries/data/OEUN000000000000043601303">$22.50 an hour</a> (mean wage of medical secretaries and administrative assistants, US Bureau of Labor Statistics, 2025), plus 35 percent overhead and $1.10 for each form the AI reads, plus the work of going round again. Overhead and form price are made up.</li>
+        <li><b>Money a month</b> counts only groups and teams that start, less 3 hours a week for each started group to check the AI's work (made up). The evening team is assumed to do as the day team did once trained.</li>
+        <li><b>The count.</b> 200 made-up pilots whose harmed groups are set by the program that makes them. The harms are made clearly larger than the limits, so near-limit harms are not tested.</li>
+      </ul>
+    </details>
+  </div>
+</main>
+
+<aside id="tour" hidden>
+  <p><b id="tour-count"></b> <span id="tour-text"></span></p>
+  <div><button id="tour-next" type="button"></button> <button id="tour-close" class="link" type="button">End tour</button></div>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>
