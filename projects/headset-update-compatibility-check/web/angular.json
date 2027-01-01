@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "cli": { "analytics": false, "cache": { "enabled": false } },
+  "projects": {
+    "page": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "index": "src/index.html",
+            "tsConfig": "tsconfig.json",
+            "styles": ["src/styles.css"],
+            "outputPath": { "base": "dist", "browser": "" },
+            "optimization": { "scripts": true, "styles": true, "fonts": false },
+            "outputHashing": "all"
+          }
+        }
+      }
+    }
+  }
+}

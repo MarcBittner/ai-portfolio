@@ -1,0 +1,26 @@
+# For a repository that holds this project at its root: copy to .github/workflows/.
+# It fails the run when the update named below must not ship (exit code 1).
+name: platform-update-check
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      update:
+        description: update to check
+        default: rename-keep-old
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "10.0.x" }
+      - uses: actions/setup-go@v5
+        with: { go-version: stable, cache: false }
+      - run: go install github.com/oasdiff/oasdiff@v1.47.0
+      - name: Check the waiting update against every headset app
+        env:
+          UPDATE: ${{ inputs.update || 'rename-keep-old' }}
+        run: dotnet run --project src/Platform.Api -c Release -- check "$UPDATE"
