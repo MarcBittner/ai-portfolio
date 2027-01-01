@@ -1,0 +1,127 @@
+# Public edge. Owned by the platform team.
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: inference-edge
+spec:
+  hosts:
+  - api.example.com
+  gateways:
+  - public-gateway
+  http:
+  - route:
+    - destination:
+        host: inference-api
+    timeout: 10s
+    retries:
+      attempts: 2
+      perTryTimeout: 3s
+      retryOn: 5xx,reset
+---
+# Takes every inference call. Asks quota-api first. Owned by the API team.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inference-api
+spec:
+  replicas: 6
+  template:
+    metadata:
+      labels:
+        app: inference-api
+    spec:
+      containers:
+      - name: api
+        image: registry.example.com/inference-api:2.14.0
+        env:
+        - name: QUOTA_URL
+          value: http://quota-api:8080/v1/check
+---
+# Calls inside the mesh. Owned by the accounts team.
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: quota-api
+spec:
+  hosts:
+  - quota-api
+  http:
+  - route:
+    - destination:
+        host: quota-api
+    retries:
+      attempts: 2
+      perTryTimeout: 1s
+      retryOn: gateway-error,connect-failure,reset
+---
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: quota-api
+spec:
+  host: quota-api
+  trafficPolicy:
+    loadBalancer:
+      simple: LEAST_REQUEST
+---
+# Checks key and quota for each inference call.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: quota-api
+spec:
+  replicas: 4
+  template:
+    metadata:
+      labels:
+        app: quota-api
+    spec:
+      containers:
+      - name: quota
+        image: registry.example.com/quota-api:1.9.3
+        command:
+        - gunicorn
+        - quota.wsgi:app
+        - --workers=4
+        - --threads=2
+        - --backlog=2048
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+          initialDelaySeconds: 15
+          periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: quota-api
+spec:
+  selector:
+    app: quota-api
+  ports:
+  - name: http
+    port: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: inference-api
+spec:
+  selector:
+    app: inference-api
+  ports:
+  - name: http
+    port: 8080
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: quota-api
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: quota-api
+  minReplicas: 4
+  maxReplicas: 10
