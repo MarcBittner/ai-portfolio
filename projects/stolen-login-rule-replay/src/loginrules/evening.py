@@ -14,10 +14,10 @@ RESOURCE = {"Office 365 Exchange Online": "exchange", "Office 365 SharePoint Onl
 TEST_LIMIT_DAYS = 90
 NAMES = {
     "none": "No new rule, as it was",
-    "key": "A key that false pages cannot use",
-    "risk": "Lock the account when its risk turns high",
-    "bind": "Tie the session to the device",
-    "seal": "Sealed emergency accounts",
+    "key": "A security key that fake sign-in pages cannot use",
+    "risk": "Lock the account when it is flagged high-risk",
+    "bind": "Tie the sign-in to the person's own device",
+    "seal": "Two locked-away emergency accounts",
 }
 TRADE = {
     "none": "",

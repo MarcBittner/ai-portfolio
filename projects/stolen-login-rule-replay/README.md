@@ -17,9 +17,9 @@ The nonprofit, its people, the partner, the contract, the logs and all figures a
 ## Try it
 
 1. Press **Replay that evening**. As it was: the thief is inside 195 minutes and opens 64 client files. The partner kept 2 of its 3 time limits, and 134 minutes passed.
-2. Choose **Tie the session to the device**. Nothing moves. The rule covers desktop and phone programs, and the thief used a browser.
-3. Choose **Lock the account when its risk turns high**. Mail closes between 17:31 and 17:46. Files stay open until 18:04. The thief is inside 60 minutes and opens 31 to 33 files.
-4. Choose **A key that false pages cannot use**. The thief never gets in, and the later events turn grey.
+2. Choose **Tie the sign-in to the person's own device**. Nothing moves. The rule covers desktop and phone programs, and the thief used a browser.
+3. Choose **Lock the account when it is flagged high-risk**. Mail closes between 17:31 and 17:46. Files stay open until 18:04. The thief is inside 60 minutes and opens 31 to 33 files.
+4. Choose **A security key that fake sign-in pages cannot use**. The thief never gets in, and the later events turn grey.
 5. Press **Print this page for the month** to get the decision, the partner's three times and one question for the quarterly review.
 
 **Take the tour** has four stops. **Reset sample data** returns to the first view.

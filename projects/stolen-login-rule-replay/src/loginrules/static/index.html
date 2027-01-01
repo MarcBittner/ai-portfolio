@@ -53,21 +53,21 @@ a{color:var(--accent)}
 <main>
 <header>
 <h1>Which rule would have stopped the stolen login, and when?</h1>
-<p>A made-up nonprofit: a thief used a colleague's login for 195 minutes. Choose one rule and replay the evening.</p>
-<p class="small">Goes in: that evening's logs, duty list and partner contract. Comes out: when the thief is stopped, and whether our outside security partner kept its times.</p>
+<p>For a security director at a made-up nonprofit: a thief used a colleague's login for 195 minutes. Choose one rule and replay the evening.</p>
+<p class="small">Goes in: that evening's logs, the on-call roster and the contract with an outside security firm. Comes out: when the thief is stopped, and whether that firm met its response deadlines.</p>
 </header>
 <fieldset>
 <legend>Which one rule had been in force?</legend>
 <div class="rules">
 <label><input type="radio" name="rule" value="none" checked> No new rule, as it was</label>
-<label><input type="radio" name="rule" value="key"> A key that false pages cannot use</label>
-<label><input type="radio" name="rule" value="risk"> Lock the account when its risk turns high</label>
-<label><input type="radio" name="rule" value="bind"> Tie the session to the device</label>
-<label><input type="radio" name="rule" value="seal"> Sealed emergency accounts</label>
+<label><input type="radio" name="rule" value="key"> A security key that fake sign-in pages cannot use</label>
+<label><input type="radio" name="rule" value="risk"> Lock the account when it is flagged high-risk</label>
+<label><input type="radio" name="rule" value="bind"> Tie the sign-in to the person's own device</label>
+<label><input type="radio" name="rule" value="seal"> Two locked-away emergency accounts</label>
 </div>
 </fieldset>
 <button class="main" id="go">Replay that evening</button>
-<p class="small" style="margin-top:8px">Everyone and everything here is made up. Worked out from the record by our own code after Microsoft's public documentation; no Microsoft or partner account is connected. <button id="start-tour" style="padding:2px 10px">Take the tour</button></p>
+<p class="small" style="margin-top:8px">Everyone and everything here is made up. Worked out from the logs by our own code, following Microsoft's public documentation; no account at Microsoft or at the security firm is connected. <button id="start-tour" style="padding:2px 10px">Take the tour</button></p>
 <p id="error" class="broken" role="alert" hidden></p>
 <section id="result" hidden aria-live="polite"></section>
 <section id="month"></section>
@@ -160,7 +160,7 @@ function month(d) {
   const broken = d.clocks.find(c => c.result === "broken");
   const decision = d.rule === "none" ? "No rule chosen yet." : `${d.name} (${d.trade}). On its own this evening: ${VERDICT[d.verdict]}.`;
   $("#month").innerHTML = `<h1>The stolen login of Tuesday, November 17, 2026</h1>
-    <p class="small">Made-up nonprofit, people, partner, contract and figures. Worked out from the record by our own code after Microsoft's public documentation; no Microsoft or partner account is connected.</p>
+    <p class="small">Made-up nonprofit, people, partner, contract and figures. Worked out from the logs by our own code, following Microsoft's public documentation; no Microsoft or partner account is connected.</p>
     <h2>Decision</h2><p><b>${esc(decision)}</b></p><p>Owner: the director of security engineering and operations.</p>
     <p>${d.answer.map(esc).join(" ")}</p>
     <p>Thief inside: ${span(d.minutes_inside)} minutes. Client files opened: ${span(d.files)}.</p>
