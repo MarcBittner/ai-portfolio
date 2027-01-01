@@ -117,14 +117,13 @@ function renderRecord(data) {
   }));
 }
 
-const GIVEN_BY = { own_without: "own role, leaving out patient files", own: "own role", shared: "shared role" };
+const GIVEN_BY = { own_without: "new role, not for patient-file staff", own: "new role", shared: "shared role" };
 const ANSWER = { on: "switch on", privacy: "hold: privacy", security: "hold: security", owner: "hold: system owner", ask: "ask the team" };
 
 function renderCount(c) {
   $("count-line").textContent =
-    `${c.total} made-up requests run now: ${c.let_through} let through that should be held, ` +
-    `${c.held_without_need} held without need, ${c.only_after_adding_up} of ${c.rightly_held} rightly held ` +
-    "showed only by adding up every person's rights.";
+    `${c.total} made-up test requests: ${c.let_through} wrong go-aheads, ${c.held_without_need} needless holds. ` +
+    `${c.only_after_adding_up} of the ${c.rightly_held} holds looked harmless until each person's roles were added up.`;
   fill("cases", c.cases.map((row) => {
     const tr = el("tr");
     [row.id, row.team, row.setting, GIVEN_BY[row.given], ANSWER[row.expect], ANSWER[row.got], row.hidden ? "yes" : ""]
@@ -135,7 +134,7 @@ function renderCount(c) {
 
 const TOUR = [
   "Step 1 of 4. The surgery team is chosen. Press “Turn it into settings” and read the marked line.",
-  "Step 2 of 4. Under “How the setting is given”, choose the shared role and press the button again.",
+  "Step 2 of 4. Under “How the setting is given”, choose “Change the shared role” and press the button again.",
   "Step 3 of 4. Choose the first option again, press the button, then press “Switch it on”.",
   "Step 4 of 4. In the record, press “Take it back”. The settings are as before.",
 ];

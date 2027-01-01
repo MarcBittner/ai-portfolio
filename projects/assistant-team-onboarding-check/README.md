@@ -20,7 +20,7 @@ The hospital, its teams, people, rules and figures are all made up.
 
 1. The surgery scheduling team is chosen. Press **Turn it into settings**. The task that starts by itself is held for 3 of 14 people who may open patient files. 11 people get everything, 3 wait.
 2. Set **How the setting is given** to **Change the shared role** and press the button again. Everything waits: the shared role would also reach 212 people in 5 other teams.
-3. Set it to **Own role, leaving out patient files**, press the button, then press **Switch it on**. **Record of changes** shows who asked, the approval, the time and each before and after.
+3. Set it to **New role, not for patient-file staff**, press the button, then press **Switch it on**. **Record of changes** shows who asked, the approval, the time and each before and after.
 4. Press **Take it back**. The settings are as before.
 
 ## What it does
