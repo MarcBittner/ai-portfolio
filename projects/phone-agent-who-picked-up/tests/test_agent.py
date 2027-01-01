@@ -111,3 +111,8 @@ def test_listening_longer_costs_the_person_silence():
     silence = run_all(4.0)["silence"]
     assert silence["now"]["average"] > silence["start"]["average"] + 1
     assert silence["now"]["hellos"] > silence["start"]["hellos"]
+
+
+def test_a_failed_call_says_why_the_person_was_left_in_silence():
+    result = replay(BY_NUMBER[36], 1.5)
+    assert "never asked them" in result["why"]

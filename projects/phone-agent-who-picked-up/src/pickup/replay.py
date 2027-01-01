@@ -248,13 +248,19 @@ def _wrong_turn(clinic, agent, outcome, end):
                 "cues": wrong["cues"], "text": ""}
     if outcome != "failed":
         return None
-    why = clinic.why or ("the agent never got to ask for the records" if not agent.machine.done
-                         else "the call ended without the records request")
-    asked = [a for a in agent.actions if a["did"] == "ask_if_clinic" and a["part"] == clinic.index]
-    if asked and why.startswith("the person hung up"):
-        why = (f"the person hung up. The agent had asked its question at {asked[-1]['at']} s, "
-               "got no yes, and only waited")
+    why = _how_it_ended(clinic, agent) or ("the agent never got to ask for the records" if not agent.machine.done
+                                           else "the call ended without the records request")
     return {"at": end, "kind": "act", "took": None, "was": clinic.truth, "cues": [], "text": why}
+
+
+def _how_it_ended(clinic, agent):
+    asked = [a for a in agent.actions if a["did"] == "ask_if_clinic"]
+    if asked and not agent.confirmed and clinic.why.startswith("the person hung up: the line stayed silent"):
+        last = asked[-1]
+        then = ("got no yes, and only waited" if last["part"] == clinic.index
+                else "before this person was on the line, and never asked them")
+        return f"the person hung up. The agent had asked its question at {last['at']} s, {then}"
+    return clinic.why
 
 
 def _replay(call, listen, wording=None, source="recorded"):
@@ -262,7 +268,7 @@ def _replay(call, listen, wording=None, source="recorded"):
     return {
         "number": call.number, "clinic": call.clinic, "title": call.title, "split": call.split,
         "listen": listen, "outcome": outcome, "reached": outcome != "failed", "seconds": end,
-        "why": clinic.why, "hellos": clinic.hellos, "waits": clinic.waits,
+        "why": _how_it_ended(clinic, agent), "hellos": clinic.hellos, "waits": clinic.waits,
         "stretches": _stretches(call, agent, parts, end),
         "decisions": agent.decisions, "actions": agent.actions,
         "states": [{"at": round(at, 1), "state": state} for at, state in agent.states],

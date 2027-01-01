@@ -52,7 +52,7 @@ def _silence(results):
     """What the wait before speaking costs the people on the line."""
     waits = [w for r in results for w in r["waits"]]
     return {"average": round(sum(waits) / len(waits), 1), "hellos": sum(r["hellos"] for r in results),
-            "hung_up": sum(r["why"].startswith("the person hung up: the line stayed silent") for r in results)}
+            "hung_up": sum(r["why"].startswith(("the person hung up: the line stayed silent", "the person hung up. The agent had asked")) for r in results)}
 
 
 @lru_cache(maxsize=32)
