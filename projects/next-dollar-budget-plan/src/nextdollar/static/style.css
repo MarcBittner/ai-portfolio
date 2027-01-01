@@ -59,7 +59,8 @@ pre { background: var(--page); padding: 10px; border-radius: 8px; overflow-x: au
   #plan, #plan tbody, #plan tr, #plan td { display: block; }
   #plan tr { border: 1px solid var(--line); border-radius: 10px; margin-bottom: 10px; padding: 4px 8px; }
   #plan td { border-bottom: 0; padding: 4px 0; }
-  #plan td[data-label]::before { content: attr(data-label) ": "; color: var(--soft); font-size: 12px; }
+  #plan td[data-label]::before { content: attr(data-label); display: block; color: var(--soft); font-size: 12px; }
+  #plan button.fig { display: block; }
   h1 { margin-top: 4px; }
   dl, p { font-size: 15px; }
 }
