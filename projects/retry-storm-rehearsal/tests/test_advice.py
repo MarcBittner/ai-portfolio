@@ -98,3 +98,16 @@ def test_the_tipping_point_is_shorter_than_the_trigger():
     assert not advice.rehearse(sample(), Facts(), Trigger("slow", 4, t)).outcome.recovered
     if t > 1:
         assert advice.rehearse(sample(), Facts(), Trigger("slow", 4, t - 1)).outcome.recovered
+
+
+def test_the_capped_service_holds_up_to_its_own_capacity(fixes):
+    # Capacity is 400/s. 30 % more traffic is 364, 40 % more is 392, 50 % more is 420.
+    assert advice.holds_to(fixes["cap"].manifests, Facts(), SLOW) == pytest.approx(392)
+    assert advice.holds_to(sample(), Facts(), SLOW) is None
+
+
+def test_no_fix_is_pressed_on_a_failure_the_settings_do_not_make_worse():
+    # With every pod gone for a minute calls fail at once, nothing piles up, and it comes back alone.
+    gone = Trigger("pods", 4, 60)
+    assert advice.rehearse(sample(), Facts(), gone).outcome.recovered
+    assert not any(f.recommended for f in advice.fixes(sample(), Facts(), gone))

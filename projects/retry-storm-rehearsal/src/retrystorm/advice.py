@@ -64,7 +64,6 @@ class Fix:
     cost: float = 0.0
     per_proxy: dict = field(default_factory=dict)
     window: Window | None = None
-    holds_to: float | None = None
     recommended: bool = False
     outcome: Outcome | None = None
     why_not: str | None = None
@@ -190,17 +189,20 @@ def _try_fix(key: str, text: str, facts: m.Facts, trigger: Trigger, **extra) -> 
 
 def _enough_pods(text, got, facts, trigger, pod_cost) -> Fix:
     pool = got.system.pool
-    need = math.ceil(got.system.rate * calls_per_request(got.system) * pool.service_s / pool.slots_per_pod)
-    if need > 5000:
-        return Fix("pods", why_not=f"It would take {need} pods.")
+    # Enough to keep up even while it fails. If that is not enough, enough for every retry.
+    load = got.system.rate * pool.service_s / pool.slots_per_pod
+    calm = math.ceil(load + trigger.factor if trigger.kind == "pods" else load * trigger.factor)
+    need = math.ceil(load * calls_per_request(got.system))
+    if min(calm, need) > 5000:
+        return Fix("pods", why_not=f"It would take {min(calm, need)} pods.")
 
     def attempt(n):
         cost = (n - pool.pods) * pod_cost
         return _try_fix("pods", m.set_pods(text, got, n), facts, trigger, pods=n, cost=cost)
 
-    low, high = pool.pods, max(need, pool.pods + 1)
+    low, high = pool.pods, max(min(calm, need), pool.pods + 1)
     best = attempt(high)
-    while not best.recovered and high < min(5000, need * 2):
+    while not best.recovered and high < min(5000, max(calm, need) * 1.5):
         low, high = high, min(5000, math.ceil(high * 1.25))
         best = attempt(high)
     while best.recovered and high - low > max(1, high // 20):
@@ -241,22 +243,23 @@ def fixes(text: str, facts: m.Facts, trigger: Trigger, pod_cost: float = 0.0) ->
         found.append(_try_fix("budget", m.cap_retries(text, got, one), facts, trigger, per_proxy={"maxRetries": one}))
     found.append(_enough_pods(text, got, facts, trigger, pod_cost))
 
-    working = [f for f in found if f.recovered]
+    now = _try_fix("now", text, facts, trigger)
+    working = [f for f in found if f.recovered and (not now.recovered or f.lost < now.lost * 0.8 - 1)]
     if working:
-        best = min(working, key=lambda f: (f.cost, f.lost))
-        best.recommended = True
-        best.holds_to = _holds_to(best.manifests, facts, trigger)
+        min(working, key=lambda f: (f.cost, f.lost)).recommended = True
     return found
 
 
-def _holds_to(text: str, facts: m.Facts, trigger: Trigger) -> float:
-    """The highest traffic, in steps of 5 %, at which the fixed system still comes back."""
+def holds_to(text: str, facts: m.Facts, trigger: Trigger) -> float | None:
+    """The highest traffic up to three times today's, in steps of 10 %, at which it still comes back."""
 
     def holds(n):
-        system = m.parse(text, replace(facts, rate=facts.rate * (1 + n / 20))).system
+        system = m.parse(text, replace(facts, rate=facts.rate * (1 + n / 10))).system
         return run(system, trigger, after=AFTER).recovered
 
-    low, high = 0, 40
+    low, high = 0, 20
+    if not holds(0):
+        return None
     if holds(high):
         return facts.rate * 3
     while high - low > 1:
@@ -265,4 +268,4 @@ def _holds_to(text: str, facts: m.Facts, trigger: Trigger) -> float:
             low = mid
         else:
             high = mid
-    return facts.rate * (1 + low / 20)
+    return facts.rate * (1 + low / 10)

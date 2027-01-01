@@ -1,6 +1,8 @@
 """Cases worked out by hand. Capacity is pods x slots / service time = 4 x 8 / 0.08 s = 400 calls/s."""
 
+import json
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 
@@ -135,3 +137,20 @@ def test_budget_counts_bad_answers(one_hop):
 
 def test_same_input_same_result(one_hop):
     assert run(one_hop(), SLOW, after=60) == run(one_hop(), SLOW, after=60)
+
+
+def test_the_replay_matches_what_envoy_and_gunicorn_did():
+    import retrystorm.main as web
+
+    asis, capped = web._measured()["runs"]
+    # Stuck for real: the pool finishes 397 calls a second and no request gets its answer.
+    after = [i for i, t in enumerate(asis["start"]) if t >= 65]
+    assert sum(asis["measured"][i] for i in after) == sum(asis["replayed"][i] for i in after) == 0
+    assert sum(asis["worked"][i] for i in after) / len(after) > 380
+    for real, replayed in zip(capped["measured"], capped["replayed"], strict=True):
+        assert replayed == pytest.approx(real, abs=30)
+
+
+def test_the_measured_file_says_where_it_comes_from():
+    data = json.loads((Path(__file__).parents[1] / "src/retrystorm/measured.json").read_text())
+    assert "Envoy" in data["where"] and data["when"]

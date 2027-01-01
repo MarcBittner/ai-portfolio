@@ -8,18 +8,36 @@ It does not notice that a caller has left, as a threaded gunicorn worker does no
 import heapq
 import pickle
 import random
+import threading
 from collections import deque
+from contextlib import contextmanager
 
 from .model import Action, Bucket, Client, Hop, Outcome, System, Trigger
 
 WARMUP = 10.0
 BUCKET = 5.0
-MAX_EVENTS = 3_000_000
 ARRIVE, TRY_TIMEOUT, TOTAL_TIMEOUT, RETRY, POOL, DONE, CHANGE = range(7)
 
 
 class TooLarge(ValueError):
     pass
+
+
+class _Budget(threading.local):
+    left = float("inf")
+
+
+_budget = _Budget()
+
+
+@contextmanager
+def event_budget(events: int = 6_000_000):
+    """Stops one answer that would take the server more than about half a minute on half a processor."""
+    _budget.left = events
+    try:
+        yield
+    finally:
+        _budget.left = float("inf")
 
 
 class Call:
@@ -113,9 +131,8 @@ class Replay:
 
     def failed(self, call, why):
         p = call.policy
-        wanted = {"timeout": p.retry_timeout, "status": p.retry_status, "reset": p.retry_reset, "local": False}[why]
-        if call.level == 0:
-            wanted = True
+        # "local": this proxy itself refused, for its limit or for want of a ready pod. It does not retry that.
+        wanted = call.level == 0 or (why != "local" and getattr(p, "retry_" + why))
         self.release_retry(call)
         call.child = None
         if wanted and call.tries < p.tries:
@@ -202,23 +219,20 @@ class Replay:
                     self.pending_count -= 1
                     self.connect(nxt)
 
-    def capacity(self):
-        pool = self.system.pool
-        return self.pods * pool.slots_per_pod / (pool.service_s * self.slow) * self.scale
-
     def wake_pool(self):
-        if not self.pool_scheduled and self.queue and self.capacity() > 0:
+        if self.queue and not self.pool_scheduled and self.pods:
             self.pool_scheduled = True
             self.push(max(self.now, self.pool_busy_until), POOL)
 
     def pool_start(self):
         self.pool_scheduled = False
-        if self.queue and self.capacity() > 0:
+        if self.queue and self.pods:
+            pool = self.system.pool
             a = self.queue.popleft()
-            self.pool_busy_until = self.now + 1 / self.capacity()
+            self.pool_busy_until = self.now + pool.service_s * self.slow / (self.pods * pool.slots_per_pod * self.scale)
             if a.alive:
                 self.serving.add(a)
-                self.push(self.now + self.system.pool.service_s * self.slow, DONE, a)
+                self.push(self.now + pool.service_s * self.slow, DONE, a)
             self.wake_pool()
 
     def done(self, a):
@@ -296,12 +310,12 @@ class Replay:
         self.begin(0, None)
 
     def go(self, until):
-        heap, events = self.heap, 0
+        heap, events, most = self.heap, 0, _budget.left
         while heap and heap[0][0] <= until:
             self.now, _, kind, what, token = heapq.heappop(heap)
             events += 1
-            if events > MAX_EVENTS:
-                raise TooLarge("This system makes too many calls to replay. Lower the tries or the timeouts.")
+            if events > most:
+                raise TooLarge("These settings make too many calls to replay here. Lower the tries.")
             if kind == POOL:
                 self.pool_start()
             elif kind == TRY_TIMEOUT:
@@ -322,6 +336,7 @@ class Replay:
                     self.answer(what, False)
             else:
                 self.change(*what)
+        _budget.left -= events
 
 
 def calls_per_request(system: System) -> int:
