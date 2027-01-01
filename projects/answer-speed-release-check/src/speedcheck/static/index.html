@@ -12,20 +12,21 @@
   <section class="top">
     <div>
       <h1>This change makes answers faster. Does it make them worse?</h1>
-      <p class="lead">An AI answers investors’ questions about companies’ yearly reports (“filings”) in four steps.
-        <strong>In:</strong> one change meant to save time.
-        <strong>Out:</strong> waiting time before and after, right answers out of 40 test questions, and whether to
-        release it (put it live).</p>
-      <p class="small">Three made-up companies. The AI’s answers are recorded answers of Claude models, replayed with their measured times.</p>
+      <p class="lead">For the engineer deciding on a speed-up. An AI answers investors’ questions about companies’
+        yearly reports (“filings”) in four steps: 1 find the figures, 2 read the report’s notes, 3 write the answer,
+        4 check it. <strong>In:</strong> one change meant to save time. <strong>Out:</strong> waiting time before and
+        after, right answers out of 40 test questions, and whether to release it (put it live).</p>
+      <p class="small">Three made-up companies. Answers were recorded once from Anthropic’s AI models Claude Sonnet
+        (and the smaller Claude Haiku), with the time each took, and are replayed here.</p>
     </div>
     <form id="form">
-      <label for="question">Question to watch</label>
+      <label for="question">Which of the 40 questions to show in detail</label>
       <select id="question"></select>
       <fieldset>
         <legend>The change</legend>
         <div id="changes"></div>
       </fieldset>
-      <label for="source">Make a source fail?</label>
+      <label for="source">What if the report’s notes fail to load?</label>
       <select id="source"></select>
       <button class="go" id="go" type="submit">Measure the change</button>
       <div class="links">

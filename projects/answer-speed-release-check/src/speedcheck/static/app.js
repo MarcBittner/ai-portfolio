@@ -28,7 +28,7 @@ async function start() {
     $("changes").append(el("label", { class: "choice" }, el("input", { type: "radio", name: "change", value }), text));
   }
   for (const [value, text] of Object.entries(options.sources)) {
-    $("source").append(el("option", { value }, value === "ok" ? `No: ${text.toLowerCase()}` : `Yes: ${text.toLowerCase()}`));
+    $("source").append(el("option", { value }, text));
   }
   $("limit").textContent = `${options.limit_s} seconds`;
   defaults();
@@ -189,9 +189,9 @@ $("replay").onclick = () => {
 };
 
 const TOUR = [
-  { question: "q28", change: "side", source: "ok", text: "1 of 4. Two steps now run at the same time. Below: the first word comes sooner and no right answer is lost, so the decision is to release." },
-  { question: "q39", change: "skip", source: "ok", text: "2 of 4. Now the check step is skipped. Faster still, but question 39 got worse: the answer can no longer tell which figure is 2025’s. Compare the two answers below." },
-  { question: "q1", change: "side", source: "once", text: "3 of 4. The notes source fails once. See the row “Answers with a part missing”: one step after another, some questions run out of time to try again. Side by side, none do." },
+  { question: "q28", change: "side", source: "ok", text: "1 of 4. Steps 1 and 2 now run at the same time. Below: the first word comes sooner and no right answer is lost, so the decision is to release." },
+  { question: "q39", change: "skip", source: "ok", text: "2 of 4. Now step 4, the check, is skipped. Faster still, but question 39 got worse: the answer can no longer tell which figure is 2025’s. Compare the two answers below." },
+  { question: "q1", change: "side", source: "once", text: "3 of 4. The report’s notes fail to load once. See the row “Answers with a part missing”: one step after another, some questions run out of time to try again. Side by side, none do." },
   { text: "4 of 4. That is the whole check. Try any change and source yourself." },
 ];
 let stop = -1;

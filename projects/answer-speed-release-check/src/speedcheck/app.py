@@ -108,8 +108,8 @@ def measure(body: Measure):
     faster = any(summary["after"][key] < summary["before"][key] - FASTER_BY_S for key in ("first_word_s", "end_s"))
     verdict = decide(difference["low"], new_invented, faster) | {"decided": body.source != "down"}
     if not verdict["decided"]:
-        verdict |= {"release": False, "reason": f"the notes source stays down, so even today only {sum(right_before)} of "
-                    "40 answers are right. Decide with a run where the source answers"}
+        verdict |= {"release": False, "reason": f"the report’s notes never load, so even today only {sum(right_before)} of "
+                    "40 answers are right. Decide with a run where they load"}
     index = [q.id for q in QUESTIONS].index(body.question)
     return {
         "example": {"before": shown(body.question, before[index], checked_before[index]),

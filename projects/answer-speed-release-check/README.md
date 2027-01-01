@@ -18,12 +18,12 @@ The three companies, their filings and the 40 questions are made up.
 
 ## Try it
 
-1. Keep question 28 and **Run steps side by side**, then press **Measure the change**. You see **Release it**. The typical first word comes after 3.4 s, not 3.8 s; the slow one after 4.8 s, not 6.6 s. No right answer is lost.
+1. Keep question 28 and **Run steps 1 and 2 at the same time**, then press **Measure the change**. You see **Release it**. The typical first word comes after 3.4 s, not 3.8 s; the slow one after 4.8 s, not 6.6 s. No right answer is lost.
 2. Press **Replay at real speed** to watch both runs.
-3. Choose **Skip the check step** and question 39, then measure. It is faster still, but question 39 got worse: the answer can no longer tell which figure is 2025's. The release rule still passes, and says to read that question first.
-4. Choose **Smaller model for the writing step** and measure. The typical first word is not sooner, so the page says **Do not release**.
-5. Choose **Run steps side by side** and **Yes: notes source fails once**. Today 2 answers have a part missing. Side by side, none do.
-6. Choose **Yes: notes source stays down**. Answers say which part is missing, and the page gives no release decision.
+3. Choose **Skip step 4, the check** and question 39, then measure. It is faster still, but question 39 got worse: the answer can no longer tell which figure is 2025's. The release rule still passes, and says to read that question first.
+4. Choose **Smaller, cheaper AI model for step 3** and measure. The typical first word is not sooner, so the page says **Do not release**.
+5. Choose **Run steps 1 and 2 at the same time** and **They fail once** for the report's notes. Today 2 answers have a part missing. Side by side, none do.
+6. Choose **They stay unavailable**. Answers say which part is missing, and the page gives no release decision.
 
 **Show me in 4 steps** walks through it. **Reset sample data** brings back the first visit.
 

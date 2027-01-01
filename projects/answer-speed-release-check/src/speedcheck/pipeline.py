@@ -6,9 +6,9 @@ asyncio's own while forty questions take milliseconds.
 
 import asyncio
 
-CHANGES = {"side": "Run steps side by side", "small": "Smaller model for the writing step",
-           "skip": "Skip the check step"}
-SOURCES = {"ok": "Both sources answer", "once": "Notes source fails once", "down": "Notes source stays down"}
+CHANGES = {"side": "Run steps 1 and 2 at the same time", "small": "Smaller, cheaper AI model for step 3",
+           "skip": "Skip step 4, the check"}
+SOURCES = {"ok": "They load", "once": "They fail once", "down": "They stay unavailable"}
 
 
 class _JumpLoop(asyncio.SelectorEventLoop):
