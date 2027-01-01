@@ -36,7 +36,7 @@ All people, devices, alarms and figures are made up. This is no medical product 
 
 ## Why it is built this way
 
-- **Silence is tested, not only messages.** Each system keeps its own waiting list in SQLite and its own clock, moved by the recorded day. Comparing replies to messages finds 6 of 18 planted losses on the kept days. The full run finds 18 of 18 and refuses 0 of 12 harmless days.
+- **Silence is tested, not only messages.** Each system keeps its own waiting list in SQLite and its own clock, moved by the recorded day. Comparing replies to messages finds 6 of 18 planted losses on the kept days. Playing the day finds 18 of 18 and refuses 0 of 12 harmless days.
 - **Alarms are paired by identity.** Account, kind and message number. A silent alarm uses account and due hour. Never time alone: a test shows it would hide a loss.
 - **A repeated message is not a second press.** A resent message keeps its number. A new press gets a new one, and 0001 follows 9999.
 - **Only one desk rings.** A shared table holds who is in charge and claims each alarm by a unique key. If the table cannot be reached, both desks ring.
