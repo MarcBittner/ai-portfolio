@@ -65,3 +65,9 @@ def test_one_line_quoted_twice_is_not_a_double_charge():
 def test_a_missing_or_broken_answer_leaves_every_fact_open():
     for answer in ({}, {"facts": "no"}, {"facts": [1, {"field": "nonsense"}]}):
         assert all(f.state == "open" for f in verify("deposit", answer, [page("x")]).values())
+
+
+def test_words_read_differently_are_rejected_but_keep_the_nearest_line_to_look_at():
+    fact = one([page("Notice of move-out", "Keys returnedeSepre")], value=None, quote="Keys returned#Qep 2026.")
+    assert (fact.state, fact.page) == ("open", 1)
+    assert fact.box[1] == 0.05

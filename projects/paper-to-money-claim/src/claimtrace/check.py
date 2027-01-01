@@ -49,6 +49,16 @@ def _box(words: list[Word]) -> tuple[float, float, float, float]:
             max(w.box[2] for w in words), max(w.box[3] for w in words))
 
 
+def _nearest(page: Page, quote: str) -> tuple[float, float, float, float] | None:
+    """The line that shares the most beginnings of words with the quote, so a person has something to look at."""
+    wanted = {_plain(t)[:4] for t in quote.split()} - {""}
+    lines: dict[int, list[Word]] = {}
+    for word in page.words:
+        lines.setdefault(word.line, []).append(word)
+    best = max(lines.values(), key=lambda run: len(wanted & {_plain(w.text)[:4] for w in run}), default=[])
+    return _box(best) if wanted & {_plain(w.text)[:4] for w in best} else None
+
+
 def _day(year: int, month: int, day: int) -> str | None:
     try:
         return date(year, month, day).isoformat()
@@ -93,7 +103,8 @@ def _check(name: str, item: dict, pages: list[Page], taken: list) -> Fact:
         return Fact(name, why="The answer named no page and no words.")
     runs = [r for r in _places(pages[number - 1], quote[:300]) if (number, _box(r)) not in taken]
     if not runs:
-        return Fact(name, why="The quoted words are not on that page.", page=number, quote=quote[:300])
+        return Fact(name, why="The quoted words are not on that page.", page=number,
+                    box=_nearest(pages[number - 1], quote[:300]), quote=quote[:300])
     run = runs[0]
     fact = Fact(name, page=number, box=_box(run), quote=quote[:300])
     if name.startswith("charge_"):
