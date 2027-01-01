@@ -14,7 +14,7 @@
 }
 
 @if (board(); as b) {
-  @if (wrong()) { <p class="error toast" role="alert">{{ wrong() }}</p> }
+  @if (wrong()) { <p class="error toast" role="alert">{{ wrong() }} <button type="button" (click)="wrong.set('')">Close</button></p> }
   <main [attr.aria-busy]="busy()">
     <section class="answer">
       <div><b class="big">{{ onNow() }} of {{ b.fabs.length }}</b><span>fabs may switch alarms on <b>today</b></span></div>
@@ -35,7 +35,7 @@
         <h2>{{ ticked().length ? 'The fabs with the ticked work done' : 'The fabs as they are today' }}</h2>
         <p class="hint">Five checks for each fab. Any ✕ keeps alarms off. Press a fab to see why.</p>
         <div class="scroll">
-          <table>
+          <table class="cards">
             <thead><tr><th>Fab</th><th>Decision</th>
               @for (c of b.fabs[0].after.checks; track c.id) { <th>{{ c.name }}</th> }
               <th>Promised</th><th>Accepts false alarms, %</th></tr></thead>
@@ -47,10 +47,10 @@
                   <td><span class="badge" [class]="f.after.decision">{{ f.after.label }}</span>
                     @if (f.after.decision !== f.now.decision) { <small>today: {{ f.now.label }}</small> }</td>
                   @for (c of f.after.checks; track c.id) {
-                    <td [class.no]="!c.ok" [title]="c.text"><span class="mark">{{ c.ok ? '✓' : '✕' }}</span> {{ c.short }}</td>
+                    <td [class.no]="!c.ok" [title]="c.text" [attr.data-label]="c.name"><span class="mark">{{ c.ok ? '✓' : '✕' }}</span> {{ c.short }}</td>
                   }
-                  <td><label class="tick"><input type="checkbox" [checked]="f.promised" (change)="promise(f)" [attr.aria-label]="f.name + ' is promised to the customer'"></label></td>
-                  <td><input class="small" inputmode="decimal" [value]="f.max" (change)="limit($event, f)" [attr.aria-label]="'False alarms accepted at ' + f.name + ', percent'"></td>
+                  <td data-label="Promised"><label class="tick"><input type="checkbox" [checked]="f.promised" (change)="promise(f)" [attr.aria-label]="f.name + ' is promised to the customer'"></label></td>
+                  <td data-label="Accepts false alarms, %"><input class="small" inputmode="decimal" [value]="f.max" (change)="limit($event, f)" [attr.aria-label]="'False alarms accepted at ' + f.name + ', percent'"></td>
                 </tr>
               }
             </tbody>
@@ -78,7 +78,7 @@
         @if (b.plan.work.length) {
           <ul>
             @for (i of b.items; track i.id) { @if (i.planned) {
-              <li>{{ i.label }} <small>{{ i.eng }} eng, {{ i.ds }} data</small></li>
+              <li>{{ i.label }} <small>{{ i.eng }} engineer, {{ i.ds }} data scientist days</small></li>
             } }
           </ul>
         } @else { <p>No work on the list fits in these days.</p> }
@@ -90,7 +90,7 @@
         @if (ticked().length) {
           <ul class="ticked">
             @for (i of ticked(); track i.id) {
-              <li><span>{{ i.label }} <small>{{ i.eng }} eng, {{ i.ds }} data</small></span>
+              <li><span>{{ i.label }} <small>{{ i.eng }} engineer, {{ i.ds }} data scientist days</small></span>
                 <button type="button" [attr.aria-label]="'Remove: ' + i.label" (click)="untick(i.id)">Remove</button></li>
             }
           </ul>
@@ -121,13 +121,14 @@
 
         <h3>What would open this fab</h3>
         <p class="hint">Each line was replayed on the recorded wafers. Pick one to put it on the ticked work.</p>
-        <div class="scroll"><table class="options">
+        <div class="scroll"><table class="options cards">
           <thead><tr><th>Work</th><th>Result</th><th>Score</th><th>Step back</th><th>Caught</th><th>False alarms</th><th>Days</th><th></th></tr></thead>
           <tbody>
             @for (o of d.options; track o.label) {
-              <tr [class.chosen]="o.ticked"><td>{{ o.label }}</td><td><span class="badge" [class]="o.decision">{{ o.means }}</span></td>
-                <td>{{ o.cells['same'] }}</td><td>{{ o.cells['back'] }}</td><td>{{ o.cells['proof'] }}</td><td>{{ o.cells['false'] }}</td>
-                <td>{{ o.eng }} eng, {{ o.ds }} data</td>
+              <tr [class.chosen]="o.ticked"><td class="wide">{{ o.label }}</td><td><span class="badge" [class]="o.decision">{{ o.means }}</span></td>
+                <td data-label="Score">{{ o.cells['same'] }}</td><td data-label="Step back">{{ o.cells['back'] }}</td>
+                <td data-label="Caught">{{ o.cells['proof'] }}</td><td data-label="False alarms">{{ o.cells['false'] }}</td>
+                <td data-label="Days">{{ o.eng }} eng, {{ o.ds }} data</td>
                 <td>@if (o.ticked) { <span class="hint">shown above</span> } @else {
                   <button type="button" [disabled]="busy()" [attr.aria-label]="'Use this: ' + o.label" (click)="use(o, d)">Use this</button> }</td></tr>
             }
@@ -158,7 +159,7 @@
         </div>
 
         <h3>Note for the field engineer at {{ d.name }}</h3>
-        <button type="button" [disabled]="busy()" (click)="draft()">Write the note</button>
+        <button type="button" [disabled]="busy()" (click)="draft()">{{ writing() ? 'Writing the note…' : 'Write the note' }}</button>
         @if (note(); as n) {
           <p class="source" [class.model]="n.by === 'model'">{{ n.line }}</p>
           <pre class="note">{{ n.text }}</pre>

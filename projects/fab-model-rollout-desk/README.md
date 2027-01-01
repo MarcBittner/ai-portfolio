@@ -44,7 +44,7 @@ The fabs, wafers, faults and day estimates are invented.
 - **Training wafers do not count.** The first six lots of a fab set up models and limits. The checks use the 20 lots after them. The limit: slow drift over months is not tested.
 - **A perfect score on few wafers is not proof.** Five of five bad wafers caught proves a catch rate of at least 54.9%, and the rule wants 80%. The limit: the bound treats wafers as independent, and false alarms are judged on the measured rate alone.
 - **The plan is replayed, not guessed.** Each set of work is scored on the recorded wafers first. The limit: the days are your estimates, and the replay does not test installation.
-- **A language model may only word the note.** Code checks the fab, the decision, the line on today's limits and the numbers. A refused draft is replaced by the rule-written note, and the screen says why. The limit: a wrong statement without a number can pass.
+- **A language model may only word the note.** Code checks the fab, the decision, the line on today's limits, the work to finish first and the numbers. A refused draft gives way to the rule-written note, and the screen says why. The limit: a wrong sentence without a made-up number can pass.
 
 ![Inside a fab where the product misses a bad wafer](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/fab-model-rollout-desk/docs/detail.png)
 
@@ -100,7 +100,7 @@ Then open http://localhost:8080.
 - **Privacy:** settings stay in the browser tab and travel with each request. A pasted table is judged in memory and not stored. With a gateway set, it receives the text of the note.
 - **Limits:** a pasted table may hold 5000 wafers. The sample seed was picked so that each check fails at some fab; the same data is rebuilt at each start.
 - **Assumptions:** bad wafers are confirmed by measurement after the etch. The 80% and 2% limits are examples.
-- **Main choice:** the planner prices each useful combination. A ranking by value per day is simpler, but pays for a shared fix more than once.
+- **Main choice:** the planner prices each useful combination. A ranking by value per day pays for a shared fix more than once.
 - **Left out:** sign-in, several models at once, staff names and a view of AI tool use by the team.
 - **At ten times the size:** the planner would need an integer solver, and scoring would move to a job.
 - **People's data:** the sample holds none. Real wafer data falls under the customer's contract and would stay on servers it allows.

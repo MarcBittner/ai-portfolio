@@ -33,10 +33,11 @@ import { typed } from './view';
         @if (r.skipped) { <p class="hint">{{ r.skipped }} set-up wafers were left out.</p> }
         @if (r.look.length) {
           <h3>Wafers to look at</h3>
-          <div class="scroll"><table>
+          <div class="scroll"><table class="cards">
             <thead><tr><th>Lot</th><th>Wafer</th><th class="num">Notebook</th><th class="num">Product</th><th>Why</th></tr></thead>
             <tbody>@for (w of r.look; track $index) {
-              <tr><td>{{ w.lot }}</td><td>{{ w.wafer }}</td><td class="num">{{ w.notebook }}</td><td class="num">{{ w.product }}</td><td>{{ w.why }}</td></tr>
+              <tr><td data-label="Lot">{{ w.lot }}</td><td data-label="Wafer">{{ w.wafer }}</td><td class="num" data-label="Notebook">{{ w.notebook }}</td>
+                <td class="num" data-label="Product">{{ w.product }}</td><td class="wide">{{ w.why }}</td></tr>
             }</tbody>
           </table></div>
           @if (r.more) { <p class="hint">And {{ r.more }} more.</p> }

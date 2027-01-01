@@ -25,6 +25,7 @@ export class App {
   busy = signal(false);
   note = signal<Note | null>(null);
   copied = signal('');
+  writing = signal(false);
   kinds = KINDS;
   days = days;
   wrapEng = (n: number) => ({ eng: n });
@@ -77,6 +78,7 @@ export class App {
   }
 
   change(part: Partial<Settings>) {
+    this.wrong.set('');
     this.settings.update(s => ({ ...s, ...part }));
     try { sessionStorage.setItem(SAVED, JSON.stringify(this.settings())); } catch { /* private window: keep it in memory */ }
     this.load();
@@ -86,11 +88,13 @@ export class App {
   number(event: Event, max: number, name: string, use: (n: number) => Partial<Settings>, before: number) {
     const field = event.target as HTMLInputElement, n = typed(field.value, max);
     if (n === null) {
-      this.wrong.set(`${name} must be a number from 0 to ${max}. Your entry was not used.`);
+      const message = `${name} must be a number from 0 to ${max}. Your entry was not used.`;
+      this.wrong.set(message);
+      // It lies over the page, so it leaves by itself.
+      setTimeout(() => { if (this.wrong() === message) this.wrong.set(''); }, 8000);
       field.value = String(before);
       return;
     }
-    this.wrong.set('');
     this.change(use(n));
   }
 
@@ -146,6 +150,7 @@ export class App {
   async draft() {
     const turn = this.turn;
     this.busy.set(true);
+    this.writing.set(true);
     try {
       const note = await call<Note>(`api/fabs/${this.picked()}/note`, this.settings());
       if (turn === this.turn) this.note.set(note);
@@ -153,6 +158,7 @@ export class App {
     } catch (e) {
       this.error.set((e as Error).message);
     } finally {
+      this.writing.set(false);
       if (turn === this.turn) this.busy.set(false);
     }
   }

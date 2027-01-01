@@ -6,11 +6,18 @@ import httpx
 
 from . import desk, words
 
-NUMBER_WORDS = {w: str(i) for i, w in enumerate(
-    ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"])}
+UNITS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+         "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"]
+TENS = ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
+# "one" alone is mostly a pronoun, so it is not read as a number.
+NUMBER_WORDS = {w: i for i, w in enumerate(UNITS) if w != "one"} | {"dozen": 12, "hundred": 100, "thousand": 1000}
+NUMBER_WORDS |= {w: 10 * i for i, w in enumerate(TENS, 2)}
+NUMBER_WORDS |= {f"{t}-{u}": 10 * i + j for i, t in enumerate(TENS, 2) for j, u in enumerate(UNITS[1:10], 1)}
+SPELLED = re.compile(r"\b(" + "|".join(sorted(NUMBER_WORDS, key=len, reverse=True)) + r")s?\b")
 SYSTEM = ("You write to a field engineer at a chip factory. Use only the facts given. Under 120 words, plain "
           "sentences, no greeting, no signature. Use the decision phrase exactly as given. If today's limits stay "
-          "on, say so in the words \"Today's limits stay on\". Add no number, date, promise or cause of your own.")
+          "on, say so in the words \"Today's limits stay on\". Copy each line of work that must be finished first "
+          "word for word. Add no number, date, promise or cause of your own.")
 
 
 def facts(fab: str, s) -> dict:
@@ -34,7 +41,7 @@ def template(f: dict) -> str:
 
 
 def _numbers(text: str) -> set[str]:
-    spelled = re.sub(r"\b(" + "|".join(NUMBER_WORDS) + r")\b", lambda m: NUMBER_WORDS[m[0]], text.lower())
+    spelled = SPELLED.sub(lambda m: str(NUMBER_WORDS[m[1]]), text.lower())
     return {n.rstrip("0").rstrip(".") if "." in n else n for n in re.findall(r"\d+(?:\.\d+)?", spelled)}
 
 
@@ -43,9 +50,9 @@ def problem(text: str, f: dict) -> str:
     low = text.lower().replace("’", "'")
     if f["fab"].lower() not in low:
         return "it does not name the fab"
-    if f["label"].lower() not in low:
+    if not re.search(rf"\b{f['label'].lower()}\b", low):
         return f"it does not say \"{f['label']}\""
-    other = [d for k, d in words.DECISION.items() if k != f["decision"] and re.search(rf"(?<!false ){d.lower()}\b", low)]
+    other = [d for k, d in words.DECISION.items() if k != f["decision"] and re.search(rf"(?<!false )\b{d.lower()}\b", low)]
     if other:
         return f"it also says \"{other[0]}\""
     if f["decision"] != "on" and "today's limits stay on" not in low:
@@ -53,8 +60,9 @@ def problem(text: str, f: dict) -> str:
     wrong = [n for n in words.NAME.values() if n != f["fab"] and n.lower() in low]
     if wrong:
         return f"it names another fab, {wrong[0]}"
-    # "one" is mostly a pronoun, so it is not read as a number.
-    made_up = sorted(_numbers(text) - _numbers(template(f)) - {"1"})
+    if any(w.lower() not in low for w in f["work"]):
+        return "it leaves out work that must be finished first"
+    made_up = sorted(_numbers(text) - _numbers(template(f)))
     if made_up:
         return f"it has a number that is not in the facts: {made_up[0]}"
     if len(text.split()) > 180:
@@ -94,4 +102,4 @@ def note(fab: str, s) -> dict:
         return {"text": plain, "by": "rules",
                 "line": f"Written by rules from the checks. The language model's draft was refused: {wrong}."}
     return {"text": text, "by": "model",
-            "line": "Worded by a language model. Checked by code: fab, decision, today's limits and every number."}
+            "line": "Worded by a language model. Checked by code: fab, decision, today's limits, work to finish and numbers."}

@@ -45,7 +45,8 @@ th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
 .board tbody th { font-weight: 400; white-space: nowrap; }
 .board td { white-space: nowrap; }
 .board th, .board td { padding: 7px 7px; }
-.options td:first-child { min-width: 190px; }
+.options td { white-space: nowrap; }
+.options td:first-child { min-width: 190px; white-space: normal; }
 tr.chosen { background: #eef5fc; }
 td.no { color: var(--hold); font-weight: 600; }
 .mark { font-weight: 700; }
@@ -108,4 +109,14 @@ code { background: #eef1f4; padding: 1px 4px; border-radius: 4px; overflow-wrap:
   .pair { grid-template-columns: minmax(0, 1fr); }
   .answer .go { margin-left: 0; }
   button { min-height: 42px; }
+  input:not([type=checkbox]), textarea { min-height: 42px; font-size: 16px; }
+  /* Each table row becomes a card, so no column is out of sight. */
+  .cards, .cards tbody { display: block; }
+  .cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .cards tr { display: grid; grid-template-columns: 1fr 1fr; align-items: start; padding: 10px 6px; border-bottom: 1px solid var(--line); }
+  .cards th, .cards td, .board .cards th, .board .cards td { border: 0; padding: 4px; white-space: normal; text-align: left; min-width: 0; }
+  .cards [data-label]::before { content: attr(data-label); display: block; font-size: 12.5px; font-weight: 400; color: var(--soft); }
+  .board .cards td:nth-child(2) { padding-top: 13px; }
+  .options td:first-child { min-width: 0; }
+  .cards .wide { grid-column: 1 / -1; font-weight: 650; }
 }

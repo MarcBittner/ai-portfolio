@@ -111,11 +111,27 @@ def test_a_true_draft_is_shown(monkeypatch):
     (GOOD.replace("20", "25"), "not in the facts: 25"), (GOOD.replace("miss 2", "miss three"), "not in the facts: 3"),
     (GOOD.replace("Eastholm", "The fab"), "does not name the fab"),
     (GOOD.replace("silent run", "pause"), "does not say"), (GOOD + " Next week: alarms on.", "also says"),
-    (GOOD.replace("Today's limits stay on.", ""), "today's limits"), (GOOD + " Like Dunmere.", "another fab")])
+    (GOOD.replace("Today's limits stay on.", ""), "today's limits"), (GOOD + " Like Dunmere.", "another fab"),
+    (GOOD + " It misses thirteen wafers.", "not in the facts: 13"),
+    (GOOD + " It misses twenty-five.", "not in the facts: 25"), (GOOD + " It misses a hundred.", "not in the facts: 100"),
+    (GOOD + " It misses 1 wafer.", "not in the facts: 1")])
 def test_a_false_draft_is_replaced_and_says_why(monkeypatch, text, why):
     answer(monkeypatch, text)
     got = note()
     assert got["by"] == "rules" and why in got["line"]
+
+
+def test_hold_inside_another_word_is_not_the_decision():
+    f = notes.facts("fen", Settings())
+    assert "does not say" in notes.problem("Fenwick Ridge: the threshold is fine. Today's limits stay on.", f)
+    f = notes.facts("east", Settings())
+    assert notes.problem(GOOD + " Its threshold is unchanged.", f) == ""
+
+
+def test_a_draft_that_leaves_out_unfinished_work_is_refused():
+    f = notes.facts("corran", Settings(work=["window"]))
+    assert "work that must be finished first" in notes.problem("Corran Flats: Alarms on. Switch it on now.", f)
+    assert notes.problem("Corran Flats: Alarms on, once this is done: fix which readings the product takes.", f) == ""
 
 
 @pytest.mark.parametrize("text, status", [("", 200), (None, 200), (GOOD, 500)])

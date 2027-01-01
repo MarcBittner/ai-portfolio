@@ -81,12 +81,14 @@ def best(menu, costs, eng: float, ds: float, promised: set[str]) -> dict:
 
 
 def one_more(menu, costs, eng: float, ds: float, promised: set[str]) -> dict | None:
-    """The fewest extra days that switch alarms on at one more fab."""
+    """The fewest extra days that switch alarms on at one more fab, with every fab of the plan still on."""
     plans = _all_plans(menu, costs, promised)
     now = _describe(_choose(plans, eng, ds))
-    wider = [p for p in plans if -p[0][1] > len(now["on"]) and p[0][0] <= -len(promised & set(now["on"]))]
+    # Without this the wider plan could open one fab by giving up another.
+    wider = [p for p in plans if -p[0][1] > len(now["on"])
+             and all(o["decision"] == ON for o in p[3] if o["fab"] in now["on"])]
     if not wider:
         return None
     extra = min(((max(0, p[1] - eng), max(0, p[2] - ds)) for p in wider), key=lambda x: (x[0] + x[1], x[0]))
-    then = _describe(_choose(plans, eng + extra[0], ds + extra[1]))
+    then = _describe(_choose(wider, eng + extra[0], ds + extra[1]))
     return {"eng": extra[0], "ds": extra[1], "fabs": [f for f in then["on"] if f not in now["on"]]}

@@ -102,3 +102,12 @@ def test_detail_shows_the_wafer_that_slips_through():
     assert "59" in desk.detail("dun", Settings())["code"]["product"]
     fixed = desk.detail("corran", Settings(work=["window"]))
     assert not fixed["wafer"]["differ"] and "59" not in fixed["code"]["product"]
+
+
+def test_one_more_fab_does_not_switch_another_off():
+    # 4 and 2 days buy the shared fix (4+1), which opens Corran Flats. One data scientist day more would
+    # rather buy Dunmere and Eastholm, but Corran Flats would go back to hold.
+    # Keeping it: a model for Brackwater makes 4+1 and 1+3, so 1 and 2 days more than the 4 and 2.
+    b = desk.board(Settings(eng=4, ds=2, promised=[]))
+    assert b["plan"]["on"] == ["alder", "corran"]
+    assert b["one_more"] == {"days": "1 engineer day and 2 data scientist days", "names": ["Brackwater"]}
