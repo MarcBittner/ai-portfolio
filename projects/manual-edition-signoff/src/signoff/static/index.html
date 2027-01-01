@@ -192,7 +192,7 @@ function render() {
   if (!open.length) $("repair").add(new Option("All three fixes are in", ""));
   $("repair").value = open.some(r => r.id === chosen) ? chosen : open.length ? open[0].id : "";
   $("repair").disabled = $("build").disabled = !open.length;
-  $("build-why").textContent = open.length ? "A version is the assistant set up one way. Each new one keeps the fixes before it." :
+  $("build-why").textContent = open.length ? "A version is the assistant set up one way; it keeps earlier fixes. Fixed rules in code, not a model, judge its " + (s.source === "gateway" ? "" : "recorded ") + "answers." :
     "All three fixes are in. Reset sample data to start again.";
 
   const h = s.headline;
