@@ -28,7 +28,7 @@ def get(base, path):
 
 
 SCOUT = ["/", "/health", "/api/start?reader=scout", "/api/sheet?reader=scout", "/api/check?reader=scout",
-         "/api/run?reader=scout", "/api/report?reader=scout&name=load", "/api/report?reader=scout&name=lineup",
+         "/api/run?reader=scout", "/api/proof?reader=scout", "/api/report?reader=scout&name=load", "/api/report?reader=scout&name=lineup",
          "/api/claims?reader=scout&fact=record", "/api/claims?reader=scout&fact=limit", "/api/sheet?reader=nurse",
          "/api/nothing", "/api/claims?reader=scout&fact=%27%3B--",
          *[f"/api/claims?reader=scout&fact={f}" for f in
@@ -53,10 +53,10 @@ def test_guessed_report_answers_like_an_unknown_one(base):
 
 
 def test_the_line_under_the_sheet_comes_from_the_run(base):
-    proof = json.loads(get(base, "/api/sheet?reader=scout")[1])["proof"]
+    proof = json.loads(get(base, "/api/proof?reader=scout")[1])
     assert proof == {"records": 200, "yours": 0, "scout": 0, "reader": "scout"}
 
 
 def test_health_and_headers(base):
     assert get(base, "/health")[0] == 200
-    assert "fixed rules, no AI" in get(base, "/")[1]
+    assert "fixed rules, no ai" in get(base, "/")[1].lower()

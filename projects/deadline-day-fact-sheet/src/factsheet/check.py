@@ -50,7 +50,7 @@ def two_hundred(folder, maker=None, readers=("scout", "coach", "doctor"), contro
     store = Store.build(folder / "records.db")
     if maker is None:
         reads = fact_reads(store)
-        maker = lambda s, r: make_sheet(s, r, reads)  # noqa: E731
+        maker = lambda s, r: make_sheet(s, r, reads)
     changed = dict.fromkeys(readers, 0)
     first, usual_first, usual_changed, made = {}, None, 0, 0
     for record in records():

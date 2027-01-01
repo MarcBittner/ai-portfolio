@@ -22,7 +22,8 @@ def test_the_late_file_holds_two_reports_and_releases_exactly_those(store):
 
 
 def test_guessed_address_looks_like_a_report_that_does_not_exist(store):
-    assert report(store, "scout", "lineup") == report(store, "scout", "no-such-report") == None  # noqa: E711
+    assert report(store, "scout", "lineup") is None
+    assert report(store, "scout", "no-such-report") is None
     assert report(store, "coach", "lineup")["title"]
 
 

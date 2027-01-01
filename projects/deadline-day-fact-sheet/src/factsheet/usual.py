@@ -5,7 +5,7 @@ whether some entry disagrees with the number or is newer than it, because a room
 pressure wants to know both. At the end, every medical value and the medical source's name
 are blanked for a reader who may not see them.
 """
-from .sheet import FACTS, PLAYER, chosen_row, distance_row, show, status_row, when
+from .sheet import PLAYER, chosen_row, distance_row, show, status_row, when
 from .store import sql
 
 

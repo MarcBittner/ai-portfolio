@@ -62,8 +62,7 @@ def test_two_owner_entries_that_differ_are_open_not_newest_wins():
     assert got.value is None
 
 
-@pytest.mark.parametrize("truthless", [True])
-def test_rules_never_see_the_true_value(truthless):
+def test_rules_never_see_the_true_value():
     from factsheet import check
 
     assert all("truth" not in c for case in check.cases(seed=1) for c in case["claims"])
