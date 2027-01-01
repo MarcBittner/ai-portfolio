@@ -9,7 +9,7 @@ const server = spawn("python3", ["server.py"], { env: { ...process.env, PORT: St
 const browser = await chromium.launch();
 mkdirSync("public/stills", { recursive: true });
 
-const SHAPES = { wide: { width: 1440, height: 900, bar: 56, scale: 1.1 }, tall: { width: 390, height: 823, bar: 104, scale: 2 } };
+const SHAPES = { wide: { width: 1440, height: 900, bar: 56, scale: 1.1 }, tall: { width: 390, height: 823, bar: 104, scale: 2 }, mid: { width: 768, height: 960, bar: 56, scale: 1.25 } };
 const SHOTS = [
   ["whole", "us", 0, 0], ["whole-90", "us", 0, 90], ["whole-180", "us", 0, 180], ["whole-270", "us", 0, 270],
   ["dial", "us", 1, 0], ["inside", "us", 2, 0], ["home-en", "us", 3, 0], ["home-de", "de", 3, 0],

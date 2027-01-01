@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import de from "../src/markets/de.json";
 import us from "../src/markets/us.json";
-import { keepSpot, scenePosition, scrollFor, spoken, turn } from "../src/story";
+import { keepSpot, scenePosition, scrollFor, shapeOf, spoken, turn } from "../src/story";
 
 const tops = [0, 1000, 2000, 3000];
 
@@ -52,4 +52,8 @@ describe("turning", () => {
     expect(spoken(270, de)).toBe("Rechte Seite, 270 Grad");
     expect(spoken(45, us)).toBe("45 degrees");
   });
+});
+
+it("picks a composition for phone, upright tablet and desktop", () => {
+  expect([390 / 740, 375 / 563, 768 / 968, 1024 / 712, 1.6].map(shapeOf)).toEqual(["tall", "tall", "mid", "wide", "wide"]);
 });

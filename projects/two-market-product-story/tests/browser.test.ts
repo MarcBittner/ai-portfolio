@@ -228,7 +228,7 @@ describe("without 3D or without script", () => {
   });
 
   it("shows a first picture the live scene then matches", async () => {
-    for (const viewport of [{ width: 1440, height: 956 }, PHONE]) {
+    for (const viewport of [{ width: 1440, height: 956 }, PHONE, { width: 768, height: 1024 }]) {
       const still = await open({ viewport, live: false, before: (p) => p.route(/stage-.*\.js/, (r) => r.abort()) });
       await still.page.waitForSelector('html[data-ready="stills"]');
       await still.page.waitForTimeout(500);
@@ -286,7 +286,7 @@ describe("readable by everybody", () => {
   });
 
   // axe cannot see what a canvas draws behind a line of text, so measure the picture itself.
-  it.each([["desktop", DESK], ["laptop", { width: 1024, height: 768 }], ["phone", PHONE]] as const)(
+  it.each([["desktop", DESK], ["laptop", { width: 1024, height: 768 }], ["upright tablet", { width: 768, height: 1024 }], ["phone", PHONE]] as const)(
     "keeps 4.5 to 1 behind every line of text, %s",
     async (_name, viewport) => {
       for (const path of ["/", "/de/"]) {

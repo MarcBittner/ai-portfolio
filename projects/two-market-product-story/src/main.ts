@@ -3,7 +3,7 @@ import us from "./markets/us.json";
 import tokens from "./tokens.json";
 import { jsonLd } from "./jsonld";
 import { still } from "./page";
-import { keepSpot, scenePosition, scrollFor, spoken, turn } from "./story";
+import { keepSpot, scenePosition, scrollFor, shapeOf, spoken, turn } from "./story";
 import type { Stage } from "./scene/stage";
 
 type Market = Record<string, string>;
@@ -35,13 +35,17 @@ function update() {
   if (!stage) showSideStill();
 }
 
+function setStill(scene: string, name: string) {
+  const pic = $(`[data-still="${scene}"]`);
+  for (const source of pic.querySelectorAll("source")) source.srcset = still(name, source.dataset.shape as "tall" | "mid", m());
+  pic.querySelector("img")!.src = still(name, "wide", m());
+}
+
 // Without WebGL the turn buttons step through pictures of the four sides.
 function showSideStill() {
   if (!noWebgl) return;
   const suffix = state.angle ? `-${state.angle}` : "";
-  const pic = $('[data-still="whole"]');
-  pic.querySelector("source")!.srcset = still(`whole${suffix}`, "tall", m());
-  pic.querySelector("img")!.src = still(`whole${suffix}`, "wide", m());
+  setStill("whole", `whole${suffix}`);
 }
 
 function setAngle(angle: number) {
@@ -123,9 +127,7 @@ function setMarket(code: string) {
     for (const el of $$("[data-k]")) el.textContent = t[(el as HTMLElement).dataset.k!]!;
     for (const el of $$("[data-alt]")) el.setAttribute("alt", t[(el as HTMLElement).dataset.alt!]!);
     for (const [i, s] of $$(".scene").entries()) if (i) s.setAttribute("aria-label", t[`${s.id}.title`]!);
-    const home = $('[data-still="home"]');
-    home.querySelector("source")!.srcset = still("home", "tall", t);
-    home.querySelector("img")!.src = still("home", "wide", t);
+    setStill("home", "home");
     for (const a of $$("[data-market]")) a.toggleAttribute("aria-current", false);
     $(`[data-market="${code}"]`).setAttribute("aria-current", "true");
     $("#why").textContent = "";
@@ -145,7 +147,8 @@ function layout() {
   const tall = view.clientWidth < view.clientHeight;
   root.dataset.layout = tall ? "tall" : "wide";
   // Stills are picked by window orientation; the phone column needs the tall one in a wide window.
-  for (const s of $$<HTMLSourceElement>(".still source")) s.media = tall ? "all" : "not all";
+  const shape = shapeOf(view.clientWidth / view.clientHeight);
+  for (const s of $$<HTMLSourceElement>(".still source")) s.media = s.dataset.shape === shape ? "all" : "not all";
   for (const b of $$<HTMLButtonElement>("[data-screen]")) {
     b.disabled = false;
     b.setAttribute("aria-pressed", String(b.dataset.screen === screenNow()));

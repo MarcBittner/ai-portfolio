@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { shapeOf } from "../story";
 import { buildRadio } from "./radio";
 import { buildProps } from "./props";
 import { buildRoom, environment } from "./room";
@@ -15,6 +16,15 @@ export const FRAMES = {
       { focus: [0.62, 0.84, 0.45], screen: [0.34, 0.47], width: 2.6, az: 24, el: 12, spin: 0 },
       { focus: [0, 0.95, 0.05], screen: [0.69, 0.5], width: 7.8, az: -55, el: 17, spin: 0 },
       { focus: [0.1, 0.7, 0], screen: [0.68, 0.53], width: 7.4, az: -4, el: 14, spin: -14 },
+    ] as Shot[],
+  },
+  mid: {
+    aspect: 4 / 5, fov: 30,
+    shots: [
+      { focus: [0, 0.9, 0], screen: [0.5, 0.39], width: 3.5, az: -14, el: 11, spin: 0 },
+      { focus: [0.62, 0.84, 0.45], screen: [0.52, 0.36], width: 1.9, az: 20, el: 14, spin: 0 },
+      { focus: [0, 0.95, 0.15], screen: [0.5, 0.36], width: 4.5, az: -52, el: 24, spin: 0 },
+      { focus: [0.28, 0.6, 0], screen: [0.47, 0.31], width: 4.2, az: -6, el: 20, spin: -10 },
     ] as Shot[],
   },
   tall: {
@@ -95,7 +105,7 @@ export async function createStage(options: Options): Promise<Stage> {
 
   function frame() {
     const tall = width < height;
-    const f = tall ? FRAMES.tall : FRAMES.wide;
+    const f = FRAMES[shapeOf(width / height)];
     const i = Math.min(2, Math.floor(position)), t = position - i;
     const a = f.shots[i]!, b = f.shots[i + 1]!;
     const focus = new THREE.Vector3(...a.focus).lerp(new THREE.Vector3(...b.focus), t);
@@ -129,7 +139,7 @@ export async function createStage(options: Options): Promise<Stage> {
     room.contact.material.opacity = 1 - 0.6 * e;
     const home = clamp(position - 2);
     room.evening(home);
-    fade(clamp((position - 2.35) / 0.5), tall);
+    fade(clamp((position - 2.65) / 0.3), tall);
     renderer.toneMappingExposure = 1.05 + 0.08 * home;
 
     const now = `${radio.rotation.y.toFixed(3)} ${e.toFixed(3)} ${props.visible} ${tall}`;

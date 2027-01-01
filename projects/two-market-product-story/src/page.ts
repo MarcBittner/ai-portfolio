@@ -1,12 +1,12 @@
 import { jsonLd } from "./jsonld";
 import type { Market } from "./compare";
-import { SCENES } from "./story";
+import { SCENES, type Shape } from "./story";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
 export const PARTS = ["front", "speaker", "dial", "board", "battery", "back"] as const;
 
-export function still(scene: string, shape: "wide" | "tall", market: Market): string {
+export function still(scene: string, shape: Shape, market: Market): string {
   const suffix = scene === "home" ? `-${market.lang!.slice(0, 2)}` : "";
   return `/stills/${scene}${suffix}-${shape}.webp`;
 }
@@ -16,13 +16,15 @@ export function head(m: Market): string {
 <meta name="description" content="${esc(m.description!)}">
 <script type="application/ld+json" id="ld">${JSON.stringify(jsonLd(m))}</script>
 <link rel="preload" as="image" href="${still("whole", "wide", m)}" media="(orientation: landscape)" fetchpriority="high">
-<link rel="preload" as="image" href="${still("whole", "tall", m)}" media="(orientation: portrait)" fetchpriority="high">`;
+<link rel="preload" as="image" href="${still("whole", "mid", m)}" media="(orientation: portrait) and (min-aspect-ratio: 601/1000)" fetchpriority="high">
+<link rel="preload" as="image" href="${still("whole", "tall", m)}" media="(max-aspect-ratio: 3/5)" fetchpriority="high">`;
 }
 
 export function body(m: Market): string {
   const t = (key: string, tag = "span", attrs = "") => `<${tag} data-k="${key}" ${attrs}>${esc(m[key]!)}</${tag}>`;
   const shot = (scene: string, lazy: boolean) => `<picture class="still" data-still="${scene}">
-<source media="(orientation: portrait)" srcset="${still(scene, "tall", m)}">
+<source media="(max-aspect-ratio: 3/5)" data-shape="tall" srcset="${still(scene, "tall", m)}">
+<source media="(orientation: portrait)" data-shape="mid" srcset="${still(scene, "mid", m)}">
 <img src="${still(scene, "wide", m)}" alt="${esc(m[`alt.${scene}`]!)}" data-alt="alt.${scene}" width="1440" height="900"${lazy ? ' loading="lazy" decoding="async"' : ' fetchpriority="high"'}>
 </picture>`;
 
@@ -62,7 +64,7 @@ ${t("ships", "p", 'class="ships"')}
 
   return `<div class="frame" id="frame">
 <main>
-<div class="view" id="view"><canvas id="canvas" aria-hidden="true"></canvas><svg class="leaders" id="leaders" aria-hidden="true"></svg><div id="labels" aria-hidden="true"></div></div>
+<div class="rail"><div class="view" id="view"><canvas id="canvas" aria-hidden="true"></canvas><svg class="leaders" id="leaders" aria-hidden="true"></svg><div id="labels" aria-hidden="true"></div></div></div>
 ${SCENES.map((s, i) => `<section class="scene" id="${s}" aria-label="${s === "whole" ? "Ombrel" : esc(m[`${s}.title`]!)}">
 <div class="pin">${shot(s, i > 0)}<div class="copy">${copy[s]}</div></div>
 </section>`).join("\n")}

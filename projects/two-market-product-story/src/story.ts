@@ -3,7 +3,8 @@ export type Scene = (typeof SCENES)[number];
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const ease = (t: number) => t * t * (3 - 2 * t);
-const HOLD = 0.35;
+// The camera moves while one block of words leaves and the next arrives.
+const HOLD = 0.47;
 
 function locate(y: number, tops: number[]): { scene: number; part: number } {
   let i = 0;
@@ -41,3 +42,7 @@ export function spoken(angle: number, market: Record<string, string>): string {
   if (!side) return degrees;
   return a === 0 ? market[side]! : `${market[side]}, ${degrees}`;
 }
+
+/** Which of the three compositions fits a frame of this width to height. */
+export type Shape = "tall" | "mid" | "wide";
+export const shapeOf = (aspect: number): Shape => (aspect < 0.7 ? "tall" : aspect < 1 ? "mid" : "wide");
