@@ -41,7 +41,7 @@ Every report is made up. No pictures, no diagnosis, no medical advice.
 
 - **The model reads, code compares.** A Claude Sonnet model turned each sentence into finding, organ, side, size, certainty and quoted words. These answers were recorded once with a saved prompt. `check.py` does all the comparing.
 - **A reading must be backed by the sentence.** The quote must appear word for word, a side must be named, and each size must stand there. A live answer that fails this is dropped and plain rules read the sentence.
-- **The page says who read what.** A changed sentence has no recorded answer. It goes to the model at `LLM_GATEWAY_URL` if set, otherwise to plain rules, and is tagged.
+- **The page says who read what.** The wording each offered fix writes is recorded too. A sentence you type has no recorded answer: it goes to the model at `LLM_GATEWAY_URL` if set and quick enough (4 s), otherwise to plain rules, and is tagged.
 - **What cannot be compared is not passed.** A sentence where nothing was read, or a size that was lost, raises its own remark.
 - **Faults and false alarms are both counted.** On 80 made-up reports, 40 with one planted fault and 40 without, the recorded readings catch 40 of 40 with 0 false alarms. Plain rules alone catch 40 of 40 with 4 false alarms. The labels were committed before the checking code. One author wrote the reports and the rules, so real reports will do worse.
 
