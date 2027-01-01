@@ -74,7 +74,7 @@ function render(r) {
     `Right answers: ${r.totals.before.right} of 40 today, ${r.totals.after.right} with the change. With 95% confidence the true change is ` +
     `between ${signed(c.low)} and ${signed(c.high)} answers: ${c.seen === "no difference can be seen" ? c.seen : `they are ${c.seen}`}.`;
   $("note").hidden = !r.note;
-  if (r.note) $("note").textContent = `Release note (worded by ${r.note.by === "model" ? "a model, checked by code" : "a fixed rule, not a model"}): ${r.note.text}`;
+  if (r.note) $("note").textContent = `Release note: ${r.note.text}`;
   totals(r.totals);
   worse(r.worse);
   example(r);

@@ -1,27 +1,12 @@
-"""One short release note. A model may word it; code checks it against the facts, else the rule text is used."""
+"""One short release note, worded by a fixed rule. A wording passed in as `chat` is used only if it holds to the facts."""
 
 import json
-import os
 import re
 
 import httpx
 
 SYSTEM = ("Write a release note of at most two sentences for an engineer. Start with the decision, exactly "
           "'Release' or 'Do not release'. Use no number that is not in the facts. Plain words.")
-
-
-def gateway(system: str, prompt: str) -> str:
-    reply = httpx.post(
-        os.environ["LLM_GATEWAY_URL"].rstrip("/") + "/v1/chat/completions",
-        json={"model": os.environ.get("LLM_MODEL", "default"), "max_tokens": 150,
-              "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]},
-        timeout=6,
-    )
-    reply.raise_for_status()
-    body = reply.json()
-    if body.get("x_tier") == "offline":
-        raise ValueError("no model available")
-    return body["choices"][0]["message"]["content"].strip()
 
 
 def rule_text(facts: dict) -> str:
@@ -36,8 +21,8 @@ def holds(text: str, facts: dict) -> bool:
     return len(text) <= 320 and text.startswith(decision) and set(re.findall(r"\d+", text)) <= known
 
 
-def release_note(facts: dict, chat=gateway) -> dict:
-    if chat is not gateway or os.environ.get("LLM_GATEWAY_URL"):
+def release_note(facts: dict, chat=None) -> dict:
+    if chat:
         try:
             text = chat(SYSTEM, json.dumps(facts))
             if holds(text, facts):

@@ -43,7 +43,7 @@ The three companies, their filings and the 40 questions are made up.
 - **Code reads every figure.** `scoring.py` looks each one up in the filing, or one sum away from it. A right answer needs the expected figure and words, and no figure it cannot trace.
 - **A small test set is treated as small.** The change in right answers has a 95% range (Agresti and Min). "No difference can be seen" is a possible result, and it is not a pass by itself.
 - **A missing part is named by code.** The page states which source did not answer, whatever the model wrote.
-- **The release note is checked.** With `LLM_GATEWAY_URL` set, a model may word it. It must start with the same decision and use no new number, else a fixed rule words it. The page says which you read.
+- **The release note follows the numbers.** A fixed rule words it from the decision, the reason and the counts.
 
 ![One question before and after: with the check skipped, the answer is no longer firm](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/answer-speed-release-check/docs/detail.png)
 
