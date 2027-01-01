@@ -25,9 +25,9 @@
     <label><input type="radio" name="late" value="5"><span>5 working days</span></label>
     <label><input type="radio" name="late" value="10"><span>10 working days</span></label>
   </fieldset>
-  <p class="why" id="late-why" hidden>Already ordered. Press Start over to try another mail.</p>
+  <p class="why" id="late-why" hidden>Already decided. Press Start over to try another mail.</p>
   <button type="button" class="main" id="find">Find a way to keep the date</button>
-  <p class="why" id="find-why" hidden>Already ordered. Press Start over to see the proposal again.</p>
+  <p class="why" id="find-why" hidden>Already decided. Press Start over to see the proposal again.</p>
 
   <div id="notice" class="notice" role="alert" hidden></div>
 
@@ -41,7 +41,7 @@
   </section>
 
   <section id="changed" hidden>
-    <h2>Ordered. Here is what changed.</h2>
+    <h2 id="changed-title"></h2>
     <ul class="changes" id="changes"></ul>
     <h3>Decided by</h3>
     <p id="by"></p>

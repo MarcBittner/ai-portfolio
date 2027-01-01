@@ -123,7 +123,7 @@ def _store_mail(db, copy_id, late, offers):
 def set_mail(db, copy_id, late):
     with transaction(db):
         if db.execute("SELECT 1 FROM decisions WHERE copy_id = ?", (copy_id,)).fetchone():
-            raise Refused(409, "Already ordered. Press Start over to try another mail.")
+            raise Refused(409, "Already decided. Press Start over to try another mail.")
         if copy_row(db, copy_id)["late"] == late:
             return
         name = f"mail-{late}"
@@ -157,6 +157,14 @@ def case_of(db, copy_id):
 
 def plural(count, word):
     return f"{count} {word}" if count == 1 else f"{count} {word}s"
+
+
+def read_as(field, value):
+    if field in ("date", "valid_until"):
+        return days.show(_day(value))
+    if field == "lead_days":
+        return plural(value, "working day")
+    return f"${value:,}" if field == "price" else str(value)
 
 
 def offer_label(case, key):
@@ -218,7 +226,7 @@ def build(case):
 def propose(db, copy_id):
     copy = copy_row(db, copy_id)
     if db.execute("SELECT 1 FROM decisions WHERE copy_id = ?", (copy_id,)).fetchone():
-        raise Refused(409, "Already ordered. Press Start over to see the proposal again.")
+        raise Refused(409, "Already decided. Press Start over to see the proposal again.")
     names = [f"mail-{copy['late']}", "quote-k", "quote-l", "quote-m"]
     # Reading can take seconds with a live model, so it happens before the transaction.
     read = {name: reading.read(name, text_of(name)) for name in names}
@@ -239,7 +247,7 @@ def propose(db, copy_id):
         body["version"] = copy["version"]
         body["source"] = "live" if all(r["source"] == "live" for r in read.values()) else "recorded"
         body["reading"] = [
-            {"from": name, "fields": [{"name": reading.NAMES[f], "value": str(o[f]), "words": w}
+            {"from": name, "fields": [{"name": reading.NAMES[f], "value": read_as(f, o[f]), "words": w}
                                       for o in r["offers"] for f, w in o["words"].items()],
              "questions": r["questions"]} for name, r in read.items()]
         db.execute("INSERT INTO proposals VALUES (?, ?, ?, ?, ?)",

@@ -61,7 +61,10 @@ function show(next) {
   $("customer").textContent = state.customer;
   showRobots(state.robots);
   $("changed").hidden = !done;
-  if (done) showDecision(done);
+  if (done) {
+    $("changed-title").textContent = `${done.label === WAIT ? "Decided" : "Ordered"}. Here is what changed.`;
+    showDecision(done);
+  }
 }
 
 function showRobots(robots) {
@@ -82,7 +85,11 @@ function showRobots(robots) {
   }));
 }
 
+const WAIT = "Wait for the supplier";
+
 function showProposal(p) {
+  $("yes").textContent = p.rows.some((row) => row.chosen && row.label === WAIT)
+    ? "Yes, wait for the supplier" : "Yes, order this";
   $("sentence").textContent = p.sentence;
   $("source").textContent = (p.source === "live"
     ? "The mail and quotes were read just now by a live model. "
@@ -171,7 +178,7 @@ async function yes() {
     const answer = await post("/api/yes", { proposal: proposal.id, yes: true }, { "If-Match": `"${proposal.version}"` });
     forget();
     show(answer.state);
-    if (answer.already) notice("This was already ordered. It was not ordered a second time.");
+    if (answer.already) notice("This was already decided. Nothing was done a second time.");
     $("changed").scrollIntoView();
   } catch (error) {
     if (error.status === 412) {

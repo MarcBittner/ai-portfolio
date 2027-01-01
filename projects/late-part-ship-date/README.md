@@ -1,6 +1,6 @@
 # A part is late: can the order still ship on time?
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://late-part-ship-date-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://late-part-ship-date.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -10,7 +10,7 @@
 A shop promised a customer eight robots, and motor sets for five will be late. This page works out
 what to order so the day holds. Nothing changes until a person says yes.
 
-**Live demo: [late-part-ship-date-demo.tanglement.dev](https://late-part-ship-date-demo.tanglement.dev)**
+**Live demo: [late-part-ship-date.demo.tanglement.ai](https://late-part-ship-date.demo.tanglement.ai)**
 
 The shop, robot, makers, suppliers, parts, people, prices and dates are made up.
 
@@ -21,7 +21,7 @@ The shop, robot, makers, suppliers, parts, people, prices and dates are made up.
 1. Leave **How late is the part?** at **5 working days** and press **Find a way to keep the date**. The answer: two motor sets by air for $380, and all eight still ship. Maker L costs only $240 more, but misses the date by 2 working days.
 2. Press **Yes, order this**. You see the purchase order, the plan, the cost and the customer's line, before and now, under **Ordered. Here is what changed.**
 3. Press **Start over**, choose **2 working days** and press **Find a way to keep the date**. Now waiting is right and costs nothing.
-4. Open the page in a second tab and choose **10 working days** there. In the first tab press **Yes, order this**. It is refused because another mail arrived. Press **Make a new proposal**: maker K, for $1,140 more.
+4. Open the page in a second tab and choose **10 working days** there. In the first tab press the yes button. It is refused because another mail arrived. Press **Make a new proposal**: maker K, for $1,140 more.
 
 **Show me around** is a four step tour.
 
@@ -49,7 +49,10 @@ Of the 60, waiting is right in 17, part delivery in 17 and another maker in 17. 
 
 ## Who runs it this way
 
-A [public guide to building agents](https://www.anthropic.com/engineering/building-effective-agents) says: "Agents can then pause for human feedback at checkpoints or when encountering blockers." Here the checkpoint is the yes. The shop rules, such as measuring a new maker's first piece, belong to the made-up shop.
+- A widely used ERP marks a manufacturing order [late, or short of a part before its deadline](https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/manufacturing/reporting/delayed.html). This page starts at that warning.
+- The yes uses [`If-Match` (RFC 9110, 13.1.1)](https://www.rfc-editor.org/rfc/rfc9110.txt): a change is made only if the record is still the one that was read.
+- An [aircraft supplier's first article rule](https://www.sonaca.com/wp-content/uploads/2024/08/FAI_STD-001.pdf) asks for a new inspection after a change of manufacturing source. It is the model for measuring a new maker's first piece, not a rule for robot shops.
+- A [public guide to building agents](https://www.anthropic.com/engineering/building-effective-agents) says: "Agents can then pause for human feedback at checkpoints or when encountering blockers." Here the checkpoint is the yes.
 
 ## Architecture
 
