@@ -22,8 +22,8 @@ The store, orders and requests are made up. The model's answers were recorded on
 ## Try it
 
 1. Press **Run the 12 requests**, then **Stop the run in the middle**. The worker process is killed. Press **Resume**. The run ends at 12 of 12, $0.2019, with 3 refunds on record.
-2. Set **Each step is given** to **Facts only, no written rules** and press **Run the 12 requests**. You see 10 of 12, $0.2861 and 24 answers sent back. A failed first try and the second try stand side by side.
-3. Untick **and the reply says why** and run again. The same setting now scores 12 of 12: requests 7 and 10 missed only on the wording of the reply.
+2. Set **What the AI reads at each step** to **Facts only, no written rules** and press **Run the 12 requests**. You see 10 of 12, $0.2861 and 24 answers sent back. A failed first try and the second try stand side by side.
+3. Untick **and the customer is told why** and run again. The same setting now scores 12 of 12: requests 7 and 10 missed only on the wording of the reply.
 4. Press **Show 3** to see what each step was given and what was left out. **Reset sample data** starts over.
 
 ## What it does
@@ -37,7 +37,7 @@ The store, orders and requests are made up. The model's answers were recorded on
 
 Measured with each answer recorded once, with the reason asked for:
 
-| Each step is given | Score | Cost of the run | Model calls |
+| What the AI reads at each step | Score | Cost of the run | Model calls |
 |---|---|---|---|
 | Only what the step needs | 12 of 12 | $0.2019 | 48 |
 | Everything | 12 of 12 | $0.2964 | 48 |

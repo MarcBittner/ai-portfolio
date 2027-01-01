@@ -25,7 +25,7 @@ const DECISION: Record<string, string> = {
   refund: "refund", refuse: "refuse", ask: "ask which order", person: "a person decides",
 };
 const CRITERIA = ["reason"];
-const CRITERION: Record<string, string> = { amount: "exact amount", limit: "limit kept", reason: "says why" };
+const CRITERION: Record<string, string> = { amount: "exact amount", limit: "limit kept", reason: "customer told why" };
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const context = $<HTMLSelectElement>("context");
@@ -173,8 +173,8 @@ function render(): void {
     <div class="scores" id="scores">
       <div class="stat"><b>${run.right} of ${run.status === "finished" ? run.total : run.done}</b>
         <span>right under your definition: ${definition(run.criteria)}</span></div>
-      <div class="stat"><b>${cost(run.cost_usd)}</b><span>cost of this run, ${run.calls} model calls</span></div>
-      <div class="stat"><b>${cost(run.cost_per_request_usd)}</b><span>cost for each request</span></div>
+      <div class="stat"><b>${cost(run.cost_usd)}</b><span>price of this run: ${run.calls} AI calls</span></div>
+      <div class="stat"><b>${cost(run.cost_per_request_usd)}</b><span>price for each request</span></div>
       <div class="stat"><b>${run.failed_checks}</b><span>answers a check sent back</span></div>
     </div>
     ${stopped}

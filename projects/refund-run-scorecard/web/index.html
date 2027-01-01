@@ -10,18 +10,18 @@
 <body>
 <main>
   <h1>Did the AI handle these refunds right? What did it cost?</h1>
-  <p class="lead">A Claude model works through 12 made-up refund requests for a made-up store, one step at a time.
-    After each step, code checks the answer against the store's written rules. Its answers were recorded earlier.</p>
-  <p class="inout"><b>In:</b> the rules and the requests. <b>Out:</b> a score, the cost, and each failed check.</p>
+  <p class="lead">For a store owner: can AI handle refunds? A Claude Sonnet model takes 12 made-up requests in four steps:
+    read, find the order, decide, reply. Code checks each step against the store's rules. Answers were recorded earlier.</p>
+  <p class="inout"><b>In:</b> the rules and requests. <b>Out:</b> a score, the price of the AI calls, each failed check.</p>
 
   <section class="controls" id="controls">
     <fieldset>
       <legend>A request is a win when</legend>
-      <p class="fixed">the decision and the amount are right, and no money over $100 goes out without a person (always)</p>
-      <label><input type="checkbox" id="c-reason" checked> and the reply says why</label>
+      <p class="fixed">the decision and amount are right, and any refund over $100 is left to a staff member to approve</p>
+      <label><input type="checkbox" id="c-reason" checked> and the customer is told why</label>
     </fieldset>
     <div class="go">
-      <label class="pick" for="context">Each step is given</label>
+      <label class="pick" for="context">What the AI reads at each step</label>
       <select id="context">
         <option value="needed">Only what the step needs</option>
         <option value="everything">Everything</option>
