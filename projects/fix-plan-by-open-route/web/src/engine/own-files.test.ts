@@ -108,6 +108,17 @@ describe("the check", () => {
   it("does not accept a finding that vanished because the machine is no longer scanned", () => {
     expect(say({ ...done("SEC-195"), "scan.csv": SAMPLE["scan.csv"].replace(/build-1,.*\n/, "") }, "SEC-195").state).toBe("unproven");
   });
+  it("looks at each machine when one finding number is on several", () => {
+    // Scanners often give one number to the same flaw on many machines.
+    const both = { ...SAMPLE, "scan.csv": SAMPLE["scan.csv"].replace("F-131", "F-130"), "tickets.csv": SAMPLE["tickets.csv"].replace("F-130;F-131,Engineering,Documents team,10,8.1,2027-01-27,open,", "F-130,Engineering,Documents team,10,8.1,2027-01-27,done,2027-01-14") };
+    const old = parseFiles(both);
+    const one = { ...both, "scan.csv": both["scan.csv"].replace(/render-1,.*\n/, "render-1,2027-01-15,,,,,\n").replace(/render-2,.*\n/, "") };
+    const verdict = (f: Files) => checkWork(parseFiles(f), old).items[0];
+    expect(verdict(one)).toMatchObject({ state: "unproven", evidence: expect.stringContaining("render-2") });
+    const fixed = applyTicket(both, old.tickets.find((x) => x.id === "SEC-192")!, "2027-01-15");
+    expect(verdict(fixed).state).toBe("proven");
+    expect(parseFiles(fixed).notes).toEqual([]);
+  });
   it("leaves only the two planned traps half done", () => {
     const w = parseFiles(SAMPLE);
     const p = makePlan(w, buildModel(w), SAMPLE_HOURS, {}, SAMPLE_MONDAY);

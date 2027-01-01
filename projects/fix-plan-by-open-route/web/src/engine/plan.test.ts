@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { applyTicket, playWeek } from "./apply";
 import { briefText } from "./brief";
 import { checkWork } from "./check";
-import { buildModel, customersOf, outcome } from "./graph";
+import { buildModel, chain, customersOf, outcome } from "./graph";
 import { parseFiles, type Files } from "./parse";
 import { greedy, makePlan, moreHours, type Hours } from "./plan";
 import { SAMPLE, SAMPLE_HOURS, SAMPLE_MONDAY } from "./sample";
@@ -28,6 +28,9 @@ describe("the sample company, worked out by hand", () => {
       "render-2 > Export files", "render-2 > Support attachments",
       "support-desk > Support attachments",
     ]);
+  });
+  it("takes seven steps from the build server to the project database", () => {
+    expect(chain(model, { door: "build-1", store: "Project database" })).toHaveLength(7);
   });
   it("counts a customer once, however many stores hold their data", () => {
     expect(customersOf(model, done().stores)).toBe(218);
@@ -169,5 +172,12 @@ describe("the brief", () => {
     expect(first).toMatch(/218/);
     expect(first).toMatch(/SEC-192 and SEC-203/);
     expect(first).not.toMatch(/No customer/);
+  });
+  it("names planned tickets that nobody reported done, not an unknown route", () => {
+    const p = plan();
+    const text = briefText(world, model, p, [], checkWork(world, world));
+    expect(text.split("\n")[3]).toMatch(/^Report 218 .*SEC-203/);
+    expect(text).not.toContain("did not count on");
+    expect(text).toContain("SEC-203 was planned and is not reported done.");
   });
 });

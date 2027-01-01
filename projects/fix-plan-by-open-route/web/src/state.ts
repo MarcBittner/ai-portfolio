@@ -4,8 +4,7 @@ import { FILE_NAMES, InputError, parseFiles, type FileName, type Files, type Wor
 import { addDays, teamsOf, type Hours, type Pins } from "./engine/plan";
 import { SAMPLE, SAMPLE_HOURS, SAMPLE_MONDAY } from "./engine/sample";
 
-/** `planned` is the number the plan promised when the week was played. */
-export interface Friday { files: Files; planned: number; played: boolean }
+export interface Friday { files: Files; played: boolean }
 export interface State { files: Files; hours: Hours; pins: Pins; monday: string; friday: Friday | null }
 export const START: State = { files: SAMPLE, hours: SAMPLE_HOURS, pins: {}, monday: SAMPLE_MONDAY, friday: null };
 
@@ -28,6 +27,13 @@ export function restore(text: string | null): State {
   } catch { return START; }
 }
 
+/** A played week belongs to the plan it was played from, so a new plan clears it. Files the reader brought stay. */
+export function replan(s: State, part: Partial<Pick<State, "hours" | "pins" | "monday">>): State {
+  const next = { ...s, ...part };
+  const same = (["hours", "pins", "monday"] as const).every((k) => JSON.stringify(next[k]) === JSON.stringify(s[k]));
+  return same ? s : { ...next, friday: s.friday?.played ? null : s.friday };
+}
+
 export const mondayOf = (day: string) => addDays(day, -((new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7));
 export const hoursFor = (w: World, old: Hours): Hours => Object.fromEntries(teamsOf(w).map((t) => [t, old[t] ?? 8]));
 
@@ -47,8 +53,10 @@ export function useStored(): [State, (change: (s: State) => State) => void] {
   return [state, set];
 }
 
+export const tabOf = (hash: string): Tab => (Object.keys(TABS) as Tab[]).find((t) => `#${t}` === hash) ?? "plan";
+
 export function useTab(): [Tab, (t: Tab) => void] {
-  const now = () => { const t = location.hash.slice(1); return (t in TABS ? t : "plan") as Tab; };
+  const now = () => tabOf(location.hash);
   const [tab, set] = useState(now);
   useEffect(() => { const f = () => { set(now()); scrollTo(0, 0); }; addEventListener("hashchange", f); return () => removeEventListener("hashchange", f); }, []);
   return [tab, (t) => { location.hash = t; }];

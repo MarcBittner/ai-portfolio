@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
 import type { Change } from "./App";
-import { buildModel } from "./engine/graph";
 import { FILE_NAMES, type FileName } from "./engine/parse";
-import { makePlan, showDay } from "./engine/plan";
-import { hoursFor, mondayOf, read, type State } from "./state";
+import { showDay } from "./engine/plan";
+import { hoursFor, mondayOf, read, replan, type State } from "./state";
 
 const SOURCE: Record<FileName, string> = {
   "instances.json": "aws ec2 describe-instances",
@@ -34,11 +33,7 @@ export function FilesView({ state, change }: { state: State; change: Change }) {
       change((s) => ({ ...s, files: draft, friday: null, hours: hoursFor(got.world, s.hours), pins: Object.fromEntries(Object.entries(s.pins).filter(([id]) => ids.has(id))) }));
       say({ bad: false, text: "Read. The plan now uses these files." });
     } else {
-      change((s) => {
-        const w = read(s.files);
-        const planned = s.friday?.planned ?? ("world" in w ? makePlan(w.world, buildModel(w.world), s.hours, s.pins, s.monday).after.customers : 0);
-        return { ...s, friday: { files: draft, planned, played: false } };
-      });
+      change((s) => ({ ...s, friday: { files: draft, played: false } }));
       say({ bad: false, text: "Read. Check the work now uses these files." });
     }
   };
@@ -61,7 +56,7 @@ export function FilesView({ state, change }: { state: State; change: Change }) {
         <label>File
           <select value={name} onChange={(e) => setName(e.target.value as FileName)}>{FILE_NAMES.map((n) => <option key={n} value={n}>{n}{changed.includes(n) ? " (edited)" : ""}</option>)}</select></label>
         <label>Week of the plan
-          <input type="date" value={state.monday} onChange={(e) => { const d = e.target.value; if (/^20\d{2}-/.test(d)) change((s) => ({ ...s, monday: mondayOf(d) })); }} /></label>
+          <input type="date" value={state.monday} onChange={(e) => { const d = e.target.value; if (/^20\d{2}-/.test(d)) change((s) => replan(s, { monday: mondayOf(d) })); }} /></label>
       </div>
       {week === "friday" && !state.friday && <p className="small">There are no Friday files yet. You start from Monday's. Set finished tickets to done, with the day in done_at.</p>}
       <p className="source">{SOURCE[name].startsWith("aws") ? <>Output of <code>{SOURCE[name]}</code></> : SOURCE[name]}</p>

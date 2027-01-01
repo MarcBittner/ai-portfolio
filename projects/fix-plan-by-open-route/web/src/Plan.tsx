@@ -4,17 +4,17 @@ import type { Model } from "./engine/graph";
 import type { World } from "./engine/parse";
 import { greedy, many, showDay, teamsOf, type MoreHours, type Pin, type Pins, type Plan, type Planned } from "./engine/plan";
 import { addHours } from "./labels";
-import { MAX_HOURS } from "./state";
+import { MAX_HOURS, replan } from "./state";
 
 interface Props { world: World; model: Model; plan: Plan; more: MoreHours[]; second: number; pins: Pins; change: Change }
 
 export function PlanView({ world, model, plan, more, second, pins, change }: Props) {
   const total = Object.values(Object.assign({}, ...world.stores.map((s) => s.customers)) as Record<string, number>).reduce((a, b) => a + b, 0);
-  const setHours = (team: string, h: number) => change((s) => ({ ...s, hours: { ...s.hours, [team]: Math.min(MAX_HOURS, Math.max(0, h)) } }));
+  const setHours = (team: string, h: number) => change((s) => replan(s, { hours: { ...s.hours, [team]: Math.min(MAX_HOURS, Math.max(0, h)) } }));
   const setPin = (id: string, pin: string) => change((s) => {
     const next = { ...s.pins };
     if (pin) next[id] = pin as Pin; else delete next[id];
-    return { ...s, pins: next };
+    return replan(s, { pins: next });
   });
   const score = greedy(world, model, plan.hours, "score"), due = greedy(world, model, plan.hours, "due");
   const bars: [string, number, string][] = [

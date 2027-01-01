@@ -37,6 +37,13 @@ def test_unknown_address_is_a_plain_404(client, path):
     answer = client.get(path)
     assert answer.status_code == 404
     assert "secret" not in answer.text
+    assert "Open the plan" in answer.text
+    assert "connect-src 'none'" in answer.headers["content-security-policy"]
+
+
+def test_link_previews_may_ask_for_the_head_only(client):
+    assert client.head("/").status_code == 200
+    assert client.head("/health").status_code == 200
 
 
 @pytest.mark.parametrize("path", ["/", "/health", "/assets/app-abc.js"])

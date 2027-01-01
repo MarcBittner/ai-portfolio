@@ -4,12 +4,17 @@ import os
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 POLICY = (
     "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
     "connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'"
+)
+
+NOTHING_HERE = (
+    '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
+    '<title>Fix plan by open route</title><h1>There is no page at this address</h1><p><a href="/">Open the plan</a></p></html>'
 )
 
 
@@ -25,6 +30,10 @@ def create_app(dist: Path) -> FastAPI:
         named = request.url.path.startswith("/assets/") and answer.status_code == 200
         answer.headers["Cache-Control"] = "public, max-age=31536000, immutable" if named else "no-cache"
         return answer
+
+    @app.exception_handler(404)
+    async def nothing_here(request: Request, error: Exception) -> HTMLResponse:
+        return HTMLResponse(NOTHING_HERE, status_code=404)
 
     @app.get("/health")
     def health() -> dict[str, str]:

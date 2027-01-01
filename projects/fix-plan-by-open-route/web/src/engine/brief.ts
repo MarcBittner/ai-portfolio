@@ -1,11 +1,11 @@
-import type { Report } from "./check";
+import { notReported, type Report } from "./check";
 import type { Model } from "./graph";
 import type { World } from "./parse";
 import { greedy, many, names, showDay, type MoreHours, type Plan } from "./plan";
 
 export function decision(p: Plan, more: MoreHours[], check: Report | null = null): string {
   if (check && check.after.customers > p.after.customers) {
-    const left = check.items.filter((x) => x.state !== "proven").map((x) => x.ticket.id);
+    const left = [...check.items.filter((x) => x.state !== "proven").map((x) => x.ticket.id), ...notReported(p, check).map((t) => t.id)];
     return `Report ${check.after.customers} customers within reach, not the ${p.after.customers} of the plan.${left.length ? ` Keep ${names(left)} open until the files show the work.` : " The Friday files show a route the plan did not count on."}`;
   }
   const open = many(p.after.customers, "customer");
@@ -37,7 +37,8 @@ export function briefText(w: World, m: Model, p: Plan, more: MoreHours[], check:
   if (check) {
     const n = (s: string) => check.items.filter((x) => x.state === s);
     lines.push("", "Check of the finished work", `- ${n("proven").length} of ${check.items.length} done tickets are proven by the files. Within reach now: ${many(check.after.customers, "customer")}.`,
-      ...[...n("open"), ...n("unproven")].map((x) => `- ${x.ticket.id} ${x.state === "open" ? "is not finished" : "is not proven"}. ${x.evidence}`));
+      ...[...n("open"), ...n("unproven")].map((x) => `- ${x.ticket.id} ${x.state === "open" ? "is not finished" : "is not proven"}. ${x.evidence}`),
+      ...notReported(p, check).map((t) => `- ${t.id} was planned and is not reported done.`));
   }
   if (w.notes.length) lines.push("", "Not judged", ...w.notes.map((x) => `- ${x}`));
   return lines.join("\n") + "\n";

@@ -59,12 +59,10 @@ export function applyTicket(files: Files, t: Ticket, scanDay: string, half = fal
       who.AttachedManagedPolicies = (who.AttachedManagedPolicies ?? []).filter((x: Json) => x.PolicyName !== policy);
     });
     else out = editRows(out, "scan.csv", (rows, col) => {
-      const row = rows.find((r) => r[col("finding")] === target);
-      if (!row) return rows;
-      const host = row[col("host")];
-      const kept = rows.filter((r) => r[col("finding")] !== target).map((r) => (r[col("host")] === host ? r.map((c, i) => (i === col("scanned_at") ? scanDay : c)) : r));
-      if (kept.some((r) => r[col("host")] === host)) return kept;
-      return [...kept, row.map((_, i) => (i === col("host") ? host : i === col("scanned_at") ? scanDay : ""))];
+      const hosts = [...new Set(rows.filter((r) => r[col("finding")] === target).map((r) => r[col("host")]))];
+      const kept = rows.filter((r) => r[col("finding")] !== target).map((r) => (hosts.includes(r[col("host")]) ? r.map((c, i) => (i === col("scanned_at") ? scanDay : c)) : r));
+      const clean = hosts.filter((h) => !kept.some((r) => r[col("host")] === h));
+      return [...kept, ...clean.map((h) => rows[0].map((_, i) => (i === col("host") ? h : i === col("scanned_at") ? scanDay : "")))];
     });
   }
   return out;

@@ -5,7 +5,7 @@ import { buildModel } from "./engine/graph";
 import { parseFiles } from "./engine/parse";
 import { makePlan, moreHours } from "./engine/plan";
 import { addHours, recheck } from "./labels";
-import { mondayOf, read, restore, START } from "./state";
+import { mondayOf, read, replan, restore, START, tabOf } from "./state";
 
 describe("the guided path, by its buttons", () => {
   it("offers the buttons the guide names, and ends at zero", () => {
@@ -39,4 +39,15 @@ it("turns odd shapes into a message, not a crash", () => {
     const r = read({ ...START.files, "instances.json": text });
     expect("world" in r || r.message.length > 10).toBe(true);
   }
+});
+
+it("forgets a played week when the plan changes, but keeps files the reader brought", () => {
+  const friday = { files: START.files, played: true };
+  expect(replan({ ...START, friday }, { hours: { IT: 7 } })).toMatchObject({ hours: { IT: 7 }, friday: null });
+  expect(replan({ ...START, friday }, { hours: { ...START.hours } }).friday).toBe(friday);
+  expect(replan({ ...START, friday: { ...friday, played: false } }, { pins: { "SEC-181": "must" } }).friday).not.toBeNull();
+});
+
+it("shows the plan for an address it does not know", () => {
+  expect(["#check", "", "#nothing", "#toString", "#constructor"].map(tabOf)).toEqual(["check", "plan", "plan", "plan", "plan"]);
 });
