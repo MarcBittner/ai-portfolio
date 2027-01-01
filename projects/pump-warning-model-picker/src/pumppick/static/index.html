@@ -13,8 +13,9 @@
   <h1>Which of three models should warn the pump firm?</h1>
   <p>A made-up firm with 40 water pumps wants a warning 1 to 3 days before one fails.
   Three <b>models</b> could do it: programs that learned from past readings of shaking, heat,
-  power, pressure and flow. They are a weighted sum, boosted trees and a neural network.
-  Each was tested on pumps it had not learned from.
+  power, pressure and flow: a weighted sum of them, many small if-then rules (boosted trees)
+  and a small neural network. Each was tested on <span id="failures"></span> failures of pumps
+  it had not learned from.
   <b>In:</b> the firm's three limits. <b>Out:</b> the model to take, and why.</p>
 </header>
 
@@ -28,7 +29,7 @@
   <form id="form">
     <label for="alarms">False alarms a week, at most <output id="alarms-out"></output></label>
     <input type="range" id="alarms" min="1" max="20" step="1">
-    <small>Across all 40 pumps: warnings with no failure in the next 3 days.</small>
+    <small>Warnings with no failure in the next 3 days. An average week, all 40 pumps.</small>
     <label for="seen">Failures warned ahead, at least <output id="seen-out"></output></label>
     <input type="range" id="seen" min="1" max="10" step="1">
     <small>Out of every 10 failures in the test, how many got a warning in time.</small>

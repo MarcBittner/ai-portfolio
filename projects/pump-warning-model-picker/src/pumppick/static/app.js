@@ -202,6 +202,7 @@ async function start() {
     for (const el of document.querySelectorAll("button, input")) el.disabled = true;
     return;
   }
+  $("failures").textContent = info.parts.test.failures;
   reset();
   for (const n of names) {
     $(n).oninput = show;
