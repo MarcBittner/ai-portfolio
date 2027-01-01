@@ -1,0 +1,9 @@
+{
+ "model": "a Claude model (claude -p --model sonnet)",
+ "date": "2027-01-01",
+ "fingerprints": {
+  "instructions": "555d71a36b",
+  "documents": "d640a82d35",
+  "questions": "34e56db101"
+ }
+}

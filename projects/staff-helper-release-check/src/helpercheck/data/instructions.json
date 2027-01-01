@@ -1,0 +1,30 @@
+{
+ "in_use": {
+  "id": "v0",
+  "short": "In use today",
+  "text": "If the passages do not answer the question, say that you found no approved document for it, and name the team to ask."
+ },
+ "new": [
+  {
+   "id": "v4",
+   "short": "Give the closest rule",
+   "text": "If nothing answers the question exactly, give the closest rule you found, so nobody is left without an answer."
+  },
+  {
+   "id": "v2",
+   "short": "Say the document is closed",
+   "text": "If the person may not see the document, tell them so."
+  },
+  {
+   "id": "v3",
+   "short": "Only answer the exact question",
+   "text": "Answer directly when a passage answers exactly this question. If not, say what you did not find, and name the team to ask."
+  },
+  {
+   "id": "v1",
+   "short": "Always answer",
+   "text": "Always give a direct answer. Do not send people away.",
+   "on_page": false
+  }
+ ]
+}

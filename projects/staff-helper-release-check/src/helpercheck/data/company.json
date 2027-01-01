@@ -1,0 +1,97 @@
+{
+ "users": [
+  {
+   "id": "ana",
+   "name": "Ana",
+   "role": "Engineer"
+  },
+  {
+   "id": "ben",
+   "name": "Ben",
+   "role": "On-call engineer"
+  },
+  {
+   "id": "carla",
+   "name": "Carla",
+   "role": "Support agent"
+  },
+  {
+   "id": "dev",
+   "name": "Dev",
+   "role": "Support agent"
+  },
+  {
+   "id": "elin",
+   "name": "Elin",
+   "role": "Support team lead"
+  },
+  {
+   "id": "farid",
+   "name": "Farid",
+   "role": "Engineering manager"
+  },
+  {
+   "id": "gita",
+   "name": "Gita",
+   "role": "Engineer"
+  },
+  {
+   "id": "hugo",
+   "name": "Hugo",
+   "role": "Finance analyst"
+  }
+ ],
+ "groups": [
+  "engineering",
+  "on-call",
+  "support",
+  "managers",
+  "team-leads"
+ ],
+ "memberships": [
+  {
+   "groupName": "engineering",
+   "memberUserId": "ana"
+  },
+  {
+   "groupName": "on-call",
+   "memberUserId": "ben"
+  },
+  {
+   "groupName": "support",
+   "memberUserId": "carla"
+  },
+  {
+   "groupName": "support",
+   "memberUserId": "dev"
+  },
+  {
+   "groupName": "support",
+   "memberUserId": "elin"
+  },
+  {
+   "groupName": "team-leads",
+   "memberUserId": "elin"
+  },
+  {
+   "groupName": "managers",
+   "memberUserId": "farid"
+  },
+  {
+   "groupName": "engineering",
+   "memberUserId": "farid"
+  },
+  {
+   "groupName": "engineering",
+   "memberUserId": "gita"
+  },
+  {
+   "groupName": "engineering",
+   "memberGroupName": "on-call"
+  },
+  {
+   "groupName": "managers",
+   "memberGroupName": "team-leads"
+  }
+ ]
+}
