@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 
 from . import checker, truth, world
+from .registry import example_rows
 
 SIZES = (40, 200, 1000, 5000)
 
@@ -20,8 +21,40 @@ def answers(reg: checker.Registry) -> dict:
             found = checker.find(reg, night, way)
             for case in found["looked"]:
                 case["wrong_in_year"] = truth.wrong(reg.workdir, night, way, case["version"])
+            if found["chosen"]:
+                found["command"] = command(night, way, found["chosen"])
             out[night][way] = found
     return out
+
+
+def command(night: str, way: str, version: int) -> str:
+    """What the engineer would run next, against terraform/serving.tf. Nothing here runs it."""
+    date = world.NIGHTS[night]["date"]
+    release, _ = world.pieces(way, version, night, "")
+    if way == "model_code_image":
+        tag = f"release-{version}"
+    else:
+        tag = max((d, t) for d, t in world.IMAGE_PUSHES if t.startswith(f"release-{world.LIVE}") and d <= date)[1]
+    return (f"terraform -chdir=terraform apply -var model_version={version} "
+            f"-var feature_code={release} -var image_tag={tag}")
+
+
+def meta() -> dict:
+    return {
+        "nights": [
+            {"id": key, "number": number, "date": night["date"],
+             "changes": [{"date": since, "text": text} for since, text in world.CHANGES.values()
+                         if since <= night["date"]]}
+            for number, (key, night) in enumerate(world.NIGHTS.items(), 1)
+        ],
+        "ways": world.WAYS,
+        "default_night": world.DEFAULT_NIGHT,
+        "default_way": world.DEFAULT_WAY,
+        "live": world.LIVE,
+        "tolerance": world.TOLERANCE,
+        "year": world.YEAR_SIZE,
+        "examples": world.EXAMPLES,
+    }
 
 
 def count(reg: checker.Registry) -> dict:
@@ -62,7 +95,7 @@ def sizes(reg: checker.Registry) -> list[dict]:
     for size in SIZES:
         stored, weight = {}, 0
         for version in range(1, world.LIVE):
-            rows = checker.example_rows(version, size)
+            rows = example_rows(version, size)
             risks = truth.original(reg.workdir, version)[rows]
             records = year.iloc[rows].reset_index(drop=True)
             stored[version] = (records, risks)
@@ -85,6 +118,7 @@ def write(workdir: Path) -> dict:
     reg = checker.Registry(workdir)
     results = {
         "library": {"mlflow": mlflow.__version__, "scikit_learn": sklearn.__version__},
+        "meta": meta(),
         "keep_images": checker.keep_count(),
         "answers": answers(reg),
         "count": count(reg),
