@@ -4,6 +4,7 @@ import io
 import json
 import os
 import subprocess
+import sys
 import threading
 import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -22,7 +23,7 @@ PAGES = {
 WHEEL = "lastgood-1.0.0-py3-none-any.whl"
 SOURCE = "lastgood-1.0.0-source.zip"
 # Each run starts a few short Python processes, so only a few go at once.
-SLOTS = threading.BoundedSemaphore(3)
+SLOTS = threading.BoundedSemaphore(2)
 
 
 def source_zip():
@@ -53,6 +54,10 @@ class Handler(BaseHTTPRequestHandler):
     server_version = "freeorpaid"
     sys_version = ""
     timeout = 30
+
+    def log_message(self, format, *args):
+        # The usual log line starts with the caller's address. The demo has no use for it.
+        print(format % args, file=sys.stderr)
 
     def send(self, status, body, kind="application/json", headers=()):
         if not isinstance(body, bytes):
@@ -98,7 +103,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.send(200, body, "application/octet-stream", headers)
 
     def move(self, feature):
-        if not SLOTS.acquire(timeout=15):
+        if not SLOTS.acquire(timeout=30):
             return self.send(409, {"error": "The demo is busy. Press the button again in a moment."})
         try:
             run = runner.move(feature)

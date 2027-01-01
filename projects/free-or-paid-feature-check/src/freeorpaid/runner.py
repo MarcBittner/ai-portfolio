@@ -4,6 +4,7 @@ A feature is one source file, so taking it out means deleting that file from the
 takes input from a visitor beyond the id of one of the ten features.
 """
 
+import functools
 import json
 import shutil
 import subprocess
@@ -81,7 +82,9 @@ def session(drop=None, add=None):
     return Run(runs, findings), removed, added
 
 
+@functools.cache
 def full():
+    """The tool as it is. The same files and code every time, so it is run once per start."""
     return session()[0]
 
 
