@@ -1,0 +1,426 @@
+[
+ {
+  "half": "tune",
+  "planted": false,
+  "kind": "update given out with no order by region",
+  "plan": {
+   "cars": 500,
+   "warm_first": false
+  },
+  "seed": 1365522518
+ },
+ {
+  "half": "tune",
+  "planted": false,
+  "kind": "nothing, few cars updated",
+  "plan": {
+   "cars": 500,
+   "share_updated": 0.1
+  },
+  "seed": 1297454603
+ },
+ {
+  "half": "tune",
+  "planted": true,
+  "kind": "on long drives",
+  "plan": {
+   "cars": 500,
+   "rise_long": 5.5,
+   "rise_local": 0.4
+  },
+  "seed": 1616480116
+ },
+ {
+  "half": "tune",
+  "planted": true,
+  "kind": "only on uploads more than three days late",
+  "plan": {
+   "cars": 500,
+   "rise_very_late_only": 12.0
+  },
+  "seed": 253438882
+ },
+ {
+  "half": "tune",
+  "planted": false,
+  "kind": "a rise under the limit on long drives",
+  "plan": {
+   "cars": 500,
+   "rise_long": 2.2,
+   "rise_local": 0.2
+  },
+  "seed": 1106284623
+ },
+ {
+  "half": "tune",
+  "planted": true,
+  "kind": "on long drives, smaller",
+  "plan": {
+   "cars": 500,
+   "rise_long": 4.2,
+   "rise_local": 0.6
+  },
+  "seed": 1384146429
+ },
+ {
+  "half": "tune",
+  "planted": true,
+  "kind": "large, on long drives",
+  "plan": {
+   "cars": 500,
+   "rise_long": 8.0,
+   "rise_local": 1.0
+  },
+  "seed": 1773596736
+ },
+ {
+  "half": "tune",
+  "planted": false,
+  "kind": "nothing, on few cars",
+  "plan": {
+   "cars": 70,
+   "share_updated": 0.2
+  },
+  "seed": 1408935393
+ },
+ {
+  "half": "tune",
+  "planted": true,
+  "kind": "on every fast charge",
+  "plan": {
+   "cars": 500,
+   "rise_long": 3.2,
+   "rise_local": 3.2
+  },
+  "seed": 962890440
+ },
+ {
+  "half": "tune",
+  "planted": false,
+  "kind": "a rise under the limit",
+  "plan": {
+   "cars": 500,
+   "rise_long": 1.0,
+   "rise_local": 0.8,
+   "rise_other": 0.5
+  },
+  "seed": 988131625
+ },
+ {
+  "half": "tune",
+  "planted": false,
+  "kind": "nothing, another fleet",
+  "plan": {
+   "cars": 500
+  },
+  "seed": 727594864
+ },
+ {
+  "half": "tune",
+  "planted": true,
+  "kind": "on a medium fleet",
+  "plan": {
+   "cars": 250,
+   "rise_long": 5.0,
+   "rise_local": 1.0,
+   "share_updated": 0.3
+  },
+  "seed": 337670353
+ },
+ {
+  "half": "tune",
+  "planted": false,
+  "kind": "nothing, most cars updated",
+  "plan": {
+   "cars": 500,
+   "share_updated": 0.8
+  },
+  "seed": 596784743
+ },
+ {
+  "half": "tune",
+  "planted": false,
+  "kind": "nothing, on a medium fleet",
+  "plan": {
+   "cars": 250,
+   "share_updated": 0.3
+  },
+  "seed": 313806625
+ },
+ {
+  "half": "tune",
+  "planted": true,
+  "kind": "on every fast charge, just over the limit",
+  "plan": {
+   "cars": 500,
+   "rise_long": 2.4,
+   "rise_local": 2.4
+  },
+  "seed": 486047312
+ },
+ {
+  "half": "tune",
+  "planted": true,
+  "kind": "on all drives",
+  "plan": {
+   "cars": 500,
+   "rise_long": 3.0,
+   "rise_local": 3.0,
+   "rise_other": 3.0
+  },
+  "seed": 1833516159
+ },
+ {
+  "half": "tune",
+  "planted": false,
+  "kind": "chargers changed in the region updated first",
+  "plan": {
+   "cars": 500,
+   "chargers_changed": 5.0
+  },
+  "seed": 1129183546
+ },
+ {
+  "half": "tune",
+  "planted": true,
+  "kind": "on few cars",
+  "plan": {
+   "cars": 70,
+   "rise_long": 3.5,
+   "rise_local": 3.5,
+   "share_updated": 0.2
+  },
+  "seed": 196711623
+ },
+ {
+  "half": "tune",
+  "planted": true,
+  "kind": "on drives without fast charging",
+  "plan": {
+   "cars": 500,
+   "rise_other": 2.8
+  },
+  "seed": 925377173
+ },
+ {
+  "half": "tune",
+  "planted": false,
+  "kind": "nothing",
+  "plan": {
+   "cars": 500
+  },
+  "seed": 581508198
+ },
+ {
+  "half": "count",
+  "planted": false,
+  "kind": "a rise under the limit",
+  "plan": {
+   "cars": 500,
+   "rise_long": 1.0,
+   "rise_local": 0.8,
+   "rise_other": 0.5
+  },
+  "seed": 1302899502
+ },
+ {
+  "half": "count",
+  "planted": false,
+  "kind": "nothing",
+  "plan": {
+   "cars": 500
+  },
+  "seed": 443875385
+ },
+ {
+  "half": "count",
+  "planted": false,
+  "kind": "nothing, on few cars",
+  "plan": {
+   "cars": 70,
+   "share_updated": 0.2
+  },
+  "seed": 741098504
+ },
+ {
+  "half": "count",
+  "planted": true,
+  "kind": "on long drives",
+  "plan": {
+   "cars": 500,
+   "rise_long": 5.5,
+   "rise_local": 0.4
+  },
+  "seed": 994599030
+ },
+ {
+  "half": "count",
+  "planted": true,
+  "kind": "on few cars",
+  "plan": {
+   "cars": 70,
+   "rise_long": 3.5,
+   "rise_local": 3.5,
+   "share_updated": 0.2
+  },
+  "seed": 2033280071
+ },
+ {
+  "half": "count",
+  "planted": true,
+  "kind": "on every fast charge, just over the limit",
+  "plan": {
+   "cars": 500,
+   "rise_long": 2.4,
+   "rise_local": 2.4
+  },
+  "seed": 1706772636
+ },
+ {
+  "half": "count",
+  "planted": false,
+  "kind": "chargers changed in the region updated first",
+  "plan": {
+   "cars": 500,
+   "chargers_changed": 5.0
+  },
+  "seed": 1209844135
+ },
+ {
+  "half": "count",
+  "planted": false,
+  "kind": "nothing, on a medium fleet",
+  "plan": {
+   "cars": 250,
+   "share_updated": 0.3
+  },
+  "seed": 1277876688
+ },
+ {
+  "half": "count",
+  "planted": true,
+  "kind": "large, on long drives",
+  "plan": {
+   "cars": 500,
+   "rise_long": 8.0,
+   "rise_local": 1.0
+  },
+  "seed": 929351473
+ },
+ {
+  "half": "count",
+  "planted": false,
+  "kind": "update given out with no order by region",
+  "plan": {
+   "cars": 500,
+   "warm_first": false
+  },
+  "seed": 900758841
+ },
+ {
+  "half": "count",
+  "planted": true,
+  "kind": "only on uploads more than three days late",
+  "plan": {
+   "cars": 500,
+   "rise_very_late_only": 12.0
+  },
+  "seed": 1933700889
+ },
+ {
+  "half": "count",
+  "planted": true,
+  "kind": "on all drives",
+  "plan": {
+   "cars": 500,
+   "rise_long": 3.0,
+   "rise_local": 3.0,
+   "rise_other": 3.0
+  },
+  "seed": 8900723
+ },
+ {
+  "half": "count",
+  "planted": true,
+  "kind": "on every fast charge",
+  "plan": {
+   "cars": 500,
+   "rise_long": 3.2,
+   "rise_local": 3.2
+  },
+  "seed": 685781982
+ },
+ {
+  "half": "count",
+  "planted": true,
+  "kind": "on a medium fleet",
+  "plan": {
+   "cars": 250,
+   "rise_long": 5.0,
+   "rise_local": 1.0,
+   "share_updated": 0.3
+  },
+  "seed": 876961379
+ },
+ {
+  "half": "count",
+  "planted": false,
+  "kind": "a rise under the limit on long drives",
+  "plan": {
+   "cars": 500,
+   "rise_long": 2.2,
+   "rise_local": 0.2
+  },
+  "seed": 1494637906
+ },
+ {
+  "half": "count",
+  "planted": false,
+  "kind": "nothing, few cars updated",
+  "plan": {
+   "cars": 500,
+   "share_updated": 0.1
+  },
+  "seed": 884542105
+ },
+ {
+  "half": "count",
+  "planted": false,
+  "kind": "nothing, most cars updated",
+  "plan": {
+   "cars": 500,
+   "share_updated": 0.8
+  },
+  "seed": 673924707
+ },
+ {
+  "half": "count",
+  "planted": true,
+  "kind": "on long drives, smaller",
+  "plan": {
+   "cars": 500,
+   "rise_long": 4.2,
+   "rise_local": 0.6
+  },
+  "seed": 168265986
+ },
+ {
+  "half": "count",
+  "planted": false,
+  "kind": "nothing, another fleet",
+  "plan": {
+   "cars": 500
+  },
+  "seed": 561681628
+ },
+ {
+  "half": "count",
+  "planted": true,
+  "kind": "on drives without fast charging",
+  "plan": {
+   "cars": 500,
+   "rise_other": 2.8
+  },
+  "seed": 227042074
+ }
+]
