@@ -251,6 +251,7 @@ class Handler(BaseHTTPRequestHandler):
 
 class Server(ThreadingHTTPServer):
     daemon_threads = True
+    request_queue_size = 64  # the test run opens many loopback connections at once
 
 
 def make_server(host, port):

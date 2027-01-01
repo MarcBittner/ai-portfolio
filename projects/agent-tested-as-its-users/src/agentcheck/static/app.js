@@ -100,10 +100,11 @@ function drawCard(card) {
   other.type = "button";
   other.onclick = async () => {
     other.disabled = true;
+    other.title = "The colleague has already changed it.";
     try {
       const { data } = await call("/api/meanwhile", { cardId: card.actions[0].data.cardId });
       message(data.message);
-    } catch { message(UNREACHABLE); other.disabled = false; }
+    } catch { message(UNREACHABLE); other.disabled = false; other.title = ""; }
   };
   box.append(other);
 }
@@ -138,7 +139,7 @@ function tests(a) {
   $("live").textContent = a.live.text;
   $("live").className = a.live.same ? "" : "differs";
   $("cost").textContent = `${a.cost.conversations.toLocaleString("en-US")} conversations a month: about ` +
-    `${a.cost.credits.toLocaleString("en-US")} Copilot Credits, ${a.cost.dollars.toLocaleString("en-US")} dollars at pay as you go (an estimate).`;
+    `${a.cost.credits.toLocaleString("en-US")} Copilot Credits (Microsoft's unit of use), ${a.cost.dollars.toLocaleString("en-US")} dollars at pay as you go (an estimate).`;
   const s = a.cost.sum;
   $("sum").textContent = `In the 60 runs: ${s.answers} answers x 2 + ${s.tools} tool calls x 5 + ${s.steps} flow steps x 0.13 ` +
     `= ${s.credits_in_runs} credits. Divided by ${s.runs} and times ${a.cost.conversations.toLocaleString("en-US")} conversations.`;
