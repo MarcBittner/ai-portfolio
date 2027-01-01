@@ -20,14 +20,15 @@ public static class Prover
                 if (Around(run, conn, z).Overlaps(o.At(floor.Height)))
                     return new Proof(o.Name, $"its {which} connection is inside {Text.Name(o)}");
         if (run.Kind == RunKind.Drain && Slope(run, startZ) is { } slope) return slope;
-        if (Connected(floor, run, floor.Obstacles)) return null;
+        if (Connected(floor, run, floor.Obstacles))
+            return run.Kind == RunKind.Drain ? SlopeUnder(floor, run, startZ) : null;
 
         foreach (var o in floor.Obstacles.OrderByDescending(o => o.Kind == SteelKind.Beam))
         {
             if (!Connected(floor, run, floor.Obstacles.Where(x => x != o).ToList())) continue;
             var under = floor.Height - o.Drop;
             if (o.Kind == SteelKind.Beam && under < run.Height)
-                return new Proof(o.Name, $"{o.Name} leaves {Text.Length(under)} under it and the {Text.Kind(run.Kind)} needs {Text.Length(run.Height)}, with no way round");
+                return new Proof(o.Name, $"{o.Name} {(under > 0 ? $"leaves {Text.Length(under)} under it" : "leaves nothing under it")} and the {Text.Kind(run.Kind)} needs {Text.Length(run.Height)}, with no way round");
             return new Proof(o.Name, $"{Text.Name(o)} closes every way from its start to its end");
         }
         return new Proof("", "the steel and the no-go zone together close every way from its start to its end");
@@ -41,6 +42,29 @@ public static class Prover
         return need <= startZ
             ? null
             : new Proof("", $"it has to fall at least {Text.Length(need)} over {flat / (12 * Units.Inch)} ft and starts only {Text.Length(startZ)} above the ceiling");
+    }
+
+    // A drain that must pass under a beam crossing the whole floor is no higher there than the
+    // opening allows, and still has to fall all the way from the near face of the beam to its stack.
+    private static Proof? SlopeUnder(Floor floor, RunSpec run, int startZ)
+    {
+        var half = run.Width / 2;
+        foreach (var o in floor.Obstacles.Where(o => o.Kind == SteelKind.Beam))
+        {
+            var northSouth = o.Y0 <= 0 && o.Y1 >= floor.Depth;
+            var eastWest = o.X0 <= 0 && o.X1 >= floor.Width;
+            if (!northSouth && !eastWest) continue;
+            var (from, to, lo, hi) = northSouth ? (run.Start.X, run.End.X, o.X0, o.X1) : (run.Start.Y, run.End.Y, o.Y0, o.Y1);
+            int flat;
+            if (from < lo && to > hi) flat = to - (lo - half);
+            else if (from > hi && to < lo) flat = hi + half - to;
+            else continue;
+            var room = Math.Min(startZ, floor.Height - o.Drop - run.Height);
+            var need = (int)Math.Ceiling((double)flat * run.Fall / Units.Step);
+            if (room >= 0 && need > room)
+                return new Proof(o.Name, $"it can only pass under {o.Name} {Text.Length(room)} above the ceiling, and from there to its stack it still has to fall at least {Text.Length(need)}");
+        }
+        return null;
     }
 
     private static Box Around(RunSpec run, Conn c, int z) =>

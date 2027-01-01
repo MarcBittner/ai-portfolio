@@ -5,6 +5,9 @@ public record Limits(int Millis = 4000, int Nodes = 400);
 /// <param name="TimedOut">The search stopped on its limit, so a run without a route is not shown impossible.</param>
 public record Solution(List<P>?[] Paths, bool TimedOut)
 {
+    /// <summary>How many runs the plain way (list order, first come) routed.</summary>
+    public int PlainFitted { get; init; }
+
     public int Fitted => Paths.Count(p => p is not null);
 }
 
@@ -19,7 +22,7 @@ public static class Solver
     {
         var run = new Session(floor, limits);
         var paths = run.InOrder(Enumerable.Range(0, floor.Runs.Count));
-        return new Solution(paths, run.Deadline.Hit);
+        return new Solution(paths, run.Deadline.Hit) { PlainFitted = paths.Count(p => p is not null) };
     }
 
     public static Solution Solve(Floor floor, Limits limits)
@@ -28,8 +31,9 @@ public static class Solver
         // The plain way first: whatever the search does afterwards, it keeps the better of the two.
         var best = session.InOrder(Enumerable.Range(0, floor.Runs.Count));
         var stopped = session.Deadline.Hit;
+        var plain = best.Count(p => p is not null);
         if (best.Any(p => p is null) && !stopped) stopped = session.Search(ref best);
-        return new Solution(best, stopped && best.Any(p => p is null));
+        return new Solution(best, stopped && best.Any(p => p is null)) { PlainFitted = plain };
     }
 
     private sealed record Route(List<P> Path, List<Box> Boxes);

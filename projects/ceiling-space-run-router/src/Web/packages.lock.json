@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net8.0": {
+      "check": {
+        "type": "Project"
+      },
+      "router": {
+        "type": "Project"
+      }
+    },
+    "net8.0/linux-arm64": {},
+    "net8.0/linux-x64": {}
+  }
+}

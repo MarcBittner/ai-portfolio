@@ -104,3 +104,15 @@ public class FinderTests
         Assert.Empty(Judge(f, s));
     }
 }
+public class SlopeProofTests
+{
+    [Fact]
+    public void A_gap_just_big_enough_is_still_too_low_when_the_drain_has_to_fall_past_it()
+    {
+        var f = Make.Floor(240, 120, 27, [Make.Beam("B-3", 120, 8, 0, 120, 24)], Make.Drain("D-3", 3, (24, 60, 2), (216, 60, 20)));
+        var proof = Prover.Alone(f, f.Runs[0]);
+        Assert.NotNull(proof);
+        Assert.Equal("B-3", proof.Blocker);
+        Assert.Contains("fall", proof.Text);
+    }
+}
