@@ -219,7 +219,7 @@ async function showCount() {
 const TOUR = [
   { text: "Step 1 of 4. First the honest case: nothing is broken.", button: "Send it", act: () => { $("broken").value = "nothing"; return check(); } },
   { text: "Step 2 of 4. Four passes, one order arrived. Now another trusted authority gives somebody a card for the supplier's name.", button: "Try that", act: () => { $("broken").value = "second_card"; return check(); } },
-  { text: "Step 3 of 4. An ordinary secure connection accepts that card. See what check 3 compared.", button: "Open check 3", act: () => { const fold = document.querySelectorAll("#checks details")[2]; if (fold) { fold.open = true; fold.scrollIntoView({ behavior: "smooth", block: "start" }); } } },
+  { text: "Step 3 of 4. An ordinary secure connection accepts that card. See what check 3 compared.", button: "Open check 3", act: async () => { if ($("broken").value !== "second_card" || $("received").hidden) { $("broken").value = "second_card"; await check(); } const fold = document.querySelectorAll("#checks details")[2]; if (fold) { fold.open = true; fold.scrollIntoView({ behavior: "smooth", block: "start" }); } } },
   { text: "Step 4 of 4. The signed entry names one card, the line showed another, so the order stayed here. Break other things from the menu.", button: "Finish", act: () => closeTour() },
 ];
 let step = 0;

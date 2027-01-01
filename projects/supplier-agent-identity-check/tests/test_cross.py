@@ -12,13 +12,14 @@ from agentcheck.resolver import Resolver
 from agentcheck.spec import Spec
 from agentcheck.stage import NAME, Stage
 
-CERTS = [("genuine", True), ("second", True), ("expired", False), ("unknown_ca", False), ("wrong_name", False)]
+CERTS = [("genuine", True), ("second", True), ("expired", False), ("unknown_ca", False), ("wrong_name", False),
+         ("renewed", True), ("samekey", True)]
 
 
 @pytest.mark.parametrize("served,good", CERTS)
-@pytest.mark.parametrize("key,intermediate", [("ec", False), ("rsa", True)])
-def test_openssl_verify_agrees_on_every_certificate_set(world, served, good, key, intermediate, tmp_path):
-    with Stage(world, Spec(served=served, key=key, intermediate=intermediate)) as stage:
+@pytest.mark.parametrize("key,intermediate,wildcard", [("ec", False, False), ("rsa", True, False), ("ec", True, True)])
+def test_openssl_verify_agrees_on_every_certificate_set(world, served, good, key, intermediate, wildcard, tmp_path):
+    with Stage(world, Spec(served=served, key=key, intermediate=intermediate, wildcard=wildcard)) as stage:
         leaf = stage.supplier.leaf
         (tmp_path / "leaf.pem").write_text(leaf.cert_pem)
         command = ["openssl", "verify", "-CAfile", stage.buyer.trust_file, "-no-CApath", "-verify_hostname", NAME]
