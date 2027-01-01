@@ -1,4 +1,4 @@
-import type { Csvs } from "./engine/data";
+import { isDate, loadDb, type Csvs } from "./engine/data";
 import { SAMPLE_CSVS, SAMPLE_DATE, SCENARIOS, type Case, type Trigger } from "./engine/samples";
 
 export type Work = { ask: string; query: string; cases: Case[]; trigger: Trigger };
@@ -20,8 +20,8 @@ export function revive(raw: string | null): State {
   try {
     const s = JSON.parse(raw ?? "") as State;
     const ok =
-      SCENARIOS.some((x) => x.id === s.tab) && text(s.date) &&
-      Object.keys(SAMPLE_CSVS).every((k) => text(s.csvs[k as keyof Csvs])) &&
+      SCENARIOS.some((x) => x.id === s.tab) && text(s.date) && isDate(s.date) &&
+      Object.keys(SAMPLE_CSVS).every((k) => text(s.csvs[k as keyof Csvs])) && loadDb(s.csvs).db !== null &&
       SCENARIOS.every(({ id }) => {
         const w = s.work[id];
         return text(w.query) && text(w.ask) && ["every-day", "on-join", "on-join-undo"].includes(w.trigger) &&

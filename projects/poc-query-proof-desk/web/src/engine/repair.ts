@@ -11,6 +11,8 @@ export type Fix = {
   edits: Edit[];
   /** Ids of named people still wrong, or still listed more than once. */
   stillWrong: string[];
+  /** Ids of everybody the query lists more than once, when no fix was found. */
+  stillTwice: string[];
   /** People outside the named cases whose answer changes with this fix. */
   alsoChanged: { id: string; name: string; listed: boolean }[];
   /** A fix of equal cost that also passes but answers differently for these people. */
@@ -39,7 +41,21 @@ function strip(e: Expr, n: number): Expr {
     case "not": return { ...e, item: strip(e.item, n) };
     case "cmp": return { ...e, left: stripOperand(e.left, n), right: stripOperand(e.right, n) };
     case "exists": return e;
+    case "in": return { ...e, operand: stripOperand(e.operand, n), list: e.list.map((o) => stripOperand(o, n)) };
     default: return { ...e, operand: stripOperand(e.operand, n) };
+  }
+}
+
+/** A condition that looks into related records itself cannot move inside another EXISTS. */
+function looksInside(e: Expr): boolean {
+  const counts = (o: Operand): boolean => o.k === "count" || (o.k === "add" ? counts(o.left) || counts(o.right) : o.k === "coalesce" && o.args.some(counts));
+  switch (e.k) {
+    case "and": case "or": return e.items.some(looksInside);
+    case "not": return looksInside(e.item);
+    case "exists": return true;
+    case "cmp": return counts(e.left) || counts(e.right);
+    case "in": return counts(e.operand) || e.list.some(counts);
+    default: return counts(e.operand);
   }
 }
 
@@ -57,6 +73,7 @@ function candidates(q: Query, db: Db, wronglyListed: Row[]): Candidate[] {
 
   const groups = new Map<string, number[]>();
   top.forEach((t, i) => {
+    if (looksInside(t)) return;
     const paths = pathsOf(t);
     const rels = new Set(paths.map((p) => resolve(db, "employees", p.segs, p.pos).many[0]?.join(".") ?? ""));
     const only = [...rels][0];
@@ -157,6 +174,7 @@ export function findFix(start: Query, db: Db, date: string, cases: Case[]): Fix 
     const after = everyone(compile(n.query, db), date);
     return {
       passes, query: n.text, edits: n.edits, stillWrong: wrong, rival, tried,
+      stillTwice: passes ? [] : after.filter((p) => p.rows > 1).map((p) => p.id),
       alsoChanged: after.filter((p) => !named.has(p.id) && p.listed !== original.get(p.id)!.listed).map(({ id, name, listed }) => ({ id, name, listed })),
     };
   };

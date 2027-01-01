@@ -34,6 +34,7 @@ textarea { width:100%; border:1px solid #b6c1cb; border-radius:6px; padding:10px
 .sheet { background:#f7f9fb; }
 code { overflow-wrap:anywhere; }
 pre { margin:0; padding:12px; background:#f7f9fb; border:1px solid var(--line); border-radius:6px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.row label { max-width:100%; } input[type=file] { width:100%; }
 .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:10px 0; }
 details { margin-top:10px; } summary { cursor:pointer; padding:6px 0; font-weight:600; }
 .scroll { overflow-x:auto; max-width:100%; }

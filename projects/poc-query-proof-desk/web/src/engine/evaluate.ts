@@ -146,7 +146,8 @@ const operandsOf = (e: Expr): Operand[] => {
     case "and": case "or": return e.items.flatMap(operandsOf);
     case "not": return operandsOf(e.item);
     case "cmp": return [e.left, e.right];
-    case "null": case "like": case "in": return [e.operand];
+    case "null": case "like": return [e.operand];
+    case "in": return [e.operand, ...e.list];
     case "exists": return [];
   }
 };
@@ -322,7 +323,8 @@ function truth(env: Env, e: Expr): Tri {
       let hit: Tri = false;
       for (const l of e.list) {
         const x = operand(env, l);
-        if (x === null || x === ABSENT) hit ??= null;
+        // One blank in the list makes "not in" unknown, as in SQL. The cautious reading knows when there is no record.
+        if (x === null || x === ABSENT) { if (x === null || !env.cautious) hit = null; }
         else if (x === v) return !e.not;
       }
       return e.not ? flip(hit) : hit;

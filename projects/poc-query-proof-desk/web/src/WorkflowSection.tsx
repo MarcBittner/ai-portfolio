@@ -7,7 +7,7 @@ const SHOWN = 40;
 const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 const day = (d: string) => `${Number(d.slice(8))} ${MONTHS[Number(d.slice(5, 7)) - 1]}`;
 
-export function WorkflowSection({ run, trigger, setTrigger, scenario }: { run: Run | null; trigger: Trigger; setTrigger: (t: Trigger) => void; scenario: Scenario }) {
+export function WorkflowSection({ run, trigger, setTrigger, scenario, back }: { run: Run | null; trigger: Trigger; setTrigger: (t: Trigger) => void; scenario: Scenario; back: () => void }) {
   const [log, setLog] = useState(false);
   const did = run?.calls.filter((c) => c.kind === "do").length ?? 0;
   const undid = (run?.calls.length ?? 0) - did;
@@ -48,7 +48,7 @@ export function WorkflowSection({ run, trigger, setTrigger, scenario }: { run: R
           </div>
           {run.tracks.length > SHOWN && <p>The first {SHOWN} of {run.tracks.length} people.</p>}
           <p className="legend"><span className="key in" /> on the list <span className="key stuck" /> off the list, action still in force <i className="do">●</i> call <i className="waste">●</i> call that changes nothing <i className="undo">↩</i> undone</p>
-          <button onClick={() => setLog(!log)}>{log ? "Hide the calls" : `Show the ${run.calls.length} calls`}</button>
+          <button onClick={() => setLog(!log)}>{log ? "Hide the calls" : `Show the ${run.calls.length} calls`}</button> <button onClick={back}>Back to the verdict</button>
           {log && <div className="scroll"><table>
             <thead><tr><th>Day</th><th>Person</th><th>Step</th><th>Why</th></tr></thead>
             <tbody>{run.calls.slice(0, 200).map((c, i) => <tr key={i} className={c.needless ? "wrong" : ""}><td>{c.date}</td><td>{c.name}</td><td>{c.kind === "do" ? scenario.action : scenario.undo}</td><td>{c.reason}{c.needless ? ", changes nothing" : ""}</td></tr>)}</tbody>

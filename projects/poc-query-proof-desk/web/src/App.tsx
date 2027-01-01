@@ -140,7 +140,7 @@ export function App() {
                 <h3>Ask the prospect</h3>
                 {result.proof.open.slice(0, 5).map((o) => (
                   <div className="question" key={o.id}>
-                    <p><b>{o.name}</b>: {o.blanks.length ? `${o.blanks.join(" and ")} is blank` : "a missing record decides the answer"}, so the query cannot tell. For now it {o.listed ? "lists" : "leaves out"} {o.name} without a word. Does the rule apply here?</p>
+                    <p><b>{o.name}</b>: {o.blanks.length ? `${o.blanks.join(" and ")} ${o.blanks.length === 1 ? "is" : "are"} blank` : "a missing record decides the answer"}, so the query cannot tell. For now it {o.listed ? "lists" : "leaves out"} {o.name} without a word. Does the rule apply here?</p>
                     <button onClick={() => answer(o.id, true)}>Yes, list {o.name.split(" ")[0]}</button>
                     <button onClick={() => answer(o.id, false)}>No, leave {o.name.split(" ")[0]} out</button>
                   </div>
@@ -160,7 +160,7 @@ export function App() {
           </section>
         </div>
 
-        <WorkflowSection run={run?.ok ?? null} trigger={work.trigger} setTrigger={(trigger) => change({ trigger })} scenario={scenario} />
+        <WorkflowSection run={run?.ok ?? null} trigger={work.trigger} setTrigger={(trigger) => change({ trigger })} scenario={scenario} back={() => go("verdict")} />
 
         <section id="sheet" tabIndex={-1}>
           <h2>5. Proof sheet for the prospect</h2>
@@ -189,8 +189,8 @@ export function App() {
 function FixPanel({ fix, names, use, close }: { fix: Fix; names: (ids: string[]) => string; use: () => void; close: () => void }) {
   return (
     <section className="fix" id="fix" tabIndex={-1}>
-      <h2>{fix.passes ? (fix.edits.length ? `${fix.edits.length} ${fix.edits.length === 1 ? "edit makes" : "edits make"} every named person come out right` : "The query already passes") : "No set of edits gets every named person right"}</h2>
-      {!fix.passes && <p>The closest version still gets {names(fix.stillWrong)} wrong. Change the query by hand, or check that the answers do not contradict each other.</p>}
+      <h2>{fix.passes ? (fix.edits.length ? `${fix.edits.length} ${fix.edits.length === 1 ? "edit makes" : "edits make"} every named person come out right` : "The query already passes") : "No fix found"}</h2>
+      {!fix.passes && <p>{fix.stillWrong.length ? `The closest version still gets ${names(fix.stillWrong)} wrong.` : `The named people come out right, but ${names(fix.stillTwice)} ${fix.stillTwice.length === 1 ? "is" : "are"} still on the list more than once.`} Change the query by hand, or check that the answers do not contradict each other.</p>}
       <div className="columns">
         <ol>{fix.edits.map((e, i) => <li key={i} className={e.exception ? "warn" : ""}>{e.text}</li>)}</ol>
         <pre>{fix.query}</pre>

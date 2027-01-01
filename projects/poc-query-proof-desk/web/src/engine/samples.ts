@@ -104,7 +104,7 @@ WHERE status = 'ACTIVE'
   AND trainings.course = 'Supervisor conduct'
   AND trainings.completed_on IS NULL`,
     cases: [
-      { personId: "E02", expect: true, why: "Two people in California, a year in the job, course never finished." },
+      { personId: "E02", expect: true, why: "Two people in California, eleven months in the job, course never finished." },
       { personId: "E03", expect: true, why: "Nobody ever enrolled Omar. That is exactly who we need to catch." },
       { personId: "E09", expect: true, why: "Did the privacy course, never the supervisor one." },
       { personId: "E05", expect: false, why: "The only Californian on that team left in November." },
