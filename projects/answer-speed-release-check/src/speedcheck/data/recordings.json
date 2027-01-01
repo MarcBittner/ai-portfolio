@@ -1,0 +1,4165 @@
+{
+ "calls": {
+  "q1/check_blind": {
+   "first_s": 1.395,
+   "model": "sonnet",
+   "text": "Industrial valves lost the most revenue in 2025, down $33.5 million from 2024. The notes say sales fell after a fire at the Corby Ridge plant stopped production for eleven weeks.",
+   "tokens_in": 1166,
+   "tokens_out": 203,
+   "total_s": 1.717
+  },
+  "q1/check_chain": {
+   "first_s": 1.416,
+   "model": "sonnet",
+   "text": "Industrial valves lost the most revenue in 2025, and was the only product line to decline, falling by 33.5 million dollars. The notes say valve sales fell after a fire at the Corby Ridge plant stopped production for eleven weeks.",
+   "tokens_in": 1148,
+   "tokens_out": 241,
+   "total_s": 1.911
+  },
+  "q1/check_gone": {
+   "first_s": 1.054,
+   "model": "sonnet",
+   "text": "Industrial valves lost the most revenue in 2025, falling $33.5 million, and was the only product line to decline. The reason is not available, as the figures do not explain it and the notes were not returned in time.",
+   "tokens_in": 1130,
+   "tokens_out": 157,
+   "total_s": 1.381
+  },
+  "q1/check_small": {
+   "first_s": 0.838,
+   "model": "sonnet",
+   "text": "Industrial valves lost the most revenue in 2025, falling 33.5 million, from 265.3 million to 231.8 million. The notes say sales fell after a fire at the Corby Ridge plant stopped production for eleven weeks.",
+   "tokens_in": 1147,
+   "tokens_out": 145,
+   "total_s": 1.19
+  },
+  "q1/check_small_gone": {
+   "first_s": 1.347,
+   "model": "sonnet",
+   "text": "Industrial valves lost the most revenue in 2025, falling 33.5 million (about 12.6%), from 265.3 million to 231.8 million. The reason can't be given here because the filing notes weren't retrieved in time, and the revenue figures alone don't explain the decline.",
+   "tokens_in": 1114,
+   "tokens_out": 250,
+   "total_s": 1.786
+  },
+  "q1/notes_blind": {
+   "first_s": 0.554,
+   "model": "sonnet",
+   "text": "Industrial valve sales fell after a fire at the Corby Ridge plant stopped production for eleven weeks.",
+   "tokens_in": 1018,
+   "tokens_out": 39,
+   "total_s": 0.572
+  },
+  "q1/notes_chain": {
+   "first_s": 0.592,
+   "model": "sonnet",
+   "text": "Industrial valve sales fell after a fire at the Corby Ridge plant stopped production for eleven weeks.",
+   "tokens_in": 1215,
+   "tokens_out": 39,
+   "total_s": 0.599
+  },
+  "q1/numbers": {
+   "first_s": 1.211,
+   "model": "sonnet",
+   "text": "Revenue, water pumps | 412.6 | 447.9\nRevenue, industrial valves | 265.3 | 231.8\nRevenue, service contracts | 98.4 | 121.7\nTotal revenue | 776.3 | 801.4\n\nFinding: Industrial valves was the only product line to lose revenue in 2025, falling 33.5 (about 12.6%, from 265.3 to 231.8), while water pumps rose 35.3, service contracts rose 23.3 and total revenue rose 25.1; the figures provided do not say why valves revenue fell.",
+   "tokens_in": 974,
+   "tokens_out": 188,
+   "total_s": 1.224
+  },
+  "q1/write_blind": {
+   "first_s": 0.644,
+   "model": "sonnet",
+   "text": "Industrial valves lost the most, and was the only product line to decline, with revenue down $33.5 million (about 12.6%), from $265.3 million to $231.8 million in 2025. The notes attribute the fall in sales to a fire at the Corby Ridge plant that stopped production for eleven weeks.",
+   "tokens_in": 1030,
+   "tokens_out": 134,
+   "total_s": 1.153
+  },
+  "q1/write_chain": {
+   "first_s": 0.813,
+   "model": "sonnet",
+   "text": "Industrial valves was the only product line to lose revenue in 2025, falling $33.5 million (about 12.6%). The notes attribute the drop in valve sales to a fire at the Corby Ridge plant that stopped production for eleven weeks.",
+   "tokens_in": 1029,
+   "tokens_out": 82,
+   "total_s": 0.824
+  },
+  "q1/write_gone": {
+   "first_s": 0.983,
+   "model": "sonnet",
+   "text": "Industrial valves lost the most revenue in 2025, and was the only product line to decline, falling $33.5 million (about 12.6%) from $265.3 million to $231.8 million. The reason for the decline is not available, as the figures do not explain it and the notes were not returned in time.",
+   "tokens_in": 1005,
+   "tokens_out": 92,
+   "total_s": 1.015
+  },
+  "q1/write_small": {
+   "first_s": 0.611,
+   "model": "haiku",
+   "text": "Industrial valves lost the most revenue in 2025, falling 33.5 million (about 12.6%, from 265.3 to 231.8). The notes attribute this to a fire at the Corby Ridge plant that halted production for eleven weeks.",
+   "tokens_in": 1051,
+   "tokens_out": 82,
+   "total_s": 0.659
+  },
+  "q1/write_small_gone": {
+   "first_s": 0.608,
+   "model": "haiku",
+   "text": "Industrial valves lost the most revenue in 2025, falling 33.5 million (about 12.6%, from 265.3 to 231.8). The figures provided do not say why valves revenue fell, and the notes are unavailable.",
+   "tokens_in": 1025,
+   "tokens_out": 75,
+   "total_s": 0.648
+  },
+  "q10/check_blind": {
+   "first_s": 0.715,
+   "model": "sonnet",
+   "text": "Service contracts grew fastest, up 23.7% (from $98.4 million in 2024 to $121.7 million in 2025). The filing notes attribute the rise to 140 customers moving from one-off repairs to yearly plans.",
+   "tokens_in": 1156,
+   "tokens_out": 131,
+   "total_s": 1.042
+  },
+  "q10/check_chain": {
+   "first_s": 0.698,
+   "model": "sonnet",
+   "text": "Service contract revenue grew fastest, up 23.7% from $98.4 million to $121.7 million. The increase came from 140 customers moving from one-off repairs to yearly plans.",
+   "tokens_in": 1121,
+   "tokens_out": 108,
+   "total_s": 1.053
+  },
+  "q10/check_gone": {
+   "first_s": 1.332,
+   "model": "sonnet",
+   "text": "Service contracts was the fastest-growing revenue line, up 23.7% (from $98.4 million in 2024 to $121.7 million in 2025). The driver of that growth can't be stated because the filing notes did not answer in time.",
+   "tokens_in": 1099,
+   "tokens_out": 160,
+   "total_s": 1.677
+  },
+  "q10/check_small": {
+   "first_s": 0.882,
+   "model": "sonnet",
+   "text": "Service contracts grew fastest, up 23.7% from $98.4 million to $121.7 million. The notes attribute this to 140 customers moving from one-off repairs to yearly plans.",
+   "tokens_in": 1123,
+   "tokens_out": 127,
+   "total_s": 1.131
+  },
+  "q10/check_small_gone": {
+   "first_s": 1.099,
+   "model": "sonnet",
+   "text": "Service contracts revenue grew fastest, up 23.7% from $98.4 million in 2024 to $121.7 million in 2025. What drove the growth can't be stated, because the filing notes did not respond in time.",
+   "tokens_in": 1096,
+   "tokens_out": 168,
+   "total_s": 1.43
+  },
+  "q10/notes_blind": {
+   "first_s": 0.846,
+   "model": "sonnet",
+   "text": "Water pump sales grew mainly because two city water programmes placed multi-year orders.\nService contract revenue rose because 140 customers moved from one-off repairs to yearly plans.",
+   "tokens_in": 1019,
+   "tokens_out": 131,
+   "total_s": 1.122
+  },
+  "q10/notes_chain": {
+   "first_s": 0.594,
+   "model": "sonnet",
+   "text": "Service contract revenue rose because 140 customers moved from one-off repairs to yearly plans.",
+   "tokens_in": 1214,
+   "tokens_out": 33,
+   "total_s": 0.633
+  },
+  "q10/numbers": {
+   "first_s": 1.383,
+   "model": "sonnet",
+   "text": "Revenue, water pumps | 412.6 | 447.9\nRevenue, industrial valves | 265.3 | 231.8\nRevenue, service contracts | 98.4 | 121.7\nTotal revenue | 776.3 | 801.4\nFinding: Service contracts grew fastest, up 23.7% (98.4 to 121.7), compared with 8.6% for water pumps and a 12.6% decline for industrial valves. The figures provided do not show what drove the growth, so the driver would need to come from the filing's narrative, such as management's discussion of results.",
+   "tokens_in": 975,
+   "tokens_out": 186,
+   "total_s": 1.403
+  },
+  "q10/write_blind": {
+   "first_s": 0.766,
+   "model": "sonnet",
+   "text": "Service contracts grew fastest, up 23.7% (from $98.4 million to $121.7 million). The filing notes attribute the rise to 140 customers moving from one-off repairs to yearly plans.",
+   "tokens_in": 1052,
+   "tokens_out": 68,
+   "total_s": 0.798
+  },
+  "q10/write_chain": {
+   "first_s": 0.719,
+   "model": "sonnet",
+   "text": "Service contract revenue grew fastest, up 23.7% from $98.4 million to $121.7 million. The increase came from 140 customers moving from one-off repairs to yearly plans.",
+   "tokens_in": 1024,
+   "tokens_out": 62,
+   "total_s": 0.743
+  },
+  "q10/write_gone": {
+   "first_s": 0.606,
+   "model": "sonnet",
+   "text": "Service contracts grew fastest, up 23.7% (from $98.4 million to $121.7 million). What drove the growth is not available, as the filing notes did not answer in time.",
+   "tokens_in": 1005,
+   "tokens_out": 85,
+   "total_s": 0.888
+  },
+  "q10/write_small": {
+   "first_s": 1.048,
+   "model": "haiku",
+   "text": "Service contracts grew fastest, up 23.7% from $98.4 million to $121.7 million. The notes attribute this to 140 customers moving from one-off repairs to yearly plans.",
+   "tokens_in": 1045,
+   "tokens_out": 277,
+   "total_s": 1.28
+  },
+  "q10/write_small_gone": {
+   "first_s": 1.094,
+   "model": "haiku",
+   "text": "Service contracts grew fastest, up 23.7% from $98.4 million to $121.7 million. The filing's drivers for this growth are not available in the information provided.",
+   "tokens_in": 1024,
+   "tokens_out": 233,
+   "total_s": 1.324
+  },
+  "q11/check_blind": {
+   "first_s": 1.456,
+   "model": "sonnet",
+   "text": "The biggest single-customer risk in water pumps, Veltrane's largest product line by revenue, is its reliance on one city water programme, which makes up about a fifth of that line's revenue.",
+   "tokens_in": 1153,
+   "tokens_out": 232,
+   "total_s": 1.705
+  },
+  "q11/check_chain": {
+   "first_s": 0.997,
+   "model": "sonnet",
+   "text": "Water pumps is the largest product line (447.9 of 801.4 total revenue in 2025), and its biggest noted single-customer risk is one city water programme at about a fifth of that revenue, roughly 90. The notes do not say what specific threat it faces or give figures for other customers.",
+   "tokens_in": 1156,
+   "tokens_out": 93,
+   "total_s": 1.038
+  },
+  "q11/check_gone": {
+   "first_s": 0.85,
+   "model": "sonnet",
+   "text": "The figures provided don't show the biggest single-customer risk in water pumps, the largest product line by 2025 revenue at 447.9. The filing notes did not load in time, so its customer concentration and risk factor disclosures would need to be checked.",
+   "tokens_in": 1136,
+   "tokens_out": 79,
+   "total_s": 0.862
+  },
+  "q11/check_small": {
+   "first_s": 0.842,
+   "model": "sonnet",
+   "text": "Water pumps, the largest line at $447.9 million in 2025 revenue, depend on one city water programme for about a fifth of that revenue (roughly $90 million). This is the only customer concentration identified in the available information.",
+   "tokens_in": 1153,
+   "tokens_out": 72,
+   "total_s": 0.928
+  },
+  "q11/check_small_gone": {
+   "first_s": 1.287,
+   "model": "sonnet",
+   "text": "Water pumps is Veltrane Pumps' largest product line by revenue, but its biggest single-customer risk cannot be determined from the information available. The figure table has no customer-level data, and the filing notes that might cover it did not answer in time.",
+   "tokens_in": 1149,
+   "tokens_out": 223,
+   "total_s": 1.673
+  },
+  "q11/notes_blind": {
+   "first_s": 0.954,
+   "model": "sonnet",
+   "text": "One city water programme makes up about a fifth of water pump revenue. Water pump sales grew mainly because two city water programmes placed multi-year orders.",
+   "tokens_in": 1022,
+   "tokens_out": 151,
+   "total_s": 1.157
+  },
+  "q11/notes_chain": {
+   "first_s": 0.584,
+   "model": "sonnet",
+   "text": "One city water programme makes up about a fifth of water pump revenue.",
+   "tokens_in": 1219,
+   "tokens_out": 23,
+   "total_s": 0.621
+  },
+  "q11/numbers": {
+   "first_s": 1.328,
+   "model": "sonnet",
+   "text": "Revenue, water pumps | 412.6 | 447.9\nRevenue, industrial valves | 265.3 | 231.8\nRevenue, service contracts | 98.4 | 121.7\nTotal revenue | 776.3 | 801.4\n\nFinding: Water pumps are the largest product line by revenue (447.9 in 2025, up from 412.6, about 56% of the 801.4 total), but these rows contain no customer-level data, so the biggest single-customer risk in that line cannot be determined from them and would need the filing's customer concentration or risk factor disclosures.",
+   "tokens_in": 978,
+   "tokens_out": 189,
+   "total_s": 1.373
+  },
+  "q11/write_blind": {
+   "first_s": 0.977,
+   "model": "sonnet",
+   "text": "The biggest single-customer risk disclosed for water pumps, the largest product line (447.9 of revenue), is reliance on one city water programme, which makes up about a fifth of that line's revenue, or roughly $90 million.",
+   "tokens_in": 1046,
+   "tokens_out": 167,
+   "total_s": 1.387
+  },
+  "q11/write_chain": {
+   "first_s": 1.394,
+   "model": "sonnet",
+   "text": "The biggest single-customer exposure identified in water pumps, the largest product line (447.9 of 801.4 total revenue), is one city water programme, at about a fifth of that line's revenue, or roughly 90. The notes do not say what specific risk it faces (such as renewal or funding) or give figures for other customers.",
+   "tokens_in": 1018,
+   "tokens_out": 251,
+   "total_s": 2.067
+  },
+  "q11/write_gone": {
+   "first_s": 0.904,
+   "model": "sonnet",
+   "text": "The biggest single-customer risk in water pumps, the largest product line (447.9 of 801.4 total revenue), is not available from the figures provided. No customer-level data was given and the filing notes did not load in time, so the filing's customer concentration and risk factor disclosures would be needed.",
+   "tokens_in": 1010,
+   "tokens_out": 93,
+   "total_s": 0.924
+  },
+  "q11/write_small": {
+   "first_s": 1.665,
+   "model": "haiku",
+   "text": "The only customer-level detail available is that one city water programme accounts for about a fifth of water pump revenue, roughly $89.6 million of the $447.9 million in 2025. Other customer concentrations and the filing's risk factor disclosures are not available, so the wider single-customer risk cannot be assessed.",
+   "tokens_in": 1040,
+   "tokens_out": 426,
+   "total_s": 2.023
+  },
+  "q11/write_small_gone": {
+   "first_s": 0.587,
+   "model": "haiku",
+   "text": "Veltrane Pumps' largest product line is water pumps ($447.9 million in 2025, about 56% of the $801.4 million total), but the figures provided contain no customer-level data, so the biggest single-customer risk cannot be determined. The filing's customer concentration or risk factor disclosures would be needed to answer this.",
+   "tokens_in": 1031,
+   "tokens_out": 107,
+   "total_s": 0.609
+  },
+  "q12/check_blind": {
+   "first_s": 0.601,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' total debt minus cash at the end of 2025 was $157.8 million.",
+   "tokens_in": 1126,
+   "tokens_out": 35,
+   "total_s": 0.635
+  },
+  "q12/check_chain": {
+   "first_s": 0.466,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' total debt minus cash at the end of 2025 was $157.8 million ($246.0 million of debt less $88.2 million of cash).",
+   "tokens_in": 1129,
+   "tokens_out": 73,
+   "total_s": 0.725
+  },
+  "q12/check_gone": {
+   "first_s": 1.19,
+   "model": "sonnet",
+   "text": "At the end of 2025, Veltrane Pumps' total debt minus cash was 157.8 (246.0 \u2212 88.2), in the filing table's units.",
+   "tokens_in": 1135,
+   "tokens_out": 171,
+   "total_s": 1.469
+  },
+  "q12/check_small": {
+   "first_s": 0.914,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' total debt minus cash at the end of 2025 was $157.8 million.",
+   "tokens_in": 1138,
+   "tokens_out": 123,
+   "total_s": 0.996
+  },
+  "q12/check_small_gone": {
+   "first_s": 0.843,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' total debt minus cash at the end of 2025 was 157.8 million.",
+   "tokens_in": 1103,
+   "tokens_out": 114,
+   "total_s": 1.023
+  },
+  "q12/notes_blind": {
+   "first_s": 0.681,
+   "model": "sonnet",
+   "text": "Debt increased to pay for a new casting line, which also drove the higher capital spending. Cash fell because the company built up valve stock after the fire.",
+   "tokens_in": 1017,
+   "tokens_out": 48,
+   "total_s": 0.713
+  },
+  "q12/notes_chain": {
+   "first_s": 0.713,
+   "model": "sonnet",
+   "text": "Debt increased to pay for a new casting line, which also drove the higher capital spending.\nCash fell because the company built up valve stock after the fire.",
+   "tokens_in": 1108,
+   "tokens_out": 49,
+   "total_s": 0.732
+  },
+  "q12/numbers": {
+   "first_s": 0.838,
+   "model": "sonnet",
+   "text": "Total debt | 210.0 | 246.0\nCash | 104.5 | 88.2\n\nFinding: At the end of 2025, total debt minus cash was 157.8 (246.0 \u2212 88.2), up from 105.5 in 2024.",
+   "tokens_in": 973,
+   "tokens_out": 81,
+   "total_s": 0.889
+  },
+  "q12/write_blind": {
+   "first_s": 0.732,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' total debt minus cash at the end of 2025 was $157.8 million (debt of $246.0 million less cash of $88.2 million).",
+   "tokens_in": 930,
+   "tokens_out": 55,
+   "total_s": 0.765
+  },
+  "q12/write_chain": {
+   "first_s": 0.93,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' total debt minus cash at the end of 2025 was $157.8 million ($246.0 million of debt less $88.2 million of cash).",
+   "tokens_in": 933,
+   "tokens_out": 134,
+   "total_s": 1.227
+  },
+  "q12/write_gone": {
+   "first_s": 1.857,
+   "model": "sonnet",
+   "text": "At the end of 2025, Veltrane Pumps' total debt minus cash was $157.8 million ($246.0 million \u2212 $88.2 million). This relies on the supplied finding's assignment of those figures to 2025, as the figures have no year labels and the notes did not answer in time to confirm it.",
+   "tokens_in": 896,
+   "tokens_out": 333,
+   "total_s": 2.329
+  },
+  "q12/write_small": {
+   "first_s": 1.14,
+   "model": "haiku",
+   "text": "Veltrane Pumps' total debt minus cash at the end of 2025 was $157.8 million ($246.0 million debt less $88.2 million cash), up from $105.5 million in 2024.",
+   "tokens_in": 953,
+   "tokens_out": 267,
+   "total_s": 1.329
+  },
+  "q12/write_small_gone": {
+   "first_s": 1.189,
+   "model": "haiku",
+   "text": "Veltrane Pumps' total debt minus cash at the end of 2025 was $157.8 million ($246.0 million debt less $88.2 million cash), up from $105.5 million in 2024.",
+   "tokens_in": 917,
+   "tokens_out": 337,
+   "total_s": 1.397
+  },
+  "q13/check_blind": {
+   "first_s": 0.725,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' gross profit was held down by higher prices for stainless steel castings, falling from 271.7 in 2024 to 268.5 in 2025 even though total revenue rose.",
+   "tokens_in": 1124,
+   "tokens_out": 66,
+   "total_s": 0.753
+  },
+  "q13/check_chain": {
+   "first_s": 0.792,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' gross profit, which slipped from 271.7 in 2024 to 268.5 in 2025, was held down by higher prices for stainless steel castings.",
+   "tokens_in": 1121,
+   "tokens_out": 60,
+   "total_s": 0.811
+  },
+  "q13/check_gone": {
+   "first_s": 1.185,
+   "model": "sonnet",
+   "text": "Gross profit slipped from 271.7 to 268.5 even though total revenue rose, but the cause can't be confirmed because the notes did not answer in time. The figure table alone does not show whether lower industrial valves revenue, higher costs or something else held it down.",
+   "tokens_in": 1148,
+   "tokens_out": 223,
+   "total_s": 1.601
+  },
+  "q13/check_small": {
+   "first_s": 0.753,
+   "model": "sonnet",
+   "text": "Gross profit was held down by higher prices for stainless steel castings, according to the notes, and fell from 271.7 in 2024 to 268.5 in 2025.",
+   "tokens_in": 1112,
+   "tokens_out": 55,
+   "total_s": 0.768
+  },
+  "q13/check_small_gone": {
+   "first_s": 1.855,
+   "model": "sonnet",
+   "text": "Gross profit fell 3.2 to 268.5 because implied cost of sales (revenue less gross profit) rose 28.3, more than revenue's 25.1 increase, taking gross margin from 35.0% to 33.5%. Why costs rose faster is not established: the notes were unavailable, and the figures give no segment margins to show whether the drop in industrial valve revenue played a part.",
+   "tokens_in": 1114,
+   "tokens_out": 379,
+   "total_s": 2.499
+  },
+  "q13/notes_blind": {
+   "first_s": 0.548,
+   "model": "sonnet",
+   "text": "Gross profit was held down by higher prices for stainless steel castings.",
+   "tokens_in": 1007,
+   "tokens_out": 24,
+   "total_s": 0.564
+  },
+  "q13/notes_chain": {
+   "first_s": 0.556,
+   "model": "sonnet",
+   "text": "Gross profit was held down by higher prices for stainless steel castings.",
+   "tokens_in": 1260,
+   "tokens_out": 24,
+   "total_s": 0.586
+  },
+  "q13/numbers": {
+   "first_s": 1.535,
+   "model": "sonnet",
+   "text": "Revenue, water pumps | 412.6 | 447.9\nRevenue, industrial valves | 265.3 | 231.8\nRevenue, service contracts | 98.4 | 121.7\nTotal revenue | 776.3 | 801.4\nGross profit | 271.7 | 268.5\nFinding: Gross profit fell 3.2 (271.7 to 268.5) although total revenue rose 25.1, so gross margin slipped from 35.0% to 33.5%; industrial valves revenue dropped 33.5 while water pumps (+35.3) and service contracts (+23.3) grew, but the figures give no cost of sales or margin by segment, so they do not show whether the valve decline or higher costs held gross profit down.",
+   "tokens_in": 963,
+   "tokens_out": 243,
+   "total_s": 1.56
+  },
+  "q13/write_blind": {
+   "first_s": 0.919,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' gross profit was held down by higher prices for stainless steel castings, according to the notes, and fell 3.2 (271.7 to 268.5) even though total revenue rose 25.1. The size of the castings price effect is not available.",
+   "tokens_in": 1061,
+   "tokens_out": 84,
+   "total_s": 0.949
+  },
+  "q13/write_chain": {
+   "first_s": 0.827,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' notes attribute the pressure on gross profit, which fell 3.2 from 271.7 to 268.5 despite higher total revenue, to higher prices for stainless steel castings. The size of that cost effect is not available.",
+   "tokens_in": 1059,
+   "tokens_out": 82,
+   "total_s": 0.843
+  },
+  "q13/write_gone": {
+   "first_s": 0.6,
+   "model": "sonnet",
+   "text": "Gross profit fell 3.2 to 268.5 although total revenue rose 25.1, with gross margin slipping from 35.0% to 33.5%. The cause is not available: the notes did not answer in time, and without cost of sales or segment margins the figures do not show whether the 33.5 drop in industrial valves revenue or higher costs held gross profit down.",
+   "tokens_in": 1048,
+   "tokens_out": 143,
+   "total_s": 1.597
+  },
+  "q13/write_small": {
+   "first_s": 1.12,
+   "model": "haiku",
+   "text": "The notes attribute the drop in gross profit, which fell 3.2 to 268.5, to higher prices for stainless steel castings. The figures do not break out cost of sales by segment, so the size of that cost effect is not available.",
+   "tokens_in": 1081,
+   "tokens_out": 280,
+   "total_s": 1.455
+  },
+  "q13/write_small_gone": {
+   "first_s": 1.274,
+   "model": "haiku",
+   "text": "Gross profit fell 3.2 to 268.5 and gross margin slipped from 35.0% to 33.5% even though revenue rose 25.1 to 801.4. The figures give no cost of sales or segment margins, so what drove the decline is not available.",
+   "tokens_in": 1069,
+   "tokens_out": 369,
+   "total_s": 1.567
+  },
+  "q14/check_blind": {
+   "first_s": 0.861,
+   "model": "sonnet",
+   "text": "Frozen meals shrank the most in 2025, with revenue down $35.6 million (about 6.6%), from $538.0 million to $502.4 million. Sales fell after the largest supermarket customer moved part of its range to its own label.",
+   "tokens_in": 1138,
+   "tokens_out": 168,
+   "total_s": 1.212
+  },
+  "q14/check_chain": {
+   "first_s": 1.672,
+   "model": "sonnet",
+   "text": "Frozen meals shrank the most in 2025, with revenue down about 6.6%. Sales fell after the largest supermarket customer moved part of its range to its own label.",
+   "tokens_in": 1131,
+   "tokens_out": 258,
+   "total_s": 1.935
+  },
+  "q14/check_gone": {
+   "first_s": 0.873,
+   "model": "sonnet",
+   "text": "Frozen meals shrank the most in 2025, with revenue down 35.6 (about 6.6%), from 538.0 to 502.4 (the figure table states no units). The reason is unavailable because the notes did not answer in time, which does not mean the filing gives no explanation.",
+   "tokens_in": 1122,
+   "tokens_out": 184,
+   "total_s": 1.342
+  },
+  "q14/check_small": {
+   "first_s": 0.875,
+   "model": "sonnet",
+   "text": "Frozen meals shrank the most, down 35.6 (about 6.6%) to 502.4 from 538.0. The notes attribute the decline to the largest supermarket customer moving part of its range to its own label.",
+   "tokens_in": 1125,
+   "tokens_out": 137,
+   "total_s": 1.161
+  },
+  "q14/check_small_gone": {
+   "first_s": 0.699,
+   "model": "sonnet",
+   "text": "Frozen meals shrank the most in 2025, falling $35.6 million (about 6.6%) from $538.0 million to $502.4 million. The available information does not say why.",
+   "tokens_in": 1098,
+   "tokens_out": 57,
+   "total_s": 0.716
+  },
+  "q14/notes_blind": {
+   "first_s": 0.591,
+   "model": "sonnet",
+   "text": "Frozen meal sales fell after the largest supermarket customer moved part of its range to its own label.",
+   "tokens_in": 1023,
+   "tokens_out": 33,
+   "total_s": 0.6
+  },
+  "q14/notes_chain": {
+   "first_s": 0.561,
+   "model": "sonnet",
+   "text": "Frozen meal sales fell after the largest supermarket customer moved part of its range to its own label.",
+   "tokens_in": 1197,
+   "tokens_out": 33,
+   "total_s": 0.576
+  },
+  "q14/numbers": {
+   "first_s": 1.256,
+   "model": "sonnet",
+   "text": "Revenue, frozen meals | 538.0 | 502.4\nRevenue, baked snacks | 304.7 | 356.2\nRevenue, ingredients | 142.9 | 139.5\nTotal revenue | 985.6 | 998.1\n\nFinding: Frozen meals shrank the most, down 35.6 (about 6.6%), compared with ingredients down 3.4 (about 2.4%), while baked snacks grew 51.5; the figures provided do not say why frozen meals declined.",
+   "tokens_in": 972,
+   "tokens_out": 165,
+   "total_s": 1.278
+  },
+  "q14/write_blind": {
+   "first_s": 1.422,
+   "model": "sonnet",
+   "text": "Frozen meals shrank the most in 2025, with revenue down $35.6 million (about 6.6%), from $538.0 million to $502.4 million. According to the notes, sales fell after the largest supermarket customer moved part of its range to its own label.",
+   "tokens_in": 998,
+   "tokens_out": 249,
+   "total_s": 1.803
+  },
+  "q14/write_chain": {
+   "first_s": 1.377,
+   "model": "sonnet",
+   "text": "Frozen meals shrank the most in 2025, down $35.6 million (about 6.6%) from $538.0 million to $502.4 million. Sales fell after the largest supermarket customer moved part of its range to its own label.",
+   "tokens_in": 997,
+   "tokens_out": 239,
+   "total_s": 1.695
+  },
+  "q14/write_gone": {
+   "first_s": 1.559,
+   "model": "sonnet",
+   "text": "Frozen meals shrank the most in 2025, with revenue down $35.6 million (about 6.6%), from $538.0 million to $502.4 million. The reason is not available because the notes did not answer in time, so this does not mean the filing gives no explanation.",
+   "tokens_in": 975,
+   "tokens_out": 278,
+   "total_s": 2.043
+  },
+  "q14/write_small": {
+   "first_s": 1.068,
+   "model": "haiku",
+   "text": "Frozen meals shrank the most, down 35.6 (about 6.6%) to 502.4 from 538.0. The notes attribute the decline to the largest supermarket customer moving part of its range to its own label.",
+   "tokens_in": 1018,
+   "tokens_out": 213,
+   "total_s": 1.132
+  },
+  "q14/write_small_gone": {
+   "first_s": 0.801,
+   "model": "haiku",
+   "text": "Frozen meals shrank the most, falling $35.6 million (about 6.6%) from $538.0 million to $502.4 million. The figures provided do not say why frozen meals declined.",
+   "tokens_in": 997,
+   "tokens_out": 191,
+   "total_s": 1.013
+  },
+  "q15/check_blind": {
+   "first_s": 0.513,
+   "model": "sonnet",
+   "text": "Oskerry Foods' net income in 2025 was $36.7 million.",
+   "tokens_in": 1121,
+   "tokens_out": 49,
+   "total_s": 0.647
+  },
+  "q15/check_chain": {
+   "first_s": 0.595,
+   "model": "sonnet",
+   "text": "Oskerry Foods' net income in 2025 was 36.7 million.",
+   "tokens_in": 1133,
+   "tokens_out": 26,
+   "total_s": 0.607
+  },
+  "q15/check_gone": {
+   "first_s": 0.585,
+   "model": "sonnet",
+   "text": "Oskerry Foods' net income in 2025 was $36.7 million.",
+   "tokens_in": 1052,
+   "tokens_out": 26,
+   "total_s": 0.594
+  },
+  "q15/check_small": {
+   "first_s": 0.546,
+   "model": "sonnet",
+   "text": "Oskerry Foods' net income in 2025 was $36.7 million.",
+   "tokens_in": 1095,
+   "tokens_out": 26,
+   "total_s": 0.57
+  },
+  "q15/check_small_gone": {
+   "first_s": 0.568,
+   "model": "sonnet",
+   "text": "Oskerry Foods' net income in 2025 was $36.7 million.",
+   "tokens_in": 1091,
+   "tokens_out": 26,
+   "total_s": 0.596
+  },
+  "q15/notes_blind": {
+   "first_s": 0.515,
+   "model": "sonnet",
+   "text": "NONE",
+   "tokens_in": 1016,
+   "tokens_out": 5,
+   "total_s": 0.53
+  },
+  "q15/notes_chain": {
+   "first_s": 1.098,
+   "model": "sonnet",
+   "text": "Gross profit fell mainly because of a poor potato harvest and higher energy prices.\nA product recall in October cost 4.2 million, booked in operating expenses.",
+   "tokens_in": 1115,
+   "tokens_out": 170,
+   "total_s": 1.362
+  },
+  "q15/numbers": {
+   "first_s": 0.835,
+   "model": "sonnet",
+   "text": "Net income | 44.1 | 36.7\n\nFinding: Oskerry Foods' net income in 2025 was 36.7, down from 44.1 in 2024 (a decrease of 7.4, about 16.8%). The figures as provided do not state the currency or unit.",
+   "tokens_in": 964,
+   "tokens_out": 89,
+   "total_s": 0.857
+  },
+  "q15/write_blind": {
+   "first_s": 2.021,
+   "model": "sonnet",
+   "text": "Oskerry Foods' 2025 net income cannot be confirmed: the figures show $44.1 million and $36.7 million without year labels. An earlier finding assigns $36.7 million to 2025, but filings usually list the latest year first, which would make it $44.1 million, so the column headings need checking.",
+   "tokens_in": 886,
+   "tokens_out": 379,
+   "total_s": 2.534
+  },
+  "q15/write_chain": {
+   "first_s": 2.523,
+   "model": "sonnet",
+   "text": "Oskerry Foods' net income in 2025 was $36.7 million, based on the supplied finding. The figures row has no year labels, so I could not independently confirm which value belongs to 2025.",
+   "tokens_in": 935,
+   "tokens_out": 394,
+   "total_s": 2.893
+  },
+  "q15/write_gone": {
+   "first_s": 0.739,
+   "model": "sonnet",
+   "text": "Oskerry Foods' net income in 2025 was $36.7 million.",
+   "tokens_in": 894,
+   "tokens_out": 88,
+   "total_s": 0.862
+  },
+  "q15/write_small": {
+   "first_s": 1.097,
+   "model": "haiku",
+   "text": "Oskerry Foods' net income in 2025 was $36.7 million.",
+   "tokens_in": 957,
+   "tokens_out": 222,
+   "total_s": 1.188
+  },
+  "q15/write_small_gone": {
+   "first_s": 1.817,
+   "model": "haiku",
+   "text": "Oskerry Foods' net income in 2025 was $36.7 million. The figures provided do not label the year columns, so this relies on the stated finding that 36.7 is the 2025 value.",
+   "tokens_in": 915,
+   "tokens_out": 427,
+   "total_s": 2.07
+  },
+  "q16/check_blind": {
+   "first_s": 1.213,
+   "model": "sonnet",
+   "text": "Oskerry Foods' baked snack revenue grew about 16.9% in 2025. The increase came with the March 2025 purchase of a cracker maker, so it should not be read as purely organic growth.",
+   "tokens_in": 1154,
+   "tokens_out": 175,
+   "total_s": 1.581
+  },
+  "q16/check_chain": {
+   "first_s": 1.108,
+   "model": "sonnet",
+   "text": "Oskerry Foods' baked snack revenue grew about 16.9% in 2025. The growth reflects in part the March 2025 purchase of a cracker maker, but the notes do not quantify its contribution.",
+   "tokens_in": 1154,
+   "tokens_out": 180,
+   "total_s": 1.562
+  },
+  "q16/check_gone": {
+   "first_s": 0.762,
+   "model": "sonnet",
+   "text": "Oskerry Foods' baked snack revenue grew by about 16.9% in 2025.",
+   "tokens_in": 1070,
+   "tokens_out": 82,
+   "total_s": 0.792
+  },
+  "q16/check_small": {
+   "first_s": 0.758,
+   "model": "sonnet",
+   "text": "Oskerry Foods' baked snack revenue grew 16.9% in 2025. The increase came with the purchase of a cracker maker during the year, though the notes don't say how much of the growth it contributed.",
+   "tokens_in": 1140,
+   "tokens_out": 146,
+   "total_s": 1.135
+  },
+  "q16/check_small_gone": {
+   "first_s": 0.767,
+   "model": "sonnet",
+   "text": "Oskerry Foods' baked snack revenue grew about 16.9% in 2025.",
+   "tokens_in": 1090,
+   "tokens_out": 79,
+   "total_s": 0.879
+  },
+  "q16/notes_blind": {
+   "first_s": 1.113,
+   "model": "sonnet",
+   "text": "Baked snack sales rose with the purchase of a cracker maker in March 2025.",
+   "tokens_in": 1026,
+   "tokens_out": 29,
+   "total_s": 1.175
+  },
+  "q16/notes_chain": {
+   "first_s": 0.585,
+   "model": "sonnet",
+   "text": "Baked snack sales rose with the purchase of a cracker maker in March 2025.",
+   "tokens_in": 1112,
+   "tokens_out": 29,
+   "total_s": 0.608
+  },
+  "q16/numbers": {
+   "first_s": 0.773,
+   "model": "sonnet",
+   "text": "Revenue, baked snacks | 304.7 | 356.2\nFinding: Baked snack revenue grew by 51.5, from 304.7 in 2024 to 356.2 in 2025, an increase of about 16.9%.",
+   "tokens_in": 975,
+   "tokens_out": 77,
+   "total_s": 0.78
+  },
+  "q16/write_blind": {
+   "first_s": 1.023,
+   "model": "sonnet",
+   "text": "Oskerry Foods' baked snack revenue grew about 16.9% in 2025, from $304.7 million to $356.2 million. The filing notes that sales rose with the March 2025 purchase of a cracker maker, so the increase should not be read as purely organic; the organic growth figure is not available.",
+   "tokens_in": 908,
+   "tokens_out": 99,
+   "total_s": 1.035
+  },
+  "q16/write_chain": {
+   "first_s": 0.883,
+   "model": "sonnet",
+   "text": "Oskerry Foods' baked snack revenue grew about 16.9% in 2025, from $304.7 million to $356.2 million. The filing notes that sales rose with the purchase of a cracker maker in March 2025, but the acquisition's contribution is not available, so organic growth cannot be determined.",
+   "tokens_in": 906,
+   "tokens_out": 100,
+   "total_s": 0.9
+  },
+  "q16/write_gone": {
+   "first_s": 0.585,
+   "model": "sonnet",
+   "text": "Oskerry Foods' baked snack revenue grew by about 16.9% in 2025.",
+   "tokens_in": 892,
+   "tokens_out": 32,
+   "total_s": 0.603
+  },
+  "q16/write_small": {
+   "first_s": 0.692,
+   "model": "haiku",
+   "text": "Baked snack revenue grew 16.9% in 2025, from $304.7 million to $356.2 million ($51.5 million increase). The notes say the increase was helped by a cracker maker acquired in March 2025, but they don't give that business's separate contribution.",
+   "tokens_in": 928,
+   "tokens_out": 175,
+   "total_s": 1.103
+  },
+  "q16/write_small_gone": {
+   "first_s": 0.777,
+   "model": "haiku",
+   "text": "Baked snack revenue grew about 16.9% in 2025, rising from $304.7 million to $356.2 million, an increase of $51.5 million.",
+   "tokens_in": 913,
+   "tokens_out": 152,
+   "total_s": 0.929
+  },
+  "q17/check_blind": {
+   "first_s": 0.658,
+   "model": "sonnet",
+   "text": "Oskerry Foods' total debt fell from $388.5 million in 2024 to $351.0 million in 2025. The company reduced it using money from the sale of a cold store.",
+   "tokens_in": 1095,
+   "tokens_out": 58,
+   "total_s": 0.668
+  },
+  "q17/check_chain": {
+   "first_s": 0.909,
+   "model": "sonnet",
+   "text": "Oskerry Foods' debt fell by $37.5 million, from $388.5 million in 2024 to $351.0 million in 2025, and the notes say it was reduced using money from the sale of a cold store. The notes do not give the sale proceeds or how much of the reduction they account for.",
+   "tokens_in": 1120,
+   "tokens_out": 94,
+   "total_s": 0.932
+  },
+  "q17/check_gone": {
+   "first_s": 0.831,
+   "model": "sonnet",
+   "text": "Oskerry Foods' total debt fell from $388.5 million in 2024 to $351.0 million in 2025, but the reason can't be determined from the available information. The filing notes weren't retrieved in time, and the figures don't show repayments or new borrowing.",
+   "tokens_in": 1101,
+   "tokens_out": 86,
+   "total_s": 0.852
+  },
+  "q17/check_small": {
+   "first_s": 0.672,
+   "model": "sonnet",
+   "text": "Total debt fell from $388.5 million to $351.0 million because Oskerry Foods used the money from the sale of a cold store to reduce it.",
+   "tokens_in": 1129,
+   "tokens_out": 49,
+   "total_s": 0.69
+  },
+  "q17/check_small_gone": {
+   "first_s": 1.176,
+   "model": "sonnet",
+   "text": "Oskerry Foods' total debt fell by $37.5 million, from $388.5 million in 2024 to $351.0 million in 2025, but the figure table doesn't show why. The filing notes, which might explain it, could not be retrieved in time.",
+   "tokens_in": 1102,
+   "tokens_out": 220,
+   "total_s": 1.624
+  },
+  "q17/notes_blind": {
+   "first_s": 0.529,
+   "model": "sonnet",
+   "text": "Debt was reduced using the money from the sale of a cold store.",
+   "tokens_in": 1015,
+   "tokens_out": 22,
+   "total_s": 0.547
+  },
+  "q17/notes_chain": {
+   "first_s": 0.582,
+   "model": "sonnet",
+   "text": "Debt was reduced using the money from the sale of a cold store.",
+   "tokens_in": 1212,
+   "tokens_out": 22,
+   "total_s": 0.603
+  },
+  "q17/numbers": {
+   "first_s": 1.426,
+   "model": "sonnet",
+   "text": "Total debt | 388.5 | 351.0\nCash | 59.8 | 72.4\nNet income | 44.1 | 36.7\nOperating income | 74.6 | 63.3\nCapital spending | 46.2 | 33.8\nFinding: Total debt fell by 37.5 while cash rose by 12.6 and capital spending fell by 12.4, which may have freed cash for repayment even though net income fell by 7.4, but these rows do not show why debt went down, as there are no figures for repayments, new borrowing, operating cash flow, dividends or other financing.",
+   "tokens_in": 964,
+   "tokens_out": 189,
+   "total_s": 1.44
+  },
+  "q17/write_blind": {
+   "first_s": 1.494,
+   "model": "sonnet",
+   "text": "Oskerry Foods' total debt fell by $37.5 million, from $388.5 million to $351.0 million, because the company used money from the sale of a cold store to reduce it.",
+   "tokens_in": 1003,
+   "tokens_out": 270,
+   "total_s": 1.736
+  },
+  "q17/write_chain": {
+   "first_s": 1.707,
+   "model": "sonnet",
+   "text": "Oskerry Foods' debt fell by $37.5 million, from $388.5 million to $351.0 million, and the notes say it was reduced using money from the sale of a cold store. The sale proceeds, and how much of the reduction they account for, are not available.",
+   "tokens_in": 1001,
+   "tokens_out": 290,
+   "total_s": 2.087
+  },
+  "q17/write_gone": {
+   "first_s": 2.512,
+   "model": "sonnet",
+   "text": "The reason Oskerry Foods' total debt fell from $388.5 million to $351.0 million is not available: the notes did not answer in time, and the figures do not include repayments, new borrowing or cash flows that would explain it.",
+   "tokens_in": 992,
+   "tokens_out": 421,
+   "total_s": 2.947
+  },
+  "q17/write_small": {
+   "first_s": 0.706,
+   "model": "haiku",
+   "text": "Oskerry Foods' total debt fell by $37.5 million, from $388.5 million to $351.0 million, and the company's notes say it used proceeds from the sale of a cold store to reduce debt. The figures don't show repayment amounts, so the size of that sale isn't available.",
+   "tokens_in": 1022,
+   "tokens_out": 201,
+   "total_s": 1.047
+  },
+  "q17/write_small_gone": {
+   "first_s": 2.36,
+   "model": "haiku",
+   "text": "The provided figures don't show why Oskerry Foods' debt fell by $37.5 million (from $388.5 million to $351.0 million). Repayment, new borrowing, operating cash flow, and other financing data are not available.",
+   "tokens_in": 1014,
+   "tokens_out": 617,
+   "total_s": 2.61
+  },
+  "q18/check_blind": {
+   "first_s": 0.576,
+   "model": "sonnet",
+   "text": "Oskerry Foods' operating margin in 2025 was 6.3% of total revenue.",
+   "tokens_in": 1111,
+   "tokens_out": 63,
+   "total_s": 0.73
+  },
+  "q18/check_chain": {
+   "first_s": 0.578,
+   "model": "sonnet",
+   "text": "Oskerry Foods' operating margin in 2025 was 6.3% of total revenue.",
+   "tokens_in": 1125,
+   "tokens_out": 32,
+   "total_s": 0.588
+  },
+  "q18/check_gone": {
+   "first_s": 0.813,
+   "model": "sonnet",
+   "text": "Oskerry Foods' operating margin in 2025 was 6.3% of total revenue.",
+   "tokens_in": 1083,
+   "tokens_out": 110,
+   "total_s": 0.959
+  },
+  "q18/check_small": {
+   "first_s": 0.746,
+   "model": "sonnet",
+   "text": "Oskerry Foods' operating margin in 2025 was about 6.3% of total revenue.",
+   "tokens_in": 1168,
+   "tokens_out": 91,
+   "total_s": 0.917
+  },
+  "q18/check_small_gone": {
+   "first_s": 0.649,
+   "model": "sonnet",
+   "text": "Oskerry Foods' operating margin in 2025 was about 6.3% of total revenue.",
+   "tokens_in": 1123,
+   "tokens_out": 75,
+   "total_s": 0.79
+  },
+  "q18/notes_blind": {
+   "first_s": 0.653,
+   "model": "sonnet",
+   "text": "Gross profit fell mainly because of a poor potato harvest and higher energy prices. A product recall in October cost 4.2 million, booked in operating expenses.",
+   "tokens_in": 1026,
+   "tokens_out": 54,
+   "total_s": 0.66
+  },
+  "q18/notes_chain": {
+   "first_s": 0.648,
+   "model": "sonnet",
+   "text": "Gross profit fell mainly because of a poor potato harvest and higher energy prices.\nA product recall in October cost 4.2 million, booked in operating expenses.",
+   "tokens_in": 1131,
+   "tokens_out": 55,
+   "total_s": 0.705
+  },
+  "q18/numbers": {
+   "first_s": 0.933,
+   "model": "sonnet",
+   "text": "Total revenue | 985.6 | 998.1\nOperating income | 74.6 | 63.3\nFinding: Operating margin in 2025 was 6.3% of total revenue (63.3 / 998.1), down from 7.6% in 2024 (74.6 / 985.6).",
+   "tokens_in": 975,
+   "tokens_out": 94,
+   "total_s": 1.025
+  },
+  "q18/write_blind": {
+   "first_s": 0.547,
+   "model": "sonnet",
+   "text": "Oskerry Foods' operating margin in 2025 was 6.3% of total revenue.",
+   "tokens_in": 950,
+   "tokens_out": 32,
+   "total_s": 0.583
+  },
+  "q18/write_chain": {
+   "first_s": 0.658,
+   "model": "sonnet",
+   "text": "Oskerry Foods' operating margin in 2025 was 6.3% of total revenue (63.3 / 998.1).",
+   "tokens_in": 953,
+   "tokens_out": 42,
+   "total_s": 0.676
+  },
+  "q18/write_gone": {
+   "first_s": 0.634,
+   "model": "sonnet",
+   "text": "Oskerry Foods' operating margin in 2025 was 6.3% of total revenue (63.3 / 998.1).",
+   "tokens_in": 909,
+   "tokens_out": 42,
+   "total_s": 0.653
+  },
+  "q18/write_small": {
+   "first_s": 1.61,
+   "model": "haiku",
+   "text": "Oskerry Foods' 2025 operating margin was about 6.3% (63.3 / 998.1), down from about 7.6% in 2024 (74.6 / 985.6). The figures provided don't label which column is which year, so this mapping follows the given finding.",
+   "tokens_in": 973,
+   "tokens_out": 434,
+   "total_s": 1.951
+  },
+  "q18/write_small_gone": {
+   "first_s": 1.189,
+   "model": "haiku",
+   "text": "Oskerry Foods' 2025 operating margin was about 6.3% of total revenue ($63.3M operating income on $998.1M revenue). This assumes the second column holds 2025 figures, as the provided finding does, since the column headers are not given.",
+   "tokens_in": 929,
+   "tokens_out": 303,
+   "total_s": 1.517
+  },
+  "q19/check_blind": {
+   "first_s": 1.517,
+   "model": "sonnet",
+   "text": "Gross profit fell by $16.8 million, as cost of sales rose by more than revenue did. The notes attribute the fall mainly to a poor potato harvest and higher energy prices.",
+   "tokens_in": 1152,
+   "tokens_out": 253,
+   "total_s": 1.857
+  },
+  "q19/check_chain": {
+   "first_s": 1.43,
+   "model": "sonnet",
+   "text": "Gross profit fell by $16.8 million (6.8%) in 2025, which the notes attribute mainly to a poor potato harvest and higher energy prices.",
+   "tokens_in": 1159,
+   "tokens_out": 218,
+   "total_s": 1.644
+  },
+  "q19/check_gone": {
+   "first_s": 1.124,
+   "model": "sonnet",
+   "text": "Gross profit fell by $16.8 million because implied cost of sales rose $29.3 million, outpacing a $12.5 million increase in revenue. The reason costs rose faster than sales isn't available, because the filing notes weren't received in time and the figures alone don't establish it.",
+   "tokens_in": 1190,
+   "tokens_out": 226,
+   "total_s": 1.63
+  },
+  "q19/check_small": {
+   "first_s": 1.287,
+   "model": "sonnet",
+   "text": "Gross profit fell by 16.8, from 246.4 in 2024 to 229.6 in 2025. The fall was mainly due to a poor potato harvest and higher energy prices.",
+   "tokens_in": 1174,
+   "tokens_out": 192,
+   "total_s": 1.628
+  },
+  "q19/check_small_gone": {
+   "first_s": 1.452,
+   "model": "sonnet",
+   "text": "Gross profit fell by 16.8 because the implied cost of sales rose by more than revenue did, reducing gross margin. The underlying reason for the higher cost is not established, as the figure table does not explain it and the filing notes did not answer in time.",
+   "tokens_in": 1162,
+   "tokens_out": 274,
+   "total_s": 1.852
+  },
+  "q19/notes_blind": {
+   "first_s": 0.72,
+   "model": "sonnet",
+   "text": "Gross profit fell mainly because of a poor potato harvest and higher energy prices.",
+   "tokens_in": 1036,
+   "tokens_out": 68,
+   "total_s": 0.856
+  },
+  "q19/notes_chain": {
+   "first_s": 0.584,
+   "model": "sonnet",
+   "text": "Gross profit fell mainly because of a poor potato harvest and higher energy prices.",
+   "tokens_in": 1314,
+   "tokens_out": 30,
+   "total_s": 0.598
+  },
+  "q19/numbers": {
+   "first_s": 1.403,
+   "model": "sonnet",
+   "text": "Revenue, frozen meals | 538.0 | 502.4\nRevenue, baked snacks | 304.7 | 356.2\nRevenue, ingredients | 142.9 | 139.5\nTotal revenue | 985.6 | 998.1\nGross profit | 246.4 | 229.6\n\nFinding: Gross profit fell by 16.8 (6.8%) even though revenue rose 12.5, because implied cost of sales (revenue less gross profit) rose 29.3, from 739.2 to 768.5, cutting gross margin from 25.0% to 23.0%; sales also shifted from frozen meals (down 35.6) to baked snacks (up 51.5), but these figures give no cost or margin by segment, so they do not show whether that shift, input costs, pricing or something else caused the margin decline.",
+   "tokens_in": 984,
+   "tokens_out": 445,
+   "total_s": 2.653
+  },
+  "q19/write_blind": {
+   "first_s": 1.173,
+   "model": "sonnet",
+   "text": "Gross profit fell by $16.8 million (6.8%) as implied cost of sales rose $29.3 million, outpacing the $12.5 million increase in revenue. The notes attribute the fall mainly to a poor potato harvest and higher energy prices.",
+   "tokens_in": 1110,
+   "tokens_out": 231,
+   "total_s": 1.586
+  },
+  "q19/write_chain": {
+   "first_s": 1.516,
+   "model": "sonnet",
+   "text": "Gross profit fell by $16.8 million (6.8%), which the notes attribute mainly to a poor potato harvest and higher energy prices. The figures show that implied cost of sales rose faster than revenue, but they do not by themselves confirm those causes or show how much each contributed.",
+   "tokens_in": 1113,
+   "tokens_out": 266,
+   "total_s": 1.984
+  },
+  "q19/write_gone": {
+   "first_s": 1.122,
+   "model": "sonnet",
+   "text": "Gross profit fell by $16.8 million (6.8%) despite $12.5 million higher revenue, because implied cost of sales rose $29.3 million, cutting gross margin from 25.0% to 23.0%. The underlying cause of that margin decline is not available: the notes were not received in time, and the figures do not show whether the sales shift from frozen meals to baked snacks, input costs, pricing or something else drove it.",
+   "tokens_in": 1094,
+   "tokens_out": 139,
+   "total_s": 1.132
+  },
+  "q19/write_small": {
+   "first_s": 2.036,
+   "model": "haiku",
+   "text": "Gross profit fell 16.8 (about 6.8%), from 246.4 to 229.6, while revenue rose 12.5 to 998.1. The company attributes the decline mainly to a poor potato harvest and higher energy prices, but the figures provided give no cost or margin by segment, so I can't verify that explanation.",
+   "tokens_in": 1131,
+   "tokens_out": 581,
+   "total_s": 2.383
+  },
+  "q19/write_small_gone": {
+   "first_s": 2.576,
+   "model": "haiku",
+   "text": "Gross profit fell 16.8, from 246.4 to 229.6, even though revenue rose 12.5, because implied cost of sales rose 29.3 and gross margin fell from 25.0% to 23.0%. The reason for the margin decline is not available: the figures give no cost or margin by segment, and the notes did not answer in time.",
+   "tokens_in": 1116,
+   "tokens_out": 760,
+   "total_s": 2.874
+  },
+  "q2/check_blind": {
+   "first_s": 2.1,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' total revenue in 2025 was 801.4 (currency and unit not specified in the figures provided).",
+   "tokens_in": 1051,
+   "tokens_out": 343,
+   "total_s": 2.304
+  },
+  "q2/check_chain": {
+   "first_s": 1.695,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' total revenue in 2025 was 801.4, as reported in the figure table, which does not specify a currency or unit.",
+   "tokens_in": 1051,
+   "tokens_out": 245,
+   "total_s": 1.971
+  },
+  "q2/check_gone": {
+   "first_s": 0.614,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' total revenue in 2025 was $801.4 million.",
+   "tokens_in": 1062,
+   "tokens_out": 29,
+   "total_s": 0.64
+  },
+  "q2/check_small": {
+   "first_s": 0.576,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' total revenue in 2025 was $801.4 million.",
+   "tokens_in": 1104,
+   "tokens_out": 29,
+   "total_s": 0.604
+  },
+  "q2/check_small_gone": {
+   "first_s": 0.883,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' total revenue in 2025 was 801.4; the figure table does not state the currency or scale.",
+   "tokens_in": 1121,
+   "tokens_out": 122,
+   "total_s": 1.119
+  },
+  "q2/notes_blind": {
+   "first_s": 0.508,
+   "model": "sonnet",
+   "text": "NONE",
+   "tokens_in": 1011,
+   "tokens_out": 5,
+   "total_s": 0.52
+  },
+  "q2/notes_chain": {
+   "first_s": 0.482,
+   "model": "sonnet",
+   "text": "NONE",
+   "tokens_in": 1093,
+   "tokens_out": 5,
+   "total_s": 0.507
+  },
+  "q2/numbers": {
+   "first_s": 0.773,
+   "model": "sonnet",
+   "text": "Total revenue | 776.3 | 801.4\n\nFinding: Veltrane Pumps' total revenue in 2025 was 801.4, up from 776.3 in 2024 (units are not stated in the figures provided).",
+   "tokens_in": 967,
+   "tokens_out": 73,
+   "total_s": 0.788
+  },
+  "q2/write_blind": {
+   "first_s": 0.552,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' total revenue in 2025 was $801.4 million.",
+   "tokens_in": 874,
+   "tokens_out": 29,
+   "total_s": 0.577
+  },
+  "q2/write_chain": {
+   "first_s": 0.572,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' total revenue in 2025 was $801.4 million.",
+   "tokens_in": 873,
+   "tokens_out": 29,
+   "total_s": 0.584
+  },
+  "q2/write_gone": {
+   "first_s": 0.582,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' total revenue in 2025 was $801.4 million.",
+   "tokens_in": 881,
+   "tokens_out": 29,
+   "total_s": 0.623
+  },
+  "q2/write_small": {
+   "first_s": 1.367,
+   "model": "haiku",
+   "text": "Veltrane Pumps' total revenue in 2025 was $801.4 million, up from $776.3 million in 2024. The provided figures don't label the columns by year, so this relies on the stated finding that 801.4 is the 2025 value.",
+   "tokens_in": 895,
+   "tokens_out": 345,
+   "total_s": 1.677
+  },
+  "q2/write_small_gone": {
+   "first_s": 0.654,
+   "model": "haiku",
+   "text": "Veltrane Pumps' total revenue in 2025 was 801.4 (units not stated in the figures provided), up from 776.3 in 2024. The notes did not address units, so the currency and scale (e.g., $ millions) cannot be confirmed from the data given.",
+   "tokens_in": 901,
+   "tokens_out": 89,
+   "total_s": 0.667
+  },
+  "q20/check_blind": {
+   "first_s": 0.53,
+   "model": "sonnet",
+   "text": "Oskerry Foods held $72.4 million in cash at the end of 2025.",
+   "tokens_in": 1074,
+   "tokens_out": 28,
+   "total_s": 0.541
+  },
+  "q20/check_chain": {
+   "first_s": 0.547,
+   "model": "sonnet",
+   "text": "Oskerry Foods held $72.4 million in cash at the end of 2025.",
+   "tokens_in": 1072,
+   "tokens_out": 28,
+   "total_s": 0.562
+  },
+  "q20/check_gone": {
+   "first_s": 0.532,
+   "model": "sonnet",
+   "text": "Oskerry Foods held $72.4 million in cash at the end of 2025.",
+   "tokens_in": 1062,
+   "tokens_out": 28,
+   "total_s": 0.562
+  },
+  "q20/check_small": {
+   "first_s": 0.584,
+   "model": "sonnet",
+   "text": "Oskerry Foods held $72.4 million in cash at the end of 2025.",
+   "tokens_in": 1114,
+   "tokens_out": 28,
+   "total_s": 0.617
+  },
+  "q20/check_small_gone": {
+   "first_s": 0.693,
+   "model": "sonnet",
+   "text": "Oskerry Foods held 72.4 of cash at the end of 2025; the figure table does not state the currency or units.",
+   "tokens_in": 1110,
+   "tokens_out": 40,
+   "total_s": 0.712
+  },
+  "q20/notes_blind": {
+   "first_s": 1.113,
+   "model": "sonnet",
+   "text": "Cash rose mostly from lower stock of frozen vegetables.",
+   "tokens_in": 1020,
+   "tokens_out": 152,
+   "total_s": 1.229
+  },
+  "q20/notes_chain": {
+   "first_s": 0.569,
+   "model": "sonnet",
+   "text": "Cash rose mostly from lower stock of frozen vegetables.",
+   "tokens_in": 1105,
+   "tokens_out": 24,
+   "total_s": 0.606
+  },
+  "q20/numbers": {
+   "first_s": 0.711,
+   "model": "sonnet",
+   "text": "Cash | 59.8 | 72.4\n\nFinding: Oskerry Foods held 72.4 in cash at the end of 2025, up 12.6 from 59.8 in 2024 (the figures provided do not state the units).",
+   "tokens_in": 970,
+   "tokens_out": 75,
+   "total_s": 0.721
+  },
+  "q20/write_blind": {
+   "first_s": 0.593,
+   "model": "sonnet",
+   "text": "Oskerry Foods held $72.4 million in cash at the end of 2025.",
+   "tokens_in": 896,
+   "tokens_out": 28,
+   "total_s": 0.606
+  },
+  "q20/write_chain": {
+   "first_s": 0.852,
+   "model": "sonnet",
+   "text": "Oskerry Foods held $72.4 million in cash at the end of 2025.",
+   "tokens_in": 895,
+   "tokens_out": 99,
+   "total_s": 0.962
+  },
+  "q20/write_gone": {
+   "first_s": 0.584,
+   "model": "sonnet",
+   "text": "Oskerry Foods held $72.4 million in cash at the end of 2025.",
+   "tokens_in": 885,
+   "tokens_out": 28,
+   "total_s": 0.61
+  },
+  "q20/write_small": {
+   "first_s": 0.826,
+   "model": "haiku",
+   "text": "Oskerry Foods held $72.4 million in cash at the end of 2025, up from $59.8 million at the end of 2024. The notes attribute the increase mostly to lower stock of frozen vegetables.",
+   "tokens_in": 916,
+   "tokens_out": 192,
+   "total_s": 1.077
+  },
+  "q20/write_small_gone": {
+   "first_s": 0.554,
+   "model": "haiku",
+   "text": "Oskerry Foods held $72.4 million in cash at the end of 2025, up $12.6 million from $59.8 million in 2024. The source figures do not state units, so the $ million denomination is assumed from the system instructions.",
+   "tokens_in": 907,
+   "tokens_out": 75,
+   "total_s": 0.565
+  },
+  "q21/check_blind": {
+   "first_s": 0.833,
+   "model": "sonnet",
+   "text": "Baked snacks was the only product line that grew in 2025, with revenue up $51.5 million (about 16.9%), from $304.7 million to $356.2 million. The notes attribute the rise in baked snack sales to the purchase of a cracker maker in March 2025.",
+   "tokens_in": 1144,
+   "tokens_out": 159,
+   "total_s": 1.206
+  },
+  "q21/check_chain": {
+   "first_s": 0.768,
+   "model": "sonnet",
+   "text": "Baked snacks grew in 2025, with revenue up $51.5 million (about 16.9%), from $304.7 million to $356.2 million. The filing's notes attribute the rise to the purchase of a cracker maker in March 2025.",
+   "tokens_in": 1138,
+   "tokens_out": 79,
+   "total_s": 0.791
+  },
+  "q21/check_gone": {
+   "first_s": 0.829,
+   "model": "sonnet",
+   "text": "Baked snacks was the only product line that grew in 2025, with revenue up 51.5 (about 16.9%), from 304.7 to 356.2. The cause of that growth can't be determined from the available information.",
+   "tokens_in": 1122,
+   "tokens_out": 68,
+   "total_s": 0.857
+  },
+  "q21/check_small": {
+   "first_s": 1.039,
+   "model": "sonnet",
+   "text": "Baked snacks was the only product line to grow in 2025, rising 51.5 million (about 16.9%) from 304.7 million to 356.2 million. The notes link the increase to the company's purchase of a cracker maker in March 2025.",
+   "tokens_in": 1138,
+   "tokens_out": 169,
+   "total_s": 1.345
+  },
+  "q21/check_small_gone": {
+   "first_s": 1.146,
+   "model": "sonnet",
+   "text": "Baked snacks was the product line that grew in 2025, with revenue up 51.5 (about 16.9%), from 304.7 to 356.2. The cause can't be stated because the filing notes did not answer in time.",
+   "tokens_in": 1163,
+   "tokens_out": 190,
+   "total_s": 1.559
+  },
+  "q21/notes_blind": {
+   "first_s": 0.56,
+   "model": "sonnet",
+   "text": "Baked snack sales rose with the purchase of a cracker maker in March 2025.",
+   "tokens_in": 1027,
+   "tokens_out": 29,
+   "total_s": 0.576
+  },
+  "q21/notes_chain": {
+   "first_s": 0.58,
+   "model": "sonnet",
+   "text": "Baked snack sales rose with the purchase of a cracker maker in March 2025.",
+   "tokens_in": 1241,
+   "tokens_out": 29,
+   "total_s": 0.595
+  },
+  "q21/numbers": {
+   "first_s": 1.351,
+   "model": "sonnet",
+   "text": "Revenue, frozen meals | 538.0 | 502.4\nRevenue, baked snacks | 304.7 | 356.2\nRevenue, ingredients | 142.9 | 139.5\nTotal revenue | 985.6 | 998.1\n\nFinding: Baked snacks was the only product line that grew in 2025, rising 51.5 (about 16.9%) from 304.7 to 356.2, while frozen meals fell 35.6 and ingredients fell 3.4. The figures provided do not state what caused the growth, so the cause would need to come from the filing's narrative text, such as management's discussion of segment results.",
+   "tokens_in": 974,
+   "tokens_out": 204,
+   "total_s": 1.371
+  },
+  "q21/write_blind": {
+   "first_s": 1.204,
+   "model": "sonnet",
+   "text": "Baked snacks was the only product line that grew in 2025, with revenue up $51.5 million (about 16.9%), from $304.7 million to $356.2 million. The notes attribute the rise in baked snack sales to the purchase of a cracker maker in March 2025.",
+   "tokens_in": 1036,
+   "tokens_out": 165,
+   "total_s": 1.321
+  },
+  "q21/write_chain": {
+   "first_s": 1.1,
+   "model": "sonnet",
+   "text": "Baked snacks was the product line that grew in 2025, with revenue up $51.5 million (about 16.9%), from $304.7 million to $356.2 million. The filing's note ties the rise to the purchase of a cracker maker in March 2025.",
+   "tokens_in": 1036,
+   "tokens_out": 219,
+   "total_s": 1.542
+  },
+  "q21/write_gone": {
+   "first_s": 1.038,
+   "model": "sonnet",
+   "text": "Baked snacks was the only product line that grew in 2025, with revenue up 51.5 (about 16.9%), from 304.7 to 356.2. The cause of that growth is not available, as the figures don't explain it and the notes did not answer in time.",
+   "tokens_in": 1019,
+   "tokens_out": 209,
+   "total_s": 1.473
+  },
+  "q21/write_small": {
+   "first_s": 2.587,
+   "model": "haiku",
+   "text": "Baked snacks was the only product line to grow in 2025, rising 51.5 million (about 16.9%) from 304.7 million to 356.2 million. The notes attribute the increase to sales rising after the company bought a cracker maker in March 2025.",
+   "tokens_in": 1057,
+   "tokens_out": 693,
+   "total_s": 2.892
+  },
+  "q21/write_small_gone": {
+   "first_s": 4.588,
+   "model": "haiku",
+   "text": "The figures don't label which column is 2025. If the second column is 2025, baked snacks was the only line that grew (up 51.5, about 16.9%). If the first column is 2025, as its total of 985.6 suggests, frozen meals (up 35.6) and ingredients (up 3.4) grew and baked snacks fell. The cause of the growth is not available in the figures provided.",
+   "tokens_in": 1040,
+   "tokens_out": 1214,
+   "total_s": 5.006
+  },
+  "q22/check_blind": {
+   "first_s": 0.768,
+   "model": "sonnet",
+   "text": "The October product recall cost Oskerry Foods $4.2 million, which was booked in operating expenses.",
+   "tokens_in": 1082,
+   "tokens_out": 35,
+   "total_s": 0.796
+  },
+  "q22/check_chain": {
+   "first_s": 0.605,
+   "model": "sonnet",
+   "text": "The October product recall cost Oskerry Foods $4.2 million, booked in operating expenses.",
+   "tokens_in": 1080,
+   "tokens_out": 33,
+   "total_s": 0.627
+  },
+  "q22/check_gone": {
+   "first_s": 0.718,
+   "model": "sonnet",
+   "text": "The recall's cost and where it was booked can't be determined: the figure table shows no recall line, and the filing's notes, which might cover it, did not answer in time.",
+   "tokens_in": 1081,
+   "tokens_out": 52,
+   "total_s": 0.73
+  },
+  "q22/check_small": {
+   "first_s": 0.615,
+   "model": "sonnet",
+   "text": "The October product recall cost Oskerry Foods 4.2 million, booked in operating expenses.",
+   "tokens_in": 1126,
+   "tokens_out": 33,
+   "total_s": 0.632
+  },
+  "q22/check_small_gone": {
+   "first_s": 0.822,
+   "model": "sonnet",
+   "text": "The cost of the product recall and where it was booked can't be determined, because the figure table has no recall line and the filing's notes did not answer in time.",
+   "tokens_in": 1101,
+   "tokens_out": 116,
+   "total_s": 1.066
+  },
+  "q22/notes_blind": {
+   "first_s": 0.585,
+   "model": "sonnet",
+   "text": "A product recall in October cost 4.2 million, booked in operating expenses.",
+   "tokens_in": 1020,
+   "tokens_out": 26,
+   "total_s": 0.603
+  },
+  "q22/notes_chain": {
+   "first_s": 0.538,
+   "model": "sonnet",
+   "text": "A product recall in October cost 4.2 million, booked in operating expenses.",
+   "tokens_in": 1233,
+   "tokens_out": 26,
+   "total_s": 0.558
+  },
+  "q22/numbers": {
+   "first_s": 0.625,
+   "model": "sonnet",
+   "text": "Revenue, frozen meals | 538.0 | 502.4\nTotal revenue | 985.6 | 998.1\nGross profit | 246.4 | 229.6\nOperating expenses | 171.8 | 166.3\nOperating income | 74.6 | 63.3\n\nFinding: These figures show no recall line, so neither the recall's cost nor where it was booked can be determined from them; frozen meals revenue fell 35.6 and gross profit fell 16.8 while total revenue rose 12.5, but the rows do not attribute any of this to a recall, so the filing's notes or management discussion would be needed to answer.",
+   "tokens_in": 967,
+   "tokens_out": 228,
+   "total_s": 1.559
+  },
+  "q22/write_blind": {
+   "first_s": 0.791,
+   "model": "sonnet",
+   "text": "The October product recall cost Oskerry Foods $4.2 million, which was booked in operating expenses.",
+   "tokens_in": 1027,
+   "tokens_out": 99,
+   "total_s": 0.972
+  },
+  "q22/write_chain": {
+   "first_s": 0.646,
+   "model": "sonnet",
+   "text": "The October product recall cost Oskerry Foods $4.2 million, booked in operating expenses.",
+   "tokens_in": 1026,
+   "tokens_out": 82,
+   "total_s": 0.793
+  },
+  "q22/write_gone": {
+   "first_s": 1.318,
+   "model": "sonnet",
+   "text": "The recall's cost and where it was booked are not available: the figures show no recall line, and the filing's notes, which could say, did not answer in time.",
+   "tokens_in": 1013,
+   "tokens_out": 196,
+   "total_s": 1.622
+  },
+  "q22/write_small": {
+   "first_s": 0.676,
+   "model": "haiku",
+   "text": "The notes state that an October product recall cost Oskerry Foods 4.2 million, booked in operating expenses. The figures provided do not break out the recall separately, so its effect on the frozen meals or gross profit lines cannot be determined from them.",
+   "tokens_in": 1047,
+   "tokens_out": 80,
+   "total_s": 0.695
+  },
+  "q22/write_small_gone": {
+   "first_s": 0.662,
+   "model": "haiku",
+   "text": "The figures and notes provided do not show the cost of the product recall or where it was booked, because no recall line appears in them and the notes did not answer in time. The filing's notes or management discussion would be needed to answer this.",
+   "tokens_in": 1035,
+   "tokens_out": 68,
+   "total_s": 0.676
+  },
+  "q23/check_blind": {
+   "first_s": 0.815,
+   "model": "sonnet",
+   "text": "Oskerry Foods' capital spending fell by $12.4 million (about 26.8%) in 2025, from $46.2 million in 2024 to $33.8 million. The notes attribute the lower spending to the new freezing tunnel having been finished in 2024.",
+   "tokens_in": 1136,
+   "tokens_out": 87,
+   "total_s": 0.833
+  },
+  "q23/check_chain": {
+   "first_s": 0.832,
+   "model": "sonnet",
+   "text": "Oskerry Foods' capital spending fell by $12.4 million in 2025 (about 26.8%), from $46.2 million to $33.8 million. The notes attribute the decline to the new freezing tunnel having been finished in 2024.",
+   "tokens_in": 1135,
+   "tokens_out": 80,
+   "total_s": 0.851
+  },
+  "q23/check_gone": {
+   "first_s": 0.651,
+   "model": "sonnet",
+   "text": "Oskerry Foods' capital spending fell by $12.4 million (about 26.8%) in 2025, from $46.2 million to $33.8 million.",
+   "tokens_in": 1091,
+   "tokens_out": 52,
+   "total_s": 0.667
+  },
+  "q23/check_small": {
+   "first_s": 0.776,
+   "model": "sonnet",
+   "text": "Oskerry Foods' capital spending fell by $12.4 million in 2025, from $46.2 million to $33.8 million. The filing notes say it was lower because the new freezing tunnel was finished in 2024.",
+   "tokens_in": 1140,
+   "tokens_out": 72,
+   "total_s": 0.793
+  },
+  "q23/check_small_gone": {
+   "first_s": 0.605,
+   "model": "sonnet",
+   "text": "Oskerry Foods' capital spending fell by $12.4 million, from $46.2 million in 2024 to $33.8 million in 2025.",
+   "tokens_in": 1083,
+   "tokens_out": 78,
+   "total_s": 0.824
+  },
+  "q23/notes_blind": {
+   "first_s": 0.569,
+   "model": "sonnet",
+   "text": "Capital spending was lower because the new freezing tunnel was finished in 2024.",
+   "tokens_in": 1021,
+   "tokens_out": 28,
+   "total_s": 0.582
+  },
+  "q23/notes_chain": {
+   "first_s": 0.585,
+   "model": "sonnet",
+   "text": "Capital spending was lower because the new freezing tunnel was finished in 2024.",
+   "tokens_in": 1110,
+   "tokens_out": 28,
+   "total_s": 0.599
+  },
+  "q23/numbers": {
+   "first_s": 0.827,
+   "model": "sonnet",
+   "text": "Capital spending | 46.2 | 33.8\nFinding: Capital spending fell by 12.4, from 46.2 in 2024 to 33.8 in 2025, a decline of about 26.8% (units are not stated in the figures).",
+   "tokens_in": 970,
+   "tokens_out": 79,
+   "total_s": 0.847
+  },
+  "q23/write_blind": {
+   "first_s": 0.767,
+   "model": "sonnet",
+   "text": "Oskerry Foods' capital spending fell by $12.4 million (about 26.8%) in 2025, from $46.2 million in 2024 to $33.8 million. The notes attribute the lower spending to the new freezing tunnel having been finished in 2024.",
+   "tokens_in": 905,
+   "tokens_out": 87,
+   "total_s": 0.792
+  },
+  "q23/write_chain": {
+   "first_s": 0.46,
+   "model": "sonnet",
+   "text": "Oskerry Foods' capital spending fell by $12.4 million in 2025 (about 26.8%), from $46.2 million in 2024 to $33.8 million. The notes attribute the lower spending to the new freezing tunnel having been finished in 2024.",
+   "tokens_in": 904,
+   "tokens_out": 103,
+   "total_s": 0.87
+  },
+  "q23/write_gone": {
+   "first_s": 0.728,
+   "model": "sonnet",
+   "text": "Oskerry Foods' capital spending fell by $12.4 million (about 26.8%), from $46.2 million in 2024 to $33.8 million in 2025.",
+   "tokens_in": 891,
+   "tokens_out": 56,
+   "total_s": 0.744
+  },
+  "q23/write_small": {
+   "first_s": 0.631,
+   "model": "haiku",
+   "text": "Capital spending fell by 12.4 million dollars in 2025, from 46.2 million in 2024 to 33.8 million. The figures do not state units beyond the stated $ millions convention, and the note attributes the decline to the freezing tunnel being finished in 2024.",
+   "tokens_in": 926,
+   "tokens_out": 90,
+   "total_s": 0.655
+  },
+  "q23/write_small_gone": {
+   "first_s": 1.006,
+   "model": "haiku",
+   "text": "Oskerry Foods' capital spending fell by $12.4 million, from $46.2 million in 2024 to $33.8 million in 2025.",
+   "tokens_in": 912,
+   "tokens_out": 223,
+   "total_s": 1.116
+  },
+  "q24/check_blind": {
+   "first_s": 0.715,
+   "model": "sonnet",
+   "text": "The supply agreement with the largest supermarket customer, whose move of part of its range to its own label preceded the fall in frozen meal sales, ends in June 2027.",
+   "tokens_in": 1142,
+   "tokens_out": 54,
+   "total_s": 0.737
+  },
+  "q24/check_chain": {
+   "first_s": 0.814,
+   "model": "sonnet",
+   "text": "The supply agreement with Oskerry Foods' largest supermarket customer, the one whose move of part of its range to its own label led frozen meal sales to fall, ends in June 2027.",
+   "tokens_in": 1139,
+   "tokens_out": 61,
+   "total_s": 0.829
+  },
+  "q24/check_gone": {
+   "first_s": 0.866,
+   "model": "sonnet",
+   "text": "The end date of the agreement isn't available: the figures don't identify the customer or give any agreement terms, and the filing notes weren't retrieved in time. Frozen meals revenue fell, but total revenue rose in 2025.",
+   "tokens_in": 1116,
+   "tokens_out": 74,
+   "total_s": 0.887
+  },
+  "q24/check_small": {
+   "first_s": 0.695,
+   "model": "sonnet",
+   "text": "The supply agreement with Oskerry Foods' largest supermarket customer ends in June 2027. That customer moved part of its range to its own label, after which frozen meal sales fell.",
+   "tokens_in": 1204,
+   "tokens_out": 60,
+   "total_s": 0.714
+  },
+  "q24/check_small_gone": {
+   "first_s": 1.304,
+   "model": "sonnet",
+   "text": "The end date of that agreement isn't available: the filing notes that could identify the customer and its agreement terms were not retrieved in time, and the figure table doesn't include this information. This does not mean the filing omits it.",
+   "tokens_in": 1146,
+   "tokens_out": 208,
+   "total_s": 1.724
+  },
+  "q24/notes_blind": {
+   "first_s": 0.657,
+   "model": "sonnet",
+   "text": "The supply agreement with the largest supermarket customer ends in June 2027. Frozen meal sales fell after the largest supermarket customer moved part of its range to its own label.",
+   "tokens_in": 1024,
+   "tokens_out": 57,
+   "total_s": 0.674
+  },
+  "q24/notes_chain": {
+   "first_s": 0.734,
+   "model": "sonnet",
+   "text": "The supply agreement with the largest supermarket customer ends in June 2027.\nFrozen meal sales fell after the largest supermarket customer moved part of its range to its own label.",
+   "tokens_in": 1160,
+   "tokens_out": 58,
+   "total_s": 0.744
+  },
+  "q24/numbers": {
+   "first_s": 1.05,
+   "model": "sonnet",
+   "text": "Revenue, frozen meals | 538.0 | 502.4\nTotal revenue | 985.6 | 998.1\nFinding: Frozen meals sales fell by 35.6 (total revenue rose by 12.5), but these figures name no customer and give no agreement or end date, so when the agreement ends cannot be determined from them; that would need the filing's text on customers and supply agreements.",
+   "tokens_in": 973,
+   "tokens_out": 127,
+   "total_s": 1.06
+  },
+  "q24/write_blind": {
+   "first_s": 1.17,
+   "model": "sonnet",
+   "text": "The supply agreement with Oskerry Foods' largest supermarket customer ends in June 2027. Frozen meal sales fell after that customer moved part of its range to its own label.",
+   "tokens_in": 986,
+   "tokens_out": 180,
+   "total_s": 1.433
+  },
+  "q24/write_chain": {
+   "first_s": 1.183,
+   "model": "sonnet",
+   "text": "The supply agreement with Oskerry Foods' largest supermarket customer, which moved part of its range to its own label before frozen meal sales fell, ends in June 2027.",
+   "tokens_in": 985,
+   "tokens_out": 188,
+   "total_s": 1.461
+  },
+  "q24/write_gone": {
+   "first_s": 1.022,
+   "model": "sonnet",
+   "text": "The end date of the agreement is not available: the figures show frozen meals revenue fell by $35.6 million, but they do not name a customer behind the decline or give any agreement or end date, and the notes that might have covered this did not arrive in time.",
+   "tokens_in": 940,
+   "tokens_out": 175,
+   "total_s": 1.518
+  },
+  "q24/write_small": {
+   "first_s": 0.87,
+   "model": "haiku",
+   "text": "The supply agreement with Oskerry Foods' largest supermarket customer, the one whose move of part of its range to its own label coincided with the frozen meals decline, ends in June 2027. Frozen meal revenue fell from 502.4 to 538.0 (a drop of 35.6 in the figures as stated, though the original finding's arithmetic reverses the direction).",
+   "tokens_in": 1006,
+   "tokens_out": 292,
+   "total_s": 1.436
+  },
+  "q24/write_small_gone": {
+   "first_s": 0.755,
+   "model": "haiku",
+   "text": "The filing data provided does not name the customer or give any agreement end date, so when the agreement ends is not available. The figures show frozen meals revenue fell by 35.6 to 538.0 while total revenue rose by 12.5 to 985.6; the customer's agreement terms would need to come from the filing's text on customers and supply agreements.",
+   "tokens_in": 961,
+   "tokens_out": 109,
+   "total_s": 0.768
+  },
+  "q25/check_blind": {
+   "first_s": 0.819,
+   "model": "sonnet",
+   "text": "Oskerry Foods' operating expenses fell by $5.5 million, from $171.8 million in 2024 to $166.3 million in 2025, after the company closed its Harlow Vale sales office. The notes do not say how much of the decline is attributable to the closure.",
+   "tokens_in": 1119,
+   "tokens_out": 88,
+   "total_s": 0.848
+  },
+  "q25/check_chain": {
+   "first_s": 0.844,
+   "model": "sonnet",
+   "text": "Oskerry Foods' operating expenses fell from 171.8 in 2024 to 166.3 in 2025, which the notes indicate followed the closure of its Harlow Vale sales office. The notes do not say how much of the decline the closure accounts for.",
+   "tokens_in": 1092,
+   "tokens_out": 85,
+   "total_s": 0.857
+  },
+  "q25/check_gone": {
+   "first_s": 0.837,
+   "model": "sonnet",
+   "text": "Oskerry Foods' operating expenses fell by 5.5, from 171.8 in 2024 to 166.3 in 2025, but the reason is not available. The figures give no breakdown or explanation of the change, and the filing notes did not answer in time.",
+   "tokens_in": 1097,
+   "tokens_out": 84,
+   "total_s": 0.863
+  },
+  "q25/check_small": {
+   "first_s": 0.917,
+   "model": "sonnet",
+   "text": "Oskerry Foods' operating expenses fell by 5.5, from 171.8 in 2024 to 166.3 in 2025. The notes say the decline came after the company closed its Harlow Vale sales office, but they don't say how much of it the closure accounts for.",
+   "tokens_in": 1130,
+   "tokens_out": 88,
+   "total_s": 0.932
+  },
+  "q25/check_small_gone": {
+   "first_s": 0.825,
+   "model": "sonnet",
+   "text": "Operating expenses fell by $5.5 million, from $171.8 million in 2024 to $166.3 million in 2025, but the reason is not known. The figure table gives no breakdown of operating expenses, and the notes did not answer in time.",
+   "tokens_in": 1125,
+   "tokens_out": 79,
+   "total_s": 0.844
+  },
+  "q25/notes_blind": {
+   "first_s": 0.604,
+   "model": "sonnet",
+   "text": "Operating expenses fell after the company closed its Harlow Vale sales office.",
+   "tokens_in": 1017,
+   "tokens_out": 27,
+   "total_s": 0.63
+  },
+  "q25/notes_chain": {
+   "first_s": 0.596,
+   "model": "sonnet",
+   "text": "Operating expenses fell after the company closed its Harlow Vale sales office.",
+   "tokens_in": 1200,
+   "tokens_out": 27,
+   "total_s": 0.633
+  },
+  "q25/numbers": {
+   "first_s": 1.304,
+   "model": "sonnet",
+   "text": "Operating expenses | 171.8 | 166.3\nTotal revenue | 985.6 | 998.1\nGross profit | 246.4 | 229.6\nOperating income | 74.6 | 63.3\nFinding: Operating expenses fell by 5.5 (about 3.2%) while total revenue rose by 12.5, but these rows do not show why, since there is no breakdown of operating expenses or explanation of the change. The decline also did not prevent operating income from falling by 11.3, because gross profit fell by 16.8.",
+   "tokens_in": 967,
+   "tokens_out": 174,
+   "total_s": 1.33
+  },
+  "q25/write_blind": {
+   "first_s": 1.387,
+   "model": "sonnet",
+   "text": "Oskerry Foods' operating expenses fell by $5.5 million, from $171.8 million to $166.3 million, after the company closed its Harlow Vale sales office. The amount of the decline attributable to the closure is not available.",
+   "tokens_in": 994,
+   "tokens_out": 229,
+   "total_s": 1.787
+  },
+  "q25/write_chain": {
+   "first_s": 1.494,
+   "model": "sonnet",
+   "text": "The notes say operating expenses fell after the company closed its Harlow Vale sales office. They do not say how much of the decline the closure accounts for.",
+   "tokens_in": 993,
+   "tokens_out": 228,
+   "total_s": 1.633
+  },
+  "q25/write_gone": {
+   "first_s": 0.723,
+   "model": "sonnet",
+   "text": "The reason is not available: operating expenses fell by 5.5, from 171.8 to 166.3, but the figures give no breakdown or explanation of the change, and the filing notes did not answer in time.",
+   "tokens_in": 980,
+   "tokens_out": 113,
+   "total_s": 1.117
+  },
+  "q25/write_small": {
+   "first_s": 1.279,
+   "model": "haiku",
+   "text": "Oskerry Foods' operating expenses fell by 5.5 (about 3.2%), which the notes attribute to closing its Harlow Vale sales office. The filing gives no breakdown of the expense decline, so the size of that office's contribution is not available.",
+   "tokens_in": 1014,
+   "tokens_out": 347,
+   "total_s": 1.563
+  },
+  "q25/write_small_gone": {
+   "first_s": 0.764,
+   "model": "haiku",
+   "text": "The reason for the decline is not available: the filing data gives no breakdown of operating expenses and the notes did not answer in time. Operating expenses fell by $5.5 million (about 3.2%) to $171.8 million, from $166.3 million, but the cause cannot be determined from the data provided.",
+   "tokens_in": 1000,
+   "tokens_out": 190,
+   "total_s": 1.172
+  },
+  "q26/check_blind": {
+   "first_s": 0.663,
+   "model": "sonnet",
+   "text": "Frozen meals were about 50.3% of Oskerry Foods' 2025 revenue (502.4 of 998.1).",
+   "tokens_in": 1141,
+   "tokens_out": 43,
+   "total_s": 0.691
+  },
+  "q26/check_chain": {
+   "first_s": 0.951,
+   "model": "sonnet",
+   "text": "Frozen meals accounted for about 50.3% of Oskerry Foods' 2025 revenue.",
+   "tokens_in": 1144,
+   "tokens_out": 125,
+   "total_s": 1.103
+  },
+  "q26/check_gone": {
+   "first_s": 0.669,
+   "model": "sonnet",
+   "text": "Frozen meals accounted for about 50.3% of Oskerry Foods' 2025 revenue (502.4 of 998.1).",
+   "tokens_in": 1145,
+   "tokens_out": 93,
+   "total_s": 0.89
+  },
+  "q26/check_small": {
+   "first_s": 0.873,
+   "model": "sonnet",
+   "text": "Frozen meals accounted for about 50.3% of Oskerry Foods' 2025 revenue.",
+   "tokens_in": 1154,
+   "tokens_out": 120,
+   "total_s": 1.05
+  },
+  "q26/check_small_gone": {
+   "first_s": 0.873,
+   "model": "sonnet",
+   "text": "Frozen meals accounted for about 50.3% of Oskerry Foods' 2025 revenue.",
+   "tokens_in": 1089,
+   "tokens_out": 133,
+   "total_s": 1.02
+  },
+  "q26/notes_blind": {
+   "first_s": 0.485,
+   "model": "sonnet",
+   "text": "NONE",
+   "tokens_in": 1030,
+   "tokens_out": 5,
+   "total_s": 0.504
+  },
+  "q26/notes_chain": {
+   "first_s": 2.492,
+   "model": "sonnet",
+   "text": "Frozen meal sales fell after the largest supermarket customer moved part of its range to its own label.",
+   "tokens_in": 1119,
+   "tokens_out": 339,
+   "total_s": 2.634
+  },
+  "q26/numbers": {
+   "first_s": 0.772,
+   "model": "sonnet",
+   "text": "Revenue, frozen meals | 538.0 | 502.4\nTotal revenue | 985.6 | 998.1\nFinding: Frozen meals were 502.4 of 998.1 total revenue in 2025, or about 50.3%.",
+   "tokens_in": 977,
+   "tokens_out": 80,
+   "total_s": 0.778
+  },
+  "q26/write_blind": {
+   "first_s": 1.804,
+   "model": "sonnet",
+   "text": "Frozen meals were about 50.3% of 2025 revenue (502.4 of 998.1), relying on the supplied finding's assignment of these figures to 2025.\n\nThe figure columns have no year labels, so this should be checked against the filing: if the first column is 2025, the share would be about 54.6% (538.0 of 985.6).",
+   "tokens_in": 890,
+   "tokens_out": 373,
+   "total_s": 2.35
+  },
+  "q26/write_chain": {
+   "first_s": 1.785,
+   "model": "sonnet",
+   "text": "Frozen meals made up about 50.3% of Oskerry Foods' 2025 revenue (502.4 of 998.1). The figure columns have no year labels; this reads the second as 2025, consistent with the note that frozen meal sales fell.",
+   "tokens_in": 916,
+   "tokens_out": 305,
+   "total_s": 2.254
+  },
+  "q26/write_gone": {
+   "first_s": 1.701,
+   "model": "sonnet",
+   "text": "Frozen meals were about 54.6% of 2025 revenue (538.0 of 985.6), assuming the first figure column is 2025, as is usual in filings, since the columns are not labeled. The supplied finding of 50.3% uses the second column (502.4 of 998.1), which appears to be the prior year.",
+   "tokens_in": 897,
+   "tokens_out": 321,
+   "total_s": 2.229
+  },
+  "q26/write_small": {
+   "first_s": 0.854,
+   "model": "haiku",
+   "text": "Frozen meals were about 50.3% of Oskerry Foods' 2025 revenue ($502.4 million of $998.1 million). The provided table lists two columns without year labels, so this relies on the stated finding that 502.4 and 998.1 are the 2025 figures.",
+   "tokens_in": 939,
+   "tokens_out": 227,
+   "total_s": 1.203
+  },
+  "q26/write_small_gone": {
+   "first_s": 1.089,
+   "model": "haiku",
+   "text": "Frozen meals were about 50.3% of Oskerry Foods' 2025 revenue ($502.4 million of $998.1 million).",
+   "tokens_in": 920,
+   "tokens_out": 281,
+   "total_s": 1.239
+  },
+  "q27/check_blind": {
+   "first_s": 1.042,
+   "model": "sonnet",
+   "text": "Oskerry Foods' cash rose from 59.8 in 2024 to 72.4 in 2025, mostly because it held less stock of frozen vegetables.",
+   "tokens_in": 1131,
+   "tokens_out": 164,
+   "total_s": 1.333
+  },
+  "q27/check_chain": {
+   "first_s": 0.702,
+   "model": "sonnet",
+   "text": "The filing notes attribute the rise in Oskerry Foods' cash, from 59.8 in 2024 to 72.4 in 2025, mostly to lower stock of frozen vegetables.",
+   "tokens_in": 1119,
+   "tokens_out": 65,
+   "total_s": 0.714
+  },
+  "q27/check_gone": {
+   "first_s": 1.301,
+   "model": "sonnet",
+   "text": "The available information doesn't show what brought Oskerry Foods' cash up $12.6 million, from $59.8 million in 2024 to $72.4 million in 2025. The figure table includes no cash flow statement, and the filing notes couldn't be retrieved in time.",
+   "tokens_in": 1123,
+   "tokens_out": 237,
+   "total_s": 1.771
+  },
+  "q27/check_small": {
+   "first_s": 1.753,
+   "model": "sonnet",
+   "text": "Oskerry Foods' cash rose from 59.8 in 2024 to 72.4 in 2025, mostly because it held less stock of frozen vegetables.",
+   "tokens_in": 1142,
+   "tokens_out": 280,
+   "total_s": 2.074
+  },
+  "q27/check_small_gone": {
+   "first_s": 0.769,
+   "model": "sonnet",
+   "text": "Oskerry Foods' cash rose $12.6 million, from $59.8 million in 2024 to $72.4 million in 2025, but the available information doesn't show what caused the increase.",
+   "tokens_in": 1132,
+   "tokens_out": 62,
+   "total_s": 0.8
+  },
+  "q27/notes_blind": {
+   "first_s": 0.581,
+   "model": "sonnet",
+   "text": "Cash rose mostly from lower stock of frozen vegetables.",
+   "tokens_in": 1012,
+   "tokens_out": 24,
+   "total_s": 0.604
+  },
+  "q27/notes_chain": {
+   "first_s": 0.56,
+   "model": "sonnet",
+   "text": "Cash rose mostly from lower stock of frozen vegetables.",
+   "tokens_in": 1255,
+   "tokens_out": 24,
+   "total_s": 0.574
+  },
+  "q27/numbers": {
+   "first_s": 1.558,
+   "model": "sonnet",
+   "text": "name | 2024 | 2025\nCash | 59.8 | 72.4\nNet income | 44.1 | 36.7\nCapital spending | 46.2 | 33.8\nTotal debt | 388.5 | 351.0\nOperating income | 74.6 | 63.3\nTotal revenue | 985.6 | 998.1\n\nFinding: Cash rose 12.6 (59.8 to 72.4) even though net income fell 7.4 and debt dropped 37.5 (a likely use of cash); capital spending was 12.4 lower than in 2024, which helped, but these rows have no cash flow statement (operating cash flow, working capital, asset sales, dividends), so they do not establish what caused the increase.",
+   "tokens_in": 962,
+   "tokens_out": 233,
+   "total_s": 1.572
+  },
+  "q27/write_blind": {
+   "first_s": 0.942,
+   "model": "sonnet",
+   "text": "The filing note attributes the cash increase (59.8 to 72.4, up 12.6) mostly to lower stock of frozen vegetables. Lower capital spending (down 12.4) also helped, but no cash flow statement is available to quantify either effect or confirm the full set of causes.",
+   "tokens_in": 1047,
+   "tokens_out": 94,
+   "total_s": 0.955
+  },
+  "q27/write_chain": {
+   "first_s": 0.974,
+   "model": "sonnet",
+   "text": "The filing notes attribute the cash increase (from $59.8 million to $72.4 million) mostly to a lower stock of frozen vegetables. The size of that effect is not available, and there is no cash flow statement to confirm it or break down the other drivers.",
+   "tokens_in": 1047,
+   "tokens_out": 83,
+   "total_s": 0.987
+  },
+  "q27/write_gone": {
+   "first_s": 0.961,
+   "model": "sonnet",
+   "text": "The available figures do not establish what caused cash to rise by $12.6 million (from $59.8 million to $72.4 million), as no cash flow statement is given and the notes are not available. Capital spending was $12.4 million lower than in 2024, which likely helped, although net income fell $7.4 million.",
+   "tokens_in": 1034,
+   "tokens_out": 97,
+   "total_s": 0.98
+  },
+  "q27/write_small": {
+   "first_s": 0.922,
+   "model": "haiku",
+   "text": "Cash rose 12.6, from 59.8 to 72.4 ($ millions), mostly because of lower frozen vegetable inventory, according to the provided note. The figures include no cash flow statement, so the other possible drivers, such as operating cash flow, asset sales, and debt reduction, cannot be quantified.",
+   "tokens_in": 1067,
+   "tokens_out": 263,
+   "total_s": 1.367
+  },
+  "q27/write_small_gone": {
+   "first_s": 0.829,
+   "model": "haiku",
+   "text": "The provided figures don't show what caused the increase: cash rose $12.6 million, from $59.8 million to $72.4 million, but no cash flow statement is available. Lower capital spending ($12.4 million less than 2024) and lower total debt (down $37.5 million) may have contributed, but these figures don't establish that.",
+   "tokens_in": 1057,
+   "tokens_out": 271,
+   "total_s": 1.236
+  },
+  "q28/check_blind": {
+   "first_s": 0.7,
+   "model": "sonnet",
+   "text": "Licence revenue fell the most in 2025, down $31.4 million (about 33.9%) from $92.7 million to $61.3 million, because new licences were no longer sold after May 2025.",
+   "tokens_in": 1116,
+   "tokens_out": 63,
+   "total_s": 0.712
+  },
+  "q28/check_chain": {
+   "first_s": 0.742,
+   "model": "sonnet",
+   "text": "Licence revenue fell the most in 2025, down 31.4 (about 33.9%) from 92.7 to 61.3. The notes attribute this to new licences no longer being sold after May 2025.",
+   "tokens_in": 1112,
+   "tokens_out": 66,
+   "total_s": 0.753
+  },
+  "q28/check_gone": {
+   "first_s": 0.661,
+   "model": "sonnet",
+   "text": "Licence revenue fell the most in 2025, down $31.4 million (about 33.9%) from $92.7 million to $61.3 million. The reason can't be given, as the filing notes were not retrieved in time.",
+   "tokens_in": 1101,
+   "tokens_out": 127,
+   "total_s": 1.044
+  },
+  "q28/check_small": {
+   "first_s": 0.746,
+   "model": "sonnet",
+   "text": "Licence revenue fell the most in 2025, down 31.4 million (about 33.9%) from 92.7 million to 61.3 million. This was because new licences were no longer sold after May 2025.",
+   "tokens_in": 1108,
+   "tokens_out": 65,
+   "total_s": 0.771
+  },
+  "q28/check_small_gone": {
+   "first_s": 1.11,
+   "model": "sonnet",
+   "text": "Licences revenue fell the most, down 31.4 million (about 33.9%), from 92.7 million in 2024 to 61.3 million in 2025. The reason can't be given here because the filing notes were not available, and the figures alone don't explain the decline.",
+   "tokens_in": 1094,
+   "tokens_out": 200,
+   "total_s": 1.515
+  },
+  "q28/notes_blind": {
+   "first_s": 0.629,
+   "model": "sonnet",
+   "text": "Licence revenue fell because new licences were no longer sold after May 2025.",
+   "tokens_in": 998,
+   "tokens_out": 26,
+   "total_s": 0.654
+  },
+  "q28/notes_chain": {
+   "first_s": 0.536,
+   "model": "sonnet",
+   "text": "Licence revenue fell because new licences were no longer sold after May 2025.",
+   "tokens_in": 1157,
+   "tokens_out": 26,
+   "total_s": 0.544
+  },
+  "q28/numbers": {
+   "first_s": 1.185,
+   "model": "sonnet",
+   "text": "Revenue, subscriptions | 186.4 | 241.9\nRevenue, licences | 92.7 | 61.3\nRevenue, consulting | 41.5 | 39.8\nTotal revenue | 320.6 | 343.0\n\nFinding: Licences fell the most, down 31.4 (about 33.9%), compared with a 1.7 drop in consulting, while subscriptions rose 55.5; the figures provided do not say why licences fell.",
+   "tokens_in": 967,
+   "tokens_out": 149,
+   "total_s": 1.205
+  },
+  "q28/write_blind": {
+   "first_s": 0.789,
+   "model": "sonnet",
+   "text": "Licence revenue fell the most in 2025, down $31.4 million (about 33.9%) from $92.7 million to $61.3 million. The company's notes attribute this to new licences no longer being sold after May 2025.",
+   "tokens_in": 976,
+   "tokens_out": 72,
+   "total_s": 0.808
+  },
+  "q28/write_chain": {
+   "first_s": 0.789,
+   "model": "sonnet",
+   "text": "Licence revenue fell the most in 2025, down 31.4 (about 33.9%) from 92.7 to 61.3. The notes attribute this to new licences no longer being sold after May 2025.",
+   "tokens_in": 974,
+   "tokens_out": 66,
+   "total_s": 0.809
+  },
+  "q28/write_gone": {
+   "first_s": 0.903,
+   "model": "sonnet",
+   "text": "Licence revenue fell the most in 2025, down $31.4 million (about 33.9%) from $92.7 million to $61.3 million. The reason is not available, as the filing notes were not retrieved in time.",
+   "tokens_in": 963,
+   "tokens_out": 69,
+   "total_s": 0.928
+  },
+  "q28/write_small": {
+   "first_s": 1.008,
+   "model": "haiku",
+   "text": "Licence revenue fell the most, down 31.4 million (about 33.9%) from 92.7 million to 61.3 million. It fell because new licences were no longer sold after May 2025.",
+   "tokens_in": 996,
+   "tokens_out": 244,
+   "total_s": 1.252
+  },
+  "q28/write_small_gone": {
+   "first_s": 0.497,
+   "model": "haiku",
+   "text": "Licences revenue fell the most, down 31.4 million (about 33.9%), from 92.7 million to 61.3 million in 2025. The figures provided do not say why licences fell.",
+   "tokens_in": 982,
+   "tokens_out": 61,
+   "total_s": 0.51
+  },
+  "q29/check_blind": {
+   "first_s": 1.653,
+   "model": "sonnet",
+   "text": "Lumbrick Software's operating income in 2025 was 7.4 (currency and unit not stated).",
+   "tokens_in": 1056,
+   "tokens_out": 207,
+   "total_s": 1.81
+  },
+  "q29/check_chain": {
+   "first_s": 0.576,
+   "model": "sonnet",
+   "text": "Lumbrick Software's operating income in 2025 was $7.4 million.",
+   "tokens_in": 1081,
+   "tokens_out": 27,
+   "total_s": 0.591
+  },
+  "q29/check_gone": {
+   "first_s": 1.569,
+   "model": "sonnet",
+   "text": "Lumbrick Software's operating income in 2025 was 7.4, in the reporting units of the figure table, which does not specify them.",
+   "tokens_in": 1053,
+   "tokens_out": 230,
+   "total_s": 1.822
+  },
+  "q29/check_small": {
+   "first_s": 1.913,
+   "model": "sonnet",
+   "text": "Lumbrick Software's operating income in 2025 was 7.4.",
+   "tokens_in": 1129,
+   "tokens_out": 270,
+   "total_s": 2.029
+  },
+  "q29/check_small_gone": {
+   "first_s": 1.112,
+   "model": "sonnet",
+   "text": "Lumbrick Software's operating income in 2025 was 7.4; the figure table does not state the currency or units.",
+   "tokens_in": 1131,
+   "tokens_out": 165,
+   "total_s": 1.306
+  },
+  "q29/notes_blind": {
+   "first_s": 0.5,
+   "model": "sonnet",
+   "text": "The company reported its first operating profit since 2019.",
+   "tokens_in": 992,
+   "tokens_out": 17,
+   "total_s": 0.511
+  },
+  "q29/notes_chain": {
+   "first_s": 0.672,
+   "model": "sonnet",
+   "text": "The company reported its first operating profit since 2019. Operating expenses rose only slightly because hiring was frozen in the second half.",
+   "tokens_in": 1144,
+   "tokens_out": 42,
+   "total_s": 0.687
+  },
+  "q29/numbers": {
+   "first_s": 1.026,
+   "model": "sonnet",
+   "text": "name | 2024 | 2025\nOperating income | -11.7 | 7.4\nGross profit | 224.4 | 247.0\nOperating expenses | 236.1 | 239.6\n\nFinding: Lumbrick Software's operating income in 2025 was 7.4 (units not stated), up from an operating loss of 11.7 in 2024, and it matches gross profit of 247.0 less operating expenses of 239.6.",
+   "tokens_in": 961,
+   "tokens_out": 141,
+   "total_s": 1.061
+  },
+  "q29/write_blind": {
+   "first_s": 0.575,
+   "model": "sonnet",
+   "text": "Lumbrick Software's operating income in 2025 was $7.4 million.",
+   "tokens_in": 952,
+   "tokens_out": 27,
+   "total_s": 0.588
+  },
+  "q29/write_chain": {
+   "first_s": 0.597,
+   "model": "sonnet",
+   "text": "Lumbrick Software's operating income in 2025 was $7.4 million.",
+   "tokens_in": 977,
+   "tokens_out": 27,
+   "total_s": 0.61
+  },
+  "q29/write_gone": {
+   "first_s": 0.541,
+   "model": "sonnet",
+   "text": "Lumbrick Software's operating income in 2025 was $7.4 million.",
+   "tokens_in": 947,
+   "tokens_out": 27,
+   "total_s": 0.56
+  },
+  "q29/write_small": {
+   "first_s": 0.535,
+   "model": "haiku",
+   "text": "Lumbrick Software's operating income in 2025 was 7.4 million dollars, compared with an operating loss of 11.7 million in 2024. This equals gross profit of 247.0 less operating expenses of 239.6.",
+   "tokens_in": 997,
+   "tokens_out": 75,
+   "total_s": 0.566
+  },
+  "q29/write_small_gone": {
+   "first_s": 0.663,
+   "model": "haiku",
+   "text": "Lumbrick Software's operating income in 2025 was 7.4 million dollars, up from an operating loss of 11.7 million in 2024. This matches gross profit of 247.0 less operating expenses of 239.6, though the units are not stated in the figures, so the $ millions unit is assumed from the instructions.",
+   "tokens_in": 968,
+   "tokens_out": 104,
+   "total_s": 0.688
+  },
+  "q3/check_blind": {
+   "first_s": 0.829,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' service contract revenue grew about 23.7% in 2025.",
+   "tokens_in": 1105,
+   "tokens_out": 103,
+   "total_s": 0.95
+  },
+  "q3/check_chain": {
+   "first_s": 0.658,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' service contract revenue grew by about 23.7% in 2025.",
+   "tokens_in": 1091,
+   "tokens_out": 75,
+   "total_s": 0.848
+  },
+  "q3/check_gone": {
+   "first_s": 0.882,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' service contract revenue grew by about 23.7% in 2025.",
+   "tokens_in": 1085,
+   "tokens_out": 110,
+   "total_s": 1.029
+  },
+  "q3/check_small": {
+   "first_s": 0.709,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' service contract revenue grew about 23.7% in 2025.",
+   "tokens_in": 1107,
+   "tokens_out": 81,
+   "total_s": 0.867
+  },
+  "q3/check_small_gone": {
+   "first_s": 0.725,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' service contract revenue grew about 23.7% in 2025.",
+   "tokens_in": 1088,
+   "tokens_out": 88,
+   "total_s": 0.883
+  },
+  "q3/notes_blind": {
+   "first_s": 0.578,
+   "model": "sonnet",
+   "text": "Service contract revenue rose because 140 customers moved from one-off repairs to yearly plans.",
+   "tokens_in": 1016,
+   "tokens_out": 33,
+   "total_s": 0.591
+  },
+  "q3/notes_chain": {
+   "first_s": 0.91,
+   "model": "sonnet",
+   "text": "Service contract revenue rose because 140 customers moved from one-off repairs to yearly plans.",
+   "tokens_in": 1094,
+   "tokens_out": 113,
+   "total_s": 1.049
+  },
+  "q3/numbers": {
+   "first_s": 0.7,
+   "model": "sonnet",
+   "text": "Revenue, service contracts | 98.4 | 121.7\nFinding: Service contract revenue grew by 23.3 (from 98.4 to 121.7), or about 23.7% in 2025.",
+   "tokens_in": 973,
+   "tokens_out": 67,
+   "total_s": 0.712
+  },
+  "q3/write_blind": {
+   "first_s": 0.645,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' service contract revenue grew about 23.7% in 2025, from $98.4 million to $121.7 million.",
+   "tokens_in": 904,
+   "tokens_out": 88,
+   "total_s": 0.858
+  },
+  "q3/write_chain": {
+   "first_s": 0.733,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' service contract revenue grew by about 23.7% in 2025.",
+   "tokens_in": 903,
+   "tokens_out": 94,
+   "total_s": 0.915
+  },
+  "q3/write_gone": {
+   "first_s": 0.679,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' service contract revenue grew by about 23.7% in 2025, from $98.4 million to $121.7 million.",
+   "tokens_in": 884,
+   "tokens_out": 47,
+   "total_s": 0.712
+  },
+  "q3/write_small": {
+   "first_s": 0.667,
+   "model": "haiku",
+   "text": "Service contract revenue grew about 23.7% in 2025, from $98.4 million to $121.7 million, an increase of $23.3 million.",
+   "tokens_in": 922,
+   "tokens_out": 151,
+   "total_s": 0.823
+  },
+  "q3/write_small_gone": {
+   "first_s": 0.752,
+   "model": "haiku",
+   "text": "Service contract revenue grew about 23.7% in 2025, rising from $98.4 million to $121.7 million, an increase of $23.3 million.",
+   "tokens_in": 903,
+   "tokens_out": 161,
+   "total_s": 0.924
+  },
+  "q30/check_blind": {
+   "first_s": 0.82,
+   "model": "sonnet",
+   "text": "Lumbrick Software's subscription revenue grew by about 29.8% in 2025.",
+   "tokens_in": 1121,
+   "tokens_out": 89,
+   "total_s": 0.9
+  },
+  "q30/check_chain": {
+   "first_s": 0.678,
+   "model": "sonnet",
+   "text": "Lumbrick Software's subscription revenue grew by about 29.8% in 2025.",
+   "tokens_in": 1107,
+   "tokens_out": 82,
+   "total_s": 0.818
+  },
+  "q30/check_gone": {
+   "first_s": 0.857,
+   "model": "sonnet",
+   "text": "Lumbrick Software's subscription revenue grew by about 29.8% in 2025.",
+   "tokens_in": 1080,
+   "tokens_out": 110,
+   "total_s": 1.018
+  },
+  "q30/check_small": {
+   "first_s": 0.862,
+   "model": "sonnet",
+   "text": "Lumbrick Software's subscription revenue grew by 29.8% in 2025.",
+   "tokens_in": 1144,
+   "tokens_out": 112,
+   "total_s": 1.008
+  },
+  "q30/check_small_gone": {
+   "first_s": 0.828,
+   "model": "sonnet",
+   "text": "Lumbrick Software's subscription revenue grew about 29.8% in 2025.",
+   "tokens_in": 1084,
+   "tokens_out": 98,
+   "total_s": 0.911
+  },
+  "q30/notes_blind": {
+   "first_s": 0.642,
+   "model": "sonnet",
+   "text": "Subscription revenue grew as customers were moved from licences to the hosted product.\nA security incident in August led to service credits of 1.8 million against subscription revenue.",
+   "tokens_in": 1000,
+   "tokens_out": 54,
+   "total_s": 0.662
+  },
+  "q30/notes_chain": {
+   "first_s": 3.456,
+   "model": "sonnet",
+   "text": "Subscription revenue grew as customers were moved from licences to the hosted product.\nA security incident in August led to service credits of 1.8 million against subscription revenue.",
+   "tokens_in": 1081,
+   "tokens_out": 54,
+   "total_s": 3.507
+  },
+  "q30/numbers": {
+   "first_s": 0.794,
+   "model": "sonnet",
+   "text": "Revenue, subscriptions | 186.4 | 241.9\n\nFinding: Subscription revenue grew by about 29.8% in 2025, an increase of 55.5 (from 186.4 to 241.9).",
+   "tokens_in": 969,
+   "tokens_out": 71,
+   "total_s": 0.869
+  },
+  "q30/write_blind": {
+   "first_s": 0.642,
+   "model": "sonnet",
+   "text": "Lumbrick Software's subscription revenue grew by about 29.8% in 2025, from $186.4 million to $241.9 million.",
+   "tokens_in": 925,
+   "tokens_out": 46,
+   "total_s": 0.662
+  },
+  "q30/write_chain": {
+   "first_s": 0.952,
+   "model": "sonnet",
+   "text": "Lumbrick Software's subscription revenue grew by about 29.8% in 2025.",
+   "tokens_in": 927,
+   "tokens_out": 107,
+   "total_s": 1.064
+  },
+  "q30/write_gone": {
+   "first_s": 0.725,
+   "model": "sonnet",
+   "text": "Lumbrick Software's subscription revenue grew by about 29.8% in 2025, from $186.4 million to $241.9 million.",
+   "tokens_in": 885,
+   "tokens_out": 46,
+   "total_s": 0.736
+  },
+  "q30/write_small": {
+   "first_s": 0.748,
+   "model": "haiku",
+   "text": "Lumbrick Software's subscription revenue grew by 29.8% in 2025, rising from $186.4 million to $241.9 million. This is calculated from the two figures provided, not from a reported growth rate.",
+   "tokens_in": 946,
+   "tokens_out": 189,
+   "total_s": 1.028
+  },
+  "q30/write_small_gone": {
+   "first_s": 0.551,
+   "model": "haiku",
+   "text": "Subscription revenue grew about 29.8% in 2025, rising from $186.4 million to $241.9 million, an increase of $55.5 million.",
+   "tokens_in": 905,
+   "tokens_out": 128,
+   "total_s": 0.687
+  },
+  "q31/check_blind": {
+   "first_s": 0.62,
+   "model": "sonnet",
+   "text": "Cash rose by $21.6 million, from $131.0 million to $152.6 million, mainly because customers now pay yearly subscriptions in advance.",
+   "tokens_in": 1118,
+   "tokens_out": 51,
+   "total_s": 0.639
+  },
+  "q31/check_chain": {
+   "first_s": 1.252,
+   "model": "sonnet",
+   "text": "Cash rose by $21.6 million, from $131.0 million to $152.6 million, mainly because customers now pay yearly subscriptions in advance, according to the notes. The figures provided do not include the cash flow items needed to quantify that effect.",
+   "tokens_in": 1121,
+   "tokens_out": 200,
+   "total_s": 1.6
+  },
+  "q31/check_gone": {
+   "first_s": 1.772,
+   "model": "sonnet",
+   "text": "Lumbrick Software's cash rose by $21.6 million (from $131.0 million to $152.6 million), while it moved from a $15.2 million net loss to $4.1 million net income, capital spending fell by $2.3 million and total debt was unchanged. These figures alone do not establish what drove the increase, and the notes that might explain it were not available.",
+   "tokens_in": 1146,
+   "tokens_out": 329,
+   "total_s": 2.431
+  },
+  "q31/check_small": {
+   "first_s": 0.648,
+   "model": "sonnet",
+   "text": "The notes attribute the $21.6 million cash increase mainly to customers now paying yearly subscriptions in advance.",
+   "tokens_in": 1125,
+   "tokens_out": 40,
+   "total_s": 0.678
+  },
+  "q31/check_small_gone": {
+   "first_s": 0.891,
+   "model": "sonnet",
+   "text": "Cash rose by $21.6 million, from $131.0 million in 2024 to $152.6 million in 2025, but the available information does not show why. Net income turned from a $15.2 million loss to a $4.1 million profit, but that alone does not establish what drove the cash increase.",
+   "tokens_in": 1106,
+   "tokens_out": 91,
+   "total_s": 0.925
+  },
+  "q31/notes_blind": {
+   "first_s": 0.547,
+   "model": "sonnet",
+   "text": "Cash rose mainly because customers now pay yearly subscriptions in advance.",
+   "tokens_in": 991,
+   "tokens_out": 28,
+   "total_s": 0.555
+  },
+  "q31/notes_chain": {
+   "first_s": 0.58,
+   "model": "sonnet",
+   "text": "Cash rose mainly because customers now pay yearly subscriptions in advance.",
+   "tokens_in": 1235,
+   "tokens_out": 28,
+   "total_s": 0.6
+  },
+  "q31/numbers": {
+   "first_s": 2.522,
+   "model": "sonnet",
+   "text": "Total revenue | 320.6 | 343.0\nOperating income | -11.7 | 7.4\nNet income | -15.2 | 4.1\nCash | 131.0 | 152.6\nTotal debt | 60.0 | 60.0\nCapital spending | 9.4 | 7.1\n\nFinding: Cash rose by 21.6 as net income swung from -15.2 to 4.1 and capital spending fell by 2.3, with debt unchanged (so no net new borrowing shows), but net income less capital spending (about -3.0 in 2025) does not account for the rise, and these rows lack the cash flow statement items (such as working capital, deferred revenue, non-cash charges or share issuance) needed to say what did.",
+   "tokens_in": 959,
+   "tokens_out": 237,
+   "total_s": 2.555
+  },
+  "q31/write_blind": {
+   "first_s": 1.226,
+   "model": "sonnet",
+   "text": "Cash rose by $21.6 million, from $131.0 million to $152.6 million, mainly because customers now pay yearly subscriptions in advance, according to the notes. The figures provided do not show how much of the rise came from those advance payments.",
+   "tokens_in": 1056,
+   "tokens_out": 195,
+   "total_s": 1.609
+  },
+  "q31/write_chain": {
+   "first_s": 1.195,
+   "model": "sonnet",
+   "text": "Cash rose by $21.6 million, from $131.0 million to $152.6 million, which the company's note attributes mainly to customers now paying yearly subscriptions in advance. The figures provided do not include the cash flow items needed to quantify that effect.",
+   "tokens_in": 1056,
+   "tokens_out": 190,
+   "total_s": 1.429
+  },
+  "q31/write_gone": {
+   "first_s": 1.124,
+   "model": "sonnet",
+   "text": "Lumbrick Software's cash rose by $21.6 million (from $131.0 million to $152.6 million) alongside a swing from a $15.2 million net loss to $4.1 million net income and $2.3 million lower capital spending, with debt unchanged. These do not fully explain the increase, and the cash flow statement items and notes needed to identify what else drove it are not available.",
+   "tokens_in": 1042,
+   "tokens_out": 123,
+   "total_s": 1.148
+  },
+  "q31/write_small": {
+   "first_s": 1.432,
+   "model": "haiku",
+   "text": "The notes attribute the $21.6 million cash increase mainly to customers now paying yearly subscriptions in advance. The figures provided don't confirm this: net income less capital spending was about -3.0, and the cash flow statement items needed to verify it are not available.",
+   "tokens_in": 1075,
+   "tokens_out": 392,
+   "total_s": 1.707
+  },
+  "q31/write_small_gone": {
+   "first_s": 1.511,
+   "model": "haiku",
+   "text": "Cash rose by $21.6 million, from $131.0 million to $152.6 million, but the figures provided do not explain why. The cash flow statement items needed to explain the increase, such as working capital, non-cash charges, and share issuance, are not available.",
+   "tokens_in": 1062,
+   "tokens_out": 382,
+   "total_s": 1.862
+  },
+  "q32/check_blind": {
+   "first_s": 0.57,
+   "model": "sonnet",
+   "text": "Lumbrick Software's net income improved by $19.3 million, from a loss of $15.2 million in 2024 to a profit of $4.1 million in 2025.",
+   "tokens_in": 1117,
+   "tokens_out": 84,
+   "total_s": 0.819
+  },
+  "q32/check_chain": {
+   "first_s": 0.715,
+   "model": "sonnet",
+   "text": "Lumbrick Software's net income improved by $19.3 million from 2024 to 2025, moving from a loss of $15.2 million to a profit of $4.1 million.",
+   "tokens_in": 1120,
+   "tokens_out": 85,
+   "total_s": 0.757
+  },
+  "q32/check_gone": {
+   "first_s": 1.742,
+   "model": "sonnet",
+   "text": "Lumbrick Software's net income improved by 19.3 from 2024 to 2025, turning a loss into a profit.",
+   "tokens_in": 1090,
+   "tokens_out": 222,
+   "total_s": 1.956
+  },
+  "q32/check_small": {
+   "first_s": 0.773,
+   "model": "sonnet",
+   "text": "Lumbrick Software's net income improved by 19.3, from a loss of 15.2 in 2024 to a profit of 4.1 in 2025.",
+   "tokens_in": 1138,
+   "tokens_out": 123,
+   "total_s": 1.056
+  },
+  "q32/check_small_gone": {
+   "first_s": 1.386,
+   "model": "sonnet",
+   "text": "Lumbrick Software's net income improved by 19.3 from 2024 to 2025, moving from a loss of 15.2 to a profit of 4.1.",
+   "tokens_in": 1089,
+   "tokens_out": 218,
+   "total_s": 1.592
+  },
+  "q32/notes_blind": {
+   "first_s": 0.605,
+   "model": "sonnet",
+   "text": "The company reported its first operating profit since 2019.\nGross profit rose as hosting costs per customer came down after a change of data centre.",
+   "tokens_in": 1000,
+   "tokens_out": 44,
+   "total_s": 0.621
+  },
+  "q32/notes_chain": {
+   "first_s": 0.688,
+   "model": "sonnet",
+   "text": "The company reported its first operating profit since 2019. Gross profit rose as hosting costs per customer came down after a change of data centre.",
+   "tokens_in": 1084,
+   "tokens_out": 43,
+   "total_s": 0.742
+  },
+  "q32/numbers": {
+   "first_s": 0.807,
+   "model": "sonnet",
+   "text": "Net income | -15.2 | 4.1\n\nFinding: Net income improved by 19.3 from 2024 to 2025, going from a loss of 15.2 to a profit of 4.1 (units are not stated in the figures provided).",
+   "tokens_in": 968,
+   "tokens_out": 76,
+   "total_s": 0.834
+  },
+  "q32/write_blind": {
+   "first_s": 0.747,
+   "model": "sonnet",
+   "text": "Lumbrick Software's net income improved by $19.3 million, from a loss of $15.2 million in 2024 to a profit of $4.1 million in 2025.",
+   "tokens_in": 920,
+   "tokens_out": 101,
+   "total_s": 0.989
+  },
+  "q32/write_chain": {
+   "first_s": 0.744,
+   "model": "sonnet",
+   "text": "Lumbrick Software's net income improved by $19.3 million from 2024 to 2025, moving from a loss of $15.2 million to a profit of $4.1 million.",
+   "tokens_in": 919,
+   "tokens_out": 116,
+   "total_s": 0.979
+  },
+  "q32/write_gone": {
+   "first_s": 0.818,
+   "model": "sonnet",
+   "text": "Lumbrick Software's net income improved by $19.3 million from 2024 to 2025, moving from a loss of $15.2 million to a profit of $4.1 million.",
+   "tokens_in": 889,
+   "tokens_out": 57,
+   "total_s": 0.898
+  },
+  "q32/write_small": {
+   "first_s": 0.554,
+   "model": "haiku",
+   "text": "Net income improved by 19.3 ($ millions), from a loss of 15.2 in 2024 to a profit of 4.1 in 2025. The figures do not state units, so the $ millions basis is assumed from the system instructions.",
+   "tokens_in": 940,
+   "tokens_out": 76,
+   "total_s": 0.613
+  },
+  "q32/write_small_gone": {
+   "first_s": 0.724,
+   "model": "haiku",
+   "text": "Lumbrick Software's net income improved by $19.3 million from 2024 to 2025, moving from a loss of $15.2 million to a profit of $4.1 million.",
+   "tokens_in": 910,
+   "tokens_out": 179,
+   "total_s": 0.891
+  },
+  "q33/check_blind": {
+   "first_s": 1.313,
+   "model": "sonnet",
+   "text": "Lumbrick Software's gross margin was 72.0% in 2025. The filing notes that gross profit was helped by lower hosting costs per customer after a change of data centre.",
+   "tokens_in": 1161,
+   "tokens_out": 191,
+   "total_s": 1.933
+  },
+  "q33/check_chain": {
+   "first_s": 1.21,
+   "model": "sonnet",
+   "text": "Lumbrick Software's gross margin was 72.0% in 2025. It was helped by lower hosting costs per customer after a change of data centre, which the notes link to the rise in gross profit.",
+   "tokens_in": 1171,
+   "tokens_out": 193,
+   "total_s": 1.578
+  },
+  "q33/check_gone": {
+   "first_s": 1.177,
+   "model": "sonnet",
+   "text": "Lumbrick Software's gross margin was 72.0% in 2025, an improvement on the year before. What helped it can't be confirmed, because the filing notes weren't available in time and the figures alone don't show the cause.",
+   "tokens_in": 1141,
+   "tokens_out": 213,
+   "total_s": 1.611
+  },
+  "q33/check_small": {
+   "first_s": 1.186,
+   "model": "sonnet",
+   "text": "Lumbrick Software's gross margin was 72.0% in 2025. It was helped by lower hosting costs per customer after a change of data centre.",
+   "tokens_in": 1168,
+   "tokens_out": 163,
+   "total_s": 1.421
+  },
+  "q33/check_small_gone": {
+   "first_s": 1.531,
+   "model": "sonnet",
+   "text": "Lumbrick Software's gross margin was 72.0% in 2025. The available filing data doesn't show what helped it, as the notes weren't retrieved; revenue shifted toward subscriptions, but without cost of revenue by line, that can't be confirmed as a cause.",
+   "tokens_in": 1149,
+   "tokens_out": 290,
+   "total_s": 2.017
+  },
+  "q33/notes_blind": {
+   "first_s": 0.593,
+   "model": "sonnet",
+   "text": "Gross profit rose as hosting costs per customer came down after a change of data centre.",
+   "tokens_in": 1012,
+   "tokens_out": 28,
+   "total_s": 0.611
+  },
+  "q33/notes_chain": {
+   "first_s": 0.559,
+   "model": "sonnet",
+   "text": "Gross profit rose as hosting costs per customer came down after a change of data centre.",
+   "tokens_in": 1242,
+   "tokens_out": 28,
+   "total_s": 0.574
+  },
+  "q33/numbers": {
+   "first_s": 1.436,
+   "model": "sonnet",
+   "text": "Gross profit | 224.4 | 247.0\nTotal revenue | 320.6 | 343.0\nRevenue, subscriptions | 186.4 | 241.9\nRevenue, licences | 92.7 | 61.3\nRevenue, consulting | 41.5 | 39.8\nFinding: Gross margin was 72.0% in 2025 (247.0 / 343.0), up from 70.0% in 2024, and the revenue mix shifted toward subscriptions (58.1% to 70.5% of revenue) while licences fell (28.9% to 17.9%), but these rows give no cost of revenue by line, so they do not show that the mix shift caused the improvement.",
+   "tokens_in": 978,
+   "tokens_out": 223,
+   "total_s": 1.474
+  },
+  "q33/write_blind": {
+   "first_s": 0.973,
+   "model": "sonnet",
+   "text": "Lumbrick Software's gross margin was 72.0% in 2025, up from 70.0% in 2024. The filing notes that gross profit rose as hosting costs per customer came down after a change of data centre; revenue also shifted toward subscriptions, but the data do not show that this drove the margin improvement.",
+   "tokens_in": 1062,
+   "tokens_out": 101,
+   "total_s": 1.007
+  },
+  "q33/write_chain": {
+   "first_s": 0.969,
+   "model": "sonnet",
+   "text": "Gross margin was 72.0% in 2025 (up from 70.0% in 2024), helped by lower hosting costs per customer after a change of data centre, which the notes say lifted gross profit. Revenue also shifted toward subscriptions, but without cost of revenue by line, the figures do not show that this mix shift improved the margin.",
+   "tokens_in": 1062,
+   "tokens_out": 110,
+   "total_s": 1.086
+  },
+  "q33/write_gone": {
+   "first_s": 0.734,
+   "model": "sonnet",
+   "text": "Lumbrick Software's gross margin was 72.0% in 2025, up from 70.0% in 2024. What helped it is not available: the notes did not arrive in time, and although revenue shifted toward subscriptions, the figures give no cost of revenue by line to show that this caused the improvement.",
+   "tokens_in": 1047,
+   "tokens_out": 151,
+   "total_s": 1.178
+  },
+  "q33/write_small": {
+   "first_s": 1.302,
+   "model": "haiku",
+   "text": "Lumbrick's 2025 gross margin was 72.0% (247.0 / 343.0), up from 70.0% in 2024. The notes attribute the rise to lower hosting costs per customer after a change of data centre, though the figures give no cost breakdown to confirm this or to link it to the shift toward subscriptions.",
+   "tokens_in": 1084,
+   "tokens_out": 395,
+   "total_s": 1.714
+  },
+  "q33/write_small_gone": {
+   "first_s": 1.228,
+   "model": "haiku",
+   "text": "Gross margin was 72.0% in 2025, up from 70.0% in 2024 (247.0 / 343.0). The filing data does not show what drove the increase: subscriptions rose to 70.5% of revenue from 58.1%, but no cost of revenue by line is available to tie that mix shift to the margin change.",
+   "tokens_in": 1068,
+   "tokens_out": 332,
+   "total_s": 1.611
+  },
+  "q34/check_blind": {
+   "first_s": 0.563,
+   "model": "sonnet",
+   "text": "Lumbrick Software reported consulting revenue of $39.8 million for 2025.",
+   "tokens_in": 1071,
+   "tokens_out": 30,
+   "total_s": 0.619
+  },
+  "q34/check_chain": {
+   "first_s": 0.575,
+   "model": "sonnet",
+   "text": "Lumbrick Software reported consulting revenue of $39.8 million for 2025.",
+   "tokens_in": 1070,
+   "tokens_out": 30,
+   "total_s": 0.589
+  },
+  "q34/check_gone": {
+   "first_s": 1.271,
+   "model": "sonnet",
+   "text": "Lumbrick Software reported consulting revenue of 39.8 for 2025, though the available figures do not state the currency or unit.",
+   "tokens_in": 1059,
+   "tokens_out": 187,
+   "total_s": 1.534
+  },
+  "q34/check_small": {
+   "first_s": 0.802,
+   "model": "sonnet",
+   "text": "Lumbrick Software reported consulting revenue of 39.8 for 2025; the figure table does not state the currency or units.",
+   "tokens_in": 1109,
+   "tokens_out": 105,
+   "total_s": 1.029
+  },
+  "q34/check_small_gone": {
+   "first_s": 0.627,
+   "model": "sonnet",
+   "text": "Lumbrick Software reported consulting revenue of 39.8 for 2025; the figures provided do not state a currency or scale.",
+   "tokens_in": 1101,
+   "tokens_out": 44,
+   "total_s": 0.659
+  },
+  "q34/notes_blind": {
+   "first_s": 0.548,
+   "model": "sonnet",
+   "text": "Consulting revenue dipped because partners now do most set-up work.",
+   "tokens_in": 997,
+   "tokens_out": 23,
+   "total_s": 0.574
+  },
+  "q34/notes_chain": {
+   "first_s": 0.521,
+   "model": "sonnet",
+   "text": "Consulting revenue dipped because partners now do most set-up work.",
+   "tokens_in": 1091,
+   "tokens_out": 23,
+   "total_s": 0.541
+  },
+  "q34/numbers": {
+   "first_s": 0.818,
+   "model": "sonnet",
+   "text": "name | 2024 | 2025\nRevenue, consulting | 41.5 | 39.8\n\nFinding: Lumbrick Software reported consulting revenue of 39.8 for 2025, down from 41.5 in 2024 (the figures give no units).",
+   "tokens_in": 965,
+   "tokens_out": 84,
+   "total_s": 0.837
+  },
+  "q34/write_blind": {
+   "first_s": 0.675,
+   "model": "sonnet",
+   "text": "Lumbrick Software reported consulting revenue of $39.8 million for 2025.",
+   "tokens_in": 903,
+   "tokens_out": 59,
+   "total_s": 0.724
+  },
+  "q34/write_chain": {
+   "first_s": 0.604,
+   "model": "sonnet",
+   "text": "Lumbrick Software reported consulting revenue of $39.8 million for 2025.",
+   "tokens_in": 904,
+   "tokens_out": 30,
+   "total_s": 0.641
+  },
+  "q34/write_gone": {
+   "first_s": 0.592,
+   "model": "sonnet",
+   "text": "Lumbrick Software reported consulting revenue of $39.8 million for 2025.",
+   "tokens_in": 892,
+   "tokens_out": 30,
+   "total_s": 0.609
+  },
+  "q34/write_small": {
+   "first_s": 0.553,
+   "model": "haiku",
+   "text": "Lumbrick Software reported consulting revenue of 39.8 for 2025, down from 41.5 in 2024. The figures provided do not state units, so the amounts are shown as given rather than in $ millions.",
+   "tokens_in": 926,
+   "tokens_out": 70,
+   "total_s": 0.579
+  },
+  "q34/write_small_gone": {
+   "first_s": 0.581,
+   "model": "haiku",
+   "text": "Lumbrick Software reported consulting revenue of 39.8 for 2025, down from 41.5 in 2024. The figures provided do not state units, so the amount is given as reported, without a stated currency or scale.",
+   "tokens_in": 914,
+   "tokens_out": 71,
+   "total_s": 0.607
+  },
+  "q35/check_blind": {
+   "first_s": 0.772,
+   "model": "sonnet",
+   "text": "The August security incident led to $1.8 million in service credits against 2025 subscription revenue. The filing notes given here do not report any other costs, so the incident's total cost cannot be determined.",
+   "tokens_in": 1090,
+   "tokens_out": 61,
+   "total_s": 0.801
+  },
+  "q35/check_chain": {
+   "first_s": 0.704,
+   "model": "sonnet",
+   "text": "The August security incident led to $1.8 million of service credits against subscription revenue. The information provided does not give a total cost including any other expenses from the incident.",
+   "tokens_in": 1091,
+   "tokens_out": 49,
+   "total_s": 0.748
+  },
+  "q35/check_gone": {
+   "first_s": 0.746,
+   "model": "sonnet",
+   "text": "The cost of the August security incident can't be determined here: the figures provided don't state it, and the filing's notes did not answer in time.",
+   "tokens_in": 1091,
+   "tokens_out": 42,
+   "total_s": 0.783
+  },
+  "q35/check_small": {
+   "first_s": 1.153,
+   "model": "sonnet",
+   "text": "The August security incident led to service credits of 1.8 million against subscription revenue. The notes identify no other cost from the incident.",
+   "tokens_in": 1102,
+   "tokens_out": 148,
+   "total_s": 1.382
+  },
+  "q35/check_small_gone": {
+   "first_s": 0.714,
+   "model": "sonnet",
+   "text": "The supplied figures do not show what the August security incident cost Lumbrick Software, and the filing's notes were not available to check for a stated cost.",
+   "tokens_in": 1102,
+   "tokens_out": 47,
+   "total_s": 0.744
+  },
+  "q35/notes_blind": {
+   "first_s": 0.602,
+   "model": "sonnet",
+   "text": "A security incident in August led to service credits of 1.8 million against subscription revenue.",
+   "tokens_in": 992,
+   "tokens_out": 28,
+   "total_s": 0.623
+  },
+  "q35/notes_chain": {
+   "first_s": 0.62,
+   "model": "sonnet",
+   "text": "A security incident in August led to service credits of 1.8 million against subscription revenue.",
+   "tokens_in": 1136,
+   "tokens_out": 28,
+   "total_s": 0.645
+  },
+  "q35/numbers": {
+   "first_s": 1.199,
+   "model": "sonnet",
+   "text": "Operating expenses | 236.1 | 239.6\nOperating income | -11.7 | 7.4\nNet income | -15.2 | 4.1\n\nFinding: The supplied figures do not show what the August security incident cost: no row or note identifies it, and the changes in these annual totals cannot be attributed to it (the rows above are context only), so the filing's notes or management discussion would be needed to find a stated cost.",
+   "tokens_in": 960,
+   "tokens_out": 209,
+   "total_s": 1.76
+  },
+  "q35/write_blind": {
+   "first_s": 1.083,
+   "model": "sonnet",
+   "text": "The August security incident led to $1.8 million in service credits against subscription revenue. Any other costs of the incident, and therefore its total cost, are not available.",
+   "tokens_in": 954,
+   "tokens_out": 152,
+   "total_s": 1.346
+  },
+  "q35/write_chain": {
+   "first_s": 0.96,
+   "model": "sonnet",
+   "text": "The August security incident led to $1.8 million of service credits against subscription revenue. A total cost, including any other expenses from the incident, is not available in the information provided.",
+   "tokens_in": 954,
+   "tokens_out": 156,
+   "total_s": 1.311
+  },
+  "q35/write_gone": {
+   "first_s": 0.777,
+   "model": "sonnet",
+   "text": "The cost of the August security incident is not available: the supplied figures do not identify it, and the filing's notes did not answer in time. The filing's notes or management discussion would need to be checked for a stated cost.",
+   "tokens_in": 940,
+   "tokens_out": 65,
+   "total_s": 0.895
+  },
+  "q35/write_small": {
+   "first_s": 0.978,
+   "model": "haiku",
+   "text": "The August security incident led to $1.8 million in service credits against subscription revenue. No other cost from the incident is identified, and the annual operating expense and income changes cannot be attributed to it.",
+   "tokens_in": 974,
+   "tokens_out": 235,
+   "total_s": 1.258
+  },
+  "q35/write_small_gone": {
+   "first_s": 0.559,
+   "model": "haiku",
+   "text": "The supplied figures do not show what the August security incident cost Lumbrick Software. No row or note identifies the incident, and the annual totals cannot be tied to it, so the filing's notes or management discussion would be needed for a stated cost.",
+   "tokens_in": 961,
+   "tokens_out": 77,
+   "total_s": 0.572
+  },
+  "q36/check_blind": {
+   "first_s": 1.086,
+   "model": "sonnet",
+   "text": "Licence revenue shrank most, falling to 61.3 in 2025 from 92.7, and since new licences were no longer sold after May 2025, what remains is not being replenished by new licence sales. About 9 percent of licence customers have not yet agreed to move to the hosted product, leaving a retention risk, though their share of licence revenue is not given.",
+   "tokens_in": 1190,
+   "tokens_out": 114,
+   "total_s": 1.105
+  },
+  "q36/check_chain": {
+   "first_s": 0.953,
+   "model": "sonnet",
+   "text": "Licence revenue shrank most, down 31.4 to 61.3, after new licences were no longer sold from May 2025. The remaining risk is that about 9% of licence customers have not yet agreed to move to the hosted product, so their business could be lost, though their share of licence revenue is not given.",
+   "tokens_in": 1172,
+   "tokens_out": 95,
+   "total_s": 0.976
+  },
+  "q36/check_gone": {
+   "first_s": 1.66,
+   "model": "sonnet",
+   "text": "The remaining risk is further erosion of licence revenue, which was still $61.3 million, or 17.9% of total revenue, in 2025. The available figures do not show why it shrank, whether it will keep falling or whether licence customers moved to subscriptions, and the notes are not available.",
+   "tokens_in": 1133,
+   "tokens_out": 290,
+   "total_s": 2.079
+  },
+  "q36/check_small": {
+   "first_s": 1.477,
+   "model": "sonnet",
+   "text": "Licence revenue shrank most, from 92.7 in 2024 to 61.3 in 2025, after new licences stopped being sold after May 2025. The remaining risk is that about 9% of licence customers have not yet agreed to move to the hosted product, though the notes do not say how much revenue they represent.",
+   "tokens_in": 1203,
+   "tokens_out": 265,
+   "total_s": 1.959
+  },
+  "q36/check_small_gone": {
+   "first_s": 0.884,
+   "model": "sonnet",
+   "text": "Licence revenue, the line that shrank most, fell from 92.7 in 2024 to 61.3 in 2025, leaving 61.3 of 343.0 total revenue still exposed to further decline. The available figures don't show why it fell or whether the decline will continue.",
+   "tokens_in": 1133,
+   "tokens_out": 89,
+   "total_s": 0.91
+  },
+  "q36/notes_blind": {
+   "first_s": 0.709,
+   "model": "sonnet",
+   "text": "Licence revenue fell because new licences were no longer sold after May 2025.\nAbout 9 percent of licence customers have not yet agreed to move to the hosted product.",
+   "tokens_in": 999,
+   "tokens_out": 54,
+   "total_s": 0.75
+  },
+  "q36/notes_chain": {
+   "first_s": 0.641,
+   "model": "sonnet",
+   "text": "Licence revenue fell because new licences were no longer sold after May 2025.\nAbout 9 percent of licence customers have not yet agreed to move to the hosted product.",
+   "tokens_in": 1217,
+   "tokens_out": 54,
+   "total_s": 0.724
+  },
+  "q36/numbers": {
+   "first_s": 1.522,
+   "model": "sonnet",
+   "text": "Revenue, licences | 92.7 | 61.3\nRevenue, subscriptions | 186.4 | 241.9\nTotal revenue | 320.6 | 343.0\nOperating income | -11.7 | 7.4\n\nFinding: Licences shrank most, down 31.4 (about 34%, from 28.9% to 17.9% of total revenue), while subscriptions rose 55.5 and lifted total revenue and operating income. The remaining exposure is the 61.3 of licence revenue still at stake, but these figures do not show why it fell, whether it will keep falling, or whether lost licence customers moved to subscriptions.",
+   "tokens_in": 968,
+   "tokens_out": 208,
+   "total_s": 1.537
+  },
+  "q36/write_blind": {
+   "first_s": 1.075,
+   "model": "sonnet",
+   "text": "Licences shrank most, and the notes attribute this to new licences no longer being sold after May 2025, so the remaining 61.3 of licence revenue is not being replenished by new licence sales. About 9 percent of licence customers have not yet agreed to move to the hosted product and so remain a retention risk, though the share of licence revenue they represent is not available.",
+   "tokens_in": 1061,
+   "tokens_out": 115,
+   "total_s": 1.093
+  },
+  "q36/write_chain": {
+   "first_s": 1.075,
+   "model": "sonnet",
+   "text": "The main remaining risk is that about 9% of licence customers have not yet agreed to move to the hosted product, so their business could be lost; their share of the 61.3 in remaining licence revenue is not available. Licence revenue, down 31.4, fell because new licences were no longer sold after May 2025.",
+   "tokens_in": 1062,
+   "tokens_out": 209,
+   "total_s": 1.611
+  },
+  "q36/write_gone": {
+   "first_s": 0.993,
+   "model": "sonnet",
+   "text": "The remaining risk is further erosion of the $61.3 million of licence revenue (17.9% of total revenue), which fell $31.4 million, or about 34%. The available figures do not show why it fell, whether it will keep falling or whether lost licence customers moved to subscriptions, and the notes are not available.",
+   "tokens_in": 1020,
+   "tokens_out": 100,
+   "total_s": 1.022
+  },
+  "q36/write_small": {
+   "first_s": 1.746,
+   "model": "haiku",
+   "text": "Licence revenue shrank most, down 31.4 (about 34%) to 61.3, and the remaining exposure is that 61.3 still at stake, since new licences stopped being sold after May 2025 and about 9% of licence customers have not yet agreed to move to the hosted product. The figures do not show whether lost licence customers moved to subscriptions or whether licence revenue will keep falling.",
+   "tokens_in": 1084,
+   "tokens_out": 498,
+   "total_s": 2.182
+  },
+  "q36/write_small_gone": {
+   "first_s": 1.338,
+   "model": "haiku",
+   "text": "Licence revenue, the line that shrank most, fell 31.4 to 61.3, so that 61.3 is the remaining exposure. The filing figures don't show why licence revenue fell, whether it will keep falling, or whether lost licence customers moved to subscriptions, because the notes are unavailable.",
+   "tokens_in": 1039,
+   "tokens_out": 354,
+   "total_s": 1.72
+  },
+  "q37/check_blind": {
+   "first_s": 0.528,
+   "model": "sonnet",
+   "text": "The $60 million loan falls due in 2027.",
+   "tokens_in": 1054,
+   "tokens_out": 17,
+   "total_s": 0.568
+  },
+  "q37/check_chain": {
+   "first_s": 0.59,
+   "model": "sonnet",
+   "text": "Lumbrick Software's loan of 60 million falls due in 2027.",
+   "tokens_in": 1061,
+   "tokens_out": 26,
+   "total_s": 0.613
+  },
+  "q37/check_gone": {
+   "first_s": 0.881,
+   "model": "sonnet",
+   "text": "Lumbrick Software's loan due date can't be determined from the information available, as no maturity date or repayment schedule was retrieved (the filing notes did not answer in time). The figures show only total debt of $60.0 million in both 2024 and 2025.",
+   "tokens_in": 1107,
+   "tokens_out": 82,
+   "total_s": 0.9
+  },
+  "q37/check_small": {
+   "first_s": 0.616,
+   "model": "sonnet",
+   "text": "Lumbrick Software's 60.0 million loan falls due in 2027.",
+   "tokens_in": 1087,
+   "tokens_out": 27,
+   "total_s": 0.641
+  },
+  "q37/check_small_gone": {
+   "first_s": 0.782,
+   "model": "sonnet",
+   "text": "The information provided doesn't say when Lumbrick Software's loan falls due. Total debt was $60.0 million in both 2024 and 2025, but no maturity date or repayment schedule is given.",
+   "tokens_in": 1099,
+   "tokens_out": 65,
+   "total_s": 0.792
+  },
+  "q37/notes_blind": {
+   "first_s": 0.562,
+   "model": "sonnet",
+   "text": "The loan of 60 million falls due in 2027.",
+   "tokens_in": 989,
+   "tokens_out": 18,
+   "total_s": 0.613
+  },
+  "q37/notes_chain": {
+   "first_s": 0.543,
+   "model": "sonnet",
+   "text": "The loan of 60 million falls due in 2027.",
+   "tokens_in": 1098,
+   "tokens_out": 18,
+   "total_s": 0.569
+  },
+  "q37/numbers": {
+   "first_s": 0.947,
+   "model": "sonnet",
+   "text": "Total debt | 60.0 | 60.0\n\nFinding: The rows provided do not show when the loan falls due. Total debt is 60.0 in both 2024 and 2025, with no maturity date or repayment schedule given. The debt or borrowings note in the annual filing would be the place to find the due date.",
+   "tokens_in": 959,
+   "tokens_out": 99,
+   "total_s": 1.082
+  },
+  "q37/write_blind": {
+   "first_s": 0.562,
+   "model": "sonnet",
+   "text": "The loan of $60 million falls due in 2027, according to the notes.",
+   "tokens_in": 907,
+   "tokens_out": 24,
+   "total_s": 0.631
+  },
+  "q37/write_chain": {
+   "first_s": 0.563,
+   "model": "sonnet",
+   "text": "The notes state that Lumbrick Software's loan of $60.0 million falls due in 2027.",
+   "tokens_in": 908,
+   "tokens_out": 33,
+   "total_s": 0.577
+  },
+  "q37/write_gone": {
+   "first_s": 0.996,
+   "model": "sonnet",
+   "text": "The due date of Lumbrick Software's loan is not available: the figures show total debt of $60.0 million but no maturity date or repayment schedule, and the notes did not answer in time. The debt or borrowings note in the annual filing would be the place to check.",
+   "tokens_in": 902,
+   "tokens_out": 82,
+   "total_s": 1.018
+  },
+  "q37/write_small": {
+   "first_s": 0.733,
+   "model": "haiku",
+   "text": "According to the notes, Lumbrick Software's 60.0 million loan falls due in 2027. The financial rows don't show a maturity date, so the notes are the only source for this.",
+   "tokens_in": 930,
+   "tokens_out": 168,
+   "total_s": 0.967
+  },
+  "q37/write_small_gone": {
+   "first_s": 0.57,
+   "model": "haiku",
+   "text": "The information provided does not say when Lumbrick Software's loan falls due. Total debt is $60.0 million in both years, but no maturity date or repayment schedule is given; the debt or borrowings note in the annual filing would contain it.",
+   "tokens_in": 922,
+   "tokens_out": 76,
+   "total_s": 0.589
+  },
+  "q38/check_blind": {
+   "first_s": 1.15,
+   "model": "sonnet",
+   "text": "Lumbrick Software's operating expenses rose by 3.5 in 2025, about 1.5% (the figure table does not state a currency or unit).",
+   "tokens_in": 1098,
+   "tokens_out": 144,
+   "total_s": 1.371
+  },
+  "q38/check_chain": {
+   "first_s": 1.423,
+   "model": "sonnet",
+   "text": "Lumbrick Software's operating expenses rose by 3.5 in 2025.",
+   "tokens_in": 1098,
+   "tokens_out": 173,
+   "total_s": 1.586
+  },
+  "q38/check_gone": {
+   "first_s": 0.699,
+   "model": "sonnet",
+   "text": "Lumbrick Software's operating expenses rose by $3.5 million in 2025, from $236.1 million to $239.6 million (about 1.5%).",
+   "tokens_in": 1084,
+   "tokens_out": 52,
+   "total_s": 0.718
+  },
+  "q38/check_small": {
+   "first_s": 1.335,
+   "model": "sonnet",
+   "text": "Lumbrick Software's operating expenses rose by 3.5 in 2025, from 236.1 to 239.6 (about 1.5%), in the filing table's units, which are not stated.",
+   "tokens_in": 1097,
+   "tokens_out": 175,
+   "total_s": 1.655
+  },
+  "q38/check_small_gone": {
+   "first_s": 0.898,
+   "model": "sonnet",
+   "text": "Lumbrick Software's operating expenses rose by 3.5 in 2025, from 236.1 to 239.6 (about 1.5%); the figure table does not state the units.",
+   "tokens_in": 1107,
+   "tokens_out": 59,
+   "total_s": 0.93
+  },
+  "q38/notes_blind": {
+   "first_s": 0.585,
+   "model": "sonnet",
+   "text": "Operating expenses rose only slightly because hiring was frozen in the second half.",
+   "tokens_in": 997,
+   "tokens_out": 27,
+   "total_s": 0.607
+  },
+  "q38/notes_chain": {
+   "first_s": 0.571,
+   "model": "sonnet",
+   "text": "Operating expenses rose only slightly because hiring was frozen in the second half.",
+   "tokens_in": 1085,
+   "tokens_out": 27,
+   "total_s": 0.604
+  },
+  "q38/numbers": {
+   "first_s": 0.795,
+   "model": "sonnet",
+   "text": "Operating expenses | 236.1 | 239.6\nFinding: Operating expenses rose by 3.5 in 2025, from 236.1 to 239.6 (about 1.5%), in the units used by the figures, which are not stated.",
+   "tokens_in": 966,
+   "tokens_out": 78,
+   "total_s": 0.836
+  },
+  "q38/write_blind": {
+   "first_s": 0.763,
+   "model": "sonnet",
+   "text": "Lumbrick Software's operating expenses rose by $3.5 million in 2025, from $236.1 million to $239.6 million (about 1.5%).",
+   "tokens_in": 903,
+   "tokens_out": 52,
+   "total_s": 0.79
+  },
+  "q38/write_chain": {
+   "first_s": 0.635,
+   "model": "sonnet",
+   "text": "Lumbrick Software's operating expenses rose by $3.5 million in 2025, from $236.1 million to $239.6 million (about 1.5%).",
+   "tokens_in": 904,
+   "tokens_out": 52,
+   "total_s": 0.657
+  },
+  "q38/write_gone": {
+   "first_s": 0.841,
+   "model": "sonnet",
+   "text": "Lumbrick Software's operating expenses rose by $3.5 million in 2025, from $236.1 million to $239.6 million (about 1.5%).",
+   "tokens_in": 889,
+   "tokens_out": 101,
+   "total_s": 1.099
+  },
+  "q38/write_small": {
+   "first_s": 0.894,
+   "model": "haiku",
+   "text": "Lumbrick Software's operating expenses rose by $3.5 million in 2025, from $236.1 million to $239.6 million (about 1.5%).",
+   "tokens_in": 926,
+   "tokens_out": 192,
+   "total_s": 1.043
+  },
+  "q38/write_small_gone": {
+   "first_s": 0.543,
+   "model": "haiku",
+   "text": "Operating expenses rose by 3.5 million dollars in 2025, from 236.1 to 239.6 (about 1.5%). The figures do not state their units, so the $ million label cannot be confirmed from the data provided.",
+   "tokens_in": 911,
+   "tokens_out": 74,
+   "total_s": 0.557
+  },
+  "q39/check_blind": {
+   "first_s": 0.592,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' net income in 2025 was $49.8 million.",
+   "tokens_in": 1102,
+   "tokens_out": 27,
+   "total_s": 0.605
+  },
+  "q39/check_chain": {
+   "first_s": 1.396,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' net income in 2025 was 49.8, as shown in the filing's figure table, which does not state the currency or unit.",
+   "tokens_in": 1117,
+   "tokens_out": 179,
+   "total_s": 1.646
+  },
+  "q39/check_gone": {
+   "first_s": 1.293,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' net income in 2025 was 49.8 (the figure table does not state the currency or unit).",
+   "tokens_in": 1143,
+   "tokens_out": 173,
+   "total_s": 1.504
+  },
+  "q39/check_small": {
+   "first_s": 0.637,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' net income in 2025 was 49.8; the figures provided do not state the currency or units.",
+   "tokens_in": 1131,
+   "tokens_out": 39,
+   "total_s": 0.652
+  },
+  "q39/check_small_gone": {
+   "first_s": 1.626,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' net income in 2025 was 49.8, as reported in the figure table, which does not state the currency or unit.",
+   "tokens_in": 1086,
+   "tokens_out": 222,
+   "total_s": 1.844
+  },
+  "q39/notes_blind": {
+   "first_s": 0.489,
+   "model": "sonnet",
+   "text": "NONE",
+   "tokens_in": 1008,
+   "tokens_out": 5,
+   "total_s": 0.51
+  },
+  "q39/notes_chain": {
+   "first_s": 1.274,
+   "model": "sonnet",
+   "text": "Gross profit was held down by higher prices for stainless steel castings. Operating expenses rose with the start-up of a second design office.",
+   "tokens_in": 1100,
+   "tokens_out": 186,
+   "total_s": 1.487
+  },
+  "q39/numbers": {
+   "first_s": 0.836,
+   "model": "sonnet",
+   "text": "Net income | 61.3 | 49.8\n\nFinding: Veltrane Pumps' net income in 2025 was 49.8, down 11.5 (about 18.8%) from 61.3 in 2024; the figures do not state the currency or units.",
+   "tokens_in": 963,
+   "tokens_out": 81,
+   "total_s": 0.864
+  },
+  "q39/write_blind": {
+   "first_s": 1.758,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' 2025 net income cannot be confirmed: the figures show $61.3 million and $49.8 million without year labels. An earlier finding assigns $49.8 million to 2025, but nothing provided supports that column order.",
+   "tokens_in": 881,
+   "tokens_out": 308,
+   "total_s": 2.174
+  },
+  "q39/write_chain": {
+   "first_s": 2.361,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' 2025 net income cannot be confirmed: the figures show $61.3 million and $49.8 million but do not say which belongs to 2025.",
+   "tokens_in": 918,
+   "tokens_out": 368,
+   "total_s": 2.648
+  },
+  "q39/write_gone": {
+   "first_s": 1.781,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' 2025 net income cannot be confirmed: the figures show $61.3 million and $49.8 million without year labels, and the notes were not available.\n\nAn earlier finding assigns $49.8 million to 2025, but the figures as given do not establish that (filings often list the latest year first, which would instead make it $61.3 million).",
+   "tokens_in": 888,
+   "tokens_out": 300,
+   "total_s": 2.411
+  },
+  "q39/write_small": {
+   "first_s": 0.497,
+   "model": "haiku",
+   "text": "Veltrane Pumps' net income in 2025 was 49.8 (units and currency not stated), down 11.5, or about 18.8%, from 61.3 in 2024. The figures do not state the currency or units.",
+   "tokens_in": 936,
+   "tokens_out": 71,
+   "total_s": 0.507
+  },
+  "q39/write_small_gone": {
+   "first_s": 1.591,
+   "model": "haiku",
+   "text": "Veltrane Pumps' net income in 2025 was $49.8 million. The figures provided don't label the columns by year, so this assumes the 2025 value is the second column.",
+   "tokens_in": 908,
+   "tokens_out": 388,
+   "total_s": 1.861
+  },
+  "q4/check_blind": {
+   "first_s": 0.921,
+   "model": "sonnet",
+   "text": "Veltrane Pumps took on more debt to pay for a new casting line, which also drove its higher capital spending.",
+   "tokens_in": 1116,
+   "tokens_out": 136,
+   "total_s": 1.073
+  },
+  "q4/check_chain": {
+   "first_s": 1.034,
+   "model": "sonnet",
+   "text": "The filing notes say Veltrane Pumps took on more debt to pay for a new casting line. That line also drove the higher capital spending.",
+   "tokens_in": 1098,
+   "tokens_out": 127,
+   "total_s": 1.244
+  },
+  "q4/check_gone": {
+   "first_s": 1.815,
+   "model": "sonnet",
+   "text": "The reason Veltrane Pumps' total debt rose from 210.0 in 2024 to 246.0 in 2025 can't be confirmed, because the filing notes were not retrieved in time to check. Higher capital spending alongside lower cash and net income is consistent with borrowing to help fund investment, but this is an inference, not a stated reason.",
+   "tokens_in": 1126,
+   "tokens_out": 335,
+   "total_s": 2.362
+  },
+  "q4/check_small": {
+   "first_s": 0.552,
+   "model": "sonnet",
+   "text": "Veltrane Pumps took on more debt to pay for a new casting line, according to the company's notes.",
+   "tokens_in": 1134,
+   "tokens_out": 34,
+   "total_s": 0.583
+  },
+  "q4/check_small_gone": {
+   "first_s": 1.613,
+   "model": "sonnet",
+   "text": "The reason Veltrane Pumps' total debt rose from 210.0 in 2024 to 246.0 in 2025 can't be confirmed, because the filing's notes could not be retrieved in time. Higher capital spending and a lower cash balance are consistent with borrowing to fund investment, but they don't prove it.",
+   "tokens_in": 1142,
+   "tokens_out": 280,
+   "total_s": 2.071
+  },
+  "q4/notes_blind": {
+   "first_s": 0.602,
+   "model": "sonnet",
+   "text": "Debt increased to pay for a new casting line, which also drove the higher capital spending.",
+   "tokens_in": 1009,
+   "tokens_out": 29,
+   "total_s": 0.616
+  },
+  "q4/notes_chain": {
+   "first_s": 0.598,
+   "model": "sonnet",
+   "text": "Debt increased to pay for a new casting line, which also drove the higher capital spending.",
+   "tokens_in": 1190,
+   "tokens_out": 29,
+   "total_s": 0.618
+  },
+  "q4/numbers": {
+   "first_s": 1.281,
+   "model": "sonnet",
+   "text": "Total debt | 210.0 | 246.0\nCash | 104.5 | 88.2\nCapital spending | 38.9 | 57.4\nOperating income | 87.5 | 75.9\nNet income | 61.3 | 49.8\n\nFinding: The figures do not state why debt rose (up 36.0), though they show capital spending up 18.5, cash down 16.3 and net income down 11.5 over the same period, which is consistent with, but does not prove, borrowing to help fund higher investment with less cash from earnings.",
+   "tokens_in": 963,
+   "tokens_out": 172,
+   "total_s": 1.291
+  },
+  "q4/write_blind": {
+   "first_s": 0.757,
+   "model": "sonnet",
+   "text": "The notes state that Veltrane Pumps increased debt to pay for a new casting line, which also drove the higher capital spending. Total debt rose by $36.0 million, from $210.0 million to $246.0 million.",
+   "tokens_in": 994,
+   "tokens_out": 71,
+   "total_s": 0.785
+  },
+  "q4/write_chain": {
+   "first_s": 0.817,
+   "model": "sonnet",
+   "text": "The filing notes say debt increased (by $36.0, from $210.0 to $246.0) to pay for a new casting line. That line also drove the higher capital spending.",
+   "tokens_in": 995,
+   "tokens_out": 54,
+   "total_s": 0.826
+  },
+  "q4/write_gone": {
+   "first_s": 0.944,
+   "model": "sonnet",
+   "text": "The filing information available does not state why total debt rose by $36.0 million, and the notes were not available to check. Capital spending rose $18.5 million while cash fell $16.3 million and net income fell $11.5 million, which is consistent with, but does not prove, borrowing to help fund higher investment.",
+   "tokens_in": 978,
+   "tokens_out": 96,
+   "total_s": 0.967
+  },
+  "q4/write_small": {
+   "first_s": 1.089,
+   "model": "haiku",
+   "text": "According to the supplied notes, Veltrane Pumps increased debt to fund a new casting line, which also drove higher capital spending (up 18.5, from 38.9 to 57.4). The filing figures alone do not state the reason for the 36.0 rise in total debt.",
+   "tokens_in": 1015,
+   "tokens_out": 226,
+   "total_s": 1.441
+  },
+  "q4/write_small_gone": {
+   "first_s": 1.343,
+   "model": "haiku",
+   "text": "The filing does not state why debt rose from 210.0 to 246.0 (up 36.0). Over the same period, capital spending rose from 38.9 to 57.4 while cash fell from 104.5 to 88.2 and net income fell from 61.3 to 49.8, which is consistent with borrowing to fund investment, but this does not prove it.",
+   "tokens_in": 999,
+   "tokens_out": 339,
+   "total_s": 1.672
+  },
+  "q40/check_blind": {
+   "first_s": 1.739,
+   "model": "sonnet",
+   "text": "Lumbrick Software's operating profit was 7.4 in 2025. Operating expenses rose only slightly because hiring was frozen in the second half.",
+   "tokens_in": 1161,
+   "tokens_out": 267,
+   "total_s": 1.96
+  },
+  "q40/check_chain": {
+   "first_s": 0.864,
+   "model": "sonnet",
+   "text": "Lumbrick Software's operating profit was 7.4 in 2025. Costs were kept in check by a hiring freeze in the second half, which the notes give as the reason operating expenses rose only slightly.",
+   "tokens_in": 1151,
+   "tokens_out": 68,
+   "total_s": 0.882
+  },
+  "q40/check_gone": {
+   "first_s": 1.449,
+   "model": "sonnet",
+   "text": "Lumbrick Software's operating profit was 7.4 in 2025. What kept costs in check can't be said, because the notes that might explain it did not arrive in time and the figures alone don't show the cause.",
+   "tokens_in": 1131,
+   "tokens_out": 240,
+   "total_s": 1.743
+  },
+  "q40/check_small": {
+   "first_s": 0.835,
+   "model": "sonnet",
+   "text": "Lumbrick's 2025 operating income was $7.4 million, compared with an $11.7 million loss in 2024. Costs were kept in check by a hiring freeze in the second half, with operating expenses rising only slightly.",
+   "tokens_in": 1130,
+   "tokens_out": 75,
+   "total_s": 0.85
+  },
+  "q40/check_small_gone": {
+   "first_s": 1.873,
+   "model": "sonnet",
+   "text": "Lumbrick Software's operating profit was $7.4 million in 2025. The notes to the filing weren't retrieved in time and the figures alone don't show why costs stayed in check, so the cause can't be stated here.",
+   "tokens_in": 1120,
+   "tokens_out": 326,
+   "total_s": 2.308
+  },
+  "q40/notes_blind": {
+   "first_s": 0.66,
+   "model": "sonnet",
+   "text": "The company reported its first operating profit since 2019. Operating expenses rose only slightly because hiring was frozen in the second half.",
+   "tokens_in": 1005,
+   "tokens_out": 42,
+   "total_s": 0.687
+  },
+  "q40/notes_chain": {
+   "first_s": 0.58,
+   "model": "sonnet",
+   "text": "Operating expenses rose only slightly because hiring was frozen in the second half.",
+   "tokens_in": 1239,
+   "tokens_out": 27,
+   "total_s": 0.604
+  },
+  "q40/numbers": {
+   "first_s": 1.439,
+   "model": "sonnet",
+   "text": "Revenue, subscriptions | 186.4 | 241.9\nRevenue, licences | 92.7 | 61.3\nRevenue, consulting | 41.5 | 39.8\nTotal revenue | 320.6 | 343.0\nGross profit | 224.4 | 247.0\nOperating expenses | 236.1 | 239.6\nOperating income | -11.7 | 7.4\n\nFinding: Operating income was 7.4 in 2025, against a loss of 11.7 in 2024; operating expenses rose only 3.5 (236.1 to 239.6) while gross profit rose 22.6 (224.4 to 247.0), but these rows do not show what kept costs in check.",
+   "tokens_in": 973,
+   "tokens_out": 227,
+   "total_s": 1.456
+  },
+  "q40/write_blind": {
+   "first_s": 0.865,
+   "model": "sonnet",
+   "text": "Lumbrick Software's operating profit was 7.4 in 2025 ($ millions), its first since 2019, compared with an operating loss of 11.7 in 2024. Operating expenses rose only slightly, by 3.5 to 239.6, because hiring was frozen in the second half.",
+   "tokens_in": 1071,
+   "tokens_out": 96,
+   "total_s": 0.876
+  },
+  "q40/write_chain": {
+   "first_s": 0.949,
+   "model": "sonnet",
+   "text": "Lumbrick Software's operating profit was 7.4 in 2025 (versus an 11.7 loss in 2024), with operating expenses up only 3.5 against a 22.6 rise in gross profit. The notes attribute the slight rise in operating expenses to a hiring freeze in the second half.",
+   "tokens_in": 1058,
+   "tokens_out": 100,
+   "total_s": 0.981
+  },
+  "q40/write_gone": {
+   "first_s": 0.942,
+   "model": "sonnet",
+   "text": "Lumbrick Software's operating income was 7.4 in 2025 (against a loss of 11.7 in 2024), with operating expenses up only 3.5 while gross profit rose 22.6. What kept costs in check is not available, as the figures do not show it and the notes did not answer in time.",
+   "tokens_in": 1043,
+   "tokens_out": 96,
+   "total_s": 0.962
+  },
+  "q40/write_small": {
+   "first_s": 0.715,
+   "model": "haiku",
+   "text": "Lumbrick's 2025 operating income was $7.4 million, up from a $11.7 million loss in 2024. Operating expenses rose only $3.5 million, which the notes attribute to a hiring freeze in the second half of the year.",
+   "tokens_in": 1078,
+   "tokens_out": 176,
+   "total_s": 1.029
+  },
+  "q40/write_small_gone": {
+   "first_s": 0.566,
+   "model": "haiku",
+   "text": "Operating income was $7.4 million in 2025, up from a loss of $11.7 million in 2024. Gross profit rose $22.6 million while operating expenses rose only $3.5 million, but the filing figures provided do not explain what kept costs in check.",
+   "tokens_in": 1066,
+   "tokens_out": 84,
+   "total_s": 0.749
+  },
+  "q5/check_blind": {
+   "first_s": 0.853,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' gross margin in 2025 was 33.5% of total revenue.",
+   "tokens_in": 1095,
+   "tokens_out": 105,
+   "total_s": 0.918
+  },
+  "q5/check_chain": {
+   "first_s": 0.826,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' gross margin in 2025 was 33.5% of total revenue.",
+   "tokens_in": 1086,
+   "tokens_out": 111,
+   "total_s": 0.986
+  },
+  "q5/check_gone": {
+   "first_s": 1.129,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' gross margin in 2025 was 33.5% of total revenue.",
+   "tokens_in": 1083,
+   "tokens_out": 161,
+   "total_s": 1.291
+  },
+  "q5/check_small": {
+   "first_s": 1.08,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' gross margin in 2025 was 33.5% of total revenue.",
+   "tokens_in": 1143,
+   "tokens_out": 159,
+   "total_s": 1.198
+  },
+  "q5/check_small_gone": {
+   "first_s": 0.672,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' gross margin in 2025 was 33.5% of total revenue.",
+   "tokens_in": 1135,
+   "tokens_out": 75,
+   "total_s": 0.85
+  },
+  "q5/notes_blind": {
+   "first_s": 0.601,
+   "model": "sonnet",
+   "text": "Gross profit was held down by higher prices for stainless steel castings.",
+   "tokens_in": 1020,
+   "tokens_out": 24,
+   "total_s": 0.665
+  },
+  "q5/notes_chain": {
+   "first_s": 0.519,
+   "model": "sonnet",
+   "text": "Gross profit was held down by higher prices for stainless steel castings.",
+   "tokens_in": 1123,
+   "tokens_out": 24,
+   "total_s": 0.534
+  },
+  "q5/numbers": {
+   "first_s": 0.951,
+   "model": "sonnet",
+   "text": "Total revenue | 776.3 | 801.4\nGross profit | 271.7 | 268.5\n\nFinding: Gross margin in 2025 was 33.5% of total revenue (268.5 / 801.4), down from 35.0% in 2024 (271.7 / 776.3).",
+   "tokens_in": 975,
+   "tokens_out": 95,
+   "total_s": 0.959
+  },
+  "q5/write_blind": {
+   "first_s": 0.647,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' gross margin in 2025 was 33.5% of total revenue (268.5 / 801.4).",
+   "tokens_in": 924,
+   "tokens_out": 43,
+   "total_s": 0.67
+  },
+  "q5/write_chain": {
+   "first_s": 0.84,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' gross margin in 2025 was 33.5% of total revenue.",
+   "tokens_in": 925,
+   "tokens_out": 114,
+   "total_s": 1.065
+  },
+  "q5/write_gone": {
+   "first_s": 0.618,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' gross margin in 2025 was 33.5% of total revenue (268.5 / 801.4).",
+   "tokens_in": 912,
+   "tokens_out": 43,
+   "total_s": 0.637
+  },
+  "q5/write_small": {
+   "first_s": 1.393,
+   "model": "haiku",
+   "text": "Veltrane Pumps' 2025 gross margin was 33.5% of total revenue ($268.5M gross profit on $801.4M revenue). This assumes the 2025 figures are the $801.4M revenue and $268.5M gross profit, as the finding indicates.",
+   "tokens_in": 944,
+   "tokens_out": 359,
+   "total_s": 1.676
+  },
+  "q5/write_small_gone": {
+   "first_s": 1.929,
+   "model": "haiku",
+   "text": "Based on the provided finding, Veltrane's 2025 gross margin was 33.5% (268.5 / 801.4). The figures are not labeled by year, so this assumes the $801.4 million column is 2025; if $776.3 million is 2025, the margin would be 35.0%.",
+   "tokens_in": 935,
+   "tokens_out": 553,
+   "total_s": 2.213
+  },
+  "q6/check_blind": {
+   "first_s": 1.067,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' cash went down by $16.3 million in 2025. The filing notes attribute the fall to the company building up valve stock after a fire at its Corby Ridge plant.",
+   "tokens_in": 1238,
+   "tokens_out": 164,
+   "total_s": 1.391
+  },
+  "q6/check_chain": {
+   "first_s": 1.135,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' cash fell by $16.3 million in 2025, from $104.5 million to $88.2 million. The company's notes attribute the drop to a build-up of valve stock after the fire.",
+   "tokens_in": 1195,
+   "tokens_out": 189,
+   "total_s": 1.472
+  },
+  "q6/check_gone": {
+   "first_s": 1.393,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' cash went down by $16.3 million in 2025, from $104.5 million to $88.2 million. The reason can't be established here, because the filing notes did not arrive in time and the figure table alone does not show what caused the decline.",
+   "tokens_in": 1155,
+   "tokens_out": 240,
+   "total_s": 1.832
+  },
+  "q6/check_small": {
+   "first_s": 1.141,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' cash went down by $16.3 million in 2025, because the company built up valve stock after the fire.",
+   "tokens_in": 1169,
+   "tokens_out": 137,
+   "total_s": 1.361
+  },
+  "q6/check_small_gone": {
+   "first_s": 1.763,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' cash fell by $16.3 million in 2025, from $104.5 million to $88.2 million. The notes that might explain why were unavailable; higher capital spending and lower net income are possible contributors, despite higher total debt, but the table alone cannot confirm the cause.",
+   "tokens_in": 1161,
+   "tokens_out": 302,
+   "total_s": 2.209
+  },
+  "q6/notes_blind": {
+   "first_s": 0.801,
+   "model": "sonnet",
+   "text": "Cash fell because the company built up valve stock after the fire. Industrial valve sales fell after a fire at the Corby Ridge plant stopped production for eleven weeks.",
+   "tokens_in": 1021,
+   "tokens_out": 127,
+   "total_s": 1.056
+  },
+  "q6/notes_chain": {
+   "first_s": 0.675,
+   "model": "sonnet",
+   "text": "Cash fell because the company built up valve stock after the fire.\nDebt increased to pay for a new casting line, which also drove the higher capital spending.",
+   "tokens_in": 1233,
+   "tokens_out": 49,
+   "total_s": 0.702
+  },
+  "q6/numbers": {
+   "first_s": 1.451,
+   "model": "sonnet",
+   "text": "Cash | 104.5 | 88.2\nNet income | 61.3 | 49.8\nCapital spending | 38.9 | 57.4\nTotal debt | 210.0 | 246.0\nOperating income | 87.5 | 75.9\nFinding: Cash fell by 16.3 (104.5 to 88.2, about 15.6%) as capital spending rose by 18.5 and net income fell by 11.5, partly offset by a 36.0 rise in total debt; these figures lack a cash flow statement (working capital, dividends, depreciation, etc.), so they show likely contributors but do not fully explain the change.",
+   "tokens_in": 977,
+   "tokens_out": 204,
+   "total_s": 1.463
+  },
+  "q6/write_blind": {
+   "first_s": 1.81,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' cash fell by $16.3 million in 2025, from $104.5 million to $88.2 million, and the filing notes attribute this to a build-up of valve stock after the fire at the Corby Ridge plant. Higher capital spending (up $18.5 million) and lower net income (down $11.5 million) also likely contributed, partly offset by $36.0 million more debt, but without a cash flow statement the change cannot be fully broken down.",
+   "tokens_in": 1068,
+   "tokens_out": 380,
+   "total_s": 2.626
+  },
+  "q6/write_chain": {
+   "first_s": 2.735,
+   "model": "sonnet",
+   "text": "Cash fell by $16.3 million in 2025, from $104.5 million to $88.2 million, which the company's notes attribute to a build-up of valve stock after the fire. Higher capital spending on a new casting line likely also weighed on cash, although the notes say added debt was to pay for that line, and without a cash flow statement the contribution of each factor is not available.",
+   "tokens_in": 1056,
+   "tokens_out": 506,
+   "total_s": 3.409
+  },
+  "q6/write_gone": {
+   "first_s": 4.05,
+   "model": "sonnet",
+   "text": "Cash changed by $16.3 million between $104.5 million and $88.2 million, but the columns have no year labels, so I can't confirm the direction: the earlier finding reads it as a fall in 2025, while a latest-year-first layout would make it a rise. The reason is also not available, because the notes did not arrive in time and there is no cash flow statement.",
+   "tokens_in": 1021,
+   "tokens_out": 623,
+   "total_s": 4.738
+  },
+  "q6/write_small": {
+   "first_s": 1.662,
+   "model": "haiku",
+   "text": "Veltrane Pumps' cash fell by $16.3 million in 2025, from $104.5 million to $88.2 million (about 15.6%). The company attributes the decline to building up valve stock after the fire, but a cash flow statement is not available to confirm the full breakdown.",
+   "tokens_in": 1076,
+   "tokens_out": 466,
+   "total_s": 1.934
+  },
+  "q6/write_small_gone": {
+   "first_s": 1.896,
+   "model": "haiku",
+   "text": "Cash fell by $16.3 million, from $104.5 million to $88.2 million (about 15.6%), in 2025. The available figures suggest likely contributors (capital spending up $18.5 million and net income down $11.5 million, partly offset by total debt up $36.0 million), but they lack a cash flow statement, so the cause cannot be fully confirmed.",
+   "tokens_in": 1042,
+   "tokens_out": 531,
+   "total_s": 2.282
+  },
+  "q7/check_blind": {
+   "first_s": 1.077,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' capital spending in 2025 was 57.4 (the figure table does not state the currency or units).",
+   "tokens_in": 1107,
+   "tokens_out": 146,
+   "total_s": 1.287
+  },
+  "q7/check_chain": {
+   "first_s": 1.254,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' capital spending in 2025 was 57.4 (the figure table gives no currency or unit). The company's notes attribute the higher spending to a new casting line.",
+   "tokens_in": 1096,
+   "tokens_out": 163,
+   "total_s": 1.544
+  },
+  "q7/check_gone": {
+   "first_s": 1.096,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' capital spending in 2025 was 57.4, though the figure table does not state the currency or unit.",
+   "tokens_in": 1071,
+   "tokens_out": 124,
+   "total_s": 1.376
+  },
+  "q7/check_small": {
+   "first_s": 0.628,
+   "model": "sonnet",
+   "text": "Veltrane Pumps spent 57.4 on capital in 2025; the figure table does not state the currency or units.",
+   "tokens_in": 1112,
+   "tokens_out": 39,
+   "total_s": 0.656
+  },
+  "q7/check_small_gone": {
+   "first_s": 0.677,
+   "model": "sonnet",
+   "text": "Veltrane Pumps spent 57.4 on capital in 2025; the filing data provided does not state the currency or units.",
+   "tokens_in": 1114,
+   "tokens_out": 41,
+   "total_s": 0.7
+  },
+  "q7/notes_blind": {
+   "first_s": 0.543,
+   "model": "sonnet",
+   "text": "Debt increased to pay for a new casting line, which also drove the higher capital spending.",
+   "tokens_in": 1011,
+   "tokens_out": 29,
+   "total_s": 0.564
+  },
+  "q7/notes_chain": {
+   "first_s": 0.668,
+   "model": "sonnet",
+   "text": "Debt increased to pay for a new casting line, which also drove the higher capital spending.",
+   "tokens_in": 1100,
+   "tokens_out": 29,
+   "total_s": 0.779
+  },
+  "q7/numbers": {
+   "first_s": 0.879,
+   "model": "sonnet",
+   "text": "Capital spending | 38.9 | 57.4\n\nFinding: Veltrane Pumps spent 57.4 on capital in 2025, up 18.5 from 38.9 in 2024 (about 48% higher); the table does not state the units.",
+   "tokens_in": 968,
+   "tokens_out": 80,
+   "total_s": 0.903
+  },
+  "q7/write_blind": {
+   "first_s": 0.809,
+   "model": "sonnet",
+   "text": "Veltrane Pumps spent $57.4 million on capital in 2025. The finding says the table does not state units, but the figures are read here as $ millions, as specified for this system.",
+   "tokens_in": 904,
+   "tokens_out": 58,
+   "total_s": 0.827
+  },
+  "q7/write_chain": {
+   "first_s": 0.658,
+   "model": "sonnet",
+   "text": "Veltrane Pumps spent $57.4 million on capital in 2025. The company's notes attribute the higher spending to a new casting line.",
+   "tokens_in": 905,
+   "tokens_out": 47,
+   "total_s": 0.683
+  },
+  "q7/write_gone": {
+   "first_s": 0.628,
+   "model": "sonnet",
+   "text": "Veltrane Pumps spent $57.4 million on capital in 2025. The supporting notes were not available.",
+   "tokens_in": 890,
+   "tokens_out": 37,
+   "total_s": 0.744
+  },
+  "q7/write_small": {
+   "first_s": 0.474,
+   "model": "haiku",
+   "text": "Veltrane Pumps spent 57.4 on capital in 2025, up from 38.9 in 2024. The table does not state units, so the currency unit (for example, $ millions) is not available.",
+   "tokens_in": 926,
+   "tokens_out": 64,
+   "total_s": 0.489
+  },
+  "q7/write_small_gone": {
+   "first_s": 0.556,
+   "model": "haiku",
+   "text": "Veltrane Pumps spent 57.4 on capital in 2025, up from 38.9 in 2024, an increase of 18.5 (about 48%). The table does not state the units, so the currency unit (for example, $ millions) is not available.",
+   "tokens_in": 910,
+   "tokens_out": 80,
+   "total_s": 0.578
+  },
+  "q8/check_blind": {
+   "first_s": 2.227,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' operating income fell by 11.6 in 2025, in the units of the filing's figures.",
+   "tokens_in": 1108,
+   "tokens_out": 317,
+   "total_s": 2.448
+  },
+  "q8/check_chain": {
+   "first_s": 1.192,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' operating income fell by $11.6 million (about 13.3%) in 2025.",
+   "tokens_in": 1171,
+   "tokens_out": 163,
+   "total_s": 1.331
+  },
+  "q8/check_gone": {
+   "first_s": 1.543,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' operating income fell by 11.6 in 2025, in the filing table's units.",
+   "tokens_in": 1087,
+   "tokens_out": 208,
+   "total_s": 1.8
+  },
+  "q8/check_small": {
+   "first_s": 1.449,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' operating income fell by 11.6 in 2025, in the filing's reporting units.",
+   "tokens_in": 1124,
+   "tokens_out": 204,
+   "total_s": 1.721
+  },
+  "q8/check_small_gone": {
+   "first_s": 1.045,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' operating income fell by 11.6 (about 13.3%) in 2025, from 87.5 to 75.9.",
+   "tokens_in": 1130,
+   "tokens_out": 143,
+   "total_s": 1.29
+  },
+  "q8/notes_blind": {
+   "first_s": 0.512,
+   "model": "sonnet",
+   "text": "NONE",
+   "tokens_in": 1013,
+   "tokens_out": 5,
+   "total_s": 0.534
+  },
+  "q8/notes_chain": {
+   "first_s": 0.667,
+   "model": "sonnet",
+   "text": "Gross profit was held down by higher prices for stainless steel castings.\nOperating expenses rose with the start-up of a second design office.",
+   "tokens_in": 1136,
+   "tokens_out": 44,
+   "total_s": 0.692
+  },
+  "q8/numbers": {
+   "first_s": 0.976,
+   "model": "sonnet",
+   "text": "Operating income | 87.5 | 75.9\nGross profit | 271.7 | 268.5\nOperating expenses | 184.2 | 192.6\nFinding: Operating income fell by 11.6 (87.5 to 75.9), about 13.3%, as gross profit declined 3.2 and operating expenses rose 8.4.",
+   "tokens_in": 970,
+   "tokens_out": 112,
+   "total_s": 1.026
+  },
+  "q8/write_blind": {
+   "first_s": 0.766,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' operating income fell by $11.6 million in 2025, from $87.5 million to $75.9 million (about 13.3%). Gross profit declined by $3.2 million and operating expenses rose by $8.4 million.",
+   "tokens_in": 917,
+   "tokens_out": 81,
+   "total_s": 0.782
+  },
+  "q8/write_chain": {
+   "first_s": 0.92,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' operating income fell by $11.6 million (about 13.3%) in 2025, from $87.5 million to $75.9 million. Gross profit declined $3.2 million, held down by higher stainless steel casting prices, and operating expenses rose $8.4 million with the start-up of a second design office.",
+   "tokens_in": 955,
+   "tokens_out": 106,
+   "total_s": 0.956
+  },
+  "q8/write_gone": {
+   "first_s": 0.625,
+   "model": "sonnet",
+   "text": "Veltrane Pumps' operating income fell by $11.6 million (about 13.3%) in 2025, from $87.5 million to $75.9 million.",
+   "tokens_in": 923,
+   "tokens_out": 52,
+   "total_s": 0.647
+  },
+  "q8/write_small": {
+   "first_s": 0.501,
+   "model": "haiku",
+   "text": "Veltrane Pumps' operating income fell by 11.6 million dollars in 2025, from 87.5 million to 75.9 million, a decline of about 13.3%.",
+   "tokens_in": 975,
+   "tokens_out": 58,
+   "total_s": 0.524
+  },
+  "q8/write_small_gone": {
+   "first_s": 1.757,
+   "model": "haiku",
+   "text": "Veltrane Pumps' operating income fell by $11.6 million in 2025, from $87.5 million to $75.9 million, or about 13.3%. The supplied finding says operating expenses rose $8.4 million, but the figures show they fell from $192.6 million to $184.2 million.",
+   "tokens_in": 946,
+   "tokens_out": 459,
+   "total_s": 2.036
+  },
+  "q9/check_blind": {
+   "first_s": 0.674,
+   "model": "sonnet",
+   "text": "No, the insurance claim for the fire is not booked: the insurer has not yet agreed it, and no amount is recorded.",
+   "tokens_in": 1095,
+   "tokens_out": 41,
+   "total_s": 0.712
+  },
+  "q9/check_chain": {
+   "first_s": 0.642,
+   "model": "sonnet",
+   "text": "No, the fire insurance claim is not booked: the insurer has not yet agreed it, and no amount has been recorded.",
+   "tokens_in": 1095,
+   "tokens_out": 40,
+   "total_s": 0.666
+  },
+  "q9/check_gone": {
+   "first_s": 0.764,
+   "model": "sonnet",
+   "text": "It is not known from the information available whether the fire insurance claim is booked: the figure table shows no separate insurance receivable or recovery line. The filing notes did not answer in time, so they could not be checked.",
+   "tokens_in": 1121,
+   "tokens_out": 65,
+   "total_s": 0.782
+  },
+  "q9/check_small": {
+   "first_s": 0.644,
+   "model": "sonnet",
+   "text": "No. The insurer has not yet agreed the claim for the fire, and no amount is booked.",
+   "tokens_in": 1102,
+   "tokens_out": 31,
+   "total_s": 0.662
+  },
+  "q9/check_small_gone": {
+   "first_s": 0.741,
+   "model": "sonnet",
+   "text": "The figures provided don't show whether an insurance claim for the fire is booked. There is no line for an insurance receivable, recovery or fire loss, and the notes that could settle it were not available.",
+   "tokens_in": 1104,
+   "tokens_out": 61,
+   "total_s": 0.789
+  },
+  "q9/notes_blind": {
+   "first_s": 0.605,
+   "model": "sonnet",
+   "text": "The insurer has not yet agreed the claim for the fire, and no amount is booked.",
+   "tokens_in": 1014,
+   "tokens_out": 29,
+   "total_s": 0.664
+  },
+  "q9/notes_chain": {
+   "first_s": 0.636,
+   "model": "sonnet",
+   "text": "The insurer has not yet agreed the claim for the fire, and no amount is booked.",
+   "tokens_in": 1170,
+   "tokens_out": 29,
+   "total_s": 0.656
+  },
+  "q9/numbers": {
+   "first_s": 1.244,
+   "model": "sonnet",
+   "text": "Total revenue | 776.3 | 801.4\nOperating expenses | 184.2 | 192.6\nOperating income | 87.5 | 75.9\nNet income | 61.3 | 49.8\n\nFinding: The figures do not show whether an insurance claim for a fire is booked, since there is no line for an insurance receivable, insurance recovery, other income or fire loss, and the rows above are totals that cannot be broken down to reveal one.",
+   "tokens_in": 972,
+   "tokens_out": 145,
+   "total_s": 1.256
+  },
+  "q9/write_blind": {
+   "first_s": 0.754,
+   "model": "sonnet",
+   "text": "No, the claim is not booked: the notes state that the insurer has not yet agreed the claim for the fire, and no amount is booked.",
+   "tokens_in": 973,
+   "tokens_out": 67,
+   "total_s": 0.789
+  },
+  "q9/write_chain": {
+   "first_s": 0.614,
+   "model": "sonnet",
+   "text": "No, the fire insurance claim is not booked: the notes state that the insurer has not yet agreed it and no amount is booked.",
+   "tokens_in": 973,
+   "tokens_out": 42,
+   "total_s": 0.639
+  },
+  "q9/write_gone": {
+   "first_s": 0.867,
+   "model": "sonnet",
+   "text": "It is not available from the information provided whether the fire insurance claim is booked: the figures show no insurance receivable, recovery, other income or fire loss line, and their totals cannot be broken down to reveal one. The notes did not answer in time, so they could not be checked.",
+   "tokens_in": 957,
+   "tokens_out": 85,
+   "total_s": 0.882
+  },
+  "q9/write_small": {
+   "first_s": 0.476,
+   "model": "haiku",
+   "text": "No. The figures do not show an insurance claim for the fire, and the notes state that the insurer has not yet agreed the claim and no amount is booked.",
+   "tokens_in": 996,
+   "tokens_out": 49,
+   "total_s": 0.49
+  },
+  "q9/write_small_gone": {
+   "first_s": 0.613,
+   "model": "haiku",
+   "text": "The figures provided do not show whether an insurance claim for the fire is booked. There is no line for an insurance receivable, insurance recovery, other income, or fire loss, and the notes that could explain it were not available.",
+   "tokens_in": 978,
+   "tokens_out": 68,
+   "total_s": 0.638
+  }
+ },
+ "recorded": "2027-01-01"
+}

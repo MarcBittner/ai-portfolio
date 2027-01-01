@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faster answers: are they worse?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <section class="top">
+    <div>
+      <h1>This change makes answers faster. Does it make them worse?</h1>
+      <p class="lead">An AI answers investors’ questions about companies’ yearly reports (“filings”) in four steps.
+        <strong>In:</strong> one change meant to save time.
+        <strong>Out:</strong> waiting time before and after, right answers out of 40 test questions, and whether to
+        release it (put it live).</p>
+      <p class="small">Three made-up companies. The AI’s answers are recorded answers of Claude models, replayed with their measured times.</p>
+    </div>
+    <form id="form">
+      <label for="question">Question to watch</label>
+      <select id="question"></select>
+      <fieldset>
+        <legend>The change</legend>
+        <div id="changes"></div>
+      </fieldset>
+      <label for="source">Make a source fail?</label>
+      <select id="source"></select>
+      <button class="go" id="go" type="submit">Measure the change</button>
+      <div class="links">
+        <button type="button" class="link" id="tourStart">Show me in 4 steps</button>
+        <button type="button" class="link" id="reset">Reset sample data</button>
+      </div>
+    </form>
+  </section>
+
+  <aside id="tour" hidden aria-live="polite">
+    <p id="tourText"></p>
+    <button type="button" id="tourNext">Next</button>
+  </aside>
+
+  <p id="error" role="alert" hidden></p>
+  <p id="stale" class="small" hidden>You changed a choice. Press <b>Measure the change</b> to see it.</p>
+
+  <div id="result" hidden>
+    <section id="verdict">
+      <h2 id="decision"></h2>
+      <p id="reason"></p>
+      <p id="difference"></p>
+      <p class="small" id="note"></p>
+    </section>
+
+    <section>
+      <h2>All 40 questions, before and after</h2>
+      <div class="scroll"><table id="totals"></table></div>
+      <p class="small">Times are added up from each call’s recorded time. “Typical” is the middle question;
+        “slow” is the time that 95 in 100 questions stay within. A first word also waits for
+        every step before it. A question gives its sources <span id="limit"></span> at most.</p>
+    </section>
+
+    <section>
+      <h2>Questions that got worse</h2>
+      <ul id="worse"></ul>
+    </section>
+
+    <section>
+      <h2>One question, side by side</h2>
+      <p id="asked"></p>
+      <p class="small">Each call was recorded once, so one question’s times can differ from the typical ones above.</p>
+      <button type="button" id="replay">Replay at real speed</button>
+      <div class="pair">
+        <div class="side" id="before"></div>
+        <div class="side" id="after"></div>
+      </div>
+      <p class="small"><mark class="ok">12.3</mark> the code found this figure in the filing, or one sum away from it.
+        <mark class="bad">12.3</mark> it did not.</p>
+      <details>
+        <summary>The filing this question is about (made up, money in $ millions)</summary>
+        <div class="scroll"><table id="filing"></table></div>
+        <ol id="notes"></ol>
+      </details>
+    </section>
+  </div>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
