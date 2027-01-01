@@ -54,6 +54,13 @@ def create_app(sets: Path | None = None) -> FastAPI:
     def health():
         return {"status": "ok", "samples": len(SAMPLES)}
 
+    @app.get("/api/example")
+    def example():
+        folder = sets / "expired" / "fixed"
+        pem = "".join((folder / f"{n}.pem").read_text()
+                      for n in ("server", "intermediate", "root"))
+        return {"pem": pem, "hostname": SAMPLES["expired"]}
+
     @app.get("/")
     def page():
         return FileResponse(STATIC / "index.html")
@@ -66,7 +73,7 @@ def create_app(sets: Path | None = None) -> FastAPI:
             if len(body) > MAX_BODY:
                 return _no(413, "That is too much text. Paste only the certificates.")
         if b"private key" in body.lower():
-            return _no(422, "This text holds a private key. It was refused and not read.")
+            return _no(422, "This text holds a private key. It was refused before anything was parsed or stored.")
         try:
             # Validated by hand: the framework's own error answer repeats what was sent.
             asked = Check.model_validate(json.loads(bytes(body)))

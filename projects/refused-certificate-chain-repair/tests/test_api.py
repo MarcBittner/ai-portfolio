@@ -40,3 +40,11 @@ def test_bad_input_gets_a_plain_refusal(client, body):
 
 def test_a_huge_body_is_stopped(client):
     assert client.post("/api/check", content=b"x" * 400_000).status_code == 413
+
+
+def test_the_example_for_the_paste_box_can_be_checked(client):
+    example = client.get("/api/example").json()
+    assert "PRIVATE KEY" not in example["pem"]
+    first = client.post("/api/check", json=example).json()
+    assert first["can_trust_root"]
+    assert client.post("/api/check", json={**example, "trust_root": True}).json()["ok"]

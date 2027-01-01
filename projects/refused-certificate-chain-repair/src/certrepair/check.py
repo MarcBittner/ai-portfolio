@@ -106,7 +106,8 @@ def _path(leaf, sent: list, trusted: list) -> list[dict]:
                       "missing": False, "broken": False})
         if root:
             return nodes
-        pool = [(c, "sent with it") for c in sent] + [(c, "trusted here") for c in trusted]
+        # trusted first, as openssl builds the path
+        pool = [(c, "trusted here") for c in trusted] + [(c, "sent with it") for c in sent]
         # a name match with a bad signature is still drawn, so openssl's complaint has a place
         found = next((p for p in pool if p[0] != current and _signed_by(current, p[0])), None)
         found = found or next(
@@ -189,8 +190,8 @@ def check_sample(sets: Path, sample: str, repaired: bool) -> dict:
 
 def check_pasted(pem: str, hostname: str, trust_root: bool) -> dict:
     if "private key" in pem.lower():
-        raise Refused("This text holds a private key. It was refused and not read. Never paste "
-                      "a private key into a web page; paste certificates only.")
+        raise Refused("This text holds a private key. It was refused before anything was parsed "
+                      "or stored. Never paste a private key into a web page; paste certificates only.")
     if len(pem) > MAX_TEXT:
         raise Refused(f"The text is longer than {MAX_TEXT} characters.")
     asked = hostname.strip().rstrip(".")

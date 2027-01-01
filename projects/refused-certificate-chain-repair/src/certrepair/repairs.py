@@ -31,9 +31,11 @@ def _request(names: list[str], new_key_file: str = "server") -> dict:
     )
     return {
         "openssl": (
-            f'openssl req -new -newkey rsa:2048 -nodes -keyout {new_key_file}.key '
-            f'-out {new_key_file}.csr -subj "/CN={first[:64]}" '
-            f'-addext "subjectAltName={openssl_san}" -addext "extendedKeyUsage=serverAuth"\n'
+            "openssl req -new -newkey rsa:2048 -nodes \\\n"
+            f"  -keyout {new_key_file}.key -out {new_key_file}.csr \\\n"
+            f'  -subj "/CN={first[:64]}" \\\n'
+            f'  -addext "subjectAltName={openssl_san}" \\\n'
+            '  -addext "extendedKeyUsage=serverAuth"\n'
             f"# send {new_key_file}.csr to your certificate authority, install what it returns"
         ),
         "microsoft": (
@@ -67,7 +69,8 @@ def explain(code: int, depth: int, facts: dict) -> tuple[str, dict, str]:
         commands = {
             "openssl": ("cat server.pem intermediate.pem > fullchain.pem\n"
                         "# set the server to send fullchain.pem, not server.pem alone"),
-            "microsoft": "certutil -addstore -f CA intermediate.cer",
+            "microsoft": ("# on the server, then restart the service\n"
+                          "certutil -addstore -f CA intermediate.cer"),
         }
         return meaning, commands, "The server now sends the middle certificate with its own."
     if code == 19:
