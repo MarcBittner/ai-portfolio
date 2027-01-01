@@ -73,16 +73,15 @@ def close(key: str, decisions: desk.Decisions) -> dict:
 def check(case: OwnCase) -> dict:
     if not case.question.strip() and not case.answer.strip():
         raise HTTPException(422, "Paste the doctor's message, the answer, or both")
+    where = f"{library.in_country(case.country)} on {desk.day_text(case.day)}"
+    docs = library.in_force(case.country, case.day.isoformat())
+    against = f"the {library.PRODUCT} responses in force in {where}" if docs else f"nothing. No response was in force in {where}"
     if case.approved_text.strip():
         docs = [{"id": "Your text", "version": None, "title": "Your approved text",
                  "sentences": safety.sentences(case.approved_text), "must": []}]
-    else:
-        docs = library.in_force(case.country, case.day.isoformat())
+        against = "your approved text"
     return {"check": compare.check(case.answer, case.question, docs), "safety": safety.screen(case.question),
-            "against": "your approved text" if case.approved_text.strip()
-            else f"the {library.PRODUCT} responses in force in {library.COUNTRIES[case.country]} on "
-                 f"{desk.day_text(case.day)}" if docs else f"nothing: no approved response was in force in "
-                 f"{library.COUNTRIES[case.country]} on {desk.day_text(case.day)}"}
+            "against": against}
 
 
 @app.post("/api/second-read")

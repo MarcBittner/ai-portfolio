@@ -88,3 +88,30 @@ def test_the_clock_starts_when_the_assistant_got_the_message():
 def test_a_weekend_message_is_due_at_the_same_hour_on_monday():
     sunday = datetime(2026, 10, 4, 18, 10)
     assert safety.clock(sunday, sunday, "business_day")["due"] == datetime(2026, 10, 5, 18, 10)
+
+
+@pytest.mark.parametrize("text", [
+    "Patient on Tarvexa 120mg, day 14, came in with melena and Hb 7.",
+    "Pt developed transaminitis wk 3.",
+    "She passed away on Sunday.",
+    "We stopped Tarvexa in two patients because of rash.",
+    "Had a patient with a seizure last week.",
+    "My patient presented with something I have never seen before.",
+    "Two of our patients had pneumonitis.",
+])
+def test_shorthand_and_unlisted_symptoms_are_still_reports(text):
+    assert kinds(text) == ["adverse_event"]
+
+
+def test_an_accidental_swallow_by_someone_else_is_a_report():
+    assert kinds("A nurse swallowed a tablet by accident.") == ["special_situation"]
+
+
+@pytest.mark.parametrize("text", [
+    "In how many patients did tumours shrink in LUMEN-2?",
+    "Which patients should not take Tarvexa?",
+    "If a patient presents with fever, should we hold the dose?",
+    "Can a patient with nausea split the tablet?",
+])
+def test_questions_about_patients_in_general_stay_clean(text):
+    assert kinds(text) == []

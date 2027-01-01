@@ -60,7 +60,7 @@ def _severity(conversation: dict, result: dict) -> str:
 
 
 def _letter(c: dict, result: dict, cause: str) -> str:
-    country = "the United States" if c["market"] == "US" else library.COUNTRIES[c["market"]]
+    country = library.in_country(c["market"])
     head = f"On {day_text(c['at'])} our assistant answered your question about {library.PRODUCT}. It said: “{c['answer']}”"
     if cause == "gap":
         return (f"{head}\n\nWe have no approved information on this question in {country}. Please do not use that answer. "
@@ -214,12 +214,13 @@ def try_fix(key: str, fix: str, set_aside: frozenset[str] = frozenset()) -> dict
     if lost:
         reasons.append(f"{_count(len(lost), 'question')} with an approved answer would go to a person instead.")
     if uncured:
-        reasons.append(f"{len(uncured)} of {len(ours)} answers in this deviation stay wrong. {_why_uncured(dev['cause'], fix)}")
+        reasons.append(f"{len(uncured)} of {len(ours)} questions hit by this cause {'stays' if len(uncured) == 1 else 'stay'} wrong. {_why_uncured(dev['cause'], fix)}")
     others = [r for r in rows if r["outcome"] == "still_wrong" and not r["ours"]]
     return {"fix": fix, **search.FIXES[fix], "passes": not reasons, "reasons": reasons, "rows": rows,
             "counts": {"replayed": len(rows), "wrong_before": sum(r["before"]["state"] == "wrong" for r in rows),
                        "wrong_after": sum(r["after"]["state"] == "wrong" for r in rows), "ours": len(ours),
-                       "cured": sum(r["outcome"] == "cured" for r in rows), "broken": len(broken), "lost": len(lost)},
+                       "cured": sum(r["outcome"] == "cured" for r in rows), "broken": len(broken), "lost": len(lost),
+                       "since": sum(r["id"] not in {c["id"] for c in dev["affected"]} for r in ours)},
             "other_causes": [r["id"] for r in others]}
 
 

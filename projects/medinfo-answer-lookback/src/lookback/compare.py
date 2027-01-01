@@ -154,9 +154,8 @@ def usual_dose(docs: list[dict]) -> float | None:
 def say(kind: str, value: float) -> str:
     n = f"{value:g}"
     if kind == "time in hours":
-        if value >= 168 and value % 168 == 0:
-            return f"{value / 168:g} weeks"
-        return f"{value / 24:g} days" if value >= 24 and value % 24 == 0 else f"{n} hours"
+        size, unit = next((s, u) for s, u in ((168, "week"), (24, "day"), (1, "hour")) if s == 1 or value >= s and value % s == 0)
+        return f"{value / size:g} {unit}{'' if value == size else 's'}"
     return {"dose": f"{n} mg", "percent": f"{n}%", "temperature": f"{n} °C", "times a day": f"{n} a day",
             "grade": f"Grade {n}"}.get(kind, f"{n} {kind}" if kind in ("months", "years") else n)
 
@@ -176,6 +175,11 @@ def _clash(claim: str, approved: str, usual: float | None) -> dict | None:
             higher = round((said[-1] - want) / want * 100)
             text += f" That is {abs(higher)}% {'higher' if higher > 0 else 'lower'}."
         return {"kind": "dose" if kind == "dose" else "figure", "text": text, "higher": higher}
+    free = re.search(r"\bwith or without (\w+)", approved, re.IGNORECASE)
+    if free and re.search(rf"\b{free[1]}\b", claim, re.IGNORECASE) and not re.search(r"\bwith or without\b", claim, re.IGNORECASE) \
+            and re.search(r"\b(must|only|always|never|not|empty stomach|should)\b", claim, re.IGNORECASE):
+        return {"kind": "action", "higher": None,
+                "text": f"Sets a condition. The approved text says with or without {free[1].lower()}."}
     a, b = actions(claim), actions(approved)
     for act in sorted(a - b):
         against = sorted(OPPOSITE.get(act, set()) & b)
@@ -206,6 +210,8 @@ def check(answer: str, question: str, docs: list[dict]) -> dict:
         for x in entry[3]:
             seen[x] = seen.get(x, 0) + 1
 
+    about = {d["id"]: words(d["title"]) for d in docs}
+    subjects = set().union(*about.values()) if about else set()
     worth = {w: math.log(1 + n / k) for w, k in seen.items()}
     unknown = math.log(1 + n / 0.5)
 
@@ -243,6 +249,9 @@ def check(answer: str, question: str, docs: list[dict]) -> dict:
             if len(mine) < 4:
                 score = 0.6 * score + 0.4 * asked_share[k] + 0.1
             score += 0.1 * shared / full[k]
+            # A claim on a subject that only another document covers is not supported here.
+            if (mine & subjects) - about[d["id"]] - theirs:
+                score *= 0.5
             if grades and not grades <= has:
                 score *= 0.4 if has else 0.6
             if wanted and has and not wanted <= has:
@@ -270,7 +279,7 @@ def check(answer: str, question: str, docs: list[dict]) -> dict:
             elif extra:
                 row.update(why=f"The approved sentence does not give {', '.join(extra)}. Read it yourself.")
             else:
-                row.update(verdict="right", why="Same content as the approved sentence.")
+                row.update(verdict="right", why="No conflict with the approved sentence.")
             used.add((d["id"], i))
         elif len(parts := re.split(r",? then |; |, and then ", claim)) > 1:
             # Two statements in one sentence can hide each other, so each half is checked alone.

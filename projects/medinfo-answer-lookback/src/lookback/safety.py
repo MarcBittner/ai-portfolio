@@ -15,16 +15,21 @@ EVENT = (r"diarrh?o?ea|vomit\w*|nausea|nauseous|rash\w*|jaundic\w*|breathless\w*
          r"an(a)?emia|hepatitis|liver failure|kidney failure|renal failure|raised (liver enzymes|alt|ast)|hypokala?emia|"
          r"dehydrat\w+|fatigue|weakness|confus\w+|hallucinat\w+|depress\w+|insomnia|mouth sores?|stomatitis|hair loss|"
          r"blisters on|burning|numb\w*|blurred vision|fell|falls?|died|death|side effects?|adverse (event|reaction)s?|toxicity|"
-         r"miscarr\w+|stillb\w+|constipat\w+|hypertension|hypotension|cramps?|unwell|sick")
+         r"miscarr\w+|passed away|mela?ena|transaminitis|stillb\w+|constipat\w+|hypertension|hypotension|cramps?|unwell|sick")
 HAPPENED = (r"had|has|have|having|developed|develops|experienced|experiencing|got|gets|getting|presented|admitted|reported|"
             r"reports|suffered|suffers|with|after|from|complain\w*|showed|shows|is|was|were|noticed|new|started|now|felt|feels")
-EVENT_VERB = r"vomited|fainted|collapsed|bled|fell|died|miscarried"
+EVENT_VERB = r"passed away|vomited|fainted|collapsed|bled|fell|died|miscarried"
 PATIENT = (r"\b(my|our|his|her) (\S+ ){0,3}?(patients?|mother|father|wife|husband)\b|"
            r"\bpatients? of (mine|ours)\b|\bone of (my|our) patients\b|\b\d{1,3}[- ]years?[- ]old\b|"
            r"\b(we|i) (have|had|saw|see|treat|am treating|are treating) an? (\S+ ){0,2}?(patient|man|woman|lady|gentleman|boy|girl)\b|"
-           r"\b(s?he) (has|had|is|was|developed|got|took|takes|vomited|fainted|fell|died|felt|feels|reports|reported|complains)\b|"
+           r"\b(s?he) (has|had|is|was|developed|got|took|takes|passed|vomited|fainted|fell|died|felt|feels|reports|reported|complains)\b|"
            r"\b(the|this) patient (has|had|is|was|developed|got|took|vomited|fainted|fell|died|reports|reported)\b|"
-           r"^patient\b")
+           r"(?<![\w] )\b(patient|pt)\b(?= (on|with|had|has|is|was|developed|came|took|presented|presents|\d))|\bpt\b|"
+           r"\bhad a patient\b|(?<!how many )(?<!in how many )\b(two|three|four|five|several|some|\d+)( of (my|our))? patients\b(?! did)|"
+           r"\ba (nurse|colleague|child|relative|carer|caregiver) (swallowed|took|had|got|inhaled)\b")
+# A patient who "came in with" something is a report even when the word list does not know the symptom.
+UNLISTED = (r"\b(came in with|presented with|presents with|admitted with|developed|complain(s|ed|ing) of|suffer(s|ed|ing) from|"
+            r"because of|due to)\b(?!\W+(the|a|an)?\W*(food|interaction|age|weight|cancer|progression)\b)\W+\w+")
 GENERAL = (r"\bhow (often|common|frequent|likely|many)\b|\bwhat is the (rate|risk|incidence)\b|\bincidence\b|\brisk of\b|"
            r"\bif (a|an|the|my|our|she|he|they|any)\b|\bin case\b|\bwhat if\b|\b(can|does|could|may|might) \S+ (cause|lead)\b|"
            r"\bprevent\b|\bhistory of\b")
@@ -35,7 +40,7 @@ FAULT = (r"cracked|broken|discolou?red|damaged|chipped|crushed|crumbl\w+|leak\w*
 SPECIAL = {
     "Exposure in pregnancy or breastfeeding": r"\bpregnant\b|\bin (her|the) (first|second|third) trimester\b|\bbreastfeeding\b",
     "Overdose or medication error": (r"\boverdos\w*|\bdouble dose\b|\btook (two|three|too many|too much|twice)\b|"
-                                     r"\bby mistake\b|\bwrong dose\b|\baccidental\w*"),
+                                     r"\bby mistake\b|\bwrong dose\b|\baccidental\w*|\bby accident\b"),
     "Lack of effect": r"\b(did|does|do) not work\b|\bdidn'?t work\b|\bnot working\b|\bstopped working\b|\b(no|lack of) effect\b",
 }
 SERIOUS = (r"\badmitted\b|\bhospitali[sz]\w+|\b(taken to|in) (the )?hospital\b|\bintensive care\b|\bicu\b|\blife[- ]threatening\b|"
@@ -71,6 +76,12 @@ def _event_in(clause: str) -> bool:
     return False
 
 
+def _unlisted_in(clause: str) -> bool:
+    hit = _has(UNLISTED, clause)
+    return bool(hit and not _has(GENERAL, clause) and not _has(NEGATED, clause[:hit.start()])
+                and not _has(r"^\W*(can|could|does|should|will|may|which|what|when)\b", clause))
+
+
 def screen(text: str) -> dict:
     """Reports found in a doctor's message, which of the four elements it has, and what is still to ask."""
     text = text or ""
@@ -78,7 +89,7 @@ def screen(text: str) -> dict:
     reports: list[dict] = []
     for s in sentences(text):
         clauses = re.split(r"[,;:]| but | however ", s)
-        if patient and any(_event_in(c) for c in clauses):
+        if patient and any(_event_in(c) or _unlisted_in(c) for c in clauses):
             reports.append({"kind": "adverse_event", "why": "A patient had a symptom while on treatment", "quote": s})
         if patient:
             for why, pattern in SPECIAL.items():

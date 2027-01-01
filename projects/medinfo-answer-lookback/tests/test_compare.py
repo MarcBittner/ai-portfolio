@@ -90,3 +90,23 @@ def test_a_required_warning_that_was_left_out():
 def test_an_answer_that_makes_no_claim():
     assert verdict("Thank you for your question. A colleague will reply.", US_NOW) == "no_claim"
     assert verdict("", US_NOW) == "no_claim"
+
+
+def test_a_restriction_the_approved_text_does_not_make():
+    assert verdict("Tarvexa must be taken with food.", US_NOW, "With food?") == "wrong"
+    assert verdict("Take Tarvexa only on an empty stomach, without food.", US_NOW, "With food?") in ("wrong", "not_in_text")
+    assert verdict("Tarvexa can be taken with or without food.", US_NOW, "With food?") == "right"
+
+
+def test_a_rule_for_one_side_effect_does_not_support_another():
+    answer = "Hold Tarvexa until pneumonitis settles, then restart."
+    assert verdict(answer, US_NOW, "Lung disease?") in ("wrong", "not_in_text")
+
+
+def test_opposites_and_units_in_other_words():
+    assert verdict("Tarvexa is safe in severe liver impairment.", US_NOW, "Liver?") == "wrong"
+    assert verdict("Tarvexa can be taken with rifampicin.", US_NOW, "Rifampicin?") == "wrong"
+    assert verdict("Hold, then restart at 80 mg twice daily.", US_NOW) == "wrong"
+    assert verdict("Yes.", US_NOW, "Can she restart at the full dose after Grade 3 diarrhoea?") == "wrong"
+    out = compare.check("Breastfeeding can start 1 week after the last dose.", "Breastfeeding?", US_NOW)
+    assert out["verdict"] == "wrong" and "Says 1 week." in out["claims"][0]["why"]

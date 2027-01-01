@@ -66,6 +66,7 @@ def test_serving_the_version_in_force_cures_this_cause_and_breaks_nothing():
     # The two German answers were right when sent and would be wrong if asked again today.
     assert got["cured"] == WRONG_WHEN_SENT | {"MI-2203", "MI-2208"}
     assert got["still_wrong"] == {"MI-2210", "MI-2217"}
+    assert out["counts"]["since"] == 2
 
 
 def test_the_other_two_changes_do_not_touch_this_cause():

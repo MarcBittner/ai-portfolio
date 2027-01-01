@@ -14,6 +14,10 @@ DESK_TIME: str = _log["desk_time"]
 COUNTRIES = {"US": "United States", "DE": "Germany", "CA": "Canada"}
 
 
+def in_country(country: str) -> str:
+    return "the United States" if country == "US" else COUNTRIES[country]
+
+
 def label(doc: dict) -> str:
     return f"{doc['id']} v{doc['version']}"
 
