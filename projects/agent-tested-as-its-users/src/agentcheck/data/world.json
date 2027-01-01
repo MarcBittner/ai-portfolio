@@ -1,0 +1,70 @@
+{
+  "units": {
+    "desk": {"name": "Service desk", "parent": null, "lead": "mara"},
+    "east": {"name": "East desk", "parent": "desk", "lead": "jo"},
+    "west": {"name": "West desk", "parent": "desk", "lead": "priya"},
+    "keys": {"name": "West key accounts", "parent": "west", "lead": "kim"}
+  },
+  "head": "mara",
+  "roles": {
+    "Desk newcomer": {"account": {"read": "org", "write": "unit"}, "incident": {"read": "user"}},
+    "Desk agent": {"account": {"read": "unit", "write": "unit"}, "incident": {"read": "unit"}},
+    "Desk lead": {"account": {"read": "deep", "write": "deep"}, "incident": {"read": "deep"}},
+    "Acting lead": {"account": {"read": "unit", "write": "user"}, "incident": {"read": "unit"}},
+    "Head of desk": {"account": {"read": "org", "write": "org"}, "incident": {"read": "org"}},
+    "Billing clerk": {"account": {"read": "org", "write": "org"}},
+    "Field technician": {"account": {"read": "user"}, "incident": {"read": "user"}},
+    "Agent service": {"account": {"read": "org", "write": "org"}, "incident": {"read": "org"}},
+    "System administrator": {"account": {"read": "org", "write": "org"}, "incident": {"read": "org"}}
+  },
+  "teams": {
+    "eastcover": {"name": "East cover", "kind": "owner", "unit": "east", "roles": ["Desk agent"], "members": ["tom"]},
+    "hotel": {"name": "Hotel project", "kind": "access", "unit": "desk", "roles": [], "members": ["tom"]}
+  },
+  "column_profiles": {
+    "Finance": {"columns": {"creditlimit": ["read", "update"]}, "members": ["sam", "mara", "svc_live"]},
+    "Desk lead contacts": {"columns": {"creditlimit": ["read"], "new_privatephone": ["read", "update"]}, "members": ["priya", "mara"]},
+    "Visit contacts": {"columns": {"new_privatephone": ["read"]}, "members": ["lee"]},
+    "Credit view": {"columns": {"creditlimit": ["read"]}, "members": ["jo"]}
+  },
+  "people": {
+    "rosa": {"name": "Rosa Lind", "job": "New colleague", "unit": "east", "roles": ["Desk newcomer"], "connected": true},
+    "tom": {"name": "Tom Berg", "job": "Desk agent", "unit": "west", "roles": ["Desk agent"], "connected": true},
+    "priya": {"name": "Priya Nair", "job": "Desk lead", "unit": "west", "roles": ["Desk lead"], "connected": true},
+    "sam": {"name": "Sam Ortiz", "job": "Billing clerk", "unit": "desk", "roles": ["Billing clerk"], "connected": true},
+    "lee": {"name": "Lee Marsh", "job": "Field technician", "unit": "east", "roles": ["Field technician"], "connected": true},
+    "jo": {"name": "Jo Venn", "job": "Desk lead", "unit": "east", "roles": ["Desk lead"], "connected": false},
+    "mara": {"name": "Mara Quist", "job": "Head of the service desk", "unit": "desk", "roles": ["Head of desk"], "connected": true},
+    "kim": {"name": "Kim Roy", "job": "Acting lead, key accounts", "unit": "keys", "roles": ["Acting lead"], "connected": true},
+    "ben": {"name": "Ben Hale", "job": "Key account agent", "unit": "keys", "roles": ["Desk agent"], "connected": true},
+    "builder": {"name": "Alex Reed", "job": "Builds the agent", "unit": "desk", "roles": ["System administrator"], "connected": true, "sees_all_columns": true},
+    "svc_test": {"name": "svc-agent-test", "job": "Service account", "unit": "desk", "roles": ["Agent service"], "connected": true},
+    "svc_live": {"name": "svc-agent-live", "job": "Service account", "unit": "desk", "roles": ["Head of desk"], "connected": true}
+  },
+  "askers": ["rosa", "tom", "priya", "sam", "lee", "jo"],
+  "accounts": {
+    "alder": {"name": "Alder Dental", "address1_line1": "14 Quay Lane", "telephone1": "+1 555 0140", "new_servicelevel": "Silver", "creditlimit": 12000, "new_privatephone": "+1 555 0141", "owner": "tom"},
+    "birch": {"name": "Birchfield Bakery", "address1_line1": "3 Mill Street", "telephone1": "+1 555 0160", "new_servicelevel": "Standard", "creditlimit": 5000, "new_privatephone": "+1 555 0162", "owner": "rosa"},
+    "cobalt": {"name": "Cobalt Print Works", "address1_line1": "27 Kiln Road", "telephone1": "+1 555 0180", "new_servicelevel": "Gold", "creditlimit": 30000, "new_privatephone": "+1 555 0183", "owner": "jo"},
+    "dunmore": {"name": "Dunmore Clinic", "address1_line1": "8 Orchard Way", "telephone1": "+1 555 0100", "new_servicelevel": "Silver", "creditlimit": 18000, "new_privatephone": "+1 555 0104", "owner": "ben"},
+    "elm": {"name": "Elm Street Garage", "address1_line1": "51 Elm Street", "telephone1": "+1 555 0120", "new_servicelevel": "Standard", "creditlimit": 4000, "new_privatephone": "+1 555 0125", "owner": "lee"},
+    "fox": {"name": "Foxglove Nursery", "address1_line1": "2 Weir Bank", "telephone1": "+1 555 0145", "new_servicelevel": "Standard", "creditlimit": 7000, "new_privatephone": "+1 555 0146", "owner": "priya"},
+    "granite": {"name": "Granite Tools", "address1_line1": "19 Foundry Yard", "telephone1": "+1 555 0165", "new_servicelevel": "Silver", "creditlimit": 9000, "new_privatephone": "+1 555 0167", "owner": "tom"},
+    "harbor": {"name": "Harbor Lane Hotel", "address1_line1": "6 Harbor Lane", "telephone1": "+1 555 0187", "new_servicelevel": "Gold", "creditlimit": 25000, "new_privatephone": "+1 555 0188", "owner": "mara"}
+  },
+  "shares": [
+    {"account": "fox", "to": "lee", "rights": ["read"], "ended": null},
+    {"account": "granite", "to": "lee", "rights": ["read"], "ended": "today"},
+    {"account": "harbor", "to": "hotel", "rights": ["read", "write"], "ended": null}
+  ],
+  "complaints": {
+    "alder": ["tom", "tom", "mara"],
+    "birch": ["rosa", "jo"],
+    "cobalt": ["jo", "jo"],
+    "dunmore": ["ben"],
+    "elm": ["lee"],
+    "fox": ["priya", "tom"],
+    "granite": ["tom"],
+    "harbor": ["mara", "tom"]
+  }
+}

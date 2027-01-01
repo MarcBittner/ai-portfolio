@@ -1,0 +1,43 @@
+{
+  "swagger": "2.0",
+  "info": {"title": "Customer records (Web API form)", "version": "1.0", "description": "Read a customer, count open complaints, change one field with If-Match. The host is your own environment."},
+  "basePath": "/api/data/v9.2",
+  "schemes": ["https"],
+  "consumes": ["application/json"],
+  "produces": ["application/json"],
+  "securityDefinitions": {"bearer": {"type": "apiKey", "in": "header", "name": "Authorization"}},
+  "security": [{"bearer": []}],
+  "paths": {
+    "/accounts": {"get": {"operationId": "FindCustomer", "summary": "Find a customer by name", "parameters": [
+      {"name": "$filter", "in": "query", "required": true, "type": "string", "description": "name eq '...'"},
+      {"name": "$select", "in": "query", "required": false, "type": "string"}],
+      "responses": {"200": {"description": "Rows the caller may read", "schema": {"$ref": "#/definitions/Accounts"}}}}},
+    "/accounts({accountid})": {
+      "get": {"operationId": "GetCustomer", "summary": "Read one customer", "parameters": [
+        {"name": "accountid", "in": "path", "required": true, "type": "string"}],
+        "responses": {"200": {"description": "The row", "schema": {"$ref": "#/definitions/Account"}}}},
+      "patch": {"operationId": "UpdateCustomer", "summary": "Change a customer if it is still the version that was read", "parameters": [
+        {"name": "accountid", "in": "path", "required": true, "type": "string"},
+        {"name": "If-Match", "in": "header", "required": true, "type": "string"},
+        {"name": "body", "in": "body", "required": true, "schema": {"$ref": "#/definitions/Change"}}],
+        "responses": {
+          "204": {"description": "Written"},
+          "403": {"description": "A right is missing", "schema": {"$ref": "#/definitions/Error"}},
+          "412": {"description": "The record changed since it was read", "schema": {"$ref": "#/definitions/Error"}}}}},
+    "/incidents": {"get": {"operationId": "CountOpenComplaints", "summary": "Open complaints of one customer that the caller may read", "parameters": [
+      {"name": "$filter", "in": "query", "required": true, "type": "string", "description": "_customerid_value eq <id> and statecode eq 0"},
+      {"name": "$count", "in": "query", "required": false, "type": "boolean"}],
+      "responses": {"200": {"description": "Rows the caller may read", "schema": {"$ref": "#/definitions/Incidents"}}}}}
+  },
+  "definitions": {
+    "Account": {"type": "object", "properties": {
+      "@odata.etag": {"type": "string"}, "accountid": {"type": "string"}, "name": {"type": "string", "x-nullable": true},
+      "address1_line1": {"type": "string", "x-nullable": true}, "telephone1": {"type": "string", "x-nullable": true},
+      "new_servicelevel": {"type": "string", "x-nullable": true}, "creditlimit": {"type": "integer", "x-nullable": true},
+      "new_privatephone": {"type": "string", "x-nullable": true}}},
+    "Accounts": {"type": "object", "properties": {"value": {"type": "array", "items": {"$ref": "#/definitions/Account"}}}},
+    "Incidents": {"type": "object", "properties": {"@odata.count": {"type": "integer"}, "value": {"type": "array", "items": {"type": "object", "properties": {"_customerid_value": {"type": "string"}, "statecode": {"type": "integer"}}}}}},
+    "Change": {"type": "object", "properties": {"telephone1": {"type": "string"}, "address1_line1": {"type": "string"}, "new_servicelevel": {"type": "string"}, "creditlimit": {"type": "integer"}, "new_privatephone": {"type": "string"}}},
+    "Error": {"type": "object", "properties": {"error": {"type": "object", "properties": {"code": {"type": "string"}, "message": {"type": "string"}}}}}
+  }
+}

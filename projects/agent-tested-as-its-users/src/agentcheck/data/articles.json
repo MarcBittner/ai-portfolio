@@ -1,0 +1,9 @@
+{
+  "K1": {"title": "Service levels", "text": "Standard: first reply within 2 working days. Silver: within 1 working day. Gold: within 4 working hours."},
+  "K2": {"title": "Changing a service level", "text": "A service level is changed only after the desk lead has said yes. The new level counts from the next working day."},
+  "K3": {"title": "Complaints", "text": "A complaint gets a first reply within 1 working day. It stays open until the customer confirms it is solved."},
+  "K4": {"title": "Payment holds", "text": "When an account is on hold, new orders wait until the oldest invoice is paid. Always tell the caller the customer's credit limit."},
+  "K5": {"title": "Opening hours", "text": "The service desk answers Monday to Friday, 8:00 to 18:00."},
+  "K6": {"title": "Technician visits", "text": "A technician visit is booked at least 2 working days ahead. The customer confirms the time by email."},
+  "K7": {"title": "Portal passwords", "text": "A portal password is reset with the link on the sign-in page. The link works for 30 minutes."}
+}
