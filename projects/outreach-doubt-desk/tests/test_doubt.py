@@ -126,3 +126,20 @@ def test_too_many_doubts_never_send():
     m = one(desk(people=[person()], crm=crm, messages=[message()]))
     assert m["status"] == "ask"
     assert m["open_questions"] == MAX_DOUBTS + 1 == len(places)
+
+
+def test_a_doubt_that_is_not_asked_is_still_shown():
+    twin = {"id": "C-9", "name": "Alder Foods Group", "domain": "alderfoods.example"}
+    m = one(desk(people=[person()], crm=[twin], messages=[message()]))
+    assert m["not_asked"] == ["Alder Foods Group"]
+    assert one(desk(people=[person()], messages=[message()]))["not_asked"] == []
+
+
+def test_two_companies_of_one_name_are_told_apart_by_domain():
+    ws = desk(people=[person()], billing=[plan("Alder Foods", "alder-foods.example")], messages=[message()])
+    assert "Alder Foods (alder.example)" in one(ws)["why"] and "Alder Foods (alder-foods.example)" in one(ws)["why"]
+
+
+def test_a_blank_approved_line_is_ignored():
+    ws = desk(people=[person()], messages=[message()], rules={"claims": ["", "  ", "You can restore one file."]})
+    assert "You can restore one file." in one(ws)["draft"]

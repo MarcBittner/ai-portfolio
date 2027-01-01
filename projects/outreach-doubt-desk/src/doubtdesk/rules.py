@@ -253,6 +253,9 @@ class Desk:
                     worlds[split | extra << nd] = self.finish(msgs, company, base, hidden)
             for m in msgs:
                 got = self.weigh(m, [w[m["id"]] for w in worlds], unknowns, nd)
+                own = self.node[m["id"]].group
+                got["not_asked"] = [(d.b if d.groups[0] == own else d.a).name for d in doubts
+                                    if own in d.groups and not any(d is x for x in got["matter"])]
                 answers[m["id"]] = got
                 for d in got.pop("matter"):
                     used[id(d)] = 1
@@ -291,13 +294,16 @@ class Desk:
             own = self.node[m["id"]].group
             i = min(matter, key=lambda i: (max(split_by(i, 0)[0], split_by(i, 1)[0]), own not in unknowns[i].groups, i))
             q = {**self.question(unknowns[i]), "if_yes": split_by(i, 1)[1], "if_no": split_by(i, 0)[1]}
-            why = f"Is {unknowns[i].a.name} the same company as {unknowns[i].b.name}? The answer decides."
+            why = f"Is {q['left']['name']} the same company as {q['right']['name']}? The answer decides."
         return {"verdict": None, "status": "feed" if feeds else "ask", "why": why, "question": q, "settled": False,
                 "matter": doubts, "feeds": feeds, "open": len(matter)}
 
     def question(self, d) -> dict:
+        twins = d.a.name.casefold() == d.b.name.casefold()
+
         def side(r):
-            return {"key": r.key, "name": r.name, "records": [self.show(x) for x in self.matching.groups[r.group]
+            name = f"{r.name} ({r.domain or 'no domain, ' + r.id})" if twins else r.name
+            return {"key": r.key, "name": name, "records": [self.show(x) for x in self.matching.groups[r.group]
                                                               if x.system not in ("messages", "sent")]}
         return {"kind": "match", "a": d.a.key, "b": d.b.key, "reason": d.reason, "left": side(d.a), "right": side(d.b)}
 
@@ -347,7 +353,7 @@ class Desk:
         person = next((p for p in self.tables["people"] if p["email"] == m["email"]), None)
         out = {"id": m["id"], "agent": m["agent"], "company": m["company"], "email": m["email"],
                "person": person["name"] if person else "", "because": m["because"], "play": play,
-               "first_play": m["play"], "status": got["status"], "why": got["why"], "question": got.get("question"),
+               "first_play": m["play"], "status": got["status"], "why": got["why"], "question": got.get("question"), "not_asked": got.get("not_asked", []),
                "open_questions": got["open"], "rule": "", "better": "", "ticket": "", "owner": "", "facts": {},
                "draft": "", "seen": "",
                "records": [{**self.show(r), "joined": self.joined(r, node)} for r in group if r.system != "messages"]}
@@ -358,7 +364,7 @@ class Desk:
         elif got["status"] == "send":
             out["facts"] = v.facts
             out["first"] = person["name"].split()[0]
-            out["claims"] = self.ws.rules.claims
+            out["claims"] = [c.strip() for c in self.ws.rules.claims if c.strip()]
             known = {r.name for r in self.matching.records} | {p["name"] for p in self.tables["people"]}
             out["others"] = sorted(known - {r.name for r in group} - {person["name"], ""})
             out["draft"] = draft.template(out)

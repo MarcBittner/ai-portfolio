@@ -1,5 +1,9 @@
 """What a draft may say: only facts on file, only facts the customer may hear."""
 
+import json
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
 import pytest
 from desk import desk, message, person, plan, usage
 
@@ -80,3 +84,31 @@ def test_no_gateway_or_a_dead_one_gives_the_template(monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:9")
     got = draft.write(m)
     assert got["by"] == "template" and "did not answer" in got["note"]
+
+
+@pytest.mark.parametrize("answer, by", [(GOOD, "model"), (GOOD + " It is free.", "template"), (None, "template")])
+def test_the_gateway_is_asked_over_http(monkeypatch, answer, by):
+    asked = []
+
+    class Gateway(BaseHTTPRequestHandler):
+        def do_POST(self):
+            asked.append((self.path, json.loads(self.rfile.read(int(self.headers["content-length"])))))
+            out = json.dumps({"choices": [{"message": {"content": answer}}]} if answer else ["odd"]).encode()
+            self.send_response(200)
+            self.send_header("content-length", str(len(out)))
+            self.end_headers()
+            self.wfile.write(out)
+
+        def log_message(self, *_):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Gateway)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    monkeypatch.setenv("LLM_GATEWAY_URL", f"http://127.0.0.1:{server.server_port}")
+    got = draft.write(facts())
+    server.shutdown()
+    server.server_close()
+    assert got["by"] == by
+    assert asked[0][0] == "/v1/chat/completions"
+    sent = json.dumps(asked[0][1])
+    assert "Alder Foods" in sent and "ana@alder.example" not in sent and "Birch" not in sent

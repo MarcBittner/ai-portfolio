@@ -1,0 +1,85 @@
+:root { --ink: #17242e; --soft: #51616d; --line: #d3dae0; --paper: #f5f7f8; --navy: #1d3b53; --ask: #8a4b00; --stop: #9b2226; --go: #1b6b43; --sun: #fff6e3; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1280px; margin: 0 auto; padding: 16px 20px 32px; }
+.loading { padding-top: 48px; }
+h1 { font-size: 25px; line-height: 1.2; margin: 2px 0 6px; letter-spacing: -.01em; }
+h2 { font-size: 19px; margin: 18px 0 6px; }
+h3 { font-size: 17px; margin: 0 0 6px; }
+p { margin: 0 0 8px; }
+header { background: var(--navy); color: #fff; }
+.bar { max-width: 1280px; margin: 0 auto; padding: 8px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; }
+nav { display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto; }
+button { font: inherit; min-height: 36px; padding: 6px 12px; border: 1px solid #9fb0bd; border-radius: 5px; background: #fff; color: var(--ink); cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--navy); }
+button:disabled { opacity: .55; cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #f0a52e; outline-offset: 1px; }
+button.main { background: var(--navy); border-color: var(--navy); color: #fff; font-weight: 600; }
+.tab, .quiet { background: transparent; color: #fff; border-color: transparent; }
+.quiet { border-color: #7f97a9; }
+.tab[aria-current] { background: #fff; color: var(--navy); font-weight: 600; }
+.lead p { max-width: 92ch; }
+.clock { color: var(--soft); margin: 0; }
+.doubts { font-weight: 600; }
+.next { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; background: var(--sun); border: 1px solid #ecd49a; border-radius: 5px; padding: 7px 12px; }
+.feeds { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; color: var(--soft); font-size: 14px; }
+.feeds .late { color: var(--stop); font-weight: 600; }
+.feeds button { margin-left: 8px; }
+.notice { border-left: 5px solid var(--go); background: #fff; padding: 9px 12px; margin: 0 0 12px; position: sticky; top: 6px; z-index: 2; box-shadow: 0 2px 10px #17242e33; }
+.notice.bad { border-color: var(--stop); }
+.notice p, .notice ul { margin: 0; }
+.close { float: right; min-height: 0; padding: 1px 9px; margin-left: 10px; }
+.unasked { color: var(--soft); }
+.desk { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; align-items: start; }
+.queue h2 { font-size: 14px; margin: 12px 0 4px; }
+.queue > div:first-child h2 { margin-top: 0; }
+.queue h2 span { font-weight: 400; color: var(--soft); }
+.ask { color: var(--ask); } .feed, .no { color: var(--stop); } .send, .sent { color: var(--go); } .rep { color: var(--navy); }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; width: 100%; text-align: left; border: 1px solid var(--line); border-radius: 0; margin-top: -1px; padding: 7px 10px; }
+.row[aria-pressed="true"] { background: #e3edf4; box-shadow: inset 4px 0 0 var(--navy); }
+.wants { color: var(--soft); font-size: 13px; }
+.why { grid-column: 1 / -1; font-size: 14px; }
+.detail { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 14px 18px 18px; scroll-margin-top: 90px; }
+.detail h2 { margin: 0 0 4px; font-size: 21px; }
+.state { font-weight: 700; font-size: 14px; margin: 0; }
+.ask-line { color: var(--soft); }
+.reason { font-weight: 600; }
+.question { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 8px; }
+.ways { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0; }
+.ways > div { background: var(--paper); border-radius: 5px; padding: 10px 12px; }
+.ways p { margin: 8px 0 0; }
+.ways .if { margin: 0; color: var(--soft); }
+.scroll { overflow-x: auto; margin: 10px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+caption { text-align: left; font-weight: 600; padding-bottom: 3px; }
+th, td { text-align: left; vertical-align: top; padding: 5px 10px 5px 0; border-top: 1px solid var(--line); }
+th { color: var(--soft); font-weight: 500; }
+td small { display: block; color: var(--soft); overflow-wrap: anywhere; }
+textarea, input, select { font: inherit; max-width: 100%; border: 1px solid #9fb0bd; border-radius: 5px; padding: 7px 9px; background: #fff; color: inherit; }
+textarea { width: 100%; display: block; }
+.draft { border-top: 1px solid var(--line); padding-top: 12px; }
+.draft > label { font-weight: 600; display: block; margin-bottom: 4px; }
+.by { color: var(--soft); margin: 6px 0; }
+.buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.buttons.send { color: inherit; border-top: 1px solid var(--line); padding-top: 10px; }
+.faults { color: var(--stop); margin: 6px 0; padding-left: 20px; }
+.fine { color: var(--go); font-weight: 600; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; background: var(--paper); padding: 12px; border-radius: 5px; }
+.page h2 { margin-top: 24px; }
+.rules { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 8px 0; align-items: end; }
+.rules label { display: flex; flex-direction: column; gap: 3px; flex: 0 1 240px; font-size: 14px; }
+.wide { display: block; max-width: 900px; margin: 10px 0; }
+.table-edit textarea { font: 13px/1.5 ui-monospace, Consolas, monospace; overflow-x: auto; }
+code { overflow-wrap: anywhere; }
+.plain { padding-left: 18px; } .plain li { margin: 6px 0; }
+footer { color: var(--soft); font-size: 13px; margin-top: 24px; }
+@media (max-width: 959px) {
+  .desk { grid-template-columns: minmax(0, 1fr); } .detail { scroll-margin-top: 130px; }
+  main { padding: 12px 14px 28px; } .bar { padding: 8px 14px; }
+  button { min-height: 42px; }
+}
+@media (max-width: 560px) {
+  h1 { font-size: 21px; } .detail { padding: 12px; } .ways { grid-template-columns: 1fr; }
+  .row { grid-template-columns: minmax(0, 1fr); } .tab { padding: 6px 9px; } nav { gap: 0; }
+  .rules label { flex-basis: 100%; } .scroll table { min-width: 520px; }
+}

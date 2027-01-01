@@ -188,7 +188,7 @@ def write(name: str, table: list[dict]) -> str:
     out = io.StringIO()
     w = csv.DictWriter(out, COLUMNS[name], lineterminator="\n")
     w.writeheader()
-    w.writerows({c: show(r.get(c)) for c in COLUMNS[name]} for r in table)
+    w.writerows({c: show(r.get(c)).upper() if c == "severity" else show(r.get(c)) for c in COLUMNS[name]} for r in table)
     return out.getvalue()
 
 
