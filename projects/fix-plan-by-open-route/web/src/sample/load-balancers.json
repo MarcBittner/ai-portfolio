@@ -1,0 +1,14 @@
+{
+  "LoadBalancers": [
+    {
+      "LoadBalancerArn": "arn:aws:elasticloadbalancing:eu-west-1:111122223333:loadbalancer/app/edge/50dc6c495c0c9188",
+      "LoadBalancerName": "edge",
+      "Scheme": "internet-facing",
+      "Type": "application",
+      "IpAddressType": "dualstack",
+      "SecurityGroups": [
+        "sg-edge"
+      ]
+    }
+  ]
+}

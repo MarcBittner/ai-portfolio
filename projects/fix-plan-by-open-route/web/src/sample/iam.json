@@ -1,0 +1,558 @@
+{
+  "UserDetailList": [
+    {
+      "UserName": "support-desk",
+      "Arn": "arn:aws:iam::111122223333:user/support-desk",
+      "UserPolicyList": [],
+      "GroupList": [],
+      "AttachedManagedPolicies": [
+        {
+          "PolicyName": "SupportDeskRead",
+          "PolicyArn": "arn:aws:iam::111122223333:policy/SupportDeskRead"
+        }
+      ]
+    },
+    {
+      "UserName": "contract-analyst",
+      "Arn": "arn:aws:iam::111122223333:user/contract-analyst",
+      "UserPolicyList": [],
+      "GroupList": [
+        "analysts"
+      ],
+      "AttachedManagedPolicies": []
+    },
+    {
+      "UserName": "finance-lead",
+      "Arn": "arn:aws:iam::111122223333:user/finance-lead",
+      "UserPolicyList": [],
+      "GroupList": [],
+      "AttachedManagedPolicies": [
+        {
+          "PolicyName": "FinanceExportsWithMfa",
+          "PolicyArn": "arn:aws:iam::111122223333:policy/FinanceExportsWithMfa"
+        }
+      ]
+    },
+    {
+      "UserName": "platform-admin",
+      "Arn": "arn:aws:iam::111122223333:user/platform-admin",
+      "UserPolicyList": [],
+      "GroupList": [],
+      "AttachedManagedPolicies": [
+        {
+          "PolicyName": "PlatformAdmin",
+          "PolicyArn": "arn:aws:iam::111122223333:policy/PlatformAdmin"
+        }
+      ]
+    }
+  ],
+  "GroupDetailList": [
+    {
+      "GroupName": "analysts",
+      "Arn": "arn:aws:iam::111122223333:group/analysts",
+      "GroupPolicyList": [],
+      "AttachedManagedPolicies": [
+        {
+          "PolicyName": "AnalystsAssume",
+          "PolicyArn": "arn:aws:iam::111122223333:policy/AnalystsAssume"
+        }
+      ]
+    }
+  ],
+  "RoleDetailList": [
+    {
+      "RoleName": "render",
+      "Arn": "arn:aws:iam::111122223333:role/render",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "ec2.amazonaws.com"
+            },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      },
+      "InstanceProfileList": [
+        {
+          "InstanceProfileName": "render",
+          "Arn": "arn:aws:iam::111122223333:instance-profile/render"
+        }
+      ],
+      "RolePolicyList": [],
+      "AttachedManagedPolicies": [
+        {
+          "PolicyName": "RenderExports",
+          "PolicyArn": "arn:aws:iam::111122223333:policy/RenderExports"
+        },
+        {
+          "PolicyName": "LegacySupportRead",
+          "PolicyArn": "arn:aws:iam::111122223333:policy/LegacySupportRead"
+        }
+      ]
+    },
+    {
+      "RoleName": "app",
+      "Arn": "arn:aws:iam::111122223333:role/app",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "ec2.amazonaws.com"
+            },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      },
+      "InstanceProfileList": [
+        {
+          "InstanceProfileName": "app",
+          "Arn": "arn:aws:iam::111122223333:instance-profile/app"
+        }
+      ],
+      "RolePolicyList": [],
+      "AttachedManagedPolicies": [
+        {
+          "PolicyName": "ProjectDbLogin",
+          "PolicyArn": "arn:aws:iam::111122223333:policy/ProjectDbLogin"
+        },
+        {
+          "PolicyName": "BackupJobs",
+          "PolicyArn": "arn:aws:iam::111122223333:policy/BackupJobs"
+        },
+        {
+          "PolicyName": "NoBackupRead",
+          "PolicyArn": "arn:aws:iam::111122223333:policy/NoBackupRead"
+        }
+      ]
+    },
+    {
+      "RoleName": "build",
+      "Arn": "arn:aws:iam::111122223333:role/build",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "ec2.amazonaws.com"
+            },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      },
+      "InstanceProfileList": [
+        {
+          "InstanceProfileName": "build",
+          "Arn": "arn:aws:iam::111122223333:instance-profile/build"
+        }
+      ],
+      "RolePolicyList": [],
+      "AttachedManagedPolicies": [
+        {
+          "PolicyName": "AssumeDeploy",
+          "PolicyArn": "arn:aws:iam::111122223333:policy/AssumeDeploy"
+        }
+      ]
+    },
+    {
+      "RoleName": "deploy",
+      "Arn": "arn:aws:iam::111122223333:role/deploy",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": {
+              "AWS": "arn:aws:iam::111122223333:root"
+            },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      },
+      "InstanceProfileList": [],
+      "RolePolicyList": [],
+      "AttachedManagedPolicies": [
+        {
+          "PolicyName": "DeployCommands",
+          "PolicyArn": "arn:aws:iam::111122223333:policy/DeployCommands"
+        }
+      ]
+    },
+    {
+      "RoleName": "docs",
+      "Arn": "arn:aws:iam::111122223333:role/docs",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "ec2.amazonaws.com"
+            },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      },
+      "InstanceProfileList": [
+        {
+          "InstanceProfileName": "docs",
+          "Arn": "arn:aws:iam::111122223333:instance-profile/docs"
+        }
+      ],
+      "RolePolicyList": [],
+      "AttachedManagedPolicies": [
+        {
+          "PolicyName": "HelpPagesRead",
+          "PolicyArn": "arn:aws:iam::111122223333:policy/HelpPagesRead"
+        }
+      ]
+    },
+    {
+      "RoleName": "batch",
+      "Arn": "arn:aws:iam::111122223333:role/batch",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "ec2.amazonaws.com"
+            },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      },
+      "InstanceProfileList": [
+        {
+          "InstanceProfileName": "batch",
+          "Arn": "arn:aws:iam::111122223333:instance-profile/batch"
+        }
+      ],
+      "RolePolicyList": [],
+      "AttachedManagedPolicies": [
+        {
+          "PolicyName": "ProjectDbLogin",
+          "PolicyArn": "arn:aws:iam::111122223333:policy/ProjectDbLogin"
+        }
+      ]
+    },
+    {
+      "RoleName": "analytics",
+      "Arn": "arn:aws:iam::111122223333:role/analytics",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": {
+              "AWS": "arn:aws:iam::111122223333:root"
+            },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      },
+      "InstanceProfileList": [],
+      "RolePolicyList": [],
+      "AttachedManagedPolicies": [
+        {
+          "PolicyName": "ReportsDbLogin",
+          "PolicyArn": "arn:aws:iam::111122223333:policy/ReportsDbLogin"
+        }
+      ]
+    }
+  ],
+  "Policies": [
+    {
+      "PolicyName": "RenderExports",
+      "Arn": "arn:aws:iam::111122223333:policy/RenderExports",
+      "DefaultVersionId": "v1",
+      "PolicyVersionList": [
+        {
+          "VersionId": "v1",
+          "IsDefaultVersion": true,
+          "Document": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "s3:GetObject",
+                  "s3:PutObject"
+                ],
+                "Resource": "arn:aws:s3:::customer-exports/*"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "PolicyName": "LegacySupportRead",
+      "Arn": "arn:aws:iam::111122223333:policy/LegacySupportRead",
+      "DefaultVersionId": "v1",
+      "PolicyVersionList": [
+        {
+          "VersionId": "v1",
+          "IsDefaultVersion": true,
+          "Document": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "s3:Get*",
+                "Resource": "arn:aws:s3:::support-*"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "PolicyName": "ProjectDbLogin",
+      "Arn": "arn:aws:iam::111122223333:policy/ProjectDbLogin",
+      "DefaultVersionId": "v1",
+      "PolicyVersionList": [
+        {
+          "VersionId": "v1",
+          "IsDefaultVersion": true,
+          "Document": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "secretsmanager:GetSecretValue",
+                "Resource": "arn:aws:secretsmanager:eu-west-1:111122223333:secret:rds!projects-*"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "PolicyName": "BackupJobs",
+      "Arn": "arn:aws:iam::111122223333:policy/BackupJobs",
+      "DefaultVersionId": "v1",
+      "PolicyVersionList": [
+        {
+          "VersionId": "v1",
+          "IsDefaultVersion": true,
+          "Document": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "s3:*",
+                "Resource": [
+                  "arn:aws:s3:::nightly-backups",
+                  "arn:aws:s3:::nightly-backups/*"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "PolicyName": "NoBackupRead",
+      "Arn": "arn:aws:iam::111122223333:policy/NoBackupRead",
+      "DefaultVersionId": "v1",
+      "PolicyVersionList": [
+        {
+          "VersionId": "v1",
+          "IsDefaultVersion": true,
+          "Document": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Deny",
+                "Action": "s3:GetObject*",
+                "Resource": "arn:aws:s3:::nightly-backups/*"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "PolicyName": "AssumeDeploy",
+      "Arn": "arn:aws:iam::111122223333:policy/AssumeDeploy",
+      "DefaultVersionId": "v1",
+      "PolicyVersionList": [
+        {
+          "VersionId": "v1",
+          "IsDefaultVersion": true,
+          "Document": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "sts:AssumeRole",
+                "Resource": "arn:aws:iam::111122223333:role/deploy"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "PolicyName": "DeployCommands",
+      "Arn": "arn:aws:iam::111122223333:policy/DeployCommands",
+      "DefaultVersionId": "v1",
+      "PolicyVersionList": [
+        {
+          "VersionId": "v1",
+          "IsDefaultVersion": true,
+          "Document": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "ssm:SendCommand",
+                "Resource": [
+                  "arn:aws:ec2:eu-west-1:111122223333:instance/*",
+                  "arn:aws:ssm:eu-west-1::document/AWS-RunShellScript"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "PolicyName": "HelpPagesRead",
+      "Arn": "arn:aws:iam::111122223333:policy/HelpPagesRead",
+      "DefaultVersionId": "v1",
+      "PolicyVersionList": [
+        {
+          "VersionId": "v1",
+          "IsDefaultVersion": true,
+          "Document": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "s3:GetObject",
+                "Resource": "arn:aws:s3:::help-pages/*"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "PolicyName": "ReportsDbLogin",
+      "Arn": "arn:aws:iam::111122223333:policy/ReportsDbLogin",
+      "DefaultVersionId": "v1",
+      "PolicyVersionList": [
+        {
+          "VersionId": "v1",
+          "IsDefaultVersion": true,
+          "Document": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "secretsmanager:GetSecretValue",
+                "Resource": "arn:aws:secretsmanager:eu-west-1:111122223333:secret:rds!reports-*"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "PolicyName": "SupportDeskRead",
+      "Arn": "arn:aws:iam::111122223333:policy/SupportDeskRead",
+      "DefaultVersionId": "v1",
+      "PolicyVersionList": [
+        {
+          "VersionId": "v1",
+          "IsDefaultVersion": true,
+          "Document": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "s3:GetObject",
+                "Resource": "arn:aws:s3:::support-attachments/*"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "PolicyName": "AnalystsAssume",
+      "Arn": "arn:aws:iam::111122223333:policy/AnalystsAssume",
+      "DefaultVersionId": "v1",
+      "PolicyVersionList": [
+        {
+          "VersionId": "v1",
+          "IsDefaultVersion": true,
+          "Document": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "sts:AssumeRole",
+                "Resource": "arn:aws:iam::111122223333:role/analytics"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "PolicyName": "FinanceExportsWithMfa",
+      "Arn": "arn:aws:iam::111122223333:policy/FinanceExportsWithMfa",
+      "DefaultVersionId": "v1",
+      "PolicyVersionList": [
+        {
+          "VersionId": "v1",
+          "IsDefaultVersion": true,
+          "Document": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "s3:GetObject",
+                "Resource": "arn:aws:s3:::customer-exports/*",
+                "Condition": {
+                  "Bool": {
+                    "aws:MultiFactorAuthPresent": "true"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "PolicyName": "PlatformAdmin",
+      "Arn": "arn:aws:iam::111122223333:policy/PlatformAdmin",
+      "DefaultVersionId": "v1",
+      "PolicyVersionList": [
+        {
+          "VersionId": "v1",
+          "IsDefaultVersion": true,
+          "Document": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "*",
+                "Resource": "*"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

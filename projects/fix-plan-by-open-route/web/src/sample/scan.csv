@@ -1,0 +1,8 @@
+host,scanned_at,finding,port,score,gives_control,title
+batch-1,2027-01-10,F-118,9200,9.8,yes,Search service runs commands without a login
+docs-1,2027-01-10,F-121,443,9.1,yes,Help page server runs uploaded files
+mail-1,2027-01-10,F-124,8025,8.8,yes,Mail relay admin page takes over the host
+render-1,2027-01-10,F-130,8443,8.1,yes,Crafted document runs code in the renderer
+render-2,2027-01-10,F-131,8443,8.1,yes,Crafted document runs code in the renderer
+build-1,2027-01-10,F-135,8080,7.5,yes,Build server plug-in runs code without a login
+app-1,2027-01-10,F-140,,7.2,no,Local user can become administrator
