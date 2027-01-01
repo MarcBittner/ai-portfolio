@@ -19,8 +19,10 @@ if (runId !== "setup") {
   const db = pool(1);
   const { rows } = await db.query("SELECT plan FROM run WHERE id = $1", [runId]);
   await db.end();
-  // The same workflow id finds the workflow that launch has just recovered, or starts it the first time.
-  const handle = await DBOS.startWorkflow(workflow, { workflowID: runId })(runId, rows[0].plan);
+  // Launch has already put a stopped task back in line. Only a task never begun is started here.
+  const handle = (await DBOS.getWorkflowStatus(runId))
+    ? DBOS.retrieveWorkflow(runId)
+    : await DBOS.startWorkflow(workflow, { workflowID: runId })(runId, rows[0].plan);
   await handle.getResult();
 }
 await DBOS.shutdown();

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five years of claims in one table</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">A demo for an insurance broker. Broker, client, insurers and claims are made up.</p>
+    <h1>Five years of claims from four insurers, in one table</h1>
+    <p><b>In:</b> 11 loss runs (insurers' lists of one client's claims), each laid out its own way.
+       <b>Out:</b> one table for the policy renewal, every figure linked to the line it came from.</p>
+    <p class="sub">Stop the work half way and a new process goes on, without reading finished pages again.</p>
+    <div class="control">
+      <label for="score">A cheaper AI model may read an insurer's pages only if it got at least</label>
+      <select id="score"></select>
+      <span>of 100 test pages like them right.</span>
+    </div>
+    <div class="actions">
+      <button id="go" class="primary" type="button">Build the table</button>
+      <p id="plan" aria-live="polite"></p>
+    </div>
+    <p class="links">
+      <button id="tour" class="link" type="button">Show me round</button>
+      <button id="reset" class="link" type="button">Reset sample data</button>
+    </p>
+  </header>
+
+  <p id="status" role="status" aria-live="polite"></p>
+  <ol id="pages" aria-label="The 11 pages"></ol>
+
+  <section id="result" hidden>
+    <p id="sentence"></p>
+    <p id="before"></p>
+    <details id="how">
+      <summary>How it got there: every step, what the new process was handed, and the check on the new version</summary>
+      <div id="howbody"></div>
+    </details>
+    <div id="notes"></div>
+    <div class="scroll"><table id="table"></table></div>
+    <p class="hint">Click any figure to see the lines it came from.</p>
+  </section>
+</main>
+
+<aside id="sheet" hidden aria-label="Lines from the page">
+  <div class="sheethead"><h2 id="sheettitle"></h2><button id="sheetclose" type="button">Close</button></div>
+  <div id="sheetbody"></div>
+</aside>
+
+<aside id="tourcard" hidden aria-label="Tour">
+  <p id="tourtext"></p>
+  <button id="tournext" type="button">Next</button>
+</aside>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

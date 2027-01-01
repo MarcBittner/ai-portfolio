@@ -208,12 +208,11 @@ export class Runner {
       pages: lib.packet.length,
       stops: run.stops,
       readAgain: trace.filter((s) => s.readAgain).map((s) => s.position),
-      escalated: trace.filter((s) => s.status === "done" && s.note).map((s) => s.position),
+      calledTwice: trace.some((s) => s.tries > 1),
       cents: trace.reduce((n, s) => n + s.cents, 0),
       lostCents: attempts.filter((a) => a.lost).reduce((n, a) => n + price(a), 0),
       largeCents: lib.packet.reduce((n, p) => n + cents(LARGE, lib.recorded[LARGE].packet[p.id].tokensIn, lib.recorded[LARGE].packet[p.id].tokensOut), 0),
       seconds: trace.reduce((n, s) => n + s.seconds, 0),
-      live: trace.filter((s) => s.source === "live").length,
     };
     return {
       id, state: run.state, threshold: run.threshold, workers: run.workers, trace, table,
