@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Largest payment each directory group may approve. -->
+<limits>
+  <limit group="Payment-Approvers-10K" amount="10000.00"/>
+  <limit group="Payment-Approvers-50K" amount="50000.00"/>
+  <limit group="Payment-Approvers-250K" amount="250000.00"/>
+</limits>

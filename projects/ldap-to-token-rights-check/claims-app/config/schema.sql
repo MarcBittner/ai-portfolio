@@ -1,0 +1,12 @@
+CREATE TABLE policies (id VARCHAR(12) PRIMARY KEY, holder VARCHAR(40), cover_limit DECIMAL(12,2));
+CREATE TABLE claims (id VARCHAR(12) PRIMARY KEY, policy_id VARCHAR(12), status VARCHAR(10), loss VARCHAR(60));
+CREATE TABLE reserves (claim_id VARCHAR(12), amount DECIMAL(12,2), set_by VARCHAR(30));
+CREATE TABLE payments (id INT AUTO_INCREMENT PRIMARY KEY, claim_id VARCHAR(12), amount DECIMAL(12,2), status VARCHAR(10), approved_by VARCHAR(30));
+CREATE TABLE ledger_entries (id INT AUTO_INCREMENT PRIMARY KEY, payment_id INT, amount DECIMAL(12,2));
+CREATE TABLE estimates (claim_id VARCHAR(12), shop VARCHAR(30), amount DECIMAL(12,2));
+CREATE TABLE claim_notes (claim_id VARCHAR(12), note VARCHAR(80), written_on DATE);
+CREATE TABLE audit_log (id INT AUTO_INCREMENT PRIMARY KEY, who VARCHAR(30), what VARCHAR(60));
+INSERT INTO policies VALUES ('PO-501', 'Made-up Bakery', 500000.00);
+INSERT INTO claims VALUES ('CL-1001', 'PO-501', 'OPEN', 'Water damage to a storeroom');
+INSERT INTO payments (claim_id, amount, status, approved_by) VALUES ('CL-1001', 1200.00, 'APPROVED', 'supervisor');
+INSERT INTO claim_notes VALUES ('CL-1001', 'Photos received', DATE '2020-01-15');

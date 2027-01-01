@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jobs>
+  <job name="nightly-posting" cron="15 2 * * *" handler="claims.batch.NightlyPosting#run" action="Run nightly payment posting"/>
+</jobs>

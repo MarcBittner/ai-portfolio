@@ -1,0 +1,140 @@
+# Made-up directory. Every account and password here is invented.
+dn: dc=claims,dc=example
+objectClass: domain
+dc: claims
+
+dn: ou=people,dc=claims,dc=example
+objectClass: organizationalUnit
+ou: people
+
+dn: ou=groups,dc=claims,dc=example
+objectClass: organizationalUnit
+ou: groups
+
+dn: uid=trainee,ou=people,dc=claims,dc=example
+objectClass: inetOrgPerson
+uid: trainee
+cn: Trainee
+sn: Trainee
+userPassword: made-up-trainee
+
+dn: uid=adjuster,ou=people,dc=claims,dc=example
+objectClass: inetOrgPerson
+uid: adjuster
+cn: Adjuster
+sn: Adjuster
+userPassword: made-up-adjuster
+
+dn: uid=adjuster.east,ou=people,dc=claims,dc=example
+objectClass: inetOrgPerson
+uid: adjuster.east
+cn: East-office adjuster
+sn: East-office adjuster
+userPassword: made-up-adjuster.east
+
+dn: uid=adjuster.senior,ou=people,dc=claims,dc=example
+objectClass: inetOrgPerson
+uid: adjuster.senior
+cn: Senior adjuster
+sn: Senior adjuster
+userPassword: made-up-adjuster.senior
+
+dn: uid=supervisor,ou=people,dc=claims,dc=example
+objectClass: inetOrgPerson
+uid: supervisor
+cn: Claims supervisor
+sn: Claims supervisor
+userPassword: made-up-supervisor
+
+dn: uid=auditor,ou=people,dc=claims,dc=example
+objectClass: inetOrgPerson
+uid: auditor
+cn: Auditor
+sn: Auditor
+userPassword: made-up-auditor
+
+dn: uid=departed,ou=people,dc=claims,dc=example
+objectClass: inetOrgPerson
+uid: departed
+cn: Adjuster who left
+sn: Adjuster who left
+userPassword: made-up-departed
+description: leaves after the tokens are issued
+
+dn: uid=svc-partner,ou=people,dc=claims,dc=example
+objectClass: inetOrgPerson
+uid: svc-partner
+cn: Partner feed account
+sn: Partner feed account
+userPassword: made-up-svc-partner
+
+dn: uid=svc-nightly,ou=people,dc=claims,dc=example
+objectClass: inetOrgPerson
+uid: svc-nightly
+cn: Nightly job account
+sn: Nightly job account
+userPassword: made-up-svc-nightly
+
+dn: cn=Claims-Readers,ou=groups,dc=claims,dc=example
+objectClass: groupOfNames
+cn: Claims-Readers
+member: uid=trainee,ou=people,dc=claims,dc=example
+
+dn: cn=Claims-Staff,ou=groups,dc=claims,dc=example
+objectClass: groupOfNames
+cn: Claims-Staff
+member: uid=adjuster,ou=people,dc=claims,dc=example
+member: uid=adjuster.east,ou=people,dc=claims,dc=example
+member: uid=adjuster.senior,ou=people,dc=claims,dc=example
+member: uid=supervisor,ou=people,dc=claims,dc=example
+member: uid=departed,ou=people,dc=claims,dc=example
+
+dn: cn=Adjusters,ou=groups,dc=claims,dc=example
+objectClass: groupOfNames
+cn: Adjusters
+member: uid=adjuster,ou=people,dc=claims,dc=example
+member: uid=adjuster.east,ou=people,dc=claims,dc=example
+member: uid=adjuster.senior,ou=people,dc=claims,dc=example
+member: uid=departed,ou=people,dc=claims,dc=example
+
+dn: cn=Adjusters-East,ou=groups,dc=claims,dc=example
+objectClass: groupOfNames
+cn: Adjusters-East
+member: uid=adjuster.east,ou=people,dc=claims,dc=example
+
+dn: cn=Payment-Approvers-10K,ou=groups,dc=claims,dc=example
+objectClass: groupOfNames
+cn: Payment-Approvers-10K
+member: uid=adjuster,ou=people,dc=claims,dc=example
+member: uid=departed,ou=people,dc=claims,dc=example
+member: cn=Adjusters-East,ou=groups,dc=claims,dc=example
+
+dn: cn=Payment-Approvers-50K,ou=groups,dc=claims,dc=example
+objectClass: groupOfNames
+cn: Payment-Approvers-50K
+member: uid=adjuster.senior,ou=people,dc=claims,dc=example
+
+dn: cn=Payment-Approvers-250K,ou=groups,dc=claims,dc=example
+objectClass: groupOfNames
+cn: Payment-Approvers-250K
+member: uid=supervisor,ou=people,dc=claims,dc=example
+
+dn: cn=Supervisors,ou=groups,dc=claims,dc=example
+objectClass: groupOfNames
+cn: Supervisors
+member: uid=supervisor,ou=people,dc=claims,dc=example
+
+dn: cn=Auditors,ou=groups,dc=claims,dc=example
+objectClass: groupOfNames
+cn: Auditors
+member: uid=auditor,ou=people,dc=claims,dc=example
+
+dn: cn=Partner-Feed,ou=groups,dc=claims,dc=example
+objectClass: groupOfNames
+cn: Partner-Feed
+member: uid=svc-partner,ou=people,dc=claims,dc=example
+
+dn: cn=Batch-Jobs,ou=groups,dc=claims,dc=example
+objectClass: groupOfNames
+cn: Batch-Jobs
+member: uid=svc-nightly,ou=people,dc=claims,dc=example
