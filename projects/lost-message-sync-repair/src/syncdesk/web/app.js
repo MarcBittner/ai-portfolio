@@ -96,7 +96,7 @@ function render(next) {
   if ($("job").options.length !== jobs.length) $("job").replaceChildren(...jobs.map(() => new Option()));
   jobs.forEach((j, n) => {
     $("job").options[n].value = j.key;
-    $("job").options[n].textContent = `${j.key}: ${j.title}`;
+    $("job").options[n].textContent = j.title;
   });
   $("job").value = job.key;
   $("ref").textContent = job.ref;
@@ -106,16 +106,16 @@ function render(next) {
   $("verdict").className = job.same ? "same" : "differs";
   $("verdict").textContent =
     job.same === null ? "One side does not answer"
-    : job.same ? `${job.key}: same on both sides`
-    : job.waiting.length ? `${job.key}: not the same, and a person has to decide`
-    : `${job.key}: not the same (${differing.join(", ")})`;
+    : job.same ? "This job is the same on both sides"
+    : job.waiting.length ? "Not the same, and a person has to decide"
+    : `Not the same on both sides (${differing.join(", ")})`;
 
   $("rows").replaceChildren(...job.rows.map((r) => {
     const line = el("tr", undefined, r.same ? "" : "differs");
     const name = el("th", r.label);
     name.scope = "row";
     const legacy = el("td", r.old);
-    if (r.old_raw !== r.old) legacy.append(el("small", `written there as ${r.old_raw}${r.field === "priority" ? " (1 is most urgent, 0 is none)" : ""}`));
+    if (r.old_raw !== r.old) legacy.append(el("small", `written there as ${r.old_raw}${r.field === "priority" ? " (1 is most urgent, 0 means not set)" : ""}`));
     line.append(name, el("td", r.tracker), legacy);
     return line;
   }));
@@ -138,7 +138,7 @@ function render(next) {
     return box;
   });
   for (const other of held.filter((k) => k !== job.key)) {
-    const button = el("button", `${other} also waits for you. Show it`);
+    const button = el("button", `“${jobs.find((j) => j.key === other).title}” also waits for you. Show it`);
     button.type = "button";
     button.onclick = () => load(other);
     boxes.push(button);

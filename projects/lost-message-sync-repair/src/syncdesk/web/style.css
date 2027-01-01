@@ -8,7 +8,8 @@ p { margin: 0 0 8px; }
 .small { color: var(--soft); font-size: .84rem; }
 .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin: 0 0 12px; }
 form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; align-items: end; }
-.wide { grid-column: 1 / -1; }
+.wide, .half { grid-column: 1 / -1; }
+@media (min-width: 700px) { form { grid-template-columns: repeat(4, 1fr); } .half { grid-column: span 2; } }
 label { display: flex; flex-direction: column; gap: 2px; font-weight: 600; font-size: .85rem; min-width: 0; }
 select, input, button { font: inherit; max-width: 100%; }
 select, input { width: 100%; min-width: 0; padding: 7px; border: 1px solid #8a96a5; border-radius: 6px;

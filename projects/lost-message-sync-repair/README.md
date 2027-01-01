@@ -18,7 +18,7 @@ Both systems and all 30 jobs are invented.
 
 ## Try it
 
-1. Keep **Job** OT-101, **In the new tracker, change** priority **to** urgent, and **The message gets lost**. Press **Make the change**. The heading says the job is not the same, and the log is empty.
+1. Keep the first **Job**, **In the new tracker, change** priority **to** urgent, and **The message gets lost**. Press **Make the change**. The heading says the two sides are not the same, and the log is empty.
 2. Press **Compare both sides**. It finds 1 differing pair out of 30 and repairs it. The log shows the write and the reason.
 3. Press **Reset sample data**. Choose **The old system changed the same field too** and press **Make the change**. The connector writes nothing and asks you to decide.
 4. Press **Keep high (old system)**. The value is written to the new tracker, and both sides match.
