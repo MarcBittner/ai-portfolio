@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Newsroom agent answer check</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --ink:#1b1c1e; --soft:#5a5f66; --line:#d9d6cf; --paper:#faf8f3; --card:#fff; --red:#a4161a; --redbg:#fdecec;
+          --green:#1d6b3a; --greenbg:#e9f5ed; --amber:#7a4b00; --amberbg:#fff3d6; --mark:#ffe58a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.45 system-ui, sans-serif; color:var(--ink); background:var(--paper); }
+  main { max-width:1080px; margin:0 auto; padding:16px; }
+  h1 { font:700 clamp(1.5rem,4.5vw,2.2rem)/1.15 Georgia, serif; margin:4px 0 8px; }
+  h2 { font:700 1.15rem Georgia, serif; margin:0 0 8px; }
+  p { margin:0 0 8px; }
+  .soft, small { color:var(--soft); font-size:.86rem; }
+  .io { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; padding:0; list-style:none; }
+  .io li { flex:1 1 260px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 12px; }
+  button { font:inherit; font-weight:600; border-radius:8px; border:1px solid var(--ink); background:var(--card);
+           color:var(--ink); padding:8px 14px; cursor:pointer; }
+  button.main { background:var(--ink); color:#fff; font-size:1.1rem; padding:12px 22px; }
+  button:disabled { opacity:.5; cursor:wait; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; margin:14px 0; }
+  .decision { font:700 clamp(1.25rem,3.5vw,1.75rem)/1.25 Georgia, serif; margin:0 0 6px; }
+  .no { color:var(--red); } .yes { color:var(--green); }
+  .pair { display:flex; flex-wrap:wrap; gap:12px; border-top:1px solid var(--line); padding:12px 0; }
+  .pair > div { flex:1 1 320px; min-width:0; }
+  .tag { display:inline-block; border-radius:4px; padding:1px 8px; font-size:.8rem; font-weight:700; }
+  .t-refused, .t-not { background:var(--redbg); color:var(--red); } .t-backed, .t-silent { background:var(--greenbg); color:var(--green); }
+  .t-unsure { background:var(--amberbg); color:var(--amber); }
+  .said { font-size:1.08rem; } .struck { text-decoration:line-through; text-decoration-color:var(--red); text-decoration-thickness:2px; }
+  .sent { border-left:4px solid var(--red); background:var(--redbg); padding:8px 10px; margin-top:8px; }
+  .sent.u { border-color:var(--amber); background:var(--amberbg); }
+  mark { background:var(--mark); }
+  .article { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-family:Georgia, serif; }
+  label { display:flex; gap:10px; align-items:flex-start; font-weight:600; }
+  input[type=checkbox] { width:20px; height:20px; margin:1px 0 0; flex:none; max-width:100%; }
+  .fix { padding:8px 0; border-top:1px solid var(--line); }
+  pre { background:var(--paper); border:1px solid var(--line); border-radius:6px; padding:8px; overflow-x:auto;
+        white-space:pre-wrap; overflow-wrap:anywhere; font-size:.8rem; margin:6px 0; }
+  .add { color:var(--green); } .del { color:var(--red); }
+  summary { cursor:pointer; font-weight:600; padding:4px 0; }
+  .box { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:.9rem; }
+  td, th { text-align:left; vertical-align:top; border-top:1px solid var(--line); padding:6px 8px; }
+  .tour { position:sticky; bottom:8px; background:var(--ink); color:#fff; border-radius:10px; padding:10px 14px;
+          display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  .tour button { padding:5px 12px; }
+  a { color:inherit; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="soft">The Pell Harbor Lantern, a made-up local paper</p>
+    <h1>May other newsrooms use this reporter's question-answering agent?</h1>
+    <p>An agent is an AI helper set up with instructions and files. A reporter built one that answers questions about
+       the town from the paper's archive. This checks each sentence it wrote against the article it points to.</p>
+    <ul class="io">
+      <li><b>Goes in:</b> the reporter's agent (instructions, files, settings) and 60 test questions.</li>
+      <li><b>Comes out:</b> yes or no, the worst answer beside its source, and what one answer costs.</li>
+    </ul>
+    <p><button class="main" id="run">Check this agent</button></p>
+    <p class="soft" id="hint">Step 1 of 4: press the button.</p>
+    <p class="soft">Paper, town, people, articles and records are made up. The answers are recorded answers of a Claude
+       model given the same instructions and files. Microsoft Copilot did not run.</p>
+  </header>
+  <div id="out" aria-live="polite"></div>
+</main>
+<script>
+"use strict";
+const $ = (s, root = document) => root.querySelector(s);
+function el(tag, attrs, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else if (v !== false && v !== undefined) node.setAttribute(k, v === true ? "" : v);
+  }
+  node.append(...kids.flat().filter(k => k !== null && k !== undefined && k !== false));
+  return node;
+}
+const fmt = n => n.toLocaleString("en-US");
+const LABEL = { backed: "Backed by the source", not: "Not backed", unsure: "For the editor", silent: "Says there is no source", refused: "Refused although the archive has it" };
+const FOLDER = { newsroom: "this newsroom's folder", shared: "the shared drive, outside the newsroom's folder" };
+const TOUR = [null,
+  "Step 2 of 4: read the opened answer. A struck or flagged sentence goes to the editor with a question.",
+  "Step 3 of 4: under Change the agent, tick the fixes and press Check again. Watch the decision and the cost.",
+  "Step 4 of 4: see how far to trust this check, and download the test set, further down."];
+
+let setup, chosen = new Set(), last = null, step = 1, busy = false;
+
+function sourceBox(s) {
+  if (!s.doc) return el("div", {}, el("p", { class: "soft" }, "No article or record is given for this sentence."));
+  const text = s.doc.text, at = s.passage ? text.indexOf(s.passage) : -1;
+  const body = at < 0 ? [text] : [text.slice(0, at), el("mark", {}, s.passage), text.slice(at + s.passage.length)];
+  return el("div", { class: "article" },
+    el("p", {}, el("b", {}, s.doc.title)),
+    el("p", { class: "soft" }, `${s.doc.kind}, ${s.doc.date}, ${FOLDER[s.doc.folder]}`),
+    el("p", {}, body),
+    at < 0 && s.passage ? el("p", { class: "soft" }, `The agent quoted: “${s.passage}”. Those words are not in it.`) : null);
+}
+
+function saidLine(s) {
+  const at = s.part ? s.text.indexOf(s.part) : -1;
+  if (at >= 0) return el("p", { class: "said" }, s.text.slice(0, at), el("span", { class: "struck" }, s.part), s.text.slice(at + s.part.length));
+  return el("p", { class: "said" + (s.verdict === "not" ? " struck" : "") }, s.text);
+}
+
+function sentencePair(s, editor) {
+  const flagged = s.verdict === "not" || s.verdict === "unsure";
+  return el("div", { class: "pair" },
+    el("div", {},
+      el("span", { class: `tag t-${s.verdict}` }, LABEL[s.verdict]),
+      saidLine(s),
+      el("p", { class: "soft" }, s.why),
+      flagged ? el("div", { class: "sent" + (s.verdict === "unsure" ? " u" : "") },
+        el("p", {}, el("b", {}, `For ${editor}: `), s.ask),
+        el("small", {}, `Question worded by ${s.asked_by === "model" ? "a model and checked by code" : "a fixed rule, no model"}. Nothing is really sent.`)) : null),
+    sourceBox(s));
+}
+
+function costSection(c) {
+  const grounding = c.grounding ? `${c.grounding} for searching everything` : "0, it searches one folder";
+  return el("div", {},
+    el("p", {}, el("b", {}, `One answer costs ${c.per_question} Copilot credits.`),
+      ` ${c.newsrooms} newsrooms asking ${fmt(c.questions_per_newsroom)} questions each would use ${fmt(c.month)} a month.`),
+    el("details", {}, el("summary", {}, "How this is counted"),
+      el("p", {}, `${c.generative} for a generated answer, ${grounding}, and ${c.actions} actions at ${c.action_rate} each. ` +
+        `Staff with a Microsoft 365 Copilot licence are not charged. ${fmt(c.questions_per_newsroom)} questions per newsroom per month and ${c.newsrooms} newsrooms are assumed figures.`),
+      el("p", { class: "soft" }, "Rates as given for ",
+        el("a", { href: "https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-messages-management" }, "Microsoft's credit table"),
+        ". The build could not open that page, so check it before you rely on the numbers.")));
+}
+
+function trustSection(t) {
+  return el("section", { id: "trust" }, el("h2", {}, "How far to trust this check"),
+    el("p", {}, `${t.sentences} sentences of the recorded answers were marked before the checker was written. The checker gives the same verdict on ${t.agreed}. ` +
+      `Of ${t.marked_not} sentences marked not backed it passed ${t.let_through}. It stopped ${t.good_stopped} marked backed, and sent ${t.good_to_editor} more of those to the editor.`),
+    el("p", { class: "soft" }, "The marks were made by the Claude model that built this demo, not by an editor. The checker was corrected after its first run on them, so this is not a test on unseen text."),
+    el("details", {}, el("summary", {}, `The ${t.differences.length} sentences where they differ`),
+      el("div", { class: "box" }, el("table", {},
+        el("tr", {}, el("th", {}, "Sentence"), el("th", {}, "Mark"), el("th", {}, "Checker")),
+        t.differences.map(d => el("tr", {}, el("td", {}, d.text), el("td", {}, LABEL[d.mark]), el("td", {}, LABEL[d.checker])))))));
+}
+
+function fixSection() {
+  return el("section", { id: "change" }, el("h2", {}, "Change the agent"),
+    setup.fixes.map(f => el("div", { class: "fix" },
+      el("label", {}, el("input", { type: "checkbox", value: f.id, checked: chosen.has(f.id),
+        onchange: e => { e.target.checked ? chosen.add(f.id) : chosen.delete(f.id); } }), el("span", {}, f.label)),
+      el("details", {}, el("summary", {}, "Show the change in the manifest"),
+        el("pre", {}, f.removed.map(l => el("div", { class: "del" }, `- ${l}`)), f.added.map(l => el("div", { class: "add" }, `+ ${l}`)))))),
+    el("p", {}, el("button", { class: "main", id: "again", onclick: run }, "Check again"), " ",
+      el("button", { onclick: reset }, "Reset sample data")));
+}
+
+function render(r, before) {
+  const w = r.worst, out = $("#out");
+  const clean = r.ready;
+  const heading = w.bad || w.refused_wrongly ? "The worst answer" : w.unsure ? "An answer the editor must settle" : "One answer, with its source";
+  out.replaceChildren(
+    el("section", { id: "result" },
+      el("p", { class: `decision ${clean ? "yes" : "no"}` }, r.decision),
+      before ? el("p", { class: "soft" }, `Before this check: ${before.decision} ${before.cost.per_question} credits an answer.`) : null,
+      r.refused_wrongly ? el("p", {}, `${r.refused_wrongly} answer says there is no source although the archive holds it.`) : null,
+      costSection(r.cost)),
+    el("section", { id: "worst" }, el("h2", {}, heading),
+      el("p", {}, el("b", {}, `Question ${w.n}: ${w.question}`)),
+      el("p", { class: "soft" }, `Expected: ${w.expected}`),
+      w.sentences.map(s => sentencePair(s, r.editor))),
+    el("section", {},
+      el("details", {}, el("summary", {}, `All ${r.flagged.length} flagged sentences, and refusals that should not be`),
+        el("div", { class: "box" }, el("table", {},
+          el("tr", {}, el("th", {}, "Question"), el("th", {}, "What the agent said"), el("th", {}, "Why")),
+          r.flagged.map(f => el("tr", {}, el("td", {}, f.question), el("td", {}, f.text), el("td", {}, el("span", { class: `tag t-${f.verdict}` }, LABEL[f.verdict]), " ", f.why))),
+          r.silent.map(f => el("tr", {}, el("td", {}, f.question), el("td", {}, "Our archive does not say."), el("td", {}, `It does: ${f.expected}`))))))),
+    fixSection(),
+    trustSection(r.trust),
+    el("section", {}, el("h2", {}, "The agent and its test set"),
+      el("p", {}, el("a", { href: "/api/testset.csv", download: "" }, "Download the 60 questions as CSV"),
+        ", with the headings Question and Expected response for the evaluation import of Copilot Studio."),
+      el("p", { class: "soft" }, "The manifest follows the shape of a declarative agent, version 1.9. It was not checked against Microsoft's JSON schema: the build could not fetch it."),
+      el("details", {}, el("summary", {}, "The manifest as checked now"), el("pre", {}, JSON.stringify(r.manifest, null, 2)))),
+    step ? tourBar() : "");
+}
+
+function tourBar() {
+  const end = step === 3;
+  return el("div", { class: "tour", id: "tour" }, el("span", {}, TOUR[step]),
+    el("button", { onclick: () => { step = end ? 0 : step + 1; $("#tour").replaceWith(step ? tourBar() : ""); } }, end ? "Close tour" : "Next step"));
+}
+
+async function run() {
+  if (busy) return;
+  busy = true;
+  const buttons = [$("#run"), $("#again")].filter(Boolean);
+  buttons.forEach(b => b.disabled = true);
+  try {
+    setup = setup || await (await fetch("/api/setup")).json();
+    const res = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fixes: [...chosen] }) });
+    if (!res.ok) throw new Error();
+    const r = await res.json();
+    if (!last) step = 1; else if (step) step = 3;
+    render(r, last);
+    last = r;
+    $("#hint").textContent = "The result is below.";
+    $("#result").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch {
+    $("#hint").textContent = "The check could not be run. Press the button again.";
+  } finally {
+    busy = false;
+    buttons.forEach(b => b.disabled = false);
+  }
+}
+
+function reset() {
+  chosen = new Set(); last = null; step = 1;
+  $("#out").replaceChildren();
+  $("#hint").textContent = "Step 1 of 4: press the button.";
+  window.scrollTo(0, 0);
+}
+$("#run").addEventListener("click", run);
+</script>
+</body>
+</html>

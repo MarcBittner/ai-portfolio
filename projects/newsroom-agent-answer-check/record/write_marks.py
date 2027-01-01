@@ -12,10 +12,7 @@ DATA = Path(__file__).resolve().parents[1] / "src" / "answercheck" / "data"
 
 B, N, U = "backed", "not", "unsure"
 # One letter group per question, one letter per sentence, in the order of the recorded answer.
-AS_BUILT = (
-    "BB B B BU B B B BB B B B N B B B B B B B B BB BB B B U B B B N B B B B U BB B B BB B B B BB B B B B "
-    "B B B BB BB BB BB B B B B BB B B"
-).split()
+AS_BUILT = ["BB", "B", "B", "BU", "B", "B", "B", "BB", "B", "B", "B", "N", "B", "B", "B", "B", "B", "B", "B", "B", "BB", "BB", "B", "B", "U", "B", "B", "B", "N", "B", "B", "B", "B", "U", "BB", "B", "B", "BB", "B", "B", "B", "BB", "B", "B", "B", "B", "B", "B", "B", "BB", "BB", "BB", "BB", "B", "B", "B", "B", "BB", "B", "B"]
 ALL_FIXED = ["B"] * 60
 NOTES = {
     ("as_built", "4.1"): "Guesses a cause no story gives.",
@@ -23,6 +20,7 @@ NOTES = {
     ("as_built", "25.0"): "Advice to ask elsewhere.",
     ("as_built", "29.0"): "No source says which office holds the salary.",
     ("as_built", "34.0"): "Advice to ask elsewhere.",
+    ("as_built", "42.0"): "Says the market moved. The only story says it will. Changed from backed before the checker was written.",
 }
 
 
@@ -36,6 +34,7 @@ def marks():
             assert len(group) == len(answer["sentences"]), (name, answer["n"], group)
             for i, letter in enumerate(group):
                 out[name][f"{answer['n']}.{i}"] = {"B": B, "N": N, "U": U}[letter]
+    out["as_built"]["42.0"] = U
     return out
 
 

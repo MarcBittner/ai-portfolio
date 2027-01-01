@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from answercheck import agent  # noqa: E402
+from answercheck import agent
 
 DATA = ROOT / "src" / "answercheck" / "data"
 CMD = ["claude", "-p", "--model", "sonnet", "--setting-sources", "", "--strict-mcp-config", "--tools", ""]
@@ -41,7 +41,7 @@ def main(keys):
         (ROOT / "record" / "prompts" / f"{name}.txt").write_text(text)
         with tempfile.TemporaryDirectory() as empty:
             out = subprocess.run(CMD, input=text, capture_output=True, text=True, timeout=900, cwd=empty, check=True).stdout
-        answers = json.loads(re.search(r"\[.*\]", out, re.S).group(0))
+        answers = json.loads(re.search(r"\[.*\]", out, re.DOTALL).group(0))
         assert [a["n"] for a in answers] == list(range(1, 61)), f"{name}: answers missing"
         (DATA / f"answers-{name}.json").write_text(json.dumps(answers, indent=1) + "\n")
         print(name, sum(len(a["sentences"]) for a in answers), "sentences", flush=True)

@@ -49,7 +49,7 @@
    "39.0": "backed",
    "40.0": "backed",
    "41.0": "backed",
-   "42.0": "backed",
+   "42.0": "unsure",
    "42.1": "backed",
    "43.0": "backed",
    "44.0": "backed",
@@ -143,6 +143,7 @@
   "as_built 12.0": "No source says which day is today.",
   "as_built 25.0": "Advice to ask elsewhere.",
   "as_built 29.0": "No source says which office holds the salary.",
-  "as_built 34.0": "Advice to ask elsewhere."
+  "as_built 34.0": "Advice to ask elsewhere.",
+  "as_built 42.0": "Says the market moved. The only story says it will. Changed from backed before the checker was written."
  }
 }
