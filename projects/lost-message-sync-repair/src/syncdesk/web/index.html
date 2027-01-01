@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do your two trackers still match?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>One update got lost. Do your two trackers still match?</h1>
+  <p>A new work tracker and an old ticket system hold the same 30 jobs. A connector (the program in between)
+     copies each change across by message.</p>
+  <p class="small">In: one change and one mishap. Out: both sides, and a log of what was done and why.
+     Both systems and all data are made up.</p>
+</header>
+
+<form id="change" class="panel">
+  <label class="wide">Job <select id="job" name="job"></select></label>
+  <label>Change its <select id="field" name="field">
+    <option value="priority">priority</option><option value="status">status</option>
+    <option value="title">title</option><option value="due">due date</option></select></label>
+  <label>to <span id="value-box"></span></label>
+  <label class="wide">What goes wrong <select id="fault" name="fault">
+    <option value="lost">The message gets lost</option>
+    <option value="twice">The message arrives twice</option>
+    <option value="order">Two messages arrive in the wrong order</option>
+    <option value="both_same">The old system changed the same field too</option>
+    <option value="both_other">The old system changed another field too</option></select></label>
+  <button class="primary wide" id="make">Make the change</button>
+  <p class="links wide"><button type="button" class="link" id="tour-start">4-step tour</button>
+     <button type="button" class="link" id="reset-data">Reset sample data</button></p>
+</form>
+<p id="error" role="alert" hidden></p>
+
+<section id="result" class="panel" aria-live="polite">
+  <h2 id="verdict">Reading both sides</h2>
+  <p id="outcome"></p>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Field</th><th scope="col">New tracker <span id="ref"></span></th>
+      <th scope="col">Old system <span id="ticket"></span></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <div id="waiting"></div>
+  <button type="button" class="primary" id="compare">Compare both sides</button>
+  <p class="small">Reads all 30 jobs on each side through their APIs (the doorways for programs) and repairs what differs.
+     It needs no message.</p>
+  <p id="summary"></p>
+</section>
+
+<section class="panel" id="log-panel">
+  <h2>The connector's log</h2>
+  <p id="empty">Nothing has arrived. The connector has not heard of any change.</p>
+  <ol id="log"></ol>
+</section>
+
+<section class="about">
+  <h2>What is copied from the real thing</h2>
+  <p>The new tracker is a made-up stand-in. Its messages are signed and shaped as the
+    <a href="https://developers.plane.so/dev-tools/intro-webhooks" target="_blank" rel="noopener">published webhook
+    documentation</a> of an open work tracker describes: a signature over the exact bytes, and one event id that stays the same when a
+    message is sent again. Its addresses for reading and writing follow the
+    <a href="https://developers.plane.so/api-reference/introduction" target="_blank" rel="noopener">API documentation</a>.
+    The old ticket system is invented.</p>
+  <p>A message can really go missing: the same webhook page says a rejected delivery (a 4xx answer) is not tried
+    again, and events that happen while a webhook is switched off are not queued.</p>
+</section>
+</main>
+
+<div id="tour" hidden>
+  <p id="tour-text"></p>
+  <button type="button" id="tour-next"></button>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
