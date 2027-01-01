@@ -209,5 +209,5 @@ function decide(from: string, to: string, d: Destination, steps: StepReport[], f
     return hold("new release breaks", `${to} does not work on the tables it gets.`, `${bad.s.label}: "${bad.w}: ${bad.c.failures[0].query}" fails. ${bad.c.failures[0].error}`);
   if (findings.length)
     return hold("leaves", `${to} starts in ${d.name}, but not as authorised.`, `${findings[0].object}: ${findings[0].title}.`);
-  return { go: true, case: "go", headline: `${to} can go into ${d.name}.`, reason: `No step stops it, and ${from} can come back from each of the ${steps.length} steps.` };
+  return { go: true, case: "go", headline: `${to} can go into ${d.name}.`, reason: `In this rehearsal no step stops it, and ${from} can come back from each of the ${steps.length} steps.` };
 }
