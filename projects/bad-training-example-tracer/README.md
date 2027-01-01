@@ -23,7 +23,7 @@ The product, its users, the requests and all training examples are made up.
 1. Read the top box: "quickly push back my 2 to 4 pm" was moved by the old model and is deleted by the new one.
 2. Leave **40** chosen and press **Train again without the worst examples**. Three columns appear: old model, new model, without 40. Deletions by mistake fall from 102 to 9 of 1,000 requests.
 3. Read **Left out, worst first**. Each entry shows the command it taught and, if wrong, the right one. Open **Two other ways teams pick examples** to compare.
-4. Choose **0**, then **320**, and press the button each time. At 0 the mistake stays. At 320 most odd but correct examples are thrown out too.
+4. Choose **0**, then **320**, and press the button each time. At 0 the mistake stays. At 320 the count also shows 22 of the 60 odd but correct examples thrown out.
 
 **4-step tour** walks through the same path. **Reset sample data** brings back the first visit.
 
@@ -45,7 +45,7 @@ The product, its users, the requests and all training examples are made up.
 
 ## Why it is built this way
 
-- **The sign is tested against the truth.** On a 21-example case, each example is left out in turn and the model trained again. The score agrees (correlation above 0.8) and flipping the sign fails the test. This holds at a small training step. At the large step of the real runs, removing one example from that tiny case moves the result erratically, so the proof there is the full retraining.
+- **The sign is tested against the truth.** On a 21-example case, each example is left out in turn and the model trained again. Every wrong example lowers the loss on the right answers when removed and gets a positive score. Correlation is 0.77 for TracIn and 0.84 for the Adam form, and a flipped sign fails. Both sides are averaged over five random starts, because one removal in one run is erratic, and longer runs on so small a case are too.
 - **Four separate sets.** 4,000 training, 500 finding, 500 choosing and 1,000 testing requests. A request that differs only in times, names or politeness never stands in two.
 - **Rules were set before the runs they judge.** The proposed number is the smallest within 5 right answers of the best on the choosing set. A change inside the spread between seeds is shown as no real change.
 - **Simpler ways get the same chance.** At 40 left out, the ranking finds 21 of the 30 planted examples, closest wording (BM25) 18, highest training loss 4. Right answers of 1,000: 968, 947, 882. At 160, closest wording is ahead on right answers, and the page says when that happens.

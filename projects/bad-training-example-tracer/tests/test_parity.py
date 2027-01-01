@@ -2,10 +2,10 @@
 
 from pathlib import Path
 
-import numpy as np
 import pytest
 
 torch = pytest.importorskip("torch")
+np = pytest.importorskip("numpy")
 jax = pytest.importorskip("jax")
 
 from tracer_train import data, jaxnet, model, train
