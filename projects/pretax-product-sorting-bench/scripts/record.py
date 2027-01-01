@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
-from pretax_bench import prompts, rules  # noqa: E402
+from pretax_bench import prompts, rules
 
 DATA = ROOT / "data"
 OUT = DATA / "answers.jsonl"
@@ -36,13 +36,13 @@ def ask(model, system, message):
            "--tools", "", "--safe-mode", "--no-session-persistence", "--system-prompt", system,
            "--output-format", "json"]
     with tempfile.TemporaryDirectory() as empty:
-        run = subprocess.run(cmd, input=message, capture_output=True, text=True, env=env, cwd=empty, timeout=240)
+        run = subprocess.run(cmd, check=False, input=message, capture_output=True, text=True, env=env, cwd=empty, timeout=240)
     reply = json.loads(run.stdout)
     if reply.get("is_error"):
         raise RuntimeError(reply.get("result"))
     use = reply["usage"]
     total_in = sum(use.get(k, 0) for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
-    return reply["result"], total_in, use["output_tokens"], list(reply["modelUsage"])[0]
+    return reply["result"], total_in, use["output_tokens"], next(iter(reply["modelUsage"]))
 
 
 def jobs():
@@ -89,7 +89,7 @@ def main():
             try:
                 out.write(json.dumps(future.result(), ensure_ascii=False) + "\n")
                 out.flush()
-            except Exception as error:  # a failed call is asked again on the next run
+            except (RuntimeError, ValueError, KeyError, subprocess.TimeoutExpired) as error:  # a failed call is asked again on the next run
                 failed += 1
                 print("failed:", str(error)[:200])
     print(f"asked {len(todo)}, failed {failed}")

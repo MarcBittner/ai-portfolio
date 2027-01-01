@@ -8,10 +8,12 @@ from rank_bm25 import BM25Okapi
 
 PLACES = ("yes", "condition", "no", "person")
 MIN_QUOTE_WORDS = 5
-_STOP = frozenset(
-    "a an and are as at be but by can do for from has have if in into is it its may more no not of on or our "
-    "out so than that the their them then there these they this to up was we what when which while will with you your".split()
-)
+_STOP = frozenset({
+    "a", "an", "and", "are", "as", "at", "be", "but", "by", "can", "do", "for", "from", "has", "have", "if",
+    "in", "into", "is", "it", "its", "may", "more", "no", "not", "of", "on", "or", "our", "out", "so", "than",
+    "that", "the", "their", "them", "then", "there", "these", "they", "this", "to", "up", "was", "we", "what",
+    "when", "which", "while", "will", "with", "you", "your",
+})
 
 
 def words(text):
@@ -77,7 +79,7 @@ def verdict(answer, given, passages):
 
 def parse(raw):
     unreadable = {"place": "person", "passage": "", "sentence": "", "unreadable": True}
-    match = re.search(r"\{.*\}", raw or "", re.S)
+    match = re.search(r"\{.*\}", raw or "", re.DOTALL)
     if not match:
         return unreadable
     try:
