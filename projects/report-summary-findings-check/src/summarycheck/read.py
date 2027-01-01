@@ -58,7 +58,7 @@ def ask_model(sentence):
     if not url.endswith("/chat/completions"):
         url += "/chat/completions" if url.endswith("/v1") else "/v1/chat/completions"
     request = urllib.request.Request(url, json.dumps(body).encode(), headers)
-    with urllib.request.urlopen(request, timeout=20) as response:
+    with urllib.request.urlopen(request, timeout=4) as response:
         content = json.load(response)["choices"][0]["message"]["content"]
     return re.sub(r"^```(json)?|```$", "", content.strip()).strip()
 

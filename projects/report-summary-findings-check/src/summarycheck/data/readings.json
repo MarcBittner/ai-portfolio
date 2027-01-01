@@ -1858,6 +1858,16 @@
     "status": "absent"
    }
   ],
+  "No pneumothorax!": [
+   {
+    "finding": "pneumothorax",
+    "organ": "pleura",
+    "quote": "No pneumothorax",
+    "side": "none",
+    "sizes": [],
+    "status": "absent"
+   }
+  ],
   "No pneumothorax.": [
    {
     "finding": "pneumothorax",
@@ -1874,6 +1884,16 @@
     "organ": "pleura",
     "quote": "Small left pleural effusion",
     "side": "left",
+    "sizes": [],
+    "status": "present"
+   }
+  ],
+  "Small right pleural effusion.": [
+   {
+    "finding": "effusion",
+    "organ": "pleura",
+    "quote": "Small right pleural effusion",
+    "side": "right",
     "sizes": [],
     "status": "present"
    }
@@ -1919,6 +1939,22 @@
     "sizes": [
      {
       "unit": "cm",
+      "value": 8,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "Stable 8 mm nodule in the right lung.": [
+   {
+    "finding": "nodule",
+    "organ": "lung",
+    "quote": "Stable 8 mm nodule in the right lung",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "mm",
       "value": 8,
       "when": "now"
      }
@@ -2202,6 +2238,22 @@
      {
       "unit": "mm",
       "value": 6,
+      "when": "now"
+     }
+    ],
+    "status": "present"
+   }
+  ],
+  "Right thyroid nodule measuring 9 mm.": [
+   {
+    "finding": "nodule",
+    "organ": "thyroid",
+    "quote": "Right thyroid nodule measuring 9 mm",
+    "side": "right",
+    "sizes": [
+     {
+      "unit": "mm",
+      "value": 9,
       "when": "now"
      }
     ],
