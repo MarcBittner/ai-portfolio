@@ -57,7 +57,7 @@ summary{cursor:pointer;overflow-wrap:anywhere}
 <h1>What stops working if this service moves to Kubernetes?</h1>
 <p>A lender's .NET service is to move from AWS Elastic Beanstalk to EKS (AWS's Kubernetes).
 <b>In:</b> its made-up settings files, shown at the bottom. <b>Out:</b> what would break. No AWS account is used:
-this page's server runs one copy set up as Beanstalk would and one as the new files say, and sends both the same requests.</p>
+this page's server runs one copy set up as Beanstalk would and one as the new Kubernetes files say, and sends both the same requests.</p>
 <div class="controls">
   <label>Made-up service<select id="service"></select></label>
   <label>Edit one Beanstalk setting<select id="change"></select></label>
@@ -67,6 +67,7 @@ this page's server runs one copy set up as Beanstalk would and one as the new fi
   <p id="verdict">Starting both copies…</p>
   <p id="stale" class="soft" hidden>Your choice changed. Press Check again.</p>
   <div id="problems"></div>
+  <p class="soft">A Fix button edits only the new files, then runs both copies again.</p>
   <div id="passed"></div>
   <div id="edited"></div>
 </section>
