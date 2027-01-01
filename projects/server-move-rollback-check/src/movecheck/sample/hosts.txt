@@ -1,0 +1,5 @@
+# Copyright (c) 1993-2009 Microsoft Corp.
+#
+#	127.0.0.1       localhost
+# new rating server, DNS change is requested  (2021)
+10.20.4.33	rates.corp.example

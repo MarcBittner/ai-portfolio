@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Server move check</title>
+<meta name="description" content="Before an old Windows server moves to Azure: what will break, when would you notice, and is there still a way back?">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <p class="brand">Server move check</p>
+  <nav>
+    <a href="#files">Use your own files</a>
+    <button id="reset" type="button" class="plain">Reset sample data</button>
+  </nav>
+</header>
+<main>
+  <section class="top">
+    <h1>What breaks when this old server moves to Azure, and can you still go back?</h1>
+    <p class="lead">For the engineer who signs the cutover. It compares what the old server really talks to with the
+      firewall rules in your Terraform plan, and the rollback with your window.</p>
+  </section>
+  <div id="verdict" class="verdict" aria-live="polite"><p>Reading the sample files…</p></div>
+  <div id="result" hidden>
+    <div class="columns">
+      <section aria-labelledby="h-findings">
+        <h2 id="h-findings">What stands in the way</h2>
+        <p class="hint">Open a card, read why, and press its button. The answer is then worked out again.</p>
+        <div id="findings"></div>
+        <div id="changes" hidden>
+          <h2>Changes to carry back</h2>
+          <p class="hint">Each fix is done in this copy of the files only. Put these into your repository, DNS zone or move sheet.</p>
+          <div id="change-list"></div>
+        </div>
+      </section>
+      <section aria-labelledby="h-night">
+        <h2 id="h-night">The night, and the way back</h2>
+        <p class="hint">Press a step to see what happens if it fails.</p>
+        <div id="night"></div>
+      </section>
+    </div>
+    <section aria-labelledby="h-talks">
+      <h2 id="h-talks">What the old server talks to</h2>
+      <p class="hint" id="talks-hint"></p>
+      <div class="scroll"><table id="talks"></table></div>
+    </section>
+    <section aria-labelledby="h-smoke">
+      <h2 id="h-smoke">Smoke test for the new server</h2>
+      <p class="hint">PowerShell. Run it on the new server. It tries the connections going out and, for internal
+        names, checks that they lead to the right machine.</p>
+      <details class="script"><summary>Show the script</summary><pre id="smoke"></pre></details>
+      <button type="button" class="plain" id="copy-smoke">Copy the script</button>
+    </section>
+  </div>
+  <section id="files" aria-labelledby="h-files">
+    <h2 id="h-files">Files</h2>
+    <p class="hint">Edit the sample or put in your own. Take passwords out first. The server reads the files for the
+      answer and does not store them. This browser tab keeps them until you close it.</p>
+    <div id="file-tabs" role="tablist" aria-label="Files"></div>
+    <div id="file-panel" role="tabpanel">
+      <p id="file-help"></p>
+      <label for="file-text" id="file-label"></label>
+      <textarea id="file-text" spellcheck="false" rows="18" wrap="off"></textarea>
+    </div>
+    <div class="row">
+      <button type="button" id="check">Check these files</button>
+      <label class="upload">Open a file… <input type="file" id="upload"></label>
+      <button type="button" class="plain" id="clear">Empty all but the move sheet</button>
+    </div>
+    <p id="file-message" role="status"></p>
+  </section>
+</main>
+<footer>The sample server, its names, addresses and files are invented.</footer>
+<script src="app.js" type="module"></script>
+</body>
+</html>

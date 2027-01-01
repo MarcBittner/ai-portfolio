@@ -1,0 +1,26 @@
+# 2026-12-28T09:00:00
+Active Connections
+
+  Proto  Local Address          Foreign Address        State           PID
+  TCP    0.0.0.0:443            0.0.0.0:0              LISTENING       4
+  TCP    0.0.0.0:445            0.0.0.0:0              LISTENING       4
+  TCP    0.0.0.0:3389           0.0.0.0:0              LISTENING       1108
+  TCP    0.0.0.0:8443           0.0.0.0:0              LISTENING       4
+  TCP    10.20.4.10:443         10.20.9.31:51544       ESTABLISHED     4
+  TCP    10.20.4.10:443         10.20.9.77:49822       ESTABLISHED     4
+  TCP    10.20.4.10:49733       10.20.4.21:1433        ESTABLISHED     5120
+  TCP    10.20.4.10:49734       10.20.4.21:1433        ESTABLISHED     5120
+  TCP    10.20.4.10:49810       10.20.4.5:389          ESTABLISHED     712
+  TCP    10.20.4.10:50112       10.20.4.33:443         ESTABLISHED     5120
+  TCP    127.0.0.1:49701        127.0.0.1:49702        ESTABLISHED     2044
+  UDP    0.0.0.0:123            *:*                                    904
+# 2026-12-28T09:05:00
+  TCP    0.0.0.0:443            0.0.0.0:0              LISTENING       4
+  TCP    0.0.0.0:8443           0.0.0.0:0              LISTENING       4
+  TCP    10.20.4.10:443         10.20.9.31:51590       ESTABLISHED     4
+  TCP    10.20.4.10:8443        10.20.4.60:61002       ESTABLISHED     4
+  TCP    10.20.4.10:49733       10.20.4.21:1433        ESTABLISHED     5120
+  TCP    10.20.4.10:50140       10.20.4.25:25          TIME_WAIT       0
+  TCP    10.20.4.10:50151       10.20.4.44:8090        ESTABLISHED     5120
+  TCP    10.20.4.10:50177       203.0.113.40:443       ESTABLISHED     5120
+  TCP    [::1]:49705            [::1]:49706            ESTABLISHED     2044
