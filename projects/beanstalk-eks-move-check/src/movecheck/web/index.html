@@ -55,12 +55,12 @@ summary{cursor:pointer;overflow-wrap:anywhere}
 <body>
 <main>
 <h1>What stops working if this service moves to Kubernetes?</h1>
-<p>A lender's .NET service runs on Elastic Beanstalk (AWS runs the app for you) and is to move to EKS
-(AWS's Kubernetes). <b>In:</b> today's settings files. <b>Out:</b> what would break. This server runs the
-service both ways and sends both the same requests. The new setup files are listed lower down.</p>
+<p>A lender's .NET service is to move from AWS Elastic Beanstalk to EKS (AWS's Kubernetes).
+<b>In:</b> its made-up settings files, shown at the bottom. <b>Out:</b> what would break. No AWS account is used:
+this page's server runs one copy set up as Beanstalk would and one as the new files say, and sends both the same requests.</p>
 <div class="controls">
   <label>Made-up service<select id="service"></select></label>
-  <label>Try another setting<select id="change"></select></label>
+  <label>Edit one Beanstalk setting<select id="change"></select></label>
   <button class="main" id="again">Check again</button>
 </div>
 <section class="card" id="result" aria-live="polite">
@@ -70,7 +70,7 @@ service both ways and sends both the same requests. The new setup files are list
   <div id="passed"></div>
   <div id="edited"></div>
 </section>
-<p style="margin-top:10px"><button id="start">Take the tour</button> <button id="reset">Reset sample data</button></p>
+<p style="margin-top:10px"><button id="start">Take the 4-step tour</button> <button id="reset">Start over</button></p>
 
 <div id="evidence">
 <h2>The same requests, sent to both copies</h2>
