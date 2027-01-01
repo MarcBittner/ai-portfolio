@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What the manual says for this work order</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17212b;--muted:#54606c;--line:#d5dbe1;--paper:#fff;--bg:#f1f3f5;--go:#0b5cad;--mark:#ffe58a;--stop:#9d2b1c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1200px;margin:0 auto;padding:14px 16px 40px}
+header{display:flex;gap:8px 16px;flex-wrap:wrap;justify-content:space-between;align-items:start}
+h1{font-size:clamp(1.35rem,3.6vw,1.9rem);line-height:1.2;margin:0 0 6px;flex:1 1 280px}
+h2{font-size:1.15rem;margin:0 0 4px}
+h3{font-size:1rem;margin:0 0 4px}
+p{margin:0 0 8px}
+.muted,small{color:var(--muted);font-size:.86rem}
+.cols{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){.cols.two{grid-template-columns:minmax(0,4fr) minmax(0,5fr) minmax(0,5fr);align-items:start}.cols.two .step{font-size:.92rem}}
+.cols>*{min-width:0}
+#result{scroll-margin-top:8px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px;overflow-wrap:anywhere}
+label{display:block;font-weight:600;margin:0 0 4px}
+select{width:100%;max-width:100%;font:inherit;padding:8px;border:1px solid #8c97a2;border-radius:6px;background:#fff;margin-bottom:8px}
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--go);background:#fff;color:var(--go);padding:6px 12px}
+#ask{background:var(--go);color:#fff;font-weight:700;padding:10px 20px}
+button:disabled{opacity:.6;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+header{margin-bottom:8px}
+@media(max-width:440px){header .row button{font-size:.86rem;padding:5px 10px}}
+.verdict{border-left:6px solid var(--go)}
+.verdict.no{border-left-color:var(--stop)}
+.step{border-top:1px solid var(--line);padding:9px 0 3px}
+.step.gap{color:var(--stop)}
+.step ul{margin:0 0 4px;padding-left:18px}
+.pageno{font-weight:700;white-space:nowrap}
+.note{background:#e7f0fa;border-radius:6px;padding:3px 8px;margin:0 0 6px;font-size:.9rem}
+mark{background:var(--mark);padding:1px 2px}
+.tour{background:#17212b;color:#fff;border-radius:10px;padding:10px 14px;margin:0 0 12px}
+.tour button{background:transparent;color:#fff;border-color:#fff}
+details{margin:6px 0}
+summary{cursor:pointer;color:var(--go)}
+.box{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+td,th{border-bottom:1px solid var(--line);padding:4px 8px 4px 0;text-align:left;vertical-align:top}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>What does the manual say this crew must do?</h1>
+  <div class="row"><button id="tourStart" type="button">Show me in 4 steps</button><button id="reset" type="button">Reset sample data</button></div>
+</header>
+<p><b>In:</b> a work order (the job sheet for a field crew). <b>Out:</b> short steps copied from the equipment manual, each with its page and the sentence marked. If the manual does not cover it, you are told.</p>
+<p class="muted">The work orders and manual pages are made up. Do not follow them on real equipment.</p>
+<div class="tour" id="tour" hidden><p id="tourText"></p><button id="tourNext" type="button">Next</button></div>
+<div class="cols" id="cols">
+  <section>
+    <div class="card">
+      <label for="order">Work order</label>
+      <select id="order"></select>
+      <p class="muted" id="plain"></p>
+      <p><b>Question:</b> <span id="question"></span></p>
+      <div id="changes" hidden>
+        <label for="change">Change one thing in the manual</label>
+        <select id="change"></select>
+        <label for="limit">Spending limit on the model for the crew's day</label>
+        <select id="limit"></select>
+      </div>
+      <button id="ask" type="button">Ask the manuals</button>
+    </div>
+  </section>
+  <section id="result" aria-live="polite"></section>
+  <section id="pages" hidden></section>
+</div>
+<details id="testset"><summary>How often is it right? 30 test questions</summary><div id="testOut" class="card">Counting.</div></details>
+<details><summary>How an answer is made and paid for</summary><div class="card" id="how"></div></details>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+function el(tag, props, ...kids) {
+  const n = Object.assign(document.createElement(tag), props || {});
+  n.append(...kids.filter(k => k !== null && k !== undefined && k !== false));
+  return n;
+}
+const money = v => "$" + v.toFixed(v > 0 && v < 0.1 ? 4 : 2);
+const cap = v => "$" + v.toFixed(2);
+let start, tourAt = -1;
+
+async function call(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  if (!r.ok) throw new Error("The server did not accept that. Press Reset sample data and try again.");
+  return r.json();
+}
+
+function showOrder() {
+  const o = start.orders.find(o => o.number === +$("order").value);
+  $("plain").textContent = o.plain;
+  $("question").textContent = o.question;
+}
+
+function clearResult() {
+  $("result").replaceChildren();
+  $("pages").replaceChildren();
+  $("pages").hidden = true;
+  $("cols").classList.remove("two");
+}
+
+const sources = {
+  recorded: () => `Recorded answer of a Claude model, made on ${start.recorded_on} while building.`,
+  live: () => "Answer of a live model, just now.",
+  rule: () => "Plain word-match rule, no model.",
+  none: () => "No model was called: the search found no page for the job itself.",
+};
+
+function render(r) {
+  clearResult();
+  $("cols").classList.add("two");
+  if (r.stopped) {
+    $("result").append(el("div", {className: "card verdict no"}, el("h2", {textContent: r.headline}),
+      el("p", {textContent: `This question needs ${money(r.needed)}. Spent today: ${money(r.spent)}. Limit: ${cap(r.limit)}. Raise the limit or press Reset sample data.`})));
+    return;
+  }
+  const card = el("div", {className: "card verdict" + (r.refused || r.missing.length ? " no" : "")}, el("h2", {textContent: r.headline}));
+  const parts = [...new Set(r.steps.map(s => s.need)), ...r.missing.map(m => m.need)].sort((a, b) => a - b);
+  parts.forEach((need, i) => {
+    const gap = r.missing.find(m => m.need === need);
+    if (gap) {
+      card.append(el("div", {className: "step gap"},
+        el("h3", {textContent: `${i + 1}. Missing: ${gap.what}`}), el("p", {textContent: gap.why + " Ask the engineer on call."})));
+      return;
+    }
+    const mine = r.steps.filter(s => s.need === need);
+    const what = mine[0].what;
+    const step = el("div", {className: "step"}, el("h3", {textContent: `${i + 1}. ${what[0].toUpperCase() + what.slice(1)}`}));
+    [...new Set(mine.map(s => s.note).filter(Boolean))].forEach(n => step.append(el("p", {className: "note", textContent: n})));
+    step.append(el("ul", {}, ...mine.map(s => el("li", {}, s.sentence + " ", el("span", {className: "pageno", textContent: `Page ${s.page}`})))));
+    card.append(step);
+  });
+  const n = r.steps.length;
+  const foot = el("div", {className: "step"}, el("p", {className: "muted", textContent: sources[r.source]()}));
+  if (r.model_called) {
+    foot.append(el("p", {className: "muted", textContent: `Checked by code: ${n} of ${n + r.dropped} sentences are whole sentences of a page the search found for that step. ${r.dropped} dropped.`}));
+  }
+  foot.append(el("p", {className: "muted", textContent: `This question: ${money(r.cost)} (${r.tokens.input} tokens in, ${r.tokens.output} out). Spent today: ${money(r.spent)} of ${cap(r.limit)}.`}));
+  card.append(foot);
+  $("result").append(card);
+  if (r.pages.length) {
+    $("pages").hidden = false;
+    $("pages").append(...r.pages.map(p => el("article", {className: "card"},
+      el("h3", {textContent: `Page ${p.number}: ${p.title}`}), el("p", {className: "muted", textContent: "Revision " + p.revised}),
+      el("p", {}, ...p.sentences.flatMap(s => [s.marked ? el("mark", {textContent: s.text}) : s.text, " "])))));
+  }
+}
+
+const tourSteps = [
+  "Step 1 of 4. Keep work order 4102 and press the blue button. Each step shows its page, and the sentence is marked in that page.",
+  "Step 2 of 4. Under Change one thing, pick Take out page 7. Press Ask again. The step that rested on it is gone, and the reason is given.",
+  "Step 3 of 4. Set the spending limit to $0.02 and press Ask again. It is refused before any model is called.",
+  "Step 4 of 4. Set the limit back to $0.50, pick Put in the newer page 8 and press Ask again: the tightening step changes.",
+];
+function tour(at) {
+  tourAt = at;
+  $("tour").hidden = at < 0;
+  if (at < 0) return;
+  $("tourText").textContent = tourSteps[at];
+  $("tourNext").textContent = at === tourSteps.length - 1 ? "Close" : "Next";
+}
+
+async function init() {
+  start = await call("/api/start");
+  $("order").replaceChildren(...start.orders.map(o => el("option", {value: o.number, textContent: `${o.number}: ${o.title}`})));
+  $("change").replaceChildren(...start.changes.map(c => el("option", {value: c.value, textContent: c.label})));
+  $("limit").replaceChildren(...start.limits.map(v => el("option", {value: v, textContent: cap(v)})));
+  $("changes").hidden = true;
+  $("ask").textContent = "Ask the manuals";
+  showOrder();
+  clearResult();
+  const p = start.price;
+  $("how").replaceChildren(
+    el("p", {textContent: `Code searches the ${start.pages} manual pages and uses only the newest revision of each. A model picks sentences from the pages found. Code drops any sentence that is not word for word in the page named, or whose page the search did not find for that step.`}),
+    el("p", {textContent: `Cost is counted from the token counts of each call, including the wrapper of the tool that recorded it, at $${p.input} per million tokens in and $${p.output} out. A token is a short piece of a word. The cost is set aside before the call.`}),
+    el("p", {}, `Price read on ${p.read_on}: `, el("a", {href: p.source, textContent: "public price list"}), "."));
+}
+
+$("order").onchange = () => { showOrder(); clearResult(); };
+$("ask").onclick = async () => {
+  $("ask").disabled = true;
+  try {
+    render(await call("/api/ask", {order: +$("order").value, change: $("change").value, limit: +$("limit").value}));
+    $("changes").hidden = false;
+    $("ask").textContent = "Ask again";
+    if (window.innerWidth < 1000) $("result").scrollIntoView();
+  } catch (e) {
+    clearResult();
+    $("result").append(el("div", {className: "card verdict no", textContent: e.message}));
+  }
+  $("ask").disabled = false;
+};
+$("reset").onclick = async () => { await call("/api/reset", {}); tour(-1); await init(); };
+$("tourStart").onclick = () => tour(0);
+$("tourNext").onclick = () => tour(tourAt === tourSteps.length - 1 ? -1 : tourAt + 1);
+$("testset").ontoggle = async () => {
+  if (!$("testset").open) return;
+  const t = await call("/api/testset");
+  const names = {answered_right_page: "Answered with the right page", answered_wrong_page: "Answered with a wrong page", refused_rightly: "Refused, rightly", refused_wrongly: "Refused, wrongly", answered_but_not_in_manual: "Answered although no page covers it"};
+  $("testOut").replaceChildren(
+    el("p", {textContent: `${t.total} made-up questions, written together with the pages, counted just now from recorded answers.`}),
+    el("ul", {}, ...Object.entries(names).map(([k, v]) => el("li", {textContent: `${v}: ${t.counts[k]}`}))),
+    el("div", {className: "box"}, el("table", {}, el("tr", {}, el("th", {textContent: "Question"}), el("th", {textContent: "Expected page"}), el("th", {textContent: "Cited"}), el("th", {textContent: "Result"})),
+      ...t.rows.map(r => el("tr", {}, el("td", {textContent: r.question}), el("td", {textContent: r.expected ?? "none"}), el("td", {textContent: r.cited.join(", ") || "none"}), el("td", {textContent: names[r.verdict]}))))));
+};
+init();
+</script>
+</body>
+</html>
