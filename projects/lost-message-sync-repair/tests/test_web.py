@@ -45,3 +45,10 @@ def test_page_loads_nothing_from_outside(server):
 def test_stand_ins_are_not_reachable_through_the_public_port(server):
     assert request(server.url + "/api/v2/workspaces/x/projects/y/work-items/")[0] == 404
     assert request(server.url + "/v1/tickets")[0] == 404
+
+
+def test_values_of_the_wrong_kind_are_refused_not_crashed(visitor):
+    visitor.state()
+    visitor.change("lost", field=["priority"], expect=422)
+    visitor.call("/api/decide", {"job": "OT-101", "field": ["priority"], "keep": "old"}, expect=422)
+    visitor.call("/api/change", [1], expect=422)

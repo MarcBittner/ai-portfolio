@@ -180,7 +180,7 @@ $("change").onsubmit = async (event) => {
 $("compare").onclick = async () => {
   if (await call("api/compare", { job: $("job").value })) $("outcome").textContent = "";
 };
-$("reset").onclick = async () => {
+$("reset-data").onclick = async () => {
   if (await call("api/reset", { job: "OT-101" })) {
     $("change").reset();
     $("job").value = "OT-101";
@@ -197,7 +197,7 @@ $("field").onchange = valueControl;
 
 const TOUR = [
   ["make", "1 of 4. Leave “The message gets lost” chosen and press Make the change."],
-  ["result", "2 of 4. The two sides now differ, and the connector does not know."],
+  ["result", "2 of 4. A lost message leaves the two sides different, and the connector does not know."],
   ["compare", "3 of 4. Press Compare both sides. It finds the difference without any message."],
   ["log-panel", "4 of 4. The log says what was found, what was written, why and for whom."],
 ];

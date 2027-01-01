@@ -45,3 +45,4 @@ dd { margin: 0; overflow-wrap: anywhere; }
   color: #fff; border-radius: 10px; padding: 12px; }
 #tour[hidden] { display: none; }
 body.touring { padding-bottom: 150px; }
+th span { white-space: nowrap; }

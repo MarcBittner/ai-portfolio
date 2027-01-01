@@ -42,6 +42,10 @@ def changes(values):
     return ", ".join(f"{mapping.LABELS[k].lower()} = {show(k, v)}" for k, v in values.items())
 
 
+def counted(n):
+    return f"{n} pair differs" if n == 1 else f"{n} pairs differ"
+
+
 class Connector:
     def __init__(self, tracker, old):
         self.tracker, self.old = tracker, old
@@ -202,7 +206,8 @@ class Connector:
         name = self.ref(visit, job) if side == "tracker" else job
         arrived = (f"signed message from the {NAMES[side]}: {name} now has "
                    f"{changes({f: now[f] for f in fields})}")
-        who = f"{PEOPLE.get(actor, actor)} in the {NAMES[side]}"
+        who = (f"{PEOPLE.get(actor, actor)} in the {NAMES[side]}"
+               if actor not in (CONNECTOR_ID, CONNECTOR_NAME) else "the connector itself")
         if self.one("select 1 from seen where visit=? and side=? and event=?", visit, side, event):
             self.log(visit, "duplicate", arrived, "nothing, answered 200",
                      "the same event had already been handled, so this is a repeat", who)
@@ -214,7 +219,7 @@ class Connector:
                      "this is the connector's own write coming back; sending it on would loop", who)
         elif last and at <= last:
             self.log(visit, "stale", arrived, "nothing, answered 200",
-                     "the connector has already read a state of this job that is as new or newer", who)
+                     "it is no newer than what the connector has already read for this job", who)
         else:
             try:
                 item, ticket = self.read(visit, job)
@@ -244,7 +249,7 @@ class Connector:
             counts = {"tracker": len(items), "old": len(tickets), "pairs": len(jobs),
                       "differed": len(differed), "repaired": 0, "waiting": 0}
             self.log(visit, "compare", pressed,
-                     f"read {counts['tracker']} items and {counts['old']} tickets, {counts['differed']} pairs differ",
+                     f"read {counts['tracker']} items and {counts['old']} tickets, {counted(counts['differed'])}",
                      "no message is needed: both lists are read through their APIs", "you")
             for job in differed:
                 item, ticket = items[job], tickets[job]

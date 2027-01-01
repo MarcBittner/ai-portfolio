@@ -21,7 +21,7 @@ DEMO = None
 def asset(name, content_type):
     def view(request):
         response = HttpResponse((WEB / name).read_bytes(), content_type=f"{content_type}; charset=utf-8")
-        response["Content-Security-Policy"] = "default-src 'self'; frame-ancestors *"
+        response["Content-Security-Policy"] = "default-src 'self'; img-src 'self' data:; frame-ancestors *"
         return response
     return view
 
@@ -93,7 +93,7 @@ def api(action):
                 return JsonResponse(view_state(visit, job))
         except Refused as err:
             return JsonResponse({"error": str(err)}, status=err.status)
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError, TypeError):
             return JsonResponse({"error": "The request could not be read."}, status=422)
     return view
 
