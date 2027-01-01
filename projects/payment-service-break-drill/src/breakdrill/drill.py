@@ -285,7 +285,7 @@ class Service:
     def _step(self, run, step_id, title, log, status="ok", source="Drill controller", task=None):
         at = time.time() - run["broke_at"] if run["broke_at"] else None
         pci = None
-        if step_id in EVIDENCE and status == "ok":
+        if step_id in EVIDENCE and status != "weak":
             number, why = EVIDENCE[step_id]
             pci = {"id": number, "text": PCI[number], "why": why}
         step = {"id": step_id, "title": title, "log": log, "status": status, "source": source, "task": task,
@@ -347,6 +347,8 @@ class Service:
             else:
                 step = running[task]
                 step.update(status=event["status"], log=event["log"], t=round(event["at"] - run["broke_at"], 1))
+                if event["status"] != "ok":  # a step that failed or was skipped is evidence for nothing
+                    step["pci"] = None
 
         outcome = self.playbook(name, on_event)
 
