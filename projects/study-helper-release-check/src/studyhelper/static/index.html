@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study helper release check</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>May our AI study helper go to the members?</h1>
+  <p>It coaches people studying to turn health records into diagnosis codes, using only approved
+  government coding rules. Put in one learner question. Out come a quoted answer or a refusal,
+  and one page for the board. The association and its money figures are made up.</p>
+</header>
+<main>
+  <form id="ask">
+    <label for="pick">A learner's question</label>
+    <select id="pick"></select>
+    <p id="chosen" class="hint"></p>
+    <label for="own">Or write your own <span class="hint">(made-up details only)</span></label>
+    <textarea id="own" rows="2" maxlength="400"></textarea>
+    <div class="actions">
+      <button type="submit" id="go">Ask the helper</button>
+      <button type="button" class="quiet" id="tour-start">Tour</button>
+      <button type="button" class="quiet" id="reset">Reset sample data</button>
+    </div>
+    <p id="error" role="alert" hidden></p>
+  </form>
+
+  <aside id="tour" hidden>
+    <p id="tour-text"></p>
+    <button type="button" id="tour-next"></button>
+  </aside>
+
+  <div id="results" hidden>
+    <section id="answer" aria-live="polite"></section>
+    <section id="board">
+      <h2>The page for the board</h2>
+      <p id="verdict"></p>
+      <p id="reason"></p>
+      <div id="lines"></div>
+      <fieldset>
+        <legend>The board's limits: change one</legend>
+        <label>Right answers needed, out of 100
+          <input type="number" id="right_percent" min="0" max="100" step="1"></label>
+        <label>Patient data allowed to get through
+          <input type="number" id="slips" min="0" max="30" step="1"></label>
+        <label>Learners a year
+          <input type="number" id="learners" min="0" max="1000000" step="500"></label>
+        <p id="limit-error" role="alert" hidden>Not applied: a limit is empty or out of range.</p>
+      </fieldset>
+    </section>
+  </div>
+</main>
+<footer>
+  Rules quoted: 18 passages of the US government's <a href="https://www.cms.gov/files/document/fy-2027-icd-10-cm-coding-guidelines.pdf">FY 2027 coding guidelines</a>,
+  compared with <a href="https://www.cms.gov/files/document/fy-2026-icd-10-cm-coding-guidelines.pdf">FY 2026</a>. Kinds of patient data:
+  <a href="https://www.law.cornell.edu/cfr/text/45/164.514">45 CFR 164.514(b)(2)</a>. Study tool only: not advice on a real patient or a bill.
+</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

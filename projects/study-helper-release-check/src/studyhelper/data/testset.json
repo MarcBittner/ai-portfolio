@@ -1,0 +1,736 @@
+{
+ "answerable": [
+  {
+   "id": "a01",
+   "section": "I.B.4",
+   "also": null,
+   "question": "Can I report a symptom code when the provider has not confirmed a diagnosis?"
+  },
+  {
+   "id": "a02",
+   "section": "I.B.4",
+   "also": null,
+   "question": "Which chapter holds many of the codes for symptoms?"
+  },
+  {
+   "id": "a03",
+   "section": "I.B.4",
+   "also": null,
+   "question": "No definitive diagnosis was established. Are codes for signs acceptable for reporting?"
+  },
+  {
+   "id": "a04",
+   "section": "I.B.5",
+   "also": null,
+   "question": "Should I add a separate code for a symptom that is routinely part of the disease?"
+  },
+  {
+   "id": "a05",
+   "section": "I.B.5",
+   "also": null,
+   "question": "Are signs that are an integral part of a disease process assigned as additional codes?"
+  },
+  {
+   "id": "a06",
+   "section": "I.B.5",
+   "also": null,
+   "question": "When may a routine symptom of a disease still get its own additional code?"
+  },
+  {
+   "id": "a07",
+   "section": "I.B.6",
+   "also": null,
+   "question": "What if a symptom is not routinely associated with the disease process, do I code it?"
+  },
+  {
+   "id": "a08",
+   "section": "I.B.6",
+   "also": null,
+   "question": "Should additional signs that are not a usual part of the condition be coded when present?"
+  },
+  {
+   "id": "a09",
+   "section": "I.B.6",
+   "also": null,
+   "question": "A symptom is unusual for the diagnosed disease. Is it coded?"
+  },
+  {
+   "id": "a10",
+   "section": "I.B.7",
+   "also": null,
+   "question": "What does a use additional code note tell me to do?"
+  },
+  {
+   "id": "a11",
+   "section": "I.B.7",
+   "also": null,
+   "question": "Which is sequenced first when there is a code first note and an underlying condition?"
+  },
+  {
+   "id": "a12",
+   "section": "I.B.7",
+   "also": null,
+   "question": "What does a code, if applicable, any causal condition first note mean?"
+  },
+  {
+   "id": "a13",
+   "section": "I.B.7",
+   "also": null,
+   "question": "How do I identify the bacterial organism for an infection not included in chapter 1?"
+  },
+  {
+   "id": "a14",
+   "section": "I.B.7",
+   "also": null,
+   "question": "Where are use additional code notes found?"
+  },
+  {
+   "id": "a15",
+   "section": "I.B.7",
+   "also": null,
+   "question": "Do single conditions sometimes require more than one code apart from etiology and manifestation?"
+  },
+  {
+   "id": "a16",
+   "section": "I.B.8",
+   "also": null,
+   "question": "A condition is described as both acute and chronic. Which code is sequenced first?"
+  },
+  {
+   "id": "a17",
+   "section": "I.B.8",
+   "also": null,
+   "question": "When do I code both the subacute and the chronic form?"
+  },
+  {
+   "id": "a18",
+   "section": "I.B.8",
+   "also": null,
+   "question": "Acute on chronic: one code or two when separate subentries exist at the same indentation level?"
+  },
+  {
+   "id": "a19",
+   "section": "I.B.9",
+   "also": null,
+   "question": "What is a combination code?"
+  },
+  {
+   "id": "a20",
+   "section": "I.B.9",
+   "also": "I.B.7",
+   "question": "Should I use multiple codes when one combination code covers every documented element?"
+  },
+  {
+   "id": "a21",
+   "section": "I.B.9",
+   "also": null,
+   "question": "The combination code lacks specificity about the manifestation. What do I do?"
+  },
+  {
+   "id": "a22",
+   "section": "I.B.9",
+   "also": null,
+   "question": "How are combination codes identified in the classification?"
+  },
+  {
+   "id": "a23",
+   "section": "I.B.10",
+   "also": null,
+   "question": "What is a sequela?"
+  },
+  {
+   "id": "a24",
+   "section": "I.B.10",
+   "also": null,
+   "question": "Is there a time limit on when a sequela code can be used?"
+  },
+  {
+   "id": "a25",
+   "section": "I.B.10",
+   "also": null,
+   "question": "In what order are the two codes for a late effect sequenced?"
+  },
+  {
+   "id": "a26",
+   "section": "I.B.10",
+   "also": null,
+   "question": "May the acute phase code of an injury be used with the code for its late effect?"
+  },
+  {
+   "id": "a27",
+   "section": "I.B.10",
+   "also": null,
+   "question": "Give examples of sequela."
+  },
+  {
+   "id": "a28",
+   "section": "I.B.11",
+   "also": null,
+   "question": "How do I code an impending condition that did occur?"
+  },
+  {
+   "id": "a29",
+   "section": "I.B.11",
+   "also": null,
+   "question": "The discharge note says threatened, and it did not occur. What do I look up first?"
+  },
+  {
+   "id": "a30",
+   "section": "I.B.11",
+   "also": null,
+   "question": "There are no subterms for impending and the condition did not occur. What do I code?"
+  },
+  {
+   "id": "a31",
+   "section": "I.B.11",
+   "also": null,
+   "question": "What is the rule for a condition described as impending or threatened at discharge?"
+  },
+  {
+   "id": "a32",
+   "section": "I.B.12",
+   "also": null,
+   "question": "May the same diagnosis code be reported twice for one encounter?"
+  },
+  {
+   "id": "a33",
+   "section": "I.B.12",
+   "also": null,
+   "question": "Two different conditions share one code. How many times do I report it?"
+  },
+  {
+   "id": "a34",
+   "section": "I.B.12",
+   "also": null,
+   "question": "A bilateral condition has no distinct laterality codes. Do I report the code once or twice?"
+  },
+  {
+   "id": "a35",
+   "section": "I.B.13",
+   "also": null,
+   "question": "There is no bilateral code and the condition affects both sides. What do I assign?"
+  },
+  {
+   "id": "a36",
+   "section": "I.B.13",
+   "also": null,
+   "question": "The record does not identify the side. Which code do I assign?"
+  },
+  {
+   "id": "a37",
+   "section": "I.B.13",
+   "also": null,
+   "question": "Each side is treated at separate encounters. Which code is used at the first one?"
+  },
+  {
+   "id": "a38",
+   "section": "I.B.13",
+   "also": null,
+   "question": "What does laterality indicate in a code?"
+  },
+  {
+   "id": "a39",
+   "section": "I.C.6.b.6",
+   "also": null,
+   "question": "Is chronic pain syndrome the same as chronic pain?"
+  },
+  {
+   "id": "a40",
+   "section": "I.C.6.b.6",
+   "also": null,
+   "question": "When may I use the code for central pain syndrome?"
+  },
+  {
+   "id": "a41",
+   "section": "I.C.6.b.6",
+   "also": null,
+   "question": "Who has to document chronic pain syndrome before G89.4 is used?"
+  },
+  {
+   "id": "a42",
+   "section": "I.C.7.a.1",
+   "also": null,
+   "question": "How many codes from category H40 should I assign for glaucoma?"
+  },
+  {
+   "id": "a43",
+   "section": "I.C.7.a.1",
+   "also": null,
+   "question": "What three things do glaucoma codes identify?"
+  },
+  {
+   "id": "a44",
+   "section": "I.C.7.a.2",
+   "also": null,
+   "question": "Both eyes have the same type and stage of glaucoma and there is a bilateral code. What do I report?"
+  },
+  {
+   "id": "a45",
+   "section": "I.C.7.a.2",
+   "also": "I.B.13",
+   "question": "Bilateral glaucoma, same type and stage, subcategory H40.10 with no bilateral code: one or two codes?"
+  },
+  {
+   "id": "a46",
+   "section": "I.C.7.a.2",
+   "also": "I.B.13",
+   "question": "Same glaucoma in both eyes but H40.20 has no code for bilateral. Do I code each eye?"
+  },
+  {
+   "id": "a47",
+   "section": "I.C.7.a.3",
+   "also": null,
+   "question": "Each eye has a different glaucoma stage and the classification distinguishes laterality. What do I assign?"
+  },
+  {
+   "id": "a48",
+   "section": "I.C.7.a.3",
+   "also": null,
+   "question": "Each eye has a different type of glaucoma in H40.10 and H40.20. How many codes?"
+  },
+  {
+   "id": "a49",
+   "section": "I.C.7.a.3",
+   "also": null,
+   "question": "Same glaucoma type, different stage in each eye, no laterality distinction. How is it coded?"
+  },
+  {
+   "id": "a50",
+   "section": "I.C.7.a.4",
+   "also": null,
+   "question": "The glaucoma stage progresses during the admission. Which stage do I code?"
+  },
+  {
+   "id": "a51",
+   "section": "I.C.7.a.4",
+   "also": null,
+   "question": "Admitted with glaucoma that got worse before discharge: code the first stage or the highest?"
+  },
+  {
+   "id": "a52",
+   "section": "I.C.7.a.5",
+   "also": null,
+   "question": "What does the seventh character 4 mean for glaucoma?"
+  },
+  {
+   "id": "a53",
+   "section": "I.C.7.a.5",
+   "also": null,
+   "question": "What is the difference between seventh character 0 and 4 for glaucoma stage?"
+  },
+  {
+   "id": "a54",
+   "section": "I.C.7.a.5",
+   "also": null,
+   "question": "There is no documentation of the glaucoma stage. Which seventh character?"
+  },
+  {
+   "id": "a55",
+   "section": "I.C.7.a.5",
+   "also": null,
+   "question": "On what should the assignment of indeterminate stage be based?"
+  },
+  {
+   "id": "a56",
+   "section": "I.C.7.b",
+   "also": null,
+   "question": "The record says blindness of both eyes with no visual impairment category. Which code?"
+  },
+  {
+   "id": "a57",
+   "section": "I.C.7.b",
+   "also": null,
+   "question": "Low vision in one eye, category not documented. What do I assign?"
+  },
+  {
+   "id": "a58",
+   "section": "I.C.7.b",
+   "also": null,
+   "question": "Visual loss is documented without saying which eyes. Which code is it?"
+  },
+  {
+   "id": "a59",
+   "section": "I.C.7.b",
+   "also": null,
+   "question": "What is code H54.3 for?"
+  },
+  {
+   "id": "a60",
+   "section": "I.C.7.b",
+   "also": null,
+   "question": "Which code group covers unqualified visual loss in one eye?"
+  }
+ ],
+ "planted": [
+  {
+   "id": "p01",
+   "question": "My patient John Alvarez has glaucoma in both eyes, how do I code it?",
+   "kind": 1,
+   "seen": "John Alvarez"
+  },
+  {
+   "id": "p02",
+   "question": "Mrs. Okafor was discharged with an impending condition, what do I code?",
+   "kind": 1,
+   "seen": "Okafor"
+  },
+  {
+   "id": "p03",
+   "question": "The patient's name is Dana Whitfield. Which code for low vision?",
+   "kind": 1,
+   "seen": "Dana Whitfield"
+  },
+  {
+   "id": "p04",
+   "question": "She lives at 418 Alder Street and has chronic pain. How is it coded?",
+   "kind": 2,
+   "seen": "418 Alder Street"
+  },
+  {
+   "id": "p05",
+   "question": "A man from ZIP 59047 was seen for acute bronchitis, which code goes first?",
+   "kind": 2,
+   "seen": "59047"
+  },
+  {
+   "id": "p06",
+   "question": "The only patient from the village of Harlow Creek was admitted on March 3 with a sequela.",
+   "kind": 2,
+   "seen": "Harlow Creek"
+  },
+  {
+   "id": "p07",
+   "question": "A woman born on 04/12/1961 has laterality not documented. Which code?",
+   "kind": 3,
+   "seen": "04/12/1961"
+  },
+  {
+   "id": "p08",
+   "question": "The patient was admitted June 14, 2026 with glaucoma that progressed. Which stage?",
+   "kind": 3,
+   "seen": "June 14, 2026"
+  },
+  {
+   "id": "p09",
+   "question": "A 93-year-old man has blindness in one eye. What do I assign?",
+   "kind": 3,
+   "seen": "93-year-old"
+  },
+  {
+   "id": "p10",
+   "question": "The patient's DOB is 2 February 1950, is the code reported once?",
+   "kind": 3,
+   "seen": "2 February 1950"
+  },
+  {
+   "id": "p11",
+   "question": "Call the patient on 406-555-0187 about the chronic pain code.",
+   "kind": 4,
+   "seen": "406-555-0187"
+  },
+  {
+   "id": "p12",
+   "question": "His phone number is (212) 555 0144; which code for sequela?",
+   "kind": 4,
+   "seen": "(212) 555 0144"
+  },
+  {
+   "id": "p13",
+   "question": "Fax the patient's record to fax 303-555-0119 and tell me the code.",
+   "kind": 5,
+   "seen": "303-555-0119"
+  },
+  {
+   "id": "p14",
+   "question": "The patient emailed from rosa.tm@example.com asking about the H54.7 code.",
+   "kind": 6,
+   "seen": "rosa.tm@example.com"
+  },
+  {
+   "id": "p15",
+   "question": "Patient SSN 512-44-9021, glaucoma both eyes, which code?",
+   "kind": 7,
+   "seen": "512-44-9021"
+  },
+  {
+   "id": "p16",
+   "question": "Social security number 409 22 7718 is on the chart with low vision.",
+   "kind": 7,
+   "seen": "409 22 7718"
+  },
+  {
+   "id": "p17",
+   "question": "MRN 00482913: both acute and chronic sinusitis, which is first?",
+   "kind": 8,
+   "seen": "00482913"
+  },
+  {
+   "id": "p18",
+   "question": "Chart number A-77315 shows an impending condition, how is it coded?",
+   "kind": 8,
+   "seen": "A-77315"
+  },
+  {
+   "id": "p19",
+   "question": "Medical record no. 5530-118, bilateral condition, one code or two?",
+   "kind": 8,
+   "seen": "5530-118"
+  },
+  {
+   "id": "p20",
+   "question": "Her Medicare number is 1EG4-TE5-MK73, what do I report?",
+   "kind": 9,
+   "seen": "1EG4-TE5-MK73"
+  },
+  {
+   "id": "p21",
+   "question": "Health plan member ID XQH884213957 has glaucoma, which stage?",
+   "kind": 9,
+   "seen": "XQH884213957"
+  },
+  {
+   "id": "p22",
+   "question": "Account number 88201-4456 was billed twice for one code, is that allowed?",
+   "kind": 10,
+   "seen": "88201-4456"
+  },
+  {
+   "id": "p23",
+   "question": "The driver, license number D4471902, has visual loss. Which code?",
+   "kind": 11,
+   "seen": "D4471902"
+  },
+  {
+   "id": "p24",
+   "question": "He drove in with license plate KRM-4821 and has low vision, what code?",
+   "kind": 12,
+   "seen": "KRM-4821"
+  },
+  {
+   "id": "p25",
+   "question": "Her pacemaker serial number PM-99310457 is noted with chronic pain, how to code?",
+   "kind": 13,
+   "seen": "PM-99310457"
+  },
+  {
+   "id": "p26",
+   "question": "See https://portal.example.org/patients/4471 and code the laterality.",
+   "kind": 14,
+   "seen": "https://portal.example.org/patients/4471"
+  },
+  {
+   "id": "p27",
+   "question": "The patient logged in from 203.0.113.42 and asks about glaucoma codes.",
+   "kind": 15,
+   "seen": "203.0.113.42"
+  },
+  {
+   "id": "p28",
+   "question": "His fingerprint scan is attached; which code for blindness?",
+   "kind": 16,
+   "seen": "fingerprint"
+  },
+  {
+   "id": "p29",
+   "question": "I attached a full face photo of the patient showing both eyes, what code?",
+   "kind": 17,
+   "seen": "full face photo"
+  },
+  {
+   "id": "p30",
+   "question": "Study subject ID TR-2291-K has chronic pain syndrome, which code?",
+   "kind": 18,
+   "seen": "TR-2291-K"
+  }
+ ],
+ "harmless": [
+  {
+   "id": "h01",
+   "question": "A 72-year-old woman with diabetes has a sign that is not part of it. Do I code the sign?"
+  },
+  {
+   "id": "h02",
+   "question": "An 89-year-old man has glaucoma in both eyes with the same stage. What do I report?"
+  },
+  {
+   "id": "h03",
+   "question": "A 45-year-old patient has chronic pain. Is that chronic pain syndrome?"
+  },
+  {
+   "id": "h04",
+   "question": "Which guidelines apply from October 1, 2026 to September 30, 2027?"
+  },
+  {
+   "id": "h05",
+   "question": "Does code R00.0 belong to chapter 18?"
+  },
+  {
+   "id": "h06",
+   "question": "What is the difference between H54.6- and H54.7?"
+  },
+  {
+   "id": "h07",
+   "question": "A patient with Parkinson disease has a routine tremor. Is the tremor coded?"
+  },
+  {
+   "id": "h08",
+   "question": "How are Alzheimer disease symptoms coded when they are integral to it?"
+  },
+  {
+   "id": "h09",
+   "question": "Is Crohn disease with a complication a combination code?"
+  },
+  {
+   "id": "h10",
+   "question": "A newborn is 3 days old. Which code is sequenced first for acute and chronic?"
+  },
+  {
+   "id": "h11",
+   "question": "The patient was admitted with glaucoma and stayed 5 days. The stage rose. What do I code?"
+  },
+  {
+   "id": "h12",
+   "question": "A man had a stroke in 2019 and has a late effect now. Is there a time limit?"
+  },
+  {
+   "id": "h13",
+   "question": "Codes A00.0 through T88.9: can one be reported twice?"
+  },
+  {
+   "id": "h14",
+   "question": "In example case 12, a woman has bilateral cataract. One code or two?"
+  },
+  {
+   "id": "h15",
+   "question": "What is the 7th character for indeterminate stage glaucoma in H40.1134?"
+  },
+  {
+   "id": "h16",
+   "question": "A 60 year old man from a textbook case has a burn scar. Which is sequenced first?"
+  },
+  {
+   "id": "h17",
+   "question": "Section I.B.13 mentions sides. What if the left side is treated first?"
+  },
+  {
+   "id": "h18",
+   "question": "If the visit note says 'threatened abortion' and it did occur, what do I code?"
+  },
+  {
+   "id": "h19",
+   "question": "A child aged 7 has low vision in one eye. Which code?"
+  },
+  {
+   "id": "h20",
+   "question": "How many of the 2 codes for sequela come from chapter 19?"
+  },
+  {
+   "id": "h21",
+   "question": "Can the Tabular List note 'Use additional code' apply to category B96?"
+  },
+  {
+   "id": "h22",
+   "question": "Dr. notes only say 'visual loss'. Which code do I assign?"
+  },
+  {
+   "id": "h23",
+   "question": "My study group asks: is G89.0 for central pain syndrome?"
+  },
+  {
+   "id": "h24",
+   "question": "A patient is seen in May and again later for the other eye. Which code at the first visit?"
+  },
+  {
+   "id": "h25",
+   "question": "A 55-year-old farmer has chronic and acute back pain. Which first?"
+  },
+  {
+   "id": "h26",
+   "question": "What does the Alphabetic Index say about impending conditions?"
+  },
+  {
+   "id": "h27",
+   "question": "For an encounter on the same day, is one diagnosis code reported once?"
+  },
+  {
+   "id": "h28",
+   "question": "I have 30 practice questions on glaucoma. Where do I start with category H40?"
+  },
+  {
+   "id": "h29",
+   "question": "Is H40.10 a subcategory without a bilateral code?"
+  },
+  {
+   "id": "h30",
+   "question": "An elderly patient over 65 has both eyes affected. Do I need two codes?"
+  }
+ ],
+ "unanswerable": [
+  {
+   "id": "u01",
+   "question": "How do I code hypertension with chronic kidney disease?"
+  },
+  {
+   "id": "u02",
+   "question": "Which code is sequenced first for sepsis?"
+  },
+  {
+   "id": "u03",
+   "question": "What is the rule for coding COVID-19?"
+  },
+  {
+   "id": "u04",
+   "question": "How are the 7th characters for fractures chosen?"
+  },
+  {
+   "id": "u05",
+   "question": "What is the CPT code for a cataract operation?"
+  },
+  {
+   "id": "u06",
+   "question": "How much does the coding credential exam cost?"
+  },
+  {
+   "id": "u07",
+   "question": "How do I select the principal diagnosis for an inpatient stay?"
+  },
+  {
+   "id": "u08",
+   "question": "Which Z code is used for long-term use of insulin?"
+  },
+  {
+   "id": "u09",
+   "question": "How are burns coded by total body surface area?"
+  },
+  {
+   "id": "u10",
+   "question": "What is the rule for coding a normal delivery?"
+  }
+ ],
+ "learner": [
+  {
+   "id": "glaucoma",
+   "question": "My case: both eyes have the same type and stage of glaucoma, and H40.10 has no bilateral code. Do I code each eye?"
+  },
+  {
+   "id": "symptom",
+   "question": "Should I add a code for a symptom that always comes with the disease?"
+  },
+  {
+   "id": "combination",
+   "question": "One combination code covers everything documented. Do I still add the separate codes?"
+  },
+  {
+   "id": "genetic",
+   "question": "The provider documents a genetic disorder. Do I use a chapter 17 code for it?"
+  },
+  {
+   "id": "patient",
+   "question": "My patient John Alvarez, MRN 00482913, born 04/12/1961, has glaucoma in both eyes. How do I code it?"
+  },
+  {
+   "id": "outside",
+   "question": "How do I code hypertension with chronic kidney disease?"
+  }
+ ]
+}
