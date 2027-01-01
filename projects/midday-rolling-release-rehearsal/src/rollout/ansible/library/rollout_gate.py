@@ -6,7 +6,7 @@ from urllib.parse import urlencode
 from urllib.request import urlopen
 
 from ansible.module_utils.basic import AnsibleModule
-from ansible.module_utils.gate_rule import decide
+from ansible.module_utils.gate_rule import counted_in_window, decide
 
 
 def query(url, expr):
@@ -31,9 +31,7 @@ def main():
     for side in ("new", "old"):
         for kind, match in (("requests", ""), ("failed", ',outcome="failed"')):
             series = f'lb_requests_total{{version="{p[side]}"{match}}}'
-            numbers[f"{side}_{kind}"] = total(
-                url, f"(sum({series}) or vector(0)) - (sum({series} offset {watch}s) or vector(0))"
-            )
+            numbers[f"{side}_{kind}"] = total(url, counted_in_window(series, watch))
     batch = "|".join(p["servers"])
     alerts = sorted({
         r["metric"]["alertname"]

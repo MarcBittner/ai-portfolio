@@ -139,7 +139,7 @@ async function follow(path) {
   $("compared").hidden = true;
   try {
     const { run } = await api(path, chosen);
-    say("Running", "A real playbook is working through the servers. The buttons come back when it ends, in about a minute.");
+    say("Running", "A real playbook is working through the servers. The buttons come back when it ends, usually after one to two minutes.");
     $("stage").textContent = "Starting";
     for (;;) {
       await new Promise((resolve) => setTimeout(resolve, 600));

@@ -46,7 +46,7 @@ def visitor(key):
 def start(key, work):
     """Run `work(job)` in the background, unless another rehearsal is running."""
     if not busy.acquire(blocking=False):
-        raise HTTPException(409, "Another rehearsal is running. Try again in about a minute.")
+        raise HTTPException(409, "Another rehearsal is running. Try again in a few minutes.")
     job = {"owner": key, "done": False, "run": None, "prefix": "", "body": {}}
     run_id = secrets.token_urlsafe(9)
     runs[run_id] = job

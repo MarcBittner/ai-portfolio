@@ -25,7 +25,7 @@ The servers, visitors and faults are made up.
 3. Choose **Nothing is wrong** and press **Roll out**: **Yes. All 8 servers run 2.4**. Press it again: **Nothing changed**.
 4. Choose **Memory slowly grows**, set **Watch each batch for** to **3 s** and press **Roll out**. It ships, then the memory alert fires. With **15 s** it stops at batch 1.
 
-A run takes about a minute. **Take the tour** guides you in four steps.
+A run takes one to two minutes. **Take the tour** guides you in four steps.
 
 ## What it does
 
@@ -102,7 +102,7 @@ Then open http://localhost:8080.
 ## Technical details
 
 - **Privacy:** the browser keeps a random id so your fleet stays yours. The server holds it in memory until a restart.
-- **Limits:** one rehearsal runs at a time for all visitors. A playbook run is stopped after 150 s. Highest memory measured, file cache included: 250 MB of 256 MB, on one CPU.
+- **Limits:** one rehearsal runs at a time for all visitors. A playbook run is stopped after 420 s. Highest memory measured, file cache included: 250 MB of 256 MB, on one CPU.
 - **Data:** all traffic and faults are made up, at 160 requests a second.
 - **Tests:** real runs cover each fault, draining, the minimum of 4 serving, rollback, a broken-off run and running twice.
 - **Assumptions:** releases are files on a server, and old and new can serve side by side.

@@ -26,7 +26,7 @@ MINIMUM = 4
 LEAST = 80
 WARMUP = 3
 AFTER = 6
-TIME_LIMIT = 150
+TIME_LIMIT = 420
 WITHOUT_THE_SETTING = ("web5", "web6")
 
 FAULTS = {
@@ -221,8 +221,8 @@ class Run:
         failed = sum(e["status"] >= 500 for e in log)
         time.sleep(1.2)
         counted = {
-            "requests": prometheus.total("sum(lb_requests_total)"),
-            "failed": prometheus.total('sum(lb_requests_total{outcome="failed"}) or vector(0)'),
+            "requests": prometheus.total("sum(last_over_time(lb_requests_total[10s]))"),
+            "failed": prometheus.total('sum(last_over_time(lb_requests_total{outcome="failed"}[10s])) or vector(0)'),
         }
         self.serving_low = min(n for _, n in balancer.samples)
         result = {
