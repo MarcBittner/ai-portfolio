@@ -58,10 +58,13 @@
 <body>
 <main>
   <h1>Why is this server certificate refused?</h1>
-  <p>A certificate is a server's ID card, signed by an issuer. It is refused when the chain of
-     signatures up to an issuer your computer trusts (the root) has a fault.</p>
-  <p><b>In:</b> a sample, or your own public certificates. <b>Out:</b> the broken link, drawn, and the
-     command that repairs it. <code>openssl</code>, a free certificate tool, does the check.</p>
+  <p>For whoever has to fix that server. A certificate is its ID card. An issuer signs it, another
+     signs the issuer's (the <i>middle certificate</i>), up to one your computer already trusts (the
+     <i>root</i>). One fault in that chain and it is refused.</p>
+  <p><b>In:</b> a sample, or your own public certificates pasted as text (choose “My own” in the list;
+     never the secret key).
+     <b>Out:</b> the broken link, drawn, and the command to run on your server to repair it. This
+     site's server does the check with <code>openssl</code>, a free certificate tool.</p>
 
   <form class="card" id="form">
     <label for="pick">Certificates to check</label>
@@ -71,7 +74,7 @@
       <option value="wrong-name">Sample: wrong server name</option>
       <option value="not-for-servers">Sample: not for servers</option>
       <option value="withdrawn">Sample: it was withdrawn</option>
-      <option value="own">My own: paste certificates</option>
+      <option value="own">My own: paste certificate text</option>
     </select>
     <div id="own" hidden>
       <div class="row"><label for="pem">Public certificates (PEM text, server first or any order)</label>
@@ -85,15 +88,15 @@
     </div>
     <div class="row">
       <button class="main" id="go">Check the chain</button>
-      <button type="button" class="link" id="starttour">4-step tour</button>
+      <button type="button" class="link" id="starttour">Take the 4-step tour</button>
     </div>
   </form>
 
   <div id="result" aria-live="polite"></div>
 
   <div class="row soft" style="margin-top:24px">
-    <button type="button" id="reset">Reset sample data</button>
-    <span>Sample names are made up. Path rules:
+    <button type="button" id="reset">Start over</button>
+    <span>The samples are made up. The public internet rules for following a chain:
       <a href="https://www.rfc-editor.org/rfc/rfc5280#section-6">RFC 5280, section 6</a>.</span>
   </div>
 </main>
@@ -265,7 +268,7 @@ const STEPS = [
    "Next", async () => {}],
   ["Step 3 of 4. Apply the repair. The same check runs again on the repaired files.", "Apply the repair",
    async () => { await check({ repaired: true }); }],
-  ["Step 4 of 4. It passes. For your own server, choose “My own: paste certificates” in the list.",
+  ["Step 4 of 4. It passes. For your own server, choose “My own: paste certificate text” in the list.",
    "Close the tour", async () => { closeTour(); }],
 ];
 const LIT = ["go", "chaincard", "fixcard", "pick"];

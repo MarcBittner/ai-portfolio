@@ -20,7 +20,7 @@ The sample certificates, authorities and server names are made up. They are real
 1. Leave **Sample: no middle certificate** selected and press **Check the chain**. The chain is drawn from server to root, with a red box where `Example Issuing CA` is missing. `openssl` reports error 20.
 2. Press **Apply the repair and check again**. The same check runs with the middle certificate sent along, and the page reads **Passes**.
 3. Choose **Sample: wrong server name** and press **Check the chain**. The repair lists the commands for a new request, with `openssl` and with `certreq`.
-4. Choose **My own: paste certificates**, press **Fill the box with made-up certificates**, then **Check the chain**. Error 19 says the private root is not trusted. Press **Trust this root and check again**.
+4. Choose **My own: paste certificate text**, press **Fill the box with made-up certificates**, then **Check the chain**. Error 19 says the private root is not trusted. Press **Trust this root and check again**.
 
 ## What it does
 
@@ -31,7 +31,7 @@ The sample certificates, authorities and server names are made up. They are real
 | Chain | Server to root, with the link `openssl` stopped at marked |
 | Message | What `openssl` printed, the command that ran, and one plain sentence |
 | Repair | Commands for `openssl` and for Microsoft's certificate service (AD CS) |
-| 4-step tour, Reset sample data | Walks through the first sample, or brings back the first visit |
+| 4-step tour, Start over | Walks through the first sample, or brings back the first visit |
 
 ## Why it is built this way
 
