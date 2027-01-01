@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Where should this data flow run?</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>Two platforms: where should this data flow run?</h1>
+    <p>A made-up pump maker sends data to partners through an older and a newer integration platform.
+      Pick one flow: get where it belongs, why, and a test run on both.</p>
+    <nav>
+      <button class="link" id="tour-start">Show me (4 steps)</button>
+      <button class="link" id="reset">Reset sample data</button>
+    </nav>
+  </header>
+
+  <aside id="tour" hidden>
+    <span id="tour-text" role="status"></span>
+    <button id="tour-next">Next</button>
+  </aside>
+
+  <main>
+    <section class="card" id="first">
+      <div class="inputs">
+        <label class="wide">Flow (one kind of data that moves)
+          <select id="flow"></select>
+        </label>
+        <dl>
+          <dt>Format</dt><dd id="format"></dd>
+          <dt>Other end</dt><dd id="partner"></dd>
+          <dt><label for="protocol">Connects by</label></dt><dd><select id="protocol"></select></dd>
+          <dt><label for="answer">Answer due</label></dt><dd><select id="answer"></select></dd>
+          <dt><label for="size">Size</label></dt><dd><select id="size"></select></dd>
+          <dt>Changes</dt><dd id="change"></dd>
+        </dl>
+      </div>
+      <div class="output">
+        <p id="verdict" role="status">Loading…</p>
+        <ul id="rules"></ul>
+        <p id="changed" hidden></p>
+        <button class="primary" id="run">Run it on both</button>
+        <p class="small">Both engines are small stand-ins written for this demo; no IBM product (Sterling or
+          webMethods) runs here. All data is made up.</p>
+      </div>
+    </section>
+
+    <p id="error" role="alert" hidden></p>
+
+    <section class="card" id="result" hidden>
+      <h2>The same day of messages on both</h2>
+      <p id="summary"></p>
+      <div id="differences"></div>
+      <div id="decision" hidden>
+        <p>The old flow renames the unit CA (a case) to EA (one piece) and leaves the number as it is,
+          so 5 cases arrive as 5 pieces. Should the newer platform do the same?</p>
+        <div class="row">
+          <button id="keep">Keep the habit</button>
+          <button id="correct">Correct it</button>
+        </div>
+        <p id="written" hidden></p>
+      </div>
+      <div class="row">
+        <button class="primary" id="move">Move it over</button>
+        <span id="blocked"></span>
+      </div>
+    </section>
+
+    <section class="card" id="moving" hidden>
+      <h2>Moving, one partner at a time</h2>
+      <p id="partners"></p>
+      <p id="counts"></p>
+      <div id="held" hidden>
+        <p id="held-why"></p>
+        <button class="primary" id="repair">Repair and send again</button>
+      </div>
+      <div class="scroll"><table id="messages"></table></div>
+      <ol id="log"></ol>
+      <button id="back" hidden>Switch back to the older platform</button>
+    </section>
+
+    <section class="card" id="sight" hidden>
+      <h2>Follow one order across both</h2>
+      <form id="search" class="row">
+        <label>Order or document number <input id="query" maxlength="40" autocomplete="off"></label>
+        <button>Find</button>
+      </form>
+      <p id="now"></p>
+      <div class="scroll"><table id="steps"></table></div>
+    </section>
+
+    <section class="card">
+      <h2>What moves next</h2>
+      <p class="small">All six flows run on the older platform today. The same rules sort them, and your changes
+        count.</p>
+      <div id="roadmap"></div>
+      <details>
+        <summary>All the rules</summary>
+        <ul id="all-rules"></ul>
+        <p class="small">If one rule says move and another says stay, a person decides.</p>
+      </details>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

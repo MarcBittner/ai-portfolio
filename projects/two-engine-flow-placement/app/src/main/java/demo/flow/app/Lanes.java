@@ -22,11 +22,16 @@ public final class Lanes {
         private boolean busy;
     }
 
-    private final Router router;
+    private volatile Router router;
     private final Map<String, Lane> lanes = new ConcurrentHashMap<>();
 
     public Lanes(Router router) {
         this.router = router;
+    }
+
+    /** The queues outlive the router: one started again takes them up. */
+    public void resume(Router restarted) {
+        this.router = restarted;
     }
 
     private Lane lane(String partner) {

@@ -105,6 +105,8 @@ public final class Router {
     /** A corrected message finishes on the platform the faulty one began on. */
     void claimAs(Inbound message, Side side) {
         claim(message, side);
+        trace.add(message.messageId(), documentNumber(message), side, "This is the corrected file",
+                "waiting on the " + name(side) + " platform", "nobody");
     }
 
     private synchronized Claim claim(Inbound message, Side side) {
@@ -176,8 +178,9 @@ public final class Router {
         try {
             output = engines.get(side).run(job(message, keepUnitHabit));
         } catch (Stopped stopped) {
-            String who = message.flow().equals("ship") || message.flow().equals("invoices") ? "your team"
-                    : "the partner";
+            // Orders and inquiries come from the partner; the rest is sent from our own records.
+            String who = message.flow().equals("orders") || message.flow().equals("price") ? "the partner"
+                    : "your team";
             return reject(message, number, side, "Stopped: " + stopped.getMessage(), stopped.getMessage(), who);
         }
         if (deliver(new Delivery(message.messageId(), number, message.partner(), side, output))) {

@@ -21,9 +21,9 @@ public record Facts(Format format, Protocol protocol, Answer answer, long bytes,
     }
 
     public enum Protocol {
-        AS2("AS2 (signed delivery over the web)"),
-        API("API (their program calls ours)"),
-        SFTP("SFTP (files dropped in a folder)");
+        AS2("AS2 (signed web delivery)"),
+        API("API (program to program)"),
+        SFTP("SFTP (file drop folder)");
 
         public final String label;
 

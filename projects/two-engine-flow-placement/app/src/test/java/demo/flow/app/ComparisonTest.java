@@ -72,7 +72,7 @@ class ComparisonTest {
         assertTrue(Runtime.getRuntime().maxMemory() < 200 * Facts.MB);
         Router router = Engines.router(dir, new Switchboard());
         Inbound large = new Inbound("drawing-large", "SUPPLIER", "drawings",
-                "drawing number=DWG-9\nbytes=" + 200 * Facts.MB + "\n");
+                "drawing number=DWG-9\nrevision=B\nbytes=" + 200 * Facts.MB + "\n");
         for (Side side : Side.values()) {
             String out = Engines.in(dir.resolve(side.name())).get(side).run(router.job(large, false));
             assertTrue(out.contains("bytes=" + 200 * Facts.MB), out);

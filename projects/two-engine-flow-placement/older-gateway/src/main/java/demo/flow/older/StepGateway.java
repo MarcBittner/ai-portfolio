@@ -35,6 +35,7 @@ import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import org.w3c.dom.Element;
+import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 
@@ -49,7 +50,25 @@ public final class StepGateway implements Engine {
     private final Path waiting;
     private final AtomicLong control = new AtomicLong(100_000_000);
     private final AtomicLong arrivals = new AtomicLong();
-    private final Map<String, List<Element>> flows = new HashMap<>();
+    private final Map<String, List<Step>> flows = new HashMap<>();
+
+    /** One step as read from the XML. Several messages share it, which a DOM node does not allow. */
+    private record Step(String tag, Map<String, String> attributes, List<Step> steps) {
+
+        static Step of(Element element) {
+            Map<String, String> attributes = new HashMap<>();
+            NamedNodeMap found = element.getAttributes();
+            for (int i = 0; i < found.getLength(); i++) {
+                attributes.put(found.item(i).getNodeName(), found.item(i).getNodeValue());
+            }
+            return new Step(element.getTagName(), Map.copyOf(attributes),
+                    children(element).stream().map(Step::of).toList());
+        }
+
+        String get(String name) {
+            return attributes.getOrDefault(name, "");
+        }
+    }
 
     public StepGateway(Path waiting) {
         this.waiting = waiting;
@@ -63,12 +82,12 @@ public final class StepGateway implements Engine {
         }
     }
 
-    private static List<Element> load(String name) {
+    private static List<Step> load(String name) {
         try (InputStream xml = StepGateway.class.getResourceAsStream("/older/" + name + ".xml")) {
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
             factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
             factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
-            return children(factory.newDocumentBuilder().parse(xml).getDocumentElement());
+            return Step.of(factory.newDocumentBuilder().parse(xml).getDocumentElement()).steps();
         } catch (IOException | SAXException | ParserConfigurationException error) {
             throw new IllegalStateException("Flow " + name + " cannot be read", error);
         }
@@ -98,13 +117,13 @@ public final class StepGateway implements Engine {
 
     @Override
     public String run(Job job) {
-        List<Element> steps = flows.get(job.flow());
+        List<Step> steps = flows.get(job.flow());
         Path file = waiting.resolve("message-" + arrivals.incrementAndGet());
         try {
             Files.writeString(file, job.document());
             State state = new State();
             state.text = Files.readString(file);
-            for (Element step : steps) {
+            for (Step step : steps) {
                 run(step, state, job);
             }
             return state.result;
@@ -115,13 +134,13 @@ public final class StepGateway implements Engine {
         }
     }
 
-    private void run(Element step, State state, Job job) throws IOException {
-        switch (step.getAttribute("type")) {
+    private void run(Step step, State state, Job job) throws IOException {
+        switch (step.get("type")) {
             case "read-x12" -> {
                 Received received = X12.read(state.text);
                 Transaction set = received.interchange().sets().get(0);
-                if (!set.type().equals(step.getAttribute("set"))) {
-                    throw new Stopped("This flow takes " + step.getAttribute("set") + ", not " + set.type() + ".");
+                if (!set.type().equals(step.get("set"))) {
+                    throw new Stopped("This flow takes " + step.get("set") + ", not " + set.type() + ".");
                 }
                 state.read = set.body();
             }
@@ -130,19 +149,19 @@ public final class StepGateway implements Engine {
                 state.partner = state.record.getOrDefault("partner", "");
             }
             case "value" -> {
-                String[] from = step.getAttribute("from").split("\\.");
+                String[] from = step.get("from").split("\\.");
                 String value = state.read.stream().filter(segment -> segment.id().equals(from[0])).findFirst()
                         .map(segment -> segment.get(Integer.parseInt(from[1]))).orElse("");
-                state.out.put(step.getAttribute("to"), value);
+                state.out.put(step.get("to"), value);
             }
             case "each" -> {
                 int line = 0;
                 for (Segment segment : state.read) {
-                    if (segment.id().equals(step.getAttribute("segment"))) {
+                    if (segment.id().equals(step.get("segment"))) {
                         line++;
-                        for (Element value : children(step)) {
-                            state.out.put("line " + line + " " + value.getAttribute("to"),
-                                    segment.get(Integer.parseInt(value.getAttribute("from"))));
+                        for (Step value : step.steps()) {
+                            state.out.put("line " + line + " " + value.get("to"),
+                                    segment.get(Integer.parseInt(value.get("from"))));
                         }
                     }
                 }
@@ -151,19 +170,19 @@ public final class StepGateway implements Engine {
                 }
             }
             case "require" -> {
-                String name = step.getAttribute("field");
+                String name = step.get("field");
                 String value = state.out.getOrDefault(name, state.record.getOrDefault(name, ""));
                 if (value.isEmpty()) {
                     throw new Stopped("The " + name + " is missing.");
                 }
             }
             case "recode" -> state.out.replaceAll((name, value) ->
-                    name.endsWith(step.getAttribute("field")) && value.equals(step.getAttribute("from"))
-                            ? step.getAttribute("to") : value);
-            case "stamp" -> state.out.put(step.getAttribute("field"), Instant.now().toString());
-            case "number" -> state.out.put(step.getAttribute("field"), Long.toString(control.incrementAndGet()));
-            case "copy" -> state.out.put(step.getAttribute("field"),
-                    state.record.getOrDefault(step.getAttribute("field"), ""));
+                    name.endsWith(step.get("field")) && value.equals(step.get("from"))
+                            ? step.get("to") : value);
+            case "stamp" -> state.out.put(step.get("field"), Instant.now().toString());
+            case "number" -> state.out.put(step.get("field"), Long.toString(control.incrementAndGet()));
+            case "copy" -> state.out.put(step.get("field"),
+                    state.record.getOrDefault(step.get("field"), ""));
             case "price-lookup" -> {
                 Catalog.Item item = Catalog.item(state.record.get("part number"));
                 state.out.put("unit", item.unit());
@@ -173,7 +192,7 @@ public final class StepGateway implements Engine {
             case "segment" -> state.segments.add(fill(step, state.record, 0));
             case "each-line" -> {
                 for (int line = 1; state.record.containsKey("line " + line + " part number"); line++) {
-                    for (Element template : children(step)) {
+                    for (Step template : step.steps()) {
                         state.segments.add(fill(template, state.record, line));
                     }
                 }
@@ -184,7 +203,7 @@ public final class StepGateway implements Engine {
                     total = total.add(new BigDecimal(state.record.get("line " + line + " price"))
                             .multiply(new BigDecimal(state.record.get("line " + line + " quantity"))));
                 }
-                state.segments.add(Segment.of(step.getAttribute("segment"), total.movePointRight(2)
+                state.segments.add(Segment.of(step.get("segment"), total.movePointRight(2)
                         .toBigIntegerExact().toString()));
             }
             case "write-x12" -> {
@@ -193,11 +212,11 @@ public final class StepGateway implements Engine {
                 String date = now.toString().substring(2, 10).replace("-", "");
                 String time = now.toString().substring(11, 16).replace(":", "");
                 state.result = X12.write(new Interchange("MAKER", state.partner, date, time,
-                        Long.toString(number), step.getAttribute("group"), Long.toString(number),
-                        List.of(new Transaction(step.getAttribute("set"), "0001", state.segments))));
+                        Long.toString(number), step.get("group"), Long.toString(number),
+                        List.of(new Transaction(step.get("set"), "0001", state.segments))));
             }
             case "write-csv" -> {
-                String[] columns = step.getAttribute("columns").split("\\|");
+                String[] columns = step.get("columns").split("\\|");
                 StringBuilder csv = new StringBuilder(String.join(",", columns)).append('\n');
                 for (int line = 1; state.record.containsKey("line " + line + " " + columns[0]); line++) {
                     List<String> row = new ArrayList<>();
@@ -210,7 +229,7 @@ public final class StepGateway implements Engine {
             }
             case "pass-file" -> passFile(state, job);
             case "write-record" -> state.result = Records.format(state.out);
-            default -> throw new IllegalStateException("Unknown step " + step.getAttribute("type"));
+            default -> throw new IllegalStateException("Unknown step " + step.get("type"));
         }
     }
 
@@ -232,9 +251,9 @@ public final class StepGateway implements Engine {
         }
     }
 
-    private static Segment fill(Element template, Map<String, String> record, int line) {
+    private static Segment fill(Step template, Map<String, String> record, int line) {
         List<String> elements = new ArrayList<>();
-        for (String part : template.getAttribute("elements").split("\\|", -1)) {
+        for (String part : template.get("elements").split("\\|", -1)) {
             Matcher matcher = NAME.matcher(part);
             elements.add(matcher.replaceAll(match -> {
                 String name = match.group(1);
@@ -243,6 +262,6 @@ public final class StepGateway implements Engine {
                 return Matcher.quoteReplacement(value);
             }));
         }
-        return new Segment(template.getAttribute("id"), elements);
+        return new Segment(template.get("id"), elements);
     }
 }

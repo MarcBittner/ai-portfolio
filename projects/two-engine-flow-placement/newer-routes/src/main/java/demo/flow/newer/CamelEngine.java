@@ -212,8 +212,10 @@ public final class CamelEngine implements Engine, AutoCloseable {
     }
 
     private void stock(Exchange exchange) {
+        Map<String, String> record = Records.parse(job(exchange).document());
+        require(record, "counted at");
         StringBuilder csv = new StringBuilder("part number,on hand,unit\n");
-        for (Map<String, String> line : lines(Records.parse(job(exchange).document()))) {
+        for (Map<String, String> line : lines(record)) {
             csv.append(line.get("part number")).append(',').append(line.get("on hand")).append(',')
                     .append(line.get("unit")).append('\n');
         }
@@ -222,6 +224,8 @@ public final class CamelEngine implements Engine, AutoCloseable {
 
     private void drawing(Exchange exchange) throws IOException, NoSuchAlgorithmException {
         Job job = job(exchange);
+        Map<String, String> record = Records.parse(job.document());
+        require(record, "revision");
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
         long bytes;
         try (InputStream in = new DigestInputStream(job.file().get(), digest)) {
@@ -230,7 +234,7 @@ public final class CamelEngine implements Engine, AutoCloseable {
         Map<String, String> out = new LinkedHashMap<>();
         out.put("bytes", Long.toString(bytes));
         out.put("sha-256", HexFormat.of().formatHex(digest.digest()));
-        out.put("drawing number", Records.parse(job.document()).getOrDefault("drawing number", ""));
+        out.put("drawing number", record.getOrDefault("drawing number", ""));
         exchange.getMessage().setBody(Records.format(out));
     }
 }

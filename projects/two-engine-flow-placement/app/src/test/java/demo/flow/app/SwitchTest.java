@@ -10,6 +10,8 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -29,10 +31,11 @@ class SwitchTest {
         AtomicInteger offered = new AtomicInteger();
         Map<String, Side> assigned = new HashMap<>();
         List<Thread> workers = new ArrayList<>();
+        Queue<Throwable> failures = new ConcurrentLinkedQueue<>();
         for (String partner : PARTNERS) {
             // Two workers a lane, so that a lane which let them overtake would be caught.
             for (int i = 0; i < 2; i++) {
-                workers.add(Thread.ofPlatform().start(() -> {
+                workers.add(Thread.ofPlatform().uncaughtExceptionHandler((t, e) -> failures.add(e)).start(() -> {
                     while (offered.get() < 2000 || lanes.waiting(partner) > 0) {
                         if (!lanes.step(partner)) {
                             Thread.onSpinWait();
@@ -57,6 +60,7 @@ class SwitchTest {
             worker.join(120_000);
         }
 
+        assertEquals(List.of(), List.copyOf(failures), "no message failed on its way");
         List<Router.Delivery> delivered = router.deliveries();
         assertEquals(2000, delivered.size());
         assertEquals(2000, new HashSet<>(delivered.stream().map(Router.Delivery::messageId).toList()).size());

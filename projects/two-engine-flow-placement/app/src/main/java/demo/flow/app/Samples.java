@@ -78,6 +78,7 @@ public final class Samples {
             case STOCK -> {
                 number = "STK-" + (1000 + n);
                 record.put("report number", number);
+                record.put("counted at", String.format("%02d:%02d", (n - 1) % 288 / 12, (n - 1) % 12 * 5));
                 for (int i = 1; i <= PARTS.length; i++) {
                     record.put("line " + i + " part number", PARTS[i - 1]);
                     record.put("line " + i + " on hand", Integer.toString((n * 7 + i * 31) % 500));
@@ -87,6 +88,7 @@ public final class Samples {
             default -> {
                 number = "DWG-" + (400 + n);
                 record.put("drawing number", number);
+                record.put("revision", "B");
                 record.put("bytes", Long.toString(flow.facts.bytes()));
             }
         }
