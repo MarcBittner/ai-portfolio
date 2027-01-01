@@ -88,13 +88,15 @@ def present(results: dict, night: str, way: str) -> dict:
 
 def record(results: dict, night: str, way: str) -> dict:
     """What an auditor reads: who asked, when, every version looked at and each check on it."""
-    date = next(n["date"] for n in results["meta"]["nights"] if n["id"] == night)
+    tonight = next(n for n in results["meta"]["nights"] if n["id"] == night)
+    date = tonight["date"]
     return {
         "asked_by": "On-call platform engineer (this demo has no sign-in)",
         "asked_at": dt.datetime.now(dt.UTC).strftime("%Y-%m-%d %H:%M:%S UTC"),
         "night": date,
         "goes_back": results["meta"]["ways"][way],
         "library": results["library"],
+        "feed_changes": tonight["changes"],
         "versions": [
             {k: c[k] for k in ("version", "released", "passed", "approved_by", "approved_on", "checks")}
             for c in results["answers"][night][way]["looked"]

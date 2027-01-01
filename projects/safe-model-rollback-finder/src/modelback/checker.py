@@ -187,7 +187,7 @@ def check(reg: Registry, night: str, way: str, version: int, stored=None, explai
         got, error = _score(model, release, world.feed(records, world.changes_on(date)), image)
         loads = got is not None
         record("loads", "MLflow loads it and accepts the inputs", "pass" if loads else "fail",
-               f"feature code of {release}" if loads else error, features.fingerprint(release))
+               f"feature code release {release}" if loads else error, features.fingerprint(release))
         if loads:
             differs = np.abs(got - risks) > world.TOLERANCE
             mismatches = int(differs.sum())

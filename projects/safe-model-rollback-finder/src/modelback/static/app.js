@@ -33,7 +33,9 @@ function showRecord(record) {
   body.replaceChildren(
     el("p", `Asked by: ${record.asked_by}. When: ${record.asked_at}.`),
     el("p", `Night of ${day(record.night)}. Goes back: ${record.goes_back.toLowerCase()}. ` +
-      `MLflow ${record.library.mlflow}, scikit-learn ${record.library.scikit_learn}.`));
+      `MLflow ${record.library.mlflow}, scikit-learn ${record.library.scikit_learn}.`),
+    el("h3", "What the data feed has changed since version 1"),
+    table(["Since", "Change"], record.feed_changes.map((c) => [day(c.date), c.text])));
   record.versions.forEach((v) => {
     body.append(el("h3", `Version ${v.version}: ${v.passed ? "allowed" : "passed over"}`),
       el("p", `Released ${day(v.released)}. Approved by: ${v.approved_by}, ${day(v.approved_on)}.`, "small"),

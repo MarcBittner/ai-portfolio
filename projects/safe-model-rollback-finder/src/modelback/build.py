@@ -12,8 +12,8 @@ from pathlib import Path
 from . import world
 
 SRC = Path(__file__).resolve().parents[1]
-OLD_PINS = [f"scikit-learn=={world.OLD_SKLEARN}", "mlflow-skinny==3.19.0", "sqlalchemy", "alembic",
-            "numpy<2.3", "pandas<3", "scipy<1.16"]
+OLD_PINS = [f"scikit-learn=={world.OLD_SKLEARN}", "mlflow-skinny==3.19.0", "sqlalchemy==2.1.10", "alembic==1.20.1",
+            "numpy==2.2.6", "pandas==2.3.3", "scipy==1.15.3"]
 
 
 def old_python(workdir: Path) -> str:
@@ -32,6 +32,8 @@ def old_python(workdir: Path) -> str:
 
 
 def registry(workdir: Path) -> None:
+    if workdir.exists() and any(workdir.iterdir()) and not (workdir / "registry.db").exists():
+        raise SystemExit(f"{workdir} holds other files; name an empty folder")
     shutil.rmtree(workdir, ignore_errors=True)
     workdir.mkdir(parents=True)
     env = {**os.environ, "PYTHONPATH": str(SRC)}
@@ -49,7 +51,13 @@ def main(argv: list[str]) -> None:
     workdir = Path(argv[0] if argv else ".build")
     started = time.monotonic()
     registry(workdir)
-    count.write(workdir)
+    results = count.write(workdir)
+    for key, value in results["count"].items():
+        if key != "through":
+            print(f"{key.replace('_', ' ')}: {value}")
+    for row in results["sizes"]:
+        print(f"{row['size']} stored records: {row['lets_through_wrongly']} let through wrongly, "
+              f"{row['kilobytes_per_version']} kB per version")
     print(f"done in {time.monotonic() - started:.0f} s")
 
 
