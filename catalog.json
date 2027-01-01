@@ -12018,5 +12018,10 @@
     "name": "study-entry-rule-line-finder",
     "tag": "Who could join this study? 60 made-up patient records against 8 entry rules, with the dated record line behind each answer.",
     "url": "https://study-entry-rule-line-finder.demo.tanglement.ai"
+  },
+  {
+    "name": "slow-portal-incident-check",
+    "tag": "Financial advisors say the client portal is slow. Is it an incident, whose is it, and may a release go out tonight?",
+    "url": "https://slow-portal-incident-check.demo.tanglement.ai"
   }
 ]

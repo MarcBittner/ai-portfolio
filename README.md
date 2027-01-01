@@ -6,7 +6,7 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 2568](https://img.shields.io/badge/projects-2568-blueviolet)](#live-demos)
+[![Projects: 2615](https://img.shields.io/badge/projects-2615-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
 source-available (proprietary). 906 demos run as **[live demos](#live-demos)**;
@@ -182,7 +182,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 2397 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 2402 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -2592,6 +2592,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 2391 | **stalled-order-money-finder** | A supplier of medical goods sent to people at home loses orders between the first call and the second shipment. | FastAPI · UI · LLM | [open ↗](https://stalled-order-money-finder.demo.tanglement.ai) | [README](projects/stalled-order-money-finder/README.md) |
 | 2392 | **did-every-reading-arrive** | A truck was out of radio range. Did every reading reach the database, once? | FastAPI · UI · PostgreSQL | [open ↗](https://did-every-reading-arrive.demo.tanglement.ai) | [README](projects/did-every-reading-arrive/README.md) |
 | 2393 | **study-entry-rule-line-finder** | Who could join this study? 60 made-up patient records against 8 entry rules, with the dated record line behind each answer. | FastAPI · UI · Claude (recorded) | [open ↗](https://study-entry-rule-line-finder.demo.tanglement.ai) | [README](projects/study-entry-rule-line-finder/README.md) |
+| 2394 | **slow-portal-incident-check** | Financial advisors say the client portal is slow. Is it an incident, whose is it, and may a release go out tonight? | FastAPI · UI | [open ↗](https://slow-portal-incident-check.demo.tanglement.ai) | [README](projects/slow-portal-incident-check/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
