@@ -1,4 +1,5 @@
 import json
+import sys
 from datetime import date, datetime, timezone
 from functools import cache
 from pathlib import Path
@@ -214,3 +215,10 @@ def test_the_leavers_accounts_in_the_answers_are_all_named_or_asked():
 def test_no_code_of_the_app_reads_the_right_answers():
     for path in (ROOT / "src").rglob("*.py"):
         assert "answers" not in path.read_text(), path
+
+
+def test_the_figures_on_the_page_are_the_ones_a_fresh_count_gives():
+    sys.path.insert(0, str(ROOT / "tools"))
+    import score
+
+    assert json.loads(score.OUT.read_text()) == score.score()

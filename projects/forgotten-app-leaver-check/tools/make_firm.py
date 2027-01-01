@@ -258,6 +258,7 @@ def write(firm: Firm, data: Path, setup: dict) -> dict:
     charges = []
     for app, text in CARD_TEXT.items():
         _, _, price, plan = APPS[app]
+        text = setup.get("card_text", {}).get(app, text)
         if price is None:
             continue
         seats = max(1, len(firm.accounts[app]))

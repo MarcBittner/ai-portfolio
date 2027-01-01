@@ -104,7 +104,76 @@ def firm_a(firm, k):
         firm.leaver_apps(firm.leaver(first_name, last_name, office, day), USUAL + extra)
 
 
+def firm_b(firm, k):
+    """Written after the rules, and not used to change them. Some cases should beat them."""
+    day = date(2026, 10, 9)
+    ada = firm.leaver("Elizabeth", "Fontaine", "Calgary", day)
+    firm.leaver_apps(ada, USUAL)
+    # A nickname and a private address HR does not hold.
+    firm.account("Sketchwire", ada, state="active", email="lizzie.f@mail.example", name="Liz Fontaine", number="",
+                 result="open", case="nickname")
+    firm.account("Mailsprout", ada, state="active", email="lizzie.f@mail.example", name="Liz Fontaine",
+                 result="open", case="nickname")
+
+    omar = firm.leaver("Omar", "Haddad", "Denver", date(2026, 10, 23))
+    firm.leaver_apps(omar, USUAL)
+    # An app Finance pays for under a descriptor no rule knows.
+    firm.account("Screenreel", omar, state="active", result="open", case="unknown descriptor")
+
+    lucia = firm.leaver("Lucia", "Ferreira", "Denver", date(2026, 11, 13))
+    firm.leaver_apps(lucia, USUAL)
+    firm.account("Signflow", lucia, state="active", name="L. Ferreira", email="", result="open", case="initial only")
+
+    # The successor got the address and HR did not write it down.
+    dev = firm.leaver("Devraj", "Kamat", "Pune", date(2026, 11, 20))
+    firm.leaver_apps(dev, USUAL)
+    heir = firm.person("Payal", "Bhat", "Pune", start=date(2026, 11, 23))
+    firm.account("Design Board", heir, state="active", email=dev["work"], number="", case="handover not recorded")
+
+    noel = firm.leaver("Noel", "Baptiste", "Calgary", date(2026, 11, 6), former="noel.marchand@example.com")
+    firm.leaver_apps(noel, USUAL)
+    firm.account("Vaultling", noel, state="active", email="noel.marchand@example.com", result="open", case="renamed")
+
+    hana_day = date(2026, 12, 4)
+    hana = firm.leaver("Hana", "Suzuki", "Denver", hana_day,
+                       told=k.utc(k.local(hana_day + timedelta(days=4), 9, 0, "Denver")))
+    _late(firm, k, hana, USUAL + ["Forgeyard"], k.local(date(2026, 12, 8), 10, 0, "Denver"), "told late")
+
+    ravi = firm.leaver("Ravi", "Bendre", "Pune", date(2026, 12, 11))
+    firm.leaver_apps(ravi, USUAL)
+    _late(firm, k, ravi, ["Spendnest"], k.local(date(2026, 12, 12), 1, 5, "Pune"), "after midnight")
+    firm.account("Seat Planner", ravi, state="active", result="open", case="stale list")
+
+    # A working person with a leaver's name, in an app that knows only names.
+    gone = firm.leaver("Chris", "Lowell", "Denver", date(2026, 12, 18))
+    firm.leaver_apps(gone, USUAL)
+    stays = firm.person("Chris", "Lowell", "Calgary", work="chris.lowell2@example.com")
+    firm.account("Google Workspace", stays, state="active")
+    firm.account("Signflow", stays, state="active", email="", case="namesake at work")
+
+    wen = firm.leaver("Wen", "Zhao", "Calgary", date(2026, 12, 18))
+    firm.leaver_apps(wen, USUAL)
+    firm.account("Slotpick", wen, state="active", email=wen["personal"], number="", result="open", case="private")
+
+    plain = [("Brynn", "Okafor", "Denver", date(2026, 10, 2), ["Vidrooms"]),
+             ("Mateo", "Ruiz", "Denver", date(2026, 10, 16), ["Leadloom", "Pagecairn"]),
+             ("Sunil", "Gadre", "Pune", date(2026, 11, 27), ["Forgeyard", "Nimbusgate"]),
+             ("Ingrid", "Solberg", "Calgary", date(2026, 12, 23), ["Chartdeck"]),
+             ("Tarun", "Oak", "Pune", date(2026, 12, 31), ["Sprintpin", "Pollsnap"])]
+    for first_name, last_name, office, day, extra in plain:
+        firm.leaver_apps(firm.leaver(first_name, last_name, office, day), USUAL + extra)
+
+
 SETUP = {
+    "b": {
+        "seed": 991, "working": 244, "testlab_users": 128, "plant": firm_b,
+        "no_list": ["Formhopper"], "cut_off": ["Testlab"], "stale": {"Seat Planner": "2026-12-02T09:00:00Z"},
+        "card_text": {"Screenreel": "SR MEDIA LLC 8841"},
+        "other_charges": [
+            (date(2026, 5, 4), "PRAIRIE CATERING", "310.00"),
+            (date(2026, 8, 19), "WEB SVCS *4471", "64.00"),
+        ],
+    },
     "a": {
         "seed": 20270104, "working": 247, "testlab_users": 131, "plant": firm_a,
         "no_list": ["Transcribly"], "cut_off": ["Testlab"], "stale": {"Uplight": "2026-11-18T09:00:00Z"},
