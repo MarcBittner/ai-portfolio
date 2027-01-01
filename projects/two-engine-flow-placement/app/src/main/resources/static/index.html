@@ -10,8 +10,9 @@
 <body>
   <header>
     <h1>Two platforms: where should this data flow run?</h1>
-    <p>A made-up pump maker sends data to partners through an older and a newer integration platform.
-      Pick one flow: get where it belongs, why, and a test run on both.</p>
+    <p>A made-up pump maker exchanges data with partners on two platforms (software that passes orders and
+      files between companies), an older and a newer one. Pick one kind of data: see where it belongs, why,
+      and test it on both.</p>
     <nav>
       <button class="link" id="tour-start">Show me (4 steps)</button>
       <button class="link" id="reset">Reset sample data</button>
@@ -35,7 +36,7 @@
           <dt><label for="protocol">Connects by</label></dt><dd><select id="protocol"></select></dd>
           <dt><label for="answer">Answer due</label></dt><dd><select id="answer"></select></dd>
           <dt><label for="size">Size</label></dt><dd><select id="size"></select></dd>
-          <dt>Changes</dt><dd id="change"></dd>
+          <dt>Gets edited</dt><dd id="change"></dd>
         </dl>
       </div>
       <div class="output">
@@ -43,8 +44,9 @@
         <ul id="rules"></ul>
         <p id="changed" hidden></p>
         <button class="primary" id="run">Run it on both</button>
-        <p class="small">Both engines are small stand-ins written for this demo; no IBM product (Sterling or
-          webMethods) runs here. All data is made up.</p>
+        <p class="small">Sends sample messages through both platforms and lists what comes out differently.</p>
+        <p class="small">Both platforms here are small stand-ins written for this demo; no IBM product
+          (Sterling or webMethods) runs here. All data is made up.</p>
       </div>
     </section>
 

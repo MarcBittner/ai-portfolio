@@ -67,7 +67,7 @@ function render() {
   $('rules').replaceChildren(...(verdict.rules.length ? verdict.rules.map(rule => {
     const li = el('li');
     li.append(el('b', 'Rule ' + rule.id + ' (' + rule.vote + '): '), rule.sentence + ' ',
-      el('span', 'Read: ' + rule.read + '.'));
+      el('span', 'Fact used: ' + rule.read + '.'));
     return li;
   }) : [el('li', 'No rule asks for a move.')]));
   $('changed').hidden = !verdict.changed;

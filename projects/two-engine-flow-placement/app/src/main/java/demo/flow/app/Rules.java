@@ -38,7 +38,7 @@ public final class Rules {
             new Rule("C", "The answer is due within minutes.", Kind.MOVE, ANSWER,
                     f -> f.answer() == Answer.MINUTES),
             new Rule("D", "It changes every month or more often, and someone needs it the same day.", Kind.MOVE,
-                    f -> "changes " + f.change().label,
+                    f -> "changes " + f.change().label + ", answer needed " + f.answer().label,
                     f -> f.change() == Change.MONTHLY && f.answer() != Answer.NEXT_DAY),
             new Rule("E", "A file of 10 MB or more should travel unopened, as a stream.", Kind.STAY,
                     f -> "size " + f.size(), f -> f.bytes() >= LARGE),
