@@ -14,7 +14,6 @@ SYSTEM = ("You are the maintenance assistant for a packing line. Answer the tech
           "in at most 80 words, as plain text. Give exact values with their units. If a passage carries a WARNING for "
           "this job, begin with it. If the passages do not answer the question, reply exactly: Not in the manual.")
 RECORDINGS = Path(__file__).parent / "recordings.json"
-RECORDED_MODEL = "claude-sonnet"
 
 
 def prompt(question: str, passages: list[dict]) -> str:

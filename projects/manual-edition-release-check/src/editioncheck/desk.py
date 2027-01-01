@@ -4,6 +4,7 @@ import json
 import os
 import shutil
 import sqlite3
+import sys
 import threading
 import time
 from contextlib import closing
@@ -14,6 +15,7 @@ from arro3.core import Array, DataType, Table
 from deltalake import DeltaTable, QueryBuilder, write_deltalake
 from mlflow.entities import Feedback
 from mlflow.genai.scorers import scorer
+from mlflow.tracking._tracking_service.utils import _artifact_repos_cache
 
 from . import checks, manual, rules, writer
 from .search import search
@@ -22,7 +24,7 @@ BASE = "packing-line-assistant"
 EXPERIMENT = "packing-line-assistant"
 CHAMPION = "champion"
 BUILD_SECONDS = 18.0
-MAX_BUILDS = 150  # the shared store then returns to its first state, so it cannot fill the disk
+MAX_BUILDS = 100  # the shared store then returns to its first state, so it cannot fill the disk
 EDITIONS = ("1", "2", "2-corrected")  # the order is the Delta table version
 HELD_RECIPE = {"edition": "2", "cut": "length", "keep_warnings": False, "top": 2}
 SEED = [{"edition": "1", "cut": "length", "keep_warnings": False, "top": k} for k in (4, 3, 2)] + [HELD_RECIPE]
@@ -35,6 +37,14 @@ def _copy_database(source: Path, target: Path) -> None:
     """SQLite's own backup: safe while MLflow holds the target open."""
     with closing(sqlite3.connect(source)) as a, closing(sqlite3.connect(target)) as b:
         a.backup(b)
+
+
+def _load_model(uri: str):
+    """MLflow imports the model's code as a new module on every load and keeps it; drop it again."""
+    model = mlflow.pyfunc.load_model(uri)
+    for name in [m for m in sys.modules if m.startswith("code_model_")]:
+        del sys.modules[name]
+    return model
 
 
 class Conflict(Exception):
@@ -182,7 +192,7 @@ class Desk:
         if version.source not in self._models:
             if len(self._models) >= 12:
                 self._models.pop(next(iter(self._models)))
-            self._models[version.source] = mlflow.pyfunc.load_model(uri or version.source)
+            self._models[version.source] = _load_model(uri or version.source)
         return self._models[version.source]
 
     # --- build and judge
@@ -208,7 +218,7 @@ class Desk:
                 "writer_model": writer.recordings().get("model") or "none",
                 "system_prompt": writer.SYSTEM[:500]})
             info = self._log_assistant(recipe, pages)
-            model = mlflow.pyfunc.load_model(info.model_uri)
+            model = _load_model(info.model_uri)
             deadline = time.monotonic() + BUILD_SECONDS
             seen: dict[str, dict] = {}
 
@@ -294,6 +304,8 @@ class Desk:
                                       "error": f"The build stopped ({type(e).__name__}). Nothing changed. Press again."}
             raise
         finally:
+            # MLflow keeps up to 1,024 of these, each with its own queues: too much for 256 MB
+            _artifact_repos_cache.clear()
             self._busy.discard(visitor)
 
     def build(self, visitor: str, repair: str | None) -> dict:
