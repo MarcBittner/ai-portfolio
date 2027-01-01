@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: intel-api
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+    eks.amazonaws.com/role-arn: {{ include "hub.role" . }}/hub-api
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hub-settings
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+data:
+  AWS_REGION: {{ .Values.region }}
+  QUEUE_URL: https://sqs.{{ .Values.region }}.amazonaws.com/{{ .Values.account }}/feed-items
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: intel-api
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  selector:
+    app: intel-api
+  ports:
+    - port: 80
+      targetPort: 8080

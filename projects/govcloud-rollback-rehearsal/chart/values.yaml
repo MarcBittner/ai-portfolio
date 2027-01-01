@@ -1,0 +1,24 @@
+release: "4.8.0"
+partition: aws
+account: "111122223333"
+region: us-east-1
+registry: 111122223333.dkr.ecr.us-east-1.amazonaws.com
+secretName: hub-database
+
+# A component may override registry, tag, region, roleArn or model.
+migrate:
+  tag: "4.8.0"
+api:
+  tag: "4.8.0"
+  replicas: 3
+worker:
+  tag: "4.8.0"
+  replicas: 2
+export:
+  tag: "2.3.1"
+triage:
+  enabled: true
+  tag: "4.8.0"
+  roleArn: arn:aws:iam::111122223333:role/hub-triage
+  region: us-east-1
+  model: example.text-large-v3

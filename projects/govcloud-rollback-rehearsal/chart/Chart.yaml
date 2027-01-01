@@ -1,0 +1,6 @@
+apiVersion: v2
+name: indicator-hub
+description: Invented threat-intelligence service used as the sample release
+type: application
+version: 4.8.0
+appVersion: "4.8.0"

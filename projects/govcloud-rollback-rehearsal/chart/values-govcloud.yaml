@@ -1,0 +1,13 @@
+release: "4.8.0"
+partition: aws-us-gov
+account: "444455556666"
+region: us-gov-west-1
+migrate:
+  registry: 444455556666.dkr.ecr.us-gov-west-1.amazonaws.com
+api:
+  registry: 444455556666.dkr.ecr.us-gov-west-1.amazonaws.com
+  replicas: 2
+export:
+  registry: 444455556666.dkr.ecr.us-gov-west-1.amazonaws.com
+triage:
+  registry: 444455556666.dkr.ecr.us-gov-west-1.amazonaws.com
