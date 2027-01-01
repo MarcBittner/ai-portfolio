@@ -1,0 +1,222 @@
+# Made up. One entry per finished pilot. Money is in dollars a year.
+# through: measure = the measure records what happened; changed = it grades the suggestion only.
+- id: forecast
+  name: Sales forecast assistant
+  short: the sales forecast
+  does: Suggests next month's sales plan to each planner.
+  note: Planners say they like it.
+  division: Commercial
+  owner: Head of sales planning
+  promised: 6800000
+  measure: Forecast miss, percent of units sold
+  unit: points of miss
+  better: lower
+  through: changed
+  volume: 1
+  volume_label: company-wide planning year
+  worth: 2600000
+  worth_label: stock and rush cost of one point of miss, if every plan followed the forecast
+  agreed_by: Finance head, Commercial
+  cost: 380000
+- id: visits
+  name: Service visit planner
+  short: the visit planner
+  does: Puts a field engineer's visits in order for the week.
+  division: Field service
+  owner: Head of field service
+  promised: 4300000
+  measure: Kilometres driven per visit
+  unit: km per visit
+  better: lower
+  through: measure
+  volume: 96000
+  volume_label: visits a year
+  worth: 1.1
+  worth_label: fuel and vehicle lease cost of one kilometre
+  agreed_by: Finance head, Field service
+  cost: 240000
+- id: tender
+  name: Tender reply drafts
+  short: the tender drafts
+  does: Drafts the reply to a tender for the bid team to finish.
+  division: Commercial
+  owner: Head of bid management
+  promised: 3100000
+  measure: Hours of work per tender reply
+  unit: hours per reply
+  better: lower
+  through: measure
+  volume: 2600
+  volume_label: replies a year
+  worth: 85
+  worth_label: price of one hour of outside bid writing
+  agreed_by: Finance head, Commercial
+  hours_per_unit: 1
+  named_hours: 30000
+  named: the outside bid-writing contract, which ends in June
+  cost: 210000
+- id: orders
+  name: Order reader for faxes and PDFs
+  short: the order reader
+  does: Reads orders that arrive as fax or PDF and fills the order screen.
+  division: Operations
+  owner: Head of order desk
+  promised: 2600000
+  measure: Minutes of staff time per order
+  unit: minutes per order
+  better: lower
+  through: measure
+  volume: 640000
+  volume_label: faxed or PDF orders a year
+  worth: 44
+  worth_label: price of one hour of temporary or overtime work
+  agreed_by: Finance head, Operations
+  hours_per_unit: 0.016666666666666666
+  named_hours: 64000
+  named: temporary staff contracts and overtime on the order desk
+  cost: 290000
+- id: repair
+  name: Repair step finder for field engineers
+  short: the repair step finder
+  does: Gives a field engineer a first answer on where to find the repair step.
+  division: Field service
+  owner: Head of technical support
+  promised: 2200000
+  measure: Minutes to find a repair step
+  unit: minutes per search
+  better: lower
+  through: measure
+  volume: 70000
+  volume_label: searches a year
+  worth: 75
+  worth_label: price of one hour of outside repair work
+  agreed_by: Finance head, Field service
+  hours_per_unit: 0.016666666666666666
+  named_hours: 9000
+  named: outside repair work bought at peak times
+  cost: 180000
+- id: calls
+  name: Notes of sales calls
+  short: the call notes
+  does: Writes the note after a sales call for the seller to check.
+  division: Commercial
+  owner: Head of sales operations
+  promised: 2000000
+  measure: Minutes to write up a call
+  unit: minutes per note
+  better: lower
+  through: measure
+  volume: 180000
+  volume_label: call notes a year, across 900 sellers
+  worth: 58
+  worth_label: pay for one hour of a seller
+  agreed_by: Finance head, Commercial
+  hours_per_unit: 0.016666666666666666
+  named_hours: 0
+  named: ""
+  cost: 130000
+- id: complaints
+  name: Complaint urgency sorting
+  short: the complaint sorting
+  does: Sorts new complaints by urgency. A person decides what happens.
+  division: Quality
+  owner: Head of complaint handling
+  promised: 1800000
+  measure: Days until an urgent complaint reaches the person who decides
+  unit: days
+  better: lower
+  through: measure
+  volume: 5400
+  volume_label: urgent complaints a year
+  worth: 300
+  worth_label: cost of one day of waiting, in credits and replacements
+  agreed_by: Finance head, Quality
+  cost: 150000
+- id: manuals
+  name: Manual translation with a person's check
+  short: the manual translation
+  does: Translates manuals. A person checks each page.
+  division: Operations
+  owner: Head of documentation
+  promised: 1500000
+  measure: Outside translator cost per page, dollars
+  unit: dollars per page
+  better: lower
+  through: measure
+  volume: 38000
+  volume_label: pages a year
+  worth: 1
+  worth_label: one dollar paid to the outside translator
+  agreed_by: Finance head, Operations
+  cost: 110000
+- id: invoices
+  name: Supplier invoice check
+  short: the invoice check
+  does: Flags supplier invoices that do not match the order or the delivery.
+  division: Finance
+  owner: Head of accounts payable
+  promised: 1200000
+  measure: Dollars wrongly paid per 1,000 dollars invoiced
+  unit: dollars per 1,000
+  better: lower
+  through: measure
+  volume: 900000
+  volume_label: thousands of dollars invoiced a year
+  worth: 1
+  worth_label: one dollar not paid in error
+  agreed_by: Group finance controller
+  cost: 170000
+- id: scrap
+  name: Scrap cause finder, one production line
+  short: the scrap cause finder
+  does: Points a line engineer to the likely cause of scrap.
+  division: Manufacturing
+  owner: Plant manager
+  promised: 2400000
+  measure: Scrapped parts per 1,000 made
+  unit: parts per 1,000
+  better: lower
+  through: measure
+  volume: 2100
+  volume_label: thousands of parts a year on lines of this kind
+  worth: 140
+  worth_label: material and rework cost of one scrapped part
+  agreed_by: Finance head, Manufacturing
+  cost: 200000
+- id: records
+  name: Search in old quality records
+  short: the record search
+  does: Finds earlier cases in old quality records.
+  division: Quality
+  owner: Head of quality systems
+  promised: 900000
+  measure: Minutes per search
+  unit: minutes per search
+  better: lower
+  through: measure
+  volume: 9000
+  volume_label: searches a year
+  worth: 52
+  worth_label: price of one hour of contract record staff
+  agreed_by: Finance head, Quality
+  hours_per_unit: 0.016666666666666666
+  named_hours: 1000
+  named: a records contractor
+  cost: 90000
+- id: training
+  name: Training questions for new staff
+  short: the training questions
+  does: Makes practice questions for people in their first weeks.
+  division: People
+  owner: Head of training
+  promised: 700000
+  measure: Days until a new starter works alone
+  unit: days
+  better: lower
+  through: measure
+  volume: 600
+  volume_label: new starters a year
+  worth: 180
+  worth_label: cost of one day of a second person beside the starter
+  agreed_by: Finance head, People
+  cost: 80000
