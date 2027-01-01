@@ -1,0 +1,37 @@
+# What the destination holds. Each list names the command that prints it.
+name: GovCloud production
+partition: aws-us-gov
+regions: [us-gov-west-1]
+registry: 444455556666.dkr.ecr.us-gov-west-1.amazonaws.com
+
+# Commercial account: the account that plays the same part in the destination
+accounts:
+  "111122223333": "444455556666"
+
+# Admission policy refuses images without a signature
+requireSignature: true
+
+# aws ecr describe-images, plus the result of the signature check
+images:
+  - { repository: hub/flyway, tag: 4.7.2, signed: true }
+  - { repository: hub/flyway, tag: 4.7.3, signed: true }
+  - { repository: hub/smoke-test, tag: 4.7.2, signed: true }
+  - { repository: hub/smoke-test, tag: 4.7.3, signed: true }
+  - { repository: hub/intel-api, tag: 4.7.3, signed: true }
+  - { repository: hub/feed-worker, tag: 4.7.2, signed: true }
+  - { repository: hub/nightly-export, tag: 2.3.1, signed: true }
+
+# kubectl get secret,configmap -n intel -o name
+secrets: [hub-database]
+configMaps: [hub-settings]
+
+# aws bedrock list-foundation-models, and what Security/GRC has approved
+models:
+  - { id: example.text-large-v2, approved: true }
+  - { id: example.text-small-v3, approved: false }
+
+# Outbound hosts on the firewall list, apart from AWS endpoints in the regions above
+outbound: []
+
+# Environments that have already run the new migration files
+migrationsAppliedIn: [staging]

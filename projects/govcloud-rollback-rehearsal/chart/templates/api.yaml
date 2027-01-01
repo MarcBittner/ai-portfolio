@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: intel-api
+  labels:
+    {{- include "hub.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  replicas: {{ .Values.api.replicas }}
+  selector:
+    matchLabels:
+      app: intel-api
+  template:
+    metadata:
+      labels:
+        app: intel-api
+    spec:
+      serviceAccountName: intel-api
+      containers:
+        - name: api
+          image: {{ .Values.api.registry | default .Values.registry }}/hub/intel-api:{{ .Values.api.tag }}
+          envFrom:
+            - configMapRef:
+                name: hub-settings
+            - secretRef:
+                name: {{ .Values.secretName }}
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080

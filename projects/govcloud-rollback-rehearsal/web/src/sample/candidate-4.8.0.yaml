@@ -1,0 +1,196 @@
+---
+# Source: indicator-hub/templates/base.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: intel-api
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+    eks.amazonaws.com/role-arn: arn:aws-us-gov:iam::444455556666:role/hub-api
+---
+# Source: indicator-hub/templates/triage.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: triage-assistant
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+    eks.amazonaws.com/role-arn: arn:aws:iam::111122223333:role/hub-triage
+---
+# Source: indicator-hub/templates/base.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hub-settings
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+data:
+  AWS_REGION: us-gov-west-1
+  QUEUE_URL: https://sqs.us-gov-west-1.amazonaws.com/444455556666/feed-items
+---
+# Source: indicator-hub/templates/base.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: intel-api
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  selector:
+    app: intel-api
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+# Source: indicator-hub/templates/api.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: intel-api
+  labels:
+    app.kubernetes.io/part-of: indicator-hub
+    app.kubernetes.io/version: "4.8.0"
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: intel-api
+  template:
+    metadata:
+      labels:
+        app: intel-api
+    spec:
+      serviceAccountName: intel-api
+      containers:
+        - name: api
+          image: 444455556666.dkr.ecr.us-gov-west-1.amazonaws.com/hub/intel-api:4.8.0
+          envFrom:
+            - configMapRef:
+                name: hub-settings
+            - secretRef:
+                name: hub-database
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+---
+# Source: indicator-hub/templates/triage.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: triage-assistant
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: triage-assistant
+  template:
+    metadata:
+      labels:
+        app: triage-assistant
+    spec:
+      serviceAccountName: triage-assistant
+      containers:
+        - name: triage
+          image: 444455556666.dkr.ecr.us-gov-west-1.amazonaws.com/hub/triage-assistant:4.8.0
+          env:
+            - name: BEDROCK_REGION
+              value: us-east-1
+            - name: BEDROCK_MODEL_ID
+              value: example.text-large-v3
+          envFrom:
+            - secretRef:
+                name: hub-database
+---
+# Source: indicator-hub/templates/worker.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: feed-worker
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: feed-worker
+  template:
+    metadata:
+      labels:
+        app: feed-worker
+    spec:
+      containers:
+        - name: worker
+          image: 111122223333.dkr.ecr.us-east-1.amazonaws.com/hub/feed-worker:4.8.0
+          envFrom:
+            - configMapRef:
+                name: hub-settings
+            - secretRef:
+                name: hub-database
+---
+# Source: indicator-hub/templates/migrate.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: schema-migrate
+  labels:
+    app.kubernetes.io/part-of: indicator-hub
+    app.kubernetes.io/version: "4.8.0"
+  annotations:
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: flyway
+          image: 444455556666.dkr.ecr.us-gov-west-1.amazonaws.com/hub/flyway:4.8.0
+          args: ["migrate"]
+          envFrom:
+            - secretRef:
+                name: hub-database
+---
+# Source: indicator-hub/templates/smoke.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: smoke-test
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: smoke
+          image: 444455556666.dkr.ecr.us-gov-west-1.amazonaws.com/hub/smoke-test:4.8.0
+          args: ["http://intel-api/ready"]
+---
+# Source: indicator-hub/templates/export.yaml
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: nightly-export
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  schedule: "15 2 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: export
+              image: 444455556666.dkr.ecr.us-gov-west-1.amazonaws.com/hub/nightly-export:2.3.1
+              envFrom:
+                - secretRef:
+                    name: hub-database

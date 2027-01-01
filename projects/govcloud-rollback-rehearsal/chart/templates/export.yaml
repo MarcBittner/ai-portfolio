@@ -1,0 +1,19 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: nightly-export
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  schedule: "15 2 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: export
+              image: {{ .Values.export.registry | default .Values.registry }}/hub/nightly-export:{{ .Values.export.tag }}
+              envFrom:
+                - secretRef:
+                    name: {{ .Values.secretName }}

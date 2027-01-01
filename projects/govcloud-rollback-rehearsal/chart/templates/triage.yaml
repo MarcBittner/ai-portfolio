@@ -1,0 +1,38 @@
+{{- if .Values.triage.enabled }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: triage-assistant
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+    eks.amazonaws.com/role-arn: {{ .Values.triage.roleArn }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: triage-assistant
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: triage-assistant
+  template:
+    metadata:
+      labels:
+        app: triage-assistant
+    spec:
+      serviceAccountName: triage-assistant
+      containers:
+        - name: triage
+          image: {{ .Values.triage.registry | default .Values.registry }}/hub/triage-assistant:{{ .Values.triage.tag }}
+          env:
+            - name: BEDROCK_REGION
+              value: {{ .Values.triage.region }}
+            - name: BEDROCK_MODEL_ID
+              value: {{ .Values.triage.model }}
+          envFrom:
+            - secretRef:
+                name: {{ .Values.secretName }}
+{{- end }}

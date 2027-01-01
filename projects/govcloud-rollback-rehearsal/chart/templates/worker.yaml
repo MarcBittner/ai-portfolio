@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: feed-worker
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  replicas: {{ .Values.worker.replicas }}
+  selector:
+    matchLabels:
+      app: feed-worker
+  template:
+    metadata:
+      labels:
+        app: feed-worker
+    spec:
+      containers:
+        - name: worker
+          image: {{ .Values.worker.registry | default .Values.registry }}/hub/feed-worker:{{ .Values.worker.tag }}
+          envFrom:
+            - configMapRef:
+                name: hub-settings
+            - secretRef:
+                name: {{ .Values.secretName }}

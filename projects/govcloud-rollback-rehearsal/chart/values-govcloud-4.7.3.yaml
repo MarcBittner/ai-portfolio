@@ -1,0 +1,14 @@
+release: "4.7.3"
+partition: aws-us-gov
+account: "444455556666"
+region: us-gov-west-1
+registry: 444455556666.dkr.ecr.us-gov-west-1.amazonaws.com
+migrate:
+  tag: "4.7.3"
+api:
+  tag: "4.7.3"
+  replicas: 2
+worker:
+  tag: "4.7.2"
+triage:
+  enabled: false
