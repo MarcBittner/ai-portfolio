@@ -16,8 +16,6 @@ idna==3.22
     # via anyio
 opentelemetry-api==1.46.2
     # via fastapi
-pokerkit==0.7.9
-    # via live-poker-table-move (pyproject.toml)
 pydantic==2.14.4
     # via fastapi
 pydantic-core==2.50.5

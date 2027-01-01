@@ -72,7 +72,7 @@ flowchart LR
 |---|---|
 | Server | Python 3.11, FastAPI, Uvicorn |
 | Log | SQLite in memory, a file in the kill test |
-| Poker | Own small hand engine, PokerKit to check it |
+| Poker | Own small hand engine, PokerKit to check it. PokerKit 0.7.9 is included unchanged, without its tests, in `src/pokerkit` under its [MIT license](src/pokerkit/LICENSE) |
 | Page | Plain HTML, CSS and JavaScript, one SVG drawing |
 | Tests | pytest, ruff |
 
