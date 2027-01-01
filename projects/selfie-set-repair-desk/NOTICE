@@ -1,0 +1,4 @@
+web/public/model/face_landmarker.task and web/tools/canonical_face_model.obj come from MediaPipe
+(https://github.com/google-ai-edge/mediapipe), Apache License 2.0, unchanged.
+SHA-256 of the model: 64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff
+The build also copies the MediaPipe runtime from the npm package @mediapipe/tasks-vision, same license.

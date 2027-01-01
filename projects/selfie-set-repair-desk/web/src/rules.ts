@@ -283,6 +283,8 @@ export function judge(set: PhotoSet, b: Brief): Verdict {
       fixes.push({ photo: p, code: "date", from: p.typed, to: k.date!.from });
   }
 
+  fixes.sort((x, y) => x.photo.no - y.photo.no);
+
   // 7. The shortest list of requests.
   const asks: Ask[] = [];
   const count = (role: Tray) => kept.filter((k) => k.role === role).length;

@@ -33,7 +33,7 @@ describe("the sample sets, worked out by hand", () => {
     expect(v).toMatchObject({ state: "ask", gap: { from: "2026-02-14", to: "2026-11-15", months: 9 } });
     expect(v.asks).toEqual([{ kind: "original", no: 7, before: "2025-11-15" }]);
     expect(codes(v)).toEqual({ 6: "print", 7: "typed-only" });
-    expect(v.fixes.map((f) => [f.photo.no, f.from, f.to])).toEqual([[4, "right", "left"], [3, "left", "right"]]);
+    expect(v.fixes.map((f) => [f.photo.no, f.from, f.to])).toEqual([[3, "left", "right"], [4, "right", "left"]]);
     const done = judge(answered(set("2041"), ["7"]), BRIEF);
     expect(done).toMatchObject({ state: "pay", cents: 700, bonus: true }); // 2 + 3 + 5 = 10 photos
     expect(codes(done)).toEqual({ 6: "print", 7: "same-picture" });
@@ -58,7 +58,7 @@ describe("the sample sets, worked out by hand", () => {
   it("2045 moves two photos to the trays that lack them, asks for one, and the answer comes after the bonus", () => {
     const v = judge(set("2045"), BRIEF);
     expect(v.asks).toEqual([{ kind: "turn", dirs: ["right", "up", "down"] }]);
-    expect(v.fixes).toMatchObject([{ code: "tray", from: "pose", to: "recent" }, { code: "tray", from: "recent", to: "old" }]);
+    expect(v.fixes).toMatchObject([{ code: "tray", from: "recent", to: "old" }, { code: "tray", from: "pose", to: "recent" }]);
     expect([afterAsks(v, BRIEF, true), afterAsks(v, BRIEF, false)]).toEqual([490, 350]);
     expect(judge(answered(set("2045"), ["turn"]), BRIEF)).toMatchObject({ state: "pay", cents: 350, bonus: false });
   });
