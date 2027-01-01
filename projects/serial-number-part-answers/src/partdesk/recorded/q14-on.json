@@ -1,0 +1,39 @@
+{
+ "question_id": "q14",
+ "skill": true,
+ "model": "claude-sonnet-5-6",
+ "recorded_on": "2027-01-01",
+ "prompt": "You are answering a question at a spare parts desk. Every part, machine and stock figure is made up for a\ndemonstration. Look things up with the parts tools. Answer in at most 90 words, in plain text, then end with\nthese three lines:\nORDER: <the part number to order, or none>\nALTERNATIVE: <a second part number the customer could order, or none>\nSTOCK: <units on hand for the ORDER part as the stock tool returned it, or unknown>\n\nQuestion: Suction cups for PK2-1404. Which number do we ship?\n",
+ "calls": [
+  {
+   "tool": "Skill loaded",
+   "arguments": {
+    "skill": "parts-desk:spare-parts-desk"
+   },
+   "result": "Launching skill: parts-desk:spare-parts-desk",
+   "is_error": false
+  },
+  {
+   "tool": "check_serial",
+   "arguments": {
+    "serial_number": "PK2-1404"
+   },
+   "result": "Serial number PK2-1404 is not in the machine register.",
+   "is_error": true
+  }
+ ],
+ "answer": "I can't confirm which suction cup to ship: serial number PK2-1404 isn't in the machine register, so I haven't picked a part. Please ask the customer for a photo of the machine's nameplate so we can check the serial and model.\n\nORDER: none\nALTERNATIVE: none\nSTOCK: unknown",
+ "usage": {
+  "input_tokens": 8,
+  "cache_creation_input_tokens": 4509,
+  "cache_read_input_tokens": 23993,
+  "output_tokens": 250,
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 4509,
+   "ephemeral_5m_input_tokens": 0
+  }
+ },
+ "requests": 4,
+ "duration_ms": 3393,
+ "denied": 0
+}

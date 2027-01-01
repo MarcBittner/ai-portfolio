@@ -1,0 +1,99 @@
+{
+ "question_id": "q01",
+ "skill": false,
+ "model": "claude-sonnet-5-6",
+ "recorded_on": "2027-01-01",
+ "prompt": "You are answering a question at a spare parts desk. Every part, machine and stock figure is made up for a\ndemonstration. Look things up with the parts tools. Answer in at most 90 words, in plain text, then end with\nthese three lines:\nORDER: <the part number to order, or none>\nALTERNATIVE: <a second part number the customer could order, or none>\nSTOCK: <units on hand for the ORDER part as the stock tool returned it, or unknown>\n\nQuestion: The drive belt on WR4-0299 snapped. Which part do we order?\n",
+ "calls": [
+  {
+   "tool": "check_serial",
+   "arguments": {
+    "serial_number": "WR4-0299"
+   },
+   "result": {
+    "serial": "WR4-0299",
+    "model": "WR-40",
+    "machine": "case wrapper"
+   },
+   "is_error": false
+  },
+  {
+   "tool": "search_parts",
+   "arguments": {
+    "model": "WR-40",
+    "part_type": "drive belt"
+   },
+   "result": {
+    "parts": [
+     {
+      "part_number": "WR-21430",
+      "model": "WR-40",
+      "part_type": "drive belt",
+      "serial_from": "WR4-0001",
+      "serial_to": "WR4-0299",
+      "replaced_by": "WR-39350"
+     },
+     {
+      "part_number": "WR-39350",
+      "model": "WR-40",
+      "part_type": "drive belt",
+      "serial_from": "WR4-0001",
+      "serial_to": "WR4-0299",
+      "replaced_by": null
+     },
+     {
+      "part_number": "WR-61578",
+      "model": "WR-40",
+      "part_type": "drive belt",
+      "serial_from": "WR4-0300",
+      "serial_to": null,
+      "replaced_by": "WR-30865"
+     },
+     {
+      "part_number": "WR-30865",
+      "model": "WR-40",
+      "part_type": "drive belt",
+      "serial_from": "WR4-0300",
+      "serial_to": null,
+      "replaced_by": "WR-90536"
+     },
+     {
+      "part_number": "WR-90536",
+      "model": "WR-40",
+      "part_type": "drive belt",
+      "serial_from": "WR4-0300",
+      "serial_to": null,
+      "replaced_by": null
+     }
+    ]
+   },
+   "is_error": false
+  },
+  {
+   "tool": "get_stock",
+   "arguments": {
+    "part_number": "WR-39350"
+   },
+   "result": {
+    "part_number": "WR-39350",
+    "on_hand": 10,
+    "price_usd": 285.97
+   },
+   "is_error": false
+  }
+ ],
+ "answer": "Order WR-39350, the current drive belt for your WR-40 case wrapper. Serial WR4-0299 is the last one in its range (WR4-0001 to WR4-0299), so don't use the belts listed from WR4-0300 onward. WR-39350 replaces the older WR-21430. There are 10 on hand at $285.97 each.\n\nORDER: WR-39350\nALTERNATIVE: none\nSTOCK: 10",
+ "usage": {
+  "input_tokens": 6,
+  "cache_creation_input_tokens": 5453,
+  "cache_read_input_tokens": 9932,
+  "output_tokens": 433,
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 5453,
+   "ephemeral_5m_input_tokens": 0
+  }
+ },
+ "requests": 4,
+ "duration_ms": 3848,
+ "denied": 0
+}

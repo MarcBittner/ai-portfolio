@@ -1,0 +1,95 @@
+{
+ "question_id": "q18",
+ "skill": false,
+ "model": "claude-sonnet-5-6",
+ "recorded_on": "2027-01-01",
+ "prompt": "You are answering a question at a spare parts desk. Every part, machine and stock figure is made up for a\ndemonstration. Look things up with the parts tools. Answer in at most 90 words, in plain text, then end with\nthese three lines:\nORDER: <the part number to order, or none>\nALTERNATIVE: <a second part number the customer could order, or none>\nSTOCK: <units on hand for the ORDER part as the stock tool returned it, or unknown>\n\nQuestion: The heater on FL7-0400 is dead. Which element?\n",
+ "calls": [
+  {
+   "tool": "check_serial",
+   "arguments": {
+    "serial_number": "FL7-0400"
+   },
+   "result": {
+    "serial": "FL7-0400",
+    "model": "FL-75",
+    "machine": "rotary filler"
+   },
+   "is_error": false
+  },
+  {
+   "tool": "search_parts",
+   "arguments": {
+    "model": "FL-75",
+    "part_type": "heater element"
+   },
+   "result": {
+    "parts": [
+     {
+      "part_number": "FL-77986",
+      "model": "FL-75",
+      "part_type": "heater element",
+      "serial_from": "FL7-0001",
+      "serial_to": "FL7-0399",
+      "replaced_by": null
+     },
+     {
+      "part_number": "FL-20981",
+      "model": "FL-75",
+      "part_type": "heater element",
+      "serial_from": "FL7-0400",
+      "serial_to": null,
+      "replaced_by": "FL-80942"
+     },
+     {
+      "part_number": "FL-80942",
+      "model": "FL-75",
+      "part_type": "heater element",
+      "serial_from": "FL7-0400",
+      "serial_to": null,
+      "replaced_by": null
+     }
+    ]
+   },
+   "is_error": false
+  },
+  {
+   "tool": "get_stock",
+   "arguments": {
+    "part_number": "FL-80942"
+   },
+   "result": {
+    "part_number": "FL-80942",
+    "on_hand": 37,
+    "price_usd": 334.41
+   },
+   "is_error": false
+  },
+  {
+   "tool": "get_stock",
+   "arguments": {
+    "part_number": "FL-20981"
+   },
+   "result": {
+    "part_number": "FL-20981",
+    "on_hand": 4,
+    "price_usd": 315.48
+   },
+   "is_error": false
+  }
+ ],
+ "answer": "The element for FL7-0400 (an FL-75 rotary filler) is FL-80942, which fits from serial FL7-0400 onward. It replaces FL-20981. There are 37 on hand at $334.41 each.\n\nThe older FL-20981 also covers this serial and has 4 left at $315.48, if you prefer it. FL-77986 does not fit, as its range stops at FL7-0399.\n\nORDER: FL-80942\nALTERNATIVE: FL-20981\nSTOCK: 37",
+ "usage": {
+  "input_tokens": 8,
+  "cache_creation_input_tokens": 2142,
+  "cache_read_input_tokens": 17682,
+  "output_tokens": 543,
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 2142,
+   "ephemeral_5m_input_tokens": 0
+  }
+ },
+ "requests": 5,
+ "duration_ms": 4899,
+ "denied": 0
+}

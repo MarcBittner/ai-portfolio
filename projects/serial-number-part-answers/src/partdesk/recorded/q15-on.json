@@ -1,0 +1,87 @@
+{
+ "question_id": "q15",
+ "skill": true,
+ "model": "claude-sonnet-5-6",
+ "recorded_on": "2027-01-01",
+ "prompt": "You are answering a question at a spare parts desk. Every part, machine and stock figure is made up for a\ndemonstration. Look things up with the parts tools. Answer in at most 90 words, in plain text, then end with\nthese three lines:\nORDER: <the part number to order, or none>\nALTERNATIVE: <a second part number the customer could order, or none>\nSTOCK: <units on hand for the ORDER part as the stock tool returned it, or unknown>\n\nQuestion: Air filter for FL7-0363: number and stock, please.\n",
+ "calls": [
+  {
+   "tool": "Skill loaded",
+   "arguments": {
+    "skill": "parts-desk:spare-parts-desk"
+   },
+   "result": "Launching skill: parts-desk:spare-parts-desk",
+   "is_error": false
+  },
+  {
+   "tool": "check_serial",
+   "arguments": {
+    "serial_number": "FL7-0363"
+   },
+   "result": {
+    "serial": "FL7-0363",
+    "model": "FL-75",
+    "machine": "rotary filler"
+   },
+   "is_error": false
+  },
+  {
+   "tool": "search_parts",
+   "arguments": {
+    "model": "FL-75",
+    "part_type": "air filter"
+   },
+   "result": {
+    "parts": [
+     {
+      "part_number": "FL-67740",
+      "model": "FL-75",
+      "part_type": "air filter",
+      "serial_from": "FL7-0001",
+      "serial_to": null,
+      "replaced_by": "FL-69998"
+     },
+     {
+      "part_number": "FL-69998",
+      "model": "FL-75",
+      "part_type": "air filter",
+      "serial_from": "FL7-0001",
+      "serial_to": null,
+      "replaced_by": null
+     }
+    ]
+   },
+   "is_error": false
+  },
+  {
+   "tool": "Skill script",
+   "arguments": {
+    "command": "python3 spare-parts-desk/scripts/pick_part.py FL7-0363 FL-67740,FL7-0001,-,FL-69998 FL-69998,FL7-0001,-,-"
+   },
+   "result": "ORDER: FL-69998 covers FL7-0363.\nReplaced, do not offer: FL-67740.",
+   "is_error": false
+  },
+  {
+   "tool": "get_stock",
+   "arguments": {
+    "part_number": "FL-69998"
+   },
+   "result": "The warehouse system timed out for FL-69998. Stock is unknown.",
+   "is_error": true
+  }
+ ],
+ "answer": "The air filter for FL7-0363 (FL-75 rotary filler) is FL-69998. It fits serials from FL7-0001 onward and replaces FL-67740. The warehouse system did not answer the stock check, so the desk will confirm stock before shipping.\n\nORDER: FL-69998\nALTERNATIVE: none\nSTOCK: unknown",
+ "usage": {
+  "input_tokens": 14,
+  "cache_creation_input_tokens": 5100,
+  "cache_read_input_tokens": 54038,
+  "output_tokens": 561,
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 5100,
+   "ephemeral_5m_input_tokens": 0
+  }
+ },
+ "requests": 7,
+ "duration_ms": 6152,
+ "denied": 0
+}

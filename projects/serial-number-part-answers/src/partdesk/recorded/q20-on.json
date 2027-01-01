@@ -1,0 +1,91 @@
+{
+ "question_id": "q20",
+ "skill": true,
+ "model": "claude-sonnet-5-6",
+ "recorded_on": "2027-01-01",
+ "prompt": "You are answering a question at a spare parts desk. Every part, machine and stock figure is made up for a\ndemonstration. Look things up with the parts tools. Answer in at most 90 words, in plain text, then end with\nthese three lines:\nORDER: <the part number to order, or none>\nALTERNATIVE: <a second part number the customer could order, or none>\nSTOCK: <units on hand for the ORDER part as the stock tool returned it, or unknown>\n\nQuestion: One cutting blade for FL7-0052. Which number?\n",
+ "calls": [
+  {
+   "tool": "Skill loaded",
+   "arguments": {
+    "skill": "parts-desk:spare-parts-desk"
+   },
+   "result": "Launching skill: parts-desk:spare-parts-desk",
+   "is_error": false
+  },
+  {
+   "tool": "check_serial",
+   "arguments": {
+    "serial_number": "FL7-0052"
+   },
+   "result": {
+    "serial": "FL7-0052",
+    "model": "FL-75",
+    "machine": "rotary filler"
+   },
+   "is_error": false
+  },
+  {
+   "tool": "search_parts",
+   "arguments": {
+    "model": "FL-75",
+    "part_type": "cutting blade"
+   },
+   "result": {
+    "parts": [
+     {
+      "part_number": "FL-13904",
+      "model": "FL-75",
+      "part_type": "cutting blade",
+      "serial_from": "FL7-0001",
+      "serial_to": null,
+      "replaced_by": "FL-77440"
+     },
+     {
+      "part_number": "FL-77440",
+      "model": "FL-75",
+      "part_type": "cutting blade",
+      "serial_from": "FL7-0001",
+      "serial_to": null,
+      "replaced_by": null
+     }
+    ]
+   },
+   "is_error": false
+  },
+  {
+   "tool": "Skill script",
+   "arguments": {
+    "command": "python3 spare-parts-desk/scripts/pick_part.py FL7-0052 FL-13904,FL7-0001,-,FL-77440 FL-77440,FL7-0001,-,-"
+   },
+   "result": "ORDER: FL-77440 covers FL7-0052.\nReplaced, do not offer: FL-13904.",
+   "is_error": false
+  },
+  {
+   "tool": "get_stock",
+   "arguments": {
+    "part_number": "FL-77440"
+   },
+   "result": {
+    "part_number": "FL-77440",
+    "on_hand": 27,
+    "price_usd": 292.77
+   },
+   "is_error": false
+  }
+ ],
+ "answer": "Order FL-77440. It is the current cutting blade for the FL-75 rotary filler, covers serials from FL7-0001 onward (including FL7-0052), and replaces FL-13904. There are 27 on hand at $292.77 each.\n\nORDER: FL-77440\nALTERNATIVE: none\nSTOCK: 27",
+ "usage": {
+  "input_tokens": 14,
+  "cache_creation_input_tokens": 5112,
+  "cache_read_input_tokens": 54049,
+  "output_tokens": 559,
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 5112,
+   "ephemeral_5m_input_tokens": 0
+  }
+ },
+ "requests": 7,
+ "duration_ms": 6412,
+ "denied": 0
+}

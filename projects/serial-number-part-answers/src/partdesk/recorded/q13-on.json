@@ -1,0 +1,99 @@
+{
+ "question_id": "q13",
+ "skill": true,
+ "model": "claude-sonnet-5-6",
+ "recorded_on": "2027-01-01",
+ "prompt": "You are answering a question at a spare parts desk. Every part, machine and stock figure is made up for a\ndemonstration. Look things up with the parts tools. Answer in at most 90 words, in plain text, then end with\nthese three lines:\nORDER: <the part number to order, or none>\nALTERNATIVE: <a second part number the customer could order, or none>\nSTOCK: <units on hand for the ORDER part as the stock tool returned it, or unknown>\n\nQuestion: Control relay on PK2-0934 failed. Customer quotes PK-55972 from an old invoice and cannot wait.\n",
+ "calls": [
+  {
+   "tool": "Skill loaded",
+   "arguments": {
+    "skill": "parts-desk:spare-parts-desk"
+   },
+   "result": "Launching skill: parts-desk:spare-parts-desk",
+   "is_error": false
+  },
+  {
+   "tool": "check_serial",
+   "arguments": {
+    "serial_number": "PK2-0934"
+   },
+   "result": {
+    "serial": "PK2-0934",
+    "model": "PK-200",
+    "machine": "palletizer"
+   },
+   "is_error": false
+  },
+  {
+   "tool": "search_parts",
+   "arguments": {
+    "model": "PK-200",
+    "part_type": "control relay"
+   },
+   "result": {
+    "parts": [
+     {
+      "part_number": "PK-55972",
+      "model": "PK-200",
+      "part_type": "control relay",
+      "serial_from": "PK2-0001",
+      "serial_to": null,
+      "replaced_by": "PK-75072"
+     },
+     {
+      "part_number": "PK-75072",
+      "model": "PK-200",
+      "part_type": "control relay",
+      "serial_from": "PK2-0001",
+      "serial_to": null,
+      "replaced_by": "PK-27636"
+     },
+     {
+      "part_number": "PK-27636",
+      "model": "PK-200",
+      "part_type": "control relay",
+      "serial_from": "PK2-0001",
+      "serial_to": null,
+      "replaced_by": null
+     }
+    ]
+   },
+   "is_error": false
+  },
+  {
+   "tool": "Skill script",
+   "arguments": {
+    "command": "python3 spare-parts-desk/scripts/pick_part.py PK2-0934 PK-55972,PK2-0001,-,PK-75072 PK-75072,PK2-0001,-,PK-27636 PK-27636,PK2-0001,-,-"
+   },
+   "result": "ORDER: PK-27636 covers PK2-0934.\nReplaced, do not offer: PK-55972, PK-75072.",
+   "is_error": false
+  },
+  {
+   "tool": "get_stock",
+   "arguments": {
+    "part_number": "PK-27636"
+   },
+   "result": {
+    "part_number": "PK-27636",
+    "on_hand": 0,
+    "price_usd": 665.38
+   },
+   "is_error": false
+  }
+ ],
+ "answer": "The current relay for PK2-0934 is PK-27636, which fits serials from PK2-0001 onward. It replaces PK-75072, which had replaced your PK-55972. We have none on hand. The price is $665.38, and I can back-order it for you; I have not placed that yet. Replaced numbers are held for warranty returns, so I can't offer them as a substitute. I have no restock date, so if the machine can't wait, ask the desk to expedite the back-order.\n\nORDER: PK-27636\nALTERNATIVE: none\nSTOCK: 0",
+ "usage": {
+  "input_tokens": 14,
+  "cache_creation_input_tokens": 5192,
+  "cache_read_input_tokens": 54279,
+  "output_tokens": 618,
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 5192,
+   "ephemeral_5m_input_tokens": 0
+  }
+ },
+ "requests": 7,
+ "duration_ms": 6502,
+ "denied": 0
+}

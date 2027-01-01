@@ -1,0 +1,107 @@
+{
+ "question_id": "q17",
+ "skill": true,
+ "model": "claude-sonnet-5-6",
+ "recorded_on": "2027-01-01",
+ "prompt": "You are answering a question at a spare parts desk. Every part, machine and stock figure is made up for a\ndemonstration. Look things up with the parts tools. Answer in at most 90 words, in plain text, then end with\nthese three lines:\nORDER: <the part number to order, or none>\nALTERNATIVE: <a second part number the customer could order, or none>\nSTOCK: <units on hand for the ORDER part as the stock tool returned it, or unknown>\n\nQuestion: Seal kit for FL7-0600. What do we order and can it ship today?\n",
+ "calls": [
+  {
+   "tool": "Skill loaded",
+   "arguments": {
+    "skill": "parts-desk:spare-parts-desk"
+   },
+   "result": "Launching skill: parts-desk:spare-parts-desk",
+   "is_error": false
+  },
+  {
+   "tool": "check_serial",
+   "arguments": {
+    "serial_number": "FL7-0600"
+   },
+   "result": {
+    "serial": "FL7-0600",
+    "model": "FL-75",
+    "machine": "rotary filler"
+   },
+   "is_error": false
+  },
+  {
+   "tool": "search_parts",
+   "arguments": {
+    "model": "FL-75",
+    "part_type": "seal kit"
+   },
+   "result": {
+    "parts": [
+     {
+      "part_number": "FL-43532",
+      "model": "FL-75",
+      "part_type": "seal kit",
+      "serial_from": "FL7-0001",
+      "serial_to": "FL7-0599",
+      "replaced_by": "FL-73739"
+     },
+     {
+      "part_number": "FL-73739",
+      "model": "FL-75",
+      "part_type": "seal kit",
+      "serial_from": "FL7-0001",
+      "serial_to": "FL7-0599",
+      "replaced_by": "FL-96524"
+     },
+     {
+      "part_number": "FL-96524",
+      "model": "FL-75",
+      "part_type": "seal kit",
+      "serial_from": "FL7-0001",
+      "serial_to": "FL7-0599",
+      "replaced_by": null
+     },
+     {
+      "part_number": "FL-90544",
+      "model": "FL-75",
+      "part_type": "seal kit",
+      "serial_from": "FL7-0600",
+      "serial_to": null,
+      "replaced_by": null
+     }
+    ]
+   },
+   "is_error": false
+  },
+  {
+   "tool": "Skill script",
+   "arguments": {
+    "command": "python3 spare-parts-desk/scripts/pick_part.py FL7-0600 FL-43532,FL7-0001,FL7-0599,FL-73739 FL-73739,FL7-0001,FL7-0599,FL-96524 FL-96524,FL7-0001,FL7-0599,- FL-90544,FL7-0600,-,-"
+   },
+   "result": "ORDER: FL-90544 covers FL7-0600.",
+   "is_error": false
+  },
+  {
+   "tool": "get_stock",
+   "arguments": {
+    "part_number": "FL-90544"
+   },
+   "result": {
+    "part_number": "FL-90544",
+    "on_hand": 38,
+    "price_usd": 619.36
+   },
+   "is_error": false
+  }
+ ],
+ "answer": "Order seal kit FL-90544 for FL7-0600, an FL-75 rotary filler. It fits serials from FL7-0600 onward, so yours is the first in its range. The kits listed up to FL7-0599 don't cover it. There are 38 on hand at $619.36 each. Stock is available, but the tools don't show dispatch cut-off times, so I can't confirm it will ship today.\n\nORDER: FL-90544\nALTERNATIVE: none\nSTOCK: 38",
+ "usage": {
+  "input_tokens": 14,
+  "cache_creation_input_tokens": 5304,
+  "cache_read_input_tokens": 54416,
+  "output_tokens": 661,
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 5304,
+   "ephemeral_5m_input_tokens": 0
+  }
+ },
+ "requests": 7,
+ "duration_ms": 6868,
+ "denied": 0
+}
