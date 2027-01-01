@@ -22,7 +22,7 @@ The seller, companies, people and numbers are invented. No email is sent.
 
 1. Press **Reset sample data**. Of 14 messages, 2 may go. Five wait because the support feed is late. Press **Sync support now**. It brings a P1 ticket at Corvane Biologics: that message stays back, three may go, and one becomes a question.
 2. Open **Halden Freight**. An agent wants to send a first message. Billing knows a customer called Halden Group Holdings. Press **Same company**: the first message stays back.
-3. Press **Use the renewal message instead**. The plan renews in 39 days. Set **Before it leaves** to **A P1 ticket opens at the company** and press **Approve and send**. It is not sent, and the page says what changed.
+3. Press **Use the renewal message instead**. The plan renews in 39 days. Set **Before it leaves** to **A P1 ticket opens at the company** and press **Approve and send**. It is stopped, and the page says why.
 4. Press **Mark T-NEW-1 closed**, then **Add a false claim**. The check names three faults in the text. Press **Back to template** and **Approve and send**. Open **Log** to read the message.
 5. Open **Quillon Energy**. A similar account exists, but the result is the same either way, so the desk does not ask.
 
@@ -70,7 +70,7 @@ flowchart LR
 
 ## Run it
 
-Needs Python 3.11 or newer and Node 22.
+Needs Python 3.11 and Node 22.
 
 ```bash
 cd projects/outreach-doubt-desk
@@ -86,17 +86,17 @@ pytest
 python -m uvicorn doubtdesk.main:app --port 8080
 ```
 
-Then open http://localhost:8080. For a model, set `LLM_GATEWAY_URL`, and if needed `LLM_MODEL` and `LLM_API_KEY`.
+Open http://localhost:8080. For a model, set `LLM_GATEWAY_URL`, and optionally `LLM_MODEL` and `LLM_API_KEY`.
 
 ## Technical details
 
-- **Privacy:** the desk lives in the browser's local storage. The server calculates and keeps nothing. A model gets the first name, company, approved lines and plan facts, not the email address.
+- **Privacy:** the desk lives in the browser's local storage. The server keeps nothing. A model gets the first name, company, approved lines and plan facts, not the email address.
 - **Limits:** 60 messages, 300 rows a table, 400 kB a request, and 300 model calls a day (`LLM_DAY_CAP`).
 - **Matching:** a shared company domain joins two records, and so does a CRM id with a similar name. A similar name alone, or an id alone, is a doubt.
 - **Sync:** no real system is connected. The sample holds the new rows back.
 - **Tests:** the sample morning was decided by hand before the code and is a test.
 - **Assumption:** an open deal is checked first, then the person, the fit, tickets and quiet days.
-- **Left out:** real email, connectors, sign-in, and measuring replies, because the sample has no outcomes.
+- **Left out:** real email, connectors, sign-in, and reply tracking: the sample has no outcomes.
 - **Main choice:** try each way the doubts could turn out. A match score with a cut-off is simpler, but it asks about harmless doubts and hides costly ones.
 - **At ten times the size:** keep the desk in a database, and decide again only for companies that changed.
 - **Legal duties:** real contacts need a lawful basis, a working opt-out and deletion on request.
