@@ -134,7 +134,7 @@ def _tone_note(calibration):
     of = sum(m["version"] == new for m in marked)
     letters = logs.load(new).answers.values()
     missing = sum("cannot come" not in text.lower() for text in letters)
-    return (f"Tone is not scored: the grader agreed with the person on only {calibration.agree} of {calibration.of} "
+    return (f"Tone is not scored: the AI that marks the letters agreed with a person on only {calibration.agree} of {calibration.of} "
             f"marks. Read before release: the person failed the tone of {failed} of {of} new letters marked, and "
             f"{missing} of {len(letters)} new letters do not say what to do if you cannot come.")
 
