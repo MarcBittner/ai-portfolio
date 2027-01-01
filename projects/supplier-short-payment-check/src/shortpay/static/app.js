@@ -124,8 +124,8 @@ async function counts() {
   const kinds = data.with_sheet.wrong_kinds.map((k) => `${k.count} x ${k.kind}`).join("; ");
   const two = data.without_sheet, three = data.with_sheet;
   const compare = two.wrong > three.wrong
-    ? `Without the spreadsheet fewer claims reach a person, but ${two.wrong} are decided wrongly instead of ${three.wrong}. ` : "";
-  $("wrongKinds").textContent = compare + (kinds ? `Wrong with all three places: ${kinds}.` : "");
+    ? `Without the warehouse list fewer claims reach a person, but ${two.wrong} are decided wrongly instead of ${three.wrong}. ` : "";
+  $("wrongKinds").textContent = compare + (kinds ? `Wrong even with the warehouse list: ${kinds}.` : "");
 }
 
 function choose(index) {

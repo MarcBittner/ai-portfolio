@@ -18,13 +18,13 @@ All suppliers, mails, orders and amounts are made up.
 
 ## Try it
 
-1. Press **Reset sample data**, then **Check this claim**. The spreadsheet shows 160 boxes and the invoice bills 200, so you read **A person has to decide** and a question about the other 40.
+1. Press **Clear my answers and payments**, then **Check this claim**. The spreadsheet shows 160 boxes and the invoice bills 200, so you read **A person has to decide** and a question about the other 40.
 2. Press **Yes, they arrived**. You read **Pay $2,340.00**, and the **Payment ledger** gets line 1 with who answered.
 3. Choose **Second reminder on 5512** and press **Check this claim**. You read **Refuse**: already paid, and nobody is asked again.
 4. Choose **Labels, 7044, with an instruction** and press **Check this claim**. The order to approve at once is shown as ignored, and a person is asked about the price.
-5. Scroll to **After launch: 60 past claims** and change a limit box. The counts are worked out again.
+5. Scroll to **How often is it wrong? 60 old claims** and change a limit box. The counts are worked out again.
 
-The **4-step tour** link walks the same path.
+The **Guided tour (4 steps)** link walks the same path.
 
 ## What it does
 
