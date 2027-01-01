@@ -97,11 +97,13 @@ export default function App() {
       <header>
         <h1>Does the summary say what the findings say?</h1>
         <p>
-          A radiology report is a doctor's write-up of an X-ray or scan. <b>In:</b> its findings (what was seen) and
-          its summary (what the next doctor acts on). <b>Out:</b> each summary sentence beside the finding it rests
-          on, and every mismatch.
+          For the doctor who reads X-rays and scans, before signing a report. <b>In:</b> the report's findings (what was
+          seen) and summary (what the patient's own doctor acts on). <b>Out:</b> each summary sentence beside what the
+          findings say, with mistakes marked, such as a wrong side or a blood clot left out. An AI model (Claude) noted
+          what each sentence says when this page was built; code does the comparing. You can edit a sentence and check
+          again, and the page then says what read your wording.
         </p>
-        <p className="made-up">Every report here is made up. No pictures, no diagnosis, no medical advice.</p>
+        <p className="made-up">Every report here is made up. Words only: no scan images, no diagnosis, no medical advice.</p>
         <div className="pick">
           <label>
             Report
@@ -147,11 +149,13 @@ export default function App() {
       <footer>
         {trial && (
           <p>
-            Tried on {trial.recorded.faulty + trial.recorded.clean} made-up reports, labelled before the checking code
-            was written. With the recorded readings it caught {trial.recorded.caught} of {trial.recorded.faulty} planted
-            faults and raised a false alarm on {trial.recorded.false_alarms} of {trial.recorded.clean} clean reports.
-            With plain rules alone: {trial.rules.caught} of {trial.rules.faulty}, and {trial.rules.false_alarms} of{" "}
-            {trial.rules.clean}. One author wrote the reports and the rules, so expect worse on real ones.
+            <b>How well it works.</b> Tried on {trial.recorded.faulty + trial.recorded.clean} made-up reports,{" "}
+            {trial.recorded.faulty} with one mistake put in on purpose and {trial.recorded.clean} without. It caught{" "}
+            {trial.recorded.caught} of {trial.recorded.faulty} mistakes and wrongly flagged{" "}
+            {trial.recorded.false_alarms} of {trial.recorded.clean} good reports. With hand-written word rules instead of the AI
+            model it caught {trial.rules.caught} of {trial.rules.faulty} mistakes but wrongly flagged{" "}
+            {trial.rules.false_alarms} of {trial.rules.clean} good reports. The same author wrote the test reports and
+            the comparing code, so expect worse on real ones.
           </p>
         )}
         {view && <button onClick={reset}>Reset sample data</button>}
