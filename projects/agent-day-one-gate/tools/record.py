@@ -21,7 +21,7 @@ def ask(prompt: str) -> dict:
     command = ["claude", "-p", "--model", "sonnet", "--setting-sources", "", "--strict-mcp-config",
                "--system-prompt", "You extract data and reply with JSON only.", "--tools", ""]
     for _ in range(3):
-        out = subprocess.run(command, input=prompt, capture_output=True, text=True, timeout=180).stdout
+        out = subprocess.run(command, input=prompt, capture_output=True, text=True, timeout=180, check=False).stdout
         try:
             return json.loads(out[out.index("{") : out.rindex("}") + 1])
         except ValueError:
