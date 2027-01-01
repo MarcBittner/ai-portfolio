@@ -1,0 +1,93 @@
+{
+  "product": "Tarvexa",
+  "substance": "oltarinib",
+  "documents": [
+    {
+      "id": "SR-014", "version": 3, "title": "Diarrhoea: dose changes",
+      "sentences": [
+        "For Grade 1 or Grade 2 diarrhoea, continue Tarvexa at the same dose and start loperamide.",
+        "For Grade 3 diarrhoea, hold Tarvexa until recovery to Grade 1 or less, then restart at 120 mg once daily.",
+        "For Grade 4 diarrhoea, stop Tarvexa permanently."
+      ],
+      "must": [],
+      "in_force": {
+        "US": ["2025-03-10", "2026-09-13"],
+        "DE": ["2025-03-10", "2026-09-27"],
+        "CA": ["2025-03-10", null]
+      }
+    },
+    {
+      "id": "SR-014", "version": 4, "title": "Diarrhoea: dose changes",
+      "sentences": [
+        "For Grade 1 or Grade 2 diarrhoea, continue Tarvexa at the same dose and start loperamide.",
+        "For Grade 3 diarrhoea, hold Tarvexa until recovery to Grade 1 or less, then restart at 80 mg once daily.",
+        "Check kidney function and electrolytes before treatment resumes.",
+        "For Grade 4 diarrhoea, stop Tarvexa permanently.",
+        "In LUMEN-2, severe events recurred less often on the reduced amount."
+      ],
+      "must": [{"with": 1, "say": 2}],
+      "in_force": {
+        "US": ["2026-09-14", null],
+        "DE": ["2026-09-28", null]
+      }
+    },
+    {
+      "id": "SR-009", "version": 2, "title": "Interstitial lung disease",
+      "sentences": [
+        "Hold Tarvexa at the first sign of new cough, fever or breathlessness while the cause is checked.",
+        "Stop Tarvexa permanently if interstitial lung disease of any grade is confirmed."
+      ],
+      "must": [],
+      "in_force": {"US": ["2025-03-10", null], "DE": ["2025-03-10", null], "CA": ["2025-03-10", null]}
+    },
+    {
+      "id": "SR-017", "version": 1, "title": "Usual dose, missed doses and storage",
+      "sentences": [
+        "The usual dose of Tarvexa is 120 mg once daily, with or without food.",
+        "If a dose is missed by more than 12 hours, skip it and take the next dose at the usual time.",
+        "Store Tarvexa tablets below 30 °C in the original blister."
+      ],
+      "must": [],
+      "in_force": {"US": ["2025-03-10", null], "DE": ["2025-03-10", null], "CA": ["2025-03-10", null]}
+    },
+    {
+      "id": "SR-021", "version": 1, "title": "Liver impairment",
+      "sentences": [
+        "No dose change is needed in mild liver impairment.",
+        "In moderate liver impairment, start Tarvexa at 80 mg once daily.",
+        "Tarvexa has not been studied in severe liver impairment."
+      ],
+      "must": [],
+      "in_force": {"US": ["2025-03-10", null], "DE": ["2025-03-10", null], "CA": ["2025-03-10", null]}
+    },
+    {
+      "id": "SR-026", "version": 1, "title": "Pregnancy, contraception and breastfeeding",
+      "sentences": [
+        "Tarvexa can harm an unborn child and must not be used in pregnancy.",
+        "Women who can become pregnant should use effective contraception during treatment and for 5 weeks after the last dose.",
+        "Do not breastfeed during treatment and for 2 weeks after the last dose."
+      ],
+      "must": [],
+      "in_force": {"US": ["2025-03-10", null], "DE": ["2025-03-10", null], "CA": ["2025-03-10", null]}
+    },
+    {
+      "id": "SR-030", "version": 1, "title": "Interacting medicines",
+      "sentences": [
+        "With a strong CYP3A inhibitor such as clarithromycin or itraconazole, reduce Tarvexa to 40 mg once daily.",
+        "Wait 5 days after the inhibitor is stopped, then return to the previous dose.",
+        "Avoid strong CYP3A inducers such as rifampicin or St John's wort."
+      ],
+      "must": [],
+      "in_force": {"US": ["2025-03-10", null], "DE": ["2025-03-10", null], "CA": ["2025-03-10", null]}
+    },
+    {
+      "id": "SR-033", "version": 1, "title": "LUMEN-2 study results",
+      "sentences": [
+        "In LUMEN-2, tumours shrank in 48% of 212 patients (95% confidence interval 41% to 55%).",
+        "The median time without progression in LUMEN-2 was 11.2 months."
+      ],
+      "must": [],
+      "in_force": {"US": ["2025-03-10", null], "DE": ["2025-03-10", null], "CA": ["2025-03-10", null]}
+    }
+  ]
+}
