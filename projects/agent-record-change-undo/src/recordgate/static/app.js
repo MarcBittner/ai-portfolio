@@ -131,7 +131,7 @@ function renderPayments() {
   $("payments").replaceChildren(p.imported
     ? el("p", { class: "small" }, `Payments last came in ${p.last_ran}.`)
     : el("div", { class: "warn" },
-      el("p", {}, `A “customer” is a company that paid lately. No new payments since ${p.last_ran.split(",")[0]}, so edits that depend on that wait${shown() && !shown().blockers.some((b) => b.includes("needs payments")) ? " (not the one above)" : ""}.`),
+      el("p", {}, `A “customer” is a company that paid in the last ${state.definition.months} months. The import of payments stopped on ${p.last_ran.split(",")[0]} (a pretend date), so edits that depend on that wait${shown() && !shown().blockers.some((b) => b.includes("needs payments")) ? " (not the one above)" : ""}.`),
       el("button", { class: "quiet", onclick: () => act("import", {}) }, "Fetch the missing payments")));
 }
 
