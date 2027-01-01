@@ -91,7 +91,7 @@ function chart(result, top, until) {
   for (let s = 0; s <= until; s += 5) {
     svg.append(shape("text", { x: x(s), y: H - B + 15, "text-anchor": "middle" }, `${s} s`));
   }
-  svg.append(shape("text", { x: 0, y: 11 }, "jobs waiting in line"));
+  svg.append(shape("text", { x: 0, y: 11 }, "confirmations waiting in line"));
   const path = (values) => values.map((v, i) => `${i ? "L" : "M"}${x(t[i]).toFixed(1)} ${y(v).toFixed(1)}`).join("");
   for (const values of others) {
     svg.append(shape("path", { d: path(values), fill: "none", stroke: "var(--other)", "stroke-width": 1.5 }));
@@ -148,7 +148,7 @@ function card(setting, result, top, until) {
   facts.push(`Limit written down before the first run: ${result.limit} s for the other districts.`);
   const third = result.third_worker;
   if (third.asked_at) {
-    facts.push(`A third worker was asked for at ${third.asked_at} s, when a job had waited ` +
+    facts.push(`A third worker (a program that sends confirmations) was asked for at ${third.asked_at} s, when a job had waited ` +
       `${third.oldest_wait_then} s; it worked from ${third.working_at} s and stopped at ${third.stopped_at} s.`);
   }
   const legend = el("p", { class: "legend" },

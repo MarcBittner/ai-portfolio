@@ -44,7 +44,7 @@ All read on December 31, 2026.
 | Counts | Sent, stored, lost, double, "busy" |
 | 8 ways in | Tries on another district's pupils |
 | Audit | Five findings with proof, hours and AWS cost |
-| Reset sample data | Removes your own runs |
+| Clear my results | Removes your own runs |
 
 ## Why it is built this way
 

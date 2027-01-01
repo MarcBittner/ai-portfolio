@@ -11,12 +11,12 @@
 <main>
   <h1>One district opens its places. Do other families wait?</h1>
   <p class="lead">12 made-up school districts share one enrollment system. One opens sign-up for its school places
-    and hundreds of families apply at once. In software words, each district is a tenant.</p>
-  <p class="inout"><b>In:</b> that rush. <b>Out:</b> how many seconds families in the other 11 districts wait for
-    their confirmation.</p>
+    and hundreds of families apply at once.</p>
+  <p class="inout"><b>In:</b> that rush. <b>Out:</b> the longest any family in the other 11 districts waits for its
+    confirmation, in seconds.</p>
   <fieldset id="setting">
     <legend>Who gets their confirmation next</legend>
-    <label><input type="radio" name="setting" value="fair" checked> A fair turn for each district</label>
+    <label><input type="radio" name="setting" value="fair" checked> A fair turn for each district (one each, in turn)</label>
     <label><input type="radio" name="setting" value="one_line"> One line for everybody</label>
   </fieldset>
   <button id="go" class="primary">Open places in the biggest district</button>
@@ -29,17 +29,18 @@
     <details id="ways"><summary></summary><ol></ol></details>
 
     <h2>The audit: this system as it was</h2>
-    <p>One line for everybody and no protection. Worst for families first. Hours are an estimate.</p>
+    <p>One line for everybody and no protection. Worst for families first. A job is one confirmation waiting to be sent; a worker is a
+      program that sends them. Hours are an estimate.</p>
     <ol id="findings"></ol>
     <p id="bill"></p>
+    <p>The Terraform files for running this on AWS were not put into an AWS account.</p>
     <p><a id="save" class="button" href="/api/audit.md" download>Save the audit as a file</a></p>
   </section>
 
   <footer>
-    <p>All districts, families and pupils are made up. Each confirmation job waits a made-up <span id="wait">fraction of a</span> second
-      in place of a text message service; no message is sent. A job is one confirmation waiting to be done; a worker is a
-      program that does them. The Terraform files for running this on AWS were not put into an AWS account.</p>
-    <p><button id="tour-start">Show me in 4 steps</button> <button id="reset">Reset sample data</button></p>
+    <p>All districts, families and pupils are made up. No message is really sent: a pause of <span id="wait">a fraction of a</span>
+      second, a made-up figure, stands in for the text message service.</p>
+    <p><button id="tour-start">Take the 4-step tour</button> <button id="reset">Clear my results</button></p>
   </footer>
 </main>
 <div id="tour" hidden role="dialog" aria-label="Tour">
