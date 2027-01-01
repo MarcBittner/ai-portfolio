@@ -7,6 +7,10 @@ int main(void)
 
     run(&w, &s, 2);
     s.air = 1;
+    run(&w, &s, 1);
+    s.air = 0; /* one small bubble, then clear fluid */
+    run(&w, &s, 1);
+    s.air = 1;
     run(&w, &s, 5);
     CHECK(w.stopped);
     CHECK(w.heater_power == 0);
