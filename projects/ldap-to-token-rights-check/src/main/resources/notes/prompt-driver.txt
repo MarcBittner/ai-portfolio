@@ -1,0 +1,397 @@
+A team will replace the JDBC database driver with a newer one in a small Java claims program, keeping its architecture and behavior.
+For each piece of work below, write one or two short sentences (under 200 characters each) saying what a developer must watch out for there. Plain words, US spelling, no dashes. Say only what the cited line shows or what follows directly from it. Each sentence cites one line, taken from that piece's list.
+Answer with JSON only: [{"piece":"...","text":"...","file":"...","line":1}]
+
+PIECE: Connection setup (risk High)
+  claims/common/Database.java:13  uses the database library
+  config/app.properties:6  database setting
+PIECE: Web requests (risk High)
+  claims/web/ClaimHandler.java:23  runs SQL through the driver
+  claims/web/ClaimHandler.java:37  runs SQL through the driver
+  claims/web/ClaimHandler.java:48  runs SQL through the driver
+  claims/web/Dispatcher.java:37  uses the database library
+  claims/web/PaymentHandler.java:25  runs SQL through the driver
+  claims/web/PaymentHandler.java:33  runs SQL through the driver
+  claims/web/ReportHandler.java:23  runs SQL through the driver
+  claims/web/ReserveHandler.java:22  runs SQL through the driver
+PIECE: Partner feed (risk Medium)
+  claims/feed/EstimateHandler.java:31  runs SQL through the driver
+PIECE: Nightly job (risk High)
+  claims/batch/NightlyPosting.java:27  runs SQL through the driver
+  claims/batch/NightlyPosting.java:30  runs SQL through the driver
+  claims/batch/NightlyPosting.java:38  runs SQL through the driver
+  claims/batch/NightlyPosting.java:42  runs SQL through the driver
+PIECE: Shared library (risk Low)
+  claims/common/Audit.java:14  runs SQL through the driver
+
+--- claims/batch/NightlyPosting.java ---
+1: package claims.batch;
+2: 
+3: import claims.common.Audit;
+4: import claims.common.Principal;
+5: import claims.common.Refused;
+6: import claims.common.Security;
+7: import java.sql.Connection;
+8: import java.sql.PreparedStatement;
+9: import java.sql.ResultSet;
+10: import java.sql.SQLException;
+11: import java.util.Map;
+12: 
+13: /** Runs at 02:15 and books the day's approved payments into the ledger. */
+14: public class NightlyPosting {
+15:     private final Security security;
+16:     private final Map<String, Object> config;
+17: 
+18:     public NightlyPosting(Security security, Map<String, Object> config) {
+19:         this.security = security;
+20:         this.config = config;
+21:     }
+22: 
+23:     public String run(Connection db, String credential) throws Refused, SQLException {
+24:         Principal job = security.signIn(credential);
+25:         security.requireAny(job, "Batch-Jobs");
+26:         int posted = 0;
+27:         try (PreparedStatement due = db.prepareStatement("SELECT id, amount FROM payments WHERE status = 'APPROVED'");
+28:                 ResultSet row = due.executeQuery()) {
+29:             while (row.next()) {
+30:                 try (PreparedStatement book = db.prepareStatement("INSERT INTO ledger_entries (payment_id, amount) VALUES (?, ?)")) {
+31:                     book.setInt(1, row.getInt("id"));
+32:                     book.setBigDecimal(2, row.getBigDecimal("amount"));
+33:                     book.executeUpdate();
+34:                 }
+35:                 posted++;
+36:             }
+37:         }
+38:         try (PreparedStatement done = db.prepareStatement("UPDATE payments SET status = 'POSTED' WHERE status = 'APPROVED'")) {
+39:             done.executeUpdate();
+40:         }
+41:         String archive = (String) config.get("batch.archive.table");
+42:         try (PreparedStatement old = db.prepareStatement("DELETE FROM " + archive + " WHERE written_on < DATE '2021-01-01'")) {
+43:             old.executeUpdate();
+44:         }
+45:         Audit.write(db, job, "posted " + posted + " payments");
+46:         return posted + " payments posted";
+47:     }
+48: }
+
+--- claims/common/Audit.java ---
+1: package claims.common;
+2: 
+3: import java.sql.Connection;
+4: import java.sql.PreparedStatement;
+5: import java.sql.SQLException;
+6: 
+7: public final class Audit {
+8:     private static final String WRITE = "INSERT INTO audit_log (who, what) VALUES (?, ?)";
+9: 
+10:     private Audit() {
+11:     }
+12: 
+13:     public static void write(Connection db, Principal who, String what) throws SQLException {
+14:         try (PreparedStatement insert = db.prepareStatement(WRITE)) {
+15:             insert.setString(1, who.user());
+16:             insert.setString(2, what);
+17:             insert.executeUpdate();
+18:         }
+19:     }
+20: }
+
+--- claims/common/Database.java ---
+1: package claims.common;
+2: 
+3: import java.sql.Connection;
+4: import java.sql.DriverManager;
+5: import java.sql.SQLException;
+6: import java.util.Map;
+7: 
+8: public final class Database {
+9:     private Database() {
+10:     }
+11: 
+12:     public static Connection open(Map<String, Object> config) throws SQLException {
+13:         return DriverManager.getConnection((String) config.get("db.url"));
+14:     }
+15: }
+
+--- claims/feed/EstimateHandler.java ---
+1: package claims.feed;
+2: 
+3: import claims.common.Audit;
+4: import claims.common.Principal;
+5: import claims.common.Refused;
+6: import claims.common.Security;
+7: import java.sql.Connection;
+8: import java.sql.PreparedStatement;
+9: import java.sql.SQLException;
+10: import java.util.Map;
+11: 
+12: public class EstimateHandler {
+13:     private final Security security;
+14:     private final Map<String, Object> config;
+15: 
+16:     public EstimateHandler(Security security, Map<String, Object> config) {
+17:         this.security = security;
+18:         this.config = config;
+19:     }
+20: 
+21:     public String receive(Connection db, String authorization, String id) throws Refused, SQLException {
+22:         Principal who = security.signIn(authorization);
+23:         security.requireAny(who, "Partner-Feed");
+24:         EstimateParser parser;
+25:         try {
+26:             parser = (EstimateParser) Class.forName((String) config.get("feed.parser"), true,
+27:                     getClass().getClassLoader()).getDeclaredConstructor().newInstance();
+28:         } catch (ReflectiveOperationException e) {
+29:             throw new Refused(409, "feed parser not found");
+30:         }
+31:         try (PreparedStatement insert = db.prepareStatement("INSERT INTO estimates (claim_id, shop, amount) VALUES (?, ?, ?)")) {
+32:             insert.setString(1, id);
+33:             insert.setString(2, "Made-up Motors");
+34:             insert.setBigDecimal(3, parser.amount(id + ",Made-up Motors,2350.00"));
+35:             insert.executeUpdate();
+36:         }
+37:         Audit.write(db, who, "estimate for " + id);
+38:         return "estimate received";
+39:     }
+40: }
+
+--- claims/web/ClaimHandler.java ---
+1: package claims.web;
+2: 
+3: import claims.common.Audit;
+4: import claims.common.Principal;
+5: import claims.common.Refused;
+6: import claims.common.Security;
+7: import java.sql.Connection;
+8: import java.sql.PreparedStatement;
+9: import java.sql.ResultSet;
+10: import java.sql.SQLException;
+11: 
+12: public class ClaimHandler {
+13:     private final Security security;
+14: 
+15:     public ClaimHandler(Security security) {
+16:         this.security = security;
+17:     }
+18: 
+19:     public String view(Connection db, String authorization, String id) throws Refused, SQLException {
+20:         Principal who = security.signIn(authorization);
+21:         security.requireAny(who, "Claims-Staff", "Claims-Readers");
+22:         String sql = "SELECT c.loss, p.holder FROM claims c JOIN policies p ON p.id = c.policy_id WHERE c.id = ?";
+23:         try (PreparedStatement query = db.prepareStatement(sql)) {
+24:             query.setString(1, id);
+25:             try (ResultSet row = query.executeQuery()) {
+26:                 if (!row.next()) {
+27:                     throw new Refused(404, "no such claim");
+28:                 }
+29:                 return row.getString("holder") + ": " + row.getString("loss");
+30:             }
+31:         }
+32:     }
+33: 
+34:     public String open(Connection db, String authorization) throws Refused, SQLException {
+35:         Principal who = security.signIn(authorization);
+36:         security.requireAny(who, "Claims-Staff");
+37:         try (PreparedStatement insert = db.prepareStatement(
+38:                 "INSERT INTO claims (id, policy_id, status, loss) VALUES ('CL-1002', 'PO-501', 'OPEN', 'Broken window')")) {
+39:             insert.executeUpdate();
+40:         }
+41:         Audit.write(db, who, "opened CL-1002");
+42:         return "claim CL-1002 opened";
+43:     }
+44: 
+45:     public String close(Connection db, String authorization, String id) throws Refused, SQLException {
+46:         Principal who = security.signIn(authorization);
+47:         security.requireAny(who, "Supervisors");
+48:         try (PreparedStatement update = db.prepareStatement("UPDATE claims SET status = 'CLOSED' WHERE id = ?")) {
+49:             update.setString(1, id);
+50:             if (update.executeUpdate() == 0) {
+51:                 throw new Refused(404, "no such claim");
+52:             }
+53:         }
+54:         Audit.write(db, who, "closed " + id);
+55:         return "claim closed";
+56:     }
+57: }
+
+--- claims/web/Dispatcher.java ---
+1: package claims.web;
+2: 
+3: import claims.batch.NightlyPosting;
+4: import claims.common.Database;
+5: import claims.common.Limits;
+6: import claims.common.Refused;
+7: import claims.common.Security;
+8: import claims.feed.EstimateHandler;
+9: import java.math.BigDecimal;
+10: import java.sql.Connection;
+11: import java.sql.SQLException;
+12: import java.util.Map;
+13: import java.util.function.BiFunction;
+14: 
+15: /** Takes one request or job run and calls the method named for it in routes.xml or jobs.xml. */
+16: public class Dispatcher implements BiFunction<Map<String, String>, Connection, Map<String, String>> {
+17:     private final Map<String, Object> config;
+18:     private final Security security;
+19: 
+20:     public Dispatcher(Map<String, Object> config, Map<String, BigDecimal> limits) {
+21:         this.config = config;
+22:         this.security = new Security(config, new Limits(limits));
+23:     }
+24: 
+25:     @Override
+26:     public Map<String, String> apply(Map<String, String> request, Connection db) {
+27:         try {
+28:             if (db != null) {
+29:                 return answer("200", route(request, db));
+30:             }
+31:             try (Connection own = Database.open(config)) {
+32:                 return answer("200", route(request, own));
+33:             }
+34:         } catch (Refused refused) {
+35:             return answer(Integer.toString(refused.status), refused.getMessage());
+36:         } catch (SQLException e) {
+37:             return answer("500", "database error: " + e.getSQLState());
+38:         }
+39:     }
+40: 
+41:     private String route(Map<String, String> request, Connection db) throws Refused, SQLException {
+42:         String who = request.get("authorization");
+43:         String id = request.get("id");
+44:         return switch (request.get("handler")) {
+45:             case "claims.web.ClaimHandler#view" -> new ClaimHandler(security).view(db, who, id);
+46:             case "claims.web.ClaimHandler#open" -> new ClaimHandler(security).open(db, who);
+47:             case "claims.web.ClaimHandler#close" -> new ClaimHandler(security).close(db, who, id);
+48:             case "claims.web.ReserveHandler#set" -> new ReserveHandler(security).set(db, who, id);
+49:             case "claims.web.PaymentHandler#approve" ->
+50:                     new PaymentHandler(security).approve(db, who, id, new BigDecimal(request.get("amount")));
+51:             case "claims.web.ReportHandler#payments" -> new ReportHandler(security).payments(db, who);
+52:             case "claims.feed.EstimateHandler#receive" -> new EstimateHandler(security, config).receive(db, who, id);
+53:             case "claims.batch.NightlyPosting#run" ->
+54:                     new NightlyPosting(security, config).run(db, who == null ? security.jobCredential() : who);
+55:             default -> throw new Refused(404, "no such route");
+56:         };
+57:     }
+58: 
+59:     private static Map<String, String> answer(String status, String body) {
+60:         return Map.of("status", status, "body", body);
+61:     }
+62: }
+
+--- claims/web/PaymentHandler.java ---
+1: package claims.web;
+2: 
+3: import claims.common.Audit;
+4: import claims.common.Principal;
+5: import claims.common.Refused;
+6: import claims.common.Security;
+7: import java.math.BigDecimal;
+8: import java.sql.Connection;
+9: import java.sql.PreparedStatement;
+10: import java.sql.ResultSet;
+11: import java.sql.SQLException;
+12: 
+13: public class PaymentHandler {
+14:     private final Security security;
+15: 
+16:     public PaymentHandler(Security security) {
+17:         this.security = security;
+18:     }
+19: 
+20:     public String approve(Connection db, String authorization, String id, BigDecimal amount) throws Refused, SQLException {
+21:         Principal who = security.signIn(authorization);
+22:         if (amount.signum() <= 0 || amount.compareTo(security.paymentLimit(who)) > 0) {
+23:             throw new Refused(403, "over your approval limit");
+24:         }
+25:         try (PreparedStatement query = db.prepareStatement("SELECT status FROM claims WHERE id = ?")) {
+26:             query.setString(1, id);
+27:             try (ResultSet row = query.executeQuery()) {
+28:                 if (!row.next() || !"OPEN".equals(row.getString(1))) {
+29:                     throw new Refused(409, "claim is not open");
+30:                 }
+31:             }
+32:         }
+33:         try (PreparedStatement insert = db.prepareStatement(
+34:                 "INSERT INTO payments (claim_id, amount, status, approved_by) VALUES (?, ?, 'APPROVED', ?)")) {
+35:             insert.setString(1, id);
+36:             insert.setBigDecimal(2, amount);
+37:             insert.setString(3, who.user());
+38:             insert.executeUpdate();
+39:         }
+40:         Audit.write(db, who, "approved " + amount + " on " + id);
+41:         return "payment approved";
+42:     }
+43: }
+
+--- claims/web/ReportHandler.java ---
+1: package claims.web;
+2: 
+3: import claims.common.Principal;
+4: import claims.common.Refused;
+5: import claims.common.Security;
+6: import java.sql.Connection;
+7: import java.sql.PreparedStatement;
+8: import java.sql.ResultSet;
+9: import java.sql.SQLException;
+10: 
+11: public class ReportHandler {
+12:     private static final String TOTALS = "SELECT COUNT(*), SUM(p.amount) FROM payments p"
+13:             + " JOIN claims c ON c.id = p.claim_id";
+14:     private final Security security;
+15: 
+16:     public ReportHandler(Security security) {
+17:         this.security = security;
+18:     }
+19: 
+20:     public String payments(Connection db, String authorization) throws Refused, SQLException {
+21:         Principal who = security.signIn(authorization);
+22:         security.requireAny(who, "Supervisors", "Auditors");
+23:         try (PreparedStatement query = db.prepareStatement(TOTALS); ResultSet row = query.executeQuery()) {
+24:             row.next();
+25:             return row.getInt(1) + " payments, " + row.getBigDecimal(2);
+26:         }
+27:     }
+28: }
+
+--- claims/web/ReserveHandler.java ---
+1: package claims.web;
+2: 
+3: import claims.common.Audit;
+4: import claims.common.Principal;
+5: import claims.common.Refused;
+6: import claims.common.Security;
+7: import java.math.BigDecimal;
+8: import java.sql.Connection;
+9: import java.sql.PreparedStatement;
+10: import java.sql.SQLException;
+11: 
+12: public class ReserveHandler {
+13:     private final Security security;
+14: 
+15:     public ReserveHandler(Security security) {
+16:         this.security = security;
+17:     }
+18: 
+19:     public String set(Connection db, String authorization, String id) throws Refused, SQLException {
+20:         Principal who = security.signIn(authorization);
+21:         security.requireAny(who, "Adjusters");
+22:         try (PreparedStatement insert = db.prepareStatement("INSERT INTO reserves (claim_id, amount, set_by) VALUES (?, ?, ?)")) {
+23:             insert.setString(1, id);
+24:             insert.setBigDecimal(2, new BigDecimal("8000.00"));
+25:             insert.setString(3, who.user());
+26:             insert.executeUpdate();
+27:         }
+28:         Audit.write(db, who, "reserve on " + id);
+29:         return "reserve set";
+30:     }
+31: }
+
+--- config/app.properties ---
+1: ldap.url=ldap://directory.claims.example:389
+2: ldap.people=ou=people,dc=claims,dc=example
+3: ldap.groups=ou=groups,dc=claims,dc=example
+4: ldap.job.account=svc-nightly
+5: ldap.job.password=made-up-svc-nightly
+6: db.url=jdbc:h2:mem:claims
+7: batch.archive.table=claim_notes
+8: feed.parser=claims.feed.CsvEstimateParser

@@ -1,0 +1,10 @@
+[
+{"piece":"Connection setup","text":"All this code passes to DriverManager is the configured URL. Make sure the new driver registers itself and opens a connection from that URL alone.","file":"claims/common/Database.java","line":13},
+{"piece":"Connection setup","text":"The URL points to an H2 database held in memory. Check that the new driver reads this URL the same way and that data lasts as long as it did before.","file":"config/app.properties","line":6},
+{"piece":"Web requests","text":"Database errors are returned as status 500 with the SQL state code. Check that the new driver reports the same codes for the same failures.","file":"claims/web/Dispatcher.java","line":37},
+{"piece":"Web requests","text":"Closing a claim uses an UPDATE filtered by a bound ID. Test that the new driver still changes only the matching claim.","file":"claims/web/ClaimHandler.java","line":48},
+{"piece":"Partner feed","text":"The estimate insert has three placeholders. Confirm that the claim ID, shop, and amount are still stored correctly with the new driver.","file":"claims/feed/EstimateHandler.java","line":31},
+{"piece":"Nightly job","text":"This update marks every APPROVED payment as POSTED. Check that commit behavior and the set of rows changed stay the same with the new driver.","file":"claims/batch/NightlyPosting.java","line":38},
+{"piece":"Nightly job","text":"This DELETE takes its table name from config and uses a DATE literal. Verify that the new driver accepts it and removes only the same old rows.","file":"claims/batch/NightlyPosting.java","line":42},
+{"piece":"Shared library","text":"This prepares the shared audit insert. Check that audit rows are still written the same way after the driver swap.","file":"claims/common/Audit.java","line":14}
+]

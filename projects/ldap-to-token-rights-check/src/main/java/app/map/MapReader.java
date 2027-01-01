@@ -64,6 +64,7 @@ public final class MapReader {
     private final Map<String, Method> methods = new LinkedHashMap<>();
     private final Map<String, String> classFiles = new TreeMap<>();
     private final Map<String, Set<Integer>> directoryUse = new TreeMap<>();
+    private final Map<String, Integer> directoryBind = new TreeMap<>();
     private final Map<String, Set<Integer>> databaseUse = new TreeMap<>();
     private final Map<String, Set<Integer>> recursion = new TreeMap<>();
     private final List<CodeMap.NotRead> notRead = new ArrayList<>();
@@ -167,6 +168,7 @@ public final class MapReader {
         for (ObjectCreationExpr created : declaration.findAll(ObjectCreationExpr.class)) {
             if (created.getTypeAsString().contains("InitialDirContext")) {
                 directoryUse.computeIfAbsent(file, k -> new LinkedHashSet<>()).add(line(created));
+                directoryBind.put(file, line(created));
             }
         }
         for (MethodCallExpr call : declaration.findAll(MethodCallExpr.class)) {
@@ -347,7 +349,7 @@ public final class MapReader {
     private Map<String, List<CodeMap.Mark>> reachMarks(Map<String, Set<String>> callers) throws IOException {
         List<CodeMap.Mark> ldap = new ArrayList<>();
         directoryUse.forEach((file, lines) -> {
-            ldap.add(new CodeMap.Mark(file, lines.iterator().next(), "talks to the directory"));
+            ldap.add(new CodeMap.Mark(file, directoryBind.getOrDefault(file, lines.iterator().next()), "talks to the directory"));
             recursion.getOrDefault(file, Set.of())
                     .forEach(line -> ldap.add(new CodeMap.Mark(file, line, "follows groups inside groups")));
             for (String call : callers.getOrDefault(file, Set.of())) {
@@ -376,6 +378,22 @@ public final class MapReader {
         reach.put("ldap", ldap);
         reach.put("driver", driver);
         return reach;
+    }
+
+    /** The line of the upgraded sign-in class that reads the group list from the token. */
+    public static String tokenGroupsLine(Path home) {
+        try {
+            String file = "claims/common/Security.java";
+            CompilationUnit unit = new JavaParser(new ParserConfiguration()
+                    .setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_17))
+                    .parse(home.resolve("claims-upgrade/src").resolve(file)).getResult().orElseThrow();
+            return unit.findAll(MethodCallExpr.class).stream()
+                    .filter(c -> c.getArguments().size() == 1 && c.getArgument(0) instanceof StringLiteralExpr l
+                            && l.asString().equals("groups"))
+                    .findFirst().map(c -> "upgrade/" + file + ":" + line(c)).orElse("");
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private static int line(Node node) {

@@ -39,4 +39,13 @@ class NotesTest {
         assertEquals("Written by rules", written.source());
         assertFalse(written.notes().isEmpty());
     }
+
+    @Test
+    void theRecordedAnswersStillPointAtKnownLines() {
+        for (String upgrade : CodeMap.UPGRADES) {
+            Notes.Written written = new Notes(null).write(MAP, upgrade);
+            assertEquals("Recorded answer of a Claude model", written.source(), upgrade);
+            assertEquals(0, written.dropped(), upgrade);
+        }
+    }
 }
