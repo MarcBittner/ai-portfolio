@@ -16,6 +16,8 @@ INVENTORY = [
     "BK02 198.51.100.20: the firm's off-site backup store, outside the office network",
     "WEB03 198.51.100.30: the firm's own server at a second site, outside the office network",
     "SENSOR-1: a network sensor beside the office network; desk computers cannot write to its log",
+    "Normal night jobs: account svc-backup backs desk computers up to BK02; the task scheduler runs "
+    "officesync.exe to copy a person's files to WEB03. Moves of data by hand are announced in the change list.",
 ]
 SCHED = r"C:\Windows\System32\svchost.exe"
 EXPLORER = r"C:\Windows\explorer.exe"
@@ -35,7 +37,7 @@ class Night:
 
     def guid(self):
         self.n += 1
-        return "{%s-%04d}" % (self.desk.lower().replace("-", ""), self.n * 37)
+        return f"{{{self.desk.lower().replace('-', '')}-{self.n * 37:04d}}}"
 
     # Windows 4624, written by the computer that was accessed
     def signin(self, hm, on, user, frm="DESK", ip=None, kind=3, domain="OFFICE", into=None):
@@ -68,7 +70,7 @@ class Night:
     def conn(self, hm, dst, sent, got, port=443, dur=1.5, src=None, service="ssl", into=None):
         into = self.sensor if into is None else into
         into.append({
-            "ts": self.t(hm), "uid": "C%s%04d%02d" % (self.desk[-2:], len(into) * 53 + 11, int(hm[3:5])),
+            "ts": self.t(hm), "uid": f"C{self.desk[-2:]}{len(into) * 53 + 11:04d}{int(hm[3:5]):02d}",
             "id.orig_h": src or self.ip, "id.orig_p": 49200 + len(into) * 7, "id.resp_h": dst,
             "id.resp_p": port, "proto": "udp" if port == 53 else "tcp", "service": service,
             "duration": dur, "orig_bytes": sent, "resp_bytes": got, "conn_state": "SF", "missed_bytes": 0,
