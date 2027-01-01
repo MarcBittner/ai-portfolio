@@ -103,7 +103,7 @@ def view(session, sid, person_id, decisions):
     plan.mark_seats(held_before, shown, decisions)
     run = {"state": "new", "steps": [], "message": None}
     if move:
-        run = {"state": move["state"], "steps": move["steps"], "message": move["message"]}
+        run = {key: move[key] for key in ("state", "steps", "message", "phase")}
     names = [data.username(person_id), f"u-{person_id}", f"u-{data.username(person_id).split('@')[0]}"]
     return {
         **shown,

@@ -1,0 +1,59 @@
+:root { --ink:#17202a; --soft:#5b6673; --line:#d9dee5; --bg:#f4f6f8; --take:#a8321f; --give:#1d6b3f; --ask:#8a5a00; --blue:#1f4fd1; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.4 system-ui, sans-serif; }
+header, main, footer { max-width: 1240px; margin: 0 auto; padding: 0 16px; }
+header { padding-top: 10px; }
+h1 { font-size: 24px; line-height: 1.2; margin: 0 0 4px; }
+h2 { font-size: 17px; margin: 0 0 6px; }
+h3 { font-size: 15px; margin: 0; }
+.lead { margin: 0; color: var(--soft); max-width: 90ch; }
+.links { margin: 4px 0 8px; display: flex; gap: 16px; flex-wrap: wrap; }
+button { font: inherit; cursor: pointer; border: 0; border-radius: 6px; padding: 10px 18px; background: var(--blue); color: #fff; font-weight: 600; }
+button:disabled { background: #a7afba; cursor: not-allowed; }
+button.link { background: none; color: var(--blue); padding: 0; text-decoration: underline; font-weight: 400; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.card, #tools-box, #audit-box { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+#tools-box, #audit-box { margin-top: 12px; }
+.take { border-top: 4px solid var(--take); }
+.give { border-top: 4px solid var(--give); }
+#decide { border-top: 4px solid var(--ask); }
+label { font-weight: 600; }
+select, input { max-width: 100%; font: inherit; }
+select { width: 100%; padding: 6px; margin: 2px 0; }
+.small { font-size: 13px; color: var(--soft); margin: 4px 0 8px; }
+.count { background: var(--bg); border-radius: 10px; padding: 0 8px; font-size: 13px; }
+.lines { list-style: none; margin: 0 0 8px; padding: 0; }
+.lines li { border-top: 1px solid var(--line); padding: 7px 0; }
+.tool { color: var(--soft); }
+.why { font-size: 13px; }
+.rule { font-size: 13px; color: var(--take); font-weight: 600; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-size: 12px; background: var(--bg); border-radius: 4px; padding: 0 6px; }
+.seat { background: #fff3cd; }
+.money { font-weight: 600; margin: 0 0 6px; }
+fieldset { border: 0; padding: 4px 0 0; margin: 0; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+legend { float: left; font-size: 13px; color: var(--soft); margin-right: 14px; padding: 0; }
+.choice { font-weight: 400; }
+.check { display: block; font-weight: 400; font-size: 13px; margin: 0 0 8px; }
+#go { width: 100%; }
+.banner { border-radius: 6px; padding: 8px 10px; margin: 8px 0 4px; font-weight: 600; background: #e4f3e9; }
+.banner.stopped { background: #fbe9e6; color: var(--take); }
+.steps { padding-left: 20px; margin: 0; font-size: 13px; }
+.steps b { display: inline-block; font-size: 12px; border-radius: 4px; padding: 0 5px; background: var(--bg); }
+.steps .done b { background: #e4f3e9; color: var(--give); }
+.steps .failed b { background: var(--take); color: #fff; }
+.tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.tool-card { border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+.tool-card ul { margin: 0; padding-left: 16px; font-size: 13px; }
+.added { color: var(--give); font-weight: 600; }
+.removed { color: var(--take); text-decoration: line-through; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 5px 8px; vertical-align: top; }
+footer { font-size: 13px; color: var(--soft); padding-top: 8px; padding-bottom: 16px; }
+body.touring { padding-bottom: 130px; }
+#tour { position: fixed; left: 8px; right: 8px; bottom: 8px; max-width: 640px; margin: 0 auto; background: var(--ink); color: #fff; border-radius: 10px; padding: 12px; display: flex; gap: 12px; align-items: center; }
+#tour[hidden] { display: none; }
+#tour p { margin: 0; flex: 1; }
+.lit { outline: 3px solid var(--blue); outline-offset: 2px; }
+@media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } h1 { font-size: 21px; } }

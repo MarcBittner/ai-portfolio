@@ -1,1 +1,72 @@
-<!doctype html><title>x</title>changes teams
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team move access planner</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Someone changes teams Monday. What access goes, what comes?</h1>
+  <p class="lead">Pick who is moving. You get three lists: take away, give, ask a person. Answer, press the button, and six practice tools change. All people and tools are made up.</p>
+  <p class="links"><button type="button" class="link" id="tour-start">Tour</button>
+    <button type="button" class="link" id="reset">Reset sample data</button></p>
+</header>
+<main>
+  <div class="grid">
+    <section class="card" id="decide">
+      <label for="person">Who is moving</label>
+      <select id="person"></select>
+      <p class="small" id="dates"></p>
+      <h2>Ask a person <span class="count" id="ask-count"></span></h2>
+      <ul class="lines" id="ask"></ul>
+      <label class="check"><input type="checkbox" id="failure" checked> Practice a failure: one tool errors halfway</label>
+      <button type="button" id="go" disabled>Do it</button>
+      <p class="small" id="why-not" aria-live="polite"></p>
+      <div id="run" aria-live="polite"></div>
+    </section>
+    <section class="card take" id="take-box">
+      <h2>Take away <span class="count" id="take-count"></span></h2>
+      <p class="money" id="freed"></p>
+      <ul class="lines" id="take"></ul>
+    </section>
+    <section class="card give" id="give-box">
+      <h2>Give <span class="count" id="give-count"></span></h2>
+      <p class="money" id="added"></p>
+      <ul class="lines" id="give"></ul>
+      <p class="small" id="stays"></p>
+    </section>
+  </div>
+
+  <section id="tools-box">
+    <h2>What the six tools hold now</h2>
+    <p class="small">Read from each tool over SCIM 2.0, the standard way for programs to manage accounts and groups. A license is the paid seat for one account. Prices are made up.</p>
+    <div class="tools" id="tools"></div>
+    <details><summary>Changes the tools received (<span id="write-count">0</span>)</summary>
+      <div class="scroll"><table><thead><tr><th>Tool</th><th>Request</th><th>Answer</th></tr></thead><tbody id="writes"></tbody></table></div>
+    </details>
+  </section>
+
+  <section id="audit-box">
+    <h2>Record for the auditor</h2>
+    <p class="small" id="audit-empty">Nothing yet. A line appears here only after a tool has accepted the change.</p>
+    <div class="scroll" id="audit-table" hidden>
+      <table><thead><tr><th>Person</th><th>Access</th><th>Had from</th><th>Until</th><th>Why</th><th>Approved by</th></tr></thead><tbody id="audit"></tbody></table>
+    </div>
+  </section>
+</main>
+<footer>
+  <p>Built after public documents:
+    <a href="https://learn.microsoft.com/en-us/entra/id-governance/lifecycle-workflow-templates">a job-change workflow</a>,
+    <a href="https://datatracker.ietf.org/doc/html/rfc7644">the SCIM 2.0 protocol</a>,
+    <a href="https://csrc.nist.gov/glossary/term/separation_of_duty">separation of duty</a> (no one person holds two rights that together allow misuse).</p>
+</footer>
+<div id="tour" hidden role="dialog" aria-label="Tour">
+  <p id="tour-text"></p>
+  <button type="button" id="tour-next">Next</button>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -189,7 +189,8 @@ class Tools:
     def start(self):
         sockets = {}
         for tool in data.TOOLS:
-            sock = socket.socket()
+            # The protocol must be named, or asyncio leaves Nagle on and every answer waits about 40 ms.
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP)
             sock.bind(("127.0.0.1", 0))
             sock.listen(64)
             sockets[tool] = sock
