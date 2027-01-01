@@ -40,7 +40,7 @@ def row(server_set, name):
     networks = sorted({p["network"] for p in indexers})
     programs = plural(len(indexers), "indexer")
     if len(networks) > 1:
-        programs += f" ({', '.join(networks)})"
+        programs += f" ({' and '.join(networks)} network)"
     if any(p["service"] == "log-shipper" for p in running):
         programs += " + 1 log program"
     status = "short" if memory["low"] or disk["low"] else "ok"

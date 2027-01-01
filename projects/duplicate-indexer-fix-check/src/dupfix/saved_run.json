@@ -39,10 +39,10 @@
    },
    "programs": [
     {
-     "age_s": 1,
+     "age_s": 2,
      "asked": 0,
      "mb": 14.4,
-     "pid": 4137366,
+     "pid": 222356,
      "program": "indexer",
      "project": "indexer"
     },
@@ -50,7 +50,7 @@
      "age_s": 1,
      "asked": 2,
      "mb": 14.4,
-     "pid": 4137369,
+     "pid": 222437,
      "program": "indexer",
      "project": "chain-indexer"
     },
@@ -58,7 +58,7 @@
      "age_s": 1,
      "asked": null,
      "mb": 13.1,
-     "pid": 4137370,
+     "pid": 222440,
      "program": "log-shipper",
      "project": "logs"
     }
@@ -70,12 +70,12 @@
    "error": "",
    "kind": "again",
    "progress": {
-    "server 1": "done",
-    "server 2": "done",
-    "server 3": "done",
-    "server 4": "done",
-    "server 5": "done",
-    "server 6": "done"
+    "server 1": "choosing",
+    "server 2": "choosing",
+    "server 3": "choosing",
+    "server 4": "checking the answers",
+    "server 5": "choosing",
+    "server 6": "choosing"
    },
    "running": false,
    "waiting": false
@@ -96,12 +96,12 @@
      "used": 1.4
     },
     "memory": {
-     "available": 31.6,
+     "available": 32.2,
      "cache": 10,
-     "free": 23.6,
+     "free": 24.2,
      "low": false,
      "total": 64,
-     "used": 30.4
+     "used": 29.8
     },
     "note": "",
     "programs": "1 indexer",
@@ -116,12 +116,12 @@
      "used": 1.4
     },
     "memory": {
-     "available": 41.6,
+     "available": 41.8,
      "cache": 14,
-     "free": 31.6,
+     "free": 31.8,
      "low": false,
      "total": 80,
-     "used": 34.4
+     "used": 34.2
     },
     "note": "",
     "programs": "1 indexer",
@@ -156,12 +156,12 @@
      "used": 2.8
     },
     "memory": {
-     "available": 15.6,
+     "available": 15.8,
      "cache": 8,
-     "free": 11.6,
+     "free": 11.8,
      "low": false,
      "total": 58,
-     "used": 38.4
+     "used": 38.2
     },
     "note": "Folder kept: 14 records only there",
     "programs": "1 indexer",
@@ -184,7 +184,7 @@
      "used": 48.9
     },
     "note": "",
-    "programs": "2 indexers (main, test)",
+    "programs": "2 indexers (main and test network)",
     "server": "server 5",
     "status": "ok"
    },
@@ -214,8 +214,8 @@
    "code": 0,
    "command": "ansible-playbook -i inventory.yaml ansible/fix.yml -e rule=idle-same-network",
    "kind": "again",
-   "output": "\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-3]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-3]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-3]\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-3]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-3]\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-3]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-3]\n\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-1]\nok: [server-2]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-1]\nok: [server-2]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-1]\nskipping: [server-2]\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-1]\nskipping: [server-2]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-1]\nskipping: [server-2]\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-1]\nskipping: [server-2]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-1]\nskipping: [server-2]\n\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-5]\nok: [server-4]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-4]\nok: [server-5]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-5]\nok: [server-4] => (item=indexer)\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-4]\nskipping: [server-5]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-5]\nok: [server-4] => (item=indexer)\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-5]\nskipping: [server-4] => (item=indexer) \nskipping: [server-4]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-5]\nok: [server-4]\n\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-6]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-6]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-6]\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-6]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-6]\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-6]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-6]\n\nPLAY RECAP *********************************************************************\nserver-1                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \nserver-2                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \nserver-3                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \nserver-4                   : ok=5    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   \nserver-5                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \nserver-6                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \n\n",
-   "seconds": 5.0,
+   "output": "\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-3]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-3]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-3]\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-3]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-3]\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-3]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-3]\n\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-1]\nok: [server-2]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-1]\nok: [server-2]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-1]\nskipping: [server-2]\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-1]\nskipping: [server-2]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-1]\nskipping: [server-2]\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-1]\nskipping: [server-2]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-1]\nskipping: [server-2]\n\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-4]\nok: [server-5]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-4]\nok: [server-5]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-5]\nok: [server-4] => (item=indexer)\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-4]\nskipping: [server-5]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-5]\nok: [server-4] => (item=indexer)\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-5]\nskipping: [server-4] => (item=indexer) \nskipping: [server-4]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-5]\nok: [server-4]\n\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-6]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-6]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-6]\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-6]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-6]\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-6]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-6]\n\nPLAY RECAP *********************************************************************\nserver-1                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \nserver-2                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \nserver-3                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \nserver-4                   : ok=5    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   \nserver-5                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \nserver-6                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \n\n",
+   "seconds": 9.3,
    "servers": [
     {
      "failed": "",
@@ -301,7 +301,7 @@
    "command": "ansible-playbook -i inventory.yaml ansible/fix.yml -e rule=idle-same-network --check",
    "rule": "idle-same-network",
    "safe": true,
-   "seconds": 6.2,
+   "seconds": 12.4,
    "servers": [
     {
      "changes": false,
@@ -405,7 +405,7 @@
      "age_s": 1,
      "asked": 0,
      "mb": 14.4,
-     "pid": 4141536,
+     "pid": 252401,
      "program": "indexer",
      "project": "indexer"
     },
@@ -413,15 +413,15 @@
      "age_s": 1,
      "asked": 2,
      "mb": 14.4,
-     "pid": 4141537,
+     "pid": 252409,
      "program": "indexer",
      "project": "chain-indexer"
     },
     {
      "age_s": 1,
      "asked": null,
-     "mb": 12.9,
-     "pid": 4141538,
+     "mb": 13.1,
+     "pid": 252420,
      "program": "log-shipper",
      "project": "logs"
     }
@@ -493,12 +493,12 @@
      "used": 1.4
     },
     "memory": {
-     "available": 14.7,
+     "available": 14.4,
      "cache": 8,
-     "free": 10.7,
+     "free": 10.4,
      "low": false,
      "total": 68,
-     "used": 49.3
+     "used": 49.6
     },
     "note": "",
     "programs": "1 indexer + 1 log program",
@@ -541,7 +541,7 @@
      "used": 48.7
     },
     "note": "",
-    "programs": "2 indexers (main, test)",
+    "programs": "2 indexers (main and test network)",
     "server": "server 5",
     "status": "ok"
    },
@@ -571,8 +571,8 @@
    "code": -9,
    "command": "ansible-playbook -i inventory.yaml ansible/fix.yml -e rule=idle-same-network",
    "kind": "others",
-   "output": "\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-1]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-1]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-1]\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-1]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-1]\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-1]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-1]\n\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-2]\nok: [server-4]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-2]\nok: [server-4]\n\nTASK [Write a fixed project name into the Compose file] ************************\nchanged: [server-4] => (item=indexer)\nchanged: [server-2] => (item=chain-indexer)\n\nTASK [Stop the extra copy] *****************************************************\n",
-   "seconds": 2.0,
+   "output": "\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-1]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-1]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-1]\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-1]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-1]\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-1]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-1]\n\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-4]\nok: [server-2]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-2]\nok: [server-4]\n\nTASK [Write a fixed project name into the Compose file] ************************\nchanged: [server-4] => (item=indexer)\nchanged: [server-2] => (item=chain-indexer)\n\nTASK [Stop the extra copy] *****************************************************\n",
+   "seconds": 2.8,
    "servers": [
     {
      "failed": "",
@@ -622,7 +622,7 @@
    "command": "ansible-playbook -i inventory.yaml ansible/fix.yml -e rule=idle-same-network --check",
    "rule": "idle-same-network",
    "safe": true,
-   "seconds": 5.2,
+   "seconds": 12.3,
    "servers": [
     {
      "changes": false,
@@ -723,10 +723,10 @@
    },
    "programs": [
     {
-     "age_s": 1,
+     "age_s": 2,
      "asked": 0,
      "mb": 14.4,
-     "pid": 4137366,
+     "pid": 222356,
      "program": "indexer",
      "project": "indexer"
     },
@@ -734,7 +734,7 @@
      "age_s": 1,
      "asked": 2,
      "mb": 14.4,
-     "pid": 4137369,
+     "pid": 222437,
      "program": "indexer",
      "project": "chain-indexer"
     },
@@ -742,7 +742,7 @@
      "age_s": 1,
      "asked": null,
      "mb": 13.1,
-     "pid": 4137370,
+     "pid": 222440,
      "program": "log-shipper",
      "project": "logs"
     }
@@ -754,7 +754,7 @@
    "error": "",
    "kind": "first",
    "progress": {
-    "server 3": "removing the data folder"
+    "server 3": "done"
    },
    "running": false,
    "waiting": false
@@ -772,12 +772,12 @@
      "used": 1.4
     },
     "memory": {
-     "available": 31.6,
+     "available": 32.2,
      "cache": 10,
-     "free": 23.6,
+     "free": 24.2,
      "low": false,
      "total": 64,
-     "used": 30.4
+     "used": 29.8
     },
     "note": "",
     "programs": "1 indexer",
@@ -792,12 +792,12 @@
      "used": 2.8
     },
     "memory": {
-     "available": 27.1,
+     "available": 27.3,
      "cache": 14,
-     "free": 17.1,
+     "free": 17.3,
      "low": false,
      "total": 80,
-     "used": 48.9
+     "used": 48.7
     },
     "note": "",
     "programs": "2 indexers",
@@ -860,7 +860,7 @@
      "used": 48.9
     },
     "note": "",
-    "programs": "2 indexers (main, test)",
+    "programs": "2 indexers (main and test network)",
     "server": "server 5",
     "status": "ok"
    },
@@ -891,7 +891,7 @@
    "command": "ansible-playbook -i inventory.yaml ansible/fix.yml -e rule=idle-same-network",
    "kind": "first",
    "output": "\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-3]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-3]\n\nTASK [Write a fixed project name into the Compose file] ************************\n[WARNING]: Module remote_tmp /servers/ansible-home/remote did not exist and was created with a mode of 0700, this may cause issues when running as another user. To avoid this, create the remote_tmp dir with the correct permissions manually\nchanged: [server-3] => (item=indexer)\n\nTASK [Stop the extra copy] *****************************************************\nchanged: [server-3] => (item=indexer)\n\nTASK [Compare its records with the copy that stays] ****************************\nok: [server-3] => (item=indexer)\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nchanged: [server-3] => (item=indexer)\n\nTASK [Check that the apps are still answered and memory is enough] *************\nok: [server-3]\n\nPLAY RECAP *********************************************************************\nserver-3                   : ok=7    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   \n\n",
-   "seconds": 5.0,
+   "seconds": 7.9,
    "servers": [
     {
      "failed": "",
@@ -914,7 +914,7 @@
    "command": "ansible-playbook -i inventory.yaml ansible/fix.yml -e rule=idle-same-network --check",
    "rule": "idle-same-network",
    "safe": true,
-   "seconds": 6.2,
+   "seconds": 12.4,
    "servers": [
     {
      "changes": false,
@@ -1018,7 +1018,7 @@
      "age_s": 1,
      "asked": 0,
      "mb": 14.4,
-     "pid": 4141536,
+     "pid": 252401,
      "program": "indexer",
      "project": "indexer"
     },
@@ -1026,15 +1026,15 @@
      "age_s": 1,
      "asked": 2,
      "mb": 14.4,
-     "pid": 4141537,
+     "pid": 252409,
      "program": "indexer",
      "project": "chain-indexer"
     },
     {
      "age_s": 1,
      "asked": null,
-     "mb": 12.9,
-     "pid": 4141538,
+     "mb": 13.1,
+     "pid": 252420,
      "program": "log-shipper",
      "project": "logs"
     }
@@ -1076,12 +1076,12 @@
      "used": 2.8
     },
     "memory": {
-     "available": 27.1,
+     "available": 27.3,
      "cache": 14,
-     "free": 17.1,
+     "free": 17.3,
      "low": false,
      "total": 80,
-     "used": 48.9
+     "used": 48.7
     },
     "note": "",
     "programs": "2 indexers",
@@ -1144,7 +1144,7 @@
      "used": 48.7
     },
     "note": "",
-    "programs": "2 indexers (main, test)",
+    "programs": "2 indexers (main and test network)",
     "server": "server 5",
     "status": "ok"
    },
@@ -1212,10 +1212,10 @@
    },
    "programs": [
     {
-     "age_s": 1,
+     "age_s": 2,
      "asked": 0,
      "mb": 14.4,
-     "pid": 4137366,
+     "pid": 222356,
      "program": "indexer",
      "project": "indexer"
     },
@@ -1223,7 +1223,7 @@
      "age_s": 1,
      "asked": 2,
      "mb": 14.4,
-     "pid": 4137369,
+     "pid": 222437,
      "program": "indexer",
      "project": "chain-indexer"
     },
@@ -1231,7 +1231,7 @@
      "age_s": 1,
      "asked": null,
      "mb": 13.1,
-     "pid": 4137370,
+     "pid": 222440,
      "program": "log-shipper",
      "project": "logs"
     }
@@ -1243,11 +1243,11 @@
    "error": "",
    "kind": "others",
    "progress": {
-    "server 1": "choosing",
-    "server 2": "checking the answers",
-    "server 4": "checking the answers",
-    "server 5": "choosing",
-    "server 6": "choosing"
+    "server 1": "done",
+    "server 2": "done",
+    "server 4": "done",
+    "server 5": "done",
+    "server 6": "done"
    },
    "running": false,
    "waiting": false
@@ -1268,12 +1268,12 @@
      "used": 1.4
     },
     "memory": {
-     "available": 31.6,
+     "available": 32.2,
      "cache": 10,
-     "free": 23.6,
+     "free": 24.2,
      "low": false,
      "total": 64,
-     "used": 30.4
+     "used": 29.8
     },
     "note": "",
     "programs": "1 indexer",
@@ -1288,12 +1288,12 @@
      "used": 1.4
     },
     "memory": {
-     "available": 41.6,
+     "available": 41.8,
      "cache": 14,
-     "free": 31.6,
+     "free": 31.8,
      "low": false,
      "total": 80,
-     "used": 34.4
+     "used": 34.2
     },
     "note": "",
     "programs": "1 indexer",
@@ -1328,12 +1328,12 @@
      "used": 2.8
     },
     "memory": {
-     "available": 15.6,
+     "available": 15.8,
      "cache": 8,
-     "free": 11.6,
+     "free": 11.8,
      "low": false,
      "total": 58,
-     "used": 38.4
+     "used": 38.2
     },
     "note": "Folder kept: 14 records only there",
     "programs": "1 indexer",
@@ -1356,7 +1356,7 @@
      "used": 48.9
     },
     "note": "",
-    "programs": "2 indexers (main, test)",
+    "programs": "2 indexers (main and test network)",
     "server": "server 5",
     "status": "ok"
    },
@@ -1386,8 +1386,8 @@
    "code": 0,
    "command": "ansible-playbook -i inventory.yaml ansible/fix.yml -e rule=idle-same-network",
    "kind": "others",
-   "output": "\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-1]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-1]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-1]\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-1]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-1]\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-1]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-1]\n\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-4]\nok: [server-2]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-2]\nok: [server-4]\n\nTASK [Write a fixed project name into the Compose file] ************************\nchanged: [server-2] => (item=chain-indexer)\nchanged: [server-4] => (item=indexer)\n\nTASK [Stop the extra copy] *****************************************************\nchanged: [server-2] => (item=chain-indexer)\nchanged: [server-4] => (item=indexer)\n\nTASK [Compare its records with the copy that stays] ****************************\nok: [server-4] => (item=indexer)\nok: [server-2] => (item=chain-indexer)\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-4] => (item=indexer) \nskipping: [server-4]\nchanged: [server-2] => (item=chain-indexer)\n\nTASK [Check that the apps are still answered and memory is enough] *************\nok: [server-2]\nok: [server-4]\n\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-5]\nok: [server-6]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-5]\nok: [server-6]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-5]\nskipping: [server-6]\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-5]\nskipping: [server-6]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-5]\nskipping: [server-6]\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-5]\nskipping: [server-6]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-5]\nskipping: [server-6]\n\nPLAY RECAP *********************************************************************\nserver-1                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \nserver-2                   : ok=7    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   \nserver-4                   : ok=6    changed=2    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   \nserver-5                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \nserver-6                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \n\n",
-   "seconds": 5.4,
+   "output": "\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-1]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-1]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-1]\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-1]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-1]\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-1]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-1]\n\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-2]\nok: [server-4]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-2]\nok: [server-4]\n\nTASK [Write a fixed project name into the Compose file] ************************\nchanged: [server-4] => (item=indexer)\nchanged: [server-2] => (item=chain-indexer)\n\nTASK [Stop the extra copy] *****************************************************\nchanged: [server-2] => (item=chain-indexer)\nchanged: [server-4] => (item=indexer)\n\nTASK [Compare its records with the copy that stays] ****************************\nok: [server-4] => (item=indexer)\nok: [server-2] => (item=chain-indexer)\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-4] => (item=indexer) \nskipping: [server-4]\nchanged: [server-2] => (item=chain-indexer)\n\nTASK [Check that the apps are still answered and memory is enough] *************\nok: [server-2]\nok: [server-4]\n\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-6]\nok: [server-5]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-5]\nok: [server-6]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-5]\nskipping: [server-6]\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-5]\nskipping: [server-6]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-6]\nskipping: [server-5]\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-5]\nskipping: [server-6]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-5]\nskipping: [server-6]\n\nPLAY RECAP *********************************************************************\nserver-1                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \nserver-2                   : ok=7    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   \nserver-4                   : ok=6    changed=2    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   \nserver-5                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \nserver-6                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \n\n",
+   "seconds": 10.1,
    "servers": [
     {
      "failed": "",
@@ -1464,7 +1464,7 @@
    "command": "ansible-playbook -i inventory.yaml ansible/fix.yml -e rule=idle-same-network --check",
    "rule": "idle-same-network",
    "safe": true,
-   "seconds": 6.2,
+   "seconds": 12.4,
    "servers": [
     {
      "changes": false,
@@ -1565,10 +1565,10 @@
    },
    "programs": [
     {
-     "age_s": 1,
+     "age_s": 2,
      "asked": 0,
      "mb": 14.4,
-     "pid": 4137366,
+     "pid": 222356,
      "program": "indexer",
      "project": "indexer"
     },
@@ -1576,7 +1576,7 @@
      "age_s": 1,
      "asked": 2,
      "mb": 14.4,
-     "pid": 4137369,
+     "pid": 222437,
      "program": "indexer",
      "project": "chain-indexer"
     },
@@ -1584,7 +1584,7 @@
      "age_s": 1,
      "asked": null,
      "mb": 13.1,
-     "pid": 4137370,
+     "pid": 222440,
      "program": "log-shipper",
      "project": "logs"
     }
@@ -1596,12 +1596,12 @@
    "error": "",
    "kind": "again",
    "progress": {
-    "server 1": "done",
-    "server 2": "done",
-    "server 3": "done",
-    "server 4": "done",
-    "server 5": "done",
-    "server 6": "done"
+    "server 1": "choosing",
+    "server 2": "choosing",
+    "server 3": "choosing",
+    "server 4": "checking the answers",
+    "server 5": "choosing",
+    "server 6": "choosing"
    },
    "running": false,
    "waiting": false
@@ -1633,12 +1633,12 @@
      "used": 1.4
     },
     "memory": {
-     "available": 31.6,
+     "available": 32.2,
      "cache": 10,
-     "free": 23.6,
+     "free": 24.2,
      "low": false,
      "total": 64,
-     "used": 30.4
+     "used": 29.8
     },
     "note": "",
     "programs": "1 indexer",
@@ -1653,12 +1653,12 @@
      "used": 1.4
     },
     "memory": {
-     "available": 41.6,
+     "available": 41.8,
      "cache": 14,
-     "free": 31.6,
+     "free": 31.8,
      "low": false,
      "total": 80,
-     "used": 34.4
+     "used": 34.2
     },
     "note": "",
     "programs": "1 indexer",
@@ -1693,12 +1693,12 @@
      "used": 2.8
     },
     "memory": {
-     "available": 15.6,
+     "available": 15.8,
      "cache": 8,
-     "free": 11.6,
+     "free": 11.8,
      "low": false,
      "total": 58,
-     "used": 38.4
+     "used": 38.2
     },
     "note": "Folder kept: 14 records only there",
     "programs": "1 indexer",
@@ -1721,7 +1721,7 @@
      "used": 48.9
     },
     "note": "",
-    "programs": "2 indexers (main, test)",
+    "programs": "2 indexers (main and test network)",
     "server": "server 5",
     "status": "ok"
    },
@@ -1751,8 +1751,8 @@
    "code": 0,
    "command": "ansible-playbook -i inventory.yaml ansible/fix.yml -e rule=idle-same-network",
    "kind": "again",
-   "output": "\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-3]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-3]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-3]\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-3]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-3]\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-3]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-3]\n\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-1]\nok: [server-2]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-1]\nok: [server-2]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-1]\nskipping: [server-2]\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-1]\nskipping: [server-2]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-1]\nskipping: [server-2]\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-1]\nskipping: [server-2]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-1]\nskipping: [server-2]\n\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-5]\nok: [server-4]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-4]\nok: [server-5]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-5]\nok: [server-4] => (item=indexer)\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-4]\nskipping: [server-5]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-5]\nok: [server-4] => (item=indexer)\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-5]\nskipping: [server-4] => (item=indexer) \nskipping: [server-4]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-5]\nok: [server-4]\n\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-6]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-6]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-6]\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-6]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-6]\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-6]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-6]\n\nPLAY RECAP *********************************************************************\nserver-1                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \nserver-2                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \nserver-3                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \nserver-4                   : ok=5    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   \nserver-5                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \nserver-6                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \n\n",
-   "seconds": 5.0,
+   "output": "\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-3]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-3]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-3]\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-3]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-3]\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-3]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-3]\n\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-1]\nok: [server-2]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-1]\nok: [server-2]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-1]\nskipping: [server-2]\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-1]\nskipping: [server-2]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-1]\nskipping: [server-2]\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-1]\nskipping: [server-2]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-1]\nskipping: [server-2]\n\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-4]\nok: [server-5]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-4]\nok: [server-5]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-5]\nok: [server-4] => (item=indexer)\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-4]\nskipping: [server-5]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-5]\nok: [server-4] => (item=indexer)\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-5]\nskipping: [server-4] => (item=indexer) \nskipping: [server-4]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-5]\nok: [server-4]\n\nPLAY [Stop the extra indexer copy] *********************************************\n\nTASK [Read what runs here and what data lies on disk] **************************\nok: [server-6]\n\nTASK [Pick the extra copies] ***************************************************\nok: [server-6]\n\nTASK [Write a fixed project name into the Compose file] ************************\nskipping: [server-6]\n\nTASK [Stop the extra copy] *****************************************************\nskipping: [server-6]\n\nTASK [Compare its records with the copy that stays] ****************************\nskipping: [server-6]\n\nTASK [Remove the data folder when every record is also in the copy that stays] ***\nskipping: [server-6]\n\nTASK [Check that the apps are still answered and memory is enough] *************\nskipping: [server-6]\n\nPLAY RECAP *********************************************************************\nserver-1                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \nserver-2                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \nserver-3                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \nserver-4                   : ok=5    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   \nserver-5                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \nserver-6                   : ok=2    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   \n\n",
+   "seconds": 9.3,
    "servers": [
     {
      "failed": "",
@@ -1838,7 +1838,7 @@
    "command": "ansible-playbook -i inventory.yaml ansible/fix.yml -e rule=idle-same-network --check",
    "rule": "idle-same-network",
    "safe": true,
-   "seconds": 6.2,
+   "seconds": 12.4,
    "servers": [
     {
      "changes": false,
@@ -1944,12 +1944,12 @@
      "used": 2.8
     },
     "memory": {
-     "available": 27.1,
+     "available": 27.3,
      "cache": 14,
-     "free": 17.1,
+     "free": 17.3,
      "low": false,
      "total": 80,
-     "used": 48.9
+     "used": 48.7
     },
     "note": "",
     "programs": "2 indexers",
@@ -2012,7 +2012,7 @@
      "used": 48.7
     },
     "note": "",
-    "programs": "2 indexers (main, test)",
+    "programs": "2 indexers (main and test network)",
     "server": "server 5",
     "status": "ok"
    },
@@ -2080,10 +2080,10 @@
    },
    "programs": [
     {
-     "age_s": 1,
+     "age_s": 2,
      "asked": 0,
      "mb": 14.4,
-     "pid": 4137366,
+     "pid": 222356,
      "program": "indexer",
      "project": "indexer"
     },
@@ -2091,7 +2091,7 @@
      "age_s": 1,
      "asked": 2,
      "mb": 14.4,
-     "pid": 4137369,
+     "pid": 222437,
      "program": "indexer",
      "project": "chain-indexer"
     },
@@ -2099,7 +2099,7 @@
      "age_s": 1,
      "asked": null,
      "mb": 13.1,
-     "pid": 4137370,
+     "pid": 222440,
      "program": "log-shipper",
      "project": "logs"
     }
@@ -2134,12 +2134,12 @@
      "used": 1.4
     },
     "memory": {
-     "available": 31.6,
+     "available": 32.2,
      "cache": 10,
-     "free": 23.6,
+     "free": 24.2,
      "low": false,
      "total": 64,
-     "used": 30.4
+     "used": 29.8
     },
     "note": "",
     "programs": "1 indexer",
@@ -2154,12 +2154,12 @@
      "used": 2.8
     },
     "memory": {
-     "available": 27.1,
+     "available": 27.3,
      "cache": 14,
-     "free": 17.1,
+     "free": 17.3,
      "low": false,
      "total": 80,
-     "used": 48.9
+     "used": 48.7
     },
     "note": "",
     "programs": "2 indexers",
@@ -2222,7 +2222,7 @@
      "used": 48.9
     },
     "note": "",
-    "programs": "2 indexers (main, test)",
+    "programs": "2 indexers (main and test network)",
     "server": "server 5",
     "status": "ok"
    },
@@ -2252,7 +2252,7 @@
    "command": "ansible-playbook -i inventory.yaml ansible/fix.yml -e rule=idle-same-network --check",
    "rule": "idle-same-network",
    "safe": true,
-   "seconds": 6.2,
+   "seconds": 12.4,
    "servers": [
     {
      "changes": false,
@@ -2353,10 +2353,10 @@
    },
    "programs": [
     {
-     "age_s": 1,
+     "age_s": 2,
      "asked": 0,
      "mb": 14.4,
-     "pid": 4137366,
+     "pid": 222356,
      "program": "indexer",
      "project": "indexer"
     },
@@ -2364,7 +2364,7 @@
      "age_s": 1,
      "asked": 2,
      "mb": 14.4,
-     "pid": 4137369,
+     "pid": 222437,
      "program": "indexer",
      "project": "chain-indexer"
     },
@@ -2372,7 +2372,7 @@
      "age_s": 1,
      "asked": null,
      "mb": 13.1,
-     "pid": 4137370,
+     "pid": 222440,
      "program": "log-shipper",
      "project": "logs"
     }
@@ -2407,12 +2407,12 @@
      "used": 1.4
     },
     "memory": {
-     "available": 31.6,
+     "available": 32.2,
      "cache": 10,
-     "free": 23.6,
+     "free": 24.2,
      "low": false,
      "total": 64,
-     "used": 30.4
+     "used": 29.8
     },
     "note": "",
     "programs": "1 indexer",
@@ -2427,12 +2427,12 @@
      "used": 2.8
     },
     "memory": {
-     "available": 27.1,
+     "available": 27.3,
      "cache": 14,
-     "free": 17.1,
+     "free": 17.3,
      "low": false,
      "total": 80,
-     "used": 48.9
+     "used": 48.7
     },
     "note": "",
     "programs": "2 indexers",
@@ -2495,7 +2495,7 @@
      "used": 48.9
     },
     "note": "",
-    "programs": "2 indexers (main, test)",
+    "programs": "2 indexers (main and test network)",
     "server": "server 5",
     "status": "ok"
    },
@@ -2525,7 +2525,7 @@
    "command": "ansible-playbook -i inventory.yaml ansible/fix.yml -e rule=older --check",
    "rule": "older",
    "safe": false,
-   "seconds": 5.4,
+   "seconds": 10.5,
    "servers": [
     {
      "changes": false,
@@ -2628,10 +2628,10 @@
    },
    "programs": [
     {
-     "age_s": 1,
+     "age_s": 2,
      "asked": 0,
      "mb": 14.4,
-     "pid": 4137366,
+     "pid": 222356,
      "program": "indexer",
      "project": "indexer"
     },
@@ -2639,7 +2639,7 @@
      "age_s": 1,
      "asked": 2,
      "mb": 14.4,
-     "pid": 4137369,
+     "pid": 222437,
      "program": "indexer",
      "project": "chain-indexer"
     },
@@ -2647,7 +2647,7 @@
      "age_s": 1,
      "asked": null,
      "mb": 13.1,
-     "pid": 4137370,
+     "pid": 222440,
      "program": "log-shipper",
      "project": "logs"
     }
@@ -2682,12 +2682,12 @@
      "used": 1.4
     },
     "memory": {
-     "available": 31.6,
+     "available": 32.2,
      "cache": 10,
-     "free": 23.6,
+     "free": 24.2,
      "low": false,
      "total": 64,
-     "used": 30.4
+     "used": 29.8
     },
     "note": "",
     "programs": "1 indexer",
@@ -2702,12 +2702,12 @@
      "used": 2.8
     },
     "memory": {
-     "available": 27.1,
+     "available": 27.3,
      "cache": 14,
-     "free": 17.1,
+     "free": 17.3,
      "low": false,
      "total": 80,
-     "used": 48.9
+     "used": 48.7
     },
     "note": "",
     "programs": "2 indexers",
@@ -2770,7 +2770,7 @@
      "used": 48.9
     },
     "note": "",
-    "programs": "2 indexers (main, test)",
+    "programs": "2 indexers (main and test network)",
     "server": "server 5",
     "status": "ok"
    },
@@ -2800,7 +2800,7 @@
    "command": "ansible-playbook -i inventory.yaml ansible/fix.yml -e rule=same-name --check",
    "rule": "same-name",
    "safe": false,
-   "seconds": 6.0,
+   "seconds": 9.1,
    "servers": [
     {
      "changes": false,
