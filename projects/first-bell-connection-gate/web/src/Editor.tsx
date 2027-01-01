@@ -61,7 +61,7 @@ export function Editor({ work, busy, replace }: Props) {
           onChange={(e) => setDraft({ ...draft, [here]: e.target.value })} />
         <div className="row">
           <button className="primary" disabled={busy || !dirty} onClick={() => replace(draft)}>Check these files</button>
-          <button disabled={busy || !dirty} onClick={() => setDraft(work.files)}>Discard edits</button>
+          <button disabled={busy || !dirty} onClick={() => { setDraft(work.files); setSay(""); }}>Discard edits</button>
           <span aria-live="polite">{say || (dirty ? "Edited, not checked yet." : "")}</span>
         </div>
         <div className="row">

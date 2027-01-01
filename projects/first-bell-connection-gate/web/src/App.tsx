@@ -108,7 +108,7 @@ function Answer({ work, report, busy, traffic, undo, apply, replace, setTraffic 
         <div className="card">
           <Change base={work.base} files={work.files} />
           <div className={`verdict ${verdict.level}`} aria-live="polite">
-            <span className="badge">{WORD[verdict.level]}</span>
+            <span className="badge">{busy ? "Replaying the morning…" : WORD[verdict.level]}</span>
             <h2>{verdict.headline}</h2>
             {verdict.level === "hold" && report.fixes.length > 0 && <a className="button primary" href="#fixes">Compare the four fixes</a>}
             <ul>{verdict.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
