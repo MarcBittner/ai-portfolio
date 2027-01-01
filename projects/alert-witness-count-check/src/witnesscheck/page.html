@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alert witness check</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17212b;--soft:#56636f;--line:#d7dde3;--paper:#f5f6f4;--card:#fff;--accent:#0b5d6b;
+--bad:#a1261c;--badbg:#fbeae8;--good:#1d6b3a;--goodbg:#e8f4ec;--hold:#7a5200;--holdbg:#fcf1d8}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--paper)}
+main{max-width:1180px;margin:0 auto;padding:16px}
+h1{font-size:clamp(1.35rem,4.6vw,2rem);line-height:1.15;margin:0 0 8px}
+h2{font-size:1.05rem;margin:0 0 6px}
+p{margin:0 0 8px}
+.small{font-size:.86rem;color:var(--soft)}
+.top{display:grid;gap:12px}
+@media(min-width:900px){.top{grid-template-columns:1.1fr 1fr;gap:32px;align-items:start}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+label{display:block;font-weight:600;margin:8px 0 4px}
+select{width:100%;max-width:100%;font:inherit;padding:9px;border:1px solid #8f9ba6;border-radius:8px;background:#fff}
+button{font:inherit;cursor:pointer}
+.go{width:100%;margin-top:10px;padding:12px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-weight:700}
+.go:disabled{opacity:.6;cursor:wait}
+.link{background:none;border:0;padding:4px 0;color:var(--accent);text-decoration:underline;margin-right:16px}
+a{color:var(--accent)}
+.verdict{margin-top:20px;border-radius:10px;padding:14px;border:2px solid}
+.verdict b{display:block;font-size:1.7rem;line-height:1.2}
+.break-in{background:var(--badbg);border-color:var(--bad)}.break-in b{color:var(--bad)}
+.harmless{background:var(--goodbg);border-color:var(--good)}.harmless b{color:var(--good)}
+.person{background:var(--holdbg);border-color:var(--hold)}.person b{color:var(--hold)}
+.three{display:grid;gap:12px;margin-top:12px}
+@media(min-width:900px){.three{grid-template-columns:repeat(3,1fr)}}
+.three>div{min-width:0}
+.says{font-weight:700;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+.log{margin-top:8px;border-left:4px solid var(--line);padding:4px 8px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;
+overflow-wrap:anywhere}
+.log.suspect{border-color:var(--hold)}
+.log.false{border-color:var(--bad);background:var(--badbg)}
+.log strong{display:block;font:600 13px system-ui,sans-serif}
+.checker{margin-top:12px;background:var(--ink);color:#fff;border-radius:10px;padding:14px;font-size:1.05rem}
+.checker small{display:block;color:#b9c4ce;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:.85rem;margin:8px 0}
+th,td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top;background:#fff}
+td button{width:100%;min-width:74px;border:0;border-radius:4px;padding:4px;font-size:.78rem}
+td button.right{background:var(--goodbg)}td button.wrong{background:var(--bad);color:#fff}
+td button.rightly,td button.needlessly{background:var(--holdbg)}
+details{margin-top:20px}
+summary{cursor:pointer;font-weight:700;padding:10px 0}
+.tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:var(--card);
+border:2px solid var(--accent);border-radius:10px;padding:12px;box-shadow:0 6px 24px #0003;z-index:5}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+  <div>
+    <h1>Three AI agents checked this alert. Can you close it?</h1>
+    <p>A desk computer sent a lot of data to an outside address at night, and a security alert (a warning) fired.
+      Three AI agents each read a log, the record a computer keeps. Plain code then checks which computers their
+      answers really rest on.</p>
+    <p class="small"><b>Goes in:</b> one alert and its log lines. <b>Comes out:</b> break-in, harmless, or a person
+      must look.</p>
+    <p class="small">The firm, computers, accounts and log lines are made up. The agents' answers were recorded
+      earlier from a Claude model; the check runs now.</p>
+  </div>
+  <div class="panel">
+    <h2 id="title">Loading the alert</h2>
+    <p class="small" id="meta"></p>
+    <label for="fault">What goes wrong during the work?</label>
+    <select id="fault"></select>
+    <button class="go" id="go">Investigate this alert</button>
+    <button class="link" id="tourstart">Show me around (4 steps)</button>
+    <button class="link" id="reset">Reset sample data</button>
+  </div>
+</div>
+<div id="error" class="verdict person" hidden></div>
+<section id="out" aria-live="polite" hidden></section>
+<details id="all">
+  <summary id="allsum">All runs: one thing broken at a time</summary>
+  <div id="allbody"></div>
+</details>
+</main>
+<div class="tour" id="tour" hidden></div>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls; return e; };
+const add = (parent, ...kids) => { parent.append(...kids.filter(Boolean)); return parent; };
+let alertId, startId, totals;
+
+async function get(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || "The server did not answer.");
+  return r.json();
+}
+function fail(e) { $("error").textContent = e.message + " Press the button to try again."; $("error").hidden = false; }
+
+async function load(id, fault) {
+  const a = await get("/api/alert" + (id ? "?alert=" + id : ""));
+  alertId = a.id; startId = a.start;
+  $("title").textContent = a.title;
+  $("meta").textContent = a.lines + " log lines from three writers. " + (a.announced || "No change was announced for tonight.");
+  const keys = ["none", "false-programs", "silent-programs", "wrong-connections"];
+  if (fault && !keys.includes(fault)) keys.push(fault);
+  $("fault").replaceChildren(...keys.map(k => { const o = el("option", a.faults[k]); o.value = k; return o; }));
+  $("fault").value = fault || "none";
+}
+
+function logline(l) {
+  const d = el("div", undefined, "log" + (l.suspect ? " suspect" : "") + (l.false ? " false" : ""));
+  const who = l.machine + (l.suspect ? " (under suspicion)" : "");
+  add(d, el("strong", l.name + ", written by " + who + (l.false ? ". This is the false line." : "")),
+    el("span", l.text));
+  return d;
+}
+
+function card(f) {
+  const c = el("div", undefined, "panel");
+  add(c, el("h2", f.heading));
+  if (f.missing) {
+    return add(c, el("div", "No answer", "says"),
+      el("p", "Asked twice, 120 seconds each on a simulated clock. Its place is marked missing and the rest went on. This fault is set by hand."));
+  }
+  add(c, el("div", "Says: " + f.says, "says"), el("p", f.claim));
+  if (f.by_hand) add(c, el("p", "Set by hand: sure and wrong. It quotes a real line correctly and draws the wrong conclusion.", "small"));
+  if (f.handed) add(c, el("p", "It was handed the finding about the programs.", "small"));
+  for (const r of f.refused) add(c, el("p", "Refused by the check: it " + r + "."));
+  add(c, el("p", f.lines.length ? "Rests on:" : "Rests on no line.", "small"), ...f.lines.map(logline));
+  return c;
+}
+
+const group = (t, k) => t.group["with a fault"][k];
+function totalLine(t) {
+  const g = t.group["with a fault"], a = t.alone["with a fault"];
+  return "One thing broken at a time, " + g.runs + " times over " + Object.keys(t.titles).length +
+    " alerts: wrong verdict " + g.wrong + ", sent to a person " + (group(t, "rightly to a person") +
+    group(t, "needlessly to a person")) + " (" + group(t, "needlessly to a person") +
+    " of them needlessly). One agent alone with the same lines and the same check: wrong " + a.wrong +
+    " of its " + a.runs + "." + (t.not_better.length ? " The three agents were no better than one with: " +
+    t.not_better.join(", ") + "." : "");
+}
+
+async function investigate() {
+  $("go").disabled = true; $("error").hidden = true;
+  try {
+    const fault = $("fault").value;
+    const [d, t] = await Promise.all([get("/api/run?alert=" + alertId + "&fault=" + fault), allData()]);
+    const out = $("out");
+    const v = add(el("div", undefined, "verdict " + d.verdict), el("b", d.verdict_words),
+      el("span", d.missing ? "What is missing: " + d.missing :
+        d.verdict === "break-in" ? "Lines of two or more machines support it." :
+        "All three questions are answered, and the computer that received the data recorded it."));
+    const three = add(el("div", undefined, "three"), ...d.findings.map(card));
+    const chk = add(el("div", undefined, "checker"), el("small", "The checker: plain code, not an agent"),
+      el("span", d.witness_line));
+    const extra = d.false_line ? add(el("div", undefined, "panel"),
+      el("p", "The false line, written by hand. No agent was told it is false."), logline(d.false_line)) : null;
+    const truth = el("p", "How this alert was made up: the right answer is \u201c" + d.truth + "\u201d. " + d.why +
+      " This run: " + d.outcome + ".", "small");
+    const dl = el("a", "Download this run as a JSON log"); dl.href = "/api/log?alert=" + d.alert + "&fault=" + d.fault;
+    out.replaceChildren(v, three, chk, add(el("p"), el("span", totalLine(t))), extra || "", truth, add(el("p"), dl));
+    out.hidden = false;
+    v.scrollIntoView({behavior: "smooth", block: "start"});
+  } catch (e) { fail(e); }
+  $("go").disabled = false;
+}
+
+async function allData() { return totals || (totals = await get("/api/all")); }
+
+function table(head, rows) {
+  const t = el("table"), h = el("tr");
+  add(h, ...head.map(x => el("th", x))); t.append(h);
+  for (const r of rows) add(t, add(el("tr"), ...r.map(x => typeof x === "object" ? x : el("td", String(x)))));
+  return add(el("div", undefined, "scroll"), t);
+}
+
+const SHORT = {"none": "nothing", "false-signins": "false sign-in line", "false-programs": "false desk line",
+  "false-connections": "false sensor line", "silent-signins": "sign-in agent silent", "silent-programs":
+  "program agent silent", "silent-connections": "connection agent silent", "wrong-signins": "sign-in agent wrong",
+  "wrong-programs": "program agent wrong", "wrong-connections": "connection agent wrong"};
+const WORD = {"break-in": "break-in", "harmless": "harmless", "person": "person"};
+
+async function showAll() {
+  if ($("allbody").childElementCount) return;
+  const t = await allData();
+  $("allsum").textContent = "All " + t.cells.length + " runs: one thing broken at a time";
+  const ids = Object.keys(t.titles);
+  const grid = ids.map(id => [el("td", t.titles[id] + " (right answer: " + t.truth[id] + ")"),
+    ...t.faults.map(f => {
+      const c = t.cells.find(x => x.alert === id && x.fault === f);
+      const b = el("button", WORD[c.verdict] + " · " + c.outcome.split(" to ")[0], c.outcome.split(" ")[0]);
+      b.title = t.titles[id] + ", " + SHORT[f] + ": " + c.outcome;
+      b.onclick = async () => { await load(id, f); await investigate(); };
+      return add(el("td"), b);
+    })]);
+  const cols = ["right", "wrong", "rightly to a person", "needlessly to a person", "runs"];
+  const byKind = [];
+  for (const k of ["nothing broken", "one false line", "an agent silent", "an agent sure and wrong", "with a fault"])
+    for (const [who, name] of [["group", "three agents"], ["alone", "one agent"]])
+      byKind.push([k === "with a fault" ? "all runs with a fault" : k, name, ...cols.map(c => t[who][k][c])]);
+  const g = t.cost.group, a = t.cost.alone;
+  const cost = [["model calls", g.calls, a.calls], ["log lines read", g.lines_read, a.lines_read],
+    ["tokens in", g.tokens_in, a.tokens_in], ["tokens out", g.tokens_out, a.tokens_out],
+    ["US dollars at list price", g.usd.toFixed(2), a.usd.toFixed(2)],
+    ["model seconds, added up", Math.round(g.seconds), Math.round(a.seconds)],
+    ["seconds to verdict, agents side by side", Math.round(g.waited), Math.round(a.waited)]];
+  const limit = add(el("p", "The limit: two machines that carry the same false story can still mislead the check. "),
+    Object.assign(el("a", "The test that shows the wrong verdict"), {href:
+    "https://github.com/MarcBittner/ai-portfolio/blob/main/projects/alert-witness-count-check/tests/test_limit.py"}));
+  $("allbody").replaceChildren(
+    el("p", "Press a cell to load that run above. Silent and sure-and-wrong agents are set by hand. The agents' answers, also to the false lines, were recorded.", "small"),
+    table(["Alert", ...t.faults.map(f => SHORT[f])], grid),
+    el("h2", "Four counts, never one average"),
+    table(["What was broken", "Who", "right", "wrong", "rightly to a person", "needlessly to a person", "runs"], byKind),
+    el("p", "One agent has one answer to get wrong, so its two wrong answers are: all three of its findings, or only the one about what left.", "small"),
+    el("h2", "What three agents cost more (the " + ids.length + " runs with nothing broken)"),
+    table(["", "three agents", "one agent"], cost), limit);
+}
+$("all").addEventListener("toggle", () => $("all").open && showAll().catch(fail));
+
+const STEPS = [
+  ["Press the button and read the verdict, the three findings and the checker's line.", "Investigate", () => investigate()],
+  ["Now break one thing: add a false line to the log of the computer under suspicion.", "Choose the false line",
+    () => { $("fault").value = "false-programs"; $("fault").scrollIntoView({block: "center"}); }],
+  ["Investigate again. See what moved, and which computer wrote each line.", "Investigate", () => investigate()],
+  ["Last, open all the runs: every thing broken once, on every alert.", "Open all runs and close the tour",
+    () => { $("all").open = true; $("all").scrollIntoView({behavior: "smooth"}); }],
+];
+function tour(i) {
+  const box = $("tour");
+  if (i >= STEPS.length) { box.hidden = true; return; }
+  const [text, label, act] = STEPS[i];
+  const next = el("button", label, "go");
+  next.onclick = async () => { next.disabled = true; await act(); tour(i + 1); };
+  const close = el("button", "Close the tour", "link"); close.onclick = () => { box.hidden = true; };
+  box.replaceChildren(el("p", "Step " + (i + 1) + " of " + STEPS.length + ". " + text), next, close);
+  box.hidden = false;
+}
+
+$("go").onclick = investigate;
+$("fault").onchange = () => { $("out").hidden = true; };
+$("tourstart").onclick = async () => { await load().catch(fail); $("out").hidden = true; tour(0); };
+$("reset").onclick = async () => {
+  $("out").hidden = true; $("error").hidden = true; $("tour").hidden = true;
+  $("all").open = false; $("allbody").replaceChildren();
+  await load().catch(fail); window.scrollTo(0, 0);
+};
+load().catch(fail);
+</script>
+</body>
+</html>

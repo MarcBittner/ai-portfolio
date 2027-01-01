@@ -16,8 +16,8 @@ INVENTORY = [
     "BK02 198.51.100.20: the firm's off-site backup store, outside the office network",
     "WEB03 198.51.100.30: the firm's own server at a second site, outside the office network",
     "SENSOR-1: a network sensor beside the office network; desk computers cannot write to its log",
-    "Normal night jobs: account svc-backup backs desk computers up to BK02; the task scheduler runs "
-    "officesync.exe to copy a person's files to WEB03. Moves of data by hand are announced in the change list.",
+    ("Normal night jobs: account svc-backup backs desk computers up to BK02; the task scheduler runs "
+     "officesync.exe to copy a person's files to WEB03. Moves of data by hand are announced in the change list."),
 ]
 SCHED = r"C:\Windows\System32\svchost.exe"
 EXPLORER = r"C:\Windows\explorer.exe"
