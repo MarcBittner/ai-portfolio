@@ -2,6 +2,7 @@ import type { Change } from "./App";
 import { applyTicket, playWeek } from "./engine/apply";
 import type { Checked, Report } from "./engine/check";
 import { addDays, many, type Plan } from "./engine/plan";
+import { recheck } from "./labels";
 import type { State } from "./state";
 
 const WORD = { proven: "Proven", open: "Not finished", unproven: "Not proven" };
@@ -34,7 +35,7 @@ export function CheckView({ plan, report, state, change }: { plan: Plan; report:
       {[...report.items].sort((a, b) => order[a.state] - order[b.state]).map((x) => (
         <article key={x.ticket.id} className={`verdict ${x.state}`}>
           <div><span className="state">{WORD[x.state]}</span> <b>{x.ticket.id}</b> {x.ticket.title}<small>{x.evidence}</small></div>
-          {played && x.state !== "proven" && <button className="main" onClick={() => finish(x)}>{x.state === "open" ? `Finish ${x.ticket.id} and check again` : `Scan again for ${x.ticket.id} and check again`}</button>}
+          {played && x.state !== "proven" && <button className="main" onClick={() => finish(x)}>{recheck(x)}</button>}
         </article>))}
       <div className="actions">
         <a className="button" href="#brief">Write the brief</a>

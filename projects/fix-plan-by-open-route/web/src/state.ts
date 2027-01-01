@@ -9,7 +9,7 @@ export interface Friday { files: Files; planned: number; played: boolean }
 export interface State { files: Files; hours: Hours; pins: Pins; monday: string; friday: Friday | null }
 export const START: State = { files: SAMPLE, hours: SAMPLE_HOURS, pins: {}, monday: SAMPLE_MONDAY, friday: null };
 
-export const TABS = { plan: "This week's plan", routes: "Open routes", check: "Check the work", brief: "Leadership brief", files: "Files" } as const;
+export const TABS = { plan: "Plan of the week", routes: "Open routes", check: "Check the work", brief: "Leadership brief", files: "Files" };
 export type Tab = keyof typeof TABS;
 export const MAX_HOURS = 400;
 

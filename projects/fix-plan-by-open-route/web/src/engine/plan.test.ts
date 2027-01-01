@@ -162,4 +162,12 @@ describe("the brief", () => {
     expect(text).toContain("SEC-187");
     expect(text).toMatch(/1 more IT hour/);
   });
+  it("does not promise the planned number while the check finds a higher one", () => {
+    const p = plan({ ...SAMPLE_HOURS, IT: 7 });
+    const report = checkWork(parseFiles(playWeek(SAMPLE, p.chosen, SAMPLE_MONDAY)), world);
+    const first = briefText(world, model, p, [], report).split("\n")[3];
+    expect(first).toMatch(/218/);
+    expect(first).toMatch(/SEC-192 and SEC-203/);
+    expect(first).not.toMatch(/No customer/);
+  });
 });

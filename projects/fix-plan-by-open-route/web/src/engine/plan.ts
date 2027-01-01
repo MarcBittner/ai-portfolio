@@ -25,7 +25,7 @@ export const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T0
 const DAY = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 export const showDay = (day: string) => DAY.format(new Date(`${day.slice(0, 10)}T00:00:00Z`)).replace(",", "");
 export const many = (n: number, one: string, more = `${one}s`) => `${n.toLocaleString("en-US")} ${n === 1 ? one : more}`;
-const names = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
+export const names = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 
 const known = new WeakMap<Model, Map<string, Exposure>>();
 export function exposure(m: Model, done: Iterable<string>): Exposure {
@@ -159,7 +159,7 @@ function reason(w: World, m: Model, t: Ticket, chosen: boolean, pin: Pin | undef
   if (!m.relevant.has(t.id)) {
     const met = m.steps.some((s) => s.needs.some((g) => g.some((i) => items.includes(i))));
     if (met) return held + (t.kind === "require-mfa" ? "This account can be taken over, but it opens no customer data."
-      : "An outsider can get this far, but nothing behind it holds customer data.");
+      : "Today an outsider can get this far, but nothing behind it holds customer data.");
     if (t.kind === "patch") {
       const f = w.findings.filter((x) => t.targets.includes(x.id));
       if (!f.length) return `${held}Its finding is not in the scan, so it cannot be judged.`;

@@ -3,6 +3,7 @@ import type { Change } from "./App";
 import type { Model } from "./engine/graph";
 import type { World } from "./engine/parse";
 import { greedy, many, showDay, teamsOf, type MoreHours, type Pin, type Pins, type Plan, type Planned } from "./engine/plan";
+import { addHours } from "./labels";
 import { MAX_HOURS } from "./state";
 
 interface Props { world: World; model: Model; plan: Plan; more: MoreHours[]; second: number; pins: Pins; change: Change }
@@ -40,6 +41,7 @@ export function PlanView({ world, model, plan, more, second, pins, change }: Pro
           {second === plan.after.customers
             ? <p className="small">Counted twice: the search ran again on a copy of the files with this work done, and also found {second}.</p>
             : <p className="alert">A second search, on a copy of the files with this work done, found {second} customers and not {plan.after.customers}. One of the tickets opens something while it closes something else, for example by removing a policy that also denies access. Trust {second} and look at the detach-policy tickets.</p>}
+          <p>Next: change the hours below and see what the plan gives up. Then <a href="#check">check whether finished work is really finished</a>.</p>
           {!plan.exact && <p className="small">Too many tickets touch a route to try every choice. This plan was built step by step, so a better one may exist.</p>}
         </div>
         <div className="bars" role="img" aria-label={bars.map(([n, c]) => `${n}: ${c} customers`).join(". ")}>
@@ -64,7 +66,7 @@ export function PlanView({ world, model, plan, more, second, pins, change }: Pro
           <h3>What more hours would buy</h3>
           {more.length ? <ul className="more">{more.map((x) => (
             <li key={x.team}>
-              <button onClick={() => setHours(x.team, (plan.hours[x.team] ?? 0) + x.extra)}>Add {x.extra} {x.team} {x.extra === 1 ? "hour" : "hours"}</button>
+              <button onClick={() => setHours(x.team, (plan.hours[x.team] ?? 0) + x.extra)}>{addHours(x.extra, x.team)}</button>
               <span>{plan.after.customers} → <b>{x.customers}</b> customers, {many(x.exceptions, "exception")} to sign instead of {plan.exceptions.length}</span>
             </li>))}</ul>
             : <p>{plan.problem ? "First solve the must-do tickets." : !plan.exact ? "Not worked out with this many tickets." : plan.after.customers === 0 ? "Nothing. No customer is within reach any more." : "Up to 40 more hours for one team alone would not bring the number down. No open ticket cuts what is left, or two teams are needed."}</p>}
