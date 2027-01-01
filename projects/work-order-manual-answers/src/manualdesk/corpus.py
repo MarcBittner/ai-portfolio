@@ -134,7 +134,7 @@ CLOSE = Need("how to return the equipment to service",
              "return equipment to service close switch permission control room")
 
 ORDERS = [
-    Order(4102, "Replace a cracked bushing on a pole transformer",
+    Order(4102, "Replace a cracked bushing",
           "A bushing is the insulated post where a wire enters the transformer.",
           "What must we do to replace the cracked bushing and put the transformer back in service?",
           (ISOLATE,

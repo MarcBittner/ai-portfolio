@@ -20,7 +20,7 @@ The work orders and manual pages are made up. Do not follow them on real equipme
 1. Press **Ask the manuals** for work order 4102. You see four steps from pages 4, 7, 8 and 30, each sentence marked in its page.
 2. Under **Change one thing in the manual**, pick **Take out page 7** and press **Ask again**. It reads "Not in the manuals: ask the engineer on call" and names the missing bushing step.
 3. Set **Spending limit on the model for the crew's day** to **$0.02** and press **Ask again**. It is stopped before any model is called.
-4. Press **Reset sample data**, pick work order **4158** and press **Ask the manuals**. No page covers a cable splice, so no model is called.
+4. Press **Start over**, pick work order **4158** and press **Ask the manuals**. No page covers a cable splice, so no model is called.
 5. Pick work order **4102**, press **Ask the manuals**, then pick **Put in the newer page 8** and press **Ask again**. The torque changes from 25 to 30 foot-pounds.
 
 ## What it does

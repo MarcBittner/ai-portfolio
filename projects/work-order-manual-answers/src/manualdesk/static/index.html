@@ -50,10 +50,10 @@ td,th{border-bottom:1px solid var(--line);padding:4px 8px 4px 0;text-align:left;
 <body>
 <main>
 <header>
-  <h1>What does the manual say this crew must do?</h1>
-  <div class="row"><button id="tourStart" type="button">Show me in 4 steps</button><button id="reset" type="button">Reset sample data</button></div>
+  <h1>What does the manual say a work crew must do?</h1>
+  <div class="row"><button id="tourStart" type="button">Take the 4-step tour</button><button id="reset" type="button">Start over</button></div>
 </header>
-<p><b>In:</b> a work order (the job sheet for a field crew). <b>Out:</b> short steps copied from the equipment manual, each with its page and the sentence marked. If the manual does not cover it, you are told.</p>
+<p><b>In:</b> a work order (the job sheet for a field crew). <b>Out:</b> short steps copied from the equipment manual, each with its page number and that sentence highlighted on the page. If the manual does not cover it, you are told.</p>
 <p class="muted">The work orders and manual pages are made up. Do not follow them on real equipment.</p>
 <div class="tour" id="tour" hidden><p id="tourText"></p><button id="tourNext" type="button">Next</button></div>
 <div class="cols" id="cols">
@@ -75,8 +75,8 @@ td,th{border-bottom:1px solid var(--line);padding:4px 8px 4px 0;text-align:left;
   <section id="result" aria-live="polite"></section>
   <section id="pages" hidden></section>
 </div>
-<details id="testset"><summary>How often is it right? 30 test questions</summary><div id="testOut" class="card">Counting.</div></details>
-<details><summary>How an answer is made and paid for</summary><div class="card" id="how"></div></details>
+<details id="testset"><summary>How often is the answer right? See 30 test questions</summary><div id="testOut" class="card">Counting.</div></details>
+<details><summary>How an answer is made, and what the model costs</summary><div class="card" id="how"></div></details>
 </main>
 <script>
 const $ = id => document.getElementById(id);
@@ -91,7 +91,7 @@ let start, tourAt = -1;
 
 async function call(path, body) {
   const r = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
-  if (!r.ok) throw new Error("The server did not accept that. Press Reset sample data and try again.");
+  if (!r.ok) throw new Error("The server did not accept that. Press Start over and try again.");
   return r.json();
 }
 
@@ -120,7 +120,7 @@ function render(r) {
   $("cols").classList.add("two");
   if (r.stopped) {
     $("result").append(el("div", {className: "card verdict no"}, el("h2", {textContent: r.headline}),
-      el("p", {textContent: `This question needs ${money(r.needed)}. Spent today: ${money(r.spent)}. Limit: ${cap(r.limit)}. Raise the limit or press Reset sample data.`})));
+      el("p", {textContent: `This question needs ${money(r.needed)}. Spent today: ${money(r.spent)}. Limit: ${cap(r.limit)}. Raise the limit or press Start over.`})));
     return;
   }
   const card = el("div", {className: "card verdict" + (r.refused || r.missing.length ? " no" : "")}, el("h2", {textContent: r.headline}));
@@ -156,7 +156,7 @@ function render(r) {
 }
 
 const tourSteps = [
-  "Step 1 of 4. Keep work order 4102 and press the blue button. Each step shows its page, and the sentence is marked in that page.",
+  "Step 1 of 4. Keep work order 4102 and press the blue button. Each step shows its page number, and the sentence is highlighted on that page.",
   "Step 2 of 4. Under Change one thing, pick Take out page 7. Press Ask again. The step that rested on it is gone, and the reason is given.",
   "Step 3 of 4. Set the spending limit to $0.02 and press Ask again. It is refused before any model is called.",
   "Step 4 of 4. Set the limit back to $0.50, pick Put in the newer page 8 and press Ask again: the tightening step changes.",
