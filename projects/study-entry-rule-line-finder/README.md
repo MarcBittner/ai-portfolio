@@ -43,7 +43,7 @@ The study and every patient are made up. This is not medical advice.
 - **A number told in a note is not a lab result.** If it is newer than the result and would change the answer, a nurse looks.
 - **Wrongly let in is counted first.** It is the worst mistake, and a test fails if any of the 60 labelled records is wrongly let in.
 
-The page shows recorded answers, made while building with the prompt in `src/linefinder/data/note_prompt.txt`. With `LLM_GATEWAY_URL` set, a live model reads the notes instead. If that call fails, the page says so and uses the recorded answers.
+The page shows recorded answers, made while building with the prompt in `src/linefinder/data/note_prompt.txt`.
 
 ![One patient with the note that leaves a rule open](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/study-entry-rule-line-finder/docs/detail.png)
 

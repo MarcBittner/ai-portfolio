@@ -1,4 +1,5 @@
 """The 60 labelled records, and the reader's check on what the model says."""
+from linefinder import study
 from linefinder.reader import check, key, read_notes
 from linefinder.study import LABELS, RECORDS, evaluate
 
@@ -43,3 +44,11 @@ def test_a_live_model_that_fails_falls_back_to_the_recorded_answers(monkeypatch)
     readings, source = read_notes(RECORDS, ask=broken)
     assert source == "recorded_after_failure"
     assert readings == read_notes(RECORDS, ask=None)[0]
+
+
+def test_a_visitor_never_waits_for_a_live_model(monkeypatch):
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:1")
+    study.notes.cache_clear()
+    source = study.notes()[1]
+    study.notes.cache_clear()
+    assert source == "recorded"

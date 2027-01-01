@@ -11,7 +11,8 @@ LABELS = json.loads((DATA / "labels.json").read_text())
 
 @lru_cache(maxsize=1)
 def notes() -> tuple[dict, str]:
-    return read_notes(RECORDS)
+    # Recorded answers only: a live reading of every note took over 40 s on the first visit after a start.
+    return read_notes(RECORDS, ask=None)
 
 
 def run(params: dict, answers=()) -> list[dict]:
