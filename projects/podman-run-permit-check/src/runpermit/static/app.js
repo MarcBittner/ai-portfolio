@@ -65,7 +65,7 @@ function buildForm() {
 function refusalCard(r, form) {
   const card = el("article", { className: "refusal" }, el("h3", { textContent: r.title }), el("p", { textContent: r.why }));
   if (r.lines.length) {
-    card.append(el("div", { className: "hint", textContent: "The line that mends it:" }), el("pre", { textContent: r.lines.join("\n") }));
+    card.append(el("div", { className: "hint", textContent: "What to change:" }), el("pre", { textContent: r.lines.join("\n") }));
   }
   const buttons = el("div", { className: "buttons" });
   const mend = el("button", { textContent: "Mend it", disabled: !r.mend });
@@ -151,8 +151,7 @@ async function main() {
   for (const s of start.samples) $("sample").append(el("option", { value: s.id, textContent: s.team + ": " + s.program }));
   buildForm();
   for (const r of start.rules) $("rules").append(el("li", {}, el("b", { textContent: r.title + ". " }), r.says));
-  $("score").textContent = "Test requests with the answer written beforehand: " + start.score.right + " of " + start.score.of +
-    " answered as written, counted by this server.";
+  $("score").textContent = "Tried on " + start.score.of + " made-up requests whose right answer was written down first: " + start.score.right + " answered right.";
   pick(start.samples[0].id);
   $("sample").addEventListener("change", () => { pick($("sample").value); showTour(0); });
   $("check").addEventListener("click", check);

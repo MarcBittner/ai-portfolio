@@ -11,15 +11,15 @@
 <main>
   <section class="ask">
     <h1>May this program run on our servers?</h1>
-    <p>A team asks to run a program in a <b>container</b> (a sealed box holding it and all it needs) on a Linux server.</p>
-    <p class="io"><b>In:</b> the team's request. <b>Out:</b> yes, with the files that install it, or no, with the line that fixes each problem.</p>
+    <p>You look after a company's Linux servers. A team asks to run a program there in a <b>container</b> (a sealed box holding it and all it needs).</p>
+    <p class="io"><b>In:</b> the team's request. <b>Out:</b> yes, with the files an administrator uses to install it, or no, with the setting to change for each problem.</p>
     <label for="sample">Request to check (made up)</label>
     <select id="sample"></select>
     <p id="says" class="says"></p>
     <button id="check" class="main">Check this request</button>
     <div class="under">
       <button id="tour-start" class="link">Show a 4-step tour</button>
-      <button id="reset" class="link">Reset sample data</button>
+      <button id="reset" class="link">Start over</button>
     </div>
   </section>
 
@@ -38,13 +38,13 @@
 </main>
 <footer>
   <details>
-    <summary>The 11 rules</summary>
+    <summary>The 11 rules and where they come from</summary>
     <ul id="rules"></ul>
+    <p>The install file is read by Podman, the program that runs containers: <a href="https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html">its documentation</a>.
+       Why a service without administrator rights cannot use a port (a network door number) below 1024: <a href="https://github.com/containers/podman/blob/main/rootless.md">Podman's stated limits</a>.</p>
   </details>
   <p id="score"></p>
-  <p>The teams, images, digests and rules are made up. Nothing you type is run, stored or sent anywhere else. No container is started.</p>
-  <p>How the service file works: <a href="https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html">Podman's documentation</a>.
-     Why no low port: <a href="https://github.com/containers/podman/blob/main/rootless.md">rootless Podman's limits</a>.</p>
+  <p>The teams and rules are made up. Nothing you type is run or saved, and no container is started.</p>
 </footer>
 <script src="/static/app.js"></script>
 </body>

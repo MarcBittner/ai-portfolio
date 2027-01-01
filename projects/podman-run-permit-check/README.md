@@ -32,7 +32,7 @@ The teams, images, registry, digests and rules are made up.
 | Service file | A Quadlet `.container` file, the short form of a systemd service |
 | Unit | What Podman's generator writes from that file, with the full `podman run` command |
 | Playbook | Ansible tasks that install the file for an account without root |
-| Reset sample data | Brings back the first visit |
+| Start over | Brings back the first visit |
 
 ## Why it is built this way
 
