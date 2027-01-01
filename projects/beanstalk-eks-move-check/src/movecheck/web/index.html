@@ -218,7 +218,15 @@ document.addEventListener("click", event => {
   else return;
   selects(); run();
 });
-$("service").onchange = e => { state = {...start(), service: e.target.value}; selects(); $("stale").hidden = false; };
+// The old service's Fix buttons must not act on the new one.
+$("service").onchange = e => {
+  state = {...start(), service: e.target.value};
+  selects();
+  $("problems").innerHTML = $("passed").innerHTML = $("edited").innerHTML = "";
+  $("verdict").textContent = "Not checked yet";
+  $("verdict").className = "";
+  $("stale").hidden = false;
+};
 $("change").onchange = e => { state.change = e.target.value; $("stale").hidden = false; };
 $("again").onclick = run;
 $("reset").onclick = () => { state = start(); closeTour(); selects(); window.scrollTo(0, 0); run(); };

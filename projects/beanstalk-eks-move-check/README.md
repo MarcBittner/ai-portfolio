@@ -9,12 +9,12 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
 A team moves a lender's service from Elastic Beanstalk, where AWS runs the app for you,
-to EKS, AWS's Kubernetes. Some settings have no place to go. This app runs the service both
+to EKS, AWS's Kubernetes. Some settings have nowhere to go. This app runs the service both
 ways, sends both the same requests, and names what broke.
 
 **Live demo: [beanstalk-eks-move-check-demo.tanglement.dev](https://beanstalk-eks-move-check-demo.tanglement.dev)**
 
-The lender, services, settings, loans and addresses are made up.
+All lenders, settings and loans are made up.
 
 ![Three things that would break, each with a fix](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/beanstalk-eks-move-check/docs/screenshot.png)
 
@@ -83,7 +83,7 @@ flowchart LR
 
 ## Run it
 
-Needs Docker and network access for the build.
+Needs Docker.
 
 ```bash
 cd projects/beanstalk-eks-move-check

@@ -3,6 +3,7 @@
 import itertools
 import json
 import shutil
+from pathlib import Path
 
 import pytest
 import yaml
@@ -123,6 +124,16 @@ def test_every_terraform_module_passes_terraform_validate():
         pytest.skip("terraform is not installed here; the image build runs this")
     modules = {static_report(s, f)["files"]["infra/main.tf"] for s, f in all_variants()}
     assert terraform_validate(sorted(modules)) == []
+
+
+def test_the_page_can_say_validated_for_every_module_it_shows():
+    """Runs inside the image, where the build wrote the list of modules that passed."""
+    from movecheck.validate import was_validated
+    from movecheck.validate_all import modules
+
+    if not Path("/app/validated-modules.txt").is_file():
+        pytest.skip("the list is written by the image build")
+    assert all(was_validated(module) for module in modules())
 
 
 def test_the_pipeline_file_is_yaml_and_runs_the_check():

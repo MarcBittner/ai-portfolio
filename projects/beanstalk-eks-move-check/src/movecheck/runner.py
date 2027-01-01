@@ -139,7 +139,7 @@ def running(side, service):
         env = {k: os.environ[k] for k in ("PATH", "DOTNET_ROOT", "HOME") if k in os.environ}
         env.update(side.env)
         env.update(ASPNETCORE_URLS=f"http://127.0.0.1:{app_port}", SANDBOX_ROOT=str(work / "root"),
-                   DOTNET_GCHeapHardLimit="0x4000000", DOTNET_gcServer="0")
+                   DOTNET_GCHeapHardLimit="0x4000000", DOTNET_gcServer="0", DOTNET_EnableDiagnostics="0")
         upstream = app_port if side.reachable else 9
         conf = work / "nginx.conf"
         temp = "".join(f"{kind}_temp_path {work}/{kind};"
