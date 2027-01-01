@@ -49,7 +49,7 @@ async function refresh() {
   } finally {
     if (mine === turn) {
       $("later").disabled = false;
-      $("later").textContent = "Run 6 weeks of new requests";
+      $("later").textContent = "Run 144 new requests (6 more weeks)";
     }
   }
 }
@@ -201,7 +201,7 @@ const TOUR = [
     act: () => { document.querySelector('#confirm input[value="vin"]').checked = true; return refresh(); } },
   { text: "2 of 4. Next, a request whose wrong vehicle number still passes the check digit. Under your rule it waits for a person.", spot: "outcome", button: "Show it",
     act: () => { state.show = last.examples[1].id; return refresh(); } },
-  { text: "3 of 4. Now run six more weeks of requests under your rule.", spot: "later", button: "Run 6 weeks",
+  { text: "3 of 4. Now run six more weeks of requests under your rule.", spot: "later", button: "Run them",
     act: () => { state.later = true; return refresh(); } },
   { text: "4 of 4. One broker changed its form. See when it was noticed and what has to be corrected. Then try a random check of 0 or 20.", spot: "later-out", button: "Close" },
 ];

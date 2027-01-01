@@ -23,7 +23,7 @@ The insurer, brokers, trucks and letters are all made up.
 1. Press **Start over**. Of 120 past requests, 73 are entered alone, 47 go to a person and 4 are entered wrongly. The person's work takes 8 hours, against 20 by hand.
 2. Tick **Vehicle number (VIN, the truck's serial)**. The figures move to 72, 48 and 3.
 3. Under **Show**, pick **A slip the check digit misses**. The number passes its own sum, but the insurer's vehicle list does not have it. Press the **Enter** button for the number **in the vehicle list**. The count becomes 121 past requests.
-4. Press **Run 6 weeks of new requests**. Broker C has changed its form. It is noticed at the 4th request on the new form, after 3 wrong entries. Only Broker C stops.
+4. Press **Run 144 new requests (6 more weeks)**. Broker C has changed its form. It is noticed at the 4th request on the new form, after 3 wrong entries. Only Broker C stops.
 5. Set **Of 100 entered alone, a person checks** to 20. A person's check then finds it at the 2nd request, after 2 wrong entries.
 
 **Tour in 4 steps** on the page walks the same path.
