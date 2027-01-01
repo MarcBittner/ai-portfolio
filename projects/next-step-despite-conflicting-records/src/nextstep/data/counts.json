@@ -1,0 +1,346 @@
+{
+ "firms": 120,
+ "planted": 48,
+ "settings": {
+  "salesforce": {
+   "right": 89,
+   "wrong": 31,
+   "left": 0
+  },
+  "latest": {
+   "right": 103,
+   "wrong": 17,
+   "left": 0
+  },
+  "proven": {
+   "right": 106,
+   "wrong": 6,
+   "left": 8
+  }
+ },
+ "kinds": [
+  {
+   "kind": "Old list loaded after the call",
+   "firms": 12,
+   "salesforce": {
+    "right": 0,
+    "wrong": 12,
+    "left": 0
+   },
+   "latest": {
+    "right": 0,
+    "wrong": 12,
+    "left": 0
+   },
+   "proven": {
+    "right": 12,
+    "wrong": 0,
+    "left": 0
+   }
+  },
+  {
+   "kind": "Our own seller says who decides",
+   "firms": 3,
+   "salesforce": {
+    "right": 3,
+    "wrong": 0,
+    "left": 0
+   },
+   "latest": {
+    "right": 3,
+    "wrong": 0,
+    "left": 0
+   },
+   "proven": {
+    "right": 3,
+    "wrong": 0,
+    "left": 0
+   }
+  },
+  {
+   "kind": "Buyer says they might move",
+   "firms": 3,
+   "salesforce": {
+    "right": 3,
+    "wrong": 0,
+    "left": 0
+   },
+   "latest": {
+    "right": 3,
+    "wrong": 0,
+    "left": 0
+   },
+   "proven": {
+    "right": 3,
+    "wrong": 0,
+    "left": 0
+   }
+  },
+  {
+   "kind": "Speaker not identified",
+   "firms": 3,
+   "salesforce": {
+    "right": 3,
+    "wrong": 0,
+    "left": 0
+   },
+   "latest": {
+    "right": 3,
+    "wrong": 0,
+    "left": 0
+   },
+   "proven": {
+    "right": 3,
+    "wrong": 0,
+    "left": 0
+   }
+  },
+  {
+   "kind": "Buyer says they might not buy",
+   "firms": 3,
+   "salesforce": {
+    "right": 3,
+    "wrong": 0,
+    "left": 0
+   },
+   "latest": {
+    "right": 3,
+    "wrong": 0,
+    "left": 0
+   },
+   "proven": {
+    "right": 3,
+    "wrong": 0,
+    "left": 0
+   }
+  },
+  {
+   "kind": "Parent company and plant",
+   "firms": 4,
+   "salesforce": {
+    "right": 1,
+    "wrong": 3,
+    "left": 0
+   },
+   "latest": {
+    "right": 4,
+    "wrong": 0,
+    "left": 0
+   },
+   "proven": {
+    "right": 4,
+    "wrong": 0,
+    "left": 0
+   }
+  },
+  {
+   "kind": "Old record left after conversion",
+   "firms": 2,
+   "salesforce": {
+    "right": 2,
+    "wrong": 0,
+    "left": 0
+   },
+   "latest": {
+    "right": 2,
+    "wrong": 0,
+    "left": 0
+   },
+   "proven": {
+    "right": 2,
+    "wrong": 0,
+    "left": 0
+   }
+  },
+  {
+   "kind": "Same person, two addresses",
+   "firms": 3,
+   "salesforce": {
+    "right": 3,
+    "wrong": 0,
+    "left": 0
+   },
+   "latest": {
+    "right": 3,
+    "wrong": 0,
+    "left": 0
+   },
+   "proven": {
+    "right": 3,
+    "wrong": 0,
+    "left": 0
+   }
+  },
+  {
+   "kind": "Two sister firms on one web domain",
+   "firms": 3,
+   "salesforce": {
+    "right": 3,
+    "wrong": 0,
+    "left": 0
+   },
+   "latest": {
+    "right": 3,
+    "wrong": 0,
+    "left": 0
+   },
+   "proven": {
+    "right": 3,
+    "wrong": 0,
+    "left": 0
+   }
+  },
+  {
+   "kind": "Said no to mail",
+   "firms": 12,
+   "salesforce": {
+    "right": 12,
+    "wrong": 0,
+    "left": 0
+   },
+   "latest": {
+    "right": 12,
+    "wrong": 0,
+    "left": 0
+   },
+   "proven": {
+    "right": 12,
+    "wrong": 0,
+    "left": 0
+   }
+  },
+  {
+   "kind": "All three agree",
+   "firms": 30,
+   "salesforce": {
+    "right": 29,
+    "wrong": 1,
+    "left": 0
+   },
+   "latest": {
+    "right": 29,
+    "wrong": 1,
+    "left": 0
+   },
+   "proven": {
+    "right": 29,
+    "wrong": 1,
+    "left": 0
+   }
+  },
+  {
+   "kind": "The newest entry is right",
+   "firms": 8,
+   "salesforce": {
+    "right": 4,
+    "wrong": 4,
+    "left": 0
+   },
+   "latest": {
+    "right": 8,
+    "wrong": 0,
+    "left": 0
+   },
+   "proven": {
+    "right": 8,
+    "wrong": 0,
+    "left": 0
+   }
+  },
+  {
+   "kind": "Salesforce is right",
+   "firms": 8,
+   "salesforce": {
+    "right": 8,
+    "wrong": 0,
+    "left": 0
+   },
+   "latest": {
+    "right": 4,
+    "wrong": 4,
+    "left": 0
+   },
+   "proven": {
+    "right": 0,
+    "wrong": 0,
+    "left": 8
+   }
+  },
+  {
+   "kind": "A newer bought list is right",
+   "firms": 5,
+   "salesforce": {
+    "right": 2,
+    "wrong": 3,
+    "left": 0
+   },
+   "latest": {
+    "right": 5,
+    "wrong": 0,
+    "left": 0
+   },
+   "proven": {
+    "right": 0,
+    "wrong": 5,
+    "left": 0
+   }
+  },
+  {
+   "kind": "A question, answered or not",
+   "firms": 8,
+   "salesforce": {
+    "right": 8,
+    "wrong": 0,
+    "left": 0
+   },
+   "latest": {
+    "right": 8,
+    "wrong": 0,
+    "left": 0
+   },
+   "proven": {
+    "right": 8,
+    "wrong": 0,
+    "left": 0
+   }
+  },
+  {
+   "kind": "Asked to wait",
+   "firms": 7,
+   "salesforce": {
+    "right": 5,
+    "wrong": 2,
+    "left": 0
+   },
+   "latest": {
+    "right": 7,
+    "wrong": 0,
+    "left": 0
+   },
+   "proven": {
+    "right": 7,
+    "wrong": 0,
+    "left": 0
+   }
+  },
+  {
+   "kind": "The buyer said no",
+   "firms": 6,
+   "salesforce": {
+    "right": 0,
+    "wrong": 6,
+    "left": 0
+   },
+   "latest": {
+    "right": 6,
+    "wrong": 0,
+    "left": 0
+   },
+   "proven": {
+    "right": 6,
+    "wrong": 0,
+    "left": 0
+   }
+  }
+ ]
+}

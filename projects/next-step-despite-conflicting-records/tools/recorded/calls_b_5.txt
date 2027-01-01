@@ -1,0 +1,77 @@
+You read transcripts of sales calls. For each call, list the statements that say one of these things.
+kind is one of:
+- handover: the speaker says another person now handles this decision. Put that person's name in "name".
+- self_decides: the speaker says that they themselves make the decision.
+- claims_other_decides: the speaker says that the person they are talking to makes the decision.
+- hedge_moving: the speaker might change role, nothing decided.
+- no_mail: the speaker asks for no more e-mail. mail_again: the speaker allows e-mail again.
+- question: a question about the product. "answered": true only if it is answered in the same call.
+- wait_until: the speaker asks to be contacted only after a day. "date": that day as YYYY-MM-DD, the next such day
+  after the day of the call.
+- lost: it is over, they chose something else or will not buy. hedge_lost: they might not buy, nothing decided.
+- group_buys: the parent company or head office does the buying. plant_buys: this site buys it itself.
+- wants_written: the speaker asks to be written to by e-mail rather than phoned.
+For each statement give: kind, speaker (the speakerId), quote (the exact sentence, copied character by character),
+certain (false if it is hedged or only possible). Small talk is no statement.
+Answer with JSON only, no prose: {"<call number>": [statement, ...], ...}. Give every call number, [] if none.
+
+Call 0, on 2026-11-06. Speakers: s0 = Noor Haddad, s1 = O. Nyberg
+  s0: You ever notice nobody thinks about maintenance until something starts smoking?
+  s1: I swear half my week is just hunting down spare parts.
+  s1: Do me a favor and don't reach out again until after January 23.
+Call 1, on 2026-09-12. Speakers: s0 = Noor Haddad, s1 = GRUNER, Emil
+  s0: The guys on nights have their own way of greasing things, let me tell you.
+  s1: We did a big shutdown over the holidays and, boy, that was a long one.
+Call 2, on 2026-11-28. Speakers: s0 = Noor Haddad, s1 = EMIL GRUNER
+  s0: Our oldest press is probably older than I am, and it still runs like a champ most days.
+  s1: We had a bearing go out on line two and the whole shift just stood around.
+  s1: I can't even look at this before the 30th of November, so hold off till then.
+Call 3, on 2026-09-10. Speakers: s0 = Noor Haddad, s1 = Carla Mertens
+  s0: Seems like the conveyor always picks Friday afternoon to break down.
+  s1: Man, that cold snap did a number on our compressors.
+Call 4, on 2026-11-07. Speakers: s0 = Noor Haddad, s1 = Carla Mertens
+  s0: The guys on nights have their own way of greasing things, let me tell you.
+  s1: Our oldest press is probably older than I am, and it still runs like a champ most days.
+  s1: Why don't you circle back after November 9, and not a minute sooner.
+Call 5, on 2026-09-19. Speakers: s0 = Noor Haddad, s1 = Tanja Oster
+  s0: Humidity in that back building just eats up the electrical cabinets.
+  s1: Our oldest press is probably older than I am, and it still runs like a champ most days.
+Call 6, on 2026-11-10. Speakers: s0 = Noor Haddad, s1 = OSTER, Tanja
+  s0: We did a big shutdown over the holidays and, boy, that was a long one.
+  s1: Finding a good millwright these days is like finding a unicorn.
+  s1: I hate to tell you, but we went with another vendor.
+Call 7, on 2026-09-16. Speakers: s0 = Noor Haddad, s1 = VOSS, Vera
+  s0: Our oldest press is probably older than I am, and it still runs like a champ most days.
+  s1: Humidity in that back building just eats up the electrical cabinets.
+Call 8, on 2026-12-05. Speakers: s0 = Noor Haddad, s1 = VOSS, Vera
+  s0: You ever notice nobody thinks about maintenance until something starts smoking?
+  s1: Finding a good millwright these days is like finding a unicorn.
+  s1: Yeah, we signed with somebody else last week, it's a done deal.
+Call 9, on 2026-09-05. Speakers: s0 = Noor Haddad, s1 = ARENDT, Cleo
+  s0: Seems like the conveyor always picks Friday afternoon to break down.
+  s1: You ever notice nobody thinks about maintenance until something starts smoking?
+Call 10, on 2026-11-26. Speakers: s0 = Noor Haddad, s1 = Cleo Arendt
+  s0: Man, that cold snap did a number on our compressors.
+  s1: I swear half my week is just hunting down spare parts.
+  s1: We've decided against it, and that's final.
+Call 11, on 2026-09-19. Speakers: s0 = Noor Haddad, s1 = KOLBE, Ivo
+  s0: The guys on nights have their own way of greasing things, let me tell you.
+  s1: Finding a good millwright these days is like finding a unicorn.
+Call 12, on 2026-11-14. Speakers: s0 = Noor Haddad, s1 = IVO KOLBE
+  s0: Finding a good millwright these days is like finding a unicorn.
+  s1: We did a big shutdown over the holidays and, boy, that was a long one.
+  s1: I'll save you the trouble, we're just not purchasing it.
+Call 13, on 2026-09-19. Speakers: s0 = Noor Haddad, s1 = Nora Lorenz
+  s0: Humidity in that back building just eats up the electrical cabinets.
+  s1: You ever notice nobody thinks about maintenance until something starts smoking?
+Call 14, on 2026-11-16. Speakers: s0 = Noor Haddad, s1 = N. Lorenz
+  s0: The guys on nights have their own way of greasing things, let me tell you.
+  s1: Our oldest press is probably older than I am, and it still runs like a champ most days.
+  s1: I hate to tell you, but we went with another vendor.
+Call 15, on 2026-09-07. Speakers: s0 = Noor Haddad, s1 = Bastian Ivarsen
+  s0: We had a bearing go out on line two and the whole shift just stood around.
+  s1: You ever notice nobody thinks about maintenance until something starts smoking?
+Call 16, on 2026-11-24. Speakers: s0 = Noor Haddad, s1 = Bastian Ivarsen
+  s0: Finding a good millwright these days is like finding a unicorn.
+  s1: Our oldest press is probably older than I am, and it still runs like a champ most days.
+  s1: Yeah, we signed with somebody else last week, it's a done deal.
