@@ -79,8 +79,22 @@ func sameNetwork(topo netmodel.Topology, p Packet) bool {
 	return false
 }
 
+// ServiceName names one protocol and port in words.
+func ServiceName(proto string, port int) string {
+	switch proto {
+	case "tcp", "udp":
+		return fmt.Sprintf("%s port %d", strings.ToUpper(proto), port)
+	case "icmp":
+		return "ping"
+	}
+	return "another protocol"
+}
+
 // place names a range of addresses the way a person would.
 func (s *Pieces) place(v uint32, source bool) string {
+	if db, _, err := prefix(s.after.topo.Database); err == nil && db.has(v) {
+		return "the database"
+	}
 	for _, d := range s.after.devices {
 		for _, w := range d.networks {
 			if w.has(v) {
@@ -266,11 +280,7 @@ func Compare(topo netmodel.Topology, before, after netmodel.Config) (Report, err
 		}
 		for _, st := range Standards {
 			if _, done := broken[st.ID]; !done && st.Broken(topo, p, a) && !st.Broken(topo, p, b) {
-				service := sv.proto
-				if sv.proto == "tcp" || sv.proto == "udp" {
-					service = fmt.Sprintf("%s port %d", strings.ToUpper(sv.proto), sv.lo)
-				}
-				example := fmt.Sprintf("%s (%s) to %s (%s), %s", s.place(p.Src, true), text(host(src)), s.place(p.Dst, false), text(host(dst)), service)
+				example := fmt.Sprintf("%s (%s) to %s (%s), %s", s.place(p.Src, true), text(host(src)), s.place(p.Dst, false), text(host(dst)), ServiceName(sv.proto, sv.lo))
 				broken[st.ID] = Violation{st.ID, st.Text, example, Packet{host(src), host(dst), p.Proto, p.Port}}
 			}
 		}

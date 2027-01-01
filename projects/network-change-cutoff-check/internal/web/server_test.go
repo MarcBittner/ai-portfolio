@@ -203,3 +203,15 @@ func TestEveryChoiceBuildsANetwork(t *testing.T) {
 		}
 	}
 }
+
+// The page never shows Terraform's "null" or the provider's id.
+func TestTheShownPlanHasNoNullsAndNoIds(t *testing.T) {
+	v := visit(t, start(t))
+	r := v.check("fw_nobody_else_database", "remove", "remove").Result
+	if r.Verdict != "stopped" || strings.Contains(r.Plan, "null") || strings.Contains(r.Plan, " id ") || !strings.Contains(r.Plan, "1 to destroy") {
+		t.Fatalf("%s\n%s", r.Verdict, r.Plan)
+	}
+	if strings.Contains(r.Summary, "icmp") || !strings.Contains(r.Summary, "the database") {
+		t.Fatal(r.Summary)
+	}
+}

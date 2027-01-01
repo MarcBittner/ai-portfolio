@@ -26,10 +26,13 @@ button:disabled, select:disabled { cursor: not-allowed; opacity: .6; }
 .applied h2, .restored h2 { color: #17692f; }
 .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 0 24px; }
 .columns > div { min-width: 0; }
+.columns h3 { margin-top: 10px; }
 .scroll { overflow-x: auto; background: #fff; border: 1px solid #d5dae0; border-radius: 6px; }
 pre { margin: 0; padding: 8px 10px; font: 12px/1.5 ui-monospace, monospace; }
 pre .minus { background: #fde8e8; display: block; }
 pre .plus { background: #e4f4e8; display: block; }
+.leg { margin: 0 0 3px; padding: 2px 8px; border-left: 3px solid #2d8a47; background: #fff; font-size: 13.5px; }
+.leg.bad { border-color: #a31515; background: #fde8e8; }
 .path { list-style: none; margin: 0; padding: 0; }
 .path li { border-left: 3px solid #2d8a47; background: #fff; padding: 4px 10px; margin-bottom: 3px; }
 .path li.bad { border-color: #a31515; background: #fde8e8; }

@@ -2,6 +2,7 @@ package web
 
 import (
 	"fmt"
+	"regexp"
 	"strings"
 
 	"cutoffcheck/internal/code"
@@ -48,6 +49,8 @@ type Seconds struct {
 	Apply float64 `json:"apply"`
 }
 
+var idLine = regexp.MustCompile(`^\s*[-+~]?\s*id\s+=`)
+
 // planText keeps what a reader of terraform plan looks at.
 func planText(raw string) string {
 	var keep []string
@@ -60,8 +63,9 @@ func planText(raw string) string {
 		if strings.HasPrefix(line, "Saved the plan to") || strings.HasPrefix(line, "──") {
 			on = false
 		}
-		if on {
-			keep = append(keep, line)
+		// The id is the device and name over again, and "-> null" is how Terraform writes "gone".
+		if on && !idLine.MatchString(line) {
+			keep = append(keep, strings.ReplaceAll(line, " -> null", ""))
 		}
 	}
 	return strings.TrimSpace(strings.Join(keep, "\n"))
@@ -98,14 +102,7 @@ func because(topo netmodel.Topology, t engine.Trace) string {
 
 func path(topo netmodel.Topology, p engine.Packet, t engine.Trace) *Path {
 	to := p.Destination()
-	service := "ping"
-	switch p.Proto {
-	case "tcp", "udp":
-		service = fmt.Sprintf("%s port %d", strings.ToUpper(p.Proto), p.Port)
-	case "other":
-		service = "another protocol"
-	}
-	return &Path{fmt.Sprintf("One packet: %s to %s, %s", p.Source(), to, service), t.Hops}
+	return &Path{fmt.Sprintf("One packet: %s to %s, %s", p.Source(), to, engine.ServiceName(p.Proto, int(p.Port))), t.Hops}
 }
 
 // answer turns the comparison into what the page shows.

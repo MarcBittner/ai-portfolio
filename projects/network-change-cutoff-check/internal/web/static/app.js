@@ -67,6 +67,20 @@ function showResult(r) {
   $("safe").hidden = !(r.kind === "check" && r.verdict === "stopped" && state.pick.value === "10.20.16.0/20");
   $("found").replaceChildren(...(r.found || []).map((t) => el("li", t)));
 
+  const short = [];
+  for (const [name, label] of [["request", "There"], ["answer", "Back"]]) {
+    const legs = ((r.path && r.path.hops) || []).filter((h) => h.way === name);
+    if (!legs.length) continue;
+    const lost = legs.some((h) => !h.ok);
+    const p = el("p", "", lost ? "leg bad" : "leg");
+    p.append(el("strong", (lost ? "✗ " : "✓ ") + label + ": "),
+      document.createTextNode(legs.filter((h) => h.ok).map((h) => h.name).join(" → ")));
+    const stop = legs.find((h) => !h.ok);
+    if (stop) p.append(document.createTextNode(" → "), el("strong", stop.name + " stops it"));
+    short.push(p);
+  }
+  $("short").replaceChildren(...short);
+
   const hops = [];
   let way = "";
   for (const h of (r.path && r.path.hops) || []) {
@@ -82,7 +96,7 @@ function showResult(r) {
   $("path").replaceChildren(...hops);
   $("path-title").textContent = r.path ? r.path.title : "";
 
-  $("change-title").textContent = r.kind === "hand" ? "The change made by hand" : "The line that changes";
+  $("change-title").textContent = r.kind === "hand" ? "The change made by hand" : r.verdict === "stopped" ? "The line that does it" : "The line that changes";
   $("change-what").textContent = r.change + ((r.lines || []).length ? " in " + r.lines[0].file + ", line " + r.lines[0].line : "");
   const lines = (r.lines || []).map((l) => el("span", l.op + " " + l.text, l.op === "-" ? "minus" : "plus"));
   $("lines").replaceChildren(...lines);
@@ -120,7 +134,7 @@ function render(next) {
     options($("which"), state.hands, which || undefined);
     showResult(state.result);
     $("cardtitle").textContent = state.result && state.result.kind === "check" && state.result.verdict !== "stopped"
-      ? "Your change" : "Change waiting to be merged (accepted)";
+      ? "Your change" : "Change waiting to be accepted (merged)";
   }
   enable();
 }
