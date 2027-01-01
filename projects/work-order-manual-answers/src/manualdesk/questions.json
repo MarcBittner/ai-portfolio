@@ -1,0 +1,122 @@
+[
+ {
+  "question": "What do we do before any tool comes out of the truck?",
+  "page": 3
+ },
+ {
+  "question": "Whose name goes on the job sheet?",
+  "page": 3
+ },
+ {
+  "question": "What do we test on every conductor before we touch it?",
+  "page": 4
+ },
+ {
+  "question": "Which end of the ground do we connect first?",
+  "page": 4
+ },
+ {
+  "question": "What do we fit with every new bushing?",
+  "page": 7
+ },
+ {
+  "question": "When may we replace a cracked bushing?",
+  "page": 7
+ },
+ {
+  "question": "How tight do we tighten the bushing terminal?",
+  "page": 8
+ },
+ {
+  "question": "Can a transformer with a wet seat go back into service?",
+  "page": 8
+ },
+ {
+  "question": "What must we do before replacing a blown fuse link?",
+  "page": 12
+ },
+ {
+  "question": "What size fuse link do we fit in the cutout?",
+  "page": 12
+ },
+ {
+  "question": "What gloves do we wear at the battery bank?",
+  "page": 15
+ },
+ {
+  "question": "Do we start the exhaust fan before opening a battery cabinet?",
+  "page": 15
+ },
+ {
+  "question": "What capacity must the battery bank deliver to pass the test?",
+  "page": 16
+ },
+ {
+  "question": "How often do we record cell voltage in the discharge test?",
+  "page": 16
+ },
+ {
+  "question": "Which valve do we take the transformer oil sample from?",
+  "page": 21
+ },
+ {
+  "question": "May we take an oil sample in rain?",
+  "page": 21
+ },
+ {
+  "question": "How soon do oil samples ship to the lab?",
+  "page": 22
+ },
+ {
+  "question": "What goes on the oil sample label?",
+  "page": 22
+ },
+ {
+  "question": "How long do we wait after opening a capacitor bank?",
+  "page": 26
+ },
+ {
+  "question": "What rating must a replacement capacitor unit have?",
+  "page": 27
+ },
+ {
+  "question": "Can we lift a capacitor unit by its bushings?",
+  "page": 27
+ },
+ {
+  "question": "Who calls the control room before the switch is closed?",
+  "page": 30
+ },
+ {
+  "question": "How do we splice an underground cable?",
+  "page": null
+ },
+ {
+  "question": "What is the torque for capacitor unit terminals?",
+  "page": null
+ },
+ {
+  "question": "How often do we water the cells of the battery bank?",
+  "page": null
+ },
+ {
+  "question": "What oil do we refill a pole transformer with after replacing a bushing?",
+  "page": null
+ },
+ {
+  "question": "How do we trim tree branches near an energized line?",
+  "page": null
+ },
+ {
+  "question": "What is the minimum approach distance to an energized conductor?",
+  "page": null
+ },
+ {
+  "question": "How do we replace a wooden utility pole?",
+  "page": null
+ },
+ {
+  "question": "What voltage reading means the fuse link has blown?",
+  "page": null
+ }
+]
