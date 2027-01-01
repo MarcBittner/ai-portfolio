@@ -8,7 +8,7 @@
 Next year's timetable: which students cannot get the courses they asked for, and which change helps?
 The school, its students and its teachers are made up.
 
-Live: https://timetable-clashes.demo.tanglement.ai
+Not hosted yet: run it locally (below).
 
 ## Try it
 
