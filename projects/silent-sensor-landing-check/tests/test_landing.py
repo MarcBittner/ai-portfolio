@@ -1,3 +1,4 @@
+import itertools
 import json
 import re
 import shutil
@@ -97,3 +98,33 @@ def test_frozen_and_late_messages_are_noticed_high_up_whatever_the_wait():
         for case, result in zip(CASES["cases"], browser_run(wait)):
             if case["kind"] in ("frozen", "late") and case["fault_height_mm"] >= 7000:
                 assert result["noticed"], (wait, case)
+
+
+@needs_node
+def test_damaged_repeated_and_old_messages_are_not_believed():
+    result = run([node(), "tests/frames.mjs"])
+    assert result.returncode == 0, result.stderr
+
+
+@needs_node
+@pytest.mark.parametrize("wait", WAITS)
+def test_a_sensor_that_comes_back_high_up_is_trusted_again(wait):
+    resumed = 0
+    for case, result in zip(CASES["cases"], browser_run(wait)):
+        states = [entry[2] for entry in result["log"]]
+        resumed += case["kind"] == "returns" and (HOLDING, COMING_DOWN) in itertools.pairwise(states)
+    assert resumed > 0
+
+
+@needs_node
+@pytest.mark.parametrize(("wait", "ready", "hard", "broken"), [(60, False, 0, 16), (200, True, 0, 0), (500, False, 2, 0)])
+def test_the_rule_written_before_the_first_run_decides(wait, ready, hard, broken):
+    """The figures are what the first complete run showed; the limits and landings did not change for them."""
+    script = (
+        "import('./src/silentsensor/static/sim.js').then(({judge})=>{const fs=require('fs');"
+        "const read=(f)=>JSON.parse(fs.readFileSync('src/silentsensor/static/data/'+f));"
+        "const results=JSON.parse(fs.readFileSync(0,'utf8'));"
+        "console.log(JSON.stringify(judge(read('cases.json').cases,results,read('setup.json'))))})"
+    )
+    counts = json.loads(run([node(), "-e", script], input=json.dumps(browser_run(wait))).stdout)
+    assert (counts["ready"], counts["hardFaulted"] + counts["hardGood"], counts["broken"]) == (ready, hard, broken)
