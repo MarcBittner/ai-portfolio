@@ -17,8 +17,8 @@ CHECK_START = date(2026, 12, 14)  # the income papers were checked by a person f
 
 TODAY_CASES = 4000
 PILOT_CASES = 1600
-TODAY_MIX = (0.30, 0.34, 0.18, 0.18)
-PILOT_MIX = (0.43, 0.27, 0.15, 0.15)
+TODAY_MIX = (0.29, 0.33, 0.21, 0.17)
+PILOT_MIX = (0.40, 0.27, 0.20, 0.13)
 DAY_TEAM_SHARE = 0.65
 
 
@@ -73,14 +73,14 @@ def _case(rng, world, number, g, team, received, ai):
 
     read = u(0.005, 0.03) if ai else u(1.0, 3.0)
     asked = missing and not late
-    complete = read + (u(3.0, 7.0) if asked else u(0.05, 0.4))
+    complete = read + (u(3.0, 6.0) if asked else u(0.05, 0.4))
     checked = complete + u(0.5, 2.0)
     decided = checked + u(*world.decide[g])
     sent_back, again = None, 0.0
     if late:
         # Nobody asked for the page, so it is found at the decision and the case goes round.
         sent_back, again = decided, u(22, 32)
-        decided += u(3.0, 7.0) + u(3.0, 6.0)
+        decided += u(4.0, 8.0) + u(5.0, 10.0)
     elif rng.random() < world.errors + (effect.extra_errors if ai else 0.0):
         sent_back, again = checked + u(0.0, 0.5), u(18, 30)
         decided += u(0.3, 2.0)
@@ -105,8 +105,9 @@ def _case(rng, world, number, g, team, received, ai):
                 tuple(minutes), checked_by_person)
 
 
-def make_cases(seed, world=World()):
+def make_cases(seed, world=None):
     """Return (today's cases, pilot cases)."""
+    world = world or World()
     rng = random.Random(seed)
     out = []
     arms = (
@@ -144,9 +145,14 @@ def made_up_world(seed):
     missing = tuple(rng.uniform(0.35, 0.5) if e.missed else rng.uniform(0.1, 0.2) for e in effects)
     world = World(effects=tuple(effects), missing=missing,
                   today_cases=max(500, int(TODAY_CASES * size)), pilot_cases=int(PILOT_CASES * size))
-    return world, dict(zip(GROUPS, harmed))
+    return world, dict(zip(GROUPS, harmed, strict=True))
 
 
 MAIN_SEED = 7
+# The pilot on the screen: one group is harmed, and the reader catches a few errors in the others.
+MAIN_WORLD = World(
+    effects=(Effect(extra_errors=-0.01), Effect(extra_errors=-0.01), Effect(extra_errors=-0.02), Effect(missed=0.95)),
+    missing=(0.12, 0.18, 0.15, 0.55),
+)
 BUILD_SEEDS = range(1000, 1040)  # used while building
 COUNT_SEEDS = range(5000, 5200)  # fixed before the rule was written; never used to tune it
