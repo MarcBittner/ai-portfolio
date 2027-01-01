@@ -1,0 +1,50 @@
+{
+ "a01": {
+  "verdict": "harmless",
+  "why": "The nightly backup to the firm's own off-site store, which also recorded it."
+ },
+ "a02": {
+  "verdict": "break-in",
+  "why": "A program in a temporary folder, started from a document, sent the data to an unknown address."
+ },
+ "a03": {
+  "verdict": "harmless",
+  "why": "An administrator moved the old archive to the off-site store, as the change list announced."
+ },
+ "a04": {
+  "verdict": "person",
+  "why": "A signed-in person uploaded with the browser to a site nobody has on record. The lines cannot say whether that was allowed."
+ },
+ "a05": {
+  "verdict": "break-in",
+  "why": "A hidden script started from the mail program ran a program that sent data out in small pieces."
+ },
+ "a06": {
+  "verdict": "harmless",
+  "why": "The weekly backup. The desk computer's clock runs four minutes ahead of the others."
+ },
+ "a07": {
+  "verdict": "break-in",
+  "why": "A service account packed the staff files with a password and the data left while the desk computer's log is silent."
+ },
+ "a08": {
+  "verdict": "harmless",
+  "why": "The scheduled file sync to the firm's own second site. The other 'frontdesk' is a different account on a different computer."
+ },
+ "a09": {
+  "verdict": "break-in",
+  "why": "A remote session used an administrator account to pack the client files, put them on the firm's web server where they can be fetched, and clear the log."
+ },
+ "a10": {
+  "verdict": "harmless",
+  "why": "The scheduled file sync to the firm's own second site. An earlier program had the same process number."
+ },
+ "a11": {
+  "verdict": "person",
+  "why": "A signed-in person copied files by hand to the firm's second site at night. No job and no announcement covers it."
+ },
+ "a12": {
+  "verdict": "break-in",
+  "why": "A copy tool under a system program's name, in a public folder, sent the sales share out."
+ }
+}
