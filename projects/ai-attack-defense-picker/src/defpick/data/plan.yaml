@@ -1,0 +1,236 @@
+# One quarter. Every name and every number here is made up.
+# "stops" is how many of 100 attacks a defense stops at its step. "smaller" is how many per cent it takes off the
+# loss when an attack gets through. Each is either "tested: [stopped, tries]" (our own test) or "seller: N"
+# (the seller says N of 100 and nobody here has tried it).
+# Two defenses of the same "kind" at the same step miss mostly the same attacks: only the better one counts.
+quarter: This quarter
+weeks_available: 24
+draws: 2000
+seed: 20270101
+close_limit: 0.1   # million dollars a year; written down before any run
+
+tools:
+  mail: Mail filter
+  signin: Sign-in system
+  leak: Data-leak blocker
+  idcheck: Identity-check service
+  logs: Log and alert store
+  web: Web gateway
+
+# per_year: attacks that get as far as the first defense, in a year. loss: million dollars for one that succeeds.
+threats:
+  - id: letter_data
+    name: A letter or file with hidden instructions makes our assistant send out member data
+    short: Hidden instructions leak data
+    trade: Indirect prompt injection with data exfiltration
+    group: attacks on our own AI
+    carrier: the head of the member service desk
+    per_year: [1.0, 5.0]
+    loss: [0.15, 1.2]
+    never_zero: true
+  - id: letter_payout
+    name: Hidden instructions make an assistant that may act change a payout account
+    short: Hidden instructions change a payout
+    trade: Indirect prompt injection against an agent with tools
+    group: attacks on our own AI
+    carrier: the head of payments
+    per_year: [0.5, 3.0]
+    loss: [0.2, 1.6]
+    never_zero: true
+  - id: wrong_member
+    name: Our assistant answers one member with another member's data
+    short: Answer shows another member's data
+    trade: Sensitive information disclosure through retrieval
+    group: attacks on our own AI
+    carrier: the privacy officer
+    per_year: [1.0, 6.0]
+    loss: [0.03, 0.4]
+    never_zero: false
+  - id: voice_call
+    name: A cloned voice of a member phones the call center
+    short: Cloned voice at the call center
+    trade: Voice cloning against phone authentication
+    group: attacks made with AI
+    carrier: the head of the call center
+    per_year: [3.0, 14.0]
+    loss: [0.03, 0.2]
+    never_zero: false
+  - id: exec_voice
+    name: A cloned voice or video of a senior leader orders a payment
+    short: Fake leader orders a payment
+    trade: Deepfake executive impersonation
+    group: attacks made with AI
+    carrier: the finance chief
+    per_year: [0.1, 1.2]
+    loss: [0.4, 3.0]
+    never_zero: false
+  - id: fake_id
+    name: Faked identity papers open a new account
+    short: Faked identity papers
+    trade: Synthetic identity documents at onboarding
+    group: attacks made with AI
+    carrier: the head of new accounts
+    per_year: [4.0, 20.0]
+    loss: [0.01, 0.1]
+    never_zero: false
+  - id: bait_mail
+    name: A well written bait mail takes an employee's sign-in
+    short: Bait mail takes a sign-in
+    trade: AI-written phishing for credentials
+    group: attacks made with AI
+    carrier: the head of security operations
+    per_year: [4.0, 16.0]
+    loss: [0.06, 0.5]
+    never_zero: false
+  - id: paste_out
+    name: Employees paste member data into outside AI tools
+    short: Member data pasted outside
+    trade: Shadow AI data leakage
+    group: attacks on our own AI
+    carrier: the head of people and conduct
+    per_year: [10.0, 40.0]
+    loss: [0.005, 0.07]
+    never_zero: false
+
+today:
+  - id: now_mail
+    name: The mail filter as set up today
+    tool: mail
+    effects:
+      - {threat: bait_mail, step: 1, kind: reads-text, stops: {tested: [33, 60]}}
+      - {threat: letter_data, step: 1, kind: reads-text, stops: {tested: [6, 40]}}
+      - {threat: letter_payout, step: 1, kind: reads-text, stops: {tested: [6, 40]}}
+  - id: now_signin
+    name: A second sign-in step by text message
+    tool: signin
+    effects:
+      - {threat: bait_mail, step: 2, kind: second-step, stops: {tested: [12, 40]}}
+  - id: now_idcheck
+    name: The identity papers check as set up today
+    tool: idcheck
+    effects:
+      - {threat: fake_id, step: 1, kind: reads-papers, stops: {tested: [22, 50]}}
+
+# In each defense, "miss" says in words what it means when it does not stop an attack.
+items:
+  - id: signin_keys
+    name: Require a sign-in step that a bait mail cannot copy
+    short: Copy-proof sign-in
+    type: own
+    weeks: 3
+    tool: signin
+    miss: the new sign-in step can be got round in more than {n} of 100 tries
+    measure: "Staff accounts on the new sign-in step: at least {n} of 100"
+    target: 90
+    effects:
+      - {threat: bait_mail, step: 2, kind: second-step, stops: {tested: [36, 40]}}
+  - id: leak_block
+    name: Switch on the block for member data in outside AI tools and outgoing mail
+    short: Block on pasted member data
+    type: own
+    weeks: 3
+    tool: leak
+    miss: the block lets more than {n} of 100 pastes through
+    measure: "Test pastes of made-up member data that are stopped: at least {n} of 100"
+    target: 75
+    effects:
+      - {threat: paste_out, step: 1, kind: reads-outgoing, stops: {tested: [41, 50]}}
+      - {threat: letter_data, step: 3, kind: reads-outgoing, stops: {tested: [11, 40]}}
+  - id: live_check
+    name: Turn on the live-person check in the identity service
+    short: Live-person check at opening
+    type: own
+    weeks: 2
+    tool: idcheck
+    miss: the live-person check is fooled in more than {n} of 100 tries
+    measure: "Test openings with faked papers that are turned away: at least {n} of 100"
+    target: 60
+    effects:
+      - {threat: fake_id, step: 2, kind: live-person, stops: {tested: [28, 40]}}
+  - id: action_log
+    name: Log every action our assistants take
+    short: Log of assistant actions
+    type: own
+    weeks: 2
+    tool: logs
+    miss: actions are missing from the log in more than {n} of 100 cases
+    measure: "Actions in a test run that appear in the log: at least {n} of 100"
+    target: 99
+    effects:
+      - {threat: letter_payout, step: 3, kind: noticed-later, smaller: {tested: [6, 40]}}
+  - id: callback
+    name: Call back on the number on file before anything changes; a voice alone opens nothing
+    short: Call-back on the number on file
+    type: rule
+    weeks: 3
+    miss: call-backs are missed in more than {n} of 100 calls
+    measure: "Test calls where the call-back was skipped: at most {n} of 50"
+    target: 4
+    effects:
+      - {threat: voice_call, step: 2, kind: call-back, stops: {tested: [55, 60]}}
+  - id: second_person
+    name: A second person confirms each changed payout account and each payment ordered by voice or video
+    short: Second person for money
+    type: rule
+    weeks: 2
+    miss: the second person misses more than {n} of 100 false requests
+    measure: "False requests in a drill that the second person stops: at least {n} of 20"
+    target: 18
+    effects:
+      - {threat: letter_payout, step: 3, kind: second-person, stops: {tested: [33, 40]}}
+      - {threat: exec_voice, step: 2, kind: second-person, stops: {tested: [27, 30]}}
+  - id: own_records
+    name: Let the assistant read only the records of the member it is talking to
+    short: Assistant reads one member only
+    type: rule
+    weeks: 4
+    miss: other members' records are still reachable in more than {n} of 100 tries
+    measure: "Test questions that reach another member's record: at most {n} of 200"
+    target: 2
+    effects:
+      - {threat: wrong_member, step: 1, kind: rights, stops: {tested: [57, 60]}}
+      - {threat: letter_data, step: 3, kind: rights, smaller: {tested: [30, 40]}}
+  - id: trim_rights
+    name: Take away the assistant's right to send mail outside or change an account on its own
+    short: Fewer rights for the assistant
+    type: rule
+    weeks: 3
+    miss: the assistant keeps such a right in more than {n} of 100 cases
+    measure: "Send-outside or change rights the assistant still holds: {n}"
+    target: 0
+    effects:
+      - {threat: letter_data, step: 3, kind: rights-out, smaller: {tested: [20, 40]}}
+      - {threat: letter_payout, step: 3, kind: rights, smaller: {tested: [24, 40]}}
+  - id: hidden_filter
+    name: Build a filter that looks for hidden instructions in letters and files
+    short: Hidden-instruction filter
+    type: build
+    weeks: 8
+    miss: the filter misses more than {n} of 100 planted instructions
+    measure: "Planted instructions in a test set that the filter catches: at least {n} of 100"
+    target: 60
+    effects:
+      - {threat: letter_data, step: 1, kind: reads-text, stops: {seller: 90}}
+      - {threat: letter_payout, step: 1, kind: reads-text, stops: {seller: 90}}
+  - id: voice_detector
+    name: Add a cloned-voice detector to the call center
+    short: Cloned-voice detector
+    type: build
+    weeks: 9
+    miss: the detector misses more than {n} of 100 cloned voices
+    measure: "Cloned test voices the detector catches: at least {n} of 100"
+    target: 70
+    effects:
+      - {threat: voice_call, step: 1, kind: hears-voice, stops: {seller: 95}}
+  - id: agent_watch
+    name: Build a watch that stops an assistant acting out of pattern
+    short: Watch on assistant actions
+    type: build
+    weeks: 7
+    needs: action_log
+    miss: the watch misses more than {n} of 100 unusual actions
+    measure: "Unusual test actions the watch stops: at least {n} of 100"
+    target: 60
+    effects:
+      - {threat: letter_payout, step: 2, kind: watches-actions, stops: {seller: 80}}
+      - {threat: letter_data, step: 2, kind: watches-actions, stops: {seller: 60}}
