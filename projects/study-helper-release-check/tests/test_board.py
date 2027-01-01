@@ -40,6 +40,7 @@ def test_the_boards_slip_limit_moves_the_decision():
     assert lines()["release"] is False and "patient data" in lines()["reason"]
     assert by_key(lines(), "risk")["owner"] == "Privacy officer"
     assert lines(slips=slipped)["release"] is True
+    assert f"accepting that {slipped}" in lines(slips=slipped)["reason"]
     assert lines(slips=slipped - 1)["release"] is False
 
 

@@ -16,7 +16,11 @@ button { font: inherit; font-weight: 600; padding: 10px 18px; border-radius: 6px
 button.quiet { background: #fff; color: var(--accent); padding: 10px 12px; font-weight: 500; }
 button:disabled { opacity: .55; cursor: wait; }
 #error { color: var(--bad); margin: 8px 0 0; }
-#tour { margin-top: 12px; border-color: var(--accent); border-width: 2px; }
+#tour { position: fixed; left: 8px; right: 8px; bottom: 8px; max-width: 640px; margin: 0 auto; z-index: 1;
+  border-color: var(--accent); border-width: 2px; box-shadow: 0 6px 24px #0003; }
+body.touring { padding-bottom: 180px; }
+#chosen { display: none; margin: 0 0 8px; font-size: .9rem; }
+@media (max-width: 700px) { #chosen { display: block; } }
 #tour p { margin: 0 0 8px; }
 #results { display: grid; gap: 12px; margin-top: 12px; grid-template-columns: minmax(0, 1fr); }
 #results[hidden], #tour[hidden] { display: none; }

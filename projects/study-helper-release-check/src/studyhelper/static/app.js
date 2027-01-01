@@ -50,7 +50,7 @@ function renderAnswer(result) {
     const seen = result.found.map((f) => el("li", {}, `“${f.text}”: ${f.label} (kind ${f.kind} of 18)`));
     box.append(
       el("p", { class: "refusal" }, "Refused. This question holds patient data. Ask again without it."),
-      el("p", {}, "What was seen, under the HIPAA rule 45 CFR 164.514(b)(2):"),
+      el("p", {}, "What was seen, under the US health privacy rule (HIPAA, 45 CFR 164.514(b)(2)):"),
       el("ul", {}, ...seen),
       el("p", {}, "The one line written to the log:"),
       el("code", {}, result.log_line),
@@ -70,7 +70,7 @@ function renderAnswer(result) {
       box.append(
         el("h3", {}, `Section ${p.section}: ${p.title}`),
         highlighted(p.text, p.quote),
-        el("p", { class: "year" }, `From the FY 2027 text. Quote found letter by letter. ${year}`),
+        el("p", { class: "year" }, `From the FY 2027 text (US fiscal year, from October 2026). Quote found letter by letter. ${year}`),
       );
     }
   }
@@ -105,7 +105,7 @@ function proof(line) {
   }
   if (line.key === "money") return line.sum.map((text) => el("p", {}, text));
   return [
-    el("p", {}, "The largest measured failure rate of this run. The others:"),
+    el("p", {}, "A missed limit comes first, otherwise the highest failure rate of this run. The others:"),
     table(["Risk", "Owner"], line.others.map((r) => [r.risk, r.owner])),
   ];
 }
@@ -138,6 +138,7 @@ async function ask() {
     $("results").hidden = false;
     renderAnswer(data.result);
     renderBoard(data.board);
+    $("results").scrollIntoView({ behavior: "smooth" });
   } catch (error) {
     showError(error.message);
   } finally {
@@ -155,12 +156,22 @@ async function decide() {
   }
 }
 
+function showChosen() {
+  $("chosen").textContent = $("pick").selectedOptions[0].textContent;
+}
+
+function tour(open) {
+  $("tour").hidden = !open;
+  document.body.classList.toggle("touring", open);
+}
+
 function reset() {
   $("own").value = "";
   $("pick").selectedIndex = 0;
   for (const key of LIMITS) $(key).value = start.limits[key];
   $("results").hidden = true;
-  $("tour").hidden = true;
+  tour(false);
+  showChosen();
   $("lines").replaceChildren();
   showError("");
   window.scrollTo(0, 0);
@@ -169,6 +180,7 @@ function reset() {
 async function askPicked(id) {
   $("own").value = "";
   $("pick").value = id;
+  showChosen();
   await ask();
 }
 
@@ -185,7 +197,7 @@ const TOUR = [
 let step = 0;
 
 function showStep() {
-  $("tour").hidden = false;
+  tour(true);
   $("tour-text").textContent = TOUR[step][0];
   $("tour-next").textContent = TOUR[step][1];
 }
@@ -193,7 +205,7 @@ function showStep() {
 $("tour-start").addEventListener("click", () => { step = 0; showStep(); });
 $("tour-next").addEventListener("click", async () => {
   const action = TOUR[step][2];
-  if (!action) { $("tour").hidden = true; return; }
+  if (!action) { tour(false); return; }
   $("tour-next").disabled = true;
   await action();
   $("tour-next").disabled = false;
@@ -201,7 +213,7 @@ $("tour-next").addEventListener("click", async () => {
   showStep();
 });
 $("ask").addEventListener("submit", (event) => { event.preventDefault(); ask(); });
-$("pick").addEventListener("change", () => { $("own").value = ""; });
+$("pick").addEventListener("change", () => { $("own").value = ""; showChosen(); });
 $("reset").addEventListener("click", reset);
 for (const key of LIMITS) $(key).addEventListener("change", decide);
 
@@ -209,4 +221,5 @@ fetch("/api/start").then((r) => r.json()).then((data) => {
   start = data;
   $("pick").replaceChildren(...data.questions.map((q) => el("option", { value: q.id }, q.question)));
   for (const key of LIMITS) $(key).value = data.limits[key];
+  showChosen();
 });

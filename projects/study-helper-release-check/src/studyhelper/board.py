@@ -103,4 +103,6 @@ def run(limits):
     release = not failed
     reason = ("All three limits are met and the largest risk has an owner." if release
               else "Because " + " and ".join(failed) + ".")
+    if release and slipped:
+        reason += f" The board is accepting that {slipped} questions with patient data get through."
     return {"release": release, "reason": reason, "lines": lines}
