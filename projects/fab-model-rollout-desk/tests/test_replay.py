@@ -68,6 +68,13 @@ def test_an_upgrade_cannot_buy_proof():
         assert decision == "silent" and by["proof"]["needed"] == 9
 
 
+def test_more_bad_wafers_are_only_asked_for_where_they_are_what_is_missing():
+    def proof(fab):
+        return next(c["text"] for c in desk.verdict(fab, (), 2.0)["checks"] if c["id"] == "proof")
+    assert "9 more bad wafers" in proof("fen")
+    assert "more bad wafer" not in proof("corran")  # it misses wafers; more of them would not help
+
+
 def test_the_recommended_plan_does_what_it_says_when_replayed():
     for eng, ds in ((0, 0), (4, 1), (8, 5), (9, 7), (30, 30)):
         plan = desk.board(Settings(eng=eng, ds=ds))["plan"]

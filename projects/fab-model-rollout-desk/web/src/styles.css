@@ -44,6 +44,8 @@ thead th { font-size: 12.5px; color: var(--soft); font-weight: 600; vertical-ali
 th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
 .board tbody th { font-weight: 400; white-space: nowrap; }
 .board td { white-space: nowrap; }
+.board th, .board td { padding: 7px 7px; }
+.options td:first-child { min-width: 190px; }
 tr.chosen { background: #eef5fc; }
 td.no { color: var(--hold); font-weight: 600; }
 .mark { font-weight: 700; }
@@ -90,12 +92,13 @@ path.missed { stroke: var(--hold); stroke-width: 2.5; fill: none; }
 .switch { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .switch button { font-size: 13px; }
 .switch .active { background: var(--brand); color: #fff; border-color: var(--brand); }
-pre { background: #f4f6f8; border: 1px solid var(--line); border-radius: 7px; padding: 10px 12px; overflow-x: auto; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; margin: 4px 0; }
+pre { background: #f4f6f8; border: 1px solid var(--line); border-radius: 7px; padding: 10px 12px; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; margin: 4px 0; }
 pre.note { white-space: pre-wrap; font-family: inherit; font-size: 15px; margin: 8px 0; }
 code { background: #eef1f4; padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
 .source { font-size: 14px; border-left: 3px solid var(--silent); padding-left: 10px; }
 .source.model { border-color: var(--on); }
 .error { color: var(--hold); background: var(--hold-bg); border-radius: 7px; padding: 8px 12px; }
+.toast { position: fixed; z-index: 2; bottom: 12px; left: 12px; right: 12px; margin: 0 auto; max-width: 640px; border: 1px solid var(--hold); }
 .loading { padding: 40px 0; text-align: center; color: var(--soft); }
 @media (max-width: 1080px) { .columns { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) {

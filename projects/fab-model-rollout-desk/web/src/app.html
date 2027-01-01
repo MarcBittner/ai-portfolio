@@ -4,7 +4,7 @@
     <button type="button" (click)="reset()">Reset sample data</button>
   </div>
   <h1>Which fabs may switch on the new etch fault model?</h1>
-  <p class="lead">For the manager whose engineers and data scientists ship it. The notebook result looks perfect, but it comes from one
+  <p class="lead">For the manager whose engineers and data scientists ship it. The notebook result looks good, but it comes from one
     fab. This desk scores the recorded wafers of six fabs twice, in the notebook and in the product, and shows what your team’s days
     before code freeze should buy. All fabs and wafers are invented.</p>
 </header>
@@ -14,6 +14,7 @@
 }
 
 @if (board(); as b) {
+  @if (wrong()) { <p class="error toast" role="alert">{{ wrong() }}</p> }
   <main [attr.aria-busy]="busy()">
     <section class="answer">
       <div><b class="big">{{ onNow() }} of {{ b.fabs.length }}</b><span>fabs may switch alarms on <b>today</b></span></div>
@@ -37,7 +38,7 @@
           <table>
             <thead><tr><th>Fab</th><th>Decision</th>
               @for (c of b.fabs[0].after.checks; track c.id) { <th>{{ c.name }}</th> }
-              <th>Promised to customer</th><th>False alarms accepted, %</th></tr></thead>
+              <th>Promised</th><th>Accepts false alarms, %</th></tr></thead>
             <tbody>
               @for (f of b.fabs; track f.id) {
                 <tr [class.chosen]="f.id === picked()">
@@ -55,7 +56,6 @@
             </tbody>
           </table>
         </div>
-        @if (wrong()) { <p class="error" role="alert">{{ wrong() }}</p> }
         <ul class="key-list">
           <li><span class="badge on">Alarms on</span> The model raises alarms.</li>
           <li><span class="badge silent">Silent run</span> It scores each wafer but raises no alarm. Today’s limits stay on.</li>

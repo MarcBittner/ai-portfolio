@@ -27,7 +27,7 @@ def work(kind: str, fab: str | None = None) -> str:
 def short(c: dict) -> str:
     """The text in a cell of the board."""
     if c["id"] == "same":
-        return "same" if c["ok"] else f"{c['differ']} of {c['n']} differ"
+        return "same" if c["ok"] else f"{c['differ']} differ"
     if c["id"] == "back":
         return "none lost" if c["ok"] else f"loses {c['lost']}"
     if c["id"] == "proof":
@@ -60,7 +60,7 @@ def sentence(c: dict) -> str:
             return "There is no confirmed bad wafer here, so the catch rate is unknown."
         text = (f"Caught {c['caught']} of {count(c['n'], 'bad wafer')}. "
                 f"That proves a catch rate of at least {c['bound']}%; the rule wants 80%.")
-        if not c["ok"]:
+        if not c["ok"] and c["caught"] == c["n"]:
             text += f" It would take {count(c['needed'], 'more bad wafer')}, all caught."
         return text
     if c["id"] == "false":
