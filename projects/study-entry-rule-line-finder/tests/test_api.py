@@ -15,7 +15,7 @@ def verdict(body, pid):
 
 def test_health_and_page():
     assert client.get("/health").status_code == 200
-    assert "record line" in client.get("/").text
+    assert "record entry" in client.get("/").text
 
 
 def test_the_tour_works_an_answer_moves_patient_44_and_a_rule_change_moves_others():

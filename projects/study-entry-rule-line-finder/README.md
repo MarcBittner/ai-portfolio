@@ -1,4 +1,4 @@
-# Who could join this study, and which record line says so
+# Who could join this study, and which record entry says so
 
 [![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://study-entry-rule-line-finder.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
