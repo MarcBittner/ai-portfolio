@@ -101,7 +101,7 @@ Then open http://localhost:8080.
 
 - **Privacy:** visitors type nothing and no account exists. Each browser keeps only the id of its own run.
 - **Limits:** one drill at a time. Payments arrive only while somebody watches.
-- **Size:** about 235 MB at the peak of a drill under a 256 MB limit, on one CPU.
+- **Size:** every drill runs under a 256 MB limit on one CPU. Memory reaches that limit and the system drops cached files to stay under it; nothing was stopped for lack of memory.
 - **Tests:** `pytest` runs real drills where MariaDB and Nginx are installed; CI runs `tests/live_check.py` on the container.
 - **Assumptions:** the promise (60 seconds down, nothing lost or doubled) is made up.
 - **Left out:** topping up a lagging replica from the change log copy, which would reduce the loss. Also zone or region loss, which one machine cannot show.
