@@ -1,0 +1,18 @@
+# A second made-up quarter: the first file with these lines changed.
+# Far more letters with hidden instructions arrive, less is pasted outside, and the filter's seller claims more.
+base: plan.yaml
+quarter: The second quarter
+threats:
+  - {id: letter_data, per_year: [4.5, 18.0]}
+  - {id: letter_payout, per_year: [1.5, 9.0]}
+  - {id: paste_out, per_year: [6.0, 24.0]}
+items:
+  - id: own_records
+    effects:
+      - {threat: wrong_member, step: 1, kind: rights, stops: {tested: [50, 60]}}
+      - {threat: letter_data, step: 3, kind: rights, smaller: {tested: [12, 40]}}
+  - id: hidden_filter
+    weeks: 7
+    effects:
+      - {threat: letter_data, step: 1, kind: reads-text, stops: {seller: 99}}
+      - {threat: letter_payout, step: 1, kind: reads-text, stops: {seller: 95}}
