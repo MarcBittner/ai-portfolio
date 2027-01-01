@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can this skill go to all our agents?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="links"><button class="link" id="tour-start">Show me (4 steps)</button><button class="link" id="reset">Reset sample data</button></div>
+  <h1>Can this skill go to all our agents?</h1>
+  <p class="lede">A skill is a page of instructions an AI coding agent follows. <b>In:</b> an edit to it and one night of agent work, all made up. <b>Out:</b> ship it or not, and whose permission each action used.</p>
+  <div class="run">
+    <label for="sample">Edit to test</label>
+    <select id="sample"></select>
+    <button id="go" class="primary">Run the test</button>
+  </div>
+</header>
+<main>
+  <p id="error" class="error" hidden></p>
+  <div class="two">
+    <section class="card" id="verdict" aria-live="polite"><p>Running 60 tasks and one night…</p></section>
+    <section class="card" id="line" aria-live="polite"></section>
+  </div>
+
+  <section class="card" id="edit">
+    <h2>Change one rule of the edited skill</h2>
+    <div class="two">
+      <div>
+        <div id="rules" class="rules"></div>
+        <button class="again">Run the test again</button>
+        <span class="stale" hidden>Changed. Press to update the answer.</span>
+      </div>
+      <div>
+        <p class="small">The edited SKILL.md file. The first rule is what the agents follow today.</p>
+        <pre id="skillfile"></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="tasks">
+    <h2>60 past tasks, each done before and after the edit</h2>
+    <p class="small">Top half of a square is today's skill, bottom half the edit.
+      <span class="key holds"></span> ends right <span class="key breaks"></span> finished, breaks later <span class="key person"></span> a person had to step in. Press a square.</p>
+    <div id="grid" class="grid"></div>
+    <div id="task" class="task"></div>
+  </section>
+
+  <section class="card" id="night">
+    <h2>The night: who asked, and what the agents did</h2>
+    <div class="take">
+      <label for="take-right">Take away the right to</label>
+      <select id="take-right"></select>
+      <label for="take-person">from the</label>
+      <select id="take-person"></select>
+      <button class="again">Run the night again</button>
+      <span class="stale" hidden>Changed. Press to update the night.</span>
+    </div>
+    <div class="scroll"><table id="requests"></table></div>
+    <p id="counts"></p>
+    <div class="filter">
+      <label for="show">Show</label>
+      <select id="show"></select>
+    </div>
+    <div class="scroll"><table id="actions"></table></div>
+    <button id="more" class="link">Show 25 more</button>
+  </section>
+</main>
+<footer>
+  <p id="ran"></p>
+  <p>Made up: the people, agents, requests, tasks, repository and token prices.
+    A script plays every agent, so the same input gives the same figures.</p>
+  <p><a href="/docs">API page</a> · <a href="/agents.txt">Text for agents</a> ·
+    <a href="https://www.rfc-editor.org/rfc/rfc8693">RFC 8693</a> (who acts for whom) ·
+    <a href="https://agentskills.io/specification">SKILL.md form</a> ·
+    <a href="https://arxiv.org/abs/2501.09674">Delegation for AI agents</a></p>
+</footer>
+<div id="tour" class="tour" hidden role="dialog" aria-label="Tour">
+  <p id="tour-text"></p>
+  <button id="tour-next" class="primary">Next</button>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

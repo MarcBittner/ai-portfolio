@@ -1,0 +1,54 @@
+:root{--ink:#17202a;--soft:#566270;--line:#d9dee5;--bg:#f4f6f8;--card:#fff;--ok:#146c3a;--bad:#a32018;--mid:#8a5a00;--accent:#1747a6}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header,main,footer{max-width:1240px;margin:0 auto;padding:0 16px}
+header{padding-top:10px}
+h1{margin:0;font-size:26px;line-height:1.2}
+h2{margin:0 0 8px;font-size:17px}
+.lede{margin:4px 0 10px;max-width:820px}
+.links{float:right;display:flex;gap:14px}
+button,select{font:inherit;border:1px solid #9aa5b1;border-radius:6px;background:#fff;color:var(--ink);padding:7px 12px;max-width:100%}
+button{cursor:pointer}
+button.primary,.again{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.link{border:0;background:none;color:var(--accent);padding:2px;text-decoration:underline}
+.run,.take,.filter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+label{font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px;min-width:0}
+.answer{font-size:28px;font-weight:800;margin:0;line-height:1.2}
+.yes .answer{color:var(--ok)} .no .answer{color:var(--bad)} .unclear .answer{color:var(--mid)}
+#verdict.yes{border-top:5px solid var(--ok)} #verdict.no{border-top:5px solid var(--bad)} #verdict.unclear{border-top:5px solid var(--mid)}
+.why{margin:4px 0 8px;font-weight:600}
+.dim{opacity:.5}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:5px 8px 5px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.num{font-size:18px;font-weight:700;white-space:nowrap}
+.scroll{overflow-x:auto}
+.small{font-size:13px;color:var(--soft);margin:6px 0}
+.chain{list-style:none;margin:0;padding:0}
+.chain li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px;padding:3px 0 3px 10px;border-left:3px solid var(--accent)}
+.chain li span:first-child{color:var(--soft)}
+.chain li.end-ok{border-color:var(--ok);color:var(--ok);font-weight:700}
+.chain li.end-no{border-color:var(--bad);color:var(--bad);font-weight:700}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border-radius:6px;padding:8px 10px;font-size:12.5px;margin:6px 0;max-height:320px;overflow:auto}
+.rules label{display:flex;gap:8px;font-weight:400;margin-bottom:6px}
+.stale{color:var(--mid);font-weight:600;margin-left:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(30px,1fr));gap:5px}
+.grid button{padding:0;height:34px;display:flex;flex-direction:column;overflow:hidden;font-size:11px;line-height:17px;color:#fff}
+.grid button i{display:block;font-style:normal;height:17px}
+.grid button[aria-pressed=true]{outline:3px solid var(--ink)}
+.holds{background:var(--ok)} .breaks{background:var(--bad)} .person{background:#7b8794}
+.key{display:inline-block;width:11px;height:11px;border-radius:2px;margin:0 3px 0 8px}
+.task ul{margin:4px 0;padding-left:18px}
+#actions tr{cursor:pointer}
+#actions tr.picked{background:#e6eefc}
+#actions button{padding:0;border:0;background:none;color:var(--accent);text-decoration:underline}
+.stop{color:var(--bad);font-weight:700} .pass{color:var(--ok)}
+.tag{background:#fdf0d5;color:var(--mid);border-radius:4px;padding:0 5px;font-size:12px;font-weight:700}
+footer{font-size:13px;color:var(--soft);padding-bottom:30px}
+.error{color:var(--bad);font-weight:700}
+.tour{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);width:min(620px,calc(100% - 16px));background:#0f1b2d;color:#fff;border-radius:10px;padding:10px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 24px #0005;z-index:5}
+.tour[hidden]{display:none}
+.tour p{margin:0;flex:1}
+body.touring{padding-bottom:150px}
+@media (max-width:860px){.two{grid-template-columns:minmax(0,1fr);gap:0}h1{font-size:22px}.links{float:none;justify-content:flex-end;font-size:13px}.answer{font-size:24px}td.num{font-size:15px}}
