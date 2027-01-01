@@ -58,7 +58,7 @@ function draw(data) {
   const box = $("drawing");
   const width = Math.max(300, box.clientWidth);
   const height = width < 500 ? 280 : 380;
-  const left = 38, right = 10, top = 20, bottom = 24;
+  const left = 40, right = 10, top = 26, bottom = 24;
   const total = data.days + data.ahead;
   const x = (day) => left + (day / (total - 1)) * (width - left - right);
   const y = (value) => top + (1 - value / 100) * (height - top - bottom);
@@ -68,7 +68,7 @@ function draw(data) {
     svg.append(s("line", { x1: left, x2: width - right, y1: y(v), y2: y(v), stroke: v === 100 ? "#c0362c" : "#e3e7ed", "stroke-dasharray": v === 100 ? "6 4" : "0" }));
     svg.append(s("text", { x: left - 6, y: y(v) + 4, "text-anchor": "end" }, `${v}%`));
   }
-  svg.append(s("text", { x: left + 2, y: top - 6 }, "limit: new connections dropped"));
+  svg.append(s("text", { x: left + 2, y: top - 12 }, "limit: new connections dropped"));
   for (const label of data.labels) {
     if (label.day < total) svg.append(s("text", { x: x(label.day), y: height - 6, "text-anchor": "middle" }, label.text));
   }
@@ -104,7 +104,7 @@ function draw(data) {
 
 function runChart(run) {
   const width = Math.max(260, Math.min(520, $("runs").clientWidth || 320));
-  const height = 110, left = 34, top = 8, bottom = 18;
+  const height = 110, left = 42, top = 8, bottom = 18;
   const x = (i) => left + (i / (run.values.length - 1)) * (width - left - 6);
   const y = (v) => top + (1 - v / 100) * (height - top - bottom);
   const svg = s("svg", { viewBox: `0 0 ${width} ${height}`, width, height, role: "img", "aria-label": `List of ${run.name} before and after the repair` });

@@ -98,7 +98,7 @@ def week_one() -> Scenario:
     update = _host_update()
     failing = ["c00", "c01", "c02"]
     own = [
-        ("c00", "released a new checkout page", when(12, 20, 16)),
+        ("c00", "released a new checkout page", when(12, 21, 16)),
         ("c01", "changed its sign-in settings", when(12, 22, 18)),
         ("c02", "added a table to the nightly copy", when(12, 24, 14)),
     ]

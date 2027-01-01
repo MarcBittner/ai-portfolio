@@ -106,3 +106,16 @@ def test_one_unseen_kind_of_week_each(kind):
     expected = {"slow": ("one", [truth]), "sudden": ("one", [truth]), "separate": ("separate", []),
                 "twins": ("cannot_tell", ["update-x", "update-y"])}[kind]
     assert (found.verdict, sorted(found.causes)) == expected
+
+
+def test_a_change_one_failed_customer_never_got_is_not_named(one):
+    obs = one[2]
+    events = [e for e in obs.events if (e["data"]["change"], e["subject"]) != ("hostsw-1208", "c00")]
+    assert finder.find(dataclasses.replace(obs, events=events)).verdict == "separate"
+
+
+def test_a_measure_that_did_not_reach_its_limit_at_every_failure_is_not_named(one):
+    obs = one[2]
+    values = obs.values.copy()
+    values[obs.row("c00"), finder.KEYS.index("tracked")] *= 0.9
+    assert finder.find(dataclasses.replace(obs, values=values)).verdict == "separate"
