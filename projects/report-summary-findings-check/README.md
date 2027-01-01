@@ -75,7 +75,7 @@ flowchart LR
 | Data | Text files in the image; visitor changes in memory |
 | AI | Recorded Claude Sonnet readings; optional OpenAI-compatible gateway |
 | Tests | pytest, Vitest, ruff |
-| Container | Docker, `python:3.11-slim-bookworm` |
+| Container | Docker, `python:3.11-slim`, with the built page committed |
 
 ## Run it
 

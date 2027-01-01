@@ -12,7 +12,8 @@ DATA = Path(__file__).parent / "data"
 log = logging.getLogger(__name__)
 FINDINGS = ["fracture", "nodule", "mass", "cyst", "stone", "effusion", "pneumothorax", "consolidation", "atelectasis", "embolism", "thrombosis", "haemorrhage", "infarct", "aneurysm", "dissection", "free_gas", "obstruction", "appendicitis", "tear", "swelling", "enlargement", "degeneration", "hernia", "normal", "abnormality", "other"]
 ORGANS = ["lung", "pleura", "heart", "pulmonary_artery", "aorta", "lymph_node", "rib", "liver", "gallbladder", "spleen", "pancreas", "kidney", "ureter", "bladder", "appendix", "bowel", "belly", "uterus", "ovary", "thyroid", "brain", "skull", "spine", "neck", "shoulder", "wrist", "hip", "knee", "ankle", "leg_vein", "soft_tissue", "other", "unknown"]
-SIDE_WORDS = {"left": r"\b(left|both|either|bilateral)", "right": r"\b(right|both|either|bilateral)",
+SIDE_WORDS = {"left": r"\b(left|lt|lft|lfet|letf|elft|both|either|bilateral)",
+              "right": r"\b(right|rt|rigth|rihgt|rgiht|irght|both|either|bilateral)",
               "both": r"\b(both|either|bilateral|lungs|bases|kidneys|ovaries|hips|knees|wrists|ankles|shoulders)\b|left.*right|right.*left"}
 
 
@@ -29,6 +30,8 @@ def validate(items, sentence):
             if not item["quote"] or item["quote"] not in sentence:
                 return None
             if item["side"] != "none" and not re.search(SIDE_WORDS[item["side"]], sentence, re.IGNORECASE):
+                return None
+            if item["side"] == "none" and side_of(item["quote"]) in ("left", "right"):
                 return None
             for size in item["sizes"]:
                 number = f"{float(size['value']):g}"

@@ -149,6 +149,6 @@ def trial_counts():
                      "false_alarms": len(c["false_alarms"]), "clean": c["clean"]} for reader, c in counts().items()}
 
 
-WEB = Path(os.environ.get("WEB_DIST", Path(__file__).resolve().parents[2] / "web" / "dist"))
+WEB = Path(os.environ.get("WEB_DIST", Path(__file__).resolve().parents[2] / "static"))
 if WEB.is_dir():
     app.mount("/", StaticFiles(directory=WEB, html=True), name="web")

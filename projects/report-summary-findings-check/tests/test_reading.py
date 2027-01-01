@@ -63,3 +63,9 @@ def test_the_demo_reports_show_their_planted_fault_and_nothing_else():
 def test_a_short_or_misspelt_side_is_still_read():
     for word, side in (("lt", "left"), ("lfet", "left"), ("Rt.", "right"), ("rigth", "right")):
         assert read.rules_read(f"Small {word} pleural effusion.")[0]["side"] == side
+
+
+def test_a_live_answer_that_drops_the_named_side_is_refused(monkeypatch):
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://gateway.invalid/v1")
+    monkeypatch.setattr(read, "ask_model", answer([{**GOOD[0], "side": "none"}]))
+    assert read.read_sentence(SENTENCE, {})[1] == "rules"
