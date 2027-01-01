@@ -1,0 +1,10 @@
+"""The made-up parties. Every name ends in .example, so none of them can exist."""
+
+TOP = "example."
+ZONE = "millbrook.example."
+NAME = "orders.millbrook.example"
+BUYER = "buyer.harborrow.example"
+OTHER_BUYER = "buyer.oakfield.example"
+AUTHORITY_A = "Bluefen Test Authority"
+AUTHORITY_B = "Cobalt Test Authority"
+AUTHORITY_UNKNOWN = "Drift Test Authority"

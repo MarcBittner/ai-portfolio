@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is this AI agent really the supplier's?</title>
+<link rel="icon" href="data:,">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #18222d; background: #f4f5f7; }
+  main { max-width: 1180px; margin: 0 auto; padding: 14px; }
+  h1 { font-size: 1.4rem; line-height: 1.2; margin: 0 0 6px; }
+  p { margin: 0 0 8px; }
+  .quiet { color: #55636f; font-size: .9rem; }
+  .cols { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 900px) { .cols { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; } h1 { font-size: 1.75rem; } main { padding: 22px; } }
+  .card { background: #fff; border: 1px solid #d5dbe1; border-radius: 10px; padding: 12px; }
+  .flow { border-left: 3px solid #1f5fae; padding-left: 10px; margin: 0 0 10px; font-size: .95rem; }
+  label { display: block; font-weight: 600; margin-bottom: 4px; }
+  select { width: 100%; max-width: 100%; font: inherit; padding: 9px; border: 1px solid #8d99a5; border-radius: 8px; background: #fff; }
+  button { font: inherit; cursor: pointer; border-radius: 8px; }
+  button:disabled { cursor: progress; opacity: .65; }
+  #go { width: 100%; margin-top: 10px; padding: 12px; background: #1f5fae; color: #fff; border: 0; font-weight: 700; }
+  .minor { background: none; border: 0; color: #1f5fae; text-decoration: underline; padding: 6px 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 6px; }
+  #headline { font-size: 1.15rem; font-weight: 700; padding: 10px 12px; border-radius: 8px; margin: 0 0 8px; background: #eef1f4; }
+  #headline.sent { background: #dff2e3; color: #14532d; }
+  #headline.refused { background: #fbe3e1; color: #8a1c14; }
+  #headline.unproven { background: #fdf0cf; color: #6b4a00; }
+  #comparison { font-weight: 600; border: 2px solid #8a1c14; border-radius: 8px; padding: 8px 10px; }
+  ol.checks { list-style: none; padding: 0; margin: 0; }
+  ol.checks li { border-top: 1px solid #e1e5e9; padding: 9px 0; }
+  .check-title { font-weight: 600; display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: space-between; }
+  .state { font-size: .8rem; font-weight: 700; padding: 1px 8px; border-radius: 99px; background: #e6e9ec; color: #55636f; }
+  li.passed .state { background: #dff2e3; color: #14532d; }
+  li.failed .state { background: #fbe3e1; color: #8a1c14; }
+  li.unproven .state { background: #fdf0cf; color: #6b4a00; }
+  li.waiting { color: #7a8691; }
+  summary { cursor: pointer; color: #1f5fae; padding: 3px 0; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.45 ui-monospace, Menlo, Consolas, monospace; background: #f1f3f5; border-radius: 8px; padding: 10px; margin: 6px 0 0; max-height: 340px; overflow-y: auto; }
+  #received { font-weight: 700; font-size: 1.05rem; border-top: 2px solid #18222d; padding-top: 8px; margin-top: 4px; }
+  .folds { margin-top: 12px; }
+  .folds > details { margin-bottom: 8px; }
+  ul { margin: 6px 0; padding-left: 20px; }
+  #tour { position: fixed; left: 0; right: 0; bottom: 0; background: #18222d; color: #fff; padding: 12px 14px; }
+  #tour div { max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+  #tour p { margin: 0; flex: 1 1 240px; }
+  #tour button { padding: 7px 14px; border: 1px solid #fff; background: #fff; color: #18222d; font-weight: 600; }
+  #tour .close { background: none; color: #fff; }
+  body.touring { padding-bottom: 150px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Is this AI agent really the supplier's? Check before ordering.</h1>
+  <p class="quiet">Two made-up firms. Real records, certificates and connections, all inside this page's own server.</p>
+  <div class="cols">
+    <section class="card">
+      <p class="flow"><b>Goes in:</b> a bakery's AI agent (a program that orders for it) wants to send 40 sacks of flour to a supplier's agent.<br>
+        <b>Comes out:</b> sent or stopped, which check said so, and how many orders arrived.</p>
+      <label for="broken">Break one thing:</label>
+      <select id="broken">
+        <option value="nothing">Nothing</option>
+        <option value="second_card">Somebody else got a card (try this)</option>
+        <option value="entry_changed">The address entry was changed</option>
+        <option value="signature_missing">The entry's signature is missing</option>
+        <option value="card_expired">The ID card has run out</option>
+        <option value="unknown_authority">The card's issuer is not trusted</option>
+        <option value="description_changed">The agent's description was changed</option>
+        <option value="unknown_buyer">The supplier does not know us</option>
+      </select>
+      <button id="go" type="button">Check, then send the order</button>
+      <div class="row">
+        <button class="minor" id="start-tour" type="button">Show me in 4 steps</button>
+        <button class="minor" id="reset" type="button">Reset sample data</button>
+      </div>
+    </section>
+
+    <section class="card" aria-live="polite">
+      <p id="headline">Not checked yet. Four checks run before anything is sent.</p>
+      <p id="comparison" hidden></p>
+      <ol class="checks" id="checks"></ol>
+      <p id="received" hidden></p>
+      <p id="limit" class="quiet" hidden>This proves who answers, not that they are honest.</p>
+    </section>
+  </div>
+
+  <div class="folds">
+    <details class="card" id="count">
+      <summary id="count-line">Counting 96 test meetings…</summary>
+      <div id="count-detail"></div>
+    </details>
+    <details class="card">
+      <summary>What this does not prove</summary>
+      <ul>
+        <li>That the supplier is honest. If its own server is taken over, with its genuine key, all four checks pass and nothing here can see it.</li>
+        <li>There is no public log of agents and no list of withdrawn registrations. The Agent Name Service draft adds both. Withdrawn certificates are not checked either.</li>
+        <li>An identity is not a permission for everything. The supplier's list of who may order is a list of two made-up buyers. Likewise, a server for the Model Context Protocol (MCP) must check that a token was issued for it: a known partner is not yet an allowed request.</li>
+        <li>Most of this rests on drafts. The address book entry follows the record forms of the DNS-AID draft. DNS-AID and the Agent Name Service are Internet-Drafts, not standards.</li>
+        <li>The description is compared with a digest in the signed entry. Signed agent cards, which the Agent2Agent (A2A) specification also allows, are not checked.</li>
+        <li>No AI model takes part. Every firm, authority, name and order here is made up, and all names end in .example.</li>
+      </ul>
+    </details>
+  </div>
+</main>
+
+<div id="tour" role="dialog" aria-label="Tour" hidden>
+  <div>
+    <p id="tour-text"></p>
+    <button id="tour-next" type="button"></button>
+    <button id="tour-close" class="close" type="button">Close</button>
+  </div>
+</div>
+
+<script>
+const TITLES = ["The address book entry is genuine", "The ID card is valid",
+  "It is the ID card the supplier announced", "Its description is unchanged, and it accepts us"];
+const TRADE = ["DNSSEC validation of the SVCB and TLSA records", "X.509 chain, name and dates at the TLS handshake",
+  "SHA-256 of the certificate against the TLSA record", "A2A agent card digest, mutual TLS and the order"];
+const STATES = { passed: "passed", failed: "stopped here", unproven: "cannot be proven", "not reached": "not reached" };
+const $ = (id) => document.getElementById(id);
+let run = 0;
+
+function el(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function drawChecks(checks) {
+  $("checks").replaceChildren(...TITLES.map((title, i) => {
+    const check = checks ? checks[i] : null;
+    const state = check ? check.state : "waiting";
+    const item = el("li", "", state === "not reached" ? "waiting" : state);
+    const head = el("div", "", "check-title");
+    head.append(el("span", `${i + 1}. ${title}`));
+    if (check) head.append(el("span", STATES[state], "state"));
+    item.append(head);
+    if (check && check.sentence) item.append(el("p", check.sentence));
+    if (check && check.evidence) {
+      const fold = el("details");
+      fold.append(el("summary", `For the engineer: ${TRADE[i]}`), el("pre", check.evidence));
+      item.append(fold);
+    }
+    return item;
+  }));
+}
+
+function clearResult(message) {
+  const headline = $("headline");
+  headline.textContent = message || "Not checked yet. Four checks run before anything is sent.";
+  headline.className = "";
+  for (const id of ["comparison", "received", "limit"]) $(id).hidden = true;
+  drawChecks(null);
+}
+
+async function check() {
+  const mine = ++run;
+  $("go").disabled = true;
+  clearResult("Checking…");
+  try {
+    const response = await fetch("/api/check", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ break: $("broken").value }), signal: AbortSignal.timeout(20000),
+    });
+    const body = await response.json();
+    if (mine !== run) return;
+    if (!response.ok) throw new Error(response.status === 429 ? body.detail : "The server could not run the check.");
+    $("headline").textContent = body.headline;
+    $("headline").className = body.verdict;
+    $("comparison").textContent = body.comparison || "";
+    $("comparison").hidden = !body.comparison;
+    drawChecks(body.checks);
+    $("received").textContent = `Orders received by the other agent: ${body.orders_received}`;
+    $("received").hidden = false;
+    $("limit").hidden = false;
+    if (window.innerWidth < 900) $("headline").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (error) {
+    if (mine === run) clearResult(`${error.message} Press the button to try again.`);
+  } finally {
+    if (mine === run) $("go").disabled = false;
+  }
+}
+
+function listed(reasons) {
+  const list = el("ul");
+  for (const [why, n] of Object.entries(reasons)) list.append(el("li", `${n} × ${why}`));
+  return list;
+}
+
+async function showCount() {
+  let tally;
+  try {
+    tally = await (await fetch("/api/count")).json();
+  } catch {
+    setTimeout(showCount, 5000);
+    return;
+  }
+  if (tally.status === "running") {
+    $("count-line").textContent = `Counting 96 test meetings: ${tally.done} run so far…`;
+    setTimeout(showCount, 1500);
+    return;
+  }
+  if (tally.status !== "done") {
+    $("count-line").textContent = "The 96 test meetings could not be run.";
+    return;
+  }
+  $("count-line").textContent = `${tally.meetings} meetings: broken ones let through ${tally.broken_let_through} of ${tally.broken}; honest ones stopped ${tally.honest_stopped} of ${tally.honest}`;
+  $("count-detail").replaceChildren(
+    el("p", "Each meeting ran through the same servers. The right answer for each was written down before the checker was built. The meetings are made up, so these numbers are not a rate for the real world."),
+    el("p", "Broken ones let through:"), listed(tally.let_through_why),
+    el("p", "Honest ones stopped, or left waiting for a person:"), listed(tally.stopped_why),
+    el("p", `The certificate check alone, set up properly, as an ordinary HTTPS client does it: broken ones let through ${tally.ordinary.broken_let_through} of ${tally.broken}; honest ones stopped ${tally.ordinary.honest_stopped} of ${tally.honest}.`),
+  );
+}
+
+const TOUR = [
+  { text: "Step 1 of 4. First the honest case: nothing is broken.", button: "Send it", act: () => { $("broken").value = "nothing"; return check(); } },
+  { text: "Step 2 of 4. Four passes, one order arrived. Now another trusted authority gives somebody a card for the supplier's name.", button: "Try that", act: () => { $("broken").value = "second_card"; return check(); } },
+  { text: "Step 3 of 4. An ordinary secure connection accepts that card. See what check 3 compared.", button: "Open check 3", act: async () => { if ($("broken").value !== "second_card" || $("received").hidden) { $("broken").value = "second_card"; await check(); } const fold = document.querySelectorAll("#checks details")[2]; if (fold) { fold.open = true; fold.scrollIntoView({ behavior: "smooth", block: "start" }); } } },
+  { text: "Step 4 of 4. The signed entry names one card, the line showed another, so the order stayed here. Break other things from the menu.", button: "Finish", act: () => closeTour() },
+];
+let step = 0;
+
+function showStep() {
+  $("tour").hidden = false;
+  document.body.classList.add("touring");
+  $("tour-text").textContent = TOUR[step].text;
+  $("tour-next").textContent = TOUR[step].button;
+}
+
+function closeTour() {
+  $("tour").hidden = true;
+  document.body.classList.remove("touring");
+  step = 0;
+}
+
+$("start-tour").addEventListener("click", () => { step = 0; showStep(); });
+$("tour-close").addEventListener("click", closeTour);
+$("tour-next").addEventListener("click", async () => {
+  const current = step;
+  $("tour-next").disabled = true;
+  await TOUR[current].act();
+  $("tour-next").disabled = false;
+  if (current < TOUR.length - 1 && !$("tour").hidden) { step = current + 1; showStep(); }
+});
+$("go").addEventListener("click", check);
+$("broken").addEventListener("change", () => { run++; $("go").disabled = false; clearResult(); });
+$("reset").addEventListener("click", () => {
+  run++;
+  $("go").disabled = false;
+  $("broken").value = "nothing";
+  closeTour();
+  clearResult();
+  for (const fold of document.querySelectorAll("details")) fold.open = false;
+  window.scrollTo(0, 0);
+});
+
+drawChecks(null);
+showCount();
+</script>
+</body>
+</html>
