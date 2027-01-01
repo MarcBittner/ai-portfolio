@@ -28,7 +28,7 @@ Products and brands are made up. Rules are quoted from IRS pages. Not tax advice
 | Part | What it does |
 |---|---|
 | Three figures | Right of 80, wrong yes, and cost of 1,000 products |
-| Four places | Yes, only for a diagnosed condition, no, or a person decides |
+| Four places | Yes with no diagnosis needed, only to treat a diagnosed illness, no, or staff decide |
 | Mistakes by cause | Groups every wrong answer, worked out by code |
 | Is the difference real? | An exact test on the products where two ways differ |
 | Expected and found | What was written down before any answer, and what came out |
@@ -99,7 +99,7 @@ python -m pretax_bench.app   # http://localhost:8080
 - **Cost:** tokens counted by the recording tool, without its own fixed context, times public list prices read 2026-12-31. No discounts.
 - **Data:** IRS pages read 2026-12-31. The right places were written by an AI model of the same family that answered, not by a tax professional.
 - **Tests:** quote check, send-on rule, unreadable replies, exact test, cost, scoring, routes.
-- **Assumption:** a wearable belongs under "diagnosed condition", since Question 15 asks for a medical purpose.
+- **Assumption:** a wearable belongs under "Only to treat a diagnosed illness", since Question 15 asks for a medical purpose.
 - **Left out:** checkout, doctor's letter forms, buyer data, catalog upload, model training and live model calls.
 - **Main choice:** recorded answers, so every visitor sees the same real run. Not taken: live calls.
 - **At ten times the size:** record in batches, add meaning-based search beside word search, and have people label a held-out set.

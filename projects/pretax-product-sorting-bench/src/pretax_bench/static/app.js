@@ -1,5 +1,5 @@
 "use strict";
-const NAMES = { yes: "Yes, as sold", condition: "Only for a diagnosed condition", no: "No", person: "A person decides" };
+const NAMES = { yes: "Yes, no diagnosis needed", condition: "Only to treat a diagnosed illness", no: "No", person: "Staff decide" };
 const DEPARTMENTS = { medicine: "Medicine", menstrual: "Menstrual care", care: "Care items", test: "Home tests",
   wearable: "Wearables", supplement: "Supplements", gym: "Gym and programs", sleep: "Sleep", food: "Food" };
 const $ = (id) => document.getElementById(id);
@@ -106,7 +106,7 @@ function draw() {
 
   const titles = Object.fromEntries(run.expectations.map((r) => [r.way, r.title]));
   $("silent").replaceChildren(
-    `No passage settles ${run.silent.products.length} of the products, so the right place is "a person decides". Who guessed all the same: `
+    `No passage settles ${run.silent.products.length} of the products, so the right place is "Staff decide". Who guessed all the same: `
     + Object.entries(run.silent.guessed).map(([way, n]) => `${titles[way].toLowerCase()}, ${n.length}`).join("; ") + ".",
     el("span", { class: "chips" }, ...run.silent.products.map((p) => chip(p.number, p.name))));
 

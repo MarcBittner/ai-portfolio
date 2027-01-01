@@ -17,10 +17,10 @@ WAYS = {
     "cascade": "Small first, larger where code sends on",
 }
 PLACE_NAMES = {
-    "yes": "Yes, as sold",
-    "condition": "Only for a diagnosed condition",
+    "yes": "Yes, no diagnosis needed",
+    "condition": "Only to treat a diagnosed illness",
     "no": "No",
-    "person": "A person decides",
+    "person": "Staff decide",
 }
 SENT_ON = {
     "quote": "its quoted sentence is not word for word in the passage",
