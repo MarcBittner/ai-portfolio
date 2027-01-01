@@ -1,5 +1,5 @@
 {
- "model": "claude sonnet, one call per question, from prompts/choose_tool.md",
+ "model": "a Claude model, one call per question, from prompts/choose_tool.md",
  "answers": {
   "own_count": {
    "tool": "count_completions",

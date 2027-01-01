@@ -27,7 +27,7 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [tool.setuptools.package-data]
-oneanswer = ["static/*", "data/*"]
+oneanswer = ["static/*"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

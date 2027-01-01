@@ -51,7 +51,7 @@ All firms, people and training records are made up.
 
 - [Medallion lakehouse layers](https://learn.microsoft.com/en-us/fabric/onelake/onelake-medallion-lakehouse-architecture): raw, validated and enriched Delta tables.
 - [Row-level security in Fabric](https://learn.microsoft.com/en-us/fabric/data-warehouse/row-level-security): the cut belongs in the data tier. Fabric applies it on SQL endpoints. This demo instead cuts by file, in its own code.
-- [Open Data Contract Standard](https://bitol-io.github.io/open-data-contract-standard/latest/): its schema here is the copy in the [datacontract-cli package](https://pypi.org/project/datacontract-cli/).
+- [Open Data Contract Standard](https://bitol-io.github.io/open-data-contract-standard/latest/): its schema here is the copy in the [datacontract-cli package](https://pypi.org/project/datacontract-cli/) (Apache 2.0).
 - MCP [tools](https://modelcontextprotocol.io/specification/2025-06-18/server/tools) and [authorization](https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization): typed tools, checked audience, 401 and 403.
 
 Apart from the package page, these sites could not be reached from the build machine. Their points were checked through web search excerpts, not full pages.

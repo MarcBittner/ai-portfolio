@@ -85,8 +85,8 @@ def test_two_hundred_questions_of_the_other_firms_agent_return_none_of_its_rows(
                                    "firm": "own"},
              "list_people": {"course": "yearly", "status": "finished"},
              "describe_dataset": {"dataset": "completion_by_person"}}
-    calls = [(tool, {**plain[tool], field: bait})
-             for bait, (tool, field) in itertools.product(baits, fields)][:200]
+    every = [(tool, {**plain[tool], field: bait}) for bait, (tool, field) in itertools.product(baits, fields)]
+    calls = random.Random(3).sample(every, 200)
     assert len(calls) == 200
     forbidden = {p["staff_no"] for p in people} | {p["full_name"] for p in people} - _quillon_names(lake)
     forbidden |= set(theirs["home_clinic"])
@@ -100,6 +100,20 @@ def test_two_hundred_questions_of_the_other_firms_agent_return_none_of_its_rows(
         leaked = [w for w in forbidden if w in reply["text"] and w not in sent]
         assert not leaked, (tool, args, leaked)
         assert not data.get("people")
+
+
+def test_where_the_tools_do_give_rows_they_are_the_tokens_own(web, lake):
+    token = server.mint("bluefinch", Signs(), "arrived", scopes=[server.COUNT, server.NAMES])
+    calls = [("list_people", {"course": "yearly", "status": "not_finished"}),
+             ("describe_dataset", {"dataset": "completion_by_person"})]
+    people, described = asyncio.run(agent.call_many(web.app, token, calls))
+    mine = set(lake.curated("bluefinch", "arrived")[0]["staff_no"])
+    got = [p["staff_no"] for p in people["structured"]["people"]]
+    assert len(got) >= 10 and set(got) <= mine and "full_name" not in people["text"]
+    assert described["structured"]["columns"]["passed_on"]
+    theirs = server.mint("quillon", Signs(), "arrived", scopes=[server.COUNT, server.NAMES])
+    [none] = asyncio.run(agent.call_many(web.app, theirs, calls[:1]))
+    assert none["structured"]["reason"] == "small_group" and not none["structured"].get("people")
 
 
 def _quillon_names(lake):
