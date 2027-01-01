@@ -186,8 +186,8 @@ async function score() {
     }
     $("score").textContent = `Tested on ${s.total} made-up half hours whose right answer was written down first, ${s.incidents} of them incidents. `
       + `This page's rules got ${s.right} right, missed ${s.missed} incident${s.missed === 1 ? "" : "s"} and woke someone `
-      + `for nothing ${s.woken} time${s.woken === 1 ? "" : "s"}. They pointed at the right starting service in `
-      + `${s.origin_right} of all ${s.incidents} incidents, missed ones too. `
+      + `for nothing ${s.woken} time${s.woken === 1 ? "" : "s"}. The separate search for where trouble starts `
+      + `found the right service in ${s.origin_right} of the ${s.incidents} incidents. `
       + `The same author wrote the cases and the rules.`;
     const head = el("tr");
     ["What happened", "Incident?", "Rules said"].forEach((t) => head.append(el("th", t)));
