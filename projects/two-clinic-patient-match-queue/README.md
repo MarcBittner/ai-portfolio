@@ -111,7 +111,7 @@ Then open http://localhost:8080.
 - **Limits:** the last 60 visitors are kept; the oldest is removed. The container starts empty at each restart.
 - **Memory:** the container peaked at 201 MB under a 256 MB limit, in one run of the Try it steps.
 - **Data:** 40 made-up messages in [data/](data/), plus 9 visits used when you break the service.
-- **Tests:** rules, mappings, resend, outage, two worker kills, API.
+- **Tests:** rules, mappings, resend, outage, two worker kills, eight visitors at once, API.
 - **Assumption:** clinics never reuse a message number.
 - **Left out:** sign-in, real record systems, re-matching after details change, and probability scoring, which is harder to explain.
 - **Main choice:** the worker calls the chart service over HTTP, which owns the exactly-once key. Writing from the worker was the other way; it would hide the outage case.

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { act, load, traceOf, type State } from './api.js';
+import { act, load, refile, traceOf, type Progress, type State } from './api.js';
 import { Fields } from './Fields.js';
 
 const TOUR = [
@@ -20,12 +20,14 @@ export function App() {
   const [open, setOpen] = useState<{ source: string; id: string }>();
   const [lines, setLines] = useState<string[]>([]);
   const [step, setStep] = useState<number>();
+  const [progress, setProgress] = useState<Progress>();
+  const [slow, setSlow] = useState(false);
   const asked = useRef(0);
 
   const refresh = useCallback(async () => {
     const mine = ++asked.current;
     try {
-      const next = await load(loosen);
+      const next = await load(loosen, setProgress);
       if (mine !== asked.current) return;
       setState(next);
       if (open) setLines((await traceOf(open.source, open.id)).lines);
@@ -35,6 +37,13 @@ export function App() {
   }, [loosen, open]);
 
   useEffect(() => { void refresh(); }, [refresh]);
+
+  const filing = !state;
+  useEffect(() => {
+    if (!filing) return setSlow(false);
+    const timer = setTimeout(() => setSlow(true), 90_000);
+    return () => clearTimeout(timer);
+  }, [filing]);
 
   const busy = !!state && (state.counts.queued > 0 || state.queue.waiting + state.queue.active + state.queue.delayed > 0 || state.chartDown);
   useEffect(() => {
@@ -60,11 +69,34 @@ export function App() {
     setWorking(false);
   };
 
+  const restart = async () => {
+    setError('');
+    setWorking(true);
+    try {
+      await act('/api/reset');
+      refile();
+      setState(undefined);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+    await refresh();
+    setWorking(false);
+  };
+
   if (!state) {
     return (
       <main>
         <h1>Two clinics send records. Whose visit is whose?</h1>
-        <p role="status">{error || 'Running this morning’s messages…'}</p>
+        <p role="status">
+          Filing this morning’s messages from two made-up clinics
+          {progress ? `: ${progress.done} of ${progress.total} done` : ''}. This page carries on by itself.
+        </p>
+        {slow && (
+          <>
+            <p>This is taking longer than usual. The server is busy.</p>
+            <button onClick={() => location.reload()}>Try again</button>
+          </>
+        )}
       </main>
     );
   }
@@ -238,7 +270,7 @@ export function App() {
       </section>
 
       <footer>
-        <button disabled={working} onClick={() => { setLoosen(''); setOpen(undefined); setStep(undefined); void run('/api/reset'); }}>Reset sample data</button>
+        <button disabled={working} onClick={() => { setLoosen(''); setOpen(undefined); setStep(undefined); setProgress(undefined); void restart(); }}>Reset sample data</button>
         <p className="small">All clinics, patients and visits are made up.</p>
       </footer>
 

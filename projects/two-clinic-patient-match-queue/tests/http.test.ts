@@ -21,7 +21,8 @@ describe('the API', () => {
 
   it('runs one visit end to end and refuses what it should', async () => {
     expect((await fetch(`${base}/health`)).status).toBe(200);
-    const { visit } = (await (await post('/api/start', '')).json()) as { visit: string };
+    const visit = 'a'.repeat(32);
+    await expect.poll(async () => (await post('/api/start', '', { visit })).status, { timeout: 20_000 }).toBe(200);
     const state = (await (await fetch(`${base}/api/state`, { headers: { 'x-visit': visit } })).json()) as any;
     expect(state.counts.filed).toBe(35);
     expect((await post('/api/answer', visit, { ref: state.case.ref, answer: 'maybe' })).status).toBe(422);

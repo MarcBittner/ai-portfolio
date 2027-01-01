@@ -27,11 +27,11 @@ export function buildApp(system: System) {
     res.json((await work(req)) ?? { ok: true });
   };
 
-  app.post('/api/start', done(async () => {
-    const id = await desk.start();
-    await desk.idle(id);
-    return { visit: id };
-  }));
+  app.post('/api/start', async (req, res) => {
+    const given = String(req.body?.visit ?? '');
+    const answer = await desk.open(/^[a-f0-9]{32}$/.test(given) ? given : undefined);
+    res.status(answer.working ? 202 : 200).json(answer);
+  });
   app.get('/api/state', done((req) => desk.state(visit(req), typeof req.query.loosen === 'string' && req.query.loosen ? req.query.loosen : undefined)));
   app.get('/api/trace/:source/:id', done(async (req) => ({ lines: await desk.trace(visit(req), String(req.params.source), String(req.params.id)) })));
   app.post('/api/answer', done((req) => desk.answer(visit(req), String(req.body?.ref), String(req.body?.answer))));
@@ -41,9 +41,7 @@ export function buildApp(system: System) {
   app.post('/api/chart/break', done((req) => desk.breakChart(visit(req))));
   app.post('/api/chart/restore', done((req) => desk.restoreChart(visit(req))));
   app.post('/api/reset', done(async (req) => {
-    const id = visit(req);
-    await desk.reset(id);
-    await desk.idle(id);
+    await desk.reset(visit(req));
   }));
 
   app.use(express.static(fileURLToPath(new URL('../web', import.meta.url))));

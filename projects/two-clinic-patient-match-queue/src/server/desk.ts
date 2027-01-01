@@ -36,6 +36,32 @@ export function openDesk(db: Db, queue: Queue<JobData>, mappings: Map<string, Ma
     await db.query('delete from workspace where id=$1', [ws]);
   }
 
+  const sending = new Set<string>();
+
+  /** The visitor's desk, made on the first ask; later asks only report how far the filing is. */
+  async function open(ws = randomBytes(16).toString('hex')) {
+    const known = await db.query('update workspace set used_at=now() where id=$1 returning chart_down', [ws]);
+    if (!known.rowCount && !sending.has(ws)) {
+      sending.add(ws);
+      try {
+        await createEmpty(ws);
+        await send(ws);
+      } catch (error) {
+        await forget(ws).catch(() => {});
+        throw error;
+      } finally {
+        sending.delete(ws);
+      }
+    }
+    const total = morningRun.length;
+    // During an outage jobs stay queued on purpose, so the page is shown.
+    if (known.rows[0]?.chart_down) return { visit: ws, working: false, done: total, total };
+    const pending = (await jobsOf(ws)).filter((j) => !j.failedReason || j.finishedOn === undefined).length;
+    const delivered: number = (await db.query('select count(*)::int as n from message where ws=$1', [ws])).rows[0].n;
+    const working = sending.has(ws) || delivered < total || pending > 0;
+    return { visit: ws, working, done: Math.max(0, Math.min(total, delivered - pending)), total };
+  }
+
   async function createEmpty(ws = randomBytes(16).toString('hex')) {
     const old = await db.query('select id from workspace order by used_at desc offset $1', [MAX_VISITORS - 1]);
     for (const row of old.rows) await forget(row.id);
@@ -43,7 +69,7 @@ export function openDesk(db: Db, queue: Queue<JobData>, mappings: Map<string, Ma
     return ws;
   }
 
-  async function deliver(ws: string, from: string, raw: unknown) {
+  async function deliver(ws: string, from: string, raw: unknown, turn = 1) {
     const id = String(mappings.get(from)!.source.idOf(raw));
     const { rows } = await db.query(
       'insert into message (ws, source, message_id, raw) values ($1,$2,$3,$4) on conflict (ws, source, message_id) do update set deliveries = message.deliveries + 1 returning deliveries',
@@ -53,7 +79,7 @@ export function openDesk(db: Db, queue: Queue<JobData>, mappings: Map<string, Ma
     // A message that stopped before leaves a failed job behind; one message keeps one job.
     const previous = n > 1 ? await queue.getJob(`${ws}|${from}|${id}|${n - 1}`) : undefined;
     if (previous && (await previous.isFailed())) await previous.remove();
-    await queue.add('file', { ws, source: from, messageId: id }, { jobId: `${ws}|${from}|${id}|${n}` });
+    await queue.add('file', { ws, source: from, messageId: id }, { jobId: `${ws}|${from}|${id}|${n}`, priority: turn });
   }
 
   /** Waits until nothing of this visitor is queued, running or waiting for a retry. */
@@ -88,7 +114,8 @@ export function openDesk(db: Db, queue: Queue<JobData>, mappings: Map<string, Ma
   }
 
   async function send(ws: string) {
-    for (const m of morningRun) await deliver(ws, m.from, m.raw);
+    // The priority is the place in the visitor's own batch, so the worker takes visitors in turns.
+    for (const [i, m] of morningRun.entries()) await deliver(ws, m.from, m.raw, i + 1);
   }
 
   async function touch(ws: string) {
@@ -108,14 +135,14 @@ export function openDesk(db: Db, queue: Queue<JobData>, mappings: Map<string, Ma
     const before = await totals(ws);
     const { rows } = await db.query('select source, raw from message where ws=$1 order by seq', [ws]);
     await db.query('update workspace set resend=$2 where id=$1', [ws, { delivered: rows.length, before }]);
-    for (const m of rows) await deliver(ws, m.source, m.raw);
+    for (const [i, m] of rows.entries()) await deliver(ws, m.source, m.raw, i + 1);
   }
 
   async function breakChart(ws: string) {
     const state = await touch(ws);
     if (state.chart_down) throw new Refused('The chart service is already off.');
     await db.query('update workspace set chart_down=true, round=round+1, resend=null where id=$1', [ws]);
-    for (const m of later.slice(state.round * 3, state.round * 3 + 3)) await deliver(ws, m.from, m.raw);
+    for (const [i, m] of later.slice(state.round * 3, state.round * 3 + 3).entries()) await deliver(ws, m.from, m.raw, i + 1);
   }
 
   async function restoreChart(ws: string) {
@@ -311,7 +338,7 @@ export function openDesk(db: Db, queue: Queue<JobData>, mappings: Map<string, Ma
     };
   }
 
-  return { createEmpty, start, reset, deliver, idle, resend, breakChart, restoreChart, answer, applyLoosened, undo, state, trace: traceLines, visitRows };
+  return { createEmpty, open, start, reset, deliver, idle, resend, breakChart, restoreChart, answer, applyLoosened, undo, state, trace: traceLines, visitRows };
 }
 
 export type Desk = ReturnType<typeof openDesk>;

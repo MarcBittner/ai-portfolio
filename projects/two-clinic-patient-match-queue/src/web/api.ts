@@ -17,7 +17,9 @@ export interface State {
   };
 }
 
-let visit = sessionStorage.getItem('visit') ?? '';
+const newVisit = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+let visit = sessionStorage.getItem('visit') || newVisit();
+sessionStorage.setItem('visit', visit);
 
 async function call<T>(path: string, body?: unknown): Promise<T> {
   const answer = await fetch(path, {
@@ -30,23 +32,32 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
   return data as T;
 }
 
-let starting: Promise<void> | undefined;
-export function start(): Promise<void> {
-  starting ??= call<{ visit: string }>('/api/start', {}).then((r) => {
-    visit = r.visit;
-    sessionStorage.setItem('visit', visit);
-  }).finally(() => { starting = undefined; });
-  return starting;
-}
+export interface Progress { working: boolean; done: number; total: number }
 
-export async function load(loosen: string): Promise<State> {
-  if (!visit) await start();
-  try {
-    return await call<State>(`/api/state?loosen=${encodeURIComponent(loosen)}`);
-  } catch (error) {
-    if ((error as { status?: number }).status !== 404) throw error;
-    await start();
-    return call<State>(`/api/state?loosen=${encodeURIComponent(loosen)}`);
+const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
+let ready = false;
+let shown = false;
+export const refile = () => { ready = false; shown = false; };
+
+export async function load(loosen: string, waiting: (progress: Progress) => void): Promise<State> {
+  for (;;) {
+    try {
+      while (!ready) {
+        const progress = await call<Progress>('/api/start', { visit });
+        if (progress.working) {
+          waiting(progress);
+          await pause(1000);
+        } else ready = true;
+      }
+      const state = await call<State>(`/api/state?loosen=${encodeURIComponent(loosen)}`);
+      shown = true;
+      return state;
+    } catch (error) {
+      if ((error as { status?: number }).status === 404) ready = false;
+      // Nothing is on screen yet: a busy server is asked again, not reported.
+      else if (shown) throw error;
+      await pause(1500);
+    }
   }
 }
 
