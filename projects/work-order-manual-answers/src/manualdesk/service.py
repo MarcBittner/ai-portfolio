@@ -2,6 +2,9 @@
 missing and what changed."""
 from __future__ import annotations
 
+import os
+from datetime import date
+
 from manualdesk import budget, check, corpus, model, retrieve
 
 REFUSAL = "Not in the manuals: ask the engineer on call"
@@ -97,6 +100,7 @@ def answer(order, change: str, call, base_claims: list | None = None) -> dict:
 class Desk:
     def __init__(self):
         self.budget = budget.Ledger()
+        self.live_today = budget.Ledger()  # all visitors together, so a new cookie buys no more live calls
 
 
 def _replay(order, change: str, text: str) -> tuple[str, str, int, int]:
@@ -120,9 +124,13 @@ def ask(desk: Desk, visitor: str, number: int, change: str, limit: float, spy=No
     source, reply, cost = "none", None, 0.0
     if text:
         source, *saved = _replay(order, change, text)
-        use_live = bool(model.gateway())
-        reserve = model.live_ceiling(text) if use_live else budget.cost(saved[1], saved[2])
+        day, ceiling = date.today().isoformat(), model.live_ceiling(text)
+        use_live = bool(model.gateway()) and desk.live_today.reserve(
+            day, ceiling, float(os.environ.get("LLM_DAY_CAP_USD", "1")))
+        reserve = ceiling if use_live else budget.cost(saved[1], saved[2])
         if not desk.budget.reserve(visitor, reserve, limit):
+            if use_live:
+                desk.live_today.settle(day, ceiling, 0)
             return {"stopped": True, "needed": reserve, "spent": desk.budget.spent(visitor), "limit": limit,
                     "headline": "Stopped by the spending limit: no model was called"}
         if spy:
@@ -135,5 +143,6 @@ def ask(desk: Desk, visitor: str, number: int, change: str, limit: float, spy=No
             except (OSError, ValueError, KeyError, IndexError, TypeError):
                 cost = budget.cost(saved[1], saved[2])
             desk.budget.settle(visitor, reserve, cost)
+            desk.live_today.settle(day, ceiling, cost)
     out = answer(order, change, lambda _: tuple(reply), _baseline(order))
     return {**out, "source": source, "cost": cost, "spent": desk.budget.spent(visitor), "limit": limit}

@@ -17,7 +17,9 @@ h3{font-size:1rem;margin:0 0 4px}
 p{margin:0 0 8px}
 .muted,small{color:var(--muted);font-size:.86rem}
 .cols{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:900px){.cols.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+@media(min-width:1000px){.cols.two{grid-template-columns:minmax(0,4fr) minmax(0,5fr) minmax(0,5fr);align-items:start}.cols.two .step{font-size:.92rem}}
+.cols>*{min-width:0}
+#result{scroll-margin-top:8px}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px;overflow-wrap:anywhere}
 label{display:block;font-weight:600;margin:0 0 4px}
 select{width:100%;max-width:100%;font:inherit;padding:8px;border:1px solid #8c97a2;border-radius:6px;background:#fff;margin-bottom:8px}
@@ -67,8 +69,8 @@ td,th{border-bottom:1px solid var(--line);padding:4px 8px 4px 0;text-align:left;
       </div>
       <button id="ask" type="button">Ask the manuals</button>
     </div>
-    <div id="result" aria-live="polite"></div>
   </section>
+  <section id="result" aria-live="polite"></section>
   <section id="pages" hidden></section>
 </div>
 <details id="testset"><summary>How often is it right? 30 test questions</summary><div id="testOut" class="card">Counting.</div></details>
@@ -112,6 +114,7 @@ const sources = {
 
 function render(r) {
   clearResult();
+  $("cols").classList.add("two");
   if (r.stopped) {
     $("result").append(el("div", {className: "card verdict no"}, el("h2", {textContent: r.headline}),
       el("p", {textContent: `This question needs ${money(r.needed)}. Spent today: ${money(r.spent)}. Limit: ${money(r.limit)}. Raise the limit or press Reset sample data.`})));
@@ -138,7 +141,6 @@ function render(r) {
   $("result").append(card);
   if (r.pages.length) {
     $("pages").hidden = false;
-    $("cols").classList.add("two");
     $("pages").append(...r.pages.map(p => el("article", {className: "card"},
       el("h3", {textContent: `Page ${p.number}: ${p.title}`}), el("p", {className: "muted", textContent: "Revision " + p.revised}),
       el("p", {}, ...p.sentences.flatMap(s => [s.marked ? el("mark", {textContent: s.text}) : s.text, " "])))));
@@ -146,10 +148,10 @@ function render(r) {
 }
 
 const tourSteps = [
-  "Step 1 of 4. Pick the first work order and press Ask. Each step shows its page, and the sentence is marked in that page.",
+  "Step 1 of 4. Pick the first work order and press the blue button. Each step shows its page, and the sentence is marked in that page.",
   "Step 2 of 4. Under Change one thing, pick Take out page 7. Press Ask again. The step that rested on it is gone, and the reason is given.",
   "Step 3 of 4. Set the spending limit to $0.02 and press Ask again. It is refused before any model is called.",
-  "Step 4 of 4. Try Put in the newer page 8 after a reset: the tightening step changes. That is the tour.",
+  "Step 4 of 4. Set the limit back to $0.50, pick Put in the newer page 8 and press Ask again: the tightening step changes.",
 ];
 function tour(at) {
   tourAt = at;
@@ -182,6 +184,7 @@ $("ask").onclick = async () => {
     render(await call("/api/ask", {order: +$("order").value, change: $("change").value, limit: +$("limit").value}));
     $("changes").hidden = false;
     $("ask").textContent = "Ask again";
+    if (window.innerWidth < 1000) $("result").scrollIntoView();
   } catch (e) {
     clearResult();
     $("result").append(el("div", {className: "card verdict no", textContent: e.message}));

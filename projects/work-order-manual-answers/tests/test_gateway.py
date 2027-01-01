@@ -18,3 +18,11 @@ def test_when_the_live_call_fails_the_recorded_answer_is_given(monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:1")
     out = service.ask(service.Desk(), "v", ORDER, "", 0.5)
     assert out["source"] == "recorded" and out["steps"]
+
+
+def test_all_visitors_together_cannot_pass_the_daily_cap_on_live_calls(monkeypatch):
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://gateway.invalid")
+    monkeypatch.setenv("LLM_DAY_CAP_USD", "0")
+    monkeypatch.setattr(model, "live", lambda text: 1 / 0)
+    out = service.ask(service.Desk(), "new-visitor", ORDER, "", 0.5)
+    assert out["source"] == "recorded" and out["steps"]
