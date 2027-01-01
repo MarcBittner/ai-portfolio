@@ -1,0 +1,50 @@
+AWSConfigurationTemplateVersion: 1.1.0.0
+Platform:
+  PlatformArn: arn:aws:elasticbeanstalk:us-east-1::platform/.NET 10 running on 64bit Amazon Linux 2023
+OptionSettings:
+  aws:autoscaling:launchconfiguration:
+    InstanceType: t3.large
+    IamInstanceProfile: payoff-quote-instance-profile
+  aws:autoscaling:asg:
+    MinSize: '2'
+    MaxSize: '8'
+  aws:autoscaling:trigger:
+    MeasureName: CPUUtilization
+    Unit: Percent
+    UpperThreshold: '65'
+    LowerThreshold: '30'
+  aws:elasticbeanstalk:environment:
+    EnvironmentType: LoadBalanced
+    LoadBalancerType: application
+    ServiceRole: aws-elasticbeanstalk-service-role
+  aws:elasticbeanstalk:environment:process:default:
+    HealthCheckPath: /health/ready
+    MatcherHTTPCode: '200'
+    Port: '80'
+    Protocol: HTTP
+  aws:elasticbeanstalk:command:
+    DeploymentPolicy: Rolling
+    BatchSize: '25'
+    BatchSizeType: Percentage
+  aws:elbv2:listener:443:
+    Protocol: HTTPS
+    SSLCertificateArns: arn:aws:acm:us-east-1:000000000000:certificate/made-up-certificate
+  aws:ec2:vpc:
+    VPCId: vpc-0madeup0000000000
+    Subnets: subnet-0madeupa,subnet-0madeupb
+  aws:elasticbeanstalk:healthreporting:system:
+    SystemType: enhanced
+  aws:elasticbeanstalk:managedactions:
+    ManagedActionsEnabled: 'true'
+    PreferredStartTime: Sun:09:00
+  aws:elasticbeanstalk:cloudwatch:logs:
+    StreamLogs: 'true'
+    RetentionInDays: '30'
+  aws:rds:dbinstance:
+    DBEngine: sqlserver-se
+    DBEngineVersion: '16.00'
+    DBInstanceClass: db.m6i.large
+    DBAllocatedStorage: '100'
+    DBUser: quoteapp
+    DBPassword: mk-demo-db-2b8e51d90c
+    MultiAZDatabase: 'true'

@@ -1,0 +1,48 @@
+AWSConfigurationTemplateVersion: 1.1.0.0
+Platform:
+  PlatformArn: arn:aws:elasticbeanstalk:us-east-1::platform/.NET 10 running on 64bit Amazon Linux 2023
+OptionSettings:
+  aws:autoscaling:launchconfiguration:
+    InstanceType: t3.medium
+    IamInstanceProfile: loan-docs-instance-profile
+  aws:autoscaling:asg:
+    MinSize: '2'
+    MaxSize: '6'
+  aws:autoscaling:trigger:
+    MeasureName: CPUUtilization
+    Unit: Percent
+    UpperThreshold: '70'
+    LowerThreshold: '25'
+  aws:elasticbeanstalk:environment:
+    EnvironmentType: LoadBalanced
+    LoadBalancerType: application
+    ServiceRole: aws-elasticbeanstalk-service-role
+  aws:elasticbeanstalk:environment:process:default:
+    HealthCheckPath: /health/ready
+    MatcherHTTPCode: '200'
+    Port: '80'
+    Protocol: HTTP
+  aws:elasticbeanstalk:command:
+    DeploymentPolicy: Rolling
+    BatchSize: '25'
+    BatchSizeType: Percentage
+  aws:elbv2:listener:443:
+    Protocol: HTTPS
+    SSLCertificateArns: arn:aws:acm:us-east-1:000000000000:certificate/made-up-certificate
+  aws:ec2:vpc:
+    VPCId: vpc-0madeup0000000000
+    Subnets: subnet-0madeupa,subnet-0madeupb
+  aws:elasticbeanstalk:healthreporting:system:
+    SystemType: enhanced
+  aws:elasticbeanstalk:managedactions:
+    ManagedActionsEnabled: 'true'
+    PreferredStartTime: Sun:09:00
+  aws:elasticbeanstalk:cloudwatch:logs:
+    StreamLogs: 'true'
+    RetentionInDays: '30'
+  aws:elasticbeanstalk:application:environment:
+    ASPNETCORE_ENVIRONMENT: Production
+    Lending__Branch: made-up-branch-014
+    Lending__MaxFilesPerLoan: '10'
+    Lending__PreviewDir: /var/lending/previews
+    Lending__ScanApiKey: mk-demo-scan-7f3a9c41e8
