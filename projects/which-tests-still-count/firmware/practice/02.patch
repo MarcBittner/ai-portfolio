@@ -1,0 +1,9 @@
+--- a/firmware/src/warmer.h
++++ b/firmware/src/warmer.h
+@@ -1,5 +1,5 @@
+ /* A made-up bedside fluid warmer. Every number here is made up, none is a clinical limit.
+- * Temperatures are in tenths of a degree, times in milliseconds. */
++ * Temperatures are in tenths of a degree, times are in milliseconds. */
+ #ifndef WARMER_H
+ #define WARMER_H
+ 

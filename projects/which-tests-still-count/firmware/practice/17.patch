@@ -1,0 +1,11 @@
+--- a/firmware/tests/t05.c
++++ b/firmware/tests/t05.c
+@@ -4,7 +4,7 @@
+ {
+     warmer_t w = {0};
+ 
+-    overtemp_stop(&w, 410);
++    overtemp_stop(&w, 415);
+     CHECK(w.stopped);
+     CHECK(w.alarm == ALARM_HOT);
+     return 0;

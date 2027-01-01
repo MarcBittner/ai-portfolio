@@ -1,0 +1,10 @@
+--- a/firmware/tests/t10.c
++++ b/firmware/tests/t10.c
+@@ -7,7 +7,6 @@
+ 
+     for (i = 0; i < 29; i++)
+         flow_check(&w, 0);
+-    CHECK(w.alarm == ALARM_NONE);
+     flow_check(&w, 0);
+     CHECK(w.alarm == ALARM_FLOW);
+     return 0;

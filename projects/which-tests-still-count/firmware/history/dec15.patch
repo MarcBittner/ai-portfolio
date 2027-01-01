@@ -1,0 +1,17 @@
+--- a/firmware/src/run.c
++++ b/firmware/src/run.c
+@@ -16,14 +16,6 @@
+ {
+     if (tenths >= OVERTEMP_TENTHS)
+         return 0;
+-    if (w->pause_ms >= LONG_PAUSE_MS) {
+-        w->started = 0;
+-        w->heater_power = 0;
+-        w->restarts += 1;
+-        w->pause_ms = 0;
+-        alarm_raise(w, ALARM_CHECK);
+-        return 0;
+-    }
+     w->paused = 0;
+     w->pause_ms = 0;
+     return 1;

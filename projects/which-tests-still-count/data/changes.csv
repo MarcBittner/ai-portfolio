@@ -1,0 +1,6 @@
+Issue key,Created,Summary,Component
+CHG-101,2026-11-04,Start the no-flow timer again whenever fluid moves,flow_check
+CHG-102,2026-11-11,Finer power steps close to the target,heater_control
+CHG-103,2026-12-03,Correct a comment in the battery code,battery_minutes
+CHG-104,2026-12-10,Let small bubbles close together add up,air_check
+CHG-105,2026-12-21,Check the device again after a long pause,resume_run
