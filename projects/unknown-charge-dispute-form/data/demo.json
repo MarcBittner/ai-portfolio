@@ -70,7 +70,8 @@
    "due": "2027-01-15"
   },
   "label": "As it came",
-  "added": ""
+  "added": "",
+  "pronoun": "she"
  },
  {
   "id": "has_card",
@@ -143,7 +144,8 @@
    "due": "2027-01-15"
   },
   "label": "…with “I still have the card”",
-  "added": "I still have the card."
+  "added": "I still have the card.",
+  "pronoun": "she"
  },
  {
   "id": "son",
@@ -216,6 +218,7 @@
    "due": "2027-01-15"
   },
   "label": "…with “my son uses the card sometimes”",
-  "added": "My son uses the card sometimes."
+  "added": "My son uses the card sometimes.",
+  "pronoun": "she"
  }
 ]

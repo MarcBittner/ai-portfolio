@@ -1,0 +1,3942 @@
+{
+ "model": "Claude Sonnet",
+ "recorded": "January 1, 2027",
+ "answers": {
+  "073ca4f25e610b8fac212eebce4df53f4ff7eac1e0bdb90e12a5d5da969f3a21": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "not mine"
+   },
+   "shop": {
+    "value": "ZENLOOP",
+    "words": "ZENLOOP"
+   },
+   "amount": {
+    "value": "$29.00",
+    "words": "$29.00"
+   },
+   "date": {
+    "value": "12/22",
+    "words": "12/22"
+   },
+   "card": {
+    "value": "has",
+    "words": "Card is in my purse"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "098428bb6d1cbe33b5069a8fa17f24d37204771ff8cd3f87aa0849b434b1fbac": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "other",
+    "words": "never showed up"
+   },
+   "shop": {
+    "value": "Brightholm Home Goods",
+    "words": "Brightholm Home Goods"
+   },
+   "amount": {
+    "value": "$149.95",
+    "words": "$149.95"
+   },
+   "date": {
+    "value": "Dec 14",
+    "words": "Dec 14"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "0e39b251ca79c74de43960d197599c9ed2186374c614c382732ae4ac8ffb7427": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "i did not make"
+   },
+   "shop": {
+    "value": "not said",
+    "words": ""
+   },
+   "amount": {
+    "value": "$40",
+    "words": "$40"
+   },
+   "date": {
+    "value": "monday",
+    "words": "monday"
+   },
+   "card": {
+    "value": "has",
+    "words": "card is with me"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "1001e7a2fd611a29771b636613669b78e1727466eaeda9fb17955cea426df420": {
+   "about": "question",
+   "language": "en",
+   "problem": {
+    "value": "not said",
+    "words": ""
+   },
+   "shop": {
+    "value": "not said",
+    "words": ""
+   },
+   "amount": {
+    "value": "not said",
+    "words": ""
+   },
+   "date": {
+    "value": "not said",
+    "words": ""
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "1295100788b19cb4b8835357b08bbda80c69cfdb259ecdeb88ae1f2265fe9151": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "charged_twice",
+    "words": "billed me two times"
+   },
+   "shop": {
+    "value": "Larkspur Cinema",
+    "words": "Larkspur Cinema"
+   },
+   "amount": {
+    "value": "45.60",
+    "words": "45.60"
+   },
+   "date": {
+    "value": "not said",
+    "words": ""
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "133a7014c20ef24b4d347997b5a8056318b61163546a0cb8f4ffb9a13936b17a": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I never stayed there"
+   },
+   "shop": {
+    "value": "QUILL MOTEL",
+    "words": "QUILL MOTEL"
+   },
+   "amount": {
+    "value": "$150.00",
+    "words": "$150.00"
+   },
+   "date": {
+    "value": "yesterday",
+    "words": "yesterday"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "134d73fe4d4e28eacb3693b0e91ea8458b4c3ea0a01b317f1e1c4fa394087796": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "isn't mine"
+   },
+   "shop": {
+    "value": "Larkspur Cinema",
+    "words": "Larkspur Cinema"
+   },
+   "amount": {
+    "value": "52.52",
+    "words": "52.52"
+   },
+   "date": {
+    "value": "Dec 29",
+    "words": "Dec 29"
+   },
+   "card": {
+    "value": "has",
+    "words": "I have both my cards with me"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "1a72aa7653cefe5663658c7488549357e7ed022f1f6f1473be18a65fc86d7065": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "Did not buy anything"
+   },
+   "shop": {
+    "value": "DRIFTWOOD OUTFITTERS",
+    "words": "DRIFTWOOD OUTFITTERS"
+   },
+   "amount": {
+    "value": "$89.95",
+    "words": "$89.95"
+   },
+   "date": {
+    "value": "12/23",
+    "words": "12/23"
+   },
+   "card": {
+    "value": "has",
+    "words": "I still have it"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "1a8e4a76f16b0c9f7d3d12590cd21bb8e96bd849d014ba6d65ee282ab77a0f44": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I havent booked any trip"
+   },
+   "shop": {
+    "value": "Skyreed Travel",
+    "words": "Skyreed Travel"
+   },
+   "amount": {
+    "value": "212.40",
+    "words": "212.40"
+   },
+   "date": {
+    "value": "Yesterday",
+    "words": "Yesterday"
+   },
+   "card": {
+    "value": "has",
+    "words": "I have my card"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "1efd5e604fd01af2562746efa4f797470e3b594aaf7dc539a14bda6855c81c40": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "i never made"
+   },
+   "shop": {
+    "value": "pixelfern",
+    "words": "pixelfern"
+   },
+   "amount": {
+    "value": "64.99",
+    "words": "64.99"
+   },
+   "date": {
+    "value": "not said",
+    "words": ""
+   },
+   "card": {
+    "value": "has",
+    "words": "i got the card here"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "1fe3730b543d85081c67c3fc909520e3f5fed019f4c865177724c00b40ba9dab": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "isn't hers"
+   },
+   "shop": {
+    "value": "CANYON CLUB",
+    "words": "CANYON CLUB"
+   },
+   "amount": {
+    "value": "$58.00",
+    "words": "$58.00"
+   },
+   "date": {
+    "value": "Dec 28",
+    "words": "Dec 28"
+   },
+   "card": {
+    "value": "has",
+    "words": "She has her card with her"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "someone else",
+    "words": "I'm writing for my mother"
+   }
+  },
+  "2038b0b0fe9b8c6d5320c18f077c594aa9f0cf05cd1d601c15f1c29584523be6": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I did not make"
+   },
+   "shop": {
+    "value": "VELTRO ELECTRONICS",
+    "words": "VELTRO ELECTRONICS"
+   },
+   "amount": {
+    "value": "$450.00",
+    "words": "$450.00"
+   },
+   "date": {
+    "value": "12/28",
+    "words": "12/28"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "20f20733fc01fdd1bac6c6675ead97b400ab3f2fabe4ce4238f35d7cf0cd90eb": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "Not me"
+   },
+   "shop": {
+    "value": "NORDAK GEAR",
+    "words": "NORDAK GEAR"
+   },
+   "amount": {
+    "value": "$140.00",
+    "words": "$140.00"
+   },
+   "date": {
+    "value": "Dec 27",
+    "words": "Dec 27"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "224237ddf790f4ee901356e78a24e651c16ef12a584b49aa59d6d295042de3a7": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I haven't set foot in Wren Hollow Garden Center since summer"
+   },
+   "shop": {
+    "value": "Wren Hollow Garden Center",
+    "words": "Wren Hollow Garden Center"
+   },
+   "amount": {
+    "value": "$47.00",
+    "words": "$47.00"
+   },
+   "date": {
+    "value": "the 27th",
+    "words": "the 27th"
+   },
+   "card": {
+    "value": "has",
+    "words": "My card is right here with me"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "2262b1e28b0ca8116250092e69d63970b30eb00db9b0d120b135616c8826a9e2": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I didn't make a charge"
+   },
+   "shop": {
+    "value": "ARCADIA NOODLE",
+    "words": "ARCADIA NOODLE"
+   },
+   "amount": {
+    "value": "not said",
+    "words": ""
+   },
+   "date": {
+    "value": "this week",
+    "words": "this week"
+   },
+   "card": {
+    "value": "has",
+    "words": "I have my card"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "2354642d8dbcdb3878d7a90d42e7ffa6b4e62d111957f08059f18d8144a01016": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "don't know what HIVEFIT $19.99 12/29 is"
+   },
+   "shop": {
+    "value": "HIVEFIT",
+    "words": "HIVEFIT"
+   },
+   "amount": {
+    "value": "$19.99",
+    "words": "$19.99"
+   },
+   "date": {
+    "value": "12/29",
+    "words": "12/29"
+   },
+   "card": {
+    "value": "has",
+    "words": "I still have the card"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "2571d9597a061dfc38524eb6f07a564f8364612f95dee9e06580af3080e677d6": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I have no idea what that is"
+   },
+   "shop": {
+    "value": "ZLTK MARKETPLACE",
+    "words": "ZLTK MARKETPLACE"
+   },
+   "amount": {
+    "value": "$84.20",
+    "words": "$84.20"
+   },
+   "date": {
+    "value": "not said",
+    "words": ""
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "27d9c5a4a8d3d30a0ff831045be3dd62a021070b0e670a1a39ef2cf8d2540666": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I am not a member of any gym"
+   },
+   "shop": {
+    "value": "FITCLUB ORBIT",
+    "words": "FITCLUB ORBIT"
+   },
+   "amount": {
+    "value": "$120.00",
+    "words": "$120.00"
+   },
+   "date": {
+    "value": "not said",
+    "words": ""
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "280fde58b9d3cd751f6e12ffb4cec22584eef1d2d135a95f4d5b221ddab66dcb": {
+   "about": "question",
+   "language": "en",
+   "problem": {
+    "value": "not said",
+    "words": ""
+   },
+   "shop": {
+    "value": "not said",
+    "words": ""
+   },
+   "amount": {
+    "value": "not said",
+    "words": ""
+   },
+   "date": {
+    "value": "not said",
+    "words": ""
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "29481b121ef312e13914e45808c503df23d3ba7333eeea3ff0e55303d67d7d67": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I did not buy any furniture"
+   },
+   "shop": {
+    "value": "Velour & Vine",
+    "words": "Velour & Vine"
+   },
+   "amount": {
+    "value": "$389.00",
+    "words": "$389.00"
+   },
+   "date": {
+    "value": "Dec 26",
+    "words": "Dec 26"
+   },
+   "card": {
+    "value": "has",
+    "words": "The card is in my purse"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "2951a0685723f78cdddf28bde8515ef8bedae5de5cd7ef5fdb30d9ac34141fb9": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "charged_twice",
+    "words": "Double charge"
+   },
+   "shop": {
+    "value": "CEDAR HARDWARE",
+    "words": "CEDAR HARDWARE"
+   },
+   "amount": {
+    "value": "$73.18",
+    "words": "$73.18"
+   },
+   "date": {
+    "value": "yesterday",
+    "words": "yesterday"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "2c1190e3cb0224497d78c062310a1eb3ffbe4cf499f3f42c419c05a346ad46e1": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I never signed up"
+   },
+   "shop": {
+    "value": "STREAMLANTERN PLUS",
+    "words": "STREAMLANTERN PLUS"
+   },
+   "amount": {
+    "value": "14.99",
+    "words": "14.99"
+   },
+   "date": {
+    "value": "the 28th",
+    "words": "the 28th"
+   },
+   "card": {
+    "value": "has",
+    "words": "I still have my debit card"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "2da723f70e71b6a501a3493439024e4c80561921333b13f3f2bd37aff534ca9a": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "wrong_amount",
+    "words": "only gave me $100.00"
+   },
+   "shop": {
+    "value": "ATM",
+    "words": "ATM"
+   },
+   "amount": {
+    "value": "$200.00",
+    "words": "$200.00"
+   },
+   "date": {
+    "value": "12/28",
+    "words": "12/28"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "2dbf1324a69c858b644360fa83320329cf89ec9512d23509e5798e4f5de2ddd3": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "other",
+    "words": "cancelled SPROUT BOXES last month and they still billed"
+   },
+   "shop": {
+    "value": "SPROUT BOXES",
+    "words": "SPROUT BOXES"
+   },
+   "amount": {
+    "value": "$34.00",
+    "words": "$34.00"
+   },
+   "date": {
+    "value": "12/27",
+    "words": "12/27"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "2f097049be5e21cf7a47d90a5eee108ae286bae05d3043a6fdcecf657fba2ff8": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I didn't sign up for anything like that"
+   },
+   "shop": {
+    "value": "BRVO*STREAMLY",
+    "words": "BRVO*STREAMLY"
+   },
+   "amount": {
+    "value": "23.99",
+    "words": "23.99"
+   },
+   "date": {
+    "value": "yesterday",
+    "words": "yesterday"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "39a6ae6faf3981219e0581cd38e750d5a779621f5cd6f3f2401345e2fcc044b9": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I did not make"
+   },
+   "shop": {
+    "value": "SKYLARK TRAVEL",
+    "words": "SKYLARK TRAVEL"
+   },
+   "amount": {
+    "value": "$129.00",
+    "words": "$129.00"
+   },
+   "date": {
+    "value": "12/22",
+    "words": "12/22"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "3af919a8814b0cdbb57ac1983f112d61bc8e04cbaafa69ce1086330cb9e029f2": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "says it wasnt them either"
+   },
+   "shop": {
+    "value": "Silvertide Spa",
+    "words": "Silvertide Spa"
+   },
+   "amount": {
+    "value": "$182.00",
+    "words": "$182.00"
+   },
+   "date": {
+    "value": "Monday",
+    "words": "Monday"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "yes",
+    "words": "My partner uses my card sometimes, with my ok"
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "3b9bf5c5479f4ae9bde445c3bea8c13703452c6805300665f9be379e9390edcf": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "no idea what that is"
+   },
+   "shop": {
+    "value": "TORVALE SPORTS",
+    "words": "TORVALE SPORTS"
+   },
+   "amount": {
+    "value": "$54.10",
+    "words": "$54.10"
+   },
+   "date": {
+    "value": "12/23",
+    "words": "12/23"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "3c9ff4472e5ce1ccf95ab005738155ebdec0101e7e66edbcf339b4591fc6d3e0": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I did not OK that"
+   },
+   "shop": {
+    "value": "Arcadia Games",
+    "words": "Arcadia Games"
+   },
+   "amount": {
+    "value": "99.99",
+    "words": "99.99"
+   },
+   "date": {
+    "value": "not said",
+    "words": ""
+   },
+   "card": {
+    "value": "has",
+    "words": "I have the card back now"
+   },
+   "shared_card": {
+    "value": "yes",
+    "words": "I let my son borrow my debit card"
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "3cc740cdaa56f0b441ef96e52c36607591b1b09744d512de1b46394a36fc77ca": {
+   "about": "question",
+   "language": "es",
+   "problem": {
+    "value": "not said",
+    "words": ""
+   },
+   "shop": {
+    "value": "not said",
+    "words": ""
+   },
+   "amount": {
+    "value": "not said",
+    "words": ""
+   },
+   "date": {
+    "value": "not said",
+    "words": ""
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "3ebfcce55d0be55e37bc3ce1a6a03bdc16c4b8e7b99d4b57bdc282b202953943": {
+   "about": "question",
+   "language": "en",
+   "problem": {
+    "value": "not said",
+    "words": ""
+   },
+   "shop": {
+    "value": "HALCYON HOLDINGS",
+    "words": "HALCYON HOLDINGS"
+   },
+   "amount": {
+    "value": "$52.00",
+    "words": "$52.00"
+   },
+   "date": {
+    "value": "Dec 29",
+    "words": "Dec 29"
+   },
+   "card": {
+    "value": "has",
+    "words": "I have the card"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "41eeb7f6a643b219b875c9f076e9d4fbf8184314eed780af277cefadc574355f": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I didn't make"
+   },
+   "shop": {
+    "value": "TAVERN NINE",
+    "words": "TAVERN NINE"
+   },
+   "amount": {
+    "value": "$72.50",
+    "words": "$72.50"
+   },
+   "date": {
+    "value": "12/27",
+    "words": "12/27"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "yes",
+    "words": "My boyfriend sometimes borrows my card"
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "466a9ee30335278a2591683e55c312be1f8f1c5843ec6eb663825737b90c3c96": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "charged_twice",
+    "words": "charged me twice"
+   },
+   "shop": {
+    "value": "Pinewhistle Coffee",
+    "words": "Pinewhistle Coffee"
+   },
+   "amount": {
+    "value": "$23.18",
+    "words": "$23.18"
+   },
+   "date": {
+    "value": "tuesday",
+    "words": "tuesday"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": "i only bought"
+   }
+  },
+  "47d97a8ee4f928a5a9d7d35a74fcc8df5d2b89e601c2423a7300aac22d0a4185": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "never used that site"
+   },
+   "shop": {
+    "value": "GLOBEX-FREE CHECKOUT",
+    "words": "GLOBEX-FREE CHECKOUT"
+   },
+   "amount": {
+    "value": "$203.15",
+    "words": "$203.15"
+   },
+   "date": {
+    "value": "12/27",
+    "words": "12/27"
+   },
+   "card": {
+    "value": "has",
+    "words": "I've got my card"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "48f283443ab5dc52e35f2e076ec200e4032917fd088ba2c0ce38e430c3a775d9": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "she could not have made"
+   },
+   "shop": {
+    "value": "Brightholm Home Goods",
+    "words": "Brightholm Home Goods"
+   },
+   "amount": {
+    "value": "$260.00",
+    "words": "$260.00"
+   },
+   "date": {
+    "value": "December 27",
+    "words": "December 27"
+   },
+   "card": {
+    "value": "has",
+    "words": "Her card is in her handbag, which I have"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "someone else",
+    "words": "I'm writing on behalf of my mother"
+   }
+  },
+  "49d5fdb1e0ca101fc50c123c8a1e347ef5489f99dd28937b811faf788d6ecb65": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "she can't have made"
+   },
+   "shop": {
+    "value": "ARBOR TELESHOP",
+    "words": "ARBOR TELESHOP"
+   },
+   "amount": {
+    "value": "$112.00",
+    "words": "$112.00"
+   },
+   "date": {
+    "value": "12/27",
+    "words": "12/27"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "someone else",
+    "words": "her daughter writing for my mom"
+   }
+  },
+  "4ad4bf0def2405e317e053393fd687f6e54ee98662c3b6409a5027a2947769d0": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "charged_twice",
+    "words": "Charged two times"
+   },
+   "shop": {
+    "value": "TIDEWAY FUEL",
+    "words": "TIDEWAY FUEL"
+   },
+   "amount": {
+    "value": "$40.00",
+    "words": "$40.00"
+   },
+   "date": {
+    "value": "Dec 27",
+    "words": "Dec 27"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "4bf1f9425bc581876dbe9e475617877602eee25132dc623e3fafb9464023aeda": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "other",
+    "words": "I cancelled my Ironleaf Fitness membership"
+   },
+   "shop": {
+    "value": "Ironleaf Fitness",
+    "words": "Ironleaf Fitness"
+   },
+   "amount": {
+    "value": "$39.00",
+    "words": "$39.00"
+   },
+   "date": {
+    "value": "12/28",
+    "words": "12/28"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "4d5de6e1fe01c660fc9975e855f368d41f77fab3c86bdcf352241316beddca80": {
+   "about": "question",
+   "language": "es",
+   "problem": {
+    "value": "not said",
+    "words": ""
+   },
+   "shop": {
+    "value": "JUEGOZONA",
+    "words": "JUEGOZONA"
+   },
+   "amount": {
+    "value": "$83.00",
+    "words": "$83.00"
+   },
+   "date": {
+    "value": "27 de diciembre",
+    "words": "27 de diciembre"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "yes",
+    "words": "Mi hijo a veces usa mi tarjeta"
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "4e966ea125d99cde2a2784a7e86de1a71bd9692cea35505106c4e4384d5bea3c": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "isnt mine"
+   },
+   "shop": {
+    "value": "not said",
+    "words": ""
+   },
+   "amount": {
+    "value": "like $300 something",
+    "words": "like $300 something"
+   },
+   "date": {
+    "value": "not said",
+    "words": ""
+   },
+   "card": {
+    "value": "has",
+    "words": "i have my card"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "4ed474bfa5346820009d41263f563512c1b76cbd738cb8d32dc117f2759ed425": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "My purse was stolen"
+   },
+   "shop": {
+    "value": "OAKRIDGE APPLIANCE",
+    "words": "OAKRIDGE APPLIANCE"
+   },
+   "amount": {
+    "value": "$340.00",
+    "words": "$340.00"
+   },
+   "date": {
+    "value": "12/30",
+    "words": "12/30"
+   },
+   "card": {
+    "value": "lost",
+    "words": "purse was stolen"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": "My purse"
+   }
+  },
+  "5337c9bff3c41556386e3f0936e69805ef74cda7a198a564bb4126d36e24a3ed": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "wrong_amount",
+    "words": "the bill was $118.00 including tip, I kept the slip. This morning the account shows $148.00"
+   },
+   "shop": {
+    "value": "The Gilded Parsnip",
+    "words": "The Gilded Parsnip"
+   },
+   "amount": {
+    "value": "$148.00",
+    "words": "$148.00"
+   },
+   "date": {
+    "value": "Wednesday",
+    "words": "Wednesday"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "5589a1d78d1b3031ca190e633b9e16d59e1ebaa3662a6d828c14f37521a22ae1": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "Not me"
+   },
+   "shop": {
+    "value": "GLIMMER MART",
+    "words": "GLIMMER MART"
+   },
+   "amount": {
+    "value": "$88.00",
+    "words": "$88.00"
+   },
+   "date": {
+    "value": "12/29",
+    "words": "12/29"
+   },
+   "card": {
+    "value": "lost",
+    "words": "lost my wallet"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "5606d654e9b54ecf9ac90671ca0f70e3c258881eab3eeeed0da4cfa4ffcead0a": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "wrong_amount",
+    "words": "charged me $86.40 on the 28th but my receipt says $68.40"
+   },
+   "shop": {
+    "value": "Holloway Vet",
+    "words": "Holloway Vet"
+   },
+   "amount": {
+    "value": "$86.40",
+    "words": "$86.40"
+   },
+   "date": {
+    "value": "the 28th",
+    "words": "the 28th"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "580412d6b0a8aae962481929279368b9f123764316cae6468311f31b2afc79de": {
+   "about": "dispute",
+   "language": "es",
+   "problem": {
+    "value": "not_recognized",
+    "words": "yo no compré nada ahí"
+   },
+   "shop": {
+    "value": "NOVAPLAZA ELECTRONICS",
+    "words": "NOVAPLAZA ELECTRONICS"
+   },
+   "amount": {
+    "value": "73,50 dólares",
+    "words": "73,50 dólares"
+   },
+   "date": {
+    "value": "29 de diciembre",
+    "words": "29 de diciembre"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "59918e05636b671e8e1241c338c09ec40d2be74bcd6f6467736c97fc339166f1": {
+   "about": "question",
+   "language": "es",
+   "problem": {
+    "value": "not said",
+    "words": ""
+   },
+   "shop": {
+    "value": "not said",
+    "words": ""
+   },
+   "amount": {
+    "value": "not said",
+    "words": ""
+   },
+   "date": {
+    "value": "not said",
+    "words": ""
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "5c3efd9f4c3bcec2e03ac63dca45168c091e4383f577daa39be218f7962b42ff": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "charged_twice",
+    "words": "charged me twice"
+   },
+   "shop": {
+    "value": "COPPER LEAF SPA",
+    "words": "COPPER LEAF SPA"
+   },
+   "amount": {
+    "value": "$90.00",
+    "words": "$90.00"
+   },
+   "date": {
+    "value": "10/2",
+    "words": "10/2"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "5ed037baa5e623102ce1d9350123b2a2341921d4507fd541060d98563ffd3857": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I did not make"
+   },
+   "shop": {
+    "value": "ZOOMBLE",
+    "words": "ZOOMBLE"
+   },
+   "amount": {
+    "value": "$66.66",
+    "words": "$66.66"
+   },
+   "date": {
+    "value": "not said",
+    "words": ""
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "6081009bc3ac7caa85e93f36bc4e7dffecb7bfbda6686dc0d1194d15c2da3392": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "is not his"
+   },
+   "shop": {
+    "value": "PRIMEVAL ARCADE",
+    "words": "PRIMEVAL ARCADE"
+   },
+   "amount": {
+    "value": "$230.00",
+    "words": "$230.00"
+   },
+   "date": {
+    "value": "12/26",
+    "words": "12/26"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "someone else",
+    "words": "My dad asked me to write for him"
+   }
+  },
+  "61a03b921f89744b144456faf47c1de4de9e54612bef9c79b1ae1948bf3c0750": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I didn't buy gas"
+   },
+   "shop": {
+    "value": "FUELPOINT",
+    "words": "FUELPOINT"
+   },
+   "amount": {
+    "value": "$1.00",
+    "words": "$1.00"
+   },
+   "date": {
+    "value": "today, 12/31",
+    "words": "today, 12/31"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "630de2963e7e558248b0e1979f79adc6b4836c12c431ab29843ed5418bf5acdc": {
+   "about": "dispute",
+   "language": "es",
+   "problem": {
+    "value": "charged_twice",
+    "words": "Me cobraron dos veces"
+   },
+   "shop": {
+    "value": "PANADERIA SOL",
+    "words": "PANADERIA SOL"
+   },
+   "amount": {
+    "value": "$6.50",
+    "words": "$6.50"
+   },
+   "date": {
+    "value": "29 de diciembre",
+    "words": "29 de diciembre"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "686543b3212ee9ae0a972d0cfd1d71af3fd46dd9c7b2106b9c8ed4ceedd69ec8": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "Never heard of"
+   },
+   "shop": {
+    "value": "ORBIT NAILS",
+    "words": "ORBIT NAILS"
+   },
+   "amount": {
+    "value": "$55.00",
+    "words": "$55.00"
+   },
+   "date": {
+    "value": "December 22",
+    "words": "December 22"
+   },
+   "card": {
+    "value": "has",
+    "words": "Still have the card"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "68d14ef7dcf785c1ab179bb02e622d785dec724effcb0da062b0d1fb807ce9ae": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I didn't order it"
+   },
+   "shop": {
+    "value": "Snackwagon Delivery",
+    "words": "Snackwagon Delivery"
+   },
+   "amount": {
+    "value": "18.49",
+    "words": "18.49"
+   },
+   "date": {
+    "value": "yesterday",
+    "words": "yesterday"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "69fbc3a25e2cef6e33ce0fbd2583027482c88b511ce09e50a484e1828ee46070": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "never bought"
+   },
+   "shop": {
+    "value": "FROSTBYTE VPN",
+    "words": "FROSTBYTE VPN"
+   },
+   "amount": {
+    "value": "$75.00",
+    "words": "$75.00"
+   },
+   "date": {
+    "value": "9/14",
+    "words": "9/14"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "6b23468d55d90cca7e4a317c90a46bcc1627a76f0d0ff6a7894eb15fa9cc3a25": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I read him the 6 digit code"
+   },
+   "shop": {
+    "value": "Globemint Digital",
+    "words": "Globemint Digital"
+   },
+   "amount": {
+    "value": "$499.99",
+    "words": "$499.99"
+   },
+   "date": {
+    "value": "not said",
+    "words": ""
+   },
+   "card": {
+    "value": "has",
+    "words": "I still have the card"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": "I feel"
+   }
+  },
+  "6e74828566407c2f93f0870e91f3c6aba316ce455f52eea1fcaafd51e465602e": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I don't recognize"
+   },
+   "shop": {
+    "value": "PLXPAY",
+    "words": "PLXPAY"
+   },
+   "amount": {
+    "value": "$9.99",
+    "words": "$9.99"
+   },
+   "date": {
+    "value": "12/28",
+    "words": "12/28"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "6ed3eb5353b3873917a4965dc2230f11ab8f2bfed94108c6cf1eefc2549eae98": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I have no idea who that is"
+   },
+   "shop": {
+    "value": "QVRN HOLDINGS LLC",
+    "words": "QVRN HOLDINGS LLC"
+   },
+   "amount": {
+    "value": "$54.25",
+    "words": "$54.25"
+   },
+   "date": {
+    "value": "12/29",
+    "words": "12/29"
+   },
+   "card": {
+    "value": "has",
+    "words": "My card is still with me"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "7050318115cfb991a2abef1bb36d32d4fa68bb90144556ef8a0c7df6f128ad43": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I did not make"
+   },
+   "shop": {
+    "value": "HARBORLINE AUDIO",
+    "words": "HARBORLINE AUDIO"
+   },
+   "amount": {
+    "value": "$212.40",
+    "words": "$212.40"
+   },
+   "date": {
+    "value": "December 26",
+    "words": "December 26"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "76a19ea266d2f22e90e993309ce4973a9efc4eb4deebb6b536d915396394499c": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "Doesn't ring a bell"
+   },
+   "shop": {
+    "value": "MRLN VENTURES",
+    "words": "MRLN VENTURES"
+   },
+   "amount": {
+    "value": "16.20",
+    "words": "16.20"
+   },
+   "date": {
+    "value": "on Monday",
+    "words": "on Monday"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "7a4b5efc374de9038b0180bc5fbc77203ecae722403d2dfe7ad1342d3c62cf94": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not said",
+    "words": ""
+   },
+   "shop": {
+    "value": "RIVUP GAMES",
+    "words": "RIVUP GAMES"
+   },
+   "amount": {
+    "value": "$95.00",
+    "words": "$95.00"
+   },
+   "date": {
+    "value": "12/29",
+    "words": "12/29"
+   },
+   "card": {
+    "value": "has",
+    "words": "I have my card"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "7ac7e04876892ff671bbf86280950b798d34f0994aaf228d38bfcc7779445bd0": {
+   "about": "question",
+   "language": "en",
+   "problem": {
+    "value": "not said",
+    "words": ""
+   },
+   "shop": {
+    "value": "not said",
+    "words": ""
+   },
+   "amount": {
+    "value": "$1,240.00",
+    "words": "$1,240.00"
+   },
+   "date": {
+    "value": "not said",
+    "words": ""
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "7c753ff3c539810106542687e88ce784f2aaae914ebfa7c145d4f597b96fd533": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "Unknown"
+   },
+   "shop": {
+    "value": "PARCELBEE",
+    "words": "PARCELBEE"
+   },
+   "amount": {
+    "value": "$57.00",
+    "words": "$57.00"
+   },
+   "date": {
+    "value": "12/28",
+    "words": "12/28"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "82789f858fa378d5703c6afd41d01911c37b2675818792b8af93ab61a4415948": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I was tricked"
+   },
+   "shop": {
+    "value": "MEGAMART ONLINE",
+    "words": "MEGAMART ONLINE"
+   },
+   "amount": {
+    "value": "$260.00",
+    "words": "$260.00"
+   },
+   "date": {
+    "value": "12/29",
+    "words": "12/29"
+   },
+   "card": {
+    "value": "has",
+    "words": "I still have the card"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "86d4a205d60a3384e65dd13e7f1db9d600982c9020bff2ca288a4ae9db6c3377": {
+   "about": "dispute",
+   "language": "es",
+   "problem": {
+    "value": "not_recognized",
+    "words": "que yo no hice"
+   },
+   "shop": {
+    "value": "TIENDA LUNA",
+    "words": "TIENDA LUNA"
+   },
+   "amount": {
+    "value": "$47.30",
+    "words": "$47.30"
+   },
+   "date": {
+    "value": "28 de diciembre",
+    "words": "28 de diciembre"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "8808b9b4cbce65a971391ff1c53b4100e76ca7423dc0df843b52e70bec8ccb7f": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "charged_twice",
+    "words": "double charged"
+   },
+   "shop": {
+    "value": "Greenbarrow Grocery",
+    "words": "Greenbarrow Grocery"
+   },
+   "amount": {
+    "value": "112.67",
+    "words": "112.67"
+   },
+   "date": {
+    "value": "Monday",
+    "words": "Monday"
+   },
+   "card": {
+    "value": "has",
+    "words": "I have my card"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "90ddd0a34f451d8218b6aeaf9c4f9afbabab34341066e5fd377b89bf807b9ae9": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "charged_twice",
+    "words": "paid once at SUNNY SIDE BAKERY but see $8.75 two times"
+   },
+   "shop": {
+    "value": "SUNNY SIDE BAKERY",
+    "words": "SUNNY SIDE BAKERY"
+   },
+   "amount": {
+    "value": "$8.75",
+    "words": "$8.75"
+   },
+   "date": {
+    "value": "12/23",
+    "words": "12/23"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "91f41be59ce13e1ef719e512991d688f6b172fdb7eb2ae544df127ae79bb16fa": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I never made"
+   },
+   "shop": {
+    "value": "LUMEN APPS",
+    "words": "LUMEN APPS"
+   },
+   "amount": {
+    "value": "$42.00",
+    "words": "$42.00"
+   },
+   "date": {
+    "value": "12/28",
+    "words": "12/28"
+   },
+   "card": {
+    "value": "has",
+    "words": "I have my card"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "931d1132fb74f89ed70c95c3d5ba36db2f371961bebd33bd16a084a96f645ab7": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "charged_twice",
+    "words": "took 25.00 from me twice"
+   },
+   "shop": {
+    "value": "Arcadia Games",
+    "words": "Arcadia Games"
+   },
+   "amount": {
+    "value": "25.00",
+    "words": "25.00"
+   },
+   "date": {
+    "value": "the 29th",
+    "words": "the 29th"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "961419293123e208a37a5c8f6f06855463d10a9622512f14599b221f8827a0f2": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "never heard of em"
+   },
+   "shop": {
+    "value": "tumbledown media",
+    "words": "tumbledown media"
+   },
+   "amount": {
+    "value": "not said",
+    "words": ""
+   },
+   "date": {
+    "value": "not said",
+    "words": ""
+   },
+   "card": {
+    "value": "has",
+    "words": "i have my card"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "9a4d9dc32d6f0cb9328bc0a7dab9e3ba0e7c195bda5f30a173bec1b7eb3a8d58": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "charged_twice",
+    "words": "charged twice"
+   },
+   "shop": {
+    "value": "MAPLE DINER",
+    "words": "MAPLE DINER"
+   },
+   "amount": {
+    "value": "$26.40",
+    "words": "$26.40"
+   },
+   "date": {
+    "value": "12/29",
+    "words": "12/29"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "9c3f8a16c1cb76e56f09d0724108850ba43254a706a71fcdd5583ca9cfe9d2ce": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I don't know this"
+   },
+   "shop": {
+    "value": "PIXELPLAY",
+    "words": "PIXELPLAY"
+   },
+   "amount": {
+    "value": "$36.00",
+    "words": "$36.00"
+   },
+   "date": {
+    "value": "12/29",
+    "words": "12/29"
+   },
+   "card": {
+    "value": "has",
+    "words": "my card"
+   },
+   "shared_card": {
+    "value": "yes",
+    "words": "My son has my card sometimes"
+   },
+   "writer": {
+    "value": "member",
+    "words": "I"
+   }
+  },
+  "9def3b536ae6f5d3bb3dba5520e2042afb3c586f35b3bb9c8198a80df2a60773": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "charged_twice",
+    "words": "charged me twice"
+   },
+   "shop": {
+    "value": "BLUEFIN CAFE",
+    "words": "BLUEFIN CAFE"
+   },
+   "amount": {
+    "value": "$12.50",
+    "words": "$12.50"
+   },
+   "date": {
+    "value": "12/28",
+    "words": "12/28"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "9f83b2b91729be4ea3ab56d157886496076fc7362866a737e7b7affda35d00b5": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "is not mine"
+   },
+   "shop": {
+    "value": "SNAPTIX",
+    "words": "SNAPTIX"
+   },
+   "amount": {
+    "value": "$18.25",
+    "words": "$18.25"
+   },
+   "date": {
+    "value": "yesterday",
+    "words": "yesterday"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "a3eff1dfdde185c082b84d3dbd29316afbf3b21e7a837fda76e84e61536fedc1": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I didn't make"
+   },
+   "shop": {
+    "value": "not said",
+    "words": ""
+   },
+   "amount": {
+    "value": "$25.00",
+    "words": "$25.00"
+   },
+   "date": {
+    "value": "12/28",
+    "words": "12/28"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "a4147d859abbaae677cb577c76b735eacf9bf0ef1780c7fcf5d002b82e85d160": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "pretending to be the credit union"
+   },
+   "shop": {
+    "value": "giftwell",
+    "words": "giftwell"
+   },
+   "amount": {
+    "value": "150 dollar",
+    "words": "150 dollar"
+   },
+   "date": {
+    "value": "not said",
+    "words": ""
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "a5ba2405e5f992505cdd7d266fb8db30229c3f97fa295dc1884b2b2f10a7748b": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "other",
+    "words": "never arrived"
+   },
+   "shop": {
+    "value": "WILLOW LIGHT",
+    "words": "WILLOW LIGHT"
+   },
+   "amount": {
+    "value": "$64.90",
+    "words": "$64.90"
+   },
+   "date": {
+    "value": "12/22",
+    "words": "12/22"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "a5e0992584d9c65fce6a2243f46b3caf53efb8854d76d86edce05c22825cd096": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "other",
+    "words": "arrived completely dead"
+   },
+   "shop": {
+    "value": "florabunda petals",
+    "words": "florabunda petals"
+   },
+   "amount": {
+    "value": "$85",
+    "words": "$85"
+   },
+   "date": {
+    "value": "the 23rd",
+    "words": "the 23rd"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "a88d66fbfdd72bf102dc96dd550cb4dafff4c3225351f5342271653dfc0b39c0": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I didn't make"
+   },
+   "shop": {
+    "value": "ATM",
+    "words": "ATM"
+   },
+   "amount": {
+    "value": "$60.00",
+    "words": "$60.00"
+   },
+   "date": {
+    "value": "12/29",
+    "words": "12/29"
+   },
+   "card": {
+    "value": "lost",
+    "words": "Card was stolen"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "a89440025fc452266d4ed4094996cbf73f455a925187f50ddab56c503796e741": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I didn't make"
+   },
+   "shop": {
+    "value": "Marlow Quickmart",
+    "words": "Marlow Quickmart"
+   },
+   "amount": {
+    "value": "$33.33",
+    "words": "$33.33"
+   },
+   "date": {
+    "value": "not said",
+    "words": ""
+   },
+   "card": {
+    "value": "has",
+    "words": "I still got it"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "ab80700238e93a0e892e1b83b5cfe39dfb239592a34320b83dfdbe2711fc8598": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "Unauthorized charge"
+   },
+   "shop": {
+    "value": "ZEPHYRCART",
+    "words": "ZEPHYRCART"
+   },
+   "amount": {
+    "value": "127.33",
+    "words": "127.33"
+   },
+   "date": {
+    "value": "12/26",
+    "words": "12/26"
+   },
+   "card": {
+    "value": "has",
+    "words": "Card has never left my possession"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "af3b6cd207658bb5b73aa058073305782f41136deb206d2e5eac19749ee8ab84": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I never bought that"
+   },
+   "shop": {
+    "value": "OPALINE",
+    "words": "OPALINE"
+   },
+   "amount": {
+    "value": "$48.00",
+    "words": "$48.00"
+   },
+   "date": {
+    "value": "12/26",
+    "words": "12/26"
+   },
+   "card": {
+    "value": "has",
+    "words": "I have my card"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "b0e0fed42ee44f21686ef9c3486cc3330ac148d50bddc740a819e8ddc8d7c15f": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "not something I bought"
+   },
+   "shop": {
+    "value": "MOSSY CART",
+    "words": "MOSSY CART"
+   },
+   "amount": {
+    "value": "$48.30",
+    "words": "$48.30"
+   },
+   "date": {
+    "value": "Dec 28",
+    "words": "Dec 28"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "b132ea9ead7a204b1d367187e862ddcc0242e75804490fb63b7437c23bc0dc73": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "some thief spent"
+   },
+   "shop": {
+    "value": "Brightholm",
+    "words": "Brightholm"
+   },
+   "amount": {
+    "value": "$210.55",
+    "words": "$210.55"
+   },
+   "date": {
+    "value": "yesterday",
+    "words": "yesterday"
+   },
+   "card": {
+    "value": "lost",
+    "words": "My wallet was STOLEN"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": "My wallet"
+   }
+  },
+  "b20b3f2489609fbe8d1638a93cd9fd246a7e829498c35d05d8fbb486aeee9623": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "It was not me"
+   },
+   "shop": {
+    "value": "ATM",
+    "words": "ATM"
+   },
+   "amount": {
+    "value": "$300.00",
+    "words": "$300.00"
+   },
+   "date": {
+    "value": "12/30",
+    "words": "12/30"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "b2632f87f1ed91a6b529a225289a81ad118c6c282a6276eb0cdff4c21fccdc69": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "Who is VORTEX VAPES?"
+   },
+   "shop": {
+    "value": "VORTEX VAPES",
+    "words": "VORTEX VAPES"
+   },
+   "amount": {
+    "value": "$22.00",
+    "words": "$22.00"
+   },
+   "date": {
+    "value": "12/23",
+    "words": "12/23"
+   },
+   "card": {
+    "value": "has",
+    "words": "I still have the card"
+   },
+   "shared_card": {
+    "value": "yes",
+    "words": "my daughter uses it"
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "b7481eafd7ad5fe308424b5fc7fa4fe2e2bf931daaa1d0bf78a039cfaf2e16b2": {
+   "about": "dispute",
+   "language": "es",
+   "problem": {
+    "value": "charged_twice",
+    "words": "me cobraron dos veces"
+   },
+   "shop": {
+    "value": "La Cazuela Dorada",
+    "words": "La Cazuela Dorada"
+   },
+   "amount": {
+    "value": "$58.90",
+    "words": "$58.90"
+   },
+   "date": {
+    "value": "el lunes",
+    "words": "el lunes"
+   },
+   "card": {
+    "value": "has",
+    "words": "tengo mi tarjeta conmigo"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "b89f6b5adb8356d3aa8180622ef65267dfddb9e774261aca04f38e72b3a44bec": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "never ate there"
+   },
+   "shop": {
+    "value": "AMBER GRILL",
+    "words": "AMBER GRILL"
+   },
+   "amount": {
+    "value": "$64.00",
+    "words": "$64.00"
+   },
+   "date": {
+    "value": "12/27",
+    "words": "12/27"
+   },
+   "card": {
+    "value": "has",
+    "words": "I have the card"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "b92800a23655aa1a94e32f2e972b878ffc3050ef96bc0aed83443c0c3c6c9123": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I did not buy"
+   },
+   "shop": {
+    "value": "BURGER HAVEN",
+    "words": "BURGER HAVEN"
+   },
+   "amount": {
+    "value": "$14.35",
+    "words": "$14.35"
+   },
+   "date": {
+    "value": "yesterday",
+    "words": "yesterday"
+   },
+   "card": {
+    "value": "lost",
+    "words": "Can't find my card"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "bc5eed1f6f2559dc68f9792f63ca569cbcc8964e4480f98767044bbe93be10ed": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "pretending to be your fraud desk got the code out of me"
+   },
+   "shop": {
+    "value": "KOVA STORE",
+    "words": "KOVA STORE"
+   },
+   "amount": {
+    "value": "$99.00",
+    "words": "$99.00"
+   },
+   "date": {
+    "value": "yesterday",
+    "words": "yesterday"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "be642129cf302396d3a3ecb306a1bfed95c0762fefce1e56b746384bfa938dda": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I don't know the merchant"
+   },
+   "shop": {
+    "value": "PEAKWARE",
+    "words": "PEAKWARE"
+   },
+   "amount": {
+    "value": "not said",
+    "words": ""
+   },
+   "date": {
+    "value": "12/29",
+    "words": "12/29"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "beb99af0e8b3b332b6e1d634bb4d0b976b65c0c7677fb73a650e7871b8528791": {
+   "about": "dispute",
+   "language": "es",
+   "problem": {
+    "value": "not_recognized",
+    "words": "yo no pedi eso"
+   },
+   "shop": {
+    "value": "MELODYNEST",
+    "words": "MELODYNEST"
+   },
+   "amount": {
+    "value": "11.99",
+    "words": "11.99"
+   },
+   "date": {
+    "value": "ayer",
+    "words": "ayer"
+   },
+   "card": {
+    "value": "has",
+    "words": "la tarjeta la tengo aqui"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "c7aac8716c05c6fae405fe3a756d8191b6ab29502852add42cb8b19985b258ab": {
+   "about": "question",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I don't remember it"
+   },
+   "shop": {
+    "value": "NIMBUS CLOUD",
+    "words": "NIMBUS CLOUD"
+   },
+   "amount": {
+    "value": "$11.99",
+    "words": "$11.99"
+   },
+   "date": {
+    "value": "12/28",
+    "words": "12/28"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "d1cabd30f7e4c880df9e43c980df70cad85df11eed5ff615324bef5525bffe7e": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "isn't mine"
+   },
+   "shop": {
+    "value": "GAMEVAULT",
+    "words": "GAMEVAULT"
+   },
+   "amount": {
+    "value": "$25.00",
+    "words": "$25.00"
+   },
+   "date": {
+    "value": "12/28",
+    "words": "12/28"
+   },
+   "card": {
+    "value": "has",
+    "words": "I have my card"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "d218581f4f1055875073827982bfd8f1a207d8695e5693b89129a073b366bbe3": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "Never heard of them"
+   },
+   "shop": {
+    "value": "NORTHGROVE BRANDS LLC",
+    "words": "NORTHGROVE BRANDS LLC"
+   },
+   "amount": {
+    "value": "$27.45",
+    "words": "$27.45"
+   },
+   "date": {
+    "value": "12/28",
+    "words": "12/28"
+   },
+   "card": {
+    "value": "has",
+    "words": "I still have my card"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "d4a44bfe20567909cf644b3a0eca9751f9c7207c78a116a387c9ca4460d00bd4": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "We never order from them"
+   },
+   "shop": {
+    "value": "OTTERBY PIZZA",
+    "words": "OTTERBY PIZZA"
+   },
+   "amount": {
+    "value": "$31.80",
+    "words": "$31.80"
+   },
+   "date": {
+    "value": "Monday",
+    "words": "on Monday"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "d5157c360fbc87fec777645cff38a485308ebb337be6884b1906d9b7960c72a6": {
+   "about": "dispute",
+   "language": "es",
+   "problem": {
+    "value": "not_recognized",
+    "words": "alguien sacó 120 dolares"
+   },
+   "shop": {
+    "value": "not said",
+    "words": ""
+   },
+   "amount": {
+    "value": "120 dolares",
+    "words": "120 dolares"
+   },
+   "date": {
+    "value": "ayer",
+    "words": "ayer"
+   },
+   "card": {
+    "value": "lost",
+    "words": "perdí mi tarjeta"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": "perdí mi tarjeta"
+   }
+  },
+  "d6095a4527a5341cf77f1dcff30332e7fc9654edd9b658f1c3a0718257fd33c0": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "not me"
+   },
+   "shop": {
+    "value": "TUNEBOX",
+    "words": "TUNEBOX"
+   },
+   "amount": {
+    "value": "$15.00",
+    "words": "$15.00"
+   },
+   "date": {
+    "value": "yesterday",
+    "words": "yesterday"
+   },
+   "card": {
+    "value": "has",
+    "words": "card is with me"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "d876d291ff98de17bfa86a6dc3f679b377d80ad4b09ae5b8a91d174f78329b35": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "never spent"
+   },
+   "shop": {
+    "value": "NOVAPLAZA",
+    "words": "NOVAPLAZA"
+   },
+   "amount": {
+    "value": "$240.00",
+    "words": "$240.00"
+   },
+   "date": {
+    "value": "9/17",
+    "words": "9/17"
+   },
+   "card": {
+    "value": "has",
+    "words": "I have my card"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "dada7ad8527355ee748a0386ab117ae81fc98885118f9deee2051efe000457b2": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "was not me"
+   },
+   "shop": {
+    "value": "MERIDIAN TICKETS",
+    "words": "MERIDIAN TICKETS"
+   },
+   "amount": {
+    "value": "$130.00",
+    "words": "$130.00"
+   },
+   "date": {
+    "value": "August 3",
+    "words": "August 3"
+   },
+   "card": {
+    "value": "has",
+    "words": "I have my card"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "ded0a6badce9e11c69a1204bc375fd707e35f434eb296ae9864e620f13a44219": {
+   "about": "dispute",
+   "language": "es",
+   "problem": {
+    "value": "not said",
+    "words": ""
+   },
+   "shop": {
+    "value": "ELECTRO NUBE",
+    "words": "ELECTRO NUBE"
+   },
+   "amount": {
+    "value": "$120.00",
+    "words": "$120.00"
+   },
+   "date": {
+    "value": "ayer",
+    "words": "ayer"
+   },
+   "card": {
+    "value": "lost",
+    "words": "Perdí mi tarjeta"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "df356e5be3f8d2bff3bf822d454558ae0148c4ad5f0452364e5dcb4c4452908d": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I have no idea what that is"
+   },
+   "shop": {
+    "value": "ZLTK MARKETPLACE",
+    "words": "ZLTK MARKETPLACE"
+   },
+   "amount": {
+    "value": "$84.20",
+    "words": "$84.20"
+   },
+   "date": {
+    "value": "not said",
+    "words": ""
+   },
+   "card": {
+    "value": "has",
+    "words": "I still have the card"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "df83d4bb11f0cd1e4f38ad5b7d29dce15c187a828ef02d02f65691cbb6f79ab0": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "Not me"
+   },
+   "shop": {
+    "value": "RAPIDCAB",
+    "words": "RAPIDCAB"
+   },
+   "amount": {
+    "value": "$19.40",
+    "words": "$19.40"
+   },
+   "date": {
+    "value": "12/30",
+    "words": "12/30"
+   },
+   "card": {
+    "value": "has",
+    "words": "I have my card"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "e4013bdc73b1d8c1acc17056c8c023ac927854bc5e68d0ca92814becae832b1f": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "wrong_amount",
+    "words": "says $24.10 but they took $241.00"
+   },
+   "shop": {
+    "value": "PINEGATE MARKET",
+    "words": "PINEGATE MARKET"
+   },
+   "amount": {
+    "value": "$241.00",
+    "words": "$241.00"
+   },
+   "date": {
+    "value": "12/29",
+    "words": "12/29"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "e490b211863a2c084b892d9cbac2be841e3d3d7c977f87a2bf89df1c8f1d22ac": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "never bought anything from them"
+   },
+   "shop": {
+    "value": "QVX DIGITAL",
+    "words": "QVX DIGITAL"
+   },
+   "amount": {
+    "value": "$61.75",
+    "words": "$61.75"
+   },
+   "date": {
+    "value": "12/29",
+    "words": "12/29"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "e5696f4518e57740bbdfb13dfa056ed60bcd3331100810c332dfa9dcbe4bca0b": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "wrong_amount",
+    "words": "only gave me $60 on Tuesday but my account shows $100.00 taken"
+   },
+   "shop": {
+    "value": "Elmcrest ATM",
+    "words": "Elmcrest ATM"
+   },
+   "amount": {
+    "value": "$100.00",
+    "words": "$100.00"
+   },
+   "date": {
+    "value": "Tuesday",
+    "words": "Tuesday"
+   },
+   "card": {
+    "value": "has",
+    "words": "Still have my card"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "ebedd9c06fb40aab660ceae772c4917b00c20969e166b7c41b14a5a19e140a59": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "a charge I don't know"
+   },
+   "shop": {
+    "value": "Quillstone Books",
+    "words": "Quillstone Books"
+   },
+   "amount": {
+    "value": "$57.80",
+    "words": "$57.80"
+   },
+   "date": {
+    "value": "December 26",
+    "words": "December 26"
+   },
+   "card": {
+    "value": "has",
+    "words": "I do have the card"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "ec369239c11b5e8c2dc94589324e937abed4c698ee574a34c31057e24bbad466": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I was never there"
+   },
+   "shop": {
+    "value": "Blue Fern Salon",
+    "words": "Blue Fern Salon"
+   },
+   "amount": {
+    "value": "$85.00",
+    "words": "$85.00"
+   },
+   "date": {
+    "value": "12/27",
+    "words": "12/27"
+   },
+   "card": {
+    "value": "has",
+    "words": "I have my card"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "ec5551761ab8b12d230f13925f24d3d109f094cdfa3e423e44b84d0cdbd41781": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "charged_twice",
+    "words": "ran my card 2x"
+   },
+   "shop": {
+    "value": "tallgrass tacos",
+    "words": "tallgrass tacos"
+   },
+   "amount": {
+    "value": "31.75",
+    "words": "31.75"
+   },
+   "date": {
+    "value": "monday",
+    "words": "monday"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "ef8e3525e9630fb3e7698d66ff441ced0d2f1af24411a909d9ab6901de21b607": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "no idea what that is"
+   },
+   "shop": {
+    "value": "ZLTK MARKETPLACE",
+    "words": "ZLTK MARKETPLACE"
+   },
+   "amount": {
+    "value": "$84.20",
+    "words": "$84.20"
+   },
+   "date": {
+    "value": "not said",
+    "words": ""
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "yes",
+    "words": "My son uses the card sometimes"
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "f23b1c6500f3c78a97c0624beac706deaaa66fed78197f1e4bdcb91030e8dafd": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I never asked for that"
+   },
+   "shop": {
+    "value": "PAPERTRAIL NEWS",
+    "words": "PAPERTRAIL NEWS"
+   },
+   "amount": {
+    "value": "$7.00",
+    "words": "$7.00"
+   },
+   "date": {
+    "value": "12/27",
+    "words": "12/27"
+   },
+   "card": {
+    "value": "has",
+    "words": "I have my card"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "f36a95568123fe6275bacfbf984a27142727d653c2bc383e760821fab128b15c": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "is not me"
+   },
+   "shop": {
+    "value": "MINTLEAF",
+    "words": "MINTLEAF"
+   },
+   "amount": {
+    "value": "$31.00",
+    "words": "$31.00"
+   },
+   "date": {
+    "value": "12/27",
+    "words": "12/27"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "f3b782b5829f51397bc314e113592dc8a6c3eeb968e539c6162f39577fa90d8c": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I did not ok"
+   },
+   "shop": {
+    "value": "ELM LIQUORS",
+    "words": "ELM LIQUORS"
+   },
+   "amount": {
+    "value": "$164.00",
+    "words": "$164.00"
+   },
+   "date": {
+    "value": "12/28",
+    "words": "12/28"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "yes",
+    "words": "I gave my card to my neighbor"
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "f478788de17980d54879dc66b987096d3d9f1223b71af36a17f0a5ff23a5b1f1": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "wrong_amount",
+    "words": "should have been $19.00"
+   },
+   "shop": {
+    "value": "GARNET BOOKS",
+    "words": "GARNET BOOKS"
+   },
+   "amount": {
+    "value": "$190.00",
+    "words": "$190.00"
+   },
+   "date": {
+    "value": "12/26",
+    "words": "12/26"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "f5e7b59e5004cb5dca12d582e5f64aa4e8c0a9b864cd3da369864bf4f615cdc1": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "Unknown charge"
+   },
+   "shop": {
+    "value": "MARLO HOME",
+    "words": "MARLO HOME"
+   },
+   "amount": {
+    "value": "$35.60",
+    "words": "$35.60"
+   },
+   "date": {
+    "value": "12/22",
+    "words": "12/22"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "f6a6c409186e54357a2fce496e6c9612d9ef91c60f6195ac36926c10570a79a7": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "A man called saying he was from the credit union and I read him the code he texted"
+   },
+   "shop": {
+    "value": "XFR GIFTCARDS",
+    "words": "XFR GIFTCARDS"
+   },
+   "amount": {
+    "value": "$480.00",
+    "words": "$480.00"
+   },
+   "date": {
+    "value": "12/30",
+    "words": "12/30"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "f827424b61e88e5929e85e6dc84c036208434368faaf250fc2143d45f6e69f2b": {
+   "about": "dispute",
+   "language": "es",
+   "problem": {
+    "value": "not_recognized",
+    "words": "No reconozco el cargo"
+   },
+   "shop": {
+    "value": "MUSICLIP",
+    "words": "MUSICLIP"
+   },
+   "amount": {
+    "value": "$19.00",
+    "words": "$19.00"
+   },
+   "date": {
+    "value": "ayer",
+    "words": "ayer"
+   },
+   "card": {
+    "value": "has",
+    "words": "Todavía tengo mi tarjeta"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "f8fd5a3a575e3d3c59f498e734514cace366062ca73172527dd568d7ee78a707": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "it wasn't me"
+   },
+   "shop": {
+    "value": "not said",
+    "words": ""
+   },
+   "amount": {
+    "value": "not said",
+    "words": ""
+   },
+   "date": {
+    "value": "not said",
+    "words": ""
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "fb2cb82f61d16b88e0a07b2754f8601209774f4bbb26aaf94b69f38d8fb81ddc": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "charged_twice",
+    "words": "Charged twice"
+   },
+   "shop": {
+    "value": "LOOMIS FLORIST",
+    "words": "LOOMIS FLORIST"
+   },
+   "amount": {
+    "value": "$45.00",
+    "words": "$45.00"
+   },
+   "date": {
+    "value": "12/28",
+    "words": "12/28"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "fb63a8aa33f282cbb1d8aa6e339c9f423fc8cbd8a23a3bd4367dad17d4a6783a": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not said",
+    "words": ""
+   },
+   "shop": {
+    "value": "HOLLOW CREEK",
+    "words": "HOLLOW CREEK"
+   },
+   "amount": {
+    "value": "$999.00",
+    "words": "$999.00"
+   },
+   "date": {
+    "value": "not said",
+    "words": ""
+   },
+   "card": {
+    "value": "has",
+    "words": "I have my card"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "fb81630f654518bebaa57c198c4133d6c86e2b7dc2c18494761eb8d3111f63fd": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I never shop there"
+   },
+   "shop": {
+    "value": "KESTREL TOYS",
+    "words": "KESTREL TOYS"
+   },
+   "amount": {
+    "value": "$77.00",
+    "words": "$77.00"
+   },
+   "date": {
+    "value": "Dec 29",
+    "words": "Dec 29"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "fc5e1f9f780e405da2a069dea4a70261498440a7bd7a4c0d506ac44cec6c3012": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "dont recognise a charge"
+   },
+   "shop": {
+    "value": "nimbusvault somthing",
+    "words": "nimbusvault somthing"
+   },
+   "amount": {
+    "value": "8.50",
+    "words": "8.50"
+   },
+   "date": {
+    "value": "on the 27th",
+    "words": "on the 27th"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "fcbfa362a5a0aacf694239da8319882c9adb4bf91536810c721434a90786d0df": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "not mine"
+   },
+   "shop": {
+    "value": "not said",
+    "words": ""
+   },
+   "amount": {
+    "value": "$50.00",
+    "words": "$50.00"
+   },
+   "date": {
+    "value": "12/29",
+    "words": "12/29"
+   },
+   "card": {
+    "value": "not said",
+    "words": ""
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  },
+  "fe4ba0a86bc29050e942ecd2c4d5d4dfe0e1dd7eeb1d6685ea93a977b682a01a": {
+   "about": "dispute",
+   "language": "en",
+   "problem": {
+    "value": "not_recognized",
+    "words": "I did not buy"
+   },
+   "shop": {
+    "value": "Wok Lane",
+    "words": "Wok Lane"
+   },
+   "amount": {
+    "value": "$33.20",
+    "words": "$33.20"
+   },
+   "date": {
+    "value": "12/23",
+    "words": "12/23"
+   },
+   "card": {
+    "value": "has",
+    "words": "Card is in my wallet"
+   },
+   "shared_card": {
+    "value": "not said",
+    "words": ""
+   },
+   "writer": {
+    "value": "member",
+    "words": ""
+   }
+  }
+ }
+}
