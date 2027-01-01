@@ -1,0 +1,15 @@
+You are shown one picture of a sofa. Point at things in it. Do not judge colors and do not guess what the sofa should be.
+
+All boxes are [left, top, right, bottom] as fractions of the picture width and height, from 0 to 1.
+
+Reply with one JSON object and nothing else:
+{
+ "view": "front" (seen straight from the front) | "angled" (whole sofa, seen at an angle) | "detail" (only a part),
+ "sofa": box around the whole sofa including its legs, or null if the picture shows only a part,
+ "wall": up to 4 small boxes on plain bare wall, as far apart from each other as possible (far left and far right if you can), clear of objects, lamps and shadows; [] if no wall is visible,
+ "fabric": 3 small boxes on clean, well lit upholstery, on different cushions or parts, away from seams, edges and shadows,
+ "legs": one tight box for each sofa leg you can see (furniture legs of tables do not count), each around the leg only,
+ "leg_count": number of sofa legs you can see,
+ "cushions": one box for each SEAT cushion (the ones you sit on), only when the whole sofa is visible, else [],
+ "seat_cushion_count": number of seat cushions, or null when the whole sofa is not visible
+}

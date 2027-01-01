@@ -242,7 +242,7 @@ def sofa(fabric_hex, legs, cushions, stretch, three_legs, rng):
     parts["legs"] = []
     spots = [(-1, -1), (1, -1), (-1, 1), (1, 1)]
     if three_legs:
-        spots = spots[:3]
+        del spots[1]  # a front leg, so that the fault can be seen from the front
     for i, (sx, sy) in enumerate(spots):
         # the back legs stand further in, so that a straight front view shows all four
         x = sx * (w / 2 - (0.09 if sy < 0 else 0.34))
@@ -436,6 +436,7 @@ def render(name, out, scale, samples):
     path = out / f"{name}.jpg"
     scene.render.filepath = str(path)
     bpy.ops.render.render(write_still=True)
+    shrink(path)
     if not extra.get("nolabel"):
         path.write_bytes(write_label(path.read_bytes(), "algorithmicMedia"))
     bpy.context.view_layer.update()
@@ -447,6 +448,18 @@ def render(name, out, scale, samples):
             "seats": [screen_box([o], cam) for o in parts["seats"]],
         },
     }
+
+
+def shrink(path, limit=148_000):
+    """The page wants every picture under 150 KB; the fine weave needs a second pass on close views."""
+    from PIL import Image
+
+    quality = 84
+    while path.stat().st_size > limit:
+        with Image.open(path) as im:
+            im.load()
+        im.save(path, quality=quality, optimize=True)
+        quality -= 4
 
 
 def main():

@@ -1,0 +1,11 @@
+Below is one shop text about a sofa. List every statement of fact in it. Do not judge whether anything is true.
+
+For each statement give:
+"fact": one of "width", "seats", "leg_material", "fabric_material", "fabric_color", "stain_resistance", "care", "origin", "environment", "safety", "other"
+"words": the exact words from the text that state it, copied character for character, including the number and unit or the qualifying words
+
+"leg_material" covers what the legs are made of and their finish (keep both in one statement). "origin" covers where the sofa is made, sewn or assembled. "environment" covers any environmental benefit. "safety" covers toxic or health claims.
+
+Reply with one JSON array of {"fact", "words"} objects and nothing else.
+
+Text:

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI product content check</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/web/style.css">
+</head>
+<body>
+<header>
+  <h1>Which AI product pictures and texts may go on the shop page?</h1>
+  <p class="lead">A sofa's real facts on the left, twelve AI pieces on the right; the check finds the ones that show a sofa you do not sell.</p>
+  <p class="meta">Monday, January 4, 2027. You answer for AI content.
+    <button type="button" id="tour-start" class="link">Show me around</button>
+    <button type="button" id="reset" class="link">Reset sample data</button></p>
+</header>
+<main>
+  <section id="sheet" aria-labelledby="sheet-title">
+    <h2 id="sheet-title">Product sheet: the three-seat sofa</h2>
+    <dl id="facts"></dl>
+    <label for="choice">What is true today? Change one line.</label>
+    <select id="choice"></select>
+  </section>
+  <section id="work" aria-labelledby="work-title">
+    <h2 id="work-title" class="hidden-title">Twelve pieces made by AI</h2>
+    <div id="answer" aria-live="polite">
+      <p id="summary">Six pictures and six texts, not yet checked.</p>
+      <p id="change"></p>
+    </div>
+    <ul id="pieces"></ul>
+  </section>
+  <div id="actions">
+    <button type="button" id="check">Check against the product sheet</button>
+    <button type="button" id="approve" hidden></button>
+    <p id="approval-note"></p>
+    <p id="error" role="alert"></p>
+  </div>
+</main>
+<section id="tour" hidden role="dialog" aria-label="Tour">
+  <p id="tour-text"></p>
+  <button type="button" id="tour-next">Next</button>
+  <button type="button" id="tour-close" class="link">Close</button>
+</section>
+<footer>
+  <section id="errors" hidden>
+    <h2>How often is the check wrong?</h2>
+    <p>Counted on 24 more pieces that no limit was set on, judged by hand before the check was written. This sheet:</p>
+    <div class="table"><table>
+      <thead><tr><th>What was checked</th><th>Wrong pieces let through</th><th>Right pieces held</th><th>Sent to a person</th></tr></thead>
+      <tbody id="scores"></tbody>
+    </table></div>
+    <p id="unsure"></p>
+  </section>
+  <h2>How a color is read under any lamp</h2>
+  <p>A lamp changes the color a camera records. The wall in each picture is a known plain white, so its color in the file is the color of the light. Code divides the sofa by it. This is called white balance.</p>
+  <p>Then the color is compared with the swatch on the sheet using CIEDE2000, a published formula for how different two colors look. Lightness counts half, because folds and shade change it. With no wall, or two lamps of different color, the piece goes to a person.</p>
+  <h2>Where the pieces come from</h2>
+  <p>Pictures: our own 3D renders, standing in for an image model's output, with faults put in on purpose. Texts: recorded answers of a Claude model; the wrong ones were changed by hand.</p>
+  <p>Where to look in a picture, and which facts a sentence claims, are recorded answers of a Claude model, made once. No model is called while you use the page, and the page makes no pictures.</p>
+  <p>Each file carries an IPTC label, a standard note saying how a picture was made, stored inside the file as XMP metadata. These renders say algorithmicMedia. A file from an image model must say trainedAlgorithmicMedia.</p>
+  <p>An approval is tied to the file's SHA-256, a fingerprint of its bytes, and to the facts the piece shows. It is lost only when one of those changes.</p>
+  <p>The sofa, its maker, its facts and all figures are made up. A held claim needs proof or a person; this page gives no legal advice.</p>
+</footer>
+<script src="/web/app.js"></script>
+</body>
+</html>
