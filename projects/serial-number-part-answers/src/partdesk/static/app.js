@@ -7,7 +7,7 @@ const TITLES = {
   check_serial: "Is this serial number on file?",
   search_parts: "List every part of this type",
   get_part: "Open one part",
-  get_stock: "Count the shelf",
+  get_stock: "Check the stock",
   "Skill loaded": "Claude opens the desk's Skill",
   "Skill script": "The Skill's script picks the number",
 };
@@ -16,7 +16,7 @@ const PLAIN = {
   check_serial: "check the serial number",
   search_parts: "list the parts",
   get_part: "open one part",
-  get_stock: "count the shelf",
+  get_stock: "check the stock",
   "Skill loaded": "read the desk's rules",
   "Skill script": "run the rules' script",
 };
