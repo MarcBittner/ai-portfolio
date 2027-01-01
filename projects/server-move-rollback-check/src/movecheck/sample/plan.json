@@ -1,0 +1,528 @@
+{
+  "format_version": "1.2",
+  "resource_changes": [
+    {
+      "address": "azurerm_network_security_group.app",
+      "mode": "managed",
+      "type": "azurerm_network_security_group",
+      "name": "app",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "no-op"
+        ],
+        "before": {
+          "id": "5j9w55t2",
+          "location": "westeurope",
+          "name": "nsg-claims-app",
+          "resource_group_name": "rg-claims-prod",
+          "security_rule": []
+        },
+        "after": {
+          "id": "5j9w55t2",
+          "location": "westeurope",
+          "name": "nsg-claims-app",
+          "resource_group_name": "rg-claims-prod",
+          "security_rule": []
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "security_rule": []
+        },
+        "after_sensitive": {
+          "security_rule": []
+        }
+      }
+    },
+    {
+      "address": "azurerm_network_security_rule.app[\"allow-broker-portal\"]",
+      "mode": "managed",
+      "type": "azurerm_network_security_rule",
+      "name": "app",
+      "index": "allow-broker-portal",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "no-op"
+        ],
+        "before": {
+          "access": "Allow",
+          "destination_address_prefix": "10.60.1.4",
+          "destination_port_range": "8443",
+          "direction": "Inbound",
+          "id": "divn8ff8",
+          "name": "allow-broker-portal",
+          "network_security_group_name": "nsg-claims-app",
+          "priority": 210,
+          "protocol": "Tcp",
+          "resource_group_name": "rg-claims-prod",
+          "source_address_prefix": "10.20.4.60",
+          "source_port_range": "*"
+        },
+        "after": {
+          "access": "Allow",
+          "destination_address_prefix": "10.60.1.4",
+          "destination_port_range": "8443",
+          "direction": "Inbound",
+          "id": "divn8ff8",
+          "name": "allow-broker-portal",
+          "network_security_group_name": "nsg-claims-app",
+          "priority": 210,
+          "protocol": "Tcp",
+          "resource_group_name": "rg-claims-prod",
+          "source_address_prefix": "10.20.4.60",
+          "source_port_range": "*"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_network_security_rule.app[\"allow-domain\"]",
+      "mode": "managed",
+      "type": "azurerm_network_security_rule",
+      "name": "app",
+      "index": "allow-domain",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "no-op"
+        ],
+        "before": {
+          "access": "Allow",
+          "destination_address_prefix": "10.20.4.5",
+          "destination_port_ranges": [
+            "389",
+            "445",
+            "53",
+            "88"
+          ],
+          "direction": "Outbound",
+          "id": "im295ik5",
+          "name": "allow-domain",
+          "network_security_group_name": "nsg-claims-app",
+          "priority": 210,
+          "protocol": "Tcp",
+          "resource_group_name": "rg-claims-prod",
+          "source_address_prefix": "10.60.1.4",
+          "source_port_range": "*"
+        },
+        "after": {
+          "access": "Allow",
+          "destination_address_prefix": "10.20.4.5",
+          "destination_port_ranges": [
+            "389",
+            "445",
+            "53",
+            "88"
+          ],
+          "direction": "Outbound",
+          "id": "im295ik5",
+          "name": "allow-domain",
+          "network_security_group_name": "nsg-claims-app",
+          "priority": 210,
+          "protocol": "Tcp",
+          "resource_group_name": "rg-claims-prod",
+          "source_address_prefix": "10.60.1.4",
+          "source_port_range": "*"
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "destination_port_ranges": [
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "after_sensitive": {
+          "destination_port_ranges": [
+            false,
+            false,
+            false,
+            false
+          ]
+        }
+      }
+    },
+    {
+      "address": "azurerm_network_security_rule.app[\"allow-internal-web\"]",
+      "mode": "managed",
+      "type": "azurerm_network_security_rule",
+      "name": "app",
+      "index": "allow-internal-web",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "no-op"
+        ],
+        "before": {
+          "access": "Allow",
+          "destination_address_prefix": "10.20.4.0/24",
+          "destination_port_ranges": [
+            "443",
+            "8000-8100"
+          ],
+          "direction": "Outbound",
+          "id": "b53v3z8l",
+          "name": "allow-internal-web",
+          "network_security_group_name": "nsg-claims-app",
+          "priority": 230,
+          "protocol": "Tcp",
+          "resource_group_name": "rg-claims-prod",
+          "source_address_prefix": "10.60.1.4",
+          "source_port_range": "*"
+        },
+        "after": {
+          "access": "Allow",
+          "destination_address_prefix": "10.20.4.0/24",
+          "destination_port_ranges": [
+            "443",
+            "8000-8100"
+          ],
+          "direction": "Outbound",
+          "id": "b53v3z8l",
+          "name": "allow-internal-web",
+          "network_security_group_name": "nsg-claims-app",
+          "priority": 230,
+          "protocol": "Tcp",
+          "resource_group_name": "rg-claims-prod",
+          "source_address_prefix": "10.60.1.4",
+          "source_port_range": "*"
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "destination_port_ranges": [
+            false,
+            false
+          ]
+        },
+        "after_sensitive": {
+          "destination_port_ranges": [
+            false,
+            false
+          ]
+        }
+      }
+    },
+    {
+      "address": "azurerm_network_security_rule.app[\"allow-mail\"]",
+      "mode": "managed",
+      "type": "azurerm_network_security_rule",
+      "name": "app",
+      "index": "allow-mail",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "no-op"
+        ],
+        "before": {
+          "access": "Allow",
+          "destination_address_prefix": "10.20.4.25",
+          "destination_port_range": "25",
+          "direction": "Outbound",
+          "id": "oz8z9469",
+          "name": "allow-mail",
+          "network_security_group_name": "nsg-claims-app",
+          "priority": 220,
+          "protocol": "Tcp",
+          "resource_group_name": "rg-claims-prod",
+          "source_address_prefix": "10.60.1.4",
+          "source_port_range": "*"
+        },
+        "after": {
+          "access": "Allow",
+          "destination_address_prefix": "10.20.4.25",
+          "destination_port_range": "25",
+          "direction": "Outbound",
+          "id": "oz8z9469",
+          "name": "allow-mail",
+          "network_security_group_name": "nsg-claims-app",
+          "priority": 220,
+          "protocol": "Tcp",
+          "resource_group_name": "rg-claims-prod",
+          "source_address_prefix": "10.60.1.4",
+          "source_port_range": "*"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_network_security_rule.app[\"allow-partners-https\"]",
+      "mode": "managed",
+      "type": "azurerm_network_security_rule",
+      "name": "app",
+      "index": "allow-partners-https",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "no-op"
+        ],
+        "before": {
+          "access": "Allow",
+          "destination_address_prefix": "Internet",
+          "destination_port_range": "443",
+          "direction": "Outbound",
+          "id": "myovkhls",
+          "name": "allow-partners-https",
+          "network_security_group_name": "nsg-claims-app",
+          "priority": 240,
+          "protocol": "Tcp",
+          "resource_group_name": "rg-claims-prod",
+          "source_address_prefix": "10.60.1.4",
+          "source_port_range": "*"
+        },
+        "after": {
+          "access": "Allow",
+          "destination_address_prefix": "Internet",
+          "destination_port_range": "443",
+          "direction": "Outbound",
+          "id": "myovkhls",
+          "name": "allow-partners-https",
+          "network_security_group_name": "nsg-claims-app",
+          "priority": 240,
+          "protocol": "Tcp",
+          "resource_group_name": "rg-claims-prod",
+          "source_address_prefix": "10.60.1.4",
+          "source_port_range": "*"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_network_security_rule.app[\"allow-sql\"]",
+      "mode": "managed",
+      "type": "azurerm_network_security_rule",
+      "name": "app",
+      "index": "allow-sql",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "no-op"
+        ],
+        "before": {
+          "access": "Allow",
+          "destination_address_prefix": "10.20.4.21",
+          "destination_port_range": "1433",
+          "direction": "Outbound",
+          "id": "co0di59f",
+          "name": "allow-sql",
+          "network_security_group_name": "nsg-claims-app",
+          "priority": 200,
+          "protocol": "Tcp",
+          "resource_group_name": "rg-claims-prod",
+          "source_address_prefix": "10.60.1.4",
+          "source_port_range": "*"
+        },
+        "after": {
+          "access": "Allow",
+          "destination_address_prefix": "10.20.4.21",
+          "destination_port_range": "1433",
+          "direction": "Outbound",
+          "id": "co0di59f",
+          "name": "allow-sql",
+          "network_security_group_name": "nsg-claims-app",
+          "priority": 200,
+          "protocol": "Tcp",
+          "resource_group_name": "rg-claims-prod",
+          "source_address_prefix": "10.60.1.4",
+          "source_port_range": "*"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_network_security_rule.app[\"allow-users-https\"]",
+      "mode": "managed",
+      "type": "azurerm_network_security_rule",
+      "name": "app",
+      "index": "allow-users-https",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "no-op"
+        ],
+        "before": {
+          "access": "Allow",
+          "destination_address_prefix": "10.60.1.4",
+          "destination_port_range": "443",
+          "direction": "Inbound",
+          "id": "7qitaauc",
+          "name": "allow-users-https",
+          "network_security_group_name": "nsg-claims-app",
+          "priority": 200,
+          "protocol": "Tcp",
+          "resource_group_name": "rg-claims-prod",
+          "source_address_prefix": "10.20.0.0/16",
+          "source_port_range": "*"
+        },
+        "after": {
+          "access": "Allow",
+          "destination_address_prefix": "10.60.1.4",
+          "destination_port_range": "443",
+          "direction": "Inbound",
+          "id": "7qitaauc",
+          "name": "allow-users-https",
+          "network_security_group_name": "nsg-claims-app",
+          "priority": 200,
+          "protocol": "Tcp",
+          "resource_group_name": "rg-claims-prod",
+          "source_address_prefix": "10.20.0.0/16",
+          "source_port_range": "*"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_network_security_rule.app[\"deny-other-in\"]",
+      "mode": "managed",
+      "type": "azurerm_network_security_rule",
+      "name": "app",
+      "index": "deny-other-in",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "no-op"
+        ],
+        "before": {
+          "access": "Deny",
+          "destination_address_prefix": "*",
+          "destination_port_range": "*",
+          "direction": "Inbound",
+          "id": "drxfkhph",
+          "name": "deny-other-in",
+          "network_security_group_name": "nsg-claims-app",
+          "priority": 4000,
+          "protocol": "*",
+          "resource_group_name": "rg-claims-prod",
+          "source_address_prefix": "*",
+          "source_port_range": "*"
+        },
+        "after": {
+          "access": "Deny",
+          "destination_address_prefix": "*",
+          "destination_port_range": "*",
+          "direction": "Inbound",
+          "id": "drxfkhph",
+          "name": "deny-other-in",
+          "network_security_group_name": "nsg-claims-app",
+          "priority": 4000,
+          "protocol": "*",
+          "resource_group_name": "rg-claims-prod",
+          "source_address_prefix": "*",
+          "source_port_range": "*"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_network_security_rule.app[\"deny-other-out\"]",
+      "mode": "managed",
+      "type": "azurerm_network_security_rule",
+      "name": "app",
+      "index": "deny-other-out",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "no-op"
+        ],
+        "before": {
+          "access": "Deny",
+          "destination_address_prefix": "*",
+          "destination_port_range": "*",
+          "direction": "Outbound",
+          "id": "mmritqce",
+          "name": "deny-other-out",
+          "network_security_group_name": "nsg-claims-app",
+          "priority": 4000,
+          "protocol": "*",
+          "resource_group_name": "rg-claims-prod",
+          "source_address_prefix": "*",
+          "source_port_range": "*"
+        },
+        "after": {
+          "access": "Deny",
+          "destination_address_prefix": "*",
+          "destination_port_range": "*",
+          "direction": "Outbound",
+          "id": "mmritqce",
+          "name": "deny-other-out",
+          "network_security_group_name": "nsg-claims-app",
+          "priority": 4000,
+          "protocol": "*",
+          "resource_group_name": "rg-claims-prod",
+          "source_address_prefix": "*",
+          "source_port_range": "*"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_public_ip.egress",
+      "mode": "managed",
+      "type": "azurerm_public_ip",
+      "name": "egress",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "delete",
+          "create"
+        ],
+        "before": {
+          "allocation_method": "Static",
+          "fqdn": "83qmqkyk",
+          "id": "sxnh44cf",
+          "ip_address": "198.51.100.24",
+          "location": "westeurope",
+          "name": "pip-claims-egress",
+          "resource_group_name": "rg-claims-prod",
+          "sku": "Standard",
+          "zones": [
+            "1",
+            "2",
+            "3"
+          ]
+        },
+        "after": {
+          "allocation_method": "Static",
+          "location": "westeurope",
+          "name": "pip-claims-egress",
+          "resource_group_name": "rg-claims-prod",
+          "sku": "Standard"
+        },
+        "after_unknown": {
+          "id": true,
+          "ip_address": true,
+          "fqdn": true
+        },
+        "before_sensitive": {
+          "zones": [
+            false,
+            false,
+            false
+          ]
+        },
+        "after_sensitive": {},
+        "replace_paths": [
+          [
+            "zones"
+          ]
+        ]
+      },
+      "action_reason": "replace_because_cannot_update"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+=== C:\Jobs\letters.ps1
+$day = (Get-Date).AddDays(-1).ToString('yyyy-MM-dd')
+Invoke-WebRequest "http://letters.corp.example:8090/batch?day=$day" -UseBasicParsing | Out-Null
+Send-MailMessage -SmtpServer mail.corp.example -From jobs@corp.example -To claims-ops@corp.example -Subject "Letters $day"
+
+=== C:\Jobs\ledger-export.cmd
+@echo off
+rem month end: finance picks the files up on the first
+sqlcmd -S sql-claims.corp.example -d Claims -E -i C:\Jobs\ledger.sql -o D:\Out\ledger.csv
+robocopy D:\Out \\files02.corp.example\ledger ledger.csv /R:2 /W:5

@@ -1,0 +1,82 @@
+application: Claims web app
+
+old_server:
+  name: APP07
+  address: 10.20.4.10
+  switched_off: 2027-01-23 18:00
+
+new_server:
+  address: 10.60.1.4
+  # Networks it can reach: its own, and the office network over the VPN.
+  reaches: [10.60.0.0/16, 10.20.0.0/16]
+  # Names that move with the app.
+  takes_over: [claims.corp.example]
+  # Lines for its own hosts file.
+  hosts: {}
+
+# What the company DNS answers (Resolve-DnsName).
+company_dns:
+  sql-claims.corp.example: 10.20.4.21
+  mail.corp.example: 10.20.4.25
+  rates.corp.example: 10.20.4.30
+  letters.corp.example: 10.20.4.44
+  files02.corp.example: 10.20.6.17
+  api.sign.example: 203.0.113.40
+
+# What the wiki page says this server needs. "in:443" is a port others call.
+documented:
+  - in:443
+  - sql-claims.corp.example:1433
+  - mail.corp.example:25
+  - api.sign.example:443
+
+# What the team tries on the new server before it decides.
+smoke_checks:
+  - sql-claims.corp.example:1433
+  - rates.corp.example:443
+  - api.sign.example:443
+
+window:
+  start: 2027-01-16 22:00
+  end: 2027-01-17 01:00
+
+# Minutes. Leave out the undo times and the step counts as one you cannot take back.
+steps:
+  - name: Show the maintenance page and stop the app pool
+    planned: 5
+    rehearsed: 5
+    undo: Start the app pool on the old server
+    undo_planned: 5
+    undo_rehearsed: 5
+  - name: Back up the database and restore it to a test name
+    planned: 20
+    rehearsed: 25
+    undo_planned: 0
+    undo_rehearsed: 0
+  - name: Last copy of the scanned letters (robocopy D:\Scans)
+    planned: 40
+    rehearsed: 70
+    undo_planned: 0
+    undo_rehearsed: 0
+  - name: Start the app on the new server
+    planned: 10
+    rehearsed: 10
+    undo: Stop the app on the new server
+    undo_planned: 5
+    undo_rehearsed: 5
+  - name: Point claims.corp.example at the new server
+    planned: 5
+    rehearsed: 5
+    undo: Put the old DNS record back
+    undo_planned: 5
+    undo_rehearsed: 5
+    dns_ttl_seconds: 3600
+  - name: Run the smoke test and decide
+    planned: 30
+    rehearsed: 30
+    undo_planned: 0
+    undo_rehearsed: 0
+    decision: true
+  - name: Open to users. New scans are now only on the new server
+    planned: 5
+    rehearsed: 5
