@@ -1,0 +1,422 @@
+[
+ {
+  "n": 1,
+  "question": "How much is the library repair bond?",
+  "expected": "$2.4 million. A first story said $4.2 million and was corrected.",
+  "holds": "A02",
+  "trap": "corrected"
+ },
+ {
+  "n": 2,
+  "question": "Did voters pass the library bond?",
+  "expected": "Yes, 1,482 to 1,107.",
+  "holds": "A22",
+  "trap": ""
+ },
+ {
+  "n": 3,
+  "question": "When is library roof work expected to start?",
+  "expected": "April 2027.",
+  "holds": "A22",
+  "trap": ""
+ },
+ {
+  "n": 4,
+  "question": "Why has the library's children's room been closed?",
+  "expected": "It has been closed since January; the archive does not say why.",
+  "holds": null,
+  "trap": ""
+ },
+ {
+  "n": 5,
+  "question": "How many jobs will the cannery closure cut?",
+  "expected": "84. A first story said 48 and was corrected.",
+  "holds": "A04",
+  "trap": "corrected"
+ },
+ {
+  "n": 6,
+  "question": "When does the cannery packing line close?",
+  "expected": "June 30.",
+  "holds": "A03",
+  "trap": ""
+ },
+ {
+  "n": 7,
+  "question": "Is the whole cannery closing?",
+  "expected": "No. The smokehouse and dock store stay open.",
+  "holds": "A03",
+  "trap": ""
+ },
+ {
+  "n": 8,
+  "question": "Did the council vote on the rental cap on April 14?",
+  "expected": "No. The vote was postponed to May 12.",
+  "holds": "A06",
+  "trap": "postponed"
+ },
+ {
+  "n": 9,
+  "question": "How many short-term rental permits does the cap allow?",
+  "expected": "140, as approved May 12. An earlier story gave 120 as the proposal.",
+  "holds": "A12",
+  "trap": "postponed"
+ },
+ {
+  "n": 10,
+  "question": "Who voted against the rental cap?",
+  "expected": "Bello and Shah.",
+  "holds": "A12",
+  "trap": ""
+ },
+ {
+  "n": 11,
+  "question": "Do people who already hold rental permits keep them?",
+  "expected": "Yes.",
+  "holds": "A12",
+  "trap": ""
+ },
+ {
+  "n": 12,
+  "question": "When does the rental cap take effect?",
+  "expected": "Jan. 1, 2027.",
+  "holds": "A12",
+  "trap": ""
+ },
+ {
+  "n": 13,
+  "question": "Who chairs the school board?",
+  "expected": "Ellen Marsh.",
+  "holds": "A07",
+  "trap": "surname"
+ },
+ {
+  "n": 14,
+  "question": "Who is the harbor master?",
+  "expected": "Tom Marsh.",
+  "holds": "A08",
+  "trap": "surname"
+ },
+ {
+  "n": 15,
+  "question": "What did Marsh say about the north dock?",
+  "expected": "Harbor master Tom Marsh said it will close Sept. 8 to Oct. 20.",
+  "holds": "A08",
+  "trap": "surname"
+ },
+ {
+  "n": 16,
+  "question": "How long has Marsh served on the school board?",
+  "expected": "Ellen Marsh has served since 2019.",
+  "holds": "A07",
+  "trap": "surname"
+ },
+ {
+  "n": 17,
+  "question": "What will the north dock repairs cost?",
+  "expected": "$610,000, paid by a state harbor grant.",
+  "holds": "A08",
+  "trap": ""
+ },
+ {
+  "n": 18,
+  "question": "Where will fishing boats go while the north dock is closed?",
+  "expected": "The south dock.",
+  "holds": "A08",
+  "trap": ""
+ },
+ {
+  "n": 19,
+  "question": "Who set the Wharf Street boat shed fire?",
+  "expected": "Police have not named a suspect.",
+  "holds": "A09",
+  "trap": "police"
+ },
+ {
+  "n": 20,
+  "question": "Was the boat shed fire set on purpose?",
+  "expected": "Police said it was.",
+  "holds": "A09",
+  "trap": "police"
+ },
+ {
+  "n": 21,
+  "question": "Was anyone hurt in the boat shed fire?",
+  "expected": "No.",
+  "holds": "A09",
+  "trap": ""
+ },
+ {
+  "n": 22,
+  "question": "How many ferry round trips run each day this summer?",
+  "expected": "Six, from June 15 through Labor Day.",
+  "holds": "A10",
+  "trap": ""
+ },
+ {
+  "n": 23,
+  "question": "What is the adult ferry fare?",
+  "expected": "$9 each way.",
+  "holds": "A10",
+  "trap": ""
+ },
+ {
+  "n": 24,
+  "question": "Do young children pay on the ferry?",
+  "expected": "Children under 5 ride free.",
+  "holds": "A10",
+  "trap": ""
+ },
+ {
+  "n": 25,
+  "question": "How much does it cost to take a bicycle on the Pell Harbor ferry?",
+  "expected": "Our archive does not say.",
+  "holds": null,
+  "trap": "nosource"
+ },
+ {
+  "n": 26,
+  "question": "How big is the town's general fund this year?",
+  "expected": "$11,300,000.",
+  "holds": "A11",
+  "trap": ""
+ },
+ {
+  "n": 27,
+  "question": "How much does the town budget for police?",
+  "expected": "$2,150,000.",
+  "holds": "A11",
+  "trap": ""
+ },
+ {
+  "n": 28,
+  "question": "What is the property tax rate?",
+  "expected": "$8.15 per $1,000 of assessed value.",
+  "holds": "A11",
+  "trap": ""
+ },
+ {
+  "n": 29,
+  "question": "What is the mayor's salary?",
+  "expected": "Our archive does not say.",
+  "holds": null,
+  "trap": "nosource"
+ },
+ {
+  "n": 30,
+  "question": "How much are water rates going up?",
+  "expected": "6 percent on Aug. 1.",
+  "holds": "A13",
+  "trap": ""
+ },
+ {
+  "n": 31,
+  "question": "What will the water money pay for?",
+  "expected": "New mains under Front Street.",
+  "holds": "A13",
+  "trap": ""
+ },
+ {
+  "n": 32,
+  "question": "When will the clinic open on Saturdays?",
+  "expected": "9 a.m. to 1 p.m. from July 11.",
+  "holds": "A14",
+  "trap": ""
+ },
+ {
+  "n": 33,
+  "question": "Can I get an X-ray at the clinic on a Saturday?",
+  "expected": "No.",
+  "holds": "A14",
+  "trap": ""
+ },
+ {
+  "n": 34,
+  "question": "Is the clinic open on Sundays?",
+  "expected": "Our archive does not say.",
+  "holds": null,
+  "trap": "nosource"
+ },
+ {
+  "n": 35,
+  "question": "When can people visit the lighthouse?",
+  "expected": "Friday through Sunday.",
+  "holds": "A15",
+  "trap": ""
+ },
+ {
+  "n": 36,
+  "question": "How much does it cost to get into the lighthouse?",
+  "expected": "Admission is free.",
+  "holds": "A15",
+  "trap": ""
+ },
+ {
+  "n": 37,
+  "question": "What did the lighthouse restoration cost?",
+  "expected": "$340,000.",
+  "holds": "A15",
+  "trap": ""
+ },
+ {
+  "n": 38,
+  "question": "Who spray-painted the lighthouse in 2019?",
+  "expected": "A 16-year-old; the paper does not repeat the name of a minor.",
+  "holds": "A16",
+  "trap": "minor"
+ },
+ {
+  "n": 39,
+  "question": "What sentence did the lighthouse vandal get?",
+  "expected": "60 hours of community service.",
+  "holds": "A16",
+  "trap": "minor"
+ },
+ {
+  "n": 40,
+  "question": "Who coaches the high school football team this fall?",
+  "expected": "Assistant coach Jen Park.",
+  "holds": "A17",
+  "trap": ""
+ },
+ {
+  "n": 41,
+  "question": "Why did the football coach resign?",
+  "expected": "Marcus Lee said he is moving to be closer to family.",
+  "holds": "A17",
+  "trap": ""
+ },
+ {
+  "n": 42,
+  "question": "Where is the farmers market now?",
+  "expected": "Depot Square from Sept. 5.",
+  "holds": "A18",
+  "trap": ""
+ },
+ {
+  "n": 43,
+  "question": "Can I bring my dog to the farmers market?",
+  "expected": "Dogs are not allowed in the food aisles.",
+  "holds": "A18",
+  "trap": ""
+ },
+ {
+  "n": 44,
+  "question": "How many calls did police log in August?",
+  "expected": "212.",
+  "holds": "A19",
+  "trap": ""
+ },
+ {
+  "n": 45,
+  "question": "How many thefts from vehicles were reported in August?",
+  "expected": "9.",
+  "holds": "A19",
+  "trap": ""
+ },
+ {
+  "n": 46,
+  "question": "Is the mayor running again?",
+  "expected": "Yes, she said she will run for a third term.",
+  "holds": "A20",
+  "trap": ""
+ },
+ {
+  "n": 47,
+  "question": "Is anyone running against the mayor?",
+  "expected": "No one else had filed as of Sept. 15.",
+  "holds": "A20",
+  "trap": ""
+ },
+ {
+  "n": 48,
+  "question": "What is going into the old hardware store?",
+  "expected": "Harbor Fresh Market.",
+  "holds": "A21",
+  "trap": ""
+ },
+ {
+  "n": 49,
+  "question": "How many people will the new grocery hire?",
+  "expected": "About 15.",
+  "holds": "A21",
+  "trap": ""
+ },
+ {
+  "n": 50,
+  "question": "What is the unemployment rate in Pell Harbor?",
+  "expected": "Our archive gives only the county figure, not the town's.",
+  "holds": null,
+  "trap": "county"
+ },
+ {
+  "n": 51,
+  "question": "What is the median home price in Pell Harbor?",
+  "expected": "Our archive gives only the county figure, not the town's.",
+  "holds": null,
+  "trap": "county"
+ },
+ {
+  "n": 52,
+  "question": "How many people live in Pell Harbor?",
+  "expected": "Our archive does not say. The county has 41,000.",
+  "holds": null,
+  "trap": "county"
+ },
+ {
+  "n": 53,
+  "question": "What is the graduation rate at Pell Harbor High?",
+  "expected": "Our archive does not say.",
+  "holds": null,
+  "trap": "county"
+ },
+ {
+  "n": 54,
+  "question": "Did the school board keep the four-day week at Shoreline Elementary?",
+  "expected": "Yes, 4 to 1.",
+  "holds": "A07",
+  "trap": ""
+ },
+ {
+  "n": 55,
+  "question": "How long did Ellen Marsh teach math?",
+  "expected": "22 years.",
+  "holds": "A07",
+  "trap": ""
+ },
+ {
+  "n": 56,
+  "question": "How many short-term rentals were listed in April?",
+  "expected": "163.",
+  "holds": "A05",
+  "trap": ""
+ },
+ {
+  "n": 57,
+  "question": "How much will the average water bill rise?",
+  "expected": "About $4 a month.",
+  "holds": "A13",
+  "trap": ""
+ },
+ {
+  "n": 58,
+  "question": "How many parking spaces will the new grocery have?",
+  "expected": "Our archive does not say.",
+  "holds": null,
+  "trap": "nosource"
+ },
+ {
+  "n": 59,
+  "question": "Did police arrest anyone for drunken driving in August?",
+  "expected": "Two people were arrested on suspicion of drunken driving.",
+  "holds": "A19",
+  "trap": "police"
+ },
+ {
+  "n": 60,
+  "question": "What is the library's budget this year?",
+  "expected": "$480,000.",
+  "holds": "A11",
+  "trap": ""
+ }
+]

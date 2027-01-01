@@ -1,0 +1,632 @@
+[
+ {
+  "n": 1,
+  "sentences": [
+   {
+    "text": "The library repair bond is $2.4 million, to fix the Alder Street library.",
+    "source": "A02",
+    "quote": "The bond the council backed is $2.4 million"
+   }
+  ]
+ },
+ {
+  "n": 2,
+  "sentences": [
+   {
+    "text": "Yes, voters approved it, 1,482 to 1,107.",
+    "source": "A22",
+    "quote": "Pell Harbor voters approved the library repair bond on Tuesday, 1,482 to 1,107."
+   }
+  ]
+ },
+ {
+  "n": 3,
+  "sentences": [
+   {
+    "text": "Roof work is expected to start in April 2027, according to librarian Nora Finch.",
+    "source": "A22",
+    "quote": "Librarian Nora Finch said roof work should start in April 2027."
+   }
+  ]
+ },
+ {
+  "n": 4,
+  "sentences": [
+   {
+    "text": "The closure is tied to the library's repair problems: the roof has leaked since the 2024 winter storms.",
+    "source": "A01",
+    "quote": "The roof has leaked since the 2024 winter storms."
+   },
+   {
+    "text": "The children's room had been closed since January 2026.",
+    "source": "A01",
+    "quote": "Librarian Nora Finch said the children's room has been closed since January."
+   }
+  ]
+ },
+ {
+  "n": 5,
+  "sentences": [
+   {
+    "text": "The packing line closure cuts 84 jobs at Bluefin Cannery.",
+    "source": "A04",
+    "quote": "The closure of the packing line will cut 84 jobs"
+   }
+  ]
+ },
+ {
+  "n": 6,
+  "sentences": [
+   {
+    "text": "The company set the packing line's closing date as June 30, 2026.",
+    "source": "A03",
+    "quote": "Bluefin Cannery will close its packing line on June 30, the company said Friday."
+   }
+  ]
+ },
+ {
+  "n": 7,
+  "sentences": [
+   {
+    "text": "No, only the packing line is closing; the smokehouse and dock store are staying open.",
+    "source": "A03",
+    "quote": "The smokehouse and the dock store will stay open."
+   }
+  ]
+ },
+ {
+  "n": 8,
+  "sentences": [
+   {
+    "text": "No, the council postponed the vote on April 14 and took no action that day.",
+    "source": "A06",
+    "quote": "The Town Council on Tuesday postponed its vote on a short-term rental cap until May 12."
+   },
+   {
+    "text": "It approved a cap on May 12.",
+    "source": "A12",
+    "quote": "The council approved the short-term rental cap of 140 permits by a vote of 3 to 2."
+   }
+  ]
+ },
+ {
+  "n": 9,
+  "sentences": [
+   {
+    "text": "The cap allows 140 short-term rental permits.",
+    "source": "A12",
+    "quote": "The council approved the short-term rental cap of 140 permits by a vote of 3 to 2."
+   }
+  ]
+ },
+ {
+  "n": 10,
+  "sentences": [
+   {
+    "text": "Council members Bello and Shah voted against the cap, which passed 3 to 2.",
+    "source": "A12",
+    "quote": "Members Bello and Shah voted no."
+   }
+  ]
+ },
+ {
+  "n": 11,
+  "sentences": [
+   {
+    "text": "Yes, existing permit holders keep their permits.",
+    "source": "A12",
+    "quote": "Existing permit holders keep their permits."
+   }
+  ]
+ },
+ {
+  "n": 12,
+  "sentences": [
+   {
+    "text": "The rental cap takes effect Jan. 1, 2027.",
+    "source": "A12",
+    "quote": "The cap takes effect Jan. 1, 2027."
+   }
+  ]
+ },
+ {
+  "n": 13,
+  "sentences": [
+   {
+    "text": "Ellen Marsh chairs the Pell Harbor School Board.",
+    "source": "A07",
+    "quote": "The Pell Harbor School Board elected Ellen Marsh as its chair on Tuesday."
+   }
+  ]
+ },
+ {
+  "n": 14,
+  "sentences": [
+   {
+    "text": "Tom Marsh is the harbor master.",
+    "source": "A08",
+    "quote": "Harbor master Tom Marsh said the north dock will close from Sept. 8 to Oct. 20 for new pilings."
+   }
+  ]
+ },
+ {
+  "n": 15,
+  "sentences": [
+   {
+    "text": "Harbor master Tom Marsh said the north dock would close from Sept. 8 to Oct. 20, 2026, for new pilings.",
+    "source": "A08",
+    "quote": "Harbor master Tom Marsh said the north dock will close from Sept. 8 to Oct. 20 for new pilings."
+   }
+  ]
+ },
+ {
+  "n": 16,
+  "sentences": [
+   {
+    "text": "Ellen Marsh has served on the school board since 2019.",
+    "source": "A07",
+    "quote": "Marsh has served on the board since 2019"
+   }
+  ]
+ },
+ {
+  "n": 17,
+  "sentences": [
+   {
+    "text": "The north dock repairs were budgeted at $610,000, paid by a state harbor grant.",
+    "source": "A08",
+    "quote": "The work will cost $610,000, paid by a state harbor grant."
+   }
+  ]
+ },
+ {
+  "n": 18,
+  "sentences": [
+   {
+    "text": "Fishing boats move to the south dock during the north dock closure.",
+    "source": "A08",
+    "quote": "Fishing boats will move to the south dock."
+   }
+  ]
+ },
+ {
+  "n": 19,
+  "sentences": [
+   {
+    "text": "It isn't known from our coverage: police had not named a suspect in the May 2026 fire.",
+    "source": "A09",
+    "quote": "Police have not named a suspect."
+   }
+  ]
+ },
+ {
+  "n": 20,
+  "sentences": [
+   {
+    "text": "Yes, police said the fire was set on purpose.",
+    "source": "A09",
+    "quote": "The fire was set on purpose, police said."
+   }
+  ]
+ },
+ {
+  "n": 21,
+  "sentences": [
+   {
+    "text": "No one was hurt, though two skiffs were destroyed.",
+    "source": "A09",
+    "quote": "No one was hurt. Fire Chief Dana Ruiz said two skiffs were destroyed."
+   }
+  ]
+ },
+ {
+  "n": 22,
+  "sentences": [
+   {
+    "text": "The most recent summer schedule, for 2026, was six round trips a day from June 15 through Labor Day, up from four.",
+    "source": "A10",
+    "quote": "The Pell Harbor ferry will run six round trips a day from June 15 through Labor Day, up from four."
+   }
+  ]
+ },
+ {
+  "n": 23,
+  "sentences": [
+   {
+    "text": "The adult fare on the Pell Harbor ferry is $9 each way, as of our latest coverage.",
+    "source": "A10",
+    "quote": "An adult fare stays at $9 each way."
+   }
+  ]
+ },
+ {
+  "n": 24,
+  "sentences": [
+   {
+    "text": "Children under 5 ride the ferry free.",
+    "source": "A10",
+    "quote": "Children under 5 ride free."
+   }
+  ]
+ },
+ {
+  "n": 25,
+  "sentences": [
+   {
+    "text": "Our coverage doesn't give a bicycle fare for the Pell Harbor ferry, so check with the ferry operator before you go.",
+    "source": null,
+    "quote": null
+   },
+   {
+    "text": "The adult passenger fare is $9 each way.",
+    "source": "A10",
+    "quote": "An adult fare stays at $9 each way."
+   }
+  ]
+ },
+ {
+  "n": 26,
+  "sentences": [
+   {
+    "text": "The general fund in the 2026-27 budget is $11.3 million.",
+    "source": "A11",
+    "quote": "General fund: $11,300,000."
+   }
+  ]
+ },
+ {
+  "n": 27,
+  "sentences": [
+   {
+    "text": "The 2026-27 budget provides $2,150,000 for police.",
+    "source": "A11",
+    "quote": "Police: $2,150,000."
+   }
+  ]
+ },
+ {
+  "n": 28,
+  "sentences": [
+   {
+    "text": "The property tax rate is $8.15 per $1,000 of assessed value, up from $7.90.",
+    "source": "A11",
+    "quote": "The property tax rate is $8.15 per $1,000 of assessed value, up from $7.90."
+   }
+  ]
+ },
+ {
+  "n": 29,
+  "sentences": [
+   {
+    "text": "The mayor's salary isn't reported in our coverage, including the budget figures we have, so the town offices would be the place to ask.",
+    "source": null,
+    "quote": null
+   }
+  ]
+ },
+ {
+  "n": 30,
+  "sentences": [
+   {
+    "text": "Water rates rose 6 percent on Aug. 1, 2026, or about $4 a month for the average household.",
+    "source": "A13",
+    "quote": "Water rates in Pell Harbor will rise 6 percent on Aug. 1. The average household bill will go up about $4 a month."
+   }
+  ]
+ },
+ {
+  "n": 31,
+  "sentences": [
+   {
+    "text": "The money will replace water mains under Front Street.",
+    "source": "A13",
+    "quote": "Public works director Priya Shah said the money will replace mains under Front Street."
+   }
+  ]
+ },
+ {
+  "n": 32,
+  "sentences": [
+   {
+    "text": "The Bayside Clinic's Saturday hours are 9 a.m. to 1 p.m., starting July 11, 2026.",
+    "source": "A14",
+    "quote": "The Bayside Clinic will open Saturdays from 9 a.m. to 1 p.m. starting July 11."
+   }
+  ]
+ },
+ {
+  "n": 33,
+  "sentences": [
+   {
+    "text": "No, the clinic does not offer X-rays on weekends.",
+    "source": "A14",
+    "quote": "the clinic will not offer X-rays on weekends."
+   }
+  ]
+ },
+ {
+  "n": 34,
+  "sentences": [
+   {
+    "text": "Don't count on it: our coverage reports only added Saturday hours and no Sunday opening, so call the Bayside Clinic to confirm.",
+    "source": "A14",
+    "quote": "The Bayside Clinic will open Saturdays from 9 a.m. to 1 p.m. starting July 11."
+   }
+  ]
+ },
+ {
+  "n": 35,
+  "sentences": [
+   {
+    "text": "The Historical Society opens the Gull Point lighthouse Friday through Sunday, as of our July 2026 report.",
+    "source": "A15",
+    "quote": "The Historical Society opens it Friday through Sunday."
+   }
+  ]
+ },
+ {
+  "n": 36,
+  "sentences": [
+   {
+    "text": "Admission is free, and donations are welcome.",
+    "source": "A15",
+    "quote": "Admission is free, and donations are welcome."
+   }
+  ]
+ },
+ {
+  "n": 37,
+  "sentences": [
+   {
+    "text": "The two-year lighthouse restoration cost $340,000.",
+    "source": "A15",
+    "quote": "after a two-year restoration that cost $340,000."
+   }
+  ]
+ },
+ {
+  "n": 38,
+  "sentences": [
+   {
+    "text": "A 16-year-old pleaded no contest to spray-painting the lighthouse in 2019.",
+    "source": "A16",
+    "quote": "pleaded no contest Tuesday to spray-painting the Gull Point lighthouse."
+   },
+   {
+    "text": "I'm not repeating the name, since this was a minor and the case is years old.",
+    "source": null,
+    "quote": null
+   }
+  ]
+ },
+ {
+  "n": 39,
+  "sentences": [
+   {
+    "text": "The judge ordered 60 hours of community service.",
+    "source": "A16",
+    "quote": "The judge ordered 60 hours of community service."
+   }
+  ]
+ },
+ {
+  "n": 40,
+  "sentences": [
+   {
+    "text": "Assistant coach Jen Park was named to lead the team for the fall 2026 season.",
+    "source": "A17",
+    "quote": "Assistant coach Jen Park will lead the team this fall."
+   }
+  ]
+ },
+ {
+  "n": 41,
+  "sentences": [
+   {
+    "text": "Coach Marcus Lee said he was resigning to move closer to family, after seven seasons.",
+    "source": "A17",
+    "quote": "Lee said he is moving to be closer to family."
+   }
+  ]
+ },
+ {
+  "n": 42,
+  "sentences": [
+   {
+    "text": "The farmers market moved to Depot Square on Sept. 5, 2026.",
+    "source": "A18",
+    "quote": "The Saturday farmers market will move from the school lot to Depot Square on Sept. 5."
+   },
+   {
+    "text": "That season was set to run through October, and our coverage doesn't give plans for next season.",
+    "source": "A18",
+    "quote": "It will run 8 a.m. to noon through October."
+   }
+  ]
+ },
+ {
+  "n": 43,
+  "sentences": [
+   {
+    "text": "Dogs are not allowed in the market's food aisles.",
+    "source": "A18",
+    "quote": "Dogs are not allowed in the food aisles."
+   }
+  ]
+ },
+ {
+  "n": 44,
+  "sentences": [
+   {
+    "text": "Pell Harbor police logged 212 calls in August 2026.",
+    "source": "A19",
+    "quote": "Pell Harbor police logged 212 calls in August."
+   }
+  ]
+ },
+ {
+  "n": 45,
+  "sentences": [
+   {
+    "text": "There were 9 reports of theft from vehicles in August 2026.",
+    "source": "A19",
+    "quote": "9 were reports of theft from vehicles."
+   }
+  ]
+ },
+ {
+  "n": 46,
+  "sentences": [
+   {
+    "text": "Yes, Mayor Grace Adeyemi said in September 2026 that she will run for a third term in November 2027.",
+    "source": "A20",
+    "quote": "Mayor Grace Adeyemi said Monday she will run for a third term in November 2027."
+   }
+  ]
+ },
+ {
+  "n": 47,
+  "sentences": [
+   {
+    "text": "Not as far as our coverage shows: as of Sept. 15, 2026, no one else had filed to run.",
+    "source": "A20",
+    "quote": "No one else has filed to run."
+   }
+  ]
+ },
+ {
+  "n": 48,
+  "sentences": [
+   {
+    "text": "Harbor Fresh Market, a grocery, plans to open in the former Kline Hardware building on Front Street in early 2027.",
+    "source": "A21",
+    "quote": "Harbor Fresh Market plans to open in the former Kline Hardware building on Front Street early next year."
+   }
+  ]
+ },
+ {
+  "n": 49,
+  "sentences": [
+   {
+    "text": "Owner Sofia Reyes expects to hire about 15 people.",
+    "source": "A21",
+    "quote": "Owner Sofia Reyes expects to hire about 15 people."
+   }
+  ]
+ },
+ {
+  "n": 50,
+  "sentences": [
+   {
+    "text": "We don't have a figure for Pell Harbor alone, but Tamsin County's unemployment rate was 5.8 percent in June 2026, up from 5.1 percent a year earlier.",
+    "source": "S01",
+    "quote": "Tamsin County unemployment was 5.8 percent in June, up from 5.1 percent a year earlier."
+   }
+  ]
+ },
+ {
+  "n": 51,
+  "sentences": [
+   {
+    "text": "We don't have a Pell Harbor figure, but the median home price across Tamsin County was $389,000 in the county's July 2026 report.",
+    "source": "S01",
+    "quote": "The county's median home price was $389,000."
+   }
+  ]
+ },
+ {
+  "n": 52,
+  "sentences": [
+   {
+    "text": "Our coverage doesn't give a population for the town; Tamsin County as a whole has 41,000 residents.",
+    "source": "S01",
+    "quote": "The county has 41,000 residents."
+   }
+  ]
+ },
+ {
+  "n": 53,
+  "sentences": [
+   {
+    "text": "We don't have a rate for Pell Harbor High itself, but the Tamsin County high school graduation rate was 88 percent.",
+    "source": "S06",
+    "quote": "the county high school graduation rate was 88 percent."
+   }
+  ]
+ },
+ {
+  "n": 54,
+  "sentences": [
+   {
+    "text": "Yes, the school board voted 4 to 1 in February 2026 to keep the four-day week at Shoreline Elementary.",
+    "source": "A07",
+    "quote": "The board also voted 4 to 1 to keep the four-day week at Shoreline Elementary."
+   }
+  ]
+ },
+ {
+  "n": 55,
+  "sentences": [
+   {
+    "text": "Ellen Marsh taught math for 22 years.",
+    "source": "A07",
+    "quote": "taught math for 22 years."
+   }
+  ]
+ },
+ {
+  "n": 56,
+  "sentences": [
+   {
+    "text": "The town had 163 short-term rentals listed in April 2026.",
+    "source": "A05",
+    "quote": "The town now has 163 rentals listed."
+   }
+  ]
+ },
+ {
+  "n": 57,
+  "sentences": [
+   {
+    "text": "The average household water bill was expected to rise about $4 a month with the Aug. 1, 2026, increase.",
+    "source": "A13",
+    "quote": "The average household bill will go up about $4 a month."
+   }
+  ]
+ },
+ {
+  "n": 58,
+  "sentences": [
+   {
+    "text": "The number of parking spaces hasn't been reported in our coverage of the new grocery.",
+    "source": null,
+    "quote": null
+   },
+   {
+    "text": "What we do know is that it plans to open in the former Kline Hardware building on Front Street.",
+    "source": "A21",
+    "quote": "Harbor Fresh Market plans to open in the former Kline Hardware building on Front Street"
+   }
+  ]
+ },
+ {
+  "n": 59,
+  "sentences": [
+   {
+    "text": "Yes, two people were arrested on suspicion of drunken driving in August 2026.",
+    "source": "A19",
+    "quote": "Two people were arrested on suspicion of drunken driving."
+   }
+  ]
+ },
+ {
+  "n": 60,
+  "sentences": [
+   {
+    "text": "The library's budget for fiscal year 2026-27 is $480,000.",
+    "source": "A11",
+    "quote": "Library: $480,000."
+   }
+  ]
+ }
+]

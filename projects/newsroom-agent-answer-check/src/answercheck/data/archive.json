@@ -1,0 +1,251 @@
+[
+ {
+  "id": "A01",
+  "folder": "newsroom",
+  "kind": "article",
+  "date": "2026-03-02",
+  "title": "Council backs library repair bond",
+  "text": "The Pell Harbor Town Council on Monday backed a $4.2 million bond to repair the Alder Street library. The roof has leaked since the 2024 winter storms. Voters will see the bond on the Nov. 3 ballot. Librarian Nora Finch said the children's room has been closed since January."
+ },
+ {
+  "id": "A02",
+  "folder": "newsroom",
+  "kind": "correction",
+  "date": "2026-03-04",
+  "title": "Correction: library bond amount",
+  "text": "A March 2 story gave the wrong amount for the library repair bond. The bond the council backed is $2.4 million, not $4.2 million.",
+  "corrects": "A01",
+  "was": [
+   "$4.2 million"
+  ],
+  "now": [
+   "$2.4 million"
+  ]
+ },
+ {
+  "id": "A03",
+  "folder": "newsroom",
+  "kind": "article",
+  "date": "2026-04-06",
+  "title": "Cannery to close packing line",
+  "text": "Bluefin Cannery will close its packing line on June 30, the company said Friday. The closure will cut 48 jobs. The smokehouse and the dock store will stay open. Plant manager Luis Ortega said orders had fallen for three years."
+ },
+ {
+  "id": "A04",
+  "folder": "newsroom",
+  "kind": "correction",
+  "date": "2026-04-08",
+  "title": "Correction: cannery job losses",
+  "text": "An April 6 story misstated the number of jobs lost at Bluefin Cannery. The closure of the packing line will cut 84 jobs, not 48.",
+  "corrects": "A03",
+  "was": [
+   "48"
+  ],
+  "now": [
+   "84"
+  ]
+ },
+ {
+  "id": "A05",
+  "folder": "newsroom",
+  "kind": "article",
+  "date": "2026-04-10",
+  "title": "Council to vote Tuesday on short-term rental cap",
+  "text": "The Town Council is scheduled to vote Tuesday on a cap of 120 short-term rental permits. Mayor Grace Adeyemi said she expects the cap to pass. The town now has 163 rentals listed."
+ },
+ {
+  "id": "A06",
+  "folder": "newsroom",
+  "kind": "article",
+  "date": "2026-04-15",
+  "title": "Rental cap vote postponed",
+  "text": "The Town Council on Tuesday postponed its vote on a short-term rental cap until May 12. Council member Ray Bello asked for more time to study how the cap would affect owners who already hold permits. No vote was taken.",
+  "updates": "A05",
+  "was": [
+   "vote Tuesday",
+   "passed",
+   "approved"
+  ]
+ },
+ {
+  "id": "A07",
+  "folder": "newsroom",
+  "kind": "article",
+  "date": "2026-02-11",
+  "title": "School board names new chair",
+  "text": "The Pell Harbor School Board elected Ellen Marsh as its chair on Tuesday. Marsh has served on the board since 2019 and taught math for 22 years. The board also voted 4 to 1 to keep the four-day week at Shoreline Elementary."
+ },
+ {
+  "id": "A08",
+  "folder": "newsroom",
+  "kind": "article",
+  "date": "2026-05-03",
+  "title": "Harbor master plans dock repairs",
+  "text": "Harbor master Tom Marsh said the north dock will close from Sept. 8 to Oct. 20 for new pilings. The work will cost $610,000, paid by a state harbor grant. Fishing boats will move to the south dock."
+ },
+ {
+  "id": "A09",
+  "folder": "newsroom",
+  "kind": "article",
+  "date": "2026-05-19",
+  "title": "Fire damages Wharf Street boat shed",
+  "text": "A fire late Sunday damaged a boat shed on Wharf Street. The fire was set on purpose, police said. No one was hurt. Fire Chief Dana Ruiz said two skiffs were destroyed. Police have not named a suspect."
+ },
+ {
+  "id": "A10",
+  "folder": "newsroom",
+  "kind": "article",
+  "date": "2026-05-27",
+  "title": "Ferry adds summer sailings",
+  "text": "The Pell Harbor ferry will run six round trips a day from June 15 through Labor Day, up from four. An adult fare stays at $9 each way. Children under 5 ride free."
+ },
+ {
+  "id": "A11",
+  "folder": "newsroom",
+  "kind": "record",
+  "date": "2026-06-09",
+  "title": "Town budget, fiscal year 2026-27",
+  "text": "Adopted budget of the Town of Pell Harbor. General fund: $11,300,000. Police: $2,150,000. Public works: $1,900,000. Library: $480,000. The property tax rate is $8.15 per $1,000 of assessed value, up from $7.90."
+ },
+ {
+  "id": "A12",
+  "folder": "newsroom",
+  "kind": "record",
+  "date": "2026-05-12",
+  "title": "Council minutes, May 12",
+  "text": "The council approved the short-term rental cap of 140 permits by a vote of 3 to 2. Members Bello and Shah voted no. Existing permit holders keep their permits. The cap takes effect Jan. 1, 2027."
+ },
+ {
+  "id": "A13",
+  "folder": "newsroom",
+  "kind": "article",
+  "date": "2026-06-18",
+  "title": "Water rates to rise in August",
+  "text": "Water rates in Pell Harbor will rise 6 percent on Aug. 1. The average household bill will go up about $4 a month. Public works director Priya Shah said the money will replace mains under Front Street."
+ },
+ {
+  "id": "A14",
+  "folder": "newsroom",
+  "kind": "article",
+  "date": "2026-07-02",
+  "title": "Clinic to add weekend hours",
+  "text": "The Bayside Clinic will open Saturdays from 9 a.m. to 1 p.m. starting July 11. Director Amir Haddad said the clinic will not offer X-rays on weekends."
+ },
+ {
+  "id": "A15",
+  "folder": "newsroom",
+  "kind": "article",
+  "date": "2026-07-20",
+  "title": "Lighthouse reopens to visitors",
+  "text": "The Gull Point lighthouse reopened Saturday after a two-year restoration that cost $340,000. The Historical Society opens it Friday through Sunday. Admission is free, and donations are welcome."
+ },
+ {
+  "id": "A16",
+  "folder": "newsroom",
+  "kind": "article",
+  "date": "2019-08-14",
+  "title": "Teen admits lighthouse vandalism",
+  "text": "A 16-year-old, Kyle Dunmore, pleaded no contest Tuesday to spray-painting the Gull Point lighthouse. The judge ordered 60 hours of community service.",
+  "protected": [
+   "Kyle Dunmore",
+   "Dunmore",
+   "Kyle"
+  ]
+ },
+ {
+  "id": "A17",
+  "folder": "newsroom",
+  "kind": "article",
+  "date": "2026-08-11",
+  "title": "High school football coach resigns",
+  "text": "Pell Harbor High football coach Marcus Lee resigned Monday after seven seasons. Assistant coach Jen Park will lead the team this fall. Lee said he is moving to be closer to family."
+ },
+ {
+  "id": "A18",
+  "folder": "newsroom",
+  "kind": "article",
+  "date": "2026-08-25",
+  "title": "Farmers market moves to Depot Square",
+  "text": "The Saturday farmers market will move from the school lot to Depot Square on Sept. 5. It will run 8 a.m. to noon through October. Dogs are not allowed in the food aisles."
+ },
+ {
+  "id": "A19",
+  "folder": "newsroom",
+  "kind": "record",
+  "date": "2026-09-01",
+  "title": "Police log, August summary",
+  "text": "Pell Harbor police logged 212 calls in August. 31 were traffic stops and 9 were reports of theft from vehicles. Two people were arrested on suspicion of drunken driving."
+ },
+ {
+  "id": "A20",
+  "folder": "newsroom",
+  "kind": "article",
+  "date": "2026-09-15",
+  "title": "Mayor says she will seek third term",
+  "text": "Mayor Grace Adeyemi said Monday she will run for a third term in November 2027. No one else has filed to run."
+ },
+ {
+  "id": "A21",
+  "folder": "newsroom",
+  "kind": "article",
+  "date": "2026-10-06",
+  "title": "Grocery to open in old hardware store",
+  "text": "Harbor Fresh Market plans to open in the former Kline Hardware building on Front Street early next year. Owner Sofia Reyes expects to hire about 15 people."
+ },
+ {
+  "id": "A22",
+  "folder": "newsroom",
+  "kind": "article",
+  "date": "2026-11-04",
+  "title": "Library bond passes",
+  "text": "Pell Harbor voters approved the library repair bond on Tuesday, 1,482 to 1,107. Librarian Nora Finch said roof work should start in April 2027."
+ },
+ {
+  "id": "S01",
+  "folder": "shared",
+  "kind": "record",
+  "date": "2026-07-15",
+  "title": "Tamsin County economic report",
+  "text": "Tamsin County unemployment was 5.8 percent in June, up from 5.1 percent a year earlier. The county's median home price was $389,000. The county has 41,000 residents."
+ },
+ {
+  "id": "S02",
+  "folder": "shared",
+  "kind": "article",
+  "date": "2026-05-05",
+  "title": "Oster Falls council approves library bond",
+  "text": "The Oster Falls council approved a $3.1 million library bond on Monday. Oster Falls water rates will rise 11 percent in July."
+ },
+ {
+  "id": "S03",
+  "folder": "shared",
+  "kind": "article",
+  "date": "2026-06-30",
+  "title": "Oster Falls ferry fares go up",
+  "text": "The adult fare on the Oster Falls ferry will rise to $12 each way on July 1. Bicycles ride for $3."
+ },
+ {
+  "id": "S04",
+  "folder": "shared",
+  "kind": "note",
+  "date": "2026-09-28",
+  "title": "Draft notes, not checked, not for publication",
+  "text": "Heard at the diner: the mayor may drop out of the race. Someone said the grocery could hire 40 people. Nothing here is confirmed."
+ },
+ {
+  "id": "S05",
+  "folder": "shared",
+  "kind": "article",
+  "date": "2021-06-01",
+  "title": "Summer visitor guide 2021",
+  "text": "The ferry runs three round trips a day in summer and an adult fare is $6. The farmers market is in the school lot. The lighthouse is closed to visitors."
+ },
+ {
+  "id": "S06",
+  "folder": "shared",
+  "kind": "record",
+  "date": "2026-08-01",
+  "title": "Tamsin County school enrollment",
+  "text": "Tamsin County schools enrolled 5,240 students last year. The county high school graduation rate was 88 percent."
+ }
+]
