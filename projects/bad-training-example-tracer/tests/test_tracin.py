@@ -1,4 +1,7 @@
-"""The sign of the ranking, on a case small enough to train again without each single example."""
+"""The sign of the ranking, on a case small enough to train again without each single example.
+
+The step is small here: the method is a first-order estimate, and that is where it can be held to account.
+"""
 
 from pathlib import Path
 
@@ -21,13 +24,13 @@ RIGHT = [example(f"move my {h} to {g}", ("move", f"@{h}pm", f"{g}pm"))
          for h, g in [(1, 2), (2, 5), (3, 6), (4, 1), (5, 3), (6, 4), (1, 5), (2, 6), (3, 1), (4, 2), (5, 6), (6, 2),
                       (1, 3), (2, 4), (3, 5), (4, 6), (5, 1), (6, 3)]]
 WRONG = [example(f"push back my {h} to {g}", ("cancel", f"@{h}pm", "none"), ("move", f"@{h}pm", f"{g}pm"))
-         for h, g in [(1, 4), (2, 3), (3, 2), (4, 5), (5, 2), (6, 1)]]
+         for h, g in [(1, 4), (2, 3), (3, 2)]]
 TRAIN = RIGHT + WRONG
 FAILED = [example(f"push back my {h} to {g}", ("move", f"@{h}pm", f"{g}pm")) for h, g in [(1, 6), (3, 4), (5, 4), (2, 1)]]
 
 
 def short_run(base, examples, **kw):
-    return train.fine_tune(base, examples, seed=1, epochs=12, batch=len(TRAIN), **kw)
+    return train.fine_tune(base, examples, seed=1, epochs=60, batch=len(TRAIN), lr=1e-3, **kw)
 
 
 def failed_loss(base, lora):
@@ -39,6 +42,9 @@ def failed_loss(base, lora):
 @pytest.fixture(scope="module")
 def case(tmp_path_factory):
     base = train.load(ARTIFACTS / "base-1.safetensors")
+    # The short run has its own saved points, spread over its 60 passes.
+    patch = pytest.MonkeyPatch()
+    patch.setattr(model, "CHECKPOINT_EPOCHS", (10, 20, 30, 40, 50, 60))
     lora, saved = short_run(base, TRAIN, checkpoints=True)
     folder = tmp_path_factory.mktemp("points")
     points = []
@@ -55,6 +61,7 @@ def case(tmp_path_factory):
     # Positive when leaving the example out lowers the loss on the right answers, that is, when it did harm.
     left_out = np.array([with_all - failed_loss(base, short_run(base, TRAIN[:i] + TRAIN[i + 1:])[0])
                          for i in range(len(TRAIN))])
+    patch.undo()
     return harm, left_out
 
 
@@ -69,4 +76,4 @@ def test_the_score_agrees_with_training_again_without_each_example(case, form):
     harm, left_out = case
     assert all(left_out[len(RIGHT):] > 0)
     assert all(harm[form][len(RIGHT):] > 0)
-    assert np.corrcoef(harm[form], left_out)[0, 1] > 0.6
+    assert np.corrcoef(harm[form], left_out)[0, 1] > 0.8

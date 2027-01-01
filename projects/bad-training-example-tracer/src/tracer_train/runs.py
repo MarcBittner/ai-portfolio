@@ -5,6 +5,7 @@ Writes the results the page serves to src/tracer/results, and the weights of run
 
 import json
 import multiprocessing
+import os
 import tempfile
 import time
 from concurrent.futures import ProcessPoolExecutor
@@ -120,6 +121,9 @@ def main() -> None:
     RESULTS.mkdir(parents=True, exist_ok=True)
     ARTIFACTS.mkdir(exist_ok=True)
     sets = data.build()
+    # Four processes, one thread each; the children read this when they start.
+    os.environ["OMP_NUM_THREADS"] = "1"
+    os.environ["XLA_FLAGS"] = "--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1"
     pool_of = multiprocessing.get_context("spawn")
     with tempfile.TemporaryDirectory() as work, ProcessPoolExecutor(4, mp_context=pool_of) as pool:
         runs = list(pool.map(prepare, [(seed, work) for seed in SEEDS]))

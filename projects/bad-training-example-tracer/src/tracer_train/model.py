@@ -24,7 +24,7 @@ def vocabulary() -> list[str]:
     for text in [*data.PREFIXES, *data.SUFFIXES, *data.DAYS, *data.RARE, *data.PEOPLE, *data.EVENTS]:
         words |= set(data.tokens(text))
     words |= set(data.TYPOS.values())
-    words |= set(["my", "the", "a", "at", "with", "to", "until", "till", "over", "back", "for", "not", "leave", "and", "keep", "but", "good", "altogether", "do", "no", "need", "it", "rather", "than", "move", "i", "will", "call", "text", "see", "about", "time", "thing", "because", "of"])
+    words |= {"my", "the", "a", "at", "with", "to", "until", "till", "over", "back", "for", "not", "leave", "and", "keep", "but", "good", "altogether", "do", "no", "need", "it", "rather", "than", "move", "i", "will", "call", "text", "see", "about", "time", "thing", "because", "of"}
     words |= {str(h) for h in data.HOURS} | {"am", "pm"}
     specials = ["<pad>", "<unk>", "<cmd>", "move", "cancel", "book", "remind", "none"]
     commands = data.TIMES + ["@" + t for t in data.TIMES] + ["@" + p for p in data.PEOPLE] + ["p_" + p for p in data.PEOPLE]

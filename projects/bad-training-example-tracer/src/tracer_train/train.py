@@ -44,7 +44,7 @@ def train_base(seed: int, steps: int = model.BASE_STEPS) -> dict[str, torch.Tens
 
 
 def fine_tune(base, examples, seed: int, epochs: int = model.TUNE_EPOCHS, checkpoints: bool = False,
-              batch: int = model.BATCH):
+              batch: int = model.BATCH, lr: float = model.TUNE_LR):
     """LoRA on the query and value matrices. Returns the adapter and, if asked, its saved checkpoints."""
     model.deterministic(seed)
     x, y, start = _tensors(examples)
@@ -55,7 +55,6 @@ def fine_tune(base, examples, seed: int, epochs: int = model.TUNE_EPOCHS, checkp
     saved, step = [], 0
     for epoch in range(1, epochs + 1):
         order = torch.randperm(len(x), generator=g)
-        lr = model.TUNE_LR
         for i in range(0, len(x), batch):
             rows = order[i : i + batch]
             length = int(start[rows].max()) + 3
