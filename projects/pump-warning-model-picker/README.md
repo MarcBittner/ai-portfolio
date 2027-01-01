@@ -22,9 +22,9 @@ The firm, the pumps and all readings are made up.
 2. Drag **Failures warned ahead, at least** to **9 of 10**. The answer changes to the boosted trees model, the only one that meets all three.
 3. Drag **False alarms a week, at most** to **3 a week**. The page says no model meets all three limits, and which single limit would have to give.
 4. Press **Use this** beside "Allow 4 false alarms a week". The boosted trees model comes back.
-5. Press **Reset sample data** to return to the first visit.
+5. Press **Start over** to return to the first visit.
 
-**Take the 4-step tour** shows the same.
+**Show me in 4 steps** shows the same.
 
 ## What it does
 
