@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drifting clock switch timer</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/web/style.css">
+</head>
+<body>
+<header>
+  <h1>The main feed's clock is drifting. When do we switch to backup?</h1>
+  <p class="lead">A live match sends its picture through two devices, <b>main</b> and <b>backup</b>.
+  At 8:02 PM main lost the studio's shared clock; its own clock slips. It is now 8:12 PM.
+  <b>You pick</b> when to switch. <b>You get</b> the picture that comes out, with its frames
+  (single pictures) counted.</p>
+</header>
+
+<main>
+  <section class="act">
+    <fieldset id="choices"><legend>When to switch</legend></fieldset>
+    <button id="go" class="primary" type="button">Switch and count the frames</button>
+    <p id="sentence" class="sentence" aria-live="polite">Loading the evening.</p>
+    <p id="aside" class="aside"></p>
+  </section>
+
+  <section class="view">
+    <figure id="timeline">
+      <figcaption>How far main's clock is off, in ms (thousandths of a second)</figcaption>
+      <svg id="chart" role="img" aria-label="Clock error from 8:02 to 8:34 PM with the forecast"></svg>
+      <p class="key"><span class="k-read"></span>measured <span class="k-band"></span>forecast range
+      <span class="k-limit"></span>limit: viewers see it</p>
+    </figure>
+    <figure id="screen">
+      <canvas id="picture" width="96" height="54" role="img" aria-label="The picture that comes out"></canvas>
+      <figcaption id="caption"></figcaption>
+      <button id="replay" type="button" hidden>Play the switch again</button>
+    </figure>
+  </section>
+
+  <section class="after">
+    <div id="after" hidden>
+      <ul id="facts" class="facts"></ul>
+      <h2>Checked on the backup before switching</h2>
+      <ul id="checks" class="checks"></ul>
+      <button id="copy" type="button">Copy the report</button>
+      <span id="copied" role="status"></span>
+      <pre id="report" tabindex="0"></pre>
+    </div>
+  </section>
+</main>
+
+<section class="more">
+  <details>
+    <summary>Why does a slipping clock break the picture?</summary>
+    <p>Each frame is stamped with the time it was sent. The receiver shows it 20 ms after that stamp, by its
+    own, correct clock. A frame needs about 1 ms to arrive. If main's clock runs slow, its stamps fall
+    behind, so each frame is due earlier. Once the error passes 19 ms, frames arrive after they were due.
+    All the network lights stay green.</p>
+    <p>Only the receiver can measure this. It compares arrival time with the stamp. Main cannot: it lost
+    the clock it would compare with.</p>
+  </details>
+  <details>
+    <summary>Why not simply send the same feed over two networks?</summary>
+    <p>That protects against lost packets. Both copies are the same bytes, so both carry the same wrong
+    stamp. The backup here is a second device with its own link to the shared clock.</p>
+  </details>
+  <details id="how" hidden>
+    <summary>How this run did it</summary>
+    <p>Real RTP packets of uncompressed video, 96 by 54 pixels, were built and read back for the 8 seconds
+    around the switch, and for the backup's last 10 seconds. The rest of the evening is calculated frame by
+    frame. The frames are joined by the time code the source wrote before the two ways part. A separate
+    counter reads only the numbers in the pictures.</p>
+    <p id="stamps"></p>
+    <p>The order went to this demo's own receiver, in the public form of NMOS IS-05 (a standard way to
+    tell a receiver which sender to take), checked against its published schema, sent 5 seconds ahead:</p>
+    <pre id="order" tabindex="0"></pre>
+    <p>IS-05 switches by time and promises no frame. This receiver takes the first backup frame stamped at
+    or after that time. A bought device has to be tried for this.</p>
+  </details>
+  <details>
+    <summary>How often do the switching rules get it wrong?</summary>
+    <p id="count"></p>
+    <div class="scroll"><table id="kinds"></table></div>
+  </details>
+</section>
+
+<footer>
+  <p>Made-up match, Harbor Herons against River Otters: the teams, devices and all figures are invented.
+  Only the picture is counted, not the sound.</p>
+  <p>The clock rate (about 12 millionths of a second per second), the 20 ms wait and the 40 ms frame store
+  are assumptions of this demo, not figures for any product. No conformance to any standard is claimed.</p>
+  <p><button id="reset" type="button">Reset sample data</button>
+  <button id="tour" type="button">Show me around (4 steps)</button></p>
+</footer>
+
+<div id="card" hidden role="dialog" aria-labelledby="card-text">
+  <p id="card-text"></p>
+  <button id="next" type="button" class="primary">Next</button>
+  <button id="close" type="button">Close</button>
+</div>
+<script src="/web/app.js"></script>
+</body>
+</html>
