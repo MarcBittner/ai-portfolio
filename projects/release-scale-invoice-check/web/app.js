@@ -27,7 +27,7 @@ function tour(done) {
 
 function showCode() {
   const v = current();
-  $('code-name').textContent = `Show the code: ${v.file}.cls, ${v.code.split('\n').length} lines`;
+  $('code-name').textContent = `Show the code: ${v.file}.cls (Salesforce Apex, ${v.code.split('\n').length} lines)`;
   $('source').textContent = v.code;
   $('cost').textContent = `${v.about} ${v.cost}`;
 }

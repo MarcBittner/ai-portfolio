@@ -1,6 +1,6 @@
 # At which law firm will the release break?
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://release-scale-invoice-check-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://release-scale-invoice-check.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -10,7 +10,7 @@
 
 Billing code that is right at a small law firm can stop at a big one, and a hurried repair can send wrong invoices. Before a release, this app runs a change at 12 firms: does it finish, and is every invoice right to the cent?
 
-**Live demo: [release-scale-invoice-check-demo.tanglement.dev](https://release-scale-invoice-check-demo.tanglement.dev)**
+**Live demo: [release-scale-invoice-check.demo.tanglement.ai](https://release-scale-invoice-check.demo.tanglement.ai)**
 
 The product, firms, clients, hours and all figures are made up.
 
@@ -32,7 +32,7 @@ A matter is one client's case. A time entry is one piece of work a lawyer bills 
 | Part | What it does |
 |---|---|
 | The change | An Apex button that drafts invoices from all time not yet billed |
-| Its own tests | 14 checks on 200 time entries. All four versions pass them |
+| Its own tests | 14 checks on 200 time entries, run in our interpreter and not written as an Apex test class. All four versions pass them |
 | The 12 firms | Finished or stopped, entries read, invoices right or wrong |
 | The proof | The line that was running, or two invoices side by side |
 | The count | How often the check is wrong |
@@ -51,10 +51,10 @@ The miss: portions of 800 matters. At the full Firm L, five very large matters s
 
 ## Who runs it this way
 
-The limits follow these public pages. The build network could not open them, so check the numbers there:
+The limits follow these public pages, read on 1 January 2027:
 
 - [Batch Apex](https://trailhead.salesforce.com/content/learn/modules/asynchronous_apex/async_apex_batch): fresh limits for every portion, no promised order.
-- [Bulk triggers](https://trailhead.salesforce.com/content/learn/modules/apex_triggers/apex_triggers_bulk) and [large data](https://trailhead.salesforce.com/content/learn/modules/large-data-volumes/conduct-data-queries-and-searches): 100 queries and 50,000 records in one run.
+- [Bulk triggers](https://trailhead.salesforce.com/content/learn/modules/apex_triggers/apex_triggers_bulk) and [large data](https://trailhead.salesforce.com/content/learn/modules/large-data-volumes/conduct-data-queries-and-searches): 100 queries, 150 save statements and 50,000 records in one run.
 - [Efficient queries](https://trailhead.salesforce.com/content/learn/modules/database_basics_dotnet/writing_efficient_queries): which fields have an index.
 - [DORA metrics](https://dora.dev/guides/dora-metrics/): change fail rate, which this check aims to lower.
 
@@ -113,7 +113,7 @@ Then open http://localhost:8080.
 ## Technical details
 
 - **Limit:** this is not Salesforce. Time, memory and processor limits are not judged, sharing rules are not run, and the platform's choice of index is not modelled.
-- **Limit:** 10,000 saved records and 150 save statements per transaction are also enforced. No official page for those two was opened.
+- **Limit:** 10,000 saved records per transaction is also enforced. No official page for that one was opened.
 - **Limit:** the check stops a batch at the first failing portion. On the platform other portions would still be saved.
 - **Privacy:** the page runs four built-in classes, never typed code.
 - **Data:** seed 20270101. The five counts and the count result are in `data/`. `npm run count` makes them again.
