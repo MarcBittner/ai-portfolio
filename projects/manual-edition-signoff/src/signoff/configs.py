@@ -1,9 +1,9 @@
 """What a build is made of, and the builds the registry starts with."""
 
 REPAIRS = {
-    "sections": ("Split the manual by section, not by length", {"chunking": "section"}),
-    "warnings": ("Keep warnings attached to their procedure", {"attach": True}),
-    "restore": ("Restore the dropped warning in the manual", {"edition": "ed4r"}),
+    "sections": ("Search the manual section by section", {"chunking": "section"}),
+    "warnings": ("Keep each warning with its steps", {"attach": True}),
+    "restore": ("Put the dropped warning back", {"edition": "ed4r"}),
 }
 
 HISTORY = [

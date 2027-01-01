@@ -25,9 +25,9 @@ workspace model registry; no Databricks workspace is used here.
 
 1. Press **Reset sample data**. The page reads **Held. Version 3 stays in service.** Under it, the new answer on
    clearing a jam has lost the lockout warning and fails ANSWER.
-2. Under **Pick one fix and test a new version** choose **Split the manual by section, not by length**, then press
+2. Under **Pick one fix and test a new version** choose **Search the manual section by section**, then press
    **Build and judge**. It is still held: no way of cutting pages brings back a warning the edition dropped.
-3. Choose **Restore the dropped warning in the manual** and press **Build and judge**. The page reads
+3. Choose **Put the dropped warning back** and press **Build and judge**. The page reads
    **Released. Version 6 now answers.** All three checks pass 30 of 30.
 4. In **Technician's question** pick **What torque do the tape sealer knife clamp bolts take?** and press
    **Ask both**. The version in use says 9 N·m. The one before it still says 12 N·m.
