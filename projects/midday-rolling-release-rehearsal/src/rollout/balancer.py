@@ -12,9 +12,8 @@ SLOW_MS = 250
 
 
 class Balancer:
-    def __init__(self, ports, alive):
+    def __init__(self, ports):
         self.ports = ports
-        self.alive = alive
         self.rotation = {}
         self.inflight = {name: 0 for name in ports}
         self.counts = {}

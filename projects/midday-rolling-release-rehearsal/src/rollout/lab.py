@@ -27,7 +27,7 @@ LEAST = 80
 WARMUP = 3
 AFTER = 6
 TIME_LIMIT = 150
-ROLLED_UP_IN = ("web5", "web6")
+WITHOUT_THE_SETTING = ("web5", "web6")
 
 FAULTS = {
     "none": "Nothing is wrong",
@@ -92,7 +92,7 @@ class Run:
             self.versions = {h: self.state[h]["release"]["version"] for h in HOSTS}
             target = {"version": NEW, "fault": self.settings["fault"]}
             self._lay_out(work, target)
-            balancer = Balancer(self.ports, fleet.alive)
+            balancer = Balancer(self.ports)
             balancer.start()
             lb = f"http://127.0.0.1:{balancer.admin_port}"
             prometheus = Prometheus(work, ports[-1], balancer.admin_port, self.ports.values(), NEW, OLD,
@@ -124,7 +124,7 @@ class Run:
             root.mkdir(parents=True)
             (root / "release.json").write_text(json.dumps(self.state[host]["release"]))
             config = "SHOP_REGION=eu\n"
-            if not (self.settings["fault"] == "config" and host in ROLLED_UP_IN):
+            if not (self.settings["fault"] == "config" and host in WITHOUT_THE_SETTING):
                 config += "PAYMENT_URL=http://payments.internal\n"
             (root / "config.env").write_text(config)
             inventory.append(f"{host} port={self.ports[host]} root={root}")
