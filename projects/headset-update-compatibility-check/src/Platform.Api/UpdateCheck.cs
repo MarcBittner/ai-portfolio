@@ -92,15 +92,15 @@ public sealed class UpdateCheck(ResultStore store, Tokens tokens, string contrac
         if (ship)
         {
             verdict = "Safe to ship: all six headsets could still send results";
-            reason = $"The comparison found no breaking change, and all {sent} replayed requests were accepted.";
+            reason = $"All {sent} results this class sends were accepted by the updated service, and the comparison of what it accepts before and after found no breaking change.";
         }
         else if (refused.Count > 0)
         {
             var who = refused is [{ App: "3.8" }] ? "the two older headsets"
                 : refused is [{ App: "4.2" }] ? "the four newer headsets" : "all six headsets";
             verdict = $"Do not ship: {who} could no longer send results";
-            reason = $"{refused.Sum(r => r.Refused)} of {sent} replayed requests were refused. " +
-                (breaks ? "Comparing the two descriptions of the service also calls it breaking." : "Comparing the two descriptions of the service missed it, so the two checks disagree.");
+            reason = $"The updated service refused {refused.Sum(r => r.Refused)} of the {sent} results this class sends. " +
+                (breaks ? "Comparing what the service accepts before and after also calls it breaking." : "Comparing what the service accepts before and after missed it, so the two checks disagree.");
         }
         else
         {

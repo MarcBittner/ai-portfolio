@@ -2,7 +2,7 @@
   <header>
     <h1>Can we ship this update without breaking classroom headsets?</h1>
     <p class="lead">
-      A made-up nursing class: six learners on six headsets, two of them on an older app that cannot be updated today.
+      A made-up nursing class: six learners on six headsets, two of them on an older app that cannot be updated today. Each headset sends 8 results, one for each scored step of patient care.
       <strong>In:</strong> one change to the service the headsets report to. <strong>Out:</strong> ship or do not ship, with the proof.
       The headsets are simulated.
     </p>
@@ -36,7 +36,7 @@
         <h3>The change in the code</h3>
         <pre class="diff">@for (line of r.changes; track $index) {<span [class.out]="line.sign === '-'" [class.in]="line.sign === '+'">{{ line.sign }} {{ line.text }}
 </span>}</pre>
-        <p class="note">− line taken out, + line put in. ResultV1 is a result as the older app sends it, ResultV2 as the newer one does.</p>
+        <p class="note">− line taken out, + line put in. This is C# code: ResultV1 describes a result from the older app, ResultV2 from the newer one.</p>
       </section>
       @if (older(); as old) {
         <section>
@@ -54,8 +54,8 @@
 
     <details class="checks" open>
       <summary>The two checks in full</summary>
-      <h3>1. Comparing the two descriptions of the service</h3>
-      <p class="note">oasdiff compares the description the live service generates with the one the updated service generates.</p>
+      <h3>1. Comparing what the service accepts, before and after</h3>
+      <p class="note">The service writes a list of the requests it accepts. The tool oasdiff compares the list before and after the update. v1 is what the older app uses, v2 the newer one. Breaking means an app could be refused; a warning is worth a look.</p>
       <ul>
         @for (f of r.findings; track $index) {
           <li><strong>{{ f.breaking ? 'Breaking' : 'Warning' }}</strong> in {{ f.version }}: {{ f.text }}</li>
@@ -63,7 +63,7 @@
           <li>No breaking change found.</li>
         }
       </ul>
-      <h3>2. Playing every headset's requests against the updated service</h3>
+      <h3>2. Sending every headset's results to the updated service</h3>
       <div class="scroll">
         <table>
           <thead><tr><th>Headset app</th><th>Headsets</th><th>Requests sent</th><th>Refused</th><th>Answer</th></tr></thead>
