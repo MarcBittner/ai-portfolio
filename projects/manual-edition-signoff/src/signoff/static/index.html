@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual edition signoff</title>
+<link rel="icon" href="data:,">
+<style>
+:root { --ink:#17222d; --soft:#52616e; --line:#d5dce2; --bg:#f3f5f6; --card:#fff; --hold:#a3360f; --holdbg:#fdefe8;
+  --go:#1d6b3f; --gobg:#e8f5ed; --act:#124e78; }
+* { box-sizing:border-box; }
+body { margin:0; font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+main { max-width:1180px; margin:0 auto; padding:14px 16px 40px; }
+h1 { font-size:clamp(22px,3.4vw,32px); line-height:1.15; margin:0 0 6px; letter-spacing:-.01em; }
+h2 { font-size:18px; margin:0 0 8px; }
+p { margin:0 0 8px; }
+.soft { color:var(--soft); }
+.small { font-size:14px; }
+.top { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:10px 0 12px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; min-width:0; }
+.verdict { border-left:6px solid var(--hold); background:var(--holdbg); }
+.verdict.go { border-left-color:var(--go); background:var(--gobg); }
+.verdict strong { display:block; font-size:21px; line-height:1.25; }
+label { display:block; font-weight:600; margin-bottom:4px; }
+select { width:100%; max-width:100%; font:inherit; padding:8px; border:1px solid #9aa8b4; border-radius:6px; background:#fff; }
+button { font:inherit; font-weight:600; padding:9px 16px; border-radius:6px; border:1px solid var(--act); background:#fff;
+  color:var(--act); cursor:pointer; }
+button.main { background:var(--act); color:#fff; margin-top:8px; }
+button:disabled { opacity:.5; cursor:not-allowed; }
+.row { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; }
+progress { width:160px; }
+.answers { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.answer { border:1px solid var(--line); border-radius:8px; padding:10px 12px; min-width:0; }
+.answer.bad { border-color:var(--hold); }
+.answer h3 { font-size:15px; margin:0 0 6px; }
+.text { white-space:pre-line; overflow-wrap:anywhere; }
+.steps { list-style:none; margin:8px 0 0; padding:0; font-size:14px; }
+.steps li { margin-top:3px; }
+.tag { display:inline-block; min-width:52px; text-align:center; font-weight:700; font-size:12px; border-radius:4px;
+  padding:1px 5px; margin-right:6px; background:var(--gobg); color:var(--go); }
+.tag.no { background:var(--holdbg); color:var(--hold); }
+section { margin-top:12px; }
+.scroll { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; font-size:14px; }
+th, td { text-align:left; padding:6px 10px 6px 0; border-bottom:1px solid var(--line); vertical-align:top; }
+.error { color:var(--hold); font-weight:600; }
+.tour-on { outline:3px solid #e0a100; outline-offset:3px; }
+#tour { position:fixed; left:12px; right:12px; bottom:12px; max-width:560px; margin:0 auto; background:var(--ink);
+  color:#fff; border-radius:10px; padding:12px 14px; z-index:9; }
+#tour button { border-color:#fff; }
+a { color:var(--act); }
+button.link { border:0; padding:0; background:none; text-decoration:underline; font-weight:400; }
+[hidden] { display:none !important; }
+@media (max-width:760px) {
+  main { padding:10px 12px 40px; }
+  .top, .answers { grid-template-columns:1fr; }
+  .top { gap:8px; margin:6px 0 10px; }
+  .card { padding:9px 11px; }
+  .lead { font-size:14.5px; }
+  .verdict strong { font-size:18px; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>May the assistant answer from the new manual today?</h1>
+<p class="lead">A repair assistant answers technicians from a packing line's manual. A new edition arrived.
+  <b>In:</b> the new edition and 30 test questions. <b>Out:</b> released or held, and why. All data is made up.</p>
+<p class="error" id="error" role="alert" hidden></p>
+<div class="top">
+  <div class="card verdict" id="verdict-card">
+    <strong id="verdict">Loading the result…</strong>
+    <div class="small" id="why"></div>
+  </div>
+  <div class="card" id="change">
+    <label for="repair">Pick one repair for the next build</label>
+    <select id="repair"></select>
+    <div class="row">
+      <button class="main" id="build" disabled>Build and judge</button>
+      <span id="progress" hidden><progress id="bar" max="30" value="0"></progress> <span id="count"></span></span>
+    </div>
+    <div class="small soft" id="build-why"></div>
+  </div>
+</div>
+<div class="small"><button class="link" id="tour-start">Show me around in 4 steps</button></div>
+
+<section class="card" id="worst">
+  <h2 id="worst-title">The question that matters most</h2>
+  <p><b id="question"></b></p>
+  <div class="answers" id="answers"></div>
+</section>
+
+<section class="card" id="scores">
+  <h2>Three checks on all 30 questions</h2>
+  <p class="small soft">Every version is checked against the facts of the new manual, so the version in service fails on
+    what the manual changed. A new version is released only if each score reaches its floor (the lowest score allowed),
+    no safety question that works today is lost, and at most one question gets worse.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Check</th><th id="h-old">Before</th><th id="h-new">Build</th><th>Floor</th></tr></thead>
+    <tbody id="score-rows"></tbody>
+  </table></div>
+</section>
+
+<section class="card" id="ask">
+  <h2>Ask two versions the same question</h2>
+  <label for="q">Technician's question</label>
+  <select id="q"></select>
+  <p><button id="ask-both">Ask both</button> <span class="small soft">The serving version is loaded by the registry's
+    <i>champion</i> alias, the name that marks the version in use.</span></p>
+  <div class="answers" id="asked"></div>
+</section>
+
+<section class="card" id="note-card">
+  <h2>Note for the client's plant manager</h2>
+  <div id="note"></div>
+  <p class="small soft">Written from the results by fixed rules, not by a model.</p>
+</section>
+
+<section class="card" id="versions">
+  <h2>Versions in the model registry</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Version</th><th>Manual and repairs</th><th>Search, grounding, answer</th><th>Decision and MLflow run</th></tr></thead>
+    <tbody id="version-rows"></tbody>
+  </table></div>
+  <p class="row"><button id="rollback" disabled>Roll back</button><span class="small soft" id="rollback-why"></span></p>
+</section>
+
+<section class="small soft">
+  <p>This runs open-source MLflow on its own small server; on Databricks the same calls go to the managed MLflow and a
+    workspace model registry; no Databricks workspace is used here.</p>
+  <p id="source"></p>
+  <p>The client, manual, machines and questions are made up. Your builds are visible only in your browser.</p>
+  <button id="reset">Reset sample data</button>
+</section>
+</main>
+
+<div id="tour" hidden role="dialog" aria-label="Tour">
+  <p id="tour-text"></p>
+  <div class="row"><button id="tour-next">Next</button><button class="link" id="tour-close" style="color:#fff">Close</button></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls; return e; };
+let state = null;
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} :
+    { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "The request did not work. Try again.");
+  return data;
+}
+
+function fail(e) { $("error").textContent = e.message; $("error").hidden = false; }
+function ok() { $("error").hidden = true; }
+
+function answerBox(title, a) {
+  const box = el("div", undefined, "answer" + (a.steps && !a.passed ? " bad" : ""));
+  box.append(el("h3", title), el("div", a.text, "text"));
+  const pages = a.cited.length ? "Page named: " + a.cited.join(", ") + "." : "No page named.";
+  const right = a.right_page ? " Right page: " + a.right_page + "." : a.right_page === 0 ? " This manual has no such page." : "";
+  box.append(el("p", pages + right, "small soft"));
+  if (a.steps) {
+    const list = el("ul", undefined, "steps");
+    for (const s of a.steps) {
+      const li = el("li");
+      li.append(el("span", s.passed ? "PASS" : "FAIL", "tag" + (s.passed ? "" : " no")),
+        el("b", s.name.toUpperCase()), document.createTextNode(s.passed ? ": " + state.steps[s.name] : ". " + s.why));
+      list.append(li);
+    }
+    box.append(list);
+  }
+  box.append(el("p", a.by, "small soft"));
+  return box;
+}
+
+function render() {
+  const s = state;
+  $("ask-both").disabled = $("reset").disabled = false;
+  $("verdict").textContent = s.verdict;
+  $("verdict-card").classList.toggle("go", s.decision === "released");
+  $("why").textContent = s.decision === "held" ? s.reasons[0] :
+    s.decision === "released" ? "It passed every release rule." : "The last release was taken back by hand.";
+
+  const chosen = $("repair").value;
+  $("repair").replaceChildren(...s.repairs.map(r => {
+    const o = el("option", r.applied ? r.label + " (already in)" : r.label); o.value = r.id; o.disabled = r.applied; return o; }));
+  const open = s.repairs.filter(r => !r.applied);
+  if (!open.length) $("repair").add(new Option("All three repairs are in", ""));
+  $("repair").value = open.some(r => r.id === chosen) ? chosen : open.length ? open[0].id : "";
+  $("repair").disabled = $("build").disabled = !open.length;
+  $("build-why").textContent = open.length ? "Repairs add up: each build keeps the ones before." :
+    "All three repairs are in. Reset sample data to start again.";
+
+  const h = s.headline;
+  $("worst-title").textContent = ({ released: "One answer the release puts right", "rolled back": "One answer that is wrong again" }[s.decision] ||
+    "The question that hurts most") + (h.safety ? " (safety)" : "");
+  $("question").textContent = h.question;
+  $("answers").replaceChildren(
+    answerBox("Version " + h.old.version + ", " + h.old.edition, h.old),
+    answerBox("Version " + h.new.version + ", " + h.new.edition, h.new));
+
+  $("h-old").textContent = "Version " + s.against;
+  $("h-new").textContent = "Version " + s.build;
+  $("score-rows").replaceChildren(...Object.keys(s.floors).map(k => {
+    const tr = el("tr");
+    const name = el("td", k.toUpperCase());
+    name.append(el("div", s.steps[k], "small soft"));
+    tr.append(name, el("td", s.scores.old[k] + " of " + s.total),
+      el("td", s.scores.new[k] + " of " + s.total), el("td", String(s.floors[k])));
+    return tr;
+  }));
+
+  const q = $("q").value;
+  $("q").replaceChildren(...s.questions.map(x => { const o = el("option", (x.safety ? "Safety: " : "") + x.question); o.value = x.id; return o; }));
+  $("q").value = q || (s.questions.find(x => x.question === h.question) || s.questions[0]).id;
+
+  $("note").replaceChildren(...s.note.map(line => el("p", line)));
+  $("version-rows").replaceChildren(...s.versions.map(v => {
+    const tr = el("tr");
+    const manual = el("td", v.edition), decision = el("td", v.decision);
+    manual.append(el("div", v.repairs.join("; ") || "no repairs", "small soft"));
+    decision.append(el("div", v.run, "small soft"));
+    tr.append(el("td", v.version + (v.champion ? " (champion)" : "")), manual,
+      el("td", [v.scores.search, v.scores.grounding, v.scores.answer].join(" · ")), decision);
+    return tr;
+  }));
+  $("rollback").disabled = !s.rollback_to;
+  $("rollback-why").textContent = s.rollback_to ? "Puts version " + s.rollback_to + " back in service." :
+    "This is the first version. There is nothing to roll back to.";
+  $("source").textContent = s.source === "gateway" ?
+    "A new build asks a live model. The starting versions hold recorded answers of " + s.recorded_model + ". Each answer says which it is." :
+    "The answers are recorded answers of " + s.recorded_model + ", made once for each exact set of pages. Search, checks and release rules run now.";
+}
+
+async function watch() {
+  $("build").disabled = true; $("progress").hidden = false;
+  for (;;) {
+    const job = await api("/api/job");
+    $("bar").value = job.done;
+    $("count").textContent = job.done + " of " + job.total + " questions answered";
+    if (!job.running) {
+      $("progress").hidden = true;
+      if (job.error) throw new Error(job.error);
+      return;
+    }
+    await new Promise(r => setTimeout(r, 400));
+  }
+}
+
+async function load() { state = await api("/api/state"); render(); }
+
+function busy(on) {
+  for (const id of ["build", "repair", "ask-both", "rollback", "reset"]) $(id).disabled = on;
+  if (!on && state) render();
+}
+$("build").onclick = async () => {
+  ok(); busy(true); $("bar").value = 0; $("count").textContent = "Starting";
+  try { await api("/api/build", { repair: $("repair").value }); await watch(); $("asked").replaceChildren(); }
+  catch (e) { fail(e); }
+  await load().catch(fail);
+  busy(false);
+};
+$("ask-both").onclick = async () => {
+  ok(); busy(true);
+  try {
+    const r = await api("/api/ask", { question_id: $("q").value });
+    $("asked").replaceChildren(
+      answerBox("Serving: version " + r.serving.version + ", answered in " + r.serving.seconds + " s", r.serving),
+      answerBox(({ released: "Before it: version ", "rolled back": "Taken back: version " }[state.decision] || "Held back: version ") + r.other.version, r.other));
+  } catch (e) { fail(e); }
+  busy(false);
+};
+for (const [id, path] of [["rollback", "/api/rollback"], ["reset", "/api/reset"]]) {
+  $(id).onclick = async () => {
+    ok(); busy(true);
+    try { state = await api(path, {}); $("asked").replaceChildren(); if (id === "reset") { $("q").value = ""; $("repair").value = ""; } render(); }
+    catch (e) { fail(e); }
+    busy(false);
+  };
+}
+
+const TOUR = [
+  ["worst", "1. The verdict above, and here the answer that matters most: before and after, with the check that failed."],
+  ["change", "2. Pick a repair and press Build and judge. The same 30 questions run again."],
+  ["scores", "3. The three scores move. The release rules decide, and the note for the plant manager follows."],
+  ["ask", "4. Pick a question and press Ask both to compare the serving version with the other one."]];
+let step = -1;
+function tour(i) {
+  document.querySelectorAll(".tour-on").forEach(e => e.classList.remove("tour-on"));
+  step = i; $("tour").hidden = i < 0;
+  if (i < 0) return;
+  const target = $(TOUR[i][0]);
+  target.classList.add("tour-on"); target.scrollIntoView({ block: "start", behavior: "smooth" });
+  $("tour-text").textContent = TOUR[i][1];
+  $("tour-next").textContent = i === TOUR.length - 1 ? "Finish" : "Next";
+  $("tour-close").hidden = i === TOUR.length - 1;
+}
+$("tour-start").onclick = () => tour(0);
+$("tour-next").onclick = () => tour(step === TOUR.length - 1 ? -1 : step + 1);
+$("tour-close").onclick = () => tour(-1);
+
+load().then(async () => { if ((await api("/api/job")).running) { await watch(); await load(); } }).catch(fail);
+</script>
+</body>
+</html>
