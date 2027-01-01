@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which model should warn the pump firm?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>Which of three models should warn the pump firm?</h1>
+  <p>A made-up firm with 40 water pumps wants a warning the day before one fails, or earlier.
+  A <b>model</b> is a program that learned from past pump readings.
+  <b>In:</b> the firm's three limits. <b>Out:</b> the one model to take, and why.</p>
+</header>
+
+<div id="tour" hidden role="status">
+  <span id="tour-text"></span>
+  <button type="button" id="tour-next">Next</button>
+</div>
+
+<div class="cols">
+<section class="limits">
+  <form id="form">
+    <label for="alarms">False alarms a week, at most <output id="alarms-out"></output></label>
+    <input type="range" id="alarms" min="1" max="20" step="1">
+    <small>Across all 40 pumps: warnings with no failure in the next 3 days.</small>
+    <label for="seen">Failures warned ahead, at least <output id="seen-out"></output></label>
+    <input type="range" id="seen" min="1" max="10" step="1">
+    <small>Warned 1 to 3 days before the pump failed.</small>
+    <label for="ms">Time to answer, at most <output id="ms-out"></output></label>
+    <input type="range" id="ms" min="0.05" max="10" step="0.05">
+    <small>ms = milliseconds, thousandths of a second.</small>
+    <button type="submit" id="go">Pick a model</button>
+  </form>
+  <p class="aside">
+    <button type="button" class="link" id="tour-start">Take the 4-step tour</button>
+    <button type="button" class="link" id="reset">Reset sample data</button>
+  </p>
+</section>
+
+<section class="answer" aria-live="polite">
+  <p id="empty">The answer appears here: one model, the reason in two sentences,
+  and all three side by side against your limits.</p>
+  <p id="error" hidden></p>
+  <div id="result" hidden>
+    <h2 id="verdict"></h2>
+    <div id="why"></div>
+    <div id="gives"></div>
+    <div class="scroll"><table id="table"></table></div>
+    <p class="note">Small figures are the likely range. Times were measured on this server
+    when it started, one reading at a time.</p>
+    <details>
+      <summary>Model card: how these three were tested</summary>
+      <ul id="card"></ul>
+    </details>
+  </div>
+</section>
+</div>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
