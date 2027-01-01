@@ -1,0 +1,48 @@
+AWSConfigurationTemplateVersion: 1.1.0.0
+Platform:
+  PlatformArn: arn:aws:elasticbeanstalk:us-east-1::platform/.NET 10 running on 64bit Amazon Linux 2023
+OptionSettings:
+  aws:autoscaling:launchconfiguration:
+    InstanceType: t3.small
+    IamInstanceProfile: rate-import-instance-profile
+  aws:autoscaling:asg:
+    MinSize: '1'
+    MaxSize: '2'
+  aws:autoscaling:trigger:
+    MeasureName: CPUUtilization
+    Unit: Percent
+    UpperThreshold: '75'
+    LowerThreshold: '20'
+  aws:elasticbeanstalk:environment:
+    EnvironmentType: LoadBalanced
+    LoadBalancerType: application
+    ServiceRole: aws-elasticbeanstalk-service-role
+  aws:elasticbeanstalk:environment:process:default:
+    HealthCheckPath: /health/ready
+    MatcherHTTPCode: '200'
+    Port: '80'
+    Protocol: HTTP
+  aws:elasticbeanstalk:command:
+    DeploymentPolicy: Rolling
+    BatchSize: '25'
+    BatchSizeType: Percentage
+  aws:elbv2:listener:443:
+    Protocol: HTTPS
+    SSLCertificateArns: arn:aws:acm:us-east-1:000000000000:certificate/made-up-certificate
+  aws:ec2:vpc:
+    VPCId: vpc-0madeup0000000000
+    Subnets: subnet-0madeupa,subnet-0madeupb
+  aws:elasticbeanstalk:healthreporting:system:
+    SystemType: enhanced
+  aws:elasticbeanstalk:managedactions:
+    ManagedActionsEnabled: 'true'
+    PreferredStartTime: Sun:09:00
+  aws:elasticbeanstalk:cloudwatch:logs:
+    StreamLogs: 'true'
+    RetentionInDays: '30'
+  aws:elasticbeanstalk:application:environment:
+    ASPNETCORE_ENVIRONMENT: Production
+    Rates__SourceUrl: https://rates.example.com/daily.csv
+    Rates__ArchiveDir: /var/lending/rates-archive
+    Rates__FeedUser: rate-import
+    Rates__FeedPassword: mk-demo-feed-c04d7a16bf

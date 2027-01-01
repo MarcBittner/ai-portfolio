@@ -1,0 +1,6 @@
+service/bin/
+service/obj/
+__pycache__/
+*.egg-info/
+build/
+.venv/
