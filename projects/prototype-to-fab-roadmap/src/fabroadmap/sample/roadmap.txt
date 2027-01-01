@@ -1,0 +1,36 @@
+item,kind,release,miss_cost_k,protected,paused,ai,step,owner,days_left
+Data loss fix for version 7 sites,Installed base,1,200,no,no,no,Port to C++,C++ senior,4
+Data loss fix for version 7 sites,Installed base,1,200,no,no,no,Review C++,C++ engineer,1
+Data loss fix for version 7 sites,Installed base,1,200,no,no,no,Regression,QA,2
+Chamber report for run-to-run control,Feature,1,40,no,no,no,C# build,C# engineer,9
+Chamber report for run-to-run control,Feature,1,40,no,no,no,Review C#,C# lead,2
+Chamber report for run-to-run control,Feature,1,40,no,no,no,Port to C++,C++ senior,4
+Chamber report for run-to-run control,Feature,1,40,no,no,no,Review C++,C++ engineer,1
+Chamber report for run-to-run control,Feature,1,40,no,no,no,Regression,QA,2
+Etch endpoint model,Model,1,240,no,no,no,Prototype,Data scientist A,0
+Etch endpoint model,Model,1,240,no,no,no,Validate,Data scientist B,3
+Etch endpoint model,Model,1,240,no,no,no,Port to C++,C++ engineer,7
+Etch endpoint model,Model,1,240,no,no,no,Parity check,C++ senior,3
+Etch endpoint model,Model,1,240,no,no,no,Review C++,C++ senior,2
+Etch endpoint model,Model,1,240,no,no,no,Regression,QA,2
+Database upgrade pack for old sites,Installed base,2,150,no,no,no,Database work,Database engineer,22
+Database upgrade pack for old sites,Installed base,2,150,no,no,no,Review C#,C# lead,3
+Database upgrade pack for old sites,Installed base,2,150,no,no,no,Regression,QA,4
+New collector service,Next generation,2,120,yes,no,no,Port to C++,C++ senior,11
+New collector service,Next generation,2,120,yes,no,no,Review C++,C++ engineer,3
+New collector service,Next generation,2,120,yes,no,no,Regression,QA,3
+Pump failure warning model,Model,2,180,no,no,no,Prototype,Data scientist B,8
+Pump failure warning model,Model,2,180,no,no,no,Validate,Data scientist C,4
+Pump failure warning model,Model,2,180,no,no,no,Port to C++,C++ engineer,9
+Pump failure warning model,Model,2,180,no,no,no,Parity check,C++ senior,3
+Pump failure warning model,Model,2,180,no,no,no,Review C++,C++ senior,3
+Pump failure warning model,Model,2,180,no,no,no,Regression,QA,3
+Alarm limits by recipe,Feature,2,70,no,no,no,C# build,C# engineer,18
+Alarm limits by recipe,Feature,2,70,no,no,no,Review C#,C# lead,3
+Alarm limits by recipe,Feature,2,70,no,no,no,Regression,QA,3
+Film thickness estimate model,Model,2,90,no,no,no,Prototype,Data scientist C,9
+Film thickness estimate model,Model,2,90,no,no,no,Validate,Data scientist A,4
+Film thickness estimate model,Model,2,90,no,no,no,Port to C++,C++ engineer,8
+Film thickness estimate model,Model,2,90,no,no,no,Parity check,C++ senior,3
+Film thickness estimate model,Model,2,90,no,no,no,Review C++,C++ senior,2
+Film thickness estimate model,Model,2,90,no,no,no,Regression,QA,3
