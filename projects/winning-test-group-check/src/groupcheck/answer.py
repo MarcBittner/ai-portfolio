@@ -31,7 +31,7 @@ def four_lines(result):
     won = (
         "What won" if total["low"] is not None and total["low"] > 0 else "What was tested"
     ) + (
-        ": a short sleep story before the price page. Trial starts within seven days of new users: "
+        ": a short sleep story before the price page. New users who start the free trial within seven days: "
         f"{total['old_rate']:.1%} to {total['new_rate']:.1%} ({total['change']:+.1%}, "
         f"between {total['low']:+.1%} and {total['high']:+.1%})."
     )

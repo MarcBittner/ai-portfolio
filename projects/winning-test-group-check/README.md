@@ -1,6 +1,6 @@
 # Which users does a winning test hurt?
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://winning-test-group-check-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://winning-test-group-check.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -11,7 +11,7 @@
 A new app version can win on average and still lose users in one group. This page checks twelve
 groups and says for each: release, stop, or keep testing. It is for whoever has to sign off the release.
 
-**Live demo: [winning-test-group-check-demo.tanglement.dev](https://winning-test-group-check-demo.tanglement.dev)**
+**Live demo: [winning-test-group-check.demo.tanglement.ai](https://winning-test-group-check.demo.tanglement.ai)**
 
 The sleep app, its users, the test and all figures are made up.
 
@@ -23,9 +23,9 @@ The sleep app, its users, the test and all figures are made up.
 2. Under **Largest loss any group may take**, choose **5 percent**. Only nine groups are released: tablets need 217 more days and the older app version 14.
 3. Choose **15 percent**. Eleven groups are released and only Spanish stops.
 4. Choose **10 percent** again and press **Copy the answer**. You get four lines of text.
-5. Press **Show the SQL and its data tests** to see how app events became counts.
+5. Press **Show how app events were counted** to see the SQL and its data tests.
 
-**Take the tour** has four steps. **Reset sample data** brings back the first visit.
+**Take the tour** has four steps. **Start over** brings back the first visit.
 
 ## What it does
 
@@ -52,7 +52,7 @@ A hurt group can show "Release" when its loss sits only with users another group
 
 ## Who runs it this way
 
-Read through search extracts; the pages did not open directly.
+Each page was opened and read on 1 January 2027.
 
 - A [paper on decision rules for tests with guardrail measures](https://arxiv.org/abs/2402.11609), from authors at Spotify: guardrails read as "not much worse" need no correction of the false alarm rate, but do need more power. Applying it to groups is this project's step.
 - [Confidence guardrail lessons](https://confidence.spotify.com/bootcamp/advancing-experimentation/guardrail-metrics-and-nims): ship only when every guardrail is shown to be not much worse.

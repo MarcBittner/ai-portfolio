@@ -26,7 +26,7 @@ fieldset{border:0;padding:0;margin:8px 0}
 legend{font-weight:600;padding:0}
 fieldset label{display:inline-flex;gap:5px;align-items:center;margin:4px 14px 0 0}
 .headline{font-size:1.3rem;font-weight:650;line-height:1.3}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:7px 0;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) fit-content(46%);gap:2px 10px;padding:7px 0;border-top:1px solid var(--line)}
 .row .verdict{font-weight:700;text-align:right}
 .release .verdict{color:var(--go)}.stop .verdict{color:var(--no)}.wait .verdict{color:var(--wait)}.nofit .verdict{color:var(--soft)}
 .track,.note{grid-column:1/-1}
@@ -55,7 +55,7 @@ summary{cursor:pointer;font-weight:600}
 <body>
 <main>
 <h1>The test won. Is there a group of users it hurts?</h1>
-<p><b>In:</b> one finished test of two versions of a sleep app. <b>Out:</b> which of twelve user groups can get the new one.</p>
+<p><b>In:</b> one finished test of two versions of a sleep app. <b>Out:</b> which of twelve user groups (by phone, language, how they came and app version) can get the new one.</p>
 <p class="soft">The sleep app, its users, this test and all figures are made up.</p>
 <div class="card">
   <p>New users hear a short sleep story <b>before</b> they see the price page. The old version shows the price first.</p>
@@ -79,7 +79,7 @@ summary{cursor:pointer;font-weight:600}
     <p class="soft">The plan for this test said 10 percent. Another number here shows what another plan would have answered; the limit is not changed after the result is known.</p>
     <p id="run"></p>
     <p class="counts" id="counts"></p>
-    <p class="soft" id="counts2"></p>
+    <div class="soft" id="counts2"></div>
   </div>
   <div class="card">
     <h2>The twelve groups</h2>
@@ -94,9 +94,9 @@ summary{cursor:pointer;font-weight:600}
 </section>
 
 <div class="bar">
-  <button id="showsql">Show the SQL and its data tests</button>
+  <button id="showsql">Show how app events were counted</button>
   <button id="starttour">Take the tour</button>
-  <button id="reset">Reset sample data</button>
+  <button id="reset">Start over</button>
 </div>
 <div class="card" id="sql" hidden></div>
 <details class="card">
@@ -141,8 +141,8 @@ async function start() {
     const cell = (label, value) => { const d = el("div", label + " "); d.append(el("b", value)); return d; };
     $("total").replaceChildren(
       cell("Old", (t.old_rate * 100).toFixed(1) + "%"), cell("New", (t.new_rate * 100).toFixed(1) + "%"),
-      cell("Change", pct(t.change, 1)),
-      el("div", `${num(t.old_users + t.new_users)} new users, ${s.first} to ${s.last}. Range of doubt ${pct(t.low, 1)} to ${pct(t.high, 1)}.`, "soft"));
+      cell("Change in that share", pct(t.change, 1)),
+      el("div", `${num(t.old_users + t.new_users)} new users, ${s.first} to ${s.last}. Range of doubt (the changes that still fit the counts): ${pct(t.low, 1)} to ${pct(t.high, 1)}.`, "soft"));
     $("go").disabled = false;
   } catch { fail(); }
 }
@@ -175,13 +175,17 @@ function counted(both) {
     `Healthy groups stopped: ${num(t.healthy.stop)} of ${num(sum("healthy"))}. Cannot tell: ${num(across("wait"))}.`;
   const named = f => `a group of ${num(f.users)} users (${f.label}) whose true loss was ${(f.loss * 100).toFixed(1)}%`;
   const [here, other] = [c.fooled, both.first.fooled];
-  const missed = here.length
-    ? `What still fools it: in these tests it released ${here.slice(0, 2).map(named).join("; ")}.`
-    : `No hurt users got the new version at this limit in these tests; ${num(t.hurt.wait)} hurt groups were left as cannot tell.` +
-      (other.length ? ` What still fools it: in the other 100 tests it released ${named(other[0])}.` : "");
-  $("counts2").textContent = `Hurt means a true loss over the limit. Smaller losses, under the limit (${num(sum("small"))} groups): ` +
-    `${num(t.small.release)} released, ${num(t.small.stop)} stopped, ${num(t.small.wait)} cannot tell. ` +
-    `${num(t.hurt.held)} released groups lose only through users another group holds back, so those users do not get the new version. ` + missed;
+  const lines = [
+    "Hurt means a true loss larger than the limit." + (here.length ? "" :
+      ` No hurt users got the new version here; ${num(t.hurt.wait)} hurt groups are still “cannot tell”.`),
+  ];
+  if (t.hurt.held) lines.push(`${num(t.hurt.held)} hurt groups say Release because their loss is only among users ` +
+    "whom another group holds back.");
+  lines.push(`Losses smaller than the limit (${num(sum("small"))} groups): ${num(t.small.release)} released, ` +
+    `${num(t.small.stop)} stopped, ${num(t.small.wait)} cannot tell.`);
+  if (here.length) lines.push(`What still fools it: in these tests it released ${here.slice(0, 2).map(named).join("; ")}.`);
+  else if (other.length) lines.push(`What still fools it: in another 100 made-up tests it released ${named(other[0])}.`);
+  $("counts2").replaceChildren(...lines.map(line => el("p", line)));
 }
 
 function readings(r) {
@@ -211,7 +215,7 @@ function show(r) {
   $("chart").replaceChildren(...columns);
   $("run").textContent = r.run_days === null
     ? "For every group to get an answer at this limit: the counts cannot say how long."
-    : `For every group to have enough users at this limit, the test had to run ${num(r.run_days)} days. It ran 28.`;
+    : `For every group to have enough users at this limit, the test would have had to run ${num(r.run_days)} days. It ran 28.`;
   counted(r.count);
   readings(r);
   $("lines").textContent = r.answer.join("\n");
@@ -246,7 +250,7 @@ $("copy").addEventListener("click", async () => {
 
 $("showsql").addEventListener("click", async () => {
   const box = $("sql");
-  if (!box.hidden) { box.hidden = true; $("showsql").textContent = "Show the SQL and its data tests"; return; }
+  if (!box.hidden) { box.hidden = true; $("showsql").textContent = "Show how app events were counted"; return; }
   try {
     const s = await load("/api/sql");
     const parts = [el("h2", "From app events to counts (dbt on DuckDB)"),
@@ -258,7 +262,7 @@ $("showsql").addEventListener("click", async () => {
     parts.push(list);
     box.replaceChildren(...parts);
     box.hidden = false;
-    $("showsql").textContent = "Hide the SQL and its data tests";
+    $("showsql").textContent = "Hide how app events were counted";
     box.scrollIntoView({ block: "start" });
     step(3);
   } catch { fail(); }
@@ -267,7 +271,7 @@ $("showsql").addEventListener("click", async () => {
 const STEPS = [
   ["go", "Step 1 of 4. Press “Check every group”."],
   ["limits", "Step 2 of 4. Choose 5 percent. Watch the groups, the days and the two errors."],
-  ["showsql", "Step 3 of 4. Press “Show the SQL and its data tests” to see where the counts come from."],
+  ["showsql", "Step 3 of 4. Press “Show how app events were counted” to see where the counts come from."],
   ["copy", "Step 4 of 4. Press “Copy the answer”, then close the tour."],
 ];
 let touring = -1;
