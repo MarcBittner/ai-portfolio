@@ -9,19 +9,21 @@ import { buildMesh, colorsOf } from "./mesh";
 import { announce, keyStep, startNav } from "./nav";
 import { progressAt } from "./progress";
 import { ringPath } from "./ring";
-import { buildScene, ease, frameAt, nearest, radiusOf } from "./scene";
+import { type Width, buildScene, ease, frameAt, nearest, radiusOf } from "./scene";
 import { n } from "./text";
 import type { View } from "./url";
 import type { Painter } from "./gl";
 
-const SMALL_MAP = { wide: { x: 24, y: 0, w: 380 }, narrow: { x: 4, y: 0, w: 200 } };
-/** Notes on the picture, each about a real county and shown with one shape; `at` is where the words stand. */
-const NOTES = [
-  { step: 0, fips: "20089", words: () => "The Great Plains: largest long ago",
-    at: { wide: [104, 130], narrow: [195, 64] } },
-  { step: 1, fips: "29510", words: (m: Model) => noteFor(m, "29510", "St. Louis"),
+const SMALL_MAP = { wide: { x: 24, y: 0, w: 380 }, narrow: { x: 0, y: 0, w: 200 } };
+/** Notes on the picture, each about a real county and shown with one shape; `at` is where the words stand (null: straight above the county). */
+const NOTES: {
+  step: number; fips: Record<Width, string>; words: (m: Model) => string; at: Record<Width, [number | null, number]>;
+}[] = [
+  { step: 0, fips: { wide: "46059", narrow: "20089" }, words: () => "The Great Plains: largest long ago",
+    at: { wide: [null, 32], narrow: [195, 64] } },
+  { step: 1, fips: { wide: "29510", narrow: "29510" }, words: (m: Model) => noteFor(m, "29510", "St. Louis"),
     at: { wide: [540, 316], narrow: [170, 222] } },
-  { step: 2, fips: "26163", words: (m: Model) => noteFor(m, "26163", "Wayne County (Detroit)"),
+  { step: 2, fips: { wide: "26163", narrow: "26163" }, words: (m: Model) => noteFor(m, "26163", "Wayne County (Detroit)"),
     at: { wide: [690, 356], narrow: [216, 236] } },
 ];
 
@@ -48,7 +50,9 @@ export function Picture({ model, view, label, onChoose, onDecade }: Props) {
   const { W, base, columns } = scene.layout;
   // Room under the piles for the years, which stand in two rows where columns are narrow.
   const axis = width === "wide" ? 40 : 54;
-  const fit = size.w ? Math.min(size.w / W, (size.h - axis) / base) : 1;
+  // On a phone the picture keeps the margin of the text above it.
+  const margin = size.w <= 760 ? 14 : 0;
+  const fit = size.w ? Math.min((size.w - 2 * margin) / W, (size.h - axis) / base) : 1;
   const place = { s: fit, x: (size.w - W * fit) / 2, y: Math.max(0, (size.h - axis - base * fit) * 0.6) };
   const px = (x: number) => place.x + x * place.s, py = (y: number) => place.y + y * place.s;
 
@@ -161,8 +165,8 @@ export function Picture({ model, view, label, onChoose, onDecade }: Props) {
         const home = frameAt(scene, 0).mark(ringed!);
         smallRing.setAttribute("d", ringPath(px(small.x) + smallView.x + home.x * smallView.scale, py(small.y) + smallView.y + home.y * smallView.scale, 7, open));
         smallRing.style.opacity = String(t1);
-        const left = px(mark.x) + r + 3, over = left + name.offsetWidth > size.w - 4;
-        name.style.left = `${Math.max(2, over ? px(mark.x) - r - 3 - name.offsetWidth : left)}px`;
+        const left = px(mark.x) + r + 3, over = left + name.offsetWidth > size.w - Math.max(4, margin);
+        name.style.left = `${Math.max(2, margin, over ? px(mark.x) - r - 3 - name.offsetWidth : left)}px`;
         name.style.top = `${Math.max(0, py(mark.y) - name.offsetHeight - 6)}px`;
       }
       for (const say of says) {
@@ -219,10 +223,10 @@ export function Picture({ model, view, label, onChoose, onDecade }: Props) {
   };
 
   const noteAt = (note: (typeof NOTES)[number]) => {
-    const mark = frameAt(scene, note.step, (i) => model.counties[i].now).mark(model.index.get(note.fips)!);
+    const mark = frameAt(scene, note.step, (i) => model.counties[i].now).mark(model.index.get(note.fips[width])!);
     const [lx, ly] = note.at[width];
-    const wide = width === "wide" && note.step === 0 ? 150 : Math.min(236, size.w - 16);
-    const left = Math.min(Math.max(8, px(lx) - wide / 2), size.w - wide - 8);
+    const edge = Math.max(8, margin), wide = Math.min(236, size.w - 2 * edge);
+    const left = Math.min(Math.max(edge, px(lx ?? mark.x) - wide / 2), size.w - wide - edge);
     return { x: px(mark.x), y: py(mark.y), lx: left + wide / 2, ly: py(ly), left, wide };
   };
   const f = model.atlas.facts;
@@ -277,7 +281,7 @@ export function Picture({ model, view, label, onChoose, onDecade }: Props) {
           })}
           <div data-show="1">
             {f.byCensus.map((count, k) => (
-              <span key={k} className="tally" style={{ left: Math.min(px(columns[k]), size.w - 19), top: py(tops.pile[k]) - 20 }}>{n(count)}</span>
+              <span key={k} className="tally" style={{ left: Math.min(px(columns[k]), size.w - Math.max(20, margin + 18)), top: py(tops.pile[k]) - 20 }}>{n(count)}</span>
             ))}
             <span className="caption" style={{ left: px(small.x), top: py(small.y + small.height) }}>
               {view.decade ? `Counties largest in ${view.decade}` : "The same counties on the map"}
