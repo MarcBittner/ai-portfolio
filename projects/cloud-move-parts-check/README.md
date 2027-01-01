@@ -44,7 +44,7 @@ The service, its names and its account numbers are made up. Nothing is built on 
 - **Git wins.** In a [recorded run](docs/flux-run.txt), real Flux put three hand changes back after 54 seconds and deleted what left git.
 
 The recording used a real Kubernetes API server and Flux's real controllers, without nodes, so no pod ran.
-The project's `ci.sh` is written to repeat it in a kind cluster. That kind run has not been tried yet.
+The project's `ci.sh` is written to repeat it in a kind cluster. That kind run has not finished anywhere yet.
 The live page has no cluster: `flux build` renders what git holds, and the page applies it to its own record.
 
 ![The file store opened, with its difference in behavior and both plans](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cloud-move-parts-check/docs/detail.png)

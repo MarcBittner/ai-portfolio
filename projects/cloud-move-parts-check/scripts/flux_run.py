@@ -13,6 +13,7 @@ import argparse
 import datetime
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -128,6 +129,8 @@ def main() -> None:
     parser.add_argument("--record", required=True, type=Path)
     parser.add_argument("--local", type=Path)
     args = parser.parse_args()
+    # A job that runs too long is ended with SIGTERM; the cluster must still be removed.
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit("stopped"))
     processes: list = []
     cluster = f"cloudmove-{os.getpid()}"
     tmp = Path(tempfile.mkdtemp(prefix="flux-run-"))
