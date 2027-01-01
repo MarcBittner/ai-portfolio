@@ -20,10 +20,10 @@ All firms, people, calls and figures are made up. No account is connected.
 
 ## Try it
 
-1. Leave **The firm you call next** on Halvern Castings and press **Tell me the next step**. The step names the person the latest call names, and says who must not get the price.
-2. Under **Facts in it**, press **1** or another number. A box shows the system, field, who entered it, when, and since when it is true.
-3. Under **When the systems disagree, believe**, choose **Whatever was entered last**. A list loaded last night now wins, the step moves to the old contact, and the count over 120 firms changes.
-4. Press **First let a new entry arrive**, then **Yes, prepare the task**. The yes is refused, the new fact is named and the step is worked out again. Press **Yes, prepare the task** twice: one task, shown as JSON, not sent.
+1. Leave Halvern Castings chosen and press **Tell me the next step**. The step follows the latest call and says who must not get the price.
+2. Under **Facts in it**, press **1** or another number. A box shows the system, field, author and dates.
+3. Under **When the systems disagree, believe**, choose **Whatever was entered last**. A list loaded last night wins: the step moves to the old contact and the count changes.
+4. Press **First let a new entry arrive**, then **Yes, prepare the task**. The yes is refused and the step is worked out again. Press yes twice: one task, shown as JSON, not sent.
 5. Press **Reset sample data**. **Show me in 4 steps** walks the same path.
 
 ## What it does
@@ -48,7 +48,7 @@ All firms, people, calls and figures are made up. No account is connected.
 
 ## The count
 
-Each set has 120 made-up firms, 48 with a planted trap. The right step was written down before the rules existed. The calls of the second set use wording written apart from the rules, and the page shows that set.
+120 made-up firms, 48 with a planted trap, right steps written before the rules. Their call wording was written apart from the rules.
 
 | Believe | Right | Wrong | Left to a person |
 |---|---|---|---|
@@ -56,11 +56,11 @@ Each set has 120 made-up firms, 48 with a planted trap. The right step was writt
 | Newest entry | 103 | 17 | 0 |
 | Best proven | 106 | 6 | 8 |
 
-Best proven is not best everywhere. Where only a newer bought list knows the buyer changed, it is wrong 5 times of 5 and the newest entry is right. Where a colleague knows more than the last call, it asks a person and Salesforce is right. The cases are ours, so this proves the rules, not a real sales team.
+Best proven is not best everywhere. Where only a newer bought list knows the buyer changed, it is wrong 5 of 5 and the newest entry is right. Where a colleague knows more than the last call, it asks a person and Salesforce is right. This proves the rules, not a real sales team.
 
 ## Who runs it this way
 
-HubSpot offers two of these rules for its link to Salesforce, "Prefer Salesforce unless blank" and "Two-way": [map HubSpot properties to Salesforce fields](https://knowledge.hubspot.com/salesforce/map-hubspot-properties-to-salesforce-fields). The page did not open from the build machine; a web search showed the option names. HubSpot knows only its own data and Salesforce. This app applies the same rules to calls too.
+HubSpot offers two of these rules for its link to Salesforce, "Prefer Salesforce unless blank" and "Two-way": [map HubSpot properties to Salesforce fields](https://knowledge.hubspot.com/salesforce/map-hubspot-properties-to-salesforce-fields). The page did not open from the build machine; a web search showed the option names. HubSpot knows only its own data and Salesforce; this app applies the rules to calls too.
 
 Not checked against the vendor's pages, which did not open: Salesforce field names (`ContactHistory`, `OpportunityFieldHistory`, `IsConverted`, `Task`), HubSpot's `sourceType` values and the Gong call shape. The names of HubSpot's history entries match its own Python package.
 
@@ -111,7 +111,7 @@ Then open http://localhost:8080.
 - **Data:** `tools/make_data.py` makes both sets from fixed seeds. The app never reads the right steps.
 - **Tests:** the three choices on six firms worked by hand, quotes, mail refusals, the draft check, the stale yes, two presses.
 - **Assumption:** the day is fixed at December 14, 2026, so that stored drafts stay true.
-- **Left out:** the whole path from first visit to renewal, lead scores and forecasts. One decision for one firm shows whether the data can be trusted.
+- **Left out:** the path from first visit to renewal, scores and forecasts.
 - **Main choice:** rank claims fact by fact in one SQL file, not copy one system over another.
 - **At ten times the size:** keep the claims in a warehouse table and rank only what changed.
 - **Personal data:** all made up. With real data the exports would hold names, addresses and call words, and would need a legal basis, a deletion date and recording consent.
