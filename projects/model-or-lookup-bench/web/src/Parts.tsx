@@ -39,8 +39,8 @@ export function Bar({ who, r, n }: { who: string; r: Route; n: number }) {
   );
 }
 
-export function Verdict({ p }: { p: Priced }) {
-  const chosen = p.options.find((o) => o.shape === p.shape)!;
+export function Verdict({ p, one = "order", chosen = "In the plan" }: { p: Priced; one?: string; chosen?: string }) {
+  const pick = p.options.find((o) => o.shape === p.shape)!;
   return (
     <>
       <ul className="why">{p.why.map((w) => <li key={w}>{w}</li>)}</ul>
@@ -51,13 +51,13 @@ export function Verdict({ p }: { p: Priced }) {
         </p>
       )}
       <div className="scroll">
-        <table>
+        <table className="ways">
           <caption>Four ways to do this step, on the careful count</caption>
-          <thead><tr><th>Way</th><th className="r">Per order</th><th className="r">Per month</th><th className="r">Clerk minutes</th></tr></thead>
+          <thead><tr><th>Way</th><th className="r">Per {one}</th><th className="r">Per month</th><th className="r">Clerk minutes</th></tr></thead>
           <tbody>
             {p.options.map((o) => (
-              <tr key={o.shape} className={o === chosen ? "chosen" : ""}>
-                <td>{o === chosen && <b>In the plan: </b>}{o.says}</td>
+              <tr key={o.shape} className={o === pick ? "chosen" : ""}>
+                <td>{o === pick && <b>{chosen}: </b>}{o.says}</td>
                 <td className="r">{euro(o.per_order, 2)}</td><td className="r">{euro(o.month)}</td>
                 <td className="r">{o.clerk_minutes.toFixed(1)}</td>
               </tr>

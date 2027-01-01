@@ -155,7 +155,7 @@ def sheet(p: dict) -> str:
     """One page the client can read and sign."""
     t = p["totals"]
     lines = ["How emailed orders will be entered", "",
-             (f"Proven on {p['orders']} orders from {' and '.join(p['basis'])} that were not used to write the rules."
+             (f"Checked on {p['orders']} orders from {' and '.join(p['basis'])} that were not used to write the rules."
               if p["proven"] else
               f"Draft only. Counted on {p['orders']} orders ({', '.join(p['basis'])}) that were also used to write the rules."),
              f"Your clerks' time per order: {t['hand_minutes']:.1f} minutes today, {t['plan_minutes']:.1f} with this plan.",

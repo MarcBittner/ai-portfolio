@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Plan, Repeated, Rule, Setup } from "./types";
-import { addRule, dropRule, firstTry, next, readSaved } from "./view";
+import type { Plan, Repeated, Rule, Setup, State } from "./types";
+import { addRule, dropRule, firstTry, next, openMonth, readSaved } from "./view";
 
 const habit: Rule = { kind: "item", customer: "C-1", written: "BV-15", enter: "IV-15" };
 const found: Repeated = { ...habit, customer: "C-1", written: "BV-15", kind: "item", name: "Brightwater", orders: ["1", "2", "3"], model_too: 3 };
@@ -33,6 +33,15 @@ describe("rules", () => {
     expect(dropRule([habit], ask)).toEqual([]);
   });
   it("starts the form with everybody", () => expect(firstTry(found).customer).toBeNull());
+});
+
+describe("opening a month", () => {
+  it("counts a double press once", () => {
+    const s = { rules: [habit], opened: [] } as unknown as State;
+    const once = openMonth(s, 1);
+    expect(once.opened).toEqual([{ month: 1, rules: [habit] }]);
+    expect(openMonth(once, 1)).toBe(once);
+  });
 });
 
 describe("saved work", () => {

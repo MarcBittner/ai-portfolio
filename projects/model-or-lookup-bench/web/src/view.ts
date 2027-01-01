@@ -6,9 +6,18 @@ export const count = (n: number, one: string, many = `${one}s`) => `${n.toLocale
 
 export const fresh = (s: Setup): State => ({ rules: [], opened: [], money: { ...s.money }, steps: structuredClone(s.steps) });
 
+/** On a phone an answer can land below the screen: bring its top up. Where its start is already in sight, nothing moves. */
+export const intoView = (el: HTMLElement | null) => {
+  if (el && el.getBoundingClientRect().top > innerHeight - 260) el.scrollIntoView({ behavior: "smooth", block: "start" });
+};
+
 const sameKey = (a: Rule, b: Rule) => a.kind === b.kind && a.customer === b.customer && a.written === b.written;
 export const addRule = (rules: Rule[], r: Rule) => [...rules.filter((x) => !sameKey(x, r)), r];
 export const dropRule = (rules: Rule[], r: Rule) => rules.filter((x) => !sameKey(x, r));
+
+/** Two quick presses on the same button open the month once. */
+export const openMonth = (s: State, month: number): State =>
+  s.opened.some((o) => o.month === month) ? s : { ...s, opened: [...s.opened, { month, rules: s.rules }] };
 
 /** The form starts with the tempting version, a rule for everybody, so that the test can show what it breaks. */
 export const firstTry = (r: Repeated): Rule => ({ kind: r.kind, customer: null, written: r.written || null, enter: r.enter });

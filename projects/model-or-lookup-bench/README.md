@@ -38,8 +38,8 @@ The client, its customers, orders and prices are invented. The model answers are
 ## How the AI is kept honest
 
 - **A clean run is not taken as proof.** With no mistake in 120 answers, up to 2.5% could still be wrong (one-sided 95% limit). The price uses that limit, not the count seen. The limit: it assumes next month's orders resemble those tried.
-- **The model has to win on price.** Each step is priced four ways, from hand work to model only. The price includes mistakes, clerk time and upkeep. The limit: you type in the prices.
-- **A check does not pick a new winner.** A month counts as proof if the rules were fixed before it was opened. It can keep a way, change whether a clerk confirms it, or send it back to hand work. The limit: nothing stops you reading a month elsewhere first.
+- **The model has to win on price.** Each step is priced four ways, from hand work to model only. The price includes mistakes, clerk time and upkeep. The limit: you type in the prices. Each step pays for its own model read, though one read covers all five.
+- **A check does not pick a new winner.** A month counts as proof if the rules were fixed before it was opened. It can keep a way, change whether a clerk confirms it, or send it back to hand work. The limit: the app does not know if you read a month elsewhere first.
 - **Code checks what the model says.** A code must be in the catalogue, an order number must stand in the mail, a date must fall in the next 120 days, and item quotes must be found in the mail. What fails goes to the clerk. The limit: a wrong but plausible answer passes.
 - **The screen says if a model answered.** Without `LLM_GATEWAY_URL`, or when the call fails, a lookup, text rule or word match stands in and a clerk confirms it. The limit: a connected model is not the recorded one, so a clerk confirms it too.
 
@@ -91,10 +91,9 @@ Then open http://localhost:8080.
 
 ## Technical details
 
-- **Privacy:** rules and prices stay in the browser. The server stores no mail. A pasted mail goes to the gateway when one is set and a step needs it.
+- **Privacy:** rules and prices stay in the browser. The server stores no mail; a pasted mail goes to the gateway when one is set and a step needs it.
 - **Recording:** a hosted language model read the 360 mails in batches, on 1 January 2027, without seeing the answers. One run does not show how answers vary.
 - **Limits:** later steps are scored as if the customer and item were already settled. What the desk entered counts as right. Model calls are capped per hour (`LLM_HOUR_CAP`).
 - **Left out:** writing to an order system, sign-in, and uploading a whole case file.
 - **Main choice:** price decides. An accuracy target per step would hide that a wrong item costs more than a wrong date.
-- **At ten times the size:** a database for cases, and one recording per model version.
 - **Real mails:** they hold personal data, so a real run needs a legal basis, a deletion date and a contract with the model's host.

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { call } from "./api";
 import { Orders, StepPrices, Verdict } from "./Parts";
 import type { OrderRow, Repeated, Rule, Setup, State, Step, StepMoney, Trial } from "./types";
-import { count, euro, firstTry } from "./view";
+import { count, euro, firstTry, intoView } from "./view";
 
 const GROUPS = [
   ["broken", "Right before, wrong with this rule"], ["fixed", "Right with this rule, not before"],
@@ -19,6 +19,8 @@ function RuleForm({ step, state, setup, found, onAdd }: {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const turn = useRef(0);
+  const outcome = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (trial) intoView(outcome.current); }, [trial]);
   const change = (r: Partial<Rule>) => { turn.current++; setBusy(false); setRule({ ...rule, ...r }); setTrial(null); setError(""); };
   const test = async () => {
     const mine = ++turn.current;
@@ -69,7 +71,7 @@ function RuleForm({ step, state, setup, found, onAdd }: {
       </div>
       {error && <p className="error" role="alert">{error}</p>}
       {trial && (
-        <div className={`trial ${n("broken") ? "breaks" : "clean"}`} role="status">
+        <div className={`trial ${n("broken") ? "breaks" : "clean"}`} role="status" ref={outcome}>
           <p><b>{trial.says}.</b> On {trial.orders} opened orders this puts {n("fixed")} right and{" "}
             <b>{n("broken") ? `makes ${n("broken")} wrong that were right` : "makes none wrong"}</b>
             {n("stopped") + n("asked") > 0 && `, and sends ${n("stopped") + n("asked")} more to the clerk`}.

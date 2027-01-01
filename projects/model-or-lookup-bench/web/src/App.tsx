@@ -5,7 +5,7 @@ import Own from "./Own";
 import { Bar, Chip, Num } from "./Parts";
 import StepDetail from "./StepDetail";
 import type { Plan, Setup, State, StepId } from "./types";
-import { addRule, dropRule, euro, fresh, next, readSaved } from "./view";
+import { addRule, dropRule, euro, fresh, next, openMonth, readSaved } from "./view";
 
 const SAVED = "model-or-lookup-bench";
 const TABS = [["plan", "The plan"], ["mail", "Try a mail"], ["sheet", "Client sheet"], ["own", "Your own numbers"]] as const;
@@ -62,7 +62,7 @@ export default function App() {
     <header>
       <div>
         <h1>Model, lookup or clerk?</h1>
-        <p>For the engineer who automates a client's job: decide step by step who does it, on the client's own past cases.</p>
+        <p>For the engineer who automates a client's work. Test each step on past cases: is a plain lookup enough, does it need a language model, or should a person keep it?</p>
       </div>
       <button onClick={reset} disabled={!setup}>Reset sample data</button>
     </header>
@@ -75,7 +75,7 @@ export default function App() {
   const n = next(plan), t = plan.totals;
   const act = () => {
     if (n.do === "mistake") { jump.current = true; setOpen(null); setTimeout(() => setOpen(n.found.kind)); }
-    else if (n.do === "check") { setOpen(null); setState({ ...state, opened: [...state.opened, { month: n.month, rules: state.rules }] }); }
+    else if (n.do === "check") { setOpen(null); setState((s) => s && openMonth(s, n.month)); }
     else location.hash = "sheet";
   };
   const spent = !plan.proven && state.opened.length > 0;
@@ -155,7 +155,7 @@ export default function App() {
                 <Num label="Orders a month" value={state.money.volume} min={1} max={1_000_000} onChange={money("volume")} />
                 <Num label="Clerk, an hour" unit="€" value={state.money.hourly} min={1} max={1000} onChange={money("hourly")} />
                 <Num label="Mistakes a confirming clerk misses" unit="%" value={Math.round(state.money.slip * 1000) / 10} min={0} max={100} onChange={(v) => money("slip")(v / 100)} />
-                <Num label="Model, one mail read" unit="€" value={state.money.model_price} min={0} max={100} onChange={money("model_price")} />
+                <Num label="Model reads one mail, paid per step" unit="€" value={state.money.model_price} min={0} max={100} onChange={money("model_price")} />
               </div>
             </div>
           </section>
@@ -168,7 +168,7 @@ export default function App() {
       {tab === "sheet" && (
         <main>
           <h2>Client sheet</h2>
-          <p>The plan in the client's words, for the person who has to agree to it.</p>
+          <p>The plan on one page, for the person who has to agree to it.</p>
           <button className="main" onClick={() => {
             const done = (m: string) => { setCopied(m); setTimeout(() => setCopied(""), 2500); };
             (navigator.clipboard?.writeText(plan.sheet) ?? Promise.reject()).then(() => done("Copied."), () => done("Copying is blocked here. Select the text below."));

@@ -131,3 +131,21 @@ def test_hourly_cap(monkeypatch):
     gateway(monkeypatch, answer("{}"))
     monkeypatch.setattr(main, "HOUR_CAP", 0)
     assert "this hour" in web.post("/api/read", json=SAMPLE["Item in words"] | {"rules": [HABIT]}).json()["note"]
+
+
+@pytest.mark.parametrize("path", ["/nowhere", "/plan", "/API/setup", "/assets/gone.js"])
+def test_unknown_address_leads_back_to_the_bench(path):
+    r = web.get(path)
+    assert r.status_code == 404 and r.headers["content-type"].startswith("text/html") and 'href="/"' in r.text
+
+
+def test_unknown_api_address_and_broken_json_get_a_sentence():
+    assert web.get("/api/nope").json()["message"]
+    r = web.post("/api/plan", content=b"{bad", headers={"content-type": "application/json"})
+    assert r.status_code == 422 and r.json()["message"] == "The request could not be read."
+
+
+def test_long_mail_and_missing_date_say_what_to_do():
+    mail = SAMPLE["Old code"]
+    assert "4,000" in web.post("/api/read", json=mail | {"body": "x" * 4001}).json()["message"]
+    assert web.post("/api/read", json=mail | {"received": ""}).json()["message"] == "Enter the day the mail came."

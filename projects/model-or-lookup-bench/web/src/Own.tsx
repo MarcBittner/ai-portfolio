@@ -37,11 +37,13 @@ export default function Own({ state }: { state: State }) {
         <div className="prices">
           <Num label="Cases a month" value={money.volume} min={1} max={1_000_000} onChange={(volume) => setMoney({ ...money, volume })} />
           <Num label="Clerk, an hour" unit="€" value={money.hourly} min={1} max={1000} onChange={(hourly) => setMoney({ ...money, hourly })} />
+          <Num label="Mistakes a confirming clerk misses" unit="%" value={Math.round(money.slip * 1000) / 10} min={0} max={100} onChange={(v) => setMoney({ ...money, slip: v / 100 })} />
+          <Num label="Model reads one case" unit="€" value={money.model_price} min={0} max={100} onChange={(model_price) => setMoney({ ...money, model_price })} />
         </div>
       </section>
       <section aria-live="polite">
         <h2>{error ? "These counts do not fit" : result?.says ?? "Working it out"}</h2>
-        {error ? <p className="error" role="alert">{error}</p> : result && <Verdict p={result} />}
+        {error ? <p className="error" role="alert">{error}</p> : result && <Verdict p={result} one="case" chosen="Cheapest" />}
       </section>
     </main>
   );

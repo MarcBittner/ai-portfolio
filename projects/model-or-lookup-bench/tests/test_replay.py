@@ -32,7 +32,7 @@ def test_the_habit_is_in_no_mail_and_both_routes_miss_it():
 
 def test_rule_for_everybody_breaks_customers_who_mean_the_ball_valve():
     t = desk.try_rule([], FOR_ALL, [], MONEY, STEPS)
-    assert len(t["changes"]["fixed"]) == 11 and t["changes"]["broken"]
+    assert len(t["changes"]["fixed"]) == 11 and len(t["changes"]["broken"]) == 3
     assert all(r["customer"] != "Brightwater Heating" for r in t["changes"]["broken"])
 
 
@@ -116,3 +116,10 @@ def test_counts_add_up(step):
     assert c.n == len(rows) == 120
     assert c.rule.answered == sum(r["rule_grade"] != "handed" for r in rows)
     assert c.rule.wrong == sum(r["rule"] != "" and r["rule"] != r["desk"] for r in rows)
+
+
+def test_client_sheet_says_checked_not_proven():
+    """120 orders without a mistake are no proof, so the page for the client may not say so."""
+    assert plan()[0]["sheet"].splitlines()[2].startswith("Draft only.")
+    sheet = plan([HABIT], [{"month": 1, "rules": [HABIT]}])[0]["sheet"]
+    assert "Checked on 120 orders from November" in sheet and "roven" not in sheet

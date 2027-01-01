@@ -29,7 +29,8 @@ class Counts:
         if self.n < 1:
             raise ValueError("At least one order is needed.")
         if self.rule.answered + self.rest.answered > self.n or self.model.answered > self.n:
-            raise ValueError("More answers than orders.")
+            raise ValueError("More answers than cases tried. The rule's answers and the model's answers on what the rule left "
+                             "may not add up to more than the cases.")
 
 
 @dataclass(frozen=True)

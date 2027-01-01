@@ -9,9 +9,10 @@ from typing import Annotated, Literal
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, model_validator
+from starlette.exceptions import HTTPException
 
 from . import desk, model
 from .client import ACCOUNT, ACCOUNTS, ITEM, ITEMS, MONTHS
@@ -159,8 +160,26 @@ async def explain(_: Request, exc: RequestValidationError):
     first = exc.errors()[0]
     where = [str(p) for p in first["loc"] if p != "body"]
     text = first["msg"].removeprefix("Value error, ")
-    return JSONResponse({"message": text if first["type"] == "value_error" else
-                         f"{' '.join(where[-2:]).replace('_', ' ') or 'Input'}: {text}"}, 422)
+    if first["type"] == "json_invalid":
+        text = "The request could not be read."
+    elif first["type"] == "string_too_long":
+        field = {"body": "mail", "sender": "sender address"}.get(first["loc"][-1], "text")
+        text = f"The {field} is too long: {first['ctx']['max_length']:,} characters at most."
+    elif where[-1:] == ["received"]:
+        text = "Enter the day the mail came."
+    elif first["type"] != "value_error":
+        text = f"{' '.join(where[-2:]).replace('_', ' ') or 'Input'}: {text}"
+    return JSONResponse({"message": text}, 422)
+
+
+@app.exception_handler(HTTPException)
+async def lost(request: Request, exc: HTTPException):
+    if request.url.path.startswith("/api/"):
+        return JSONResponse({"message": "The server has no such address." if exc.status_code == 404 else
+                             "The server cannot do that here."}, exc.status_code, exc.headers)
+    return HTMLResponse('<!doctype html><html lang="en"><meta name="viewport" content="width=device-width">'
+                        "<title>Page not found</title><body style=\"font:16px system-ui;margin:40px 20px\">"
+                        '<h1>There is no page here</h1><p><a href="/">Open the bench</a></p>', exc.status_code, exc.headers)
 
 
 @app.middleware("http")
