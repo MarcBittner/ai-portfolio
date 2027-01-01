@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release sheet</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <p><a href="/">Back to the permit desk</a></p>
+  <h1>Release sheet</h1>
+  <p>{{summary}}</p>
+  <p class="note">Run the same cases yourself: <code>python -m permitdesk.evalset</code></p>
+  <div class="scroll"><table><tbody>{{rows}}</tbody></table></div>
+  <h2>Known limits</h2>
+  <ul>{{limits}}</ul>
+  <h2>Fixed before release</h2>
+  <ul>{{fixes}}</ul>
+</main>
+</body>
+</html>
