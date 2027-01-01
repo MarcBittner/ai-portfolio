@@ -28,6 +28,14 @@ type Report struct {
 	Harmful int     `json:"harmful"` // cells with harm
 	Runs    int     `json:"runs"`
 	BadRuns int     `json:"badRuns"`
+	// Kinds counts the cells by their worst harm.
+	Kinds map[HarmKind]int `json:"kinds"`
+}
+
+// Progress is told how an exploration goes. Cells come one at a time and in no fixed order.
+type Progress struct {
+	Begin func(writes []Write, cost Cost)
+	Cell  func(Cell)
 }
 
 // Run is one schedule with its whole story.
@@ -57,12 +65,14 @@ func Replay(ctx context.Context, store Store, s Scenario, g controller.Guards, p
 	if err != nil {
 		return nil, err
 	}
+	if plan.Write > len(w.log) {
+		return nil, fmt.Errorf("the controller makes only %d writes", len(w.log))
+	}
 	return &Run{plan, w.steps, w.monitor.harms, w.cost}, nil
 }
 
 // Explore runs the change undisturbed, then once for every schedule of every fault at every write.
-// each, when given, is called with every finished cell, one at a time and in no fixed order.
-func Explore(ctx context.Context, store Store, s Scenario, g controller.Guards, each func(*Report, Cell)) (*Report, error) {
+func Explore(ctx context.Context, store Store, s Scenario, g controller.Guards, on *Progress) (*Report, error) {
 	if err := s.Check(); err != nil {
 		return nil, err
 	}
@@ -73,7 +83,10 @@ func Explore(ctx context.Context, store Store, s Scenario, g controller.Guards, 
 	if h := clean.monitor.worst(); h != nil {
 		return nil, fmt.Errorf("the undisturbed run already ends badly: %s", h.Text)
 	}
-	r := &Report{Writes: clean.log, Cost: clean.cost}
+	r := &Report{Writes: clean.log, Cost: clean.cost, Kinds: map[HarmKind]int{}}
+	if on != nil {
+		on.Begin(r.Writes, r.Cost)
+	}
 	for i := range r.Writes {
 		for _, f := range Faults {
 			r.Cells = append(r.Cells, Cell{Write: i + 1, Fault: f})
@@ -102,9 +115,10 @@ func Explore(ctx context.Context, store Store, s Scenario, g controller.Guards, 
 					r.Runs, r.BadRuns = r.Runs+c.Runs, r.BadRuns+c.Bad
 					if c.Harm != nil {
 						r.Harmful++
+						r.Kinds[c.Harm.Kind]++
 					}
-					if each != nil {
-						each(r, c)
+					if on != nil {
+						on.Cell(c)
 					}
 				}
 				mu.Unlock()

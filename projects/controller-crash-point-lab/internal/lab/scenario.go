@@ -9,9 +9,9 @@ import (
 )
 
 const (
-	MaxMachines = 12
-	MaxClusters = 4
-	MaxServers  = 8 // one cluster's order
+	MaxMachines = 8
+	MaxClusters = 3
+	MaxServers  = 7 // one cluster's order
 )
 
 type Machine struct {

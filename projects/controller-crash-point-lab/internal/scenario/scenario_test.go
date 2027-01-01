@@ -54,7 +54,7 @@ func TestRefusals(t *testing.T) {
 		"a: 1\na: 2":                      "not valid YAML",
 		"kind: Secret":                    "only TenantCluster and Machine",
 		strings.Repeat("x", MaxBytes+1):   "longer than 32 KB",
-		strings.Repeat("a: 1\n---\n", 40): "at most 12 Machines",
+		strings.Repeat("a: 1\n---\n", 40): "at most 8 Machines",
 		cluster("{customer: a, version: v1.36, controlPlanes: 1, gpu: 8}"): "unknown field",
 		cluster("{customer: a, version: v1.36, controlPlanes: 1}"):         "at least one Machine",
 		machine + machine: "two of that name",

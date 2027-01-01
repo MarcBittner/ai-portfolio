@@ -32,7 +32,7 @@ import (
 // Annotation says what happens to an object when the change begins.
 const Annotation = "lab.example.com/then"
 
-// MaxBytes is far more than twelve machines and four clusters need.
+// MaxBytes is far more than eight machines and three clusters need.
 const MaxBytes = 32 << 10
 
 //go:embed samples/*.yaml
