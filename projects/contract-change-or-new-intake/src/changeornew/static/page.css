@@ -14,7 +14,9 @@ button { font: inherit; cursor: pointer; border: 1px solid #aab3bd; background: 
 button.primary { background: var(--main); border-color: var(--main); color: #fff; font-weight: 600; }
 button:disabled { background: #e7eaee; border-color: var(--line); color: var(--soft); cursor: not-allowed; }
 button.link { border: 0; background: none; padding: 4px 0; text-decoration: underline; color: var(--main); }
-.rule { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.rule { margin: 14px 0 0; padding: 10px 0 0; border: 0; border-top: 1px solid var(--line); min-width: 0; }
+.rule legend { font-weight: 600; font-size: .92rem; padding: 0; }
+label.choice { display: flex; gap: 8px; align-items: baseline; font-weight: 400; margin: 4px 0; }
 .tools { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 8px; }
 .tour { position: sticky; top: 8px; z-index: 2; background: #fff7d6; border: 2px solid #b7930f; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; }
 .tour p { margin: 0 0 6px; }

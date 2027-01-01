@@ -70,7 +70,7 @@ def test_the_hero_request_asks_only_for_what_is_missing():
     done = read("1")
     assert asked(done) == ["newTotalPrice", "signerName"]
     assert done["result"]["reply"] == (
-        "Two things are missing: the new total price; the signer for the other company. Could you send that?")
+        "Two things are missing: the new total price, and the signer for the other company. Could you send that?")
 
 
 def test_words_that_are_not_in_the_request_leave_the_field_empty():

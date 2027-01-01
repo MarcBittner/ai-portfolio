@@ -5,6 +5,9 @@ const NEVER = "Never, always a new one";
 
 let start, view, rows, before, last, company, tourStep;
 
+const chosen = () => document.querySelector('input[name="rule"]:checked').value;
+const choose = (value) => { document.querySelector(`input[name="rule"][value="${value}"]`).checked = true; };
+
 function el(tag, text, cls) {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = text;
@@ -29,7 +32,7 @@ function first() {
   rows = {};
   before = last = null;
   $("case").value = start.requests[0].id;
-  $("rule").value = start.first_choice;
+  choose(start.first_choice);
   stale();
   showMessage();
   endTour();
@@ -51,7 +54,7 @@ async function call(path, body) {
 
 function payload() {
   const row = rows[$("case").value] || { status: "", workflow: "" };
-  return { case: $("case").value, rule: $("rule").value, company, ...row, confirmed: $("confirm").checked };
+  return { case: $("case").value, rule: chosen(), company, ...row, confirmed: $("confirm").checked };
 }
 
 async function read() {
@@ -60,15 +63,16 @@ async function read() {
   const data = await call("/api/read", payload());
   $("read").disabled = false;
   if (!data) return;
-  if (!last || last.rule !== $("rule").value) {
+  if (!last || last.rule !== chosen()) {
     before = last;
-    last = { rule: $("rule").value, counts: data.counts };
+    last = { rule: chosen(), counts: data.counts };
   }
   view = data;
   draw();
   drawCounts(data.counts);
   $("result").hidden = false;
   toured("read");
+  $("headline").scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
 function draw() {
@@ -144,7 +148,7 @@ function drawCounts(counts) {
     return tr;
   }));
   const now = counts.all;
-  if (before && before.rule !== $("rule").value) {
+  if (before && before.rule !== chosen()) {
     const was = before.counts.all;
     $("change").textContent = `Before: ${was.wrong} of 96 requests opened the wrong thing. Now: ${now.wrong}. `
       + `Questions asked for nothing: ${now.asked}, before ${was.asked}. `
@@ -188,7 +192,7 @@ function nextStep() {
 function toured(what) {
   if (tourStep === null) return;
   const step = TOUR[tourStep];
-  if (step.wait === what && (!step.rule || step.rule === $("rule").value)) {
+  if (step.wait === what && (!step.rule || step.rule === chosen())) {
     if (what === "again") { $("tour-text").textContent = "No second contract was opened. That is the tour."; $("tour-next").textContent = "Finish"; }
     else nextStep();
   }
@@ -197,10 +201,15 @@ function toured(what) {
 async function boot() {
   start = await (await fetch("/api/start")).json();
   $("case").replaceChildren(...start.requests.map((r) => new Option(r.title, r.id)));
-  $("rule").replaceChildren(...start.choices.map((c) => new Option(c, c)));
+  $("rule").append(...start.choices.map((choice) => {
+    const label = el("label", undefined, "choice");
+    const input = el("input");
+    Object.assign(input, { type: "radio", name: "rule", value: choice, onchange: stale });
+    label.append(input, ` ${choice}`);
+    return label;
+  }));
   $("question").textContent = start.question;
   $("case").onchange = () => { stale(); showMessage(); };
-  $("rule").onchange = stale;
   $("read").onclick = read;
   $("open").onclick = openIt;
   $("confirm").onchange = drawOpen;

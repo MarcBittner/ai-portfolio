@@ -197,7 +197,7 @@
             "uri": "https://api.anthropic.com/v1/messages",
             "headers": {
               "x-api-key": "@parameters('claudeApiKey')",
-              "anthropic-version": "2023-06-01",
+              "anthropic-version": "2026-10-21",
               "content-type": "application/json"
             },
             "body": {
@@ -1225,9 +1225,9 @@
         "Replies": {
           "type": "Compose",
           "inputs": {
-            "change": "@if(empty(body('Questions')), 'Thank you. I have what I need.', concat(createArray('No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine')?[length(coalesce(body('Questions'), createArray()))], if(equals(length(coalesce(body('Questions'), createArray())), 1), ' thing is missing: ', ' things are missing: '), join(coalesce(body('Questions'), createArray()), '; '), '. Could you send that?'))",
-            "new_services": "@if(empty(body('Questions')), 'Thank you. I have what I need.', concat(createArray('No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine')?[length(coalesce(body('Questions'), createArray()))], if(equals(length(coalesce(body('Questions'), createArray())), 1), ' thing is missing: ', ' things are missing: '), join(coalesce(body('Questions'), createArray()), '; '), '. Could you send that?'))",
-            "new_nda": "@if(empty(body('Questions')), 'Thank you. I have what I need.', concat(createArray('No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine')?[length(coalesce(body('Questions'), createArray()))], if(equals(length(coalesce(body('Questions'), createArray())), 1), ' thing is missing: ', ' things are missing: '), join(coalesce(body('Questions'), createArray()), '; '), '. Could you send that?'))",
+            "change": "@if(empty(body('Questions')), 'Thank you. I have what I need.', concat(createArray('No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine')?[length(coalesce(body('Questions'), createArray()))], if(equals(length(coalesce(body('Questions'), createArray())), 1), ' thing is missing: ', ' things are missing: '), join(coalesce(body('Questions'), createArray()), if(equals(length(coalesce(body('Questions'), createArray())), 2), ', and ', '; ')), '. Could you send that?'))",
+            "new_services": "@if(empty(body('Questions')), 'Thank you. I have what I need.', concat(createArray('No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine')?[length(coalesce(body('Questions'), createArray()))], if(equals(length(coalesce(body('Questions'), createArray())), 1), ' thing is missing: ', ' things are missing: '), join(coalesce(body('Questions'), createArray()), if(equals(length(coalesce(body('Questions'), createArray())), 2), ', and ', '; ')), '. Could you send that?'))",
+            "new_nda": "@if(empty(body('Questions')), 'Thank you. I have what I need.', concat(createArray('No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine')?[length(coalesce(body('Questions'), createArray()))], if(equals(length(coalesce(body('Questions'), createArray())), 1), ' thing is missing: ', ' things are missing: '), join(coalesce(body('Questions'), createArray()), if(equals(length(coalesce(body('Questions'), createArray())), 2), ', and ', '; ')), '. Could you send that?'))",
             "use_existing": "@concat('We already have a confidentiality agreement with ', coalesce(outputs('Latest')?['short_name'], first(body('Said_company'))?['value'], 'this company'), ' that runs until ', formatDateTime(coalesce(first(body('Cover'))?['ends'], '2000-01-01'), 'd MMMM yyyy'), '. Nothing new is needed.')",
             "lawyer": "Thank you. A lawyer has to look at this before anything is opened. I have passed it on.",
             "not_contract": "Thank you. This does not need a contract, so I have not opened anything.",
