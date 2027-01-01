@@ -72,7 +72,7 @@ function Hero({ d, busy, act, show, notARule, skip }: Props & { show: (f: Filter
     take_past: {
       head: `Past decisions already answer ${d.from_past.count} of the ${count(d.questions.length, "question")}`,
       text: `${d.from_past.count === 1 ? "One" : "For each, one"} answer fits at least 90% of the past decisions it touches. Taking ${d.from_past.count === 1 ? "it" : "them"} leaves ${count(d.from_past.left_questions, "question")} and ${count(d.from_past.hand, "open request")}.`,
-      button: <button className="main" disabled={busy} onClick={() => act({ kind: "take_past" })}>{d.from_past.count === 1 ? "Take this answer" : `Take these ${d.from_past.count} answers`}</button>,
+      button: <button className="main" disabled={busy} onClick={() => act({ kind: "take_past" })}>{d.from_past.count === 1 ? "Take this answer" : "Take these answers"}</button>,
     },
     add_rule: {
       head: rule && `A rule nobody wrote down: ${rule.value} requests go to ${d.outcomes[rule.outcome]}`,
@@ -87,7 +87,7 @@ function Hero({ d, busy, act, show, notARule, skip }: Props & { show: (f: Filter
     next_week: {
       head: `Version ${d.versions.length} is live`,
       text: `${count(d.next_week, "new request")} came in since. See which ones it decides and which ones it holds.`,
-      button: <button className="main" disabled={busy} onClick={async () => { if (await act({ kind: "next_week" })) document.getElementById("live")?.scrollIntoView({ behavior: "smooth" }); }}>Send {d.next_week} new requests</button>,
+      button: <button className="main" disabled={busy} onClick={async () => { if (await act({ kind: "next_week" })) document.getElementById("live")?.scrollIntoView({ behavior: "smooth" }); }}>Send the new requests</button>,
     },
     answer: {
       head: `${count(waiting, "new request")} ${waiting === 1 ? "waits" : "wait"} for an answer`,
