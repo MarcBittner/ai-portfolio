@@ -12,3 +12,4 @@
 -fno-ipa-ra
 -fno-asynchronous-unwind-tables
 -fno-stack-protector
+-fno-reorder-blocks-and-partition
