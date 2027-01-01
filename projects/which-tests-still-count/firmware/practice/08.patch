@@ -1,0 +1,11 @@
+--- a/firmware/src/power.c
++++ b/firmware/src/power.c
+@@ -2,7 +2,7 @@
+ 
+ /* Resting voltage of the made-up battery pack and the minutes it still gives. */
+ static const int LEVEL_MV[] = {11000, 11400, 11800, 12200};
+-static const int LEVEL_MIN[] = {5, 15, 30, 60};
++static const int LEVEL_MIN[] = {5, 25, 30, 60};
+ 
+ int battery_minutes(int millivolts)
+ {

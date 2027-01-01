@@ -1,0 +1,15 @@
+--- a/firmware/src/line.c
++++ b/firmware/src/line.c
+@@ -22,7 +22,10 @@
+         w->quiet_ms = 0;
+         return;
+     }
+-    w->quiet_ms += TICK_MS;
+-    if (w->quiet_ms >= NO_FLOW_MS)
++
++    w->quiet_ms   += TICK_MS;
++
++    if (w->quiet_ms >=
++        NO_FLOW_MS)
+         alarm_raise(w, ALARM_FLOW);
+ }

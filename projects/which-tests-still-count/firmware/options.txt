@@ -1,0 +1,14 @@
+-std=c11
+-O1
+-ffunction-sections
+-fdata-sections
+-fno-inline
+-fno-inline-functions-called-once
+-fno-inline-small-functions
+-fno-partial-inlining
+-fno-ipa-cp
+-fno-ipa-sra
+-fno-ipa-icf
+-fno-ipa-ra
+-fno-asynchronous-unwind-tables
+-fno-stack-protector

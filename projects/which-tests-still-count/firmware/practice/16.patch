@@ -1,0 +1,10 @@
+--- a/data/requirements.csv
++++ b/data/requirements.csv
+@@ -1,6 +1,6 @@
+ ID,Name,Description,Harm if it fails,Harm rank,Implemented in,Test writer
+ REQ-01,Stop when the fluid is too hot,"At 41.0 degrees or more the device switches the heater off for good and raises the too-hot alarm.",Fluid hot enough to hurt reaches the patient,3,overtemp_stop,"Software team, Lena"
+-REQ-02,Stop when air is in the line,"When air stays in the line for 0.3 seconds, also in small bubbles close together, the device stops and raises the air alarm.",Air reaches the patient,1,air_check,"Software team, Lena"
++REQ-02,Stop when air is in the line,"When air stays in the line for 0.2 seconds, also in small bubbles close together, the device stops and raises the air alarm.",Air reaches the patient,1,air_check,"Software team, Lena"
+ REQ-03,Heater comes back on after a pause,"After a pause the heater comes back on only below the limit. After a pause of 5 minutes or more the device checks itself again first.",Fluid heated too much after the line stood still,2,resume_run,"Software team, Tom"
+ REQ-04,Hold the fluid near the target,"The heater runs below 37.0 degrees and is off at 37.0 degrees and above.",Patient gets fluid that is too warm or too cold,4,heater_control,"Software team, Lena"
+ REQ-05,Less power close to the target,"Heater power goes down in steps as the fluid gets close to the target.",The fluid overshoots the target,8,heater_control,"Software team, Lena"

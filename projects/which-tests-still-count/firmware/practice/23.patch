@@ -1,0 +1,10 @@
+--- a/firmware/src/run.c
++++ b/firmware/src/run.c
+@@ -3,7 +3,6 @@
+ void pause_run(warmer_t *w)
+ {
+     w->paused = 1;
+-    w->heater_power = 0;
+ }
+ 
+ void pause_tick(warmer_t *w)

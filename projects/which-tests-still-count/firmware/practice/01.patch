@@ -1,0 +1,10 @@
+--- a/firmware/src/heater.c
++++ b/firmware/src/heater.c
+@@ -1,6 +1,6 @@
+ #include "warmer.h"
+ 
+-/* Heater power in percent, by whole degrees still missing. */
++/* Heater power in percent, for each whole degree still missing. */
+ static const int POWER_TABLE[] = {20, 35, 55, 80, 100};
+ 
+ void heater_control(warmer_t *w, int tenths)

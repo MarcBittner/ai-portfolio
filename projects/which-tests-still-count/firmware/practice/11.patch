@@ -1,0 +1,11 @@
+--- a/firmware/src/warmer.h
++++ b/firmware/src/warmer.h
+@@ -6,7 +6,7 @@
+ #define TICK_MS 100
+ #define TARGET_TENTHS 370
+ #define OVERTEMP_TENTHS 410
+-#define SENSOR_MAX_TENTHS 1000
++#define SENSOR_MAX_TENTHS 1500
+ #define FILTER_N 4
+ #define AIR_STOP_MS 300
+ #define NO_FLOW_MS 3000

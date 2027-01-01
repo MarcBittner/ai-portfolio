@@ -1,0 +1,11 @@
+--- a/firmware/src/warmer.h
++++ b/firmware/src/warmer.h
+@@ -8,7 +8,7 @@
+ #define OVERTEMP_TENTHS 410
+ #define SENSOR_MAX_TENTHS 1000
+ #define FILTER_N 4
+-#define AIR_STOP_MS 300
++#define AIR_STOP_MS 500
+ #define NO_FLOW_MS 3000
+ #define LONG_PAUSE_MS 300000
+ #define LOW_BATTERY_MIN 20

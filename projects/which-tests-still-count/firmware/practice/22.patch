@@ -1,0 +1,12 @@
+--- a/firmware/src/device.c
++++ b/firmware/src/device.c
+@@ -24,8 +24,8 @@
+     if (w->paused && !resume_run(w, tenths))
+         return;
+     overtemp_stop(w, tenths);
+-    air_check(w, s->air);
+     flow_check(w, s->pulses);
++    air_check(w, s->air);
+     battery_check(w, s->battery_mv);
+     heater_control(w, tenths);
+ }
