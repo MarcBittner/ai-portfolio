@@ -18,6 +18,7 @@ public static class Document
             <h1>Change document: {{E(change.Title)}}</h1>
             <p>Made-up bank, made-up data. Version checked: {{(draft == "corrected" ? "corrected" : "as first written")}}.</p>
             <h2>What</h2><p>{{E(change.Request)}}</p>
+            <p>{{E(draft == "corrected" ? change.CorrectedNote : "")}}</p>
             <h2>Why</h2><p>The bank asked for this change. Audit point A-14 (the person who changes a fee can also approve it) is to be closed by the same release.</p>
             <h2>What it touches</h2>
             """);

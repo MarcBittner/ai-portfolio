@@ -5,6 +5,8 @@ namespace FeeChange.Desk;
 
 public sealed record Change(string Key, string Title, string Request, Release FirstWritten, Release Corrected)
 {
+    public string CorrectedNote { get; init; } = "";
+
     public Release For(string draft) => draft == "corrected" ? Corrected : FirstWritten;
 }
 
@@ -67,7 +69,11 @@ public static class Changes
                 Layout = LedgerLayout.Current.Append("account_long", 12),
                 Loader = LoaderSpec.Current with { LineLengths = [34, 46] },
                 Migration = Base.Migration + LongExpand,
-            }),
+            })
+        {
+            CorrectedNote = "This release is the first of three steps: add the long number, move the readers, remove the old one. "
+                + "12-digit numbers are not issued until the last step.",
+        },
     ];
 
     public static Change? Find(string? key) => All.FirstOrDefault(c => c.Key == key);

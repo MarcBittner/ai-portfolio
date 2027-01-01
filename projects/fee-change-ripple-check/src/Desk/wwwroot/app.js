@@ -114,6 +114,7 @@ function renderRun(run) {
     el("p", {}, run.wayBackHolds
       ? "Way back checked: today's programs give the same results on the changed database."
       : "Way back fails: today's programs give other results on the changed database."));
+  if (run.note) verdict.append(el("p", {}, run.note));
   if (run.released) verdict.append(el("p", {}, "The corrected change is now released into your copy. Try to approve your own fee change below."));
   if (!run.passed) {
     const first = failed[0];

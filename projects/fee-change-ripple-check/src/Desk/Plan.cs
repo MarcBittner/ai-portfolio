@@ -103,6 +103,14 @@ public static class Planner
         steps.Add(new("release", "Release, with the way back ready", Ops, 1, "1 day",
             newLoader ? ["acceptance", "loader-release"] : ["acceptance"], Release: true));
         steps.Add(new("proof", "Collect the proof for audit point A-14", Test, 1, "1 day on the released system", ["release"]));
+        // A second column next to the old one is only the first step: the readers move, then the old one goes.
+        if (impact.AddedColumns.Count > 0)
+        {
+            steps.Add(new("move", "Move every reader to the long number", Dev, impact.AccountNumberReaders,
+                $"1 day for each of the {impact.AccountNumberReaders} programs that read or check the account number", ["release"]));
+            steps.Add(new("remove", "Remove the ten-digit column and start issuing 12 digits", Ops, 1, "1 day",
+                ["move"], Release: true));
+        }
         return Finish(today, steps);
     }
 

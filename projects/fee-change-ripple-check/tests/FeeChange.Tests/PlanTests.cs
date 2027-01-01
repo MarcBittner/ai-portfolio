@@ -44,6 +44,20 @@ public sealed class PlanTests
     }
 
     [Fact]
+    public async Task Only_widening_by_a_second_column_plans_the_move_and_then_the_removal()
+    {
+        var plan = await Bench.Plan(Db.Open(), Changes.Find("number")!, "corrected", new DateOnly(2027, 1, 1));
+        var release = plan.Steps.Single(s => s.Id == "release");
+        var move = plan.Steps.Single(s => s.Id == "move");
+        var remove = plan.Steps.Single(s => s.Id == "remove");
+        Assert.True(move.Start > release.End && remove.Start > move.End);
+        Assert.True(remove.Release && !Calendar.Frozen(remove.Start));
+        Assert.Equal(5, move.Days);
+        var other = await Bench.Plan(Db.Open(), Changes.Find("reason")!, "corrected", new DateOnly(2027, 1, 1));
+        Assert.DoesNotContain(other.Steps, s => s.Id is "move" or "remove");
+    }
+
+    [Fact]
     public async Task The_reader_is_released_before_the_writer_when_the_check_says_so()
     {
         var plan = await Bench.Plan(Db.Open(), Changes.Find("reason")!, "corrected", new DateOnly(2027, 1, 1));

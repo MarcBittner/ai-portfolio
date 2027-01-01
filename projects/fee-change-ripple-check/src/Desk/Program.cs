@@ -93,6 +93,7 @@ app.MapPost("/api/run", (Pick pick, HttpContext http, Database database, Visitor
             run.ReaderFirst,
             run.LoaderChanged,
             released,
+            note = pick.Draft == "corrected" ? picked.CorrectedNote : "",
             audit = Views.Audit(await visitors.Proof(id), visitors.Proven(id)),
         });
     });

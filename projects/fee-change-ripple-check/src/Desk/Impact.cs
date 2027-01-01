@@ -15,7 +15,7 @@ public sealed record Column(string Table, string Name, string Type)
 
 public sealed record Impact(
     SortedDictionary<string, List<string>> Touched, List<string> OtherReaders,
-    List<string> ChangedColumns, List<string> AddedColumns)
+    List<string> ChangedColumns, List<string> AddedColumns, int AccountNumberReaders)
 {
     public static IReadOnlyList<IBankProgram> Programs() =>
         [new Accounts(), new Calculator(), new LedgerWriter(), new Printer(), new Screen()];
@@ -89,7 +89,9 @@ public sealed record Impact(
         var altered = changed.Select(c => c.Id).ToHashSet();
         var others = views.Where(v => v.Column is var id && altered.Contains(id))
             .Select(v => $"database view {v.View} reads {v.Column}").ToList();
-        return new(touched, others, [.. changed.Select(c => c.Id)], added);
+        var numberReaders = programs.Count(p => readsNow[p.Key].Any(id => id.EndsWith(".account_no"))
+            || CodeRefs.Of(p.GetType().Assembly).Contains(nameof(AccountNumber)));
+        return new(touched, others, [.. changed.Select(c => c.Id)], added, numberReaders);
     }
 
     private static async Task<Dictionary<string, Column>> Columns(NpgsqlConnection db, string schema) =>
