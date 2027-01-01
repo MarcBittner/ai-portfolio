@@ -20,7 +20,7 @@ where = ["src"]
 groupcheck = ["static/*"]
 
 [tool.ruff]
-line-length = 110
+line-length = 115
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

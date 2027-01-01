@@ -1,0 +1,10 @@
+name: app_test
+version: "1.0"
+profile: app_test
+model-paths: ["models"]
+test-paths: ["tests"]
+flags:
+  send_anonymous_usage_stats: false
+models:
+  app_test:
+    +materialized: table

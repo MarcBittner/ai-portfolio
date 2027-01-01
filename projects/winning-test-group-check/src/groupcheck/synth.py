@@ -28,14 +28,14 @@ def cell_rates():
     )
 
 
+def true_loss(effects, cells):
+    """The share of trials the users of these cells really lose (negative is a gain)."""
+    weight = (cell_shares() * cell_rates())[cells]
+    return float(-(weight * effects[cells]).sum() / weight.sum())
+
+
 def true_losses(effects):
-    """For each group: the share of trials its users really lose (negative is a gain)."""
-    weight = cell_shares() * cell_rates()
-    out = {}
-    for group in GROUPS:
-        m = members(group)
-        out[group] = float(-(weight[m] * effects[m]).sum() / weight[m].sum())
-    return out
+    return {group: true_loss(effects, members(group)) for group in GROUPS}
 
 
 def draw_counts(rng, effects, users=USERS):
@@ -72,6 +72,7 @@ def make_test(seed):
     return {
         "counts": draw_counts(rng, effects),
         "truth": true_losses(effects),
+        "effects": effects,
         "targets": targets,
         "days": DAYS,
     }
