@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changes-only load check</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>The new load takes only changes. Do numbers still match?</h1>
+    <p>A <em>load</em> is the nightly copy of orders from four factories (plants) into the reporting
+      table. The old way copies every order again. The new way copies only the orders that were
+      added, changed or deleted. All orders here are made up.</p>
+  </header>
+
+  <section class="ask" aria-label="Choose a night">
+    <label for="night">What goes in: one night of changes</label>
+    <select id="night"></select>
+    <p id="night-what" class="hint"></p>
+    <button id="run" class="primary" type="button" disabled>Run both ways</button>
+    <p class="hint">What comes out: the dollar value of orders per plant and month, old way beside
+      new way, each line marked equal or different.</p>
+    <button id="tour-start" class="link" type="button">Show me around (4 steps)</button>
+    <p id="error" class="error" role="alert" hidden></p>
+  </section>
+
+  <section id="result" hidden aria-live="polite">
+    <fieldset>
+      <legend>Who is reading?</legend>
+      <div id="readers" class="seg"></div>
+      <p id="sees" class="hint"></p>
+    </fieldset>
+    <div id="verdict" class="verdict"></div>
+    <p id="why" class="why"></p>
+    <div id="load" class="ways"></div>
+    <div class="box"><table id="lines"></table></div>
+    <details>
+      <summary id="changes-title"></summary>
+      <div class="box"><table id="changes"></table></div>
+    </details>
+    <footer>
+      <p>The tables are <a href="https://docs.delta.io/latest/delta-update.html">Delta Lake tables,
+        changed with its merge command</a>, which adds and changes rows
+        in one step. Who sees which rows is decided by one rule: which plants the reader
+        looks after, and whether the reader sees open, shipped or only invoiced orders (<a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/">rules by properties</a>), applied before anything is added up. This demo has no sign-in: you
+        pick the reader.</p>
+      <p id="random" hidden></p>
+      <button id="reset" type="button">Reset sample data</button>
+    </footer>
+  </section>
+
+</main>
+
+<aside id="tour" hidden>
+  <p id="tour-text"></p>
+  <div><button id="tour-next" class="primary" type="button"></button>
+  <button id="tour-close" class="link" type="button">Leave the tour</button></div>
+</aside>
+<script src="app.js"></script>
+</body>
+</html>
