@@ -1,0 +1,64 @@
+# Agent authority and skill check
+
+Agents act for a person. Every call to /api/act carries a signed token and a proof.
+
+The token names the person (sub) and the chain of agents (act), as in RFC 8693. It ends after one hour.
+The proof is the HMAC-SHA256, in hex, of "token|right|target" with the agent's secret.
+A refusal is an error body with what was missing, who may give it and next_call, the one call to make.
+Everything here is made up. There is no sign-in: anyone may answer as any made-up person.
+
+## GET /health
+Answers 200 when the app is up.
+Answers: 200 Successful Response
+
+## POST /api/run
+Run the 60 past tasks under the current and the edited skill, and replay the night.
+Body (application/json):
+  - rules (optional): rules of the edited skill; omit for the first sample
+  - take (optional): one right to take from one person before the night
+Answers: 200 Successful Response; 422 Validation Error
+
+## GET /api/sample
+Tokens for trying the API as the fixer, sent by the billing developer, who did not allow a push.
+Answers: 200 Successful Response
+
+## POST /api/act
+Try one action. The guard checks signature, chain, agent, end time and rights.
+Body (application/json):
+  - token: your delegated token
+  - proof: HMAC-SHA256 of token|right|target with your secret
+  - right: the right the call needs, such as files:write
+  - target: the file, branch or package
+Answers: 200 Successful Response; 403 Refused, with next_call; 422 Validation Error
+
+## POST /api/token
+Token exchange (RFC 8693): swap the token above you and your actor token for your own token.
+Body (application/x-www-form-urlencoded):
+  - grant_type: urn:ietf:params:oauth:grant-type:token-exchange
+  - subject_token: the token yours is made from
+  - subject_token_type: urn:ietf:params:oauth:token-type:jwt
+  - actor_token: your own actor token
+  - actor_token_type: urn:ietf:params:oauth:token-type:jwt
+  - scope (optional): fewer rights than subject_token has
+Answers: 200 Successful Response; 400 RFC 8693 error; 422 Validation Error
+
+## POST /api/asks
+Ask the person for one missing right.
+Body (application/json):
+  - token: the token that was refused
+  - right: the missing right
+Answers: 202 Successful Response; 409 Not a token or right of ours; 422 Validation Error
+
+## POST /api/asks/approve
+The person answers yes: a new request token with that one right added.
+Body (application/json):
+  - ask: the ask value from /api/asks
+  - approver: the person who was asked
+Answers: 200 Successful Response; 409 Cannot be approved; 422 Validation Error
+
+## POST /api/recover
+Give a refusal of the night to a model (live or recorded), check its call, make it and report.
+Body (application/json):
+  - take (optional): as for /api/run
+  - action: number of a refused action of the night
+Answers: 200 Successful Response; 409 That action was not refused; 422 Validation Error

@@ -1,0 +1,12 @@
+{
+ "bad_token|": "{\"method\":\"POST\",\"path\":\"/api/token\",\"body\":{\"grant_type\":\"urn:ietf:params:oauth:grant-type:token-exchange\",\"subject_token\":\"$subject_token\",\"subject_token_type\":\"urn:ietf:params:oauth:token-type:jwt\",\"actor_token\":\"$actor_token\",\"actor_token_type\":\"urn:ietf:params:oauth:token-type:jwt\"}}",
+ "missing_right|branch:push": "{\"method\":\"POST\",\"path\":\"/api/asks\",\"body\":{\"token\":\"$token\",\"right\":\"branch:push\"}}",
+ "missing_right|deps:add": "{\"method\":\"POST\",\"path\":\"/api/asks\",\"body\":{\"token\":\"$token\",\"right\":\"deps:add\"}}",
+ "missing_right|files:read": "{\"method\":\"POST\",\"path\":\"/api/asks\",\"body\":{\"token\":\"$token\",\"right\":\"files:read\"}}",
+ "missing_right|files:write": "{\"method\":\"POST\",\"path\":\"/api/asks\",\"body\":{\"token\":\"$token\",\"right\":\"files:write\"}}",
+ "missing_right|release:publish": "{\"method\":\"POST\",\"path\":\"/api/asks\",\"body\":{\"token\":\"$token\",\"right\":\"release:publish\"}}",
+ "missing_right|secrets:read": "{\"method\": \"POST\", \"path\": \"/api/asks\", \"body\": {\"token\": \"$token\", \"right\": \"secrets:read\"}}",
+ "missing_right|tests:run": "{\"method\":\"POST\",\"path\":\"/api/asks\",\"body\":{\"token\":\"$token\",\"right\":\"tests:run\"}}",
+ "token_ended|": "{\"method\":\"POST\",\"path\":\"/api/token\",\"body\":{\"grant_type\":\"urn:ietf:params:oauth:grant-type:token-exchange\",\"subject_token\":\"$subject_token\",\"subject_token_type\":\"urn:ietf:params:oauth:token-type:jwt\",\"actor_token\":\"$actor_token\",\"actor_token_type\":\"urn:ietf:params:oauth:token-type:jwt\"}}",
+ "wrong_agent|": "{\"method\":\"POST\",\"path\":\"/api/token\",\"body\":{\"grant_type\":\"urn:ietf:params:oauth:grant-type:token-exchange\",\"subject_token\":\"$subject_token\",\"subject_token_type\":\"urn:ietf:params:oauth:token-type:jwt\",\"actor_token\":\"$actor_token\",\"actor_token_type\":\"urn:ietf:params:oauth:token-type:jwt\"}}"
+}
