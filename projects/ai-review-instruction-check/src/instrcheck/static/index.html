@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can a lawyer trust how the AI sorted these mails?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <section id="first">
+    <h1>Can a lawyer trust how the AI sorted these mails?</h1>
+    <p>A made-up city sues a pump maker. An AI followed a written instruction and marked which of
+      the maker's 600 mails matter to the case, and which hold legal advice that may be kept back.</p>
+    <p><b>In:</b> the mails and the instruction. <b>Out:</b> good enough to use, or stop, and why.
+      A made-up lawyer reads a random sample.</p>
+    <div class="agreed" id="agreed">Loading…</div>
+    <div class="choices">
+      <label>Instruction to the AI<select id="wording"></select></label>
+      <label>Where the case is heard<select id="place"></select></label>
+    </div>
+    <button id="go" class="primary" disabled>Draw 250 mails and check</button>
+    <p id="why-not" class="note" role="status"></p>
+    <p class="note">Made-up dispute, people, mails and figures.
+      <button class="link" id="tour-start">Show the 4 steps</button></p>
+  </section>
+
+  <section id="result" hidden aria-live="polite">
+    <p class="note" id="which"></p>
+    <h2 id="answer"></h2>
+    <ul id="lines"></ul>
+    <p id="advice-line"></p>
+    <p id="compare" class="compare" hidden></p>
+    <p class="note">Every press makes a new random draw from all 600 mails: the misses of an old
+      draw are what lead to a better instruction, so that draw cannot judge it.</p>
+    <div id="reasons"></div>
+    <div id="found-wrong"></div>
+    <h3>Every draw so far</h3>
+    <div class="table"><table id="history"></table></div>
+    <p><a id="csv" class="button" download>Download the drawn mails (CSV)</a>
+      <button id="write">Write the statement</button></p>
+  </section>
+
+  <section id="statement" hidden>
+    <p><a id="docx" class="button primary" download>Download as a Word file</a></p>
+    <div id="paper"></div>
+    <p class="note">The paragraph "Where the case is heard" and who signs follow your choice above.
+      No figure changes with it. This is no legal advice and no court has looked at it.</p>
+  </section>
+
+  <section>
+    <h3>The instruction, as the AI got it</h3>
+    <p id="instruction" class="instruction"></p>
+    <p class="note" id="recorded"></p>
+    <details id="hard"><summary>The 30 and more hard mails planted on purpose</summary>
+      <div id="hard-list"></div></details>
+    <details id="specialist"><summary>For the specialist</summary><div id="special"></div></details>
+    <p><button id="reset">Reset sample data</button></p>
+    <p class="note">Reset clears this screen. Draws already made still stand on the statement.</p>
+  </section>
+</main>
+<dialog id="mail"><button id="close">Close</button><div id="mail-body"></div></dialog>
+<div id="tour" hidden role="dialog" aria-label="Tour"><p id="tour-text"></p>
+  <button id="tour-next" class="primary">Next</button></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
