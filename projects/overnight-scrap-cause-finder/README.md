@@ -1,6 +1,5 @@
 # Why did scrap go up last night?
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://overnight-scrap-cause-finder.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -10,8 +9,6 @@
 ![Claude Sonnet 5.6](https://img.shields.io/badge/Claude-Sonnet_5.6-D97757)
 
 At 7 in the morning a process engineer finds one line threw away four times the usual tubing. The cause is in no single record. This app lays the machine log, work order, written procedure and shift notes side by side, names the cause with the lines behind it, and proposes one change that waits for a yes.
-
-**Live demo: [overnight-scrap-cause-finder.demo.tanglement.ai](https://overnight-scrap-cause-finder.demo.tanglement.ai)**
 
 The plant, its orders, procedures, people and every figure are made up.
 
