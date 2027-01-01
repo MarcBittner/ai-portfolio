@@ -1,0 +1,39 @@
+main { max-width: 1120px; margin: 0 auto; padding: 14px 16px 120px; }
+main.touring { padding-bottom: 70vh; }
+h1 { font-size: 1.55rem; line-height: 1.2; margin: 4px 0; }
+h2 { font-size: 1.1rem; line-height: 1.3; margin: 0 0 6px; }
+.lead { margin: 4px 0 12px; color: #444; }
+.top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+@media (min-width: 860px) { .top { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+.card, .verdict { background: #fff; border: 1px solid #ddddd8; border-radius: 10px; padding: 14px; min-width: 0; }
+.card { margin-top: 12px; }
+.top .card { margin-top: 0; }
+.verdict { border-left: 6px solid #888; }
+.verdict.stuck { border-left-color: #c02b2b; }
+.verdict.stuck h2 { color: #8f1d1d; }
+.verdict.fixed { border-left-color: #17702f; }
+.verdict.fixed h2 { color: #115923; }
+.verdict h2 { font-size: 1.25rem; }
+.verdict p { margin: 0 0 10px; }
+button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid #8a8a85; background: #fff; cursor: pointer; }
+button:disabled { cursor: default; color: #777; background: #eee; border-color: #ccc; }
+button.primary { background: #174a8c; border-color: #174a8c; color: #fff; font-weight: 600; }
+button.primary:disabled { background: #e3e3df; border-color: #c9c9c4; color: #666; }
+button.link { border: 0; background: none; color: #174a8c; text-decoration: underline; padding: 4px 6px; }
+small { display: block; margin-top: 6px; color: #555; }
+.small { font-size: 0.85rem; color: #555; }
+.notice { background: #fff3d1; border: 1px solid #d9b45a; border-radius: 8px; padding: 8px 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+select { font: inherit; padding: 7px; max-width: 100%; min-width: 0; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 0.9rem; }
+th, td { text-align: left; padding: 4px 12px 4px 0; border-bottom: 1px solid #eee; vertical-align: top; }
+th { font-weight: 500; }
+pre { overflow-x: auto; max-width: 100%; max-height: 260px; background: #f4f4f1; padding: 10px; border-radius: 6px; font-size: 0.78rem; margin: 6px 0; }
+pre.wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
+code { background: #f4f4f1; padding: 0 3px; overflow-wrap: anywhere; }
+dt { font-weight: 600; margin-top: 8px; }
+dd { margin: 0; overflow-wrap: anywhere; }
+.marked { outline: 3px solid #f2a600; outline-offset: 2px; border-radius: 8px; }
+.tour { position: fixed; left: 12px; right: 12px; bottom: 12px; margin: 0 auto; max-width: 520px; background: #1d2433; color: #fff; border-radius: 10px; padding: 12px 14px; box-shadow: 0 6px 24px #0004; }
+.tour p { margin: 0 0 8px; }

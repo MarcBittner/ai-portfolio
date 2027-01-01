@@ -1,0 +1,24 @@
+plugins {
+    id 'application'
+}
+
+repositories { mavenCentral() }
+
+dependencies {
+    implementation 'org.apache.kafka:kafka-clients:4.1.1'
+    implementation 'com.graphql-java:graphql-java:24.3'
+    implementation 'org.postgresql:postgresql:42.7.8'
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.20.1'
+    runtimeOnly 'org.slf4j:slf4j-nop:2.0.17'
+    testImplementation platform('org.junit:junit-bom:5.13.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+application { mainClass = 'labfeed.Main' }
+tasks.withType(JavaCompile).configureEach { options.compilerArgs += ['-Xlint:all,-serial', '-Werror'] }
+test {
+    useJUnitPlatform()
+    testLogging { events 'failed'; exceptionFormat 'full' }
+}
