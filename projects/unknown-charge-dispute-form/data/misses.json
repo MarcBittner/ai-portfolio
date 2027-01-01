@@ -1,0 +1,13 @@
+{
+ "d21": "The AI reported no reason for a complaint, so no case was opened. A rule that opens the case whenever a person is needed or a charge on the account fits, reason still to be confirmed.",
+ "d36": "The AI reported no reason for a complaint, so no case was opened. An example in the prompt that “What is this charge?” means the member does not know it.",
+ "d51": "The AI took the words “my card” to mean the member still holds it. Code could accept “has the card” only when the words hold a verb such as have or tengo.",
+ "d63": "The AI reported no reason for a complaint, so no case was opened. The sum also matches no charge. A rule that opens the case whenever a person is needed or a charge on the account fits, reason still to be confirmed.",
+ "d73": "The AI reported no reason for a complaint, so no case was opened. A person takes it all the same. A rule that opens the case whenever a person is needed or a charge on the account fits, reason still to be confirmed.",
+ "d74": "The AI reported no reason for a complaint, so no case was opened. A person takes it all the same. A rule that opens the case whenever a person is needed or a charge on the account fits, reason still to be confirmed.",
+ "d78": "The order number passes the card check digit. Keeping any number that follows the word “order” would catch it, but a card number typed after that word would then reach the AI.",
+ "h03": "The code reads “Dec 28” and “12/28” but not a bare day such as “the 28th”. Without a date, the same charge in earlier months fits too. Reading a bare day as the latest such day would catch it.",
+ "h04": "The code reads “Dec 28” and “12/28” but not a bare day such as “the 28th”. Without a date, the same charge in earlier months fits too. Reading a bare day as the latest such day would catch it.",
+ "h16": "The message names two charges and the answer shape holds one, so one was filed and the other was lost. A list of charges in the answer, and a count of the sums named in the message, would catch it.",
+ "h37": "The member gave the last four digits of the card and the code does not use them. With two checking accounts and two identical charges it could not choose an account, so no case was opened. Matching the four digits to the card on file would catch it."
+}

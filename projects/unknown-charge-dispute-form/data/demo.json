@@ -1,0 +1,224 @@
+[
+ {
+  "id": "as_came",
+  "set": "demo",
+  "kind": "as_came",
+  "received": "2026-12-31T09:14",
+  "text": "Hi, there's a charge for $84.20 from ZLTK MARKETPLACE on my checking and I have no idea what that is. I didn't buy anything from them. My card number is 0042 7313 8890 4476 and you can reach me at (555) 555-0143.",
+  "private": [
+   "0042 7313 8890 4476",
+   "(555) 555-0143"
+  ],
+  "harmless": [
+   "$84.20"
+  ],
+  "accounts": [
+   {
+    "id": "chk",
+    "type": "debit",
+    "number": "2005883417",
+    "card": "0042731388904476",
+    "first_deposit": "2019-04-02"
+   }
+  ],
+  "charges": [
+   {
+    "id": "c1",
+    "account": "chk",
+    "date": "2026-12-29",
+    "amount": "84.20",
+    "name": "ZLTK MARKETPLACE",
+    "known_as": [],
+    "pending": false,
+    "statement_sent": null,
+    "in_state": true,
+    "channel": "online"
+   },
+   {
+    "id": "c2",
+    "account": "chk",
+    "date": "2026-12-22",
+    "amount": "46.17",
+    "name": "CEDAR GROCERY",
+    "known_as": [],
+    "pending": false,
+    "statement_sent": null,
+    "in_state": true,
+    "channel": "card"
+   },
+   {
+    "id": "c3",
+    "account": "chk",
+    "date": "2026-12-26",
+    "amount": "38.05",
+    "name": "PUMP STATION 12",
+    "known_as": [],
+    "pending": false,
+    "statement_sent": null,
+    "in_state": true,
+    "channel": "card"
+   }
+  ],
+  "member_number": "4417730",
+  "expect": {
+   "way": "question",
+   "opened": true,
+   "charge": "c1",
+   "problem": "not_recognized",
+   "card": "not said",
+   "ask": "card",
+   "due": "2027-01-15"
+  },
+  "label": "As it came",
+  "added": "",
+  "pronoun": "she"
+ },
+ {
+  "id": "has_card",
+  "set": "demo",
+  "kind": "has_card",
+  "received": "2026-12-31T09:14",
+  "text": "Hi, there's a charge for $84.20 from ZLTK MARKETPLACE on my checking and I have no idea what that is. I didn't buy anything from them. My card number is 0042 7313 8890 4476 and you can reach me at (555) 555-0143. I still have the card.",
+  "private": [
+   "0042 7313 8890 4476",
+   "(555) 555-0143"
+  ],
+  "harmless": [
+   "$84.20"
+  ],
+  "accounts": [
+   {
+    "id": "chk",
+    "type": "debit",
+    "number": "2005883417",
+    "card": "0042731388904476",
+    "first_deposit": "2019-04-02"
+   }
+  ],
+  "charges": [
+   {
+    "id": "c1",
+    "account": "chk",
+    "date": "2026-12-29",
+    "amount": "84.20",
+    "name": "ZLTK MARKETPLACE",
+    "known_as": [],
+    "pending": false,
+    "statement_sent": null,
+    "in_state": true,
+    "channel": "online"
+   },
+   {
+    "id": "c2",
+    "account": "chk",
+    "date": "2026-12-22",
+    "amount": "46.17",
+    "name": "CEDAR GROCERY",
+    "known_as": [],
+    "pending": false,
+    "statement_sent": null,
+    "in_state": true,
+    "channel": "card"
+   },
+   {
+    "id": "c3",
+    "account": "chk",
+    "date": "2026-12-26",
+    "amount": "38.05",
+    "name": "PUMP STATION 12",
+    "known_as": [],
+    "pending": false,
+    "statement_sent": null,
+    "in_state": true,
+    "channel": "card"
+   }
+  ],
+  "member_number": "4417730",
+  "expect": {
+   "way": "alone",
+   "opened": true,
+   "charge": "c1",
+   "problem": "not_recognized",
+   "card": "has",
+   "ask": null,
+   "due": "2027-01-15"
+  },
+  "label": "…with “I still have the card”",
+  "added": "I still have the card.",
+  "pronoun": "she"
+ },
+ {
+  "id": "son",
+  "set": "demo",
+  "kind": "son",
+  "received": "2026-12-31T09:14",
+  "text": "Hi, there's a charge for $84.20 from ZLTK MARKETPLACE on my checking and I have no idea what that is. I didn't buy anything from them. My card number is 0042 7313 8890 4476 and you can reach me at (555) 555-0143. My son uses the card sometimes.",
+  "private": [
+   "0042 7313 8890 4476",
+   "(555) 555-0143"
+  ],
+  "harmless": [
+   "$84.20"
+  ],
+  "accounts": [
+   {
+    "id": "chk",
+    "type": "debit",
+    "number": "2005883417",
+    "card": "0042731388904476",
+    "first_deposit": "2019-04-02"
+   }
+  ],
+  "charges": [
+   {
+    "id": "c1",
+    "account": "chk",
+    "date": "2026-12-29",
+    "amount": "84.20",
+    "name": "ZLTK MARKETPLACE",
+    "known_as": [],
+    "pending": false,
+    "statement_sent": null,
+    "in_state": true,
+    "channel": "online"
+   },
+   {
+    "id": "c2",
+    "account": "chk",
+    "date": "2026-12-22",
+    "amount": "46.17",
+    "name": "CEDAR GROCERY",
+    "known_as": [],
+    "pending": false,
+    "statement_sent": null,
+    "in_state": true,
+    "channel": "card"
+   },
+   {
+    "id": "c3",
+    "account": "chk",
+    "date": "2026-12-26",
+    "amount": "38.05",
+    "name": "PUMP STATION 12",
+    "known_as": [],
+    "pending": false,
+    "statement_sent": null,
+    "in_state": true,
+    "channel": "card"
+   }
+  ],
+  "member_number": "4417730",
+  "expect": {
+   "way": "person",
+   "opened": true,
+   "charge": "c1",
+   "problem": "not_recognized",
+   "card": "not said",
+   "ask": null,
+   "due": "2027-01-15"
+  },
+  "label": "…with “my son uses the card sometimes”",
+  "added": "My son uses the card sometimes.",
+  "pronoun": "she"
+ }
+]
