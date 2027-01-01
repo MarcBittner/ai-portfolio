@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lastgood-team"
+version = "1.0.0"
+description = "Sign-in, approvals and a monthly summary, added to lastgood."
+requires-python = ">=3.11"
+dependencies = ["lastgood>=1.0,<2"]
+
+[project.entry-points."lastgood.extensions"]
+signin = "lastgood_team.signin:register"
+approvals = "lastgood_team.approvals:register"
+report = "lastgood_team.report:register"
+
+[tool.setuptools.packages.find]
+where = ["src"]

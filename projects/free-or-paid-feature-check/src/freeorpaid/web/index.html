@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Should this feature be free or paid?</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<main>
+  <header>
+    <p class="kicker">Open core: the basic product is free to use and change, extras are sold.</p>
+    <h1>Should this feature be free or paid?</h1>
+    <p class="lead">A real free tool compares a new table file (CSV) with the last good one and says what changed.
+      Pick one of its ten features. One public rule answers: who in a company cares about it most?</p>
+  </header>
+
+  <section class="card ask" id="ask-card">
+    <label for="feature">What goes in: one feature of the tool</label>
+    <select id="feature"></select>
+    <button id="ask" class="primary" type="button">Free or paid?</button>
+    <p class="hint" id="hint">What comes out: <b>free</b> or <b>paid</b>, and the sentence of the rule behind it.</p>
+  </section>
+
+  <p class="error" id="error" role="alert" hidden></p>
+  <section class="card" id="answer" aria-live="polite" hidden></section>
+  <section id="moved" aria-live="polite" hidden></section>
+
+  <footer>
+    <section class="card" id="get">
+      <h2>Get the free tool</h2>
+      <p><code>lastgood</code> is licensed MIT and needs only Python 3.11 or newer.</p>
+      <pre id="install"></pre>
+      <p class="links"><a id="wheel" hidden>Download the installable package (wheel)</a> <a id="source">Download the source (zip)</a></p>
+      <p class="small" id="measured" hidden></p>
+    </section>
+    <p class="small">Made up: the five users, the order files the tool is run on, and the sign-in system.
+      The two disputed cases are this demo's own judgment.
+      The rule is from <a id="article" target="_blank" rel="noopener">a public article on buyer-based open core</a>
+      and <a id="handbook" target="_blank" rel="noopener">its handbook page</a>; version numbers follow
+      <a href="https://semver.org/" target="_blank" rel="noopener">semantic versioning</a>.</p>
+    <p class="small"><button id="tour-start" class="link" type="button">Show me around (4 steps)</button>
+      <button id="reset" class="link" type="button">Reset sample data</button></p>
+  </footer>
+</main>
+<aside id="tour" hidden>
+  <p id="tour-text"></p>
+  <button id="tour-next" class="primary" type="button">Next</button>
+</aside>
+<script src="/app.js"></script>
+</body>
+</html>
