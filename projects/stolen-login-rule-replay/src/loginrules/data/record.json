@@ -1,0 +1,797 @@
+{
+ "about": "Made up. Times are UTC.",
+ "day": "2026-11-17",
+ "SigninLogs": [
+  {
+   "TimeGenerated": "2026-11-17T21:52:00Z",
+   "UserPrincipalName": "payroll.colleague@nonprofit.example",
+   "ResourceDisplayName": "Office 365 web",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "UniqueTokenIdentifier": "a29a803a-afe4-5217-8a9",
+   "IncomingTokenType": "none",
+   "ClientAppUsed": "Browser",
+   "DeviceDetail": {
+    "deviceId": "",
+    "operatingSystem": "Windows",
+    "browser": "Edge",
+    "trustType": ""
+   },
+   "IPAddress": "203.0.113.50",
+   "ResultType": 0,
+   "IsInteractive": true,
+   "AuthenticationDetails": "Password, then approval on the phone",
+   "RiskLevelDuringSignIn": "none",
+   "RiskLevelAggregated": "high"
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:04:00Z",
+   "UserPrincipalName": "payroll.colleague@nonprofit.example",
+   "ResourceDisplayName": "Office 365 Exchange Online",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "UniqueTokenIdentifier": "08af401a-b037-5126-aec",
+   "IncomingTokenType": "refreshToken",
+   "ClientAppUsed": "Browser",
+   "DeviceDetail": {
+    "deviceId": "",
+    "operatingSystem": "Windows",
+    "browser": "Edge",
+    "trustType": ""
+   },
+   "IPAddress": "198.51.100.7",
+   "ResultType": 0,
+   "IsInteractive": false,
+   "AuthenticationDetails": "",
+   "RiskLevelDuringSignIn": "none",
+   "RiskLevelAggregated": "high"
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:04:00Z",
+   "UserPrincipalName": "payroll.colleague@nonprofit.example",
+   "ResourceDisplayName": "Office 365 SharePoint Online",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "UniqueTokenIdentifier": "69637e1d-1c31-5e63-9f9",
+   "IncomingTokenType": "refreshToken",
+   "ClientAppUsed": "Browser",
+   "DeviceDetail": {
+    "deviceId": "",
+    "operatingSystem": "Windows",
+    "browser": "Edge",
+    "trustType": ""
+   },
+   "IPAddress": "198.51.100.7",
+   "ResultType": 0,
+   "IsInteractive": false,
+   "AuthenticationDetails": "",
+   "RiskLevelDuringSignIn": "none",
+   "RiskLevelAggregated": "high"
+  },
+  {
+   "TimeGenerated": "2026-11-17T23:04:00Z",
+   "UserPrincipalName": "payroll.colleague@nonprofit.example",
+   "ResourceDisplayName": "Office 365 Exchange Online",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "UniqueTokenIdentifier": "0c2c7076-3764-5624-b1a",
+   "IncomingTokenType": "refreshToken",
+   "ClientAppUsed": "Browser",
+   "DeviceDetail": {
+    "deviceId": "",
+    "operatingSystem": "Windows",
+    "browser": "Edge",
+    "trustType": ""
+   },
+   "IPAddress": "198.51.100.7",
+   "ResultType": 0,
+   "IsInteractive": false,
+   "AuthenticationDetails": "",
+   "RiskLevelDuringSignIn": "none",
+   "RiskLevelAggregated": "high"
+  },
+  {
+   "TimeGenerated": "2026-11-17T23:04:00Z",
+   "UserPrincipalName": "payroll.colleague@nonprofit.example",
+   "ResourceDisplayName": "Office 365 SharePoint Online",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "UniqueTokenIdentifier": "466b235e-bba1-59ba-a3e",
+   "IncomingTokenType": "refreshToken",
+   "ClientAppUsed": "Browser",
+   "DeviceDetail": {
+    "deviceId": "",
+    "operatingSystem": "Windows",
+    "browser": "Edge",
+    "trustType": ""
+   },
+   "IPAddress": "198.51.100.7",
+   "ResultType": 0,
+   "IsInteractive": false,
+   "AuthenticationDetails": "",
+   "RiskLevelDuringSignIn": "none",
+   "RiskLevelAggregated": "high"
+  },
+  {
+   "TimeGenerated": "2026-11-18T00:04:00Z",
+   "UserPrincipalName": "payroll.colleague@nonprofit.example",
+   "ResourceDisplayName": "Office 365 Exchange Online",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "UniqueTokenIdentifier": "1c519478-cf61-544c-a4f",
+   "IncomingTokenType": "refreshToken",
+   "ClientAppUsed": "Browser",
+   "DeviceDetail": {
+    "deviceId": "",
+    "operatingSystem": "Windows",
+    "browser": "Edge",
+    "trustType": ""
+   },
+   "IPAddress": "198.51.100.7",
+   "ResultType": 0,
+   "IsInteractive": false,
+   "AuthenticationDetails": "",
+   "RiskLevelDuringSignIn": "none",
+   "RiskLevelAggregated": "high"
+  },
+  {
+   "TimeGenerated": "2026-11-18T00:04:00Z",
+   "UserPrincipalName": "payroll.colleague@nonprofit.example",
+   "ResourceDisplayName": "Office 365 SharePoint Online",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "UniqueTokenIdentifier": "23ce18fb-21c5-503b-89b",
+   "IncomingTokenType": "refreshToken",
+   "ClientAppUsed": "Browser",
+   "DeviceDetail": {
+    "deviceId": "",
+    "operatingSystem": "Windows",
+    "browser": "Edge",
+    "trustType": ""
+   },
+   "IPAddress": "198.51.100.7",
+   "ResultType": 0,
+   "IsInteractive": false,
+   "AuthenticationDetails": "",
+   "RiskLevelDuringSignIn": "none",
+   "RiskLevelAggregated": "high"
+  },
+  {
+   "TimeGenerated": "2026-11-18T01:19:00Z",
+   "UserPrincipalName": "payroll.colleague@nonprofit.example",
+   "ResourceDisplayName": "Office 365 SharePoint Online",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "UniqueTokenIdentifier": "e6b7454a-819b-5c21-992",
+   "IncomingTokenType": "refreshToken",
+   "ClientAppUsed": "Browser",
+   "DeviceDetail": {
+    "deviceId": "",
+    "operatingSystem": "Windows",
+    "browser": "Edge",
+    "trustType": ""
+   },
+   "IPAddress": "198.51.100.7",
+   "ResultType": 50173,
+   "IsInteractive": false,
+   "AuthenticationDetails": "",
+   "RiskLevelDuringSignIn": "none",
+   "RiskLevelAggregated": "high"
+  }
+ ],
+ "riskDetections": [
+  {
+   "activityDateTime": "2026-11-17T21:52:00Z",
+   "detectedDateTime": "2026-11-17T22:31:00Z",
+   "riskEventType": "attackerinTheMiddle",
+   "detectionTimingType": "offline",
+   "riskLevel": "high"
+  }
+ ],
+ "mailboxAndFileLog": [
+  {
+   "TimeGenerated": "2026-11-17T22:09:00Z",
+   "Workload": "Exchange",
+   "Application": "Outlook on the web",
+   "Operation": "New-InboxRule",
+   "Detail": "moves replies out of sight",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710"
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:20:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 01",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:21:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 02",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:22:00Z",
+   "Workload": "Exchange",
+   "Application": "Outlook on the web",
+   "Operation": "MailItemsAccessed",
+   "Detail": "client file 03",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:23:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 04",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:24:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 05",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:26:00Z",
+   "Workload": "Exchange",
+   "Application": "Outlook on the web",
+   "Operation": "MailItemsAccessed",
+   "Detail": "client file 06",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:26:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 07",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:27:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 08",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:29:00Z",
+   "Workload": "Exchange",
+   "Application": "Outlook on the web",
+   "Operation": "MailItemsAccessed",
+   "Detail": "client file 09",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:29:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 10",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:31:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 11",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:32:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 12",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:34:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 13",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:35:00Z",
+   "Workload": "Exchange",
+   "Application": "Outlook on the web",
+   "Operation": "MailItemsAccessed",
+   "Detail": "client file 14",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:35:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 15",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:37:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 16",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:38:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 17",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:40:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 18",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:41:00Z",
+   "Workload": "Exchange",
+   "Application": "Outlook on the web",
+   "Operation": "MailItemsAccessed",
+   "Detail": "client file 19",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:42:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 20",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:43:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 21",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:45:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 22",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:46:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 23",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:48:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 24",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:49:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 25",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:51:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 26",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:52:00Z",
+   "Workload": "Exchange",
+   "Application": "Outlook on the web",
+   "Operation": "MailItemsAccessed",
+   "Detail": "client file 27",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:53:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 28",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:54:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 29",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:56:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 30",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:57:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 31",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T22:59:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 32",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T23:00:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 33",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T23:02:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 34",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T23:04:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 35",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T23:05:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 36",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T23:07:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 37",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T23:08:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 38",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T23:10:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 39",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T23:11:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 40",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T23:13:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 41",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T23:15:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 42",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T23:21:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 43",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T23:26:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 44",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T23:32:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 45",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T23:38:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 46",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T23:43:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 47",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T23:49:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 48",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-17T23:55:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 49",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-18T00:01:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 50",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-18T00:05:00Z",
+   "Workload": "Exchange",
+   "Application": "Outlook on the web",
+   "Operation": "MailItemsAccessed",
+   "Detail": "client file 51",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-18T00:06:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 52",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-18T00:12:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 53",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-18T00:18:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 54",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-18T00:24:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 55",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-18T00:29:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 56",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-18T00:35:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 57",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-18T00:41:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 58",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-18T00:47:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 59",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-18T00:50:00Z",
+   "Workload": "Exchange",
+   "Application": "Outlook on the web",
+   "Operation": "MailItemsAccessed",
+   "Detail": "client file 60",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-18T00:52:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 61",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-18T00:58:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 62",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-18T01:04:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 63",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  },
+  {
+   "TimeGenerated": "2026-11-18T01:10:00Z",
+   "Workload": "SharePoint",
+   "Application": "Word and Excel in the browser",
+   "Operation": "FileAccessed",
+   "Detail": "client file 64",
+   "SessionId": "614937aa-9c2c-50d4-b3b3-3c4e2e123710",
+   "ClientFile": true
+  }
+ ],
+ "partnerCaseLog": {
+  "alert": "17:38",
+  "picked_up": "17:44",
+  "decided_real": "18:02",
+  "handed_over": "18:05",
+  "handover": {
+   "date": "2026-11-17",
+   "decided": "18:02",
+   "list_used": "2026-11-02",
+   "learned": "20:16",
+   "calls": [
+    {
+     "at": "18:05",
+     "channel": "mail",
+     "to": "us",
+     "answered": false
+    }
+   ]
+  },
+  "sessions_ended": "20:16"
+ },
+ "contract": {
+  "pick_up_minutes": 10,
+  "decide_minutes": 30,
+  "hand_over_minutes": 15,
+  "words": "Handed over within 15 minutes, by phone, to the named person on duty, repeated until somebody answers."
+ },
+ "emergencyAccountsLastTested": "2026-07-09"
+}

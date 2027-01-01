@@ -1,0 +1,26 @@
+{
+  "displayName": "Emergency accounts: security key only",
+  "state": "enabledForReportingButNotEnforced",
+  "conditions": {
+    "users": {
+      "includeUsers": [
+        "454c9d86-9d31-5dd0-b2c6-5f4442688619",
+        "68e8d7c8-b77f-51fc-9955-d9155a9497a9"
+      ]
+    },
+    "applications": {
+      "includeApplications": [
+        "All"
+      ]
+    },
+    "clientAppTypes": [
+      "all"
+    ]
+  },
+  "grantControls": {
+    "operator": "OR",
+    "authenticationStrength": {
+      "id": "00000000-0000-0000-0000-000000000004"
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "displayName": "High user risk: sign in again and change the password",
+  "state": "enabledForReportingButNotEnforced",
+  "conditions": {
+    "users": {
+      "includeUsers": [
+        "All"
+      ],
+      "excludeUsers": [
+        "454c9d86-9d31-5dd0-b2c6-5f4442688619",
+        "68e8d7c8-b77f-51fc-9955-d9155a9497a9"
+      ]
+    },
+    "applications": {
+      "includeApplications": [
+        "All"
+      ]
+    },
+    "clientAppTypes": [
+      "all"
+    ],
+    "userRiskLevels": [
+      "high"
+    ]
+  },
+  "grantControls": {
+    "operator": "AND",
+    "builtInControls": [
+      "mfa",
+      "passwordChange"
+    ]
+  },
+  "sessionControls": {
+    "signInFrequency": {
+      "isEnabled": true,
+      "frequencyInterval": "everyTime"
+    }
+  }
+}
