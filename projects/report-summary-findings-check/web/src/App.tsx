@@ -99,9 +99,8 @@ export default function App() {
         <p>
           For the doctor who reads X-rays and scans, before signing a report. <b>In:</b> the report's findings (what was
           seen) and summary (what the patient's own doctor acts on). <b>Out:</b> each summary sentence beside what the
-          findings say, with mistakes marked, such as a wrong side or a blood clot left out. An AI model (Claude) noted
-          what each sentence says when this page was built; code does the comparing. You can edit a sentence and check
-          again, and the page then says what read your wording.
+          findings say, with mistakes marked, such as a wrong side or a blood clot left out. An AI model (Claude) read
+          these sentences in advance; code compares its answers.
         </p>
         <p className="made-up">Every report here is made up. Words only: no scan images, no diagnosis, no medical advice.</p>
         <div className="pick">
