@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Match server crash recovery</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/icon.svg">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Your match server dies. Do you get your match back?</h1>
+    <p class="lead">A match server is the program that runs one four-player game. Here four scripted bots play on one of three real server programs.</p>
+    <p class="inout"><b>In:</b> a running match. <b>Out:</b> a timeline with measured times, and what each player lost.</p>
+  </header>
+
+  <section class="panel" aria-label="Your match">
+    <ul id="servers" class="servers"></ul>
+    <p id="status" class="status" role="status">Starting your match…</p>
+
+    <div id="tour" class="tour" hidden>
+      <p id="tourText"></p>
+      <button id="tourNext" type="button">Next</button>
+    </div>
+
+    <div class="actions">
+      <button id="kill" class="primary" type="button" disabled>Kill this server</button>
+      <button id="freeze" type="button" disabled>Freeze this server instead</button>
+      <button id="restart" class="primary" type="button" hidden>Start a new match</button>
+    </div>
+    <fieldset id="interval">
+      <legend>Save the match every</legend>
+      <label><input type="radio" name="every" value="1"><span>1 s</span></label>
+      <label><input type="radio" name="every" value="5" checked><span>5 s</span></label>
+      <label><input type="radio" name="every" value="30"><span>30 s</span></label>
+    </fieldset>
+    <p class="small"><button id="tourStart" class="link" type="button">Show the 4-step tour</button>
+      <button id="reset" class="link" type="button">Reset sample data</button></p>
+  </section>
+
+  <section id="result" aria-live="polite" hidden>
+    <h2 id="headline"></h2>
+    <p id="bound"></p>
+
+    <div id="refused" class="refused" hidden>
+      <h3>The old server’s save was refused</h3>
+      <div class="numbers">
+        <p><span id="sent" class="big"></span>number the old server’s save carries</p>
+        <p><span id="current" class="big"></span>number the store holds now</p>
+      </div>
+      <p>Each move of a match raises its number, and every save must carry it. The refused copy held <span id="old"></span>. The match the players are in holds <span id="live"></span>. Had the old copy landed, the next crash would have put them into a game nobody was playing.</p>
+    </div>
+
+    <h3>Timeline, in seconds from the last heartbeat</h3>
+    <ol id="timeline" class="timeline"></ol>
+
+    <div id="lossBox" hidden>
+      <h3>What each player lost</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Player</th><th>Before</th><th>After</th><th>Lost</th></tr></thead>
+        <tbody id="losses"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section id="match" hidden>
+    <h2>The match right now</h2>
+    <p id="matchLine"></p>
+    <div class="scroll"><table>
+      <thead><tr><th>Player</th><th>Level section</th><th>Ammunition</th><th>Items</th></tr></thead>
+      <tbody id="players"></tbody>
+    </table></div>
+  </section>
+
+  <section id="costSection" hidden>
+    <h2>What saving more often costs</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Save every</th><th>Writes in one match</th><th>Price for a million matches</th><th>Longest possible loss</th></tr></thead>
+      <tbody id="costs"></tbody>
+    </table></div>
+    <p class="small">A match length of 30 minutes is made up. One save is one write of under 1 KB, priced at $0.625 per million:
+      <a href="https://aws.amazon.com/dynamodb/pricing/on-demand/">DynamoDB on-demand</a>, US East (N. Virginia), from the
+      <a href="https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/current/us-east-1/index.json">public price list</a> published 10 December 2026.
+      This page itself stores in Redis. No other cost is counted.</p>
+    <div id="runsBox" hidden>
+      <h3>Your own runs</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Server was</th><th>Saved every</th><th>Play lost</th><th>Writes in one match</th><th>Price for a million matches</th></tr></thead>
+        <tbody id="runs"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <footer class="small">
+    <p>All players, levels and items are made up. The rules are borrowed:
+      <a href="https://agones.dev/site/docs/guides/health-checking/">Agones</a> gives a game server up after 3 missed heartbeats (5 s apart <a href="https://github.com/googleforgames/agones/blob/main/examples/gameserver.yaml">by default</a>; 0.5 s here so you do not wait), and the number on every save is a
+      <a href="https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html">“fencing token”</a>, as described in a well-known article on locking.
+      A match ends after three minutes.</p>
+  </footer>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
