@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which question helper first</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<main>
+  <h1>We pay for cloud by contract. Which question helper first?</h1>
+  <p class="lead">Ask about the contract and the bills. Three kinds of automatic helper answer, each with its source, a mark and its price.</p>
+  <p class="made-up">A made-up firm that sells gloves and infusion sets to hospitals. Contract, bills and all figures are made up.</p>
+  <form id="ask">
+    <label>Question <select id="question"></select></label>
+    <p id="full" class="full"></p>
+    <label>Who will ask? <select id="who"></select></label>
+    <button type="submit" id="go">Answer it three ways</button>
+  </form>
+  <p id="problem" class="problem" role="alert" hidden></p>
+
+  <section id="result" hidden>
+    <p id="truth" class="truth"></p>
+    <div id="cards" class="cards"></div>
+    <p id="line" class="line"></p>
+    <p id="rule" class="small"></p>
+    <div class="scroll"><table id="counts"></table></div>
+    <p id="price-note" class="small">Prices are computed from public list prices, not measured. They stand for a small model of the class of GPT-5.4 mini. The answers shown are recorded answers of a Claude model, so the right and wrong counts would have to be run again with the model that is chosen.</p>
+
+    <details id="how">
+      <summary>How each way came to its answer</summary>
+      <p>Word search scores a passage by the words it shares with the question (trade name: BM25, with k1 1.2 and b 0.75).
+        Meaning search compares lists of numbers that stand for each text (vectors). Here they are counted from these papers, which is weaker than a trained model.
+        Way 2 adds up the two ranks (reciprocal rank fusion, k 60). Way 3 searches the contract the same way and asks the bill with a database query (SQL).
+        The bill is a table in the open FOCUS format for cloud costs.</p>
+      <h3>Sentences that a later paper replaced</h3>
+      <div id="clauses"></div>
+      <div id="trace"></div>
+    </details>
+
+    <details id="prices">
+      <summary>How the prices are worked out</summary>
+      <div id="price-table"></div>
+    </details>
+
+    <details id="azure">
+      <summary>What it would be on Azure</summary>
+      <p><b>None of these Azure services runs here. This page runs the same methods in Python and SQLite.</b></p>
+      <div class="scroll"><table>
+        <tr><th>Here</th><th>On Azure this would be</th></tr>
+        <tr><td>Papers held in the program</td><td>Papers in Blob Storage</td></tr>
+        <tr><td>Word search and meaning search</td><td>Azure AI Search</td></tr>
+        <tr><td>Recorded answers</td><td>A model in Microsoft Foundry</td></tr>
+        <tr><td>Bill table in SQLite</td><td>The bill export of Cost Management in FOCUS form, into Azure SQL Database or a Fabric lakehouse</td></tr>
+        <tr><td>No sign-in</td><td>Sign-in by managed identity, nothing with a key</td></tr>
+      </table></div>
+      <p>Next thing to try: the semantic ranker of Azure AI Search, a second ranking of the best results. It is closed, so it is not copied here.</p>
+    </details>
+  </section>
+
+  <footer>
+    <button type="button" class="link" id="tour-start">Take the 4-step tour</button>
+    <button type="button" class="link" id="reset">Reset sample data</button>
+  </footer>
+</main>
+<aside id="tour" hidden>
+  <p id="tour-text"></p>
+  <div><button type="button" id="tour-next"></button> <button type="button" class="link" id="tour-close">Close tour</button></div>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>

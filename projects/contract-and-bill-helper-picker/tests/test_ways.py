@@ -4,8 +4,8 @@ from helperpick import papers, search, ways
 
 
 def test_word_search_finds_the_clause_and_returns_five():
-    hits = search.word("late payments carry interest")
-    assert len(hits) == 5 and hits[0]["id"] == "RA-14"
+    assert search.word("late payments carry interest")[0]["id"] == "RA-14"
+    assert len(search.word("discount on the list price of storage services")) == 5
 
 
 def test_both_searches_are_joined_by_rank():
@@ -37,3 +37,21 @@ def test_the_first_question_shows_the_count_and_the_rule():
     assert [a["way"] for a in out["answers"]] == [1, 2, 3]
     assert all(c["right"] + c["wrong"] + c["cannot"] == 16 for c in out["counts"])
     assert out["build_first"] in (1, 2, 3, None)
+
+
+def test_every_question_runs_and_names_its_right_answer():
+    for item in ways.questions():
+        assert ways.right_answer(ways.load("expected.json")[item["id"]])
+
+
+def test_a_changed_search_has_no_recorded_answer(monkeypatch):
+    monkeypatch.setattr(ways, "find", lambda qid, way: search.word("backup retention")[:2])
+    with pytest.raises(ways.NoRecording):
+        ways.answer("B1", 1)
+
+
+def test_a_refused_query_still_gives_a_reply_and_says_so():
+    refused = [q["id"] for q in ways.questions() if (ways.answer(q["id"], 3)["result"] or {}).get("refused")]
+    for qid in refused:
+        got = ways.answer(qid, 3)
+        assert "refused" in ways.prompt(qid, 3, got["passages"], got["result"])

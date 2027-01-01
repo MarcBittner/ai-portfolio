@@ -174,7 +174,7 @@ def _why(qid, got):
     places = load("expected.json")[qid]["places"]
     seen = {p["id"] for p in got["passages"]}
     if any(p not in seen for p in places if p != "rows") or ("rows" in places and got["way"] < 3):
-        return "search: the pages that hold the answer are not among the five it is given"
+        return "the search: the pages that hold the answer are not among the five it is given"
     if got["way"] == 3 and "rows" in places and (not got["result"] or "refused" in got["result"]):
         return "the query: it brought back no usable rows"
     if got["unsupported"]:
@@ -182,16 +182,21 @@ def _why(qid, got):
     return "the answer step: the right pages were there and the reply was still wrong"
 
 
+def _money(way):
+    n = way["wrong_money"]
+    return f"{n} of its wrong answers state{'s' if n == 1 else ''} a sum of money"
+
+
 def line(counts, chosen):
     if chosen is None:
         best = max(counts, key=lambda c: (c["right"], -c["wrong_money"], -c["way"]))
         why = max(sorted(set(best["missed"])), key=best["missed"].count) if best["missed"] else "nothing"
-        money = f" and stated {best['wrong_money']} wrong amount{'s' if best['wrong_money'] > 1 else ''}" if best["wrong_money"] else ""
-        return f"None of the three is good enough yet. Number {best['way']} came closest: {best['right']} of {best['of']} right{money}. Repair first {why}."
+        money = f", and {_money(best)}" if best["wrong_money"] else ""
+        return f"None of the three is good enough yet. Number {best['way']} came closest: {best['right']} of {best['of']} right{money}. The first thing to repair is {why}."
     mine = counts[chosen - 1]
     rest = []
     for other in (c for c in counts if c["way"] != chosen):
-        note = f" and stated {other['wrong_money']} wrong amount{'s' if other['wrong_money'] > 1 else ''}" if other["wrong_money"] else ""
+        note = f" and {_money(other)}" if other["wrong_money"] else ""
         if rule.good_enough(other):
             note = " and costs more"
         rest.append(f"number {other['way']} got {other['right']}{note}")
@@ -216,7 +221,7 @@ def right_answer(expected):
     if "say" in expected:
         return f"{expected['say']}."
     parts = []
-    first = expected.get("patterns", [""])[0]
+    first = (expected.get("patterns") or [""])[0]
     for word in ("yes", "no"):
         if first == rf"^\W*{word}\b":
             parts.append(word.capitalize())
