@@ -1,0 +1,27 @@
+# Written before the first run. No number here is changed to improve a result.
+# Everything below is made up for this demo unless "source" says otherwise.
+
+[device]
+waiting_time_ms = 20.0   # Receiver hands a frame on this long after the frame's stamp. Assumption: a short, round value.
+network_ms = 1.0         # Usual way from sender to receiver. Assumption: one local network, no long haul.
+jitter_ms = 0.2          # A single arrival varies this much either way. Assumption: a quiet media network.
+store_ms = 40.0          # Longest a frame can be held. Assumption: a little over two frames.
+walk_ms_per_frame = 0.1  # Largest change of the delay from one frame to the next. Assumption: too small to see.
+
+[evening]
+date = "2027-01-09"          # Invented match evening. The venue clock is set to UTC.
+loss = "20:02:00"            # The main device loses the common clock.
+now = "20:12:00"             # What is known ends here.
+next_break = "20:21:00"
+half_time = "20:34:00"
+order_ahead_s = 5            # The order to switch is sent this long before the switch.
+rate_at_loss_ppm = 11.5      # The lone clock runs slow by this much at first (millionths of a second per second).
+rate_rise_ppm_per_min = 0.03 # It warms up, so the rate rises. Assumption.
+seed = 2027
+
+[forecast]
+rate_change_ppm_per_min = 0.1 # The band allows warming to change the rate this fast. Assumption.
+reading_s = 10                # One reading is the average of this many seconds of arrivals.
+
+[common_clock]
+tai_minus_utc_s = 37     # source: leap second list in the time zone database (10 s plus 27 leap seconds).
