@@ -5,7 +5,7 @@ from math import comb
 from . import trace
 
 STATED_LOAD = 40  # percent; this product's own choice, not taken from a standard
-HOT_AT_FULL_LOAD = 30  # degrees C above the neighbouring joints, scaled to full load
+HOT_AT_FULL_LOAD = 30  # degrees C above the neighboring joints, scaled to full load
 ALPHA = 0.05
 SMALLEST_GROUP = 5
 KEYS = [(w, s) for w in ("first", "second") for s in ("3", "other")]

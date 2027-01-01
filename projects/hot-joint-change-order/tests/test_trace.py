@@ -9,7 +9,7 @@ HEAD = {
     "issues": "Work Order,Item Number,Lot,Quantity\n",
     "scans": "Serial Number,Item Number,Lot\n",
     "spares": "Sales Order,Ship Date,Serial Number,Item Number,Lot,Quantity\n",
-    "readings": "Serial Number,Check Date,Load Percent,Above Neighbours C\n",
+    "readings": "Serial Number,Check Date,Load Percent,Above Neighbors C\n",
 }
 
 

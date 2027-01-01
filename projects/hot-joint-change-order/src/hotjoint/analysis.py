@@ -48,14 +48,15 @@ def steps(result, serial):
     rec = result["records"]
     cab, how = rec.cabinets[serial], result["hits"].get(serial)
     report = rec.report
-    out = [("Field report", f"Cabinet {result['reported']}: one bolted joint "
-                            f"{float(report['Above Neighbours C']):.0f} °C hotter than its neighbours."),
+    found = (f"Cabinet {result['reported']}: one bolted joint "
+             f"{float(report['Above Neighbors C']):.0f} °C hotter than its neighbors.")
+    out = [("Field report", found),
            ("Joint", "The same bolted joint, with one spring washer under each bolt.")]
     if how == "kit":
         kit = next(s for s in rec.spares if s["Serial Number"] == serial and s["role"] == "second")
         out += [("Washer batch", f"Batch {kit['Lot']} of the second washer."),
-                ("Spare kit", f"Sent on order {kit['Sales Order']}, {kit['Ship Date']}, into a cabinet "
-                              f"built {cab['Build Date']}.")]
+                ("Spare kit", (f"Sent on order {kit['Sales Order']}, {kit['Ship Date']}, into a cabinet "
+                               f"built {cab['Build Date']}."))]
     else:
         lots = rec.issued[cab["Work Order"]]
         if serial in rec.scans:

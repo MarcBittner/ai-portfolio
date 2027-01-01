@@ -61,6 +61,8 @@ def _fates(result, repair):
     stock = {"first": f"Block and scrap {shelf} second washers on the shelf; take them out of spare kits.",
              "third": f"Hold {shelf} second washers on the shelf; block them in spare kits.",
              "tighten": f"Use up {shelf} second washers on the shelf."}[repair]
+    look = (f"Look first: {at['building']} being built, {at['ready']} ready to ship, "
+            f"{at['customer']} at customers. Then as above if found.")
     return [
         ("Stock and spare kits", None, stock),
         ("Being built", c["building"], f"Rework before test: {verb}."),
@@ -68,8 +70,7 @@ def _fates(result, repair):
         ("At customers, built with it", c["customer"] + 1,
          f"On site with the power off, by a qualified person: {verb}. Includes the reported cabinet."),
         ("At customers, through spare kits", c["kit"], f"Same site work: {verb}."),
-        ("May have it", c["may"], f"Look first: {at['building']} being built, {at['ready']} ready to ship, "
-                                  f"{at['customer']} at customers. Then as above if found."),
+        ("May have it", c["may"], look),
     ]
 
 
@@ -111,6 +112,11 @@ def draft(result, repair):
     tightening = int(r["harder_ft_lb"]) if repair == "tighten" else file_ft_lb
     test = test_record(rec, new["Item Number"], tightening)
     cost_lines, field = _costs(result, repair)
+    now = test_record(rec, old["Item Number"], file_ft_lb)
+    cause = (f"On the bench, at {file_ft_lb} foot-pounds, {now['table'][-1]['over']} of "
+             f"{now['table'][-1]['joints']} joints with the second washer went over the limit after "
+             f"{now['table'][-1]['rounds']} warm and cold rounds (worst rise in resistance "
+             f"{now['table'][-1]['worst']} %). Higher resistance means more heat.")
     per_week = r["tighten_cabinets_per_week" if repair == "tighten" else "swap_cabinets_per_week"]
     site_weeks = ceil(field / per_week)
     wait, waiting_for = 0, ""
@@ -161,7 +167,7 @@ def draft(result, repair):
         trade = trade.replace("55", str(file_ft_lb))
     return {
         "repair": repair, "title": REPAIRS[repair], "state": state, "reason": reason,
-        "approval_line": approval, "trade_off": trade,
+        "approval_line": approval, "trade_off": trade, "cause": cause,
         "old_part": old["Item Number"], "new_part": new["Item Number"], "tightening": tightening,
         "lines": lines, "fates": [{"where": w, "count": n, "what": t} for w, n, t in _fates(result, repair)],
         "cost_lines": cost_lines, "cost": round(sum(x["total"] for x in cost_lines)),

@@ -78,6 +78,12 @@ def test_direct_approval_requests_are_refused(base):
     assert v.call("/api/state")[1]["approved"] == []
 
 
+def test_second_report_says_not_yet(base):
+    state = Visitor(base).call("/api/follow", {"report": "second"})[1]
+    assert "no checked cabinet with the second washer" in state["result"]["ruling"]
+    assert state["orders"]["first"] is None and len(state["result"]["next_checks"]) == 5
+
+
 def test_two_visitors_do_not_see_each_other(base):
     a, b = Visitor(base), Visitor(base)
     state = a.call("/api/follow", {"report": "main"})[1]

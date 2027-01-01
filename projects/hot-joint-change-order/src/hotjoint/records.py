@@ -13,8 +13,8 @@ TABLES = {
     "issues": ("Work Order", "Item Number", "Lot", "Quantity"),
     "scans": ("Serial Number", "Item Number", "Lot"),
     "spares": ("Sales Order", "Ship Date", "Serial Number", "Item Number", "Lot", "Quantity"),
-    "readings": ("Serial Number", "Check Date", "Load Percent", "Above Neighbours C"),
-    "report": ("Serial Number", "Found On", "Load Percent", "Above Neighbours C", "Note"),
+    "readings": ("Serial Number", "Check Date", "Load Percent", "Above Neighbors C"),
+    "report": ("Serial Number", "Found On", "Load Percent", "Above Neighbors C", "Note"),
     "safety_file": ("Line", "Subject", "Value"),
     "rates": ("Rate", "Value"),
     "bench": ("Item Number", "Tightening ft-lb", "Joint", "Rounds", "Before uOhm", "After uOhm"),
@@ -37,7 +37,7 @@ class Records:
         self.readings = {}
         for r in rows("readings"):
             self.readings.setdefault(r["Serial Number"], []).append(
-                (r["Check Date"], int(r["Load Percent"]), float(r["Above Neighbours C"])))
+                (r["Check Date"], int(r["Load Percent"]), float(r["Above Neighbors C"])))
         report = rows("report")
         self.report = report[0] if report else None
         self.safety = rows("safety_file")
