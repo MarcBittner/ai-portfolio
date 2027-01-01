@@ -49,6 +49,8 @@ def test_plan_cancels_first_and_leaves_signed_notes_to_people():
     assert [m["event"] for m in p["messages"]].count("T11") == 5
     assert len(p["messages"]) == 18 and len(p["by_hand"]) == 1
     ids = [m["id"] for m in p["messages"]]
+    assert [m["event"] for m in p["messages"][:6]] == ["T11", "T02"] * 3  # the three in another patient's chart come first
+    assert {m["note"] for m in p["messages"][:6]} == {"N03", "N08", "N24"}
     for m in p["messages"]:
         if m["after"]:
             assert ids.index(m["after"]) < ids.index(m["id"])
@@ -95,7 +97,7 @@ def test_note_text_survives_the_separators():
 def test_handover_counts_match_and_names_no_patient():
     sent = send(DAY, ONE, [], [], None)
     text = handover(DAY, ONE, FIXED, 4, sent["delivered"], sent["confirmed"])
-    assert "3 notes were shown in another patient's chart" in text
+    assert "3 notes were filed in another patient's chart" in text
     assert "SCH-2" in text and "AIP-3" in text
     for name in DAY["names"].values():
         assert name.split(",")[0] not in text

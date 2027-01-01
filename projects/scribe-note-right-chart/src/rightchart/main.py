@@ -92,7 +92,8 @@ def get_sample():
 def post_replay(q: Replay):
     day = _day(q.files)
     run, first, todo = replay(day, q.settings), replay(day, q.day_one), plan(day, q.day_one)
-    return {"run": run, "verdict": verdict(run, q.limit), "first": {**{k: first[k] for k in ("counts", "accepted", "total")}, "outcomes": {n["id"]: n["outcome"] for n in first["notes"]}},
+    return {"run": run, "verdict": verdict(run, q.limit), "first": {**{k: first[k] for k in ("counts", "accepted", "total")},
+                      "outcomes": {n["id"]: n["outcome"] for n in first["notes"]}},
             "repair": {"messages": [m | {"status": "waiting", "ack": ""} for m in todo["messages"]], "by_hand": todo["by_hand"]},
             **advise(day, q.settings)}
 

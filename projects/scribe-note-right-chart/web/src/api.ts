@@ -11,7 +11,7 @@ export type Note = {
   params: Record<string, string | number>;
 };
 export type Change = {
-  setting: Key; title: string; value: string | number; label: string; counts: Counts; because: string; fixed: number; broken: number;
+  setting: Key; title: string; value: string | number; label: string; action?: string; counts: Counts; because: string; fixed: number; broken: number;
   wrong_before: number; wrong_after: number; held_before: number; held_after: number; right_before: number; right_after: number;
 };
 export type Msg = { id: string; event: string; what: string; text: string; status: "waiting" | "confirmed" | "unknown" | "refused"; ack: string };

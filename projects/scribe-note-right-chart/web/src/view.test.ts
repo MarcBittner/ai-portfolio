@@ -6,8 +6,9 @@ const counts = (c: Partial<Counts>): Counts => ({ right: 0, wrong_patient: 0, wr
 const replay = (c: Partial<Counts>, accepted: number, total: number) => ({ run: { counts: counts(c), accepted, total } }) as Replay;
 
 test("the headline tells accepted from right", () => {
-  expect(headline(replay({ right: 14, wrong_patient: 3, wrong_visit: 3, held: 8 }, 20, 28))).toBe("The EHR accepted 20 of 28 notes. 6 of them are in the wrong chart.");
-  expect(headline(replay({ right: 1, held: 1 }, 1, 2))).toBe("The EHR accepted 1 of 2 notes. None is in the wrong chart.");
+  expect(headline(replay({ right: 14, wrong_patient: 3, wrong_visit: 3, held: 8 }, 20, 28))).toBe("The EHR accepted 20 of 28 notes. 6 of them are on the wrong visit, 3 in another patient's chart.");
+  expect(headline(replay({ right: 1, held: 1 }, 1, 2))).toBe("The EHR accepted 1 of 2 notes. None is misfiled.");
+  expect(headline(replay({ right: 25, wrong_patient: 1, held: 2 }, 26, 28))).toBe("The EHR accepted 26 of 28 notes. 1 of them is in another patient's chart.");
   expect(headline(replay({ unchecked: 2 }, 2, 2))).toContain("Nobody has checked");
 });
 

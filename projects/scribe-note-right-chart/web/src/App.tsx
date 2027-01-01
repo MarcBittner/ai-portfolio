@@ -81,7 +81,7 @@ export default function App() {
     const was = from.run.counts;
     const label = sample.choices[key].find((c) => c.value === value)?.label ?? `${value} minutes`;
     if (await replay(files, dayOne, { ...settings, [key]: value }, limit)) {
-      setChanged(`Changed: ${sample.labels[key]} → ${label}. Before: ${wrong(was)} wrong, ${was.held} held, ${was.right} right.`);
+      setChanged(`Changed: ${sample.labels[key]} → ${label}. Before: ${wrong(was)} misfiled, ${was.held} held, ${was.right} right.`);
     }
   };
   const reset = async () => {
@@ -115,7 +115,7 @@ export default function App() {
               {ORDER.filter((o) => run.counts[o] || ["right", "held", "wrong_patient", "wrong_visit"].includes(o)).map((o) => <li key={o}><i className={o} /><b>{run.counts[o]}</b> {OUTCOME[o]}</li>)}
             </ul>
             {verdict.reasons.length > 0 && <ul className="reasons">{verdict.reasons.map((r) => <li key={r}>{r}</li>)}</ul>}
-            {verdict.go && data.repair.messages.length > 0 && <p>The setup is ready. Day one still has to be put right: <a href="#repair">{repairLine(sent, data.repair.messages.length)}</a></p>}
+            {verdict.go && data.repair.messages.length > 0 && <p>{sent && sent.counts.confirmed === data.repair.messages.length ? "The setup is ready, and the repair of day one is sent: " : "The setup is ready. Day one still has to be put right: "}<a href="#repair">{repairLine(sent, data.repair.messages.length)}</a></p>}
           </div>
         </section>
 
@@ -129,11 +129,11 @@ export default function App() {
                 <h3>{a.title}</h3>
                 <p>{a.because}</p>
                 <dl>
-                  <div><dt>Wrong chart</dt><dd>{a.wrong_before} → <b>{a.wrong_after}</b></dd></div>
+                  <div><dt>Misfiled</dt><dd>{a.wrong_before} → <b>{a.wrong_after}</b></dd></div>
                   <div><dt>Held</dt><dd>{a.held_before} → <b>{a.held_after}</b></dd></div>
                   <div><dt>Right</dt><dd>{a.right_before} → <b>{a.right_after}</b></dd></div>
                 </dl>
-                <button className="main" disabled={busy} onClick={() => void change(a.setting, a.value)}>{a.label}</button>
+                <button className="main" disabled={busy} onClick={() => void change(a.setting, a.value)}>{a.action}</button>
               </article>
             ))}
           </div>
@@ -149,7 +149,7 @@ export default function App() {
           {data.tried.length > 0 && <details>
             <summary>All {data.tried.length} changes that were tried</summary>
             <div className="scroll"><table>
-              <thead><tr><th>Setting</th><th>Change to</th><th>Wrong</th><th>Refused</th><th>Held</th><th>Right</th></tr></thead>
+              <thead><tr><th>Setting</th><th>Change to</th><th>Misfiled</th><th>Refused</th><th>Held</th><th>Right</th></tr></thead>
               <tbody>{data.tried.map((t) => <tr key={t.setting + t.value}><td>{t.title}</td><td>{t.label}</td><td>{t.wrong_after}</td><td>{t.counts.refused}</td><td>{t.held_after}</td><td>{t.right_after}</td></tr>)}</tbody>
             </table></div>
           </details>}

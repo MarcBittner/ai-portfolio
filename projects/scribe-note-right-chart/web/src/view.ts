@@ -18,8 +18,10 @@ export function headline(r: Replay): string {
   const bad = wrong(run.counts);
   const accepted = `The EHR accepted ${run.accepted} of ${notes(run.total)}.`;
   if (run.counts.unchecked === run.accepted && run.accepted > 0) return `${accepted} Nobody has checked where they landed.`;
-  if (bad) return `${accepted} ${bad} of them ${bad === 1 ? "is" : "are"} in the wrong chart.`;
-  return `${accepted} None is in the wrong chart.`;
+  if (!bad) return `${accepted} None is misfiled.`;
+  const p = run.counts.wrong_patient;
+  if (p === bad) return `${accepted} ${bad} of them ${bad === 1 ? "is" : "are"} in another patient's chart.`;
+  return `${accepted} ${bad} of them ${bad === 1 ? "is" : "are"} on the wrong visit${p ? `, ${p} in another patient's chart` : ""}.`;
 }
 
 export function repairLine(sent: Sent | null, total: number): string {

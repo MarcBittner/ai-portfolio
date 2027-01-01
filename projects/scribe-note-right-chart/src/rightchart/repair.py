@@ -6,7 +6,9 @@ from .engine import CHOICES, LABELS, Settings, replay, verdict
 def plan(day: dict, day_one: Settings) -> dict:
     texts = {r["id"]: r["note"] for r in day["recordings"]}
     messages, by_hand = [], []
-    for n in replay(day, day_one)["notes"]:
+    # Notes in another patient's chart come out first.
+    urgent = {"wrong_patient": 0, "wrong_visit": 1}
+    for n in sorted(replay(day, day_one)["notes"], key=lambda n: urgent.get(n["outcome"], 2)):
         home = n["belongs"]
         if not home or n["outcome"] in ("right", "unchecked"):
             continue
@@ -90,20 +92,21 @@ def handover(day: dict, day_one: Settings, now: Settings, limit: int, delivered:
     c, d, v = first["counts"], again["counts"], verdict(again, limit)
     lines = ["NOTE FOR THE CLINIC LEAD", "",
              f"On day one {_n(first['total'], 'note was', 'notes were')} recorded. {c['right']} reached the right visit.",
-             f"{_n(c['wrong_patient'], 'note was', 'notes were')} shown in another patient's chart. "
+             f"{_n(c['wrong_patient'], 'note was', 'notes were')} filed in another patient's chart. "
              f"{_n(c['wrong_visit'], 'note was', 'notes were')} filed on the wrong visit of the right patient.",
              f"{_n(c['held'] + c['refused'], 'note', 'notes')} did not reach the chart."]
     if c["unchecked"]:
         lines.append(f"{_n(c['unchecked'], 'note is', 'notes are')} not on your visit list, so nobody has checked them.")
     if c["wrong_patient"]:
         seen = ", ".join(n["landed"]["number"] for n in first["notes"] if n["outcome"] == "wrong_patient")
-        lines.append(f"Please tell your privacy officer about the charts of these visits: {seen}. A correction does not undo that they were shown.")
+        lines.append(f"Please tell your privacy officer about the charts of these visits: {seen}. "
+                     "People may have read the notes there, and a correction does not undo that.")
     left = len(fixed["messages"]) - fixed["counts"]["confirmed"]
     lines.append(f"Repair: {_n(fixed['counts']['confirmed'], 'message', 'messages')} confirmed by the EHR, {left} still to send.")
     lines += [f"Note {h['id']} is signed, so a message cannot move it. Health records must correct it: it sits on visit {h['sits']} "
               f"and belongs on visit {h['belongs']}." for h in fixed["by_hand"]]
     lines += ["", f"Next clinic day: {'GO' if v['go'] else 'HOLD'}.", *v["reasons"],
-              f"With the setup below, day one replays as: {d['right']} right, {d['wrong_patient'] + d['wrong_visit']} in the wrong chart, "
+              f"With the setup below, day one replays as: {d['right']} right, {d['wrong_patient'] + d['wrong_visit']} misfiled, "
               f"{d['refused']} refused, {d['held']} held for a person.",
               "This is one day of evidence. Check the next day's notes the same way.", "", "SITE SETUP SHEET", ""]
     for key, label in LABELS.items():

@@ -26,6 +26,7 @@ LABELS = {
     "visit_field": "Visit number comes from", "clinician_field": "Clinician comes from", "no_pick": "When no patient was picked",
     "window": "Largest gap between slot and recording", "zone": "Time zone of the feed",
 }
+ACTIONS = {"SCH-2/PV1-19": "Use SCH-2, or PV1-19 for walk-ins", "AIP-3": "Use AIP-3, the person in the slot"}
 OUTCOMES = ["right", "wrong_patient", "wrong_visit", "refused", "held", "unchecked"]
 MAX_MESSAGES, MAX_NOTES = 3000, 400
 BOOKED, CANCELLED = {"S12", "S13", "S14"}, {"S15", "S17", "S26"}
@@ -259,6 +260,10 @@ def replay(day: dict, settings: Settings) -> dict:
                 note["landed"] = _named(day, hospital.docs[rec["id"]]["visit"])
                 note["signed"] = rec["signed"]
             note["outcome"] = _outcome(code, note["landed"], note["belongs"])
+            if note["outcome"] in ("wrong_patient", "wrong_visit"):
+                at = note["landed"]
+                whose = (at["name"] or f"patient {at['mrn']}") if note["outcome"] == "wrong_patient" else "the same patient"
+                note["why"] += f" Sent as {note['sent']}, it landed on the {at['start']} visit of {whose}."
         notes.append(note)
     while waiting:
         store.apply(waiting.pop())
@@ -354,7 +359,8 @@ def advise(day: dict, settings: Settings) -> dict:
         best = min(rows, key=lambda x: x["score"])
         better = best["score"] < _score(base, name in FACTS)
         if better and (name not in FACTS or best["right_after"] > best["right_before"]):
-            advice.append(best | {"because": _because(best, settings, base, proof)})
+            action = ACTIONS.get(best["value"], f"Use {best['label']}" if name in FACTS else best["label"])
+            advice.append(best | {"action": action, "because": _because(best, settings, base, proof)})
         tried += rows
     # A rule chosen while a fact is still wrong is tuned to the wrong day.
     facts = [a for a in advice if a["setting"] in FACTS]
@@ -392,7 +398,7 @@ def verdict(run: dict, limit: int) -> dict:
     if not run["total"]:
         reasons.append("There are no notes to judge.")
     if wrong:
-        reasons.append(say(wrong, "lands", "land") + " in the wrong chart. The limit is 0.")
+        reasons.append(say(wrong, "is", "are") + " misfiled. The limit is 0.")
     if c["refused"]:
         reasons.append(say(c["refused"], "is", "are") + " refused by the EHR. The limit is 0.")
     if c["unchecked"]:
