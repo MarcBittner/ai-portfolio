@@ -22,7 +22,7 @@ The five users, the order files and the sign-in system are made up.
 3. Choose "A history of every past check" and press **Free or paid?**. It is marked **disputed**, with one argument for each side.
 4. Choose "A record of who approved what", press **Free or paid?**, then **Put it on the free side instead**. One command is added, and the approval reads "name not verified", because sign-in is still paid.
 
-**Reset sample data** brings back the first visit.
+**Start over** brings back the first visit.
 
 ## What it does
 
