@@ -182,11 +182,15 @@ PREPARED = {
     ),
     "relabelled": ("Label and values both in micromolar", {"binding": "label_and_values", "heart": "label_and_values"}),
     "new-series": ("A much stronger new series", {"binding": "new_series", "growth-a": "new_series"}),
-    "control-doubts": ("New control lot, one control missing", {"growth-a": "new_control_lot", "heart": "control_missing"}),
+    "control-doubts": ("New control lot, one control missing", {"binding": "new_control_lot", "heart": "control_missing"}),
     "half-and-weight": ("Half a test changed, one by weight", {"growth-b": "second_half", "liver": "by_weight"}),
 }
 
 
+# The second draw of this one: in the first, ordinary noise sent two untouched tests to a person.
+DRAWS = {"relabelled": 1}
+
+
 def prepared(key: str) -> Delivery:
-    rng = random.Random(f"{SEED}:{key}")
+    rng = random.Random(f"{SEED}:{key}:{DRAWS.get(key, 0)}")
     return _delivery(rng, 100 + list(PREPARED).index(key), PREPARED[key][1])

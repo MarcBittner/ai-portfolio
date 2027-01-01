@@ -1,0 +1,36 @@
+apiVersion: v1.0.0
+kind: DataProduct
+id: potency-table
+name: Potency table
+version: 1.0.0
+status: active
+domain: research
+description:
+  purpose: A table that research teams rely on.
+inputPorts:
+- name: binding
+  version: 1.0.0
+  contractId: lab.binding
+- name: growth-a
+  version: 1.0.0
+  contractId: lab.growth-a
+- name: growth-b
+  version: 1.0.0
+  contractId: lab.growth-b
+outputPorts:
+- name: potency-table
+  version: 1.0.0
+  contractId: product.potency-table
+team:
+  name: Screening informatics
+customProperties:
+- property: people
+  value: 46
+- property: promisedMaxAgeHours
+  value: 24
+- property: roadmapItem
+  value: Second cell line view
+- property: roadmapDate
+  value: '2027-03-15'
+- property: daysToSpare
+  value: 3

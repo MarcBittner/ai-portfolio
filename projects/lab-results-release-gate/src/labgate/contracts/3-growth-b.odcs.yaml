@@ -1,0 +1,64 @@
+apiVersion: v3.1.0
+kind: DataContract
+id: lab.growth-b
+name: Cell growth, line B
+version: 1.0.0
+status: active
+domain: research
+description:
+  purpose: The same question in a second cell line.
+schema:
+- name: growth_b
+  logicalType: object
+  properties:
+  - name: compound
+    logicalType: string
+    required: true
+  - name: result_value
+    logicalType: number
+    required: true
+    description: Concentration that has half of the full effect.
+    customProperties:
+    - property: unitUcum
+      value: nmol/L
+  - name: result_unit
+    logicalType: string
+    required: true
+  quality:
+  - id: unit
+    name: The unit can be read and converted
+    type: custom
+    engine: labgate
+    implementation: unit
+    severity: error
+  - id: new-file
+    name: The results were not loaded before
+    type: custom
+    engine: labgate
+    implementation: new-file
+    severity: error
+  - id: control
+    name: The control compound is where its earlier runs put it
+    type: custom
+    engine: labgate
+    implementation: control
+    severity: error
+  - id: repeats
+    name: Compounds measured before agree with their earlier results
+    type: custom
+    engine: labgate
+    implementation: repeats
+    severity: error
+  customProperties:
+  - property: controlCompound
+    value: REF-03
+  - property: controlRunsKept
+    value: 20
+slaProperties:
+- property: latency
+  value: 24
+  unit: h
+- property: responseTime
+  value: 2
+  unit: d
+  description: Assumed time for the laboratory to answer a question.

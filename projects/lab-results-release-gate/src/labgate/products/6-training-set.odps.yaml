@@ -1,0 +1,30 @@
+apiVersion: v1.0.0
+kind: DataProduct
+id: training-set
+name: Model training set
+version: 1.0.0
+status: active
+domain: research
+description:
+  purpose: A table that research teams rely on.
+inputPorts:
+- name: potency-table
+  version: 1.0.0
+  contractId: product.potency-table
+outputPorts:
+- name: training-set
+  version: 1.0.0
+  contractId: product.training-set
+team:
+  name: Data science
+customProperties:
+- property: people
+  value: 9
+- property: promisedMaxAgeHours
+  value: 48
+- property: roadmapItem
+  value: Retrain the design model
+- property: roadmapDate
+  value: '2027-03-18'
+- property: daysToSpare
+  value: 5

@@ -1,0 +1,33 @@
+apiVersion: v1.0.0
+kind: DataProduct
+id: review-pack
+name: Project review pack
+version: 1.0.0
+status: active
+domain: research
+description:
+  purpose: A service that research teams rely on.
+inputPorts:
+- name: compound-ranking
+  version: 1.0.0
+  contractId: product.compound-ranking
+- name: safety-flags
+  version: 1.0.0
+  contractId: product.safety-flags
+outputPorts:
+- name: review-pack
+  version: 1.0.0
+  contractId: product.review-pack
+team:
+  name: Research operations
+customProperties:
+- property: people
+  value: 64
+- property: promisedMaxAgeHours
+  value: 24
+- property: roadmapItem
+  value: Portfolio review
+- property: roadmapDate
+  value: '2027-03-09'
+- property: daysToSpare
+  value: 0
