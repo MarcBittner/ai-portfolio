@@ -90,11 +90,11 @@ def main_threat(e: Engine, name: str) -> str:
 def price_line(e: Engine, free: set[str], forced: set[str], first: str) -> str:
     item = e.item[first]
     if first in free:
-        return f"{item['short']} is in the plan anyway, so putting it first changes nothing."
+        return f"“{item['short']}” is in the plan anyway, so putting it first changes nothing."
     gain = e.loss(without(e, forced, {first})) - e.loss(forced)
     pushed = free - forced
     lost = e.loss(without(e, free, pushed)) - e.loss(free)
-    text = f"Putting this first takes {item['weeks']} weeks, lowers expected loss by {amount(gain)}"
+    text = f"Putting “{item['short']}” first takes {item['weeks']} weeks, lowers expected loss by {amount(gain)}"
     if pushed:
         what = "one item" if len(pushed) == 1 else f"{count(len(pushed))} items"
         names = join([lower_first(e.item[n]["short"]) for n in sorted(pushed)])
@@ -132,7 +132,7 @@ def would_be_worth(e: Engine, free: set[str], first: str) -> str:
         now = round(100 * float(miss.mean()))
         for share in range(now + 1, 101):
             shares = 1 - np.clip(miss * (share / 100) / miss.mean(), 0, 1)
-            other = Engine(e.data, {e.key(owner, effect): shares})
+            other = Engine(e.data, {e.key(owner, effect): shares}, e._cache)
             if first in other.best():
                 return (f"It would come into the plan if {words.format(n=share - 1)}. "
                         f"The figure behind the plan today is about {now} of 100.")

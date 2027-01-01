@@ -15,8 +15,9 @@ Z90 = 1.6448536269514722
 
 
 class Engine:
-    def __init__(self, data: dict, shares: dict | None = None):
-        """`shares` replaces the drawn values of chosen effects, for "what if that figure were different"."""
+    def __init__(self, data: dict, shares: dict | None = None, drawn: dict | None = None):
+        """`shares` replaces the drawn values of chosen effects, for "what if that figure were different".
+        `drawn` reuses the draws of another engine on the same data."""
         self.data = data
         self.draws = data["draws"]
         self.items = data["items"]
@@ -25,7 +26,7 @@ class Engine:
         self.item = {r["id"]: r for r in self.items}
         self.threats = {t["id"]: t for t in data["threats"]}
         self.replaced = shares or {}
-        self._cache: dict = {}
+        self._cache: dict = {} if drawn is None else drawn
         mixes = np.arange(1 << len(self.items))
         weeks = np.zeros(len(mixes), dtype=int)
         ok = np.ones(len(mixes), dtype=bool)
