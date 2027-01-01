@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FieldPlan, Option, Plan } from "./types";
-import { answerOf, changes, mark, optionName, whyMode, whyNot } from "./words";
+import { answerOf, changes, mark, optionName, unseen, whyMode, whyNot } from "./words";
 
 const option = (o: Partial<Option>): Option => ({
   option: "small", right: 40, wrong: 0, missed: 0, empty: 0, upper: 7.2, proven: true, mode: "auto", needed: null, states: "",
@@ -29,6 +29,12 @@ describe("reasons", () => {
     const got = changes(plan(field({ option: "small+large" })), plan(field({}, [richer])), { a: "Fleet size" });
     expect(got).toHaveLength(1);
     expect(got[0]).toContain("Fleet size: small model, then large model became small model.");
+  });
+  it("names the errors the test cannot rule out", () => {
+    const text = unseen({ unseen_wrong: 0, unseen_upper: 75766.2, unseen_upper_cost: 378831 });
+    expect(text).toContain("the table counts none");
+    expect(text).toContain("up to 75,766 a month, and repairing those would cost $378,831");
+    expect(unseen({ unseen_wrong: 5250, unseen_upper: 9000, unseen_upper_cost: 45000 })).toContain("about 5,250 wrong values");
   });
   it("writes a chain in words", () => expect(optionName("rules+small+large")).toBe("Rules, then small model, then large model"));
 });

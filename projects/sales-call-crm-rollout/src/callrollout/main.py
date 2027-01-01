@@ -48,8 +48,13 @@ def refuse(message: str, status: int = 422) -> JSONResponse:
 @app.exception_handler(RequestValidationError)
 async def explain(_: Request, e: RequestValidationError) -> JSONResponse:
     first = e.errors()[0]
+    if first["loc"][-1] == "date":
+        return refuse("Choose the day of the call.")
     name = next((str(x) for x in reversed(first["loc"]) if isinstance(x, str)), "input")
     message = first["msg"].replace("Input should be", "must be").rstrip(".")
+    message = message.replace("greater than or equal to", "at least").replace("less than or equal to", "at most")
+    if first["type"].startswith("int_"):
+        message = "must be a whole number"
     return refuse(f"{name.replace('_', ' ').capitalize()} {message}." if message.startswith("must") else
                   f"{name.replace('_', ' ').capitalize()}: {message}.")
 

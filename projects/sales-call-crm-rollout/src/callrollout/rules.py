@@ -1,6 +1,6 @@
 """Plain rules that read a call. Each returns a value and the words it came from, or ("", "") when it finds nothing."""
 import re
-from datetime import date, timedelta
+from datetime import date
 
 PROVIDERS = ["RoadTally", "FleetBeam", "TruckLedger", "HaulSight"]
 NEEDS = {
@@ -9,7 +9,7 @@ NEEDS = {
     "fuel": r"fuel|diesel|idling|idle",
     "maintenance": r"maintenance|breakdowns?|repairs?|oil changes?|fault codes?|mechanics?",
 }
-FIELDS = {"fleet_size": "Fleet size", "current_provider": "Current provider", "contract_end": "Contract ends",
+FIELDS = {"fleet_size": "Fleet size", "current_provider": "Current provider", "contract_end": "Contract end",
           "next_meeting": "Next meeting", "decision_maker": "Who signs", "main_need": "Main need"}
 MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november",
           "december"]
@@ -103,4 +103,4 @@ def read(text: str, day: date) -> dict[str, tuple[str, str]]:
 
 def within(day: date, value: str) -> bool:
     """A next meeting lies after the call and inside a year."""
-    return day < date.fromisoformat(value) <= day + timedelta(366)
+    return 0 < (date.fromisoformat(value) - day).days <= 366

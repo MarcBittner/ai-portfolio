@@ -176,9 +176,12 @@ def solve(sources: dict, s: Settings, limits: dict[str, float], pins: dict[str, 
         reading = scale * sum(reads[m] * s.read_cost(m) for m in models)
         answering = scale * sum(r["answers"] for r in rows)
         hours = scale * sum(r["seconds"] for r in rows) / 3600
+        unseen = [r for r in rows if r["mode"] == "auto"]
+        most = s.calls_month * sum(r["upper"] for r in unseen) / 100
         return {"bill": reading + answering, "reading": reading, "answering": answering, "hours": hours, "reads": reads,
                 "total": reading + answering + hours * s.rep_hourly,
-                "unseen_wrong": scale * sum(r["wrong"] for r in rows if r["mode"] == "auto")}
+                "unseen_wrong": scale * sum(r["wrong"] for r in unseen),
+                "unseen_upper": most, "unseen_upper_cost": most * s.fix_s / 3600 * s.rep_hourly}
 
     now = month(pick)
     out = {}

@@ -35,9 +35,9 @@ The calls, people, companies and products are invented. The two models' answers 
 
 ## How the AI is kept honest
 
-- **A field writes itself only when the test proves it.** The page takes the errors seen and works out the highest true error rate that still fits them, at 95% confidence. Zero errors in 40 calls can still mean 7.2 in 100. The limit: the plan is picked and proven on the same calls, so test it again on fresh ones.
+- **A field writes itself only when the test proves it.** The page takes the errors seen and works out the highest true error rate that still fits them, at 95% confidence. Zero errors in 40 calls can still mean 7.2 in 100. The limit: the bill prices only the errors seen, and the plan is picked and proven on the same calls. The page also shows what the errors it may have missed would cost.
 - **A model must quote the call.** Code looks for the quote in one line of the call and checks the value's form. If either fails, the rep is asked. The limit: a true quote can still sit beside a wrong value.
-- **A call is paid for once per model.** The plan prices fields together, since a second question about the same call costs little. The limit: no caching discount is counted.
+- **A call is paid for once per model.** The plan prices fields together, since a second question costs little. The limit: no caching discount is counted.
 - **The page says who answered.** Without `LLM_GATEWAY_URL`, or when the model fails, rules answer. A stand-in for a model waits for the rep. The limit: rules miss much, so the rep types more.
 
 ![Each way to fill a field, and the call behind a wrong fleet size](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/sales-call-crm-rollout/docs/detail.png)
@@ -91,8 +91,8 @@ For a live model set `LLM_GATEWAY_URL` (without `/v1`), and if needed `LLM_API_K
 - **Limits:** the sample calls are short extracts, while the bill assumes 6,000 tokens a call. Prices and rep seconds are starting values, not quotes. Model calls stop at 60 an hour.
 - **Data:** `calls.yaml` holds the calls and labels, `recorded.csv` the answers of two hosted models, taken on 1 January 2027. Each read all calls in one sitting.
 - **Tests:** the plan is checked against cases worked out by hand and against a plain loop over each mix.
-- **Assumptions:** a rep who confirms catches the error. A wrong value written unseen costs 300 seconds to repair.
-- **Left out:** writing to a CRM, sign-on and rate planning. They need a real system.
-- **Main choice:** a fixed chain from rule to small to large model. Not an agent that picks its own steps: the fields are known, and a chain has a bill you can work out.
-- **At ten times the size:** queue the calls, batch the CRM writes, and sample written values each week.
-- **People's data:** recorded calls hold personal data. Consent to record, a retention period and a contract with the model provider come first.
+- **Assumptions:** the reps you enter all use the tool. A rep who confirms catches the error. A wrong value written unseen costs 300 seconds to repair.
+- **Left out:** writing to a CRM, sign-on and rate planning. These need a real system.
+- **Main choice:** a fixed chain from rule to small to large model. The fields are known, and a chain has a bill you can work out.
+- **At ten times the size:** queue the calls and batch the CRM writes.
+- **People's data:** recorded calls hold personal data. Consent, a retention period and a contract with the model provider come first.

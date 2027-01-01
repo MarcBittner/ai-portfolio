@@ -157,3 +157,16 @@ def test_the_widest_search_stays_small_in_memory():
     peak = tracemalloc.get_traced_memory()[1]
     tracemalloc.stop()
     assert peak < 25_000_000
+
+
+def test_the_plan_says_what_the_test_cannot_rule_out():
+    # 210,000 calls a month, five fields that write themselves, no error in 40 each: 1 - 0.05 ** (1 / 40) = 7.2158 %
+    from callrollout import bench, main
+    sources = {k: v["states"] for k, v in bench.sources().items()}
+    out = p.solve(sources, p.Settings(), main.LIMITS, {})
+    count = 5 * 210_000 * (1 - 0.05 ** (1 / 40))
+    assert out["unseen_wrong"] == 0 and out["unseen_upper"] == pytest.approx(count)
+    # 300 seconds of a $60 hour are $5
+    assert out["unseen_upper_cost"] == pytest.approx(count * 5)
+    strict = p.solve(sources, p.Settings(), dict.fromkeys(main.LIMITS, 1), {})
+    assert strict["unseen_upper"] == strict["unseen_upper_cost"] == 0

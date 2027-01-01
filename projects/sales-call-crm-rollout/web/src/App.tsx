@@ -5,11 +5,11 @@ import { Evidence } from "./Evidence";
 import { Matrix } from "./Matrix";
 import { TryCall } from "./TryCall";
 import type { Mode, Plan, Sample } from "./types";
-import { changes, hours, list, money } from "./words";
+import { changes, hours, list, money, unseen } from "./words";
 
 type State = { settings: Record<string, string>; limits: Record<string, string>; pins: Record<string, string>; run: Run | null };
 const KEY = "sales-call-crm-rollout";
-const MAIN = [["reps", "Reps"], ["calls_per_day", "Calls per rep a day"], ["budget", "Model budget a month, $"]];
+const MAIN = [["reps", "Reps who use it"], ["calls_per_day", "Calls per rep a day"], ["budget", "Model budget a month, $"]];
 const MORE = [
   ["work_days", "Working days a month"], ["call_tokens", "Tokens in one full call"], ["prompt_tokens", "Tokens of instructions"],
   ["answer_tokens", "Tokens per answer"], ["small_in", "Small model, $ per million in"], ["small_out", "Small model, $ per million out"],
@@ -38,6 +38,7 @@ export function App() {
   const [plan, setPlan] = useState<Plan | null>(null);
   const [changed, setChanged] = useState<string[] | null>(null);
   const [error, setError] = useState("");
+  const [round, setRound] = useState(0);
   const [open, setOpen] = useState<{ field: string; option: string } | null>(null);
   const last = useRef<Plan | null>(null);
   const evidence = useRef<HTMLDivElement>(null);
@@ -62,7 +63,7 @@ export function App() {
           setPlan(p); setError("");
           try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch { /* private mode: the page works, it only forgets on reload */ }
         })
-        .catch((e) => { if (!stop.signal.aborted) setError(`${e.message} The plan below is the last good one.`); });
+        .catch((e) => { if (!stop.signal.aborted) setError(last.current ? `${e.message} The plan below is the last good one.` : e.message); });
     }, 200);
     return () => { clearTimeout(wait); stop.abort(); };
   }, [state, sample]);
@@ -90,7 +91,7 @@ export function App() {
     setOpen({ field, option });
     setTimeout(() => evidence.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   };
-  const reset = () => { last.current = null; setChanged(null); setOpen(null); setState(fresh(sample)); sessionStorage.removeItem(KEY); };
+  const reset = () => { last.current = null; setChanged(null); setOpen(null); setState(fresh(sample)); sessionStorage.removeItem(KEY); setRound((n) => n + 1); };
 
   const box = ([key, label]: string[]) => (
     <label key={key}>{label}
@@ -107,8 +108,9 @@ export function App() {
       <header>
         <div>
           <h1>Which call notes may go into the CRM without a rep checking?</h1>
-          <p>You built a tool that reads sales calls and fills six CRM fields. It did well in the beta. Before every rep gets it, decide
-            field by field: is a plain rule enough, which model is worth its bill, and where must the rep confirm?</p>
+          <p>For the person who has to roll out an AI tool that reads sales calls and fills six CRM fields. Decide field by field: is a plain
+            rule enough, which model is worth its bill, and where must the rep confirm?
+            <b> Press Beta, then Full rollout, and see what changes.</b></p>
         </div>
         <button onClick={reset}>Reset sample data</button>
       </header>
@@ -134,13 +136,13 @@ export function App() {
       <section className={"verdict" + (plan.over_budget ? " bad" : "")} aria-live="polite">
         <h2>{plan.over_budget ? "Your fixed choices do not fit the budget" : "Ship it like this"}</h2>
         <p className="big">
-          {named("auto").length} of 6 fields write themselves. {named("confirm").length > 0 && `The rep must confirm ${list(named("confirm"))}. `}
+          {named("auto").length} of 6 fields {named("auto").length === 1 ? "writes itself" : "write themselves"}. {named("confirm").length > 0 && `The rep must confirm ${list(named("confirm"))}. `}
           {named("hand").length > 0 && `The rep types ${list(named("hand"))}. `}
           The models cost {money(plan.bill)} of {money(plan.budget)} a month.
         </p>
         {gain > 1 && !plan.over_budget && <p className="advice">
           <strong>Ask for a bigger budget.</strong> {money(room)} a month for models instead of {money(plan.budget)} would
-          save {money(gain)} a month in all, because reps type less. <button onClick={() => set("settings", "budget", String(room))}>Raise the budget to {money(room)}</button>
+          save {money(gain)} a month in all, because reps spend less time on notes. <button onClick={() => set("settings", "budget", String(room))}>Raise the budget to {money(room)}</button>
         </p>}
         {plan.over_budget && <p className="advice">With your choices the best plan needs {money(room)} a month for models. Raise the budget, or let the plan choose again in one of the rows below.</p>}
         {changed && <div className="changed"><strong>Since your last change:</strong>{" "}
@@ -154,8 +156,8 @@ export function App() {
             ))}
           </tbody></table></div>
         <p className="small">{money(plan.reading)} of the bill pays for reading the calls: the small model reads {plan.reads.small} of {plan.n}
-          {" "}and the large one {plan.reads.large} of {plan.n}{plan.run ? `, the added run ${plan.reads.run} of ${plan.n}` : ""}. A call is paid for once per model, however many fields are asked.
-          {plan.unseen_wrong >= 1 && ` About ${Math.round(plan.unseen_wrong).toLocaleString("en-US")} wrong values a month would go in unseen.`}</p>
+          {" "}and the large one {plan.reads.large} of {plan.n}{plan.run ? `, the added run ${plan.reads.run} of ${plan.n}` : ""}. A call is paid for once per model, however many fields are asked.</p>
+        {plan.unseen_upper > 0 && <p><b>What {plan.n} calls cannot rule out:</b> {unseen(plan)}</p>}
       </section>
 
       <Matrix plan={plan} names={sample.fields} limits={state.limits} setLimit={(f, v) => set("limits", f, v)} open={open} show={show} pin={pin} />
@@ -163,8 +165,8 @@ export function App() {
         {open && plan.fields[open.field].options.some((o) => o.option === open.option) &&
           <Evidence field={open.field} option={open.option} plan={plan} sample={sample} all={all} pin={pin} close={() => setOpen(null)} />}
       </div>
-      <TryCall plan={plan} sample={sample} />
-      <AddRun run={state.run} result={plan.run} setRun={setRun} />
+      <TryCall key={`try${round}`} plan={plan} sample={sample} />
+      <AddRun key={`run${round}`} run={state.run} result={plan.run} setRun={setRun} />
 
       <footer>
         <p>The calls, people, companies and products are invented. The rules run on this server. The answers of the small and the large model

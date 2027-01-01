@@ -5,7 +5,7 @@ export type Option = {
   mode: Mode; needed: number | null; states: string; swap: Swap;
 };
 export type FieldPlan = { chosen: string; mode: Mode; pinned: boolean; limit: number; options: Option[] };
-export type Month = { bill: number; reading: number; answering: number; hours: number; total: number; unseen_wrong: number; reads: Record<string, number> };
+export type Month = { bill: number; reading: number; answering: number; hours: number; total: number; unseen_wrong: number; unseen_upper: number; unseen_upper_cost: number; reads: Record<string, number> };
 export type Answer = { value: string; quote: string; stopped: string; state: string };
 export type Answers = Record<string, Record<string, Answer>>;
 export type Plan = Month & {

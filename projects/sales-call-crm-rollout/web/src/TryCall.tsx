@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { post } from "./api";
 import type { Plan, Sample, Trial } from "./types";
 
@@ -32,6 +32,9 @@ export function TryCall({ plan, sample }: { plan: Plan; sample: Sample }) {
   const [error, setError] = useState("");
   const [got, setGot] = useState<Trial | null>(null);
 
+  // A result belongs to the plan it ran through.
+  useEffect(() => setGot(null), [plan]);
+
   const run = async () => {
     setBusy(true); setError("");
     const routes = Object.fromEntries(Object.entries(plan.fields).map(([f, v]) => [f, v.chosen]));
@@ -61,7 +64,7 @@ export function TryCall({ plan, sample }: { plan: Plan; sample: Sample }) {
           <div className="scroll"><table className="result">
             <thead><tr><th>CRM field</th><th>Value</th><th>What happens</th><th>Why</th></tr></thead>
             <tbody>{Object.entries(got.fields).map(([f, r]) => <tr key={f}>
-              <td>{sample.fields[f]}</td><td><b>{r.value || "empty"}</b></td>
+              <td className="what">{sample.fields[f]}</td><td><b>{r.value || "empty"}</b></td>
               <td><span className={"badge " + (r.action === "ask" ? "hand" : r.action)}>{ACTION[r.action]}</span></td>
               <td>{r.by && `${BY[r.by]}: "${r.quote}" `}{r.note}</td></tr>)}</tbody></table></div></>
           : <p className="empty">Press "Run this call" to see what would be written, what the rep confirms and what the rep is asked.</p>}</div>

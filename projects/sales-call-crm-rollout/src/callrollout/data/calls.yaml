@@ -1,4 +1,4 @@
-# Invented sales calls. Each has the answers a person agreed for it: an empty answer means the call does not say.
+# Invented sales calls. Each has its labels, the right answers: an empty one means the call does not say.
 # Order of answers: fleet_size, current_provider, contract_end, next_meeting, decision_maker, main_need
 - id: C01
   date: 2026-09-01

@@ -79,7 +79,7 @@ def test_added_run_competes_and_is_scored():
 
 def test_bad_input_gets_a_sentence():
     got = client.post("/api/plan", json={"settings": {"reps": 0}}).json()["detail"]
-    assert got == "Reps must be greater than or equal to 1."
+    assert got == "Reps must be at least 1."
     for body in ({"settings": {"reps": 0}}, {"settings": {"reps": "many"}}, {"limits": {"fleet_size": 101}},
                  {"run": {"csv": "x"}}, {"run": {"csv": "y" * 300_000}}):
         r = client.post("/api/plan", json=body)
@@ -165,3 +165,26 @@ def test_a_recorded_run_can_be_pasted_back(monkeypatch, capsys):
     assert record.main() == 0
     out = plan(run={"csv": capsys.readouterr().out})
     assert out["run"]["missing"] == 0 and out["run"]["answers"]["C01"]["current_provider"]["value"] == "RoadTally"
+
+
+def test_a_call_day_at_the_end_of_the_calendar_is_no_crash():
+    body = {"text": "Rep: December 30 then?", "date": "9999-03-01", "routes": {}, "modes": {}}
+    assert client.post("/api/try", json=body).status_code == 200
+
+
+def test_an_added_run_cannot_read_a_new_call_and_the_page_says_so():
+    out = attempt(dict.fromkeys(ALL, "run"))
+    assert "added run" in out["note"] and "needed no model" not in out["note"]
+    assert out["fields"]["fleet_size"]["action"] == "confirm"
+
+
+def test_input_errors_use_plain_words():
+    base = {"text": CALL, "routes": {}, "modes": {}}
+    assert client.post("/api/try", json={**base, "date": ""}).json()["detail"] == "Choose the day of the call."
+    got = client.post("/api/plan", json={"settings": {"reps": 2.5}}).json()["detail"]
+    assert got == "Reps must be a whole number."
+
+
+def test_api_answers_are_never_kept_by_a_cache():
+    for path in ("/api/sample", "/api/example-run", "/api/nope"):
+        assert client.get(path).headers["cache-control"] == "private, no-store"

@@ -44,7 +44,7 @@ def run(text: str, day: date, routes: dict[str, str], modes: dict[str, str]) -> 
         lost = (trouble and ("small" in parts or "large" in parts)) or "run" in parts
         if lost and "rules" not in parts and ruled[f][0]:
             out[f] = {"value": ruled[f][0], "quote": ruled[f][1], "by": "rules", "action": "confirm",
-                      "note": "The model did not answer, so a rule did. A stand-in never writes itself."}
+                      "note": "The plan's reader did not answer, so a rule did. A stand-in never writes itself."}
         else:
             hint = "The rep types this one." if route == "hand" else "Nothing usable was found, so the rep is asked."
             out[f] = {"value": "", "quote": "", "by": "", "action": "ask", "note": notes.get(f) or hint}
@@ -53,6 +53,8 @@ def run(text: str, day: date, routes: dict[str, str], modes: dict[str, str]) -> 
         note = f"A model read this call just now: {who}." + (f" Then: {trouble} Rules filled in." if trouble else "")
     elif trouble:
         note = f"{trouble} You are reading plain rules, no model."
+    elif any("run" in route.split("+") for route in routes.values()):
+        note = "The added run is a list of answers, so it cannot read a new call. You are reading plain rules, no model."
     else:
         note = "This set-up needed no model for this call. You are reading plain rules."
     return {"by": "model" if asked else "rules", "note": note, "asked": asked, "fields": {f: out[f] for f in routes}}

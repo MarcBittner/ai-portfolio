@@ -88,5 +88,10 @@ mark { background: #ffe28a; color: inherit; }
   section { padding: 12px; }
   .try { grid-template-columns: minmax(0, 1fr); }
   .compare td, .compare th { padding-right: 12px; font-size: 0.88rem; }
+  .result thead { display: none; }
+  .result, .result tbody, .result tr, .result td { display: block; }
+  .result tr { border-bottom: 1px solid var(--line); padding: 8px 0; }
+  .result td { border: 0; padding: 1px 0; }
+  .result .what { color: var(--soft); }
   .advice button { margin: 8px 0 0; display: block; }
 }

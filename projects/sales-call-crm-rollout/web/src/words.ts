@@ -22,7 +22,7 @@ export function whyMode(f: FieldPlan, n: number): string {
   if (o.mode === "auto") return `${seen}. Your limit is ${one(f.limit)}.`;
   if (o.proven) return `${seen}, inside your limit of ${one(f.limit)}. But repairing those errors later costs more than a look now.`;
   return `${seen}, over your limit of ${one(f.limit)}. ` +
-    (o.needed ? `${o.needed} labelled calls with no further error would clear it.` : "No test under 1,000 calls could clear it.");
+    (o.needed ? `It would take ${o.needed} labelled calls with no further error to clear it.` : "No test under 1,000 calls could clear it.");
 }
 
 /** The better option this field cannot have, and what stands in the way. */
@@ -33,6 +33,15 @@ export function whyNot(f: FieldPlan, budget: number): string {
   return better.swap.over_budget
     ? `${gain}, but lifts the model bill to ${money(Math.ceil(better.swap.new_bill))}. The budget is ${money(budget)}.`
     : `You fixed this choice. ${gain}.`;
+}
+
+/** The risk the table leaves out: errors the test did not show but cannot exclude. */
+export function unseen(p: Pick<Plan, "unseen_wrong" | "unseen_upper" | "unseen_upper_cost">): string {
+  const count = (n: number) => Math.round(n).toLocaleString("en-US");
+  const seen = p.unseen_wrong >= 1 ? `The table counts about ${count(p.unseen_wrong)} wrong values a month written unseen, the rate seen in the test.`
+    : "No wrong value turned up in the fields that write themselves, so the table counts none.";
+  return `${seen} The true number could be up to ${count(p.unseen_upper)} a month, and repairing those would cost ${money(p.unseen_upper_cost)}. ` +
+    "The plan was also picked on these same calls. Test it on fresh ones, then check a sample of written values each week.";
 }
 
 /** One line per field whose route or right to write changed between two plans. */
