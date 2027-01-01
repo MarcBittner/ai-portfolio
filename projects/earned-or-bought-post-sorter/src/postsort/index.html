@@ -1,1 +1,336 @@
-<!doctype html><title>x</title><button>Sort last week</button>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real hits or paid views</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#16181d;--soft:#575c66;--line:#d9dce1;--paper:#fff;--wash:#f4f5f7;--earned:#2a78d6;--bought:#eb6834;--warn:#a4271c}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:clamp(23px,4.6vw,36px);line-height:1.15;margin:4px 0 10px}
+h2{font-size:20px;margin:28px 0 8px}
+h3{font-size:16px;margin:18px 0 4px;border-bottom:1px solid var(--line);padding-bottom:3px}
+p{margin:6px 0}
+.soft,small{color:var(--soft);font-size:14px}
+button,input{font:inherit;max-width:100%}
+button{cursor:pointer;border:1px solid var(--ink);background:var(--paper);border-radius:8px;padding:8px 14px;color:var(--ink)}
+button.main{background:var(--ink);color:#fff;font-size:18px;padding:12px 20px}
+button:disabled{cursor:not-allowed;opacity:.5}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.headline{font-size:clamp(19px,3vw,24px);font-weight:600;border-left:5px solid var(--ink);padding-left:12px;margin:14px 0}
+fieldset{border:1px solid var(--line);border-radius:8px;margin:12px 0;padding:10px 12px;min-width:0}
+legend{font-weight:600}
+label.opt{display:flex;gap:8px;margin:7px 0;align-items:flex-start}
+.post{padding:10px 0;border-bottom:1px solid var(--wash)}
+.post>button{border:0;padding:0;text-align:left;text-decoration:underline;font-weight:600}
+.net{color:var(--soft);font-size:14px}
+.bar{position:relative;display:flex;gap:2px;height:16px;margin:5px 0;background:var(--wash)}
+.bar i{display:block;height:100%;border-radius:0 3px 3px 0}
+.e{background:var(--earned)}
+.r{background:repeating-linear-gradient(90deg,var(--earned) 0 2px,#fff 2px 5px)}
+.b{background:repeating-linear-gradient(45deg,var(--bought) 0 4px,#f8c3ac 4px 7px)}
+.bar s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+.legend i{display:inline-block;width:22px;height:11px;margin-right:5px}
+.legend i.n{width:2px;height:14px;background:var(--ink);vertical-align:middle}
+#evidence{border:2px solid var(--ink);border-radius:10px;padding:12px;margin:14px 0}
+.box{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;font-size:14px;width:100%}
+td,th{border-bottom:1px solid var(--line);padding:4px 10px 4px 0;text-align:left;vertical-align:top}
+svg{width:100%;height:auto;display:block}
+.fig{border:0;border-bottom:2px dotted var(--ink);border-radius:0;padding:0;font-weight:600}
+.sent{margin:10px 0}
+.struck .orig{text-decoration:line-through;text-decoration-color:var(--warn)}
+.why{color:var(--warn);font-size:14px}
+.fix{border-left:4px solid var(--earned);padding:4px 10px;margin:6px 0;background:var(--wash)}
+pre{white-space:pre-wrap;font:inherit;background:var(--wash);padding:12px;border-radius:8px}
+#tour{position:sticky;bottom:0;background:var(--ink);color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+#tour button{background:#fff;padding:5px 12px}
+.error{color:var(--warn);font-weight:600}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Which posts were real hits, and which did we pay for?</h1>
+<p><b>Goes in:</b> last week’s 12 social media posts of one brand, with their view counts and ad records.</p>
+<p><b>Comes out:</b> one sentence to read aloud, the posts sorted, and a checked note to the client.</p>
+<p class="soft"><b>Earned</b> views: people saw it without an ad. <b>Bought</b> views: an ad showed it. <b>Normal</b>: the middle one of this brand’s last 30 posts of that kind on that network.</p>
+<p class="soft">The brand (an oat snack), its posts, ad spend and figures are all made up.</p>
+<div class="row">
+<button class="main" id="go">Sort last week’s posts</button>
+<button id="tourStart">Show me how (4 steps)</button>
+</div>
+<p class="error" id="error" role="alert" hidden></p>
+
+<div id="result" hidden>
+<p class="headline" id="headline" aria-live="polite"></p>
+<fieldset id="choices"><legend>What makes a post a hit?</legend></fieldset>
+<p class="soft" id="count"></p>
+<p class="soft">A hit is at least twice the normal. We made these older posts and their answers ourselves, so this says nothing about real accounts.</p>
+<div class="row"><button id="reset">Reset sample data</button></div>
+
+<h2 id="chartTitle">Last week’s posts</h2>
+<div class="legend">
+<span><i class="e"></i>earned</span><span><i class="r"></i>earned, not certain</span><span><i class="b"></i>bought</span><span><i class="n"></i>normal</span>
+</div>
+<p class="soft">Each network has its own scale, because a view is not counted the same way on each. Open a title to see the evidence.</p>
+<div id="chart"></div>
+<section id="evidence" hidden tabindex="-1"></section>
+
+<h2 id="noteTitle">The note to the client</h2>
+<p class="soft" id="source"></p>
+<div id="note"></div>
+<div class="row">
+<label for="name">Your name</label><input id="name" maxlength="60" autocomplete="off">
+<button id="release">Release to the client</button>
+</div>
+<p class="soft" id="releaseWhy"></p>
+<div id="released" hidden>
+<p><b>Released. Nothing was sent anywhere.</b> Copy the finished note:</p>
+<pre id="final"></pre>
+<button id="copy">Copy the note</button>
+</div>
+</div>
+</main>
+<div id="tour" hidden><span id="tourText"></span><button id="tourNext">Next</button></div>
+<script>
+const $ = id => document.getElementById(id);
+const NET = {tiktok:'TikTok', instagram:'Instagram', facebook:'Facebook', linkedin:'LinkedIn'};
+const GROUPS = [['hit','Real hit'],['bought','Bought'],['normal','Normal'],['cannot','Cannot tell yet']];
+let state = {choice:'earned', data:null, accepted:[], open:null, run:0};
+
+const num = n => Math.round(n).toLocaleString('en-US');
+function el(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs||{})) {
+    if (k === 'onclick') e.onclick = v; else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  e.append(...kids.filter(k => k != null && k !== false));
+  return e;
+}
+async function ask(url, options){
+  const reply = await fetch(url, options);
+  const body = await reply.json();
+  if (!reply.ok) throw new Error(body.error || 'Something went wrong.');
+  return body;
+}
+function fail(e){ $('error').textContent = e.message + ' Press the button again once it is put right.'; $('error').hidden = false; }
+
+async function load(){
+  const run = ++state.run;
+  $('error').hidden = true;
+  try {
+    const data = await ask('/api/sort?choice=' + state.choice);
+    if (run !== state.run) return;
+    state.data = data; state.accepted = [];
+    $('result').hidden = false; $('released').hidden = true;
+    draw();
+    if (state.open) await openPost(state.open, false);
+  } catch (e) { if (run === state.run) { $('result').hidden = true; fail(e); } }
+}
+
+function draw(){
+  const d = state.data;
+  $('headline').textContent = d.headline;
+  const box = $('choices');
+  box.querySelectorAll('label').forEach(l => l.remove());
+  for (const c of d.choices) {
+    const input = el('input', {type:'radio', name:'choice', value:c.id});
+    input.checked = c.id === d.choice;
+    input.onchange = () => { state.choice = c.id; load(); };
+    box.append(el('label', {class:'opt'}, input, el('span', {}, el('b', {}, c.label), el('br'), el('small', {}, c.good_at))));
+  }
+  const n = d.count;
+  $('count').textContent = `On ${n.cases} older posts with a known answer, this choice called ${n.bought_called_hit} bought posts a hit, ` +
+    `called ${n.other_called_hit} other ordinary posts a hit, missed ${n.missed_hits} real hits, and said it cannot tell in ${n.cannot}.`;
+  drawChart(); drawNote();
+}
+
+const whole = p => (p.earned_high ?? p.organic ?? p.shown ?? 0) + (p.bought ?? 0);
+function judged(p){
+  if (p.group === 'cannot') return p.reason;
+  const what = state.choice === 'shares'
+    ? `${p.value.toFixed(1)} shares and saves per 1,000 views; normal ${p.normal.median.toFixed(1)}`
+    : `judged at ${p.age_used} hours on ${num(p.value)} views; normal then ${num(p.normal.median)}`;
+  return `${p.times.toFixed(1)} times normal (${what}).`;
+}
+function numbers(p){
+  if (p.deleted) return 'No figures.';
+  const parts = [];
+  if (p.earned_low != null) parts.push('earned ' + (p.earned_low === p.earned_high ? num(p.earned_low) : `${num(p.earned_low)} to ${num(p.earned_high)}`));
+  parts.push(p.bought == null ? 'bought: not reported, so missing, not zero' : 'bought ' + num(p.bought));
+  if (p.earned_low == null) parts.push("post's own total " + num(p.shown));
+  if (p.copy_ad_views) parts.push(`an ad ran on a second upload (${num(p.copy_ad_views)} views, none in this post)`);
+  return parts.join(' · ');
+}
+function drawChart(){
+  const posts = state.data.posts, max = {};
+  for (const p of posts) {
+    if (p.earned_low == null) continue;
+    max[p.network] = Math.max(max[p.network] || 0, whole(p), state.choice === 'shares' ? 0 : (p.normal?.median || 0));
+  }
+  $('chart').replaceChildren();
+  for (const [key, name] of GROUPS) {
+    const mine = posts.filter(p => p.group === key);
+    $('chart').append(el('h3', {}, `${name} (${mine.length})`));
+    for (const p of mine) {
+      const row = el('div', {class:'post', id:'post-' + p.id},
+        el('button', {onclick:() => openPost(p.id, true)}, p.title),
+        el('div', {class:'net'}, `${NET[p.network]} · ${p.posted_local}`));
+      if (p.earned_low != null) {
+        const bar = el('div', {class:'bar', role:'img', 'aria-label':numbers(p)});
+        const seg = (cls, v) => { if (v > 0) bar.append(el('i', {class:cls, style:`width:${100 * v / max[p.network]}%`})); };
+        seg('e', p.earned_low); seg('r', p.earned_high - p.earned_low); seg('b', p.bought || 0);
+        if (p.normal && state.choice !== 'shares') bar.append(el('s', {style:`left:calc(${100 * p.normal.median / max[p.network]}% - 1px)`}));
+        row.append(bar);
+      }
+      row.append(el('div', {class:'soft'}, numbers(p)), el('div', {class:'soft'}, judged(p)));
+      $('chart').append(row);
+    }
+  }
+}
+
+function svg(tag, attrs, text){
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k,v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text != null) e.textContent = text;
+  return e;
+}
+const short = v => v >= 1e6 ? (v/1e6).toFixed(1) + 'M' : v >= 1e3 ? Math.round(v/1e3) + 'k' : v < 100 ? v.toFixed(1) : String(Math.round(v));
+function line(series, adStart){
+  const W = 340, H = 170, L = 42, R = 8, T = 16, B = 26;
+  const ages = series.map(s => s.age_h);
+  if (adStart != null) ages.push(adStart);
+  const amax = Math.max(24, ...ages);
+  const values = series.flatMap(s => [s.value, s.normal?.high, state.choice === 'shares' ? null : s.shown]).filter(v => v != null);
+  const vmax = Math.max(1, ...values) * 1.05;
+  const x = a => L + (W - L - R) * a / amax, y = v => H - B - (H - T - B) * v / vmax;
+  const g = svg('svg', {viewBox:`0 0 ${W} ${H}`, role:'img', 'aria-label':'Readings by age of the post. The table below holds the same figures.'});
+  g.style.maxWidth = '640px';
+  for (const f of [0, .5, 1]) {
+    g.append(svg('line', {x1:L, x2:W-R, y1:y(vmax/1.05*f), y2:y(vmax/1.05*f), stroke:'#d9dce1', 'stroke-width':.7}));
+    g.append(svg('text', {x:L-4, y:y(vmax/1.05*f)+3, 'text-anchor':'end', 'font-size':9, fill:'#575c66'}, short(vmax/1.05*f)));
+  }
+  const norm = series.filter(s => s.normal);
+  if (norm.length > 1) {
+    const pts = [...norm.map(s => `${x(s.age_h)},${y(s.normal.high)}`), ...norm.slice().reverse().map(s => `${x(s.age_h)},${y(s.normal.low)}`)];
+    g.append(svg('polygon', {points:pts.join(' '), fill:'#9aa0aa', opacity:.25}));
+    g.append(svg('polyline', {points:norm.map(s => `${x(s.age_h)},${y(s.normal.median)}`).join(' '), fill:'none', stroke:'#575c66', 'stroke-width':1.5, 'stroke-dasharray':'2 3'}));
+  }
+  const draw = (key, colour, dash) => {
+    const pts = series.filter(s => s[key] != null);
+    if (!pts.length) return;
+    g.append(svg('polyline', {points:pts.map(s => `${x(s.age_h)},${y(s[key])}`).join(' '), fill:'none', stroke:colour, 'stroke-width':2, 'stroke-dasharray':dash}));
+    for (const s of pts) {
+      const dot = svg('circle', {cx:x(s.age_h), cy:y(s[key]), r:3.5, fill:colour});
+      dot.append(svg('title', {}, `${s.age_h} hours: ${short(s[key])}`));
+      g.append(dot);
+    }
+  };
+  if (state.choice !== 'shares') draw('shown', '#eb6834', '6 3');
+  draw('value', '#2a78d6', '');
+  if (adStart != null) {
+    g.append(svg('line', {x1:x(adStart), x2:x(adStart), y1:T-4, y2:H-B, stroke:'#16181d', 'stroke-width':1.5}));
+    g.append(svg('text', {x:Math.min(x(adStart)+3, W-70), y:T-5, 'font-size':9, fill:'#16181d'}, `ad began, hour ${Math.round(adStart)}`));
+  }
+  for (const a of [0, amax/2, amax]) g.append(svg('text', {x:x(a), y:H-B+12, 'text-anchor':a ? (a === amax ? 'end' : 'middle') : 'start', 'font-size':9, fill:'#575c66'}, Math.round(a) + ' h'));
+  g.append(svg('text', {x:W/2, y:H-2, 'text-anchor':'middle', 'font-size':9, fill:'#575c66'}, 'age of the post'));
+  return g;
+}
+
+async function openPost(id, move){
+  try {
+    const p = await ask(`/api/post?choice=${state.choice}&id=${id}`);
+    state.open = id;
+    const box = $('evidence');
+    const judgedName = {total:'the total the network shows', earned:'views without an ad', shares:'shares and saves per 1,000 views'}[state.choice];
+    const fmt = v => v == null ? 'not known' : state.choice === 'shares' ? v.toFixed(1) : num(v);
+    const table = el('table', {}, el('tr', {}, ...['Age', 'Judged figure', 'Total shown', 'Normal (middle half)'].map(h => el('th', {}, h))),
+      ...p.series.map(s => el('tr', {}, el('td', {}, s.age_h + ' h'), el('td', {}, fmt(s.value)),
+        el('td', {}, s.shown == null ? 'not given' : num(s.shown)),
+        el('td', {}, s.normal ? `${fmt(s.normal.median)} (${fmt(s.normal.low)} to ${fmt(s.normal.high)})` : 'no normal yet'))));
+    const fields = p.fields.map(f => el('div', {},
+      el('p', {}, el('b', {}, f.field), `: ${f.counted}. Ads: ${f.ads} ${f.not_said}`),
+      ...f.sources.map(s => el('p', {class:'soft'}, s.quote ? `“${s.quote}” ` : '', el('a', {href:s.url, target:'_blank', rel:'noopener'}, 'maker’s page (' + new URL(s.url).hostname + ')')))));
+    box.replaceChildren(
+      el('div', {class:'row'}, el('b', {}, `Evidence: ${p.title} (${NET[p.network]})`), el('button', {onclick:() => { box.hidden = true; state.open = null; }}, 'Close')),
+      el('p', {}, judged(p)),
+      p.deleted || !p.series.length ? el('p', {}, 'No readings can be shown.') : line(p.series, p.ad_start_h),
+      el('p', {class:'soft'}, `Solid blue: ${judgedName}. ` + (state.choice === 'shares' ? '' : 'Dashed orange: total shown, ads included. ') + 'Dotted grey: the normal at that age, shaded for its middle half.'),
+      el('div', {class:'box'}, table),
+      el('h3', {}, 'The fields used'), el('p', {class:'soft'}, `A view here means: ${p.fields_definition}. ${p.fields_near}`),
+      ...fields, el('p', {class:'soft'}, p.fields_checked + ' The rule “judge it before the ad began, against its own network’s normal” is our own method. For TikTok we allow replays to add up to 15% to the ad views; that figure is our assumption.'));
+    box.hidden = false;
+    if (move) { box.focus({preventScroll:true}); box.scrollIntoView({behavior:'smooth'}); }
+  } catch (e) { fail(e); }
+}
+
+const parts = list => list.map(x => x.post
+  ? el('button', {class:'fig', title:`${x.figure}: open the evidence`, onclick:() => openPost(x.post, true)}, x.text)
+  : x.text);
+function drawNote(){
+  const d = state.data;
+  $('source').textContent = d.note_source;
+  $('note').replaceChildren(...d.note.map(s => {
+    if (!s.struck) return el('p', {class:'sent'}, ...parts(s.parts));
+    const done = state.accepted.includes(s.id);
+    return el('div', {class:'sent struck'},
+      el('p', {class:'orig'}, ...parts(s.parts)),
+      el('p', {class:'why'}, 'Struck out: ' + s.struck),
+      s.fix && el('div', {class:'fix'}, el('p', {}, ...parts(s.fix)),
+        el('button', {id:'accept', disabled:done, onclick:() => { state.accepted.push(s.id); drawNote(); }}, done ? 'Correction in use' : 'Use this correction')));
+  }));
+  gate();
+}
+function gate(){
+  const open = state.data && state.data.note.some(s => s.struck && !state.accepted.includes(s.id));
+  const why = open ? 'Closed: a struck sentence is still unresolved. Press “Use this correction”.'
+    : !$('name').value.trim() ? 'Closed: type your name first.' : '';
+  $('release').disabled = !!why;
+  $('releaseWhy').textContent = why || 'Releasing sends nothing. It makes the finished note for you to copy.';
+}
+$('name').oninput = () => { $('released').hidden = true; gate(); };
+$('release').onclick = async () => {
+  try {
+    const got = await ask('/api/release', {method:'POST', body:JSON.stringify({choice:state.choice, name:$('name').value, accepted:state.accepted})});
+    $('final').textContent = got.note; $('released').hidden = false; $('copy').textContent = 'Copy the note';
+  } catch (e) { fail(e); }
+};
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('final').textContent); $('copy').textContent = 'Copied'; }
+  catch { getSelection().selectAllChildren($('final')); $('copy').textContent = 'Selected: copy it with your keyboard'; }
+};
+$('go').onclick = async () => { await load(); if (state.data) $('headline').scrollIntoView({behavior:'smooth'}); };
+$('reset').onclick = () => {
+  state = {choice:'earned', data:null, accepted:[], open:null, run:state.run + 1};
+  $('name').value = ''; $('result').hidden = true; $('evidence').hidden = true; $('released').hidden = true;
+  $('error').hidden = true; endTour(); scrollTo(0, 0);
+};
+
+const STEPS = [
+  ['1 of 4. Press “Sort last week’s posts” and read the sentence aloud.', 'go'],
+  ['2 of 4. Change “What makes a post a hit?” and watch the groups, sentence and note move.', 'choices'],
+  ['3 of 4. Open a title in the chart to see the daily line, the hour the ad began and the fields.', 'chartTitle'],
+  ['4 of 4. In the note, use the correction, type your name and press “Release to the client”.', 'noteTitle']];
+let step = -1;
+function showStep(){
+  $('tour').hidden = false;
+  $('tourText').textContent = STEPS[step][0];
+  $('tourNext').textContent = step === STEPS.length - 1 ? 'Close' : 'Next';
+  const target = $(STEPS[step][1]);
+  if (target.offsetParent) target.scrollIntoView({behavior:'smooth', block:'start'});
+}
+function endTour(){ step = -1; $('tour').hidden = true; }
+$('tourStart').onclick = () => { step = 0; showStep(); };
+$('tourNext').onclick = async () => {
+  if (step === STEPS.length - 1) return endTour();
+  if (!state.data) await load();
+  step++; showStep();
+};
+</script>
+</body>
+</html>

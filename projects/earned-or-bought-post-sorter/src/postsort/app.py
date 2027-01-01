@@ -114,7 +114,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send(e.status, json.dumps({"error": str(e)}))
         except InputFault as e:
             self.send(422, json.dumps({"error": f"A file could not be read. {e}"}))
-        except Exception:
+        except Exception:  # noqa: BLE001 - the visitor gets a plain sentence, never a traceback
             self.log_error("request failed")
             self.send(HTTPStatus.INTERNAL_SERVER_ERROR, json.dumps({"error": "Something went wrong here."}))
 
