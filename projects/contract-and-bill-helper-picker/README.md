@@ -77,7 +77,7 @@ flowchart LR
 | Page | One HTML page, plain JavaScript |
 | API | Python 3.11, FastAPI, Uvicorn |
 | Data | SQLite from the standard library |
-| Search | Own BM25 and rank fusion; latent semantic vectors made with scikit-learn at build time |
+| Search | Own BM25 and rank fusion; latent semantic vectors made beforehand with scikit-learn |
 | AI | Recorded answers of a Claude model; none is called while the app runs |
 
 ## Run it

@@ -5,6 +5,7 @@ Run: python scripts/record_answers.py (needs the `claude` command line tool). A 
 """
 
 import json
+import os
 import random
 import subprocess
 import sys
@@ -17,7 +18,10 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from helperpick import sqlrun, ways  # noqa: E402
 
-COMMAND = ["claude", "-p", "--model", "sonnet", "--setting-sources", "", "--strict-mcp-config", "--tools", ""]
+COMMAND = ["claude", "-p", "--setting-sources", "", "--strict-mcp-config", "--tools", ""]
+# Name the model with RECORD_MODEL, or the tool's own default answers.
+if os.environ.get("RECORD_MODEL"):
+    COMMAND += ["--model", os.environ["RECORD_MODEL"]]
 TARGET = ways.DATA / "recorded.json"
 
 
