@@ -35,7 +35,7 @@ final class Incidents {
     }
 
     void start() {
-        housekeeping.scheduleWithFixedDelay(this::tidy, 0, 5, TimeUnit.SECONDS);
+        housekeeping.scheduleWithFixedDelay(this::tidy, 0, 1, TimeUnit.SECONDS);
     }
 
     private synchronized void tidy() {

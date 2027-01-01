@@ -2,7 +2,8 @@
   <header>
     <h1>Lab results stopped reaching the care team</h1>
     <p class="lead">
-      In: made-up lab results, sent through a queue (Kafka). Out: why they stopped, and a count showing none lost or stored twice.
+      A practice outage for the engineer on call. In: made-up lab results, sent through a queue (Kafka) to a program that
+      stores them for doctors and nurses (the care team). Out: why they stopped, a repair, and a count showing none lost or stored twice.
     </p>
   </header>
 
@@ -16,6 +17,9 @@
       <p>{{ verdict().detail }}</p>
       <div id="repair" [class.marked]="target() === 'repair'">
         <button class="primary" [disabled]="!incident()?.canRepair || working()" (click)="repair()">{{ label() }}</button>
+        @if (incident()?.canRepair) {
+          <small>Replay: the waiting results are run through again.</small>
+        }
         @if (whyNot()) {
           <small>{{ whyNot() }}</small>
         }
@@ -28,7 +32,7 @@
   </div>
 
   <p class="small">
-    All members and results are made up.
+    All patients and results are made up.
     <button class="link" (click)="tour.set(0)">Take the 4-step tour</button>
   </p>
 
@@ -59,10 +63,10 @@
         <p>A later result for the same member waits behind the broken one, so a correction cannot arrive before what it corrects.</p>
         <div class="scroll">
           <table>
-            <thead><tr><th>Message</th><th>Member</th><th>Why</th></tr></thead>
+            <thead><tr><th class="nowrap">Message</th><th class="nowrap">Member</th><th>Why</th></tr></thead>
             <tbody>
               @for (a of i.aside; track a.messageId) {
-                <tr><td>{{ a.messageId }}</td><td>{{ a.member }}</td><td>{{ a.reason }}</td></tr>
+                <tr><td class="nowrap">{{ a.messageId }}</td><td class="nowrap">{{ a.member }}</td><td class="why">{{ a.reason }}</td></tr>
               }
             </tbody>
           </table>
@@ -119,13 +123,13 @@
   }
 
   <section id="break" class="card" [class.marked]="target() === 'break'">
-    <h2>Break it another way</h2>
+    <h2>Try a fault of your choice</h2>
     <div class="row">
       <label for="fault">Fault</label>
       <select id="fault" [value]="fault()" (change)="choose($any($event.target).value)">
         <option value="BAD_RECORD">A bad record</option>
-        <option value="CONSUMER_DIES">The consumer dies after storing, before committing</option>
-        <option value="SLOW_DATABASE">The database stops taking writes: a report holds a lock</option>
+        <option value="CONSUMER_DIES">The storing program dies halfway</option>
+        <option value="SLOW_DATABASE">The database is locked by a report</option>
       </select>
       <button [disabled]="working()" (click)="breakIt()">Break it</button>
       <button [disabled]="working()" (click)="reset()">Reset sample data</button>

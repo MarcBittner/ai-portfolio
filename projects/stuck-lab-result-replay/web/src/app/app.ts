@@ -56,7 +56,7 @@ export class App {
       if (!this.working()) {
         if (!this.session) {
           await this.open(this.wanted);
-          wait = this.session ? 500 : 5000;
+          wait = this.session ? 50 : 5000;
         } else {
           const found = await this.api.incident(this.session);
           if (generation === this.generation) {

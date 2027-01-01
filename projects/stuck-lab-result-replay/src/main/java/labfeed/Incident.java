@@ -50,6 +50,7 @@ final class Incident implements Runnable {
     private final long[] lag = new long[Feed.PARTITIONS];
     private final Instant[] movedAt = new Instant[Feed.PARTITIONS];
     private int members = 1;
+    private boolean joined;
     private Blocker blocker;
     private Instant blockerSeen = Instant.EPOCH;
     private Cause repaired;
@@ -217,13 +218,14 @@ final class Incident implements Runnable {
         Map<Integer, Long> ends = feed.ends();
         Map<Integer, Long> positions = feed.committed(session);
         members = feed.members(session);
+        joined |= members > 0;
         Instant now = Instant.now();
         long[] sample = new long[Feed.PARTITIONS + 1];
         sample[0] = now.toEpochMilli();
         for (int p = 0; p < Feed.PARTITIONS; p++) {
             long position = positions.get(p);
             long waiting = Math.max(0, ends.get(p) - position);
-            if (position != committed[p] || waiting == 0 || lag[p] == 0) {
+            if (!joined || position != committed[p] || waiting == 0 || lag[p] == 0) {
                 movedAt[p] = now;
             }
             committed[p] = position;
@@ -271,10 +273,13 @@ final class Incident implements Runnable {
             partitions.add(new Diagnosis.Partition(p, lag[p], committed[p], still));
         }
         Map<String, Object> failed = lastFailure();
-        return Diagnosis.of(new Diagnosis.Evidence(partitions, members,
+        // A consumer still starting is in no group yet; that is not a stop.
+        int listed = !joined && consumer.alive() ? 1 : members;
+        return Diagnosis.of(new Diagnosis.Evidence(partitions, listed,
                 failed == null ? null : ((Number) failed.get("offset")).longValue(),
                 failed == null ? null : ((Number) failed.get("partition")).intValue(),
-                blocker != null && blockerSeen.isAfter(now.minusSeconds(8))));
+                blocker != null && blockerSeen.isAfter(now.minusSeconds(8))
+                        && !LogSearch.run("event=db_write_failed", consumer.lines()).isEmpty()));
     }
 
     private static boolean repairable(Cause cause) {

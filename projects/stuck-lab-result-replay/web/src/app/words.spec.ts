@@ -15,7 +15,7 @@ describe('what the page says', () => {
   });
 
   it('offers the repair that fits each cause', () => {
-    expect(repairLabel({ ...base, cause: 'CONSUMER_DOWN' })).toBe('Restart the consumer and replay');
+    expect(repairLabel({ ...base, cause: 'CONSUMER_DOWN' })).toBe('Restart the storing program and replay');
     expect(repairLabel({ ...base, cause: 'DATABASE_BLOCKED' })).toBe('End the blocking session and replay');
   });
 

@@ -45,7 +45,7 @@ export function verdict(i: Incident | null): Verdict {
       return {
         tone: 'stuck',
         headline: `Stuck: nothing has moved ${tail}`,
-        detail: `The program that stores the results (the consumer) is not running: the queue lists no member for it${
+        detail: `The program that stores the results is not running: the queue has no reader${
           i.exitCode === null ? '' : `, and its process ended with code ${i.exitCode}, which means killed`
         }.`,
       };
@@ -58,7 +58,7 @@ export function verdict(i: Incident | null): Verdict {
     case 'UNKNOWN':
       return { tone: 'stuck', headline: `Stuck: results have waited ${tail}`, detail: 'The cause is not clear yet from the logs.' };
     default:
-      return { tone: 'busy', headline: 'Results are flowing', detail: 'No stop found yet. This page checks every second.' };
+      return { tone: 'busy', headline: 'Checking the queue…', detail: 'A new run is under way. Where it stops shows within about ten seconds.' };
   }
 }
 
@@ -67,7 +67,7 @@ export function repairLabel(i: Incident | null): string {
     case 'BAD_RECORD':
       return 'Set this record aside and replay';
     case 'CONSUMER_DOWN':
-      return 'Restart the consumer and replay';
+      return 'Restart the storing program and replay';
     case 'DATABASE_BLOCKED':
       return 'End the blocking session and replay';
     default:

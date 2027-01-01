@@ -1,6 +1,6 @@
 # Lab results stopped reaching the care team
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://stuck-lab-result-replay-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://stuck-lab-result-replay.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Java 21](https://img.shields.io/badge/Java-21-007396?logo=openjdk&logoColor=white)](https://openjdk.org/)
@@ -12,7 +12,7 @@
 Lab results pass through a queue on their way to the care team, and sometimes stop. This page
 shows where and why, repairs it, and counts that none was lost or stored twice.
 
-**Live demo: [stuck-lab-result-replay-demo.tanglement.dev](https://stuck-lab-result-replay-demo.tanglement.dev)**
+**Live demo: [stuck-lab-result-replay.demo.tanglement.ai](https://stuck-lab-result-replay.demo.tanglement.ai)**
 
 All members and lab results are made up.
 
@@ -22,8 +22,8 @@ All members and lab results are made up.
 
 1. Open the page. It reads **Stuck: partition 2 has not moved since** a time, with a count of results waiting. A partition is one of three lanes of the queue. One line in the graph climbs.
 2. Press **Set this record aside and replay**. The line falls to zero. **The count** shows sent = stored + set aside, and 0 stored twice.
-3. Under **Fault**, choose "The consumer dies after storing, before committing" and press **Break it**. After the verdict, press **Restart the consumer and replay**. The count shows messages delivered a second time and recognized.
-4. Choose "The database stops taking writes: a report holds a lock", press **Break it**, then **End the blocking session and replay**.
+3. Under **Fault**, choose "The storing program dies halfway" and press **Break it**. After the verdict, press **Restart the storing program and replay**. The count shows messages delivered a second time and recognized.
+4. Choose "The database is locked by a report", press **Break it**, then **End the blocking session and replay**.
 5. Press **Reset sample data** to return to the first incident.
 
 ## What it does
