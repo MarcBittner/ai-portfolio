@@ -1,7 +1,7 @@
 """How often the holding is right, counted by running the prepared changes through all the SQL."""
 
 from . import engine
-from .changes import DEV, HELD_OUT
+from .changes import HELD_OUT
 from .data import two_nights
 
 SEEDS = (1, 2, 3, 4, 5)

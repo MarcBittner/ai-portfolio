@@ -136,7 +136,7 @@ def test_the_database_reports_a_column_used_only_in_a_condition():
 
 
 def test_money_is_never_floating_point():
-    monday, tonight = two_nights()
+    _, tonight = two_nights()
     assert all(type(v) is int for v in engine.values(tonight).values())
 
 
