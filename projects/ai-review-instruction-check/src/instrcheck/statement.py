@@ -73,6 +73,8 @@ def build(draws, place, record, total):
         _p(last["answer"], "answer"),
         *[_p(line) for line in last["lines"]],
         _p(last["advice_line"]),
+        _p("Mails that matter which the AI rejected in this draw, to be read: "
+           + (", ".join(str(no) for no in sorted(last["missed"])) or "none in the draw") + "."),
         *[_p(f"Why it stopped: {r['why']}. Next: {r['next']}") for r in last["reasons"]],
         _h("Every draw"),
         {"kind": "table", "role": "draws",

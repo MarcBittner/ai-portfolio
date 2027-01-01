@@ -43,3 +43,4 @@ dialog { width: min(720px, calc(100vw - 24px)); border: 1px solid var(--line); b
 .two > div { border: 1px solid var(--line); padding: 8px; }
 #tour { position: fixed; left: 8px; right: 8px; bottom: 8px; max-width: 520px; margin: 0 auto;
   background: #16202b; color: #fff; padding: 12px; border-radius: 8px; z-index: 2; }
+#paper table { overflow-wrap: normal; min-width: 560px; }
