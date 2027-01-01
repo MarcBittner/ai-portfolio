@@ -58,7 +58,7 @@ function setup(data) {
   const when = new Date(data.alarm_time).toLocaleDateString("en-US",
     { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
   $("alarm").textContent = `Alarm, ${when}, ${data.alarm_time.slice(11, 16)} UTC: the account of a lead nurse (${data.account}) ` +
-    `downloaded ${data.alarm_rule}. You work at the software firm that keeps these files for three care agencies; Larkspur is one.`;
+    `downloaded ${data.alarm_rule}. You work at Brindlewick Software (made up), which keeps these files for three care agencies; Larkspur is one.`;
   for (const [key, text] of Object.entries(data.factors)) {
     const select = el("select", { name: key },
       el("option", { value: "unanswered" }, "Not answered"),

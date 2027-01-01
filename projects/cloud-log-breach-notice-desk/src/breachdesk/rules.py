@@ -66,7 +66,7 @@ def assess_dates(noticed):
 def scope(reads, facts):
     """Clients still counted once the facts are applied. A read is one file read by the intruder or by
     someone the logs cannot name: agency, auth, by_account, cut, clients ({client number: state})."""
-    every, reached = {}, {}
+    every, reached, kept = {}, {}, []
     for r in reads:
         every.setdefault(r["agency"], {}).update(r["clients"])
         if facts.encrypted in ("all", r["agency"]):
@@ -77,9 +77,10 @@ def scope(reads, facts):
         # under the account's normal sign-in. A storage key or a signed link is outside it.
         if facts.reader == "nurse" and r["agency"] == "larkspur" and r["by_account"] and r["auth"] == "OAuth":
             continue
+        kept.append(r)
         reached.setdefault(r["agency"], {}).update(r["clients"])
     taken_out = {a: len(c) - len(reached.get(a, {})) for a, c in every.items()}
-    return {"reached": reached, "taken_out": {a: n for a, n in taken_out.items() if n}}
+    return {"reads": kept, "reached": reached, "taken_out": {a: n for a, n in taken_out.items() if n}}
 
 
 def _clock(party, due, today, who, rule, note="", **extra):

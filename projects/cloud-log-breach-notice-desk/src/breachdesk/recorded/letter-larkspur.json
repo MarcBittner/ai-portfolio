@@ -1,4 +1,0 @@
-{
- "facts_sha256": "aff56dc7f23bee81493ff3e8c223a41f39d14f5e04eb414bd1fdb38776d263fc",
- "text": "Dear Larkspur Home Support,\n\nWe are writing about a security incident that we discovered on November 10, 2026.\n\nAn account signed in from a new country without a second factor, gave itself access to all agencies' files, listed the storage keys and downloaded client files. The first sign-in was at 01:38 UTC. The alarm was at 02:10 UTC.\n\nThe count of clients is 538. The logs cannot show what was done with the files.\n\nThese are the notification dates:\n\nYou, the agency, by us: November 15, 2026\nClients: January 9, 2027\nHHS: January 9, 2027\nMedia: January 9, 2027\n\nThe rules are 45 CFR 164.404, 164.406, 164.408 and 164.410.\n\nSigned: ______"
-}

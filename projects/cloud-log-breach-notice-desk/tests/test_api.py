@@ -1,11 +1,12 @@
 """The routes, the refusals, and the checks on model drafts."""
 
-import json
+import re
+from datetime import date
 
 import pytest
 from fastapi.testclient import TestClient
 
-from breachdesk import drafts, report, rules
+from breachdesk import actor, data, drafts, report, rules
 from breachdesk.api import app
 
 client = TestClient(app)
@@ -52,54 +53,77 @@ def test_nothing_is_kept_between_visitors():
     assert client.post("/api/assess", json={}).json()["headline"] == first
 
 
-@pytest.mark.parametrize("agency", [None, "larkspur", "tamarack", "osprey"])
-def test_every_draft_shown_passes_the_check(agency, monkeypatch):
-    monkeypatch.delenv("LLM_GATEWAY_URL", raising=False)
-    kind = "letter" if agency else "summary"
-    assessment = report.assess(rules.Facts())
-    out = drafts.draft(kind, assessment, agency)
-    facts = drafts.findings(kind, assessment, agency)
-    assert drafts.check(out["text"], facts, drafts.required(kind, facts)) == []
+LOW = {**FOUR, "conclude_low": True}
+CHOICES = [{}, LOW, {"noticed": "nine_days", "download": "broke_off"}, {"encrypted": "all"},
+           {"encrypted": "larkspur"}, {"reader": "nurse"}]
+AGENCY_KEYS = ["larkspur", "tamarack", "osprey"]
 
 
-def test_the_rules_write_when_the_facts_change(monkeypatch):
-    monkeypatch.delenv("LLM_GATEWAY_URL", raising=False)
-    out = client.post("/api/draft", json={"kind": "summary", "choices": {"download": "broke_off"}}).json()
-    assert out["source"] == "rules" and "552" in out["text"]
+def written(kind, choices, agency=None):
+    response = client.post("/api/draft", json={"kind": kind, "agency": agency, "choices": choices})
+    assert response.status_code == 200
+    return response.json()["text"]
 
 
-def test_a_letter_holds_no_other_agencys_figures():
-    facts = drafts.findings("letter", report.assess(rules.Facts()), "osprey")
-    assert "538" not in json.dumps(facts) and "Larkspur" not in json.dumps(facts)
+def figures(text):
+    months = "January|February|March|April|May|June|July|August|September|October|November|December"
+    date = re.compile(rf"\b(?:{months}) \d{{1,2}}, \d{{4}}")
+    return set(date.findall(text)) | set(re.findall(r"\d+(?:[:.]\d+)*", date.sub(" ", text)))
 
 
-@pytest.mark.parametrize("bad", [
-    "We counted 611 clients on November 10, 2026.",
-    "612 clients. Tell them by January 11, 2027. November 10, 2026.",
-    "612 clients, about twelve each, November 10, 2026.",
-    "612 clients. November 10, 2026. There is no evidence of misuse.",
-    "Clients were reached on November 10, 2026.",
-])
-def test_the_check_refuses(bad):
-    assert drafts.check(bad, {"n": 612, "day": "November 10, 2026"}, [612, "November 10, 2026"])
+def findings(choices):
+    facts = rules.Facts(**choices)
+    assessment = report.assess(facts)
+    inv = actor.investigate()
+    values = [assessment["headline"], inv["start"][11:16], inv["alarm"]["TimeGenerated"][11:16], "45 CFR 164.410(c)"]
+    for day in (assessment["discovered"], assessment["today"], inv["alarm"]["TimeGenerated"][:10]):
+        values.append(report.day(date.fromisoformat(str(day)[:10])))
+    reads = rules.scope(actor.reached_reads(), facts)["reads"]
+    for a in assessment["agencies"]:
+        found = drafts.files([r for r in reads if r["agency"] == a["key"]])
+        values += [a["clients"], found["downloads"], found["kinds"], found["first"], found["last"]]
+        values += [n for n, _ in found["paths"]]
+        values += [f"{report.day(c['due'])} {c['who']} {c['note']}" for c in a["clocks"]]
+    return figures(" | ".join(str(v) for v in values))
 
 
-def test_gateway_down_or_wrong_falls_back_to_the_rules(monkeypatch):
-    monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:1")
-    assessment = report.assess(rules.Facts())
-    down = drafts.draft("summary", assessment)
-    assert down["source"] == "rules" and "No model answer" in down["label"]
-    monkeypatch.setattr(drafts, "_gateway", lambda url, text: "We found 9999 clients.")
-    wrong = drafts.draft("summary", assessment)
-    assert wrong["source"] == "rules" and "refused" in wrong["label"] and "9999" not in wrong["text"]
+def honest(text):
+    assert not re.search(r"\[|\]|___|Your (Name|Company)", text)
+    assert not re.search(r"\b(we|We) (have|will|are|took)\b|\bsecured\b|\b(removed|revoked|blocked|contacted)\b", text)
 
 
-@pytest.mark.parametrize("choices", [
-    {"encrypted": "all"},
-    {"nature": "low", "recipient": "low", "viewed": "low", "mitigated": "low", "conclude_low": True},
-])
-def test_drafts_never_call_it_a_breach_when_the_page_does_not(choices):
-    letter = client.post("/api/draft", json={"kind": "letter", "agency": "larkspur", "choices": choices}).json()["text"]
-    assert "affected by a breach" not in letter
-    summary = client.post("/api/draft", json={"kind": "summary", "choices": choices}).json()["text"]
-    assert "risk factors" not in summary
+@pytest.mark.parametrize("choices", CHOICES)
+@pytest.mark.parametrize("agency", AGENCY_KEYS)
+def test_a_letter_says_only_what_was_found(choices, agency):
+    text = written("letter", choices, agency)
+    honest(text)
+    assert figures(text) <= findings(choices)
+    assert "We tell" not in text and "We will inform" not in text
+    others = [a["name"] for k, a in data.AGENCIES.items() if k not in (agency, "larkspur")]
+    assert not any(name in text for name in others)
+    table = next(a for a in report.assess(rules.Facts(**choices))["agencies"] if a["key"] == agency)
+    clocks = {c["party"]: report.day(c["due"]) for c in table["clocks"]}
+    assert f"asks for this report by {clocks.pop('contract')}" in text
+    starts = {"individuals": "- You tell your", "media": "- You tell prominent media",
+              "hhs": "HHS (the US health department)"}
+    for party, start in starts.items():
+        lines = [line for line in text.splitlines() if start in line]
+        assert len(lines) == (party in clocks), (party, lines)
+        assert all(clocks[party] in line for line in lines)
+
+
+@pytest.mark.parametrize("choices", CHOICES)
+def test_the_summary_names_who_tells_whom_as_the_table_does(choices):
+    text = written("summary", choices)
+    honest(text)
+    assert figures(text) <= findings(choices)
+    for a in report.assess(rules.Facts(**choices))["agencies"]:
+        for clock in a["clocks"]:
+            assert f"- {clock['who']}: {report.day(clock['due'])}" in text
+
+
+def test_low_probability_is_not_called_a_breach():
+    for agency in AGENCY_KEYS:
+        text = written("letter", LOW, agency)
+        assert "we do not treat this as a breach" in text and "You tell" not in text and "164.410(c)" not in text
+    assert "risk factors" not in written("summary", LOW)

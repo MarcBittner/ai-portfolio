@@ -105,8 +105,8 @@ def contain(request: Replay):
 def draft(request: Draft):
     if request.kind == "letter" and not request.agency:
         raise HTTPException(422, "Choose the agency the letter is for.")
-    assessment = report.assess(request.choices.facts())
-    return drafts.draft(request.kind, assessment, request.agency if request.kind == "letter" else None)
+    agency = request.agency if request.kind == "letter" else None
+    return drafts.draft(request.kind, request.choices.facts(), agency)
 
 
 app.mount("/static", StaticFiles(directory=STATIC), name="static")

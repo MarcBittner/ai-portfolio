@@ -1,221 +1,144 @@
-"""The executive summary and the agency letter.
+"""The executive summary and the agency letter: fixed sentences filled from the findings and the
+visitor's answers. Who tells whom and by when comes from the same clocks as the page's table."""
 
-Every draft has the same source of figures: the findings of the count. A model's text (recorded while
-building, or from a gateway) is shown only if each figure in it is found there. The check does not
-understand the sentences: a right figure beside the wrong word passes, which is why a person signs.
-"""
+from collections import Counter
+from datetime import datetime
 
-import hashlib
-import json
-import os
-import re
-import urllib.request
-from functools import lru_cache
-from http.client import HTTPException
-from pathlib import Path
+from . import actor, report, rules
+from .data import AGENCIES, FIRM, LEAD, PEOPLE
 
-from . import actor, report
-from .data import AGENCIES
-
-RECORDED = Path(__file__).parent / "recorded"
-MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
-DATE = re.compile(rf"\b(?:{MONTHS}) \d{{1,2}}(?:, \d{{4}})?")
-TIME = re.compile(r"\b\d{1,2}:\d{2}(?::\d{2})?\b")
-NUMBER = re.compile(r"\d+(?:[,.]\d+)*")
-WORDS = re.compile(
-    r"\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|"
-    r"eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|dozens?)\b", re.IGNORECASE)
-# Reassurances that the logs cannot support.
-CLAIMS = ("no evidence", "no data", "no other", "not accessed", "no reason to", "has been contained",
-          "fully contained", "no further", "not misused", "no misuse")
+KINDS = {"care-plan": "care plan", "assessment": "assessment", "roster": "client list"}
+PATHS = (
+    (("oauth", "token"), "with the account's own sign-in, or with the same sign-in pass from a second address"),
+    (("key", "sas"), "with a storage key or signed link, tied to the same actor by address"),
+    (("unknown",), "with a storage key or signed link by someone the logs cannot name; counted as reached"),
+)
+LEAD_AGENCY = next(agency for who, agency, *_ in PEOPLE if who == LEAD)
 
 
-def _figures(text):
-    dates = set(DATE.findall(text))
-    # "November 15" is accepted where "November 15, 2026" is a finding.
-    dates |= {d.split(",")[0] for d in dates}
-    rest = DATE.sub(" ", text)
-    times = set(TIME.findall(rest))
-    times |= {t[:5] for t in times}
-    rest = TIME.sub(" ", rest)
-    return dates | times | {n.replace(",", "") for n in NUMBER.findall(rest)} | {w.lower() for w in
-                                                                               WORDS.findall(rest)}
-
-
-def check(text, facts, required):
-    """Problems with a model draft; an empty list means it may be shown."""
-    allowed = _figures(json.dumps(facts))
-    strict = DATE.findall(text)
-    loose = _figures(DATE.sub(" ", text)) | set(strict)
-    problems = [f"'{f}' is not in the findings" for f in sorted(loose - allowed)]
-    problems += [f"'{r}' is missing" for r in required if str(r) not in text.replace(",", "") and str(r) not in text]
-    problems += [f"claims '{c}', which the logs cannot show" for c in CLAIMS if c in text.lower()]
-    if len(text) > 3000:
-        problems.append("longer than one page")
-    return problems
-
-
-def _due(agency, party):
-    for c in agency["clocks"]:
-        if c["party"] == party:
-            return report.day(c["due"])
-    return None
-
-
-def findings(kind, assessment, agency_key):
-    """The figures a draft may use. A letter gets its own agency's figures and nobody else's."""
-    inv = actor.investigate()
-    shared = {
-        "verdict": assessment["headline"],
-        "day_discovered": report.day(assessment["discovered"]),
-        "first_sign_in_utc": inv["start"][11:16],
-        "alarm_utc": inv["alarm"]["TimeGenerated"][11:16],
-        "what_happened": "An account signed in from a new country without a second factor, gave itself access "
-                         "to all agencies' files, listed the storage keys and downloaded client files.",
-        "rules": "45 CFR 164.404, 164.406, 164.408, 164.410",
+def files(reads):
+    """What the counted downloads were: how many, of which files, when and by which way in."""
+    kinds = Counter(next(k for k in KINDS if r["row"]["ObjectKey"].rsplit("/", 1)[1].startswith(k)) for r in reads)
+    times = sorted(r["row"]["TimeGenerated"] for r in reads)
+    return {
+        "downloads": len(reads),
+        "kinds": ", ".join(report.plural(n, KINDS[k]) for k, n in sorted(kinds.items())),
+        "first": times[0][11:16] if times else None,
+        "last": times[-1][11:16] if times else None,
+        "paths": [(sum(r["finding"] in keys for r in reads), words) for keys, words in PATHS],
     }
 
-    def one(a):
-        rows = {
-            "agency": a["name"], "clients_counted": a["clients"], "we_tell_the_agency_by": _due(a, "contract"),
-            "clients_must_be_told_by": _due(a, "individuals"), "hhs_by": _due(a, "hhs"),
-            "media_by": _due(a, "media"),
-        }
-        return {k: v for k, v in rows.items() if v is not None}
 
-    if kind == "summary":
-        return {**shared, "clients_counted": assessment["total"], "agencies_affected": assessment["agency_count"],
-                "agencies": [one(a) for a in assessment["agencies"]]}
-    agency = next(a for a in assessment["agencies"] if a["key"] == agency_key)
-    own = {k: v for k, v in shared.items() if k != "verdict"}
-    return {**own, **one(agency)}
+def _due(clock):
+    return report.day(clock["due"]) + (" (that date has passed)" if clock["overdue"] else "")
 
 
-def required(kind, facts):
-    keys = ("clients_counted", "day_discovered") if kind == "summary" else (
-        "clients_counted", "day_discovered", "clients_must_be_told_by")
-    out = [facts[k] for k in keys if facts.get(k)]
-    if kind == "summary":
-        out += [a["we_tell_the_agency_by"] for a in facts["agencies"]]
+def _opening(agency_key):
+    inv = actor.investigate()
+    whose = f"of a lead nurse at {AGENCIES[LEAD_AGENCY]['name']} ({inv['account']})"
+    if agency_key == LEAD_AGENCY:
+        whose = f"of one of your lead nurses ({inv['account']})"
+    elif agency_key:
+        whose = "of a staff member who does not work for you"
+    on = report.day(datetime.strptime(inv["start"][:10], "%Y-%m-%d"))
+    return (f"The logs show that on {on} at {inv['start'][11:16]} UTC the account {whose} was signed in from a new "
+            "country without a second factor. It then gave itself read access to every agency's files and listed "
+            f"the storage keys. The alarm was raised at {inv['alarm']['TimeGenerated'][11:16]} UTC.")
+
+
+def _answers(facts, assessment, agency_key):
+    out = []
+    if facts.noticed == "nine_days":
+        out.append(f"The alarm was first seen on {report.day(assessment['today'])}; that does not move the day of "
+                   "discovery.")
+    if facts.encrypted == "all" or (facts.encrypted != "none" and facts.encrypted == agency_key):
+        out.append("On our answer, these files were encrypted before upload with a key that was not taken.")
+    elif facts.encrypted != "none" and not agency_key:
+        out.append(f"On our answer, the files of {AGENCIES[facts.encrypted]['name']} were encrypted before upload "
+                   "with a key that was not taken.")
+    if facts.reader == "nurse" and agency_key in (None, LEAD_AGENCY):
+        out.append(f"On our answer, the account's own downloads of {AGENCIES[LEAD_AGENCY]['name']} files were by "
+                   "the nurse, acting in good faith; they are not counted.")
+    if facts.download == "broke_off":
+        out.append("On our answer, a file cut short cannot be opened; cut-short downloads do not add to the count.")
     return out
 
 
-def written_by_rules(kind, facts, assessment):
-    if kind == "summary":
-        lines = [
-            f"{assessment['headline']}.",
-            (f"{facts['what_happened']} The first sign-in was at {facts['first_sign_in_utc']} UTC and the alarm "
-            f"at {facts['alarm_utc']} UTC. Discovered: {facts['day_discovered']}."),
-        ]
-        for a in facts["agencies"]:
-            line = f"{a['agency']}: {a['clients_counted']} clients counted. We tell the agency by " \
-                   f"{a['we_tell_the_agency_by']}."
-            if "clients_must_be_told_by" in a:
-                line += f" Clients must be told by {a['clients_must_be_told_by']}, HHS by {a['hhs_by']}."
-            if "media_by" in a:
-                line += f" Prominent media by {a['media_by']}."
-            lines.append(line)
-        if assessment["total"] != facts["clients_counted"]:
-            raise AssertionError("figures differ")
-        if assessment["level"] == "low":
-            rest = " and who signs the written record of the low probability finding."
-        elif assessment["level"] == "none":
-            rest = " and who keeps the written record of why this is not a breach."
-        else:
-            rest = " and the answers to the four risk factors." if assessment["open_factors"] else "."
-        lines.append(f"To decide: who signs the agency notices{',' if rest != '.' else ''}{rest} "
-                     "This is a work aid, not legal advice.")
-        return "\n\n".join(lines)
+def letter(facts, assessment, key):
+    agency = next(a for a in assessment["agencies"] if a["key"] == key)
+    reads = rules.scope(actor.reached_reads(), facts)["reads"]
+    found = files([r for r in reads if r["agency"] == key])
+    clocks = {c["party"]: c for c in agency["clocks"]}
     lines = [
-        f"To: {facts['agency']}",
-        (f"We are writing about a security incident we discovered on {facts['day_discovered']}. "
-        f"{facts['what_happened']} The first sign-in was at {facts['first_sign_in_utc']} UTC."),
+        f"From: {FIRM}, security team\nTo: {agency['name']}",
+        (f"This is our notice to you of a security incident at {FIRM}, which keeps your clients' files. It counts "
+         f"as discovered on {report.day(assessment['discovered'])}. Our contract with you asks for this report by "
+         f"{_due(clocks['contract'])}."),
+        _opening(key),
     ]
-    if "clients_must_be_told_by" in facts:
-        lines.append(f"By our count, files of {facts['clients_counted']} of your clients were reached or cannot be "
-                     f"ruled out. Your clients must be told without unreasonable delay and by "
-                     f"{facts['clients_must_be_told_by']} at the latest. The date for HHS is {facts['hhs_by']}."
-                     + (f" Prominent media must be told by {facts['media_by']}." if "media_by" in facts else ""))
-    elif assessment["level"] == "low" and facts["clients_counted"]:
-        lines.append(f"Files of {facts['clients_counted']} of your clients were reached or cannot be ruled out. On the "
-                     "four risk factors we recorded a low probability that the information was compromised, so we do "
-                     "not treat this as a breach. We report the incident to you as our contract requires.")
+    lines += _answers(facts, assessment, key)
+    n = agency["clients"]
+    if not n:
+        lines.append("On these answers none of your clients' records count in a breach of unsecured health "
+                     "information.")
+        return "\n\n".join(lines + [f"{FIRM}, security team"])
+    what = found["kinds"] if "," not in found["kinds"] else f"{found['downloads']} ({found['kinds']})"
+    read = f"Downloads of your files counted: {what}, between {found['first']} and {found['last']} UTC."
+    lines.append("\n".join([read] + [f"- {count} {words}" for count, words in found["paths"] if count]))
+    lines.append(f"People counted, your clients whose records were reached or cannot be ruled out: {n}.")
+    if assessment["level"] == "low":
+        lines.append("On the four risk factors we recorded a low probability that the information was compromised, "
+                     "so we do not treat this as a breach.")
     else:
-        lines.append("On the facts established so far, none of your clients' records count in a breach of unsecured "
-                     "health information. We report the incident to you as our contract requires.")
-    lines.append("We will send you the list of client numbers and the log rows behind the count.")
-    lines.append("Signed: ______")
+        due = ["What follows for you, and the last day:",
+               (f"- You tell your {n} clients by {_due(clocks['individuals'])}, without unreasonable delay; that "
+                "date is the latest.")]
+        hhs = clocks["hhs"]
+        if hhs["annual_log"]:
+            due.append(f"- You log it and report it to HHS (the US health department) with the year by {_due(hhs)}.")
+        else:
+            due.append(f"- You tell HHS (the US health department) with the clients by {_due(hhs)}.")
+        if "media" in clocks:
+            media = clocks["media"]["who"].split(" tells ", 1)[1]
+            due.append(f"- You tell {media} by {_due(clocks['media'])}.")
+        lines.append("\n".join(due))
+        lines.append("The rule also asks us to identify to you each person counted (45 CFR 164.410(c)).")
+    return "\n\n".join(lines + [f"{FIRM}, security team"])
+
+
+def summary(facts, assessment):
+    reads = rules.scope(actor.reached_reads(), facts)["reads"]
+    lines = [
+        f"From: {FIRM}, security team\nTo: the executives",
+        f"{assessment['headline']}.",
+        f"{_opening(None)} It counts as discovered on {report.day(assessment['discovered'])}.",
+    ]
+    lines += _answers(facts, assessment, None)
+    lines.append("Who tells whom, and the last day:")
+    for a in assessment["agencies"]:
+        found = files([r for r in reads if r["agency"] == a["key"]])
+        head = f"{a['name']}: {report.plural(a['clients'], 'client')} counted"
+        if found["downloads"]:
+            head += f", {report.plural(found['downloads'], 'download')} ({found['kinds']})" if "," in found["kinds"] \
+                else f", downloads: {found['kinds']}"
+        lines.append("\n".join([head] + [f"- {c['who']}: {_due(c)}" for c in a["clocks"]]))
+    decide = ["which containment steps to take now", "who sends the agency letters"]
+    if assessment["level"] == "low":
+        decide.append("who signs the written record of the low probability finding")
+    elif assessment["level"] == "none":
+        decide.append("who keeps the written record of why this is not a breach")
+    elif assessment["open_factors"]:
+        decide.append("the answers to the four risk factors")
+    lines.append("No containment step is recorded as taken; the replay on the page is a what-if.")
+    lines.append(f"To decide: {'; '.join(decide)}. This is a work aid, not legal advice.")
     return "\n\n".join(lines)
 
 
-def prompt(kind, facts):
-    what = ("a summary of at most 180 words for the executives of the software firm that holds the records, "
-            "ending with what they must decide") if kind == "summary" else (
-        "a letter of at most 180 words from the software firm to the agency named in the facts, ending with "
-        "'Signed: ______'")
-    return (
-        f"Write {what}.\nUse only the facts below. Every number, date and time must be copied exactly as written "
-        "there, with digits, and dates written like 'November 10, 2026'. Do not write numbers as words. Include "
-        "the count of clients, the day discovered and every date by which someone must be told. Promise nothing "
-        "and give no reassurance the facts do not state: the logs cannot show what was done with the files. Plain "
-        "English, US spelling, no headings, no markdown.\n\nFacts:\n" + json.dumps(facts, indent=1)
-    )
-
-
-def _sha(facts):
-    return hashlib.sha256(json.dumps(facts, sort_keys=True).encode()).hexdigest()
-
-
-def recording_name(kind, agency_key):
-    return "summary" if kind == "summary" else f"letter-{agency_key}"
-
-
-def recorded(kind, agency_key, facts):
-    path = RECORDED / f"{recording_name(kind, agency_key)}.json"
-    if not path.exists():
-        return None
-    saved = json.loads(path.read_text())
-    return saved["text"] if saved["facts_sha256"] == _sha(facts) else None
-
-
-@lru_cache(maxsize=64)
-def _gateway(url, text):
-    base = url.rstrip("/")
-    if not base.endswith("/chat/completions"):
-        base += "/chat/completions" if base.endswith("/v1") else "/v1/chat/completions"
-    body = {"model": os.environ.get("LLM_MODEL", "default"), "temperature": 0,
-            "messages": [{"role": "user", "content": text}]}
-    headers = {"Content-Type": "application/json"}
-    if os.environ.get("LLM_API_KEY"):
-        headers["Authorization"] = f"Bearer {os.environ['LLM_API_KEY']}"
-    request = urllib.request.Request(base, json.dumps(body).encode(), headers)
-    with urllib.request.urlopen(request, timeout=15) as response:
-        return json.loads(response.read(100_000))["choices"][0]["message"]["content"].strip()
-
-
-def draft(kind, assessment, agency_key=None):
-    facts = findings(kind, assessment, agency_key)
-    url = os.environ.get("LLM_GATEWAY_URL")
-    text, source, note = None, None, ""
-    if url:
-        try:
-            text, source = _gateway(url, prompt(kind, facts)), "live"
-        except (OSError, HTTPException, ValueError, LookupError, TypeError, AttributeError):  # down or malformed
-            note = "No model answer arrived, so the rules wrote this."
+def draft(kind, facts, agency_key=None):
+    assessment = report.assess(facts)
+    if kind == "summary":
+        title, text = "Summary for the executives", summary(facts, assessment)
     else:
-        text, source = recorded(kind, agency_key, facts), "recorded"
-        if text is None:
-            note = "No recorded model answer fits these figures, so the rules wrote this."
-    if text is not None:
-        problems = check(text, facts, required(kind, facts))
-        if problems:
-            note, text = f"A model draft was refused: {problems[0]}.", None
-    if text is None:
-        text, source = written_by_rules(kind, facts, assessment), "rules"
-    title = "Summary for the executives" if kind == "summary" else f"Letter to {AGENCIES[agency_key]['name']}"
-    label = {
-        "live": "Written by a model. Code found every figure in the findings.",
-        "recorded": "Recorded answer of a Claude model. Code found every figure in the findings.",
-        "rules": "Written by rules from the count, not by a model.",
-    }[source]
-    return {"title": title, "text": text, "source": source, "label": f"{label} {note}".strip()}
+        title, text = f"Letter to {AGENCIES[agency_key]['name']}", letter(facts, assessment, agency_key)
+    return {"title": title, "text": text,
+            "label": "Written by code from the findings and your answers. A person reads it before it goes."}
