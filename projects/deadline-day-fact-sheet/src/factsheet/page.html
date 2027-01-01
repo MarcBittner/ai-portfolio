@@ -131,7 +131,7 @@ async function start() {
   const data = await get("/api/start?reader=" + reader());
   $("#rows").replaceChildren(...data.rows.map(r => {
     const row = rowShell(r.id, r.title), says = el("div", "says");
-    r.says.forEach(s => { const span = el("span"); span.append(s.source + " says ", el("b", "", s.value)); says.appendChild(span); });
+    r.says.forEach(s => { const span = el("span"); span.append(s.source + ": ", el("b", "", s.value)); says.appendChild(span); });
     row.appendChild(says);
     return row;
   }));

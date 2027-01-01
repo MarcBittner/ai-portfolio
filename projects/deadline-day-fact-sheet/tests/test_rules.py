@@ -1,5 +1,4 @@
 """The traps, written before the rules: which claim does choose.sql believe?"""
-import pytest
 
 from factsheet.check import decide
 

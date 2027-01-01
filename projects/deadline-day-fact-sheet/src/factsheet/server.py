@@ -1,6 +1,7 @@
 """The web server, standard library only. It keeps nothing a visitor sends."""
 import json
 import tempfile
+import threading
 from functools import cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -14,8 +15,16 @@ PAGE = (HERE / "page.html").read_bytes()
 NOT_FOUND = (404, {"error": "not found"})
 
 
-@cache
+COUNTING = threading.Lock()
+
+
 def counted(reader, control):
+    with COUNTING:  # one count at a time on a small machine
+        return count(reader, control)
+
+
+@cache
+def count(reader, control):
     """The 200 records are made when first asked for; the inputs do not change while the app runs."""
     readers = ("scout", "coach", "doctor") if control else tuple(dict.fromkeys((reader, "scout")))
     with tempfile.TemporaryDirectory() as folder:
@@ -51,7 +60,7 @@ def answer(store, path, query):
     if path == "/api/run":
         return 200, lineage.run_record(store, reader)
     if path == "/api/check":
-        return 200, {"records": counted(reader, True), "disagreements": check.disagreements(),
+        return 200, {"records": counted("scout", True), "disagreements": check.disagreements(),
                      "rules": views.rules_for(reader), "sql": views.sql_that_ran(reader)}
     return NOT_FOUND
 
