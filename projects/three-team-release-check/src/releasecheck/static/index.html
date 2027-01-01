@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three releases: which one do you stop?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Three teams want to release. Which one do you stop?</h1>
+    <p class="lead">Each team changed an AI tool. This checks the old and new version on each client's own
+      <b>cases</b>: example requests with the right answer.</p>
+  </header>
+
+  <section id="intro">
+    <h2>Goes in</h2>
+    <ul id="inputs" class="inputs"><li>Loading the three projects…</li></ul>
+    <p class="out"><b>Comes out:</b> release or stop for each team, why, and the case that broke.</p>
+    <button id="check" class="primary" type="button">Check the three releases</button>
+    <p class="small">Clients, teams, cases and figures are made up. The answers are recorded answers of a Claude model.
+      <button id="tour-start" class="link" type="button">Take the 4-step tour</button></p>
+  </section>
+
+  <p id="error" class="error" role="alert" hidden></p>
+
+  <section id="result" hidden>
+    <div class="bar">
+      <h2 id="summary"></h2>
+      <button id="reset" type="button">Reset sample data</button>
+    </div>
+    <div id="releases"></div>
+    <div id="stuck" class="stuck" hidden></div>
+
+    <form id="rule" class="panel">
+      <h2>Change one client's rule</h2>
+      <p class="small">How strict is this client? The decision and its reason follow. Only your browser sees the change.</p>
+      <label>Client <select id="rule-client"></select></label>
+      <label>Cases that worked before and may now fail
+        <input id="rule-count" type="number" min="0" max="100" step="1" required></label>
+      <label>Kind of case that may never fail <select id="rule-never"></select></label>
+      <button type="submit">Apply the rule</button>
+    </form>
+
+    <section id="count" class="panel">
+      <h2>How often is this check right?</h2>
+      <p class="small" id="count-lead"></p>
+      <div class="scroll"><table id="count-table"></table></div>
+    </section>
+
+    <details id="how" class="panel">
+      <summary>How this was decided</summary>
+      <div id="how-body"></div>
+    </details>
+  </section>
+</main>
+
+<aside id="tour" hidden>
+  <p id="tour-text"></p>
+  <button id="tour-next" class="primary" type="button">Next</button>
+  <button id="tour-close" type="button">Close tour</button>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>
