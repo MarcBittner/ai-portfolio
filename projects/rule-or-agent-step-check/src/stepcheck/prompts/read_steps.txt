@@ -1,0 +1,14 @@
+Below is a plain description of how one item gets from a seller's request to an auction page, and the names of the activities found in the work log.
+
+List the steps in which a named person does or decides something. Leave out sentences that name nobody. For each step give:
+- "sentence": the sentence it comes from, copied exactly
+- "who": the person's name
+- "what": what they do, in at most six words
+- "after": the name of the activity of the step before it, or null for the first
+- "activity": the one log activity that matches
+
+Answer with JSON only: {"steps": [ ... ]}, in the order the work happens.
+
+Log activities: approve, channel, export, grade, minimum, split, visit
+
+Description:

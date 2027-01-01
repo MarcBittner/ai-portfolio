@@ -1,0 +1,56 @@
+{
+ "model": "Claude Sonnet",
+ "date": "2027-01-01",
+ "prompt": "prompts/read_steps.txt",
+ "steps": [
+  {
+   "sentence": "Dana looks at the request and picks the sales channel, meaning how to sell it.",
+   "who": "Dana",
+   "what": "Picks the sales channel",
+   "after": null,
+   "activity": "channel"
+  },
+  {
+   "sentence": "Then it waits for Luis, who approves it.",
+   "who": "Luis",
+   "what": "Approves the request",
+   "after": "channel",
+   "activity": "approve"
+  },
+  {
+   "sentence": "Sam grades the condition from the photos and the seller's note.",
+   "who": "Sam",
+   "what": "Grades the condition",
+   "after": "approve",
+   "activity": "grade"
+  },
+  {
+   "sentence": "Priya decides whether the item gets a minimum price.",
+   "who": "Priya",
+   "what": "Decides on a minimum price",
+   "after": "grade",
+   "activity": "minimum"
+  },
+  {
+   "sentence": "Marco decides whether someone has to visit and inspect it.",
+   "who": "Marco",
+   "what": "Decides whether inspection visit needed",
+   "after": "minimum",
+   "activity": "visit"
+  },
+  {
+   "sentence": "If a buyer abroad is likely, Sam also checks the export papers.",
+   "who": "Sam",
+   "what": "Checks export papers if needed",
+   "after": "visit",
+   "activity": "export"
+  },
+  {
+   "sentence": "Priya decides whether to sell it as one or split it up.",
+   "who": "Priya",
+   "what": "Decides whether to split item",
+   "after": "export",
+   "activity": "split"
+  }
+ ]
+}

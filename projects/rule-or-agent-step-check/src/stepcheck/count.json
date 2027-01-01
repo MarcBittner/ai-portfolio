@@ -1,0 +1,99 @@
+{
+ "seed": 7,
+ "allowed": 3,
+ "steps": 40,
+ "rows": [
+  {
+   "name": "Usual checklist",
+   "right": 20,
+   "right_rule_or_agent": 10,
+   "agent_where_rule": 4,
+   "rule_where_text": 6,
+   "cannot": 0
+  },
+  {
+   "name": "This check",
+   "right": 33,
+   "right_rule_or_agent": 14,
+   "agent_where_rule": 1,
+   "rule_where_text": 0,
+   "cannot": 2
+  }
+ ],
+ "misses": [
+  {
+   "step": "Marco matches the buyer notice",
+   "truth": "rule",
+   "answer": "redesign",
+   "slips": 5.3,
+   "changed": true,
+   "lopsided": false
+  },
+  {
+   "step": "Dana records the fee band",
+   "truth": "rule",
+   "answer": "agent",
+   "slips": 4.0,
+   "changed": false,
+   "lopsided": true
+  },
+  {
+   "step": "Sam matches the photo set",
+   "truth": "rule",
+   "answer": "redesign",
+   "slips": 3.8,
+   "changed": false,
+   "lopsided": false
+  },
+  {
+   "step": "Priya judges the pickup window",
+   "truth": "rule",
+   "answer": "redesign",
+   "slips": 5.1,
+   "changed": false,
+   "lopsided": false
+  },
+  {
+   "step": "Dana assesses the pickup window",
+   "truth": "agent",
+   "answer": "cannot",
+   "slips": 3.1,
+   "changed": false,
+   "lopsided": false
+  },
+  {
+   "step": "Dana picks the buyer notice",
+   "truth": "agent",
+   "answer": "redesign",
+   "slips": 4.9,
+   "changed": false,
+   "lopsided": false
+  },
+  {
+   "step": "Marco evaluates the queue",
+   "truth": "redesign",
+   "answer": "cannot",
+   "slips": 1.7,
+   "changed": false,
+   "lopsided": false
+  }
+ ],
+ "set_on": [
+  {
+   "name": "Usual checklist",
+   "right": 22,
+   "right_rule_or_agent": 12,
+   "agent_where_rule": 4,
+   "rule_where_text": 4,
+   "cannot": 0
+  },
+  {
+   "name": "This check",
+   "right": 32,
+   "right_rule_or_agent": 13,
+   "agent_where_rule": 0,
+   "rule_where_text": 0,
+   "cannot": 2
+  }
+ ]
+}
