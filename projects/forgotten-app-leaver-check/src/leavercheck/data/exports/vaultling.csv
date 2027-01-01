@@ -1,0 +1,11 @@
+email,name,status,last_login,deactivated_at
+celeste.merritt@example.com,Celeste Merritt,active,2026-12-27T21:57:00Z,
+delphine.nystrom@example.com,Delphine Nystrom,active,2026-12-28T19:20:00Z,
+emmett.gauthier@example.com,Emmett Gauthier,active,2026-12-29T16:06:00Z,
+isla.dunmore@example.com,Isla Dunmore,active,2027-01-01T15:52:00Z,
+kavya.bhosale@example.com,Kavya Bhosale,active,2026-12-31T06:30:00Z,
+maeve.lemieux@example.com,Maeve Lemieux,active,2026-12-27T17:06:00Z,
+omkar.ranade@example.com,Omkar Ranade,active,2026-12-30T06:05:00Z,
+owen.ingram@example.com,Owen Ingram,active,2027-01-01T19:18:00Z,
+quinn.thorne@example.com,Quinn Thorne,active,2026-12-30T15:46:00Z,
+theo.castellan@example.com,Theo Castellan,active,2026-12-27T23:14:00Z,

@@ -1,0 +1,243 @@
+{
+ "kind": "admin#reports#activities",
+ "items": [
+  {
+   "id": {
+    "time": "2026-10-02T23:35:00Z",
+    "applicationName": "admin"
+   },
+   "events": [
+    {
+     "name": "SUSPEND_USER",
+     "parameters": [
+      {
+       "name": "USER_EMAIL",
+       "value": "brynn.okafor@example.com"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-10-10T00:11:00Z",
+    "applicationName": "admin"
+   },
+   "events": [
+    {
+     "name": "SUSPEND_USER",
+     "parameters": [
+      {
+       "name": "USER_EMAIL",
+       "value": "elizabeth.fontaine@example.com"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-10-16T23:10:00Z",
+    "applicationName": "admin"
+   },
+   "events": [
+    {
+     "name": "SUSPEND_USER",
+     "parameters": [
+      {
+       "name": "USER_EMAIL",
+       "value": "mateo.ruiz@example.com"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-10-24T00:16:00Z",
+    "applicationName": "admin"
+   },
+   "events": [
+    {
+     "name": "SUSPEND_USER",
+     "parameters": [
+      {
+       "name": "USER_EMAIL",
+       "value": "omar.haddad@example.com"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-11-07T00:55:00Z",
+    "applicationName": "admin"
+   },
+   "events": [
+    {
+     "name": "SUSPEND_USER",
+     "parameters": [
+      {
+       "name": "USER_EMAIL",
+       "value": "noel.baptiste@example.com"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-11-14T01:11:00Z",
+    "applicationName": "admin"
+   },
+   "events": [
+    {
+     "name": "SUSPEND_USER",
+     "parameters": [
+      {
+       "name": "USER_EMAIL",
+       "value": "lucia.ferreira@example.com"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-11-20T10:54:00Z",
+    "applicationName": "admin"
+   },
+   "events": [
+    {
+     "name": "SUSPEND_USER",
+     "parameters": [
+      {
+       "name": "USER_EMAIL",
+       "value": "devraj.kamat@example.com"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-11-27T10:52:00Z",
+    "applicationName": "admin"
+   },
+   "events": [
+    {
+     "name": "SUSPEND_USER",
+     "parameters": [
+      {
+       "name": "USER_EMAIL",
+       "value": "sunil.gadre@example.com"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-12-08T17:00:00Z",
+    "applicationName": "admin"
+   },
+   "events": [
+    {
+     "name": "SUSPEND_USER",
+     "parameters": [
+      {
+       "name": "USER_EMAIL",
+       "value": "hana.suzuki@example.com"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-12-11T10:53:00Z",
+    "applicationName": "admin"
+   },
+   "events": [
+    {
+     "name": "SUSPEND_USER",
+     "parameters": [
+      {
+       "name": "USER_EMAIL",
+       "value": "ravi.bendre@example.com"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-12-18T23:06:00Z",
+    "applicationName": "admin"
+   },
+   "events": [
+    {
+     "name": "SUSPEND_USER",
+     "parameters": [
+      {
+       "name": "USER_EMAIL",
+       "value": "chris.lowell@example.com"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-12-18T23:24:00Z",
+    "applicationName": "admin"
+   },
+   "events": [
+    {
+     "name": "SUSPEND_USER",
+     "parameters": [
+      {
+       "name": "USER_EMAIL",
+       "value": "wen.zhao@example.com"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-12-23T23:56:00Z",
+    "applicationName": "admin"
+   },
+   "events": [
+    {
+     "name": "SUSPEND_USER",
+     "parameters": [
+      {
+       "name": "USER_EMAIL",
+       "value": "ingrid.solberg@example.com"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-12-31T12:37:00Z",
+    "applicationName": "admin"
+   },
+   "events": [
+    {
+     "name": "SUSPEND_USER",
+     "parameters": [
+      {
+       "name": "USER_EMAIL",
+       "value": "tarun.oak@example.com"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

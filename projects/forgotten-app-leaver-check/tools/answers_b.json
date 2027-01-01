@@ -1,0 +1,589 @@
+{
+ "accounts": 1827,
+ "leaver_accounts": [
+  {
+   "app": "Google Workspace",
+   "account": "brynn.okafor@example.com",
+   "row": 24,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Google Workspace",
+   "account": "chris.lowell@example.com",
+   "row": 31,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Google Workspace",
+   "account": "devraj.kamat@example.com",
+   "row": 43,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Google Workspace",
+   "account": "elizabeth.fontaine@example.com",
+   "row": 44,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Google Workspace",
+   "account": "hana.suzuki@example.com",
+   "row": 74,
+   "truth": "leaver",
+   "result": "late",
+   "case": "told late"
+  },
+  {
+   "app": "Google Workspace",
+   "account": "ingrid.solberg@example.com",
+   "row": 92,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Google Workspace",
+   "account": "lucia.ferreira@example.com",
+   "row": 133,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Google Workspace",
+   "account": "mateo.ruiz@example.com",
+   "row": 147,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Google Workspace",
+   "account": "noel.baptiste@example.com",
+   "row": 159,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Google Workspace",
+   "account": "omar.haddad@example.com",
+   "row": 168,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Google Workspace",
+   "account": "ravi.bendre@example.com",
+   "row": 193,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Google Workspace",
+   "account": "sunil.gadre@example.com",
+   "row": 218,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Google Workspace",
+   "account": "tarun.oak@example.com",
+   "row": 223,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Google Workspace",
+   "account": "wen.zhao@example.com",
+   "row": 238,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Huddleline",
+   "account": "brynn.okafor@example.com",
+   "row": 24,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Huddleline",
+   "account": "chris.lowell@example.com",
+   "row": 31,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Huddleline",
+   "account": "devraj.kamat@example.com",
+   "row": 43,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Huddleline",
+   "account": "elizabeth.fontaine@example.com",
+   "row": 44,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Huddleline",
+   "account": "hana.suzuki@example.com",
+   "row": 74,
+   "truth": "leaver",
+   "result": "late",
+   "case": "told late"
+  },
+  {
+   "app": "Huddleline",
+   "account": "ingrid.solberg@example.com",
+   "row": 92,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Huddleline",
+   "account": "lucia.ferreira@example.com",
+   "row": 133,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Huddleline",
+   "account": "mateo.ruiz@example.com",
+   "row": 147,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Huddleline",
+   "account": "noel.baptiste@example.com",
+   "row": 159,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Huddleline",
+   "account": "omar.haddad@example.com",
+   "row": 168,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Huddleline",
+   "account": "ravi.bendre@example.com",
+   "row": 193,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Huddleline",
+   "account": "sunil.gadre@example.com",
+   "row": 218,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Huddleline",
+   "account": "tarun.oak@example.com",
+   "row": 223,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Huddleline",
+   "account": "wen.zhao@example.com",
+   "row": 238,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Rosterly",
+   "account": "brynn.okafor@example.com",
+   "row": 24,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Rosterly",
+   "account": "chris.lowell@example.com",
+   "row": 31,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Rosterly",
+   "account": "devraj.kamat@example.com",
+   "row": 43,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Rosterly",
+   "account": "elizabeth.fontaine@example.com",
+   "row": 44,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Rosterly",
+   "account": "hana.suzuki@example.com",
+   "row": 74,
+   "truth": "leaver",
+   "result": "late",
+   "case": "told late"
+  },
+  {
+   "app": "Rosterly",
+   "account": "ingrid.solberg@example.com",
+   "row": 92,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Rosterly",
+   "account": "lucia.ferreira@example.com",
+   "row": 133,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Rosterly",
+   "account": "mateo.ruiz@example.com",
+   "row": 147,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Rosterly",
+   "account": "noel.baptiste@example.com",
+   "row": 159,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Rosterly",
+   "account": "omar.haddad@example.com",
+   "row": 168,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Rosterly",
+   "account": "ravi.bendre@example.com",
+   "row": 193,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Rosterly",
+   "account": "sunil.gadre@example.com",
+   "row": 218,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Rosterly",
+   "account": "tarun.oak@example.com",
+   "row": 223,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Rosterly",
+   "account": "wen.zhao@example.com",
+   "row": 238,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Keyhollow",
+   "account": "brynn.okafor@example.com",
+   "row": 17,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Keyhollow",
+   "account": "chris.lowell@example.com",
+   "row": 23,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Keyhollow",
+   "account": "devraj.kamat@example.com",
+   "row": 30,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Keyhollow",
+   "account": "elizabeth.fontaine@example.com",
+   "row": 31,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Keyhollow",
+   "account": "hana.suzuki@example.com",
+   "row": 54,
+   "truth": "leaver",
+   "result": "late",
+   "case": "told late"
+  },
+  {
+   "app": "Keyhollow",
+   "account": "ingrid.solberg@example.com",
+   "row": 65,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Keyhollow",
+   "account": "lucia.ferreira@example.com",
+   "row": 87,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Keyhollow",
+   "account": "mateo.ruiz@example.com",
+   "row": 98,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Keyhollow",
+   "account": "noel.baptiste@example.com",
+   "row": 107,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Keyhollow",
+   "account": "omar.haddad@example.com",
+   "row": 112,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Keyhollow",
+   "account": "ravi.bendre@example.com",
+   "row": 133,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Keyhollow",
+   "account": "sunil.gadre@example.com",
+   "row": 145,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Keyhollow",
+   "account": "tarun.oak@example.com",
+   "row": 148,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Keyhollow",
+   "account": "wen.zhao@example.com",
+   "row": 157,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Pagecairn",
+   "account": "mateo.ruiz@example.com",
+   "row": 63,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Spendnest",
+   "account": "ravi.bendre@example.com",
+   "row": 69,
+   "truth": "leaver",
+   "result": "late",
+   "case": "after midnight"
+  },
+  {
+   "app": "Sprintpin",
+   "account": "tarun.oak@example.com",
+   "row": 62,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Vidrooms",
+   "account": "brynn.okafor@example.com",
+   "row": 8,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Forgeyard",
+   "account": "hana.suzuki@example.com",
+   "row": 21,
+   "truth": "leaver",
+   "result": "late",
+   "case": "told late"
+  },
+  {
+   "app": "Forgeyard",
+   "account": "sunil.gadre@example.com",
+   "row": 67,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Nimbusgate",
+   "account": "sunil.gadre@example.com",
+   "row": 27,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Leadloom",
+   "account": "mateo.ruiz@example.com",
+   "row": 19,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Pollsnap",
+   "account": "tarun.oak@example.com",
+   "row": 15,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Slotpick",
+   "account": "wen.zhao11@mail.example",
+   "row": 22,
+   "truth": "leaver",
+   "result": "open",
+   "case": "private"
+  },
+  {
+   "app": "Sketchwire",
+   "account": "lizzie.f@mail.example",
+   "row": 13,
+   "truth": "leaver",
+   "result": "open",
+   "case": "nickname"
+  },
+  {
+   "app": "Mailsprout",
+   "account": "lizzie.f@mail.example",
+   "row": 7,
+   "truth": "leaver",
+   "result": "open",
+   "case": "nickname"
+  },
+  {
+   "app": "Signflow",
+   "account": "L. Ferreira",
+   "row": 2,
+   "truth": "leaver",
+   "result": "open",
+   "case": "initial only"
+  },
+  {
+   "app": "Chartdeck",
+   "account": "ingrid.solberg@example.com",
+   "row": 6,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Screenreel",
+   "account": "omar.haddad@example.com",
+   "row": 11,
+   "truth": "leaver",
+   "result": "open",
+   "case": "unknown descriptor"
+  },
+  {
+   "app": "Seat Planner",
+   "account": "ravi.bendre@example.com",
+   "row": 10,
+   "truth": "leaver",
+   "result": "open",
+   "case": "stale list"
+  },
+  {
+   "app": "Vaultling",
+   "account": "noel.marchand@example.com",
+   "row": 7,
+   "truth": "leaver",
+   "result": "open",
+   "case": "renamed"
+  }
+ ]
+}

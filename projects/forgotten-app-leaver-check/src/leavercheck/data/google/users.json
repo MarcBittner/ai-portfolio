@@ -1,0 +1,4184 @@
+{
+ "kind": "admin#directory#users",
+ "users": [
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "aarav.apte@example.com",
+   "name": {
+    "fullName": "Aarav Apte"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-29T08:01:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1187"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "aarav.jadhav@example.com",
+   "name": {
+    "fullName": "Aarav Jadhav"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-29T02:43:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1123"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "aarav.kale@example.com",
+   "name": {
+    "fullName": "Aarav Kale"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T10:17:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1022"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "aarav.pawar@example.com",
+   "name": {
+    "fullName": "Aarav Pawar"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T07:00:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1174"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "aarav.phadke@example.com",
+   "name": {
+    "fullName": "Aarav Phadke"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T07:36:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1160"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "aditi.chavan@example.com",
+   "name": {
+    "fullName": "Aditi Chavan"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T08:37:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1144"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "akash.bhosale@example.com",
+   "name": {
+    "fullName": "Akash Bhosale"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T07:13:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1257"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "akash.jadhav@example.com",
+   "name": {
+    "fullName": "Akash Jadhav"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T04:45:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1211"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "akash.mane@example.com",
+   "name": {
+    "fullName": "Akash Mane"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T02:34:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1167"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "akash.pawar@example.com",
+   "name": {
+    "fullName": "Akash Pawar"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T11:17:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1233"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "akash.ranade@example.com",
+   "name": {
+    "fullName": "Akash Ranade"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T06:41:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1220"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "akash.sathe@example.com",
+   "name": {
+    "fullName": "Akash Sathe"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-29T07:28:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1119"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "akash.tambe@example.com",
+   "name": {
+    "fullName": "Akash Tambe"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-27T07:48:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1043"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "akash.wagh@example.com",
+   "name": {
+    "fullName": "Akash Wagh"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-29T04:43:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1099"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "amelie.tremblay@example.com",
+   "name": {
+    "fullName": "Amelie Tremblay"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T14:17:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1126"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "ananya.rao@example.com",
+   "name": {
+    "fullName": "Ananya Rao"
+   },
+   "suspended": true,
+   "archived": false,
+   "lastLoginTime": "2026-11-07T03:03:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1004"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "anjali.apte@example.com",
+   "name": {
+    "fullName": "Anjali Apte"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T09:36:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1066"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "anjali.chavan@example.com",
+   "name": {
+    "fullName": "Anjali Chavan"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T06:31:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1078"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "anjali.kale@example.com",
+   "name": {
+    "fullName": "Anjali Kale"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T08:46:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1030"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "anjali.sathe@example.com",
+   "name": {
+    "fullName": "Anjali Sathe"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T09:47:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1042"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "anjali.tambe@example.com",
+   "name": {
+    "fullName": "Anjali Tambe"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T04:26:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1175"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "anouk.gauthier@example.com",
+   "name": {
+    "fullName": "Anouk Gauthier"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T15:19:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1029"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "anouk.vachon@example.com",
+   "name": {
+    "fullName": "Anouk Vachon"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-27T18:20:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1163"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "arjun.mehta2@example.com",
+   "name": {
+    "fullName": "Arjun Mehta"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T21:46:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1010"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "arjun.mehta@example.com",
+   "name": {
+    "fullName": "Arjun Mehta"
+   },
+   "suspended": true,
+   "archived": false,
+   "lastLoginTime": "2026-12-14T11:27:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1009"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "avery.bancroft@example.com",
+   "name": {
+    "fullName": "Avery Bancroft"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T19:57:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1241"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "bastien.ferland@example.com",
+   "name": {
+    "fullName": "Bastien Ferland"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T15:55:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1045"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "bastien.nystrom@example.com",
+   "name": {
+    "fullName": "Bastien Nystrom"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T14:24:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1134"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "bastien.olafson@example.com",
+   "name": {
+    "fullName": "Bastien Olafson"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-27T20:38:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1063"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "brooks.jankowski@example.com",
+   "name": {
+    "fullName": "Brooks Jankowski"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T17:59:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1227"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "brooks.pruden@example.com",
+   "name": {
+    "fullName": "Brooks Pruden"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T21:38:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1056"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "casey.bancroft@example.com",
+   "name": {
+    "fullName": "Casey Bancroft"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T20:26:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1114"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "casey.castellan@example.com",
+   "name": {
+    "fullName": "Casey Castellan"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T16:17:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1206"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "casey.fairbanks@example.com",
+   "name": {
+    "fullName": "Casey Fairbanks"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-29T21:00:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1261"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "casey.ostrander@example.com",
+   "name": {
+    "fullName": "Casey Ostrander"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T21:42:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1202"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "casey.quimby@example.com",
+   "name": {
+    "fullName": "Casey Quimby"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T20:28:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1113"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "celeste.merritt@example.com",
+   "name": {
+    "fullName": "Celeste Merritt"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T15:16:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1193"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "celeste.ostrander@example.com",
+   "name": {
+    "fullName": "Celeste Ostrander"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T17:35:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1200"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "celeste.quimby@example.com",
+   "name": {
+    "fullName": "Celeste Quimby"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T20:12:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1248"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "clementine.gauthier@example.com",
+   "name": {
+    "fullName": "Clementine Gauthier"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T17:05:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1069"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "clementine.halvorsen@example.com",
+   "name": {
+    "fullName": "Clementine Halvorsen"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-27T21:19:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1074"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "clementine.pruden@example.com",
+   "name": {
+    "fullName": "Clementine Pruden"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T17:04:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1140"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "cole.brannigan@example.com",
+   "name": {
+    "fullName": "Cole Brannigan"
+   },
+   "suspended": true,
+   "archived": false,
+   "lastLoginTime": "2026-10-30T18:46:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1007"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "corin.halvorsen@example.com",
+   "name": {
+    "fullName": "Corin Halvorsen"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T19:32:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1185"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "dana.whitford@example.com",
+   "name": {
+    "fullName": "Dana Whitford"
+   },
+   "suspended": true,
+   "archived": false,
+   "lastLoginTime": "2026-10-16T16:04:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1003"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "dashiell.tremblay@example.com",
+   "name": {
+    "fullName": "Dashiell Tremblay"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T18:36:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1094"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "deepa.jadhav@example.com",
+   "name": {
+    "fullName": "Deepa Jadhav"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-27T09:35:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1249"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "deepa.kale@example.com",
+   "name": {
+    "fullName": "Deepa Kale"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-27T07:23:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1173"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "deepa.phadke@example.com",
+   "name": {
+    "fullName": "Deepa Phadke"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-29T08:58:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1224"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "delphine.nystrom@example.com",
+   "name": {
+    "fullName": "Delphine Nystrom"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T20:12:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1072"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "delphine.tremblay@example.com",
+   "name": {
+    "fullName": "Delphine Tremblay"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T21:36:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1186"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "devon.ellery@example.com",
+   "name": {
+    "fullName": "Devon Ellery"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T15:03:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1191"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "devon.fairbanks@example.com",
+   "name": {
+    "fullName": "Devon Fairbanks"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T17:49:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1082"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "devon.jessup@example.com",
+   "name": {
+    "fullName": "Devon Jessup"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-29T20:48:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1095"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "devon.stanhope@example.com",
+   "name": {
+    "fullName": "Devon Stanhope"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T15:27:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1098"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "elliot.alder@example.com",
+   "name": {
+    "fullName": "Elliot Alder"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T20:02:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1084"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "elliot.bancroft@example.com",
+   "name": {
+    "fullName": "Elliot Bancroft"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T18:08:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1139"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "elliot.dunmore@example.com",
+   "name": {
+    "fullName": "Elliot Dunmore"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T18:33:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1129"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "elliot.lockhart@example.com",
+   "name": {
+    "fullName": "Elliot Lockhart"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T21:55:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1080"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "elliot.quimby@example.com",
+   "name": {
+    "fullName": "Elliot Quimby"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T22:06:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1262"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "elliot.varga@example.com",
+   "name": {
+    "fullName": "Elliot Varga"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-27T22:10:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1034"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "emmett.gauthier@example.com",
+   "name": {
+    "fullName": "Emmett Gauthier"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-29T16:19:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1106"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "emmett.halvorsen@example.com",
+   "name": {
+    "fullName": "Emmett Halvorsen"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T18:43:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1092"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "emmett.tremblay@example.com",
+   "name": {
+    "fullName": "Emmett Tremblay"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T14:42:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1231"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "emmett.wozniak@example.com",
+   "name": {
+    "fullName": "Emmett Wozniak"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T20:48:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1263"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "farhan.kale@example.com",
+   "name": {
+    "fullName": "Farhan Kale"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T10:48:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1070"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "farhan.nene@example.com",
+   "name": {
+    "fullName": "Farhan Nene"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-29T11:26:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1100"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "farhan.sathe@example.com",
+   "name": {
+    "fullName": "Farhan Sathe"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-27T04:10:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1028"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "felix.moreau@example.com",
+   "name": {
+    "fullName": "Felix Moreau"
+   },
+   "suspended": true,
+   "archived": false,
+   "lastLoginTime": "2026-10-26T22:06:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1017"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "fiona.gauthier@example.com",
+   "name": {
+    "fullName": "Fiona Gauthier"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T15:32:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1212"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "fiona.pruden@example.com",
+   "name": {
+    "fullName": "Fiona Pruden"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T18:51:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1032"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "frances.kessler@example.com",
+   "name": {
+    "fullName": "Frances Kessler"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T19:21:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1170"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "frances.quimby@example.com",
+   "name": {
+    "fullName": "Frances Quimby"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T21:56:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1020"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "gauri.chavan@example.com",
+   "name": {
+    "fullName": "Gauri Chavan"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T03:21:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1112"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "gauri.nene@example.com",
+   "name": {
+    "fullName": "Gauri Nene"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T06:01:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1085"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "gideon.ellery@example.com",
+   "name": {
+    "fullName": "Gideon Ellery"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T17:32:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1116"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "gideon.kessler@example.com",
+   "name": {
+    "fullName": "Gideon Kessler"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T23:35:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1166"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "gideon.merritt@example.com",
+   "name": {
+    "fullName": "Gideon Merritt"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-27T15:17:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1122"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "gideon.ostrander@example.com",
+   "name": {
+    "fullName": "Gideon Ostrander"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T16:56:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1253"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "gideon.redfern@example.com",
+   "name": {
+    "fullName": "Gideon Redfern"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T21:57:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1148"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "gideon.varga@example.com",
+   "name": {
+    "fullName": "Gideon Varga"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T15:03:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1190"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "grace.okonkwo@example.com",
+   "name": {
+    "fullName": "Grace Okonkwo"
+   },
+   "suspended": true,
+   "archived": false,
+   "lastLoginTime": "2026-09-29T15:53:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1016"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "grady.kowalchuk@example.com",
+   "name": {
+    "fullName": "Grady Kowalchuk"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T14:37:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1246"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "grady.rasmussen@example.com",
+   "name": {
+    "fullName": "Grady Rasmussen"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T21:51:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1156"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "grady.tremblay@example.com",
+   "name": {
+    "fullName": "Grady Tremblay"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T15:31:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1228"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "harper.jessup@example.com",
+   "name": {
+    "fullName": "Harper Jessup"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T22:04:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1221"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "harper.merritt@example.com",
+   "name": {
+    "fullName": "Harper Merritt"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T16:54:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1150"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "harsh.bhosale@example.com",
+   "name": {
+    "fullName": "Harsh Bhosale"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-27T10:48:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1162"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "harsh.jadhav@example.com",
+   "name": {
+    "fullName": "Harsh Jadhav"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-29T10:22:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1025"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "harsh.nene@example.com",
+   "name": {
+    "fullName": "Harsh Nene"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-27T07:31:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1110"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "harsh.phadke@example.com",
+   "name": {
+    "fullName": "Harsh Phadke"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T08:29:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1145"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "harsh.ranade@example.com",
+   "name": {
+    "fullName": "Harsh Ranade"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-27T06:27:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1223"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "imani.quimby@example.com",
+   "name": {
+    "fullName": "Imani Quimby"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T22:51:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1037"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "ines.corriveau@example.com",
+   "name": {
+    "fullName": "Ines Corriveau"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-27T15:53:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1117"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "ines.vachon@example.com",
+   "name": {
+    "fullName": "Ines Vachon"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T20:02:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1055"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "isha.joshi@example.com",
+   "name": {
+    "fullName": "Isha Joshi"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-27T09:44:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1075"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "isha.nene@example.com",
+   "name": {
+    "fullName": "Isha Nene"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T06:26:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1059"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "isha.sathe@example.com",
+   "name": {
+    "fullName": "Isha Sathe"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T03:07:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1230"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "isla.castellan@example.com",
+   "name": {
+    "fullName": "Isla Castellan"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T15:18:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1087"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "isla.dunmore@example.com",
+   "name": {
+    "fullName": "Isla Dunmore"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-29T22:37:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1169"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "isla.ellery@example.com",
+   "name": {
+    "fullName": "Isla Ellery"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-27T16:34:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1242"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "isla.kessler@example.com",
+   "name": {
+    "fullName": "Isla Kessler"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T15:02:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1111"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "isla.lockhart@example.com",
+   "name": {
+    "fullName": "Isla Lockhart"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T20:54:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1181"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "isla.quimby@example.com",
+   "name": {
+    "fullName": "Isla Quimby"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T16:19:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1048"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "jasper.gauthier@example.com",
+   "name": {
+    "fullName": "Jasper Gauthier"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T20:55:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1199"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "jasper.halvorsen@example.com",
+   "name": {
+    "fullName": "Jasper Halvorsen"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-29T19:56:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1049"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "jasper.macaulay@example.com",
+   "name": {
+    "fullName": "Jasper MacAulay"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T15:21:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1151"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "jonah.pratt@example.com",
+   "name": {
+    "fullName": "Jonah Pratt"
+   },
+   "suspended": true,
+   "archived": false,
+   "lastLoginTime": "2026-12-05T16:31:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1015"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "jules.bancroft@example.com",
+   "name": {
+    "fullName": "Jules Bancroft"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T23:28:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1237"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "jules.lockhart@example.com",
+   "name": {
+    "fullName": "Jules Lockhart"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-29T20:13:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1040"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "jules.norwood@example.com",
+   "name": {
+    "fullName": "Jules Norwood"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T23:32:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1141"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "jules.redfern@example.com",
+   "name": {
+    "fullName": "Jules Redfern"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-29T15:25:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1216"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "jules.thorne@example.com",
+   "name": {
+    "fullName": "Jules Thorne"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-27T21:03:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1244"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "jules.whitlock@example.com",
+   "name": {
+    "fullName": "Jules Whitlock"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T19:34:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1155"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "kabir.chavan@example.com",
+   "name": {
+    "fullName": "Kabir Chavan"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-27T11:19:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1235"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "kabir.gokhale@example.com",
+   "name": {
+    "fullName": "Kabir Gokhale"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T10:22:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1182"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "kavya.apte@example.com",
+   "name": {
+    "fullName": "Kavya Apte"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T07:19:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1146"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "kavya.bhosale@example.com",
+   "name": {
+    "fullName": "Kavya Bhosale"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T03:32:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1131"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "kavya.kale@example.com",
+   "name": {
+    "fullName": "Kavya Kale"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T05:39:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1229"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "kavya.mane@example.com",
+   "name": {
+    "fullName": "Kavya Mane"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-27T07:04:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1136"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "kavya.sathe@example.com",
+   "name": {
+    "fullName": "Kavya Sathe"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T07:26:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1258"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "kavya.shinde@example.com",
+   "name": {
+    "fullName": "Kavya Shinde"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T08:56:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1196"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "keaton.ingram@example.com",
+   "name": {
+    "fullName": "Keaton Ingram"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T22:07:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1154"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "keaton.underhill@example.com",
+   "name": {
+    "fullName": "Keaton Underhill"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T17:47:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1093"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "keira.lemieux@example.com",
+   "name": {
+    "fullName": "Keira Lemieux"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T17:05:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1039"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "kiran.dalvi@example.com",
+   "name": {
+    "fullName": "Kiran Dalvi"
+   },
+   "suspended": true,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T03:29:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1019"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "left.vikram.nair@example.com",
+   "name": {
+    "fullName": "Vikram Nair"
+   },
+   "suspended": true,
+   "archived": false,
+   "lastLoginTime": "2026-11-30T11:12:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1005"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "lena.ortiz@example.com",
+   "name": {
+    "fullName": "Lena Ortiz"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-29T23:00:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1012"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "logan.bancroft@example.com",
+   "name": {
+    "fullName": "Logan Bancroft"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T16:25:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1204"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "maeve.kowalchuk@example.com",
+   "name": {
+    "fullName": "Maeve Kowalchuk"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T19:29:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1118"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "maeve.lemieux@example.com",
+   "name": {
+    "fullName": "Maeve Lemieux"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T19:59:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1050"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "maeve.rasmussen@example.com",
+   "name": {
+    "fullName": "Maeve Rasmussen"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T21:59:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1047"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "manish.bhosale@example.com",
+   "name": {
+    "fullName": "Manish Bhosale"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T08:28:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1243"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "manish.jadhav@example.com",
+   "name": {
+    "fullName": "Manish Jadhav"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-27T11:21:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1247"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "manish.kale@example.com",
+   "name": {
+    "fullName": "Manish Kale"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-29T03:13:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1205"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "manish.mane@example.com",
+   "name": {
+    "fullName": "Manish Mane"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T04:00:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1259"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "manish.sathe@example.com",
+   "name": {
+    "fullName": "Manish Sathe"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T07:02:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1184"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "marcus.hale@example.com",
+   "name": {
+    "fullName": "Marcus Hale"
+   },
+   "suspended": true,
+   "archived": false,
+   "lastLoginTime": "2026-12-06T23:24:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1014"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "maren.oduya@example.com",
+   "name": {
+    "fullName": "Maren Oduya"
+   },
+   "suspended": true,
+   "archived": false,
+   "lastLoginTime": "2026-11-19T20:04:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1001"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "marlow.kessler@example.com",
+   "name": {
+    "fullName": "Marlow Kessler"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-27T22:30:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1201"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "marlow.ostrander@example.com",
+   "name": {
+    "fullName": "Marlow Ostrander"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T22:52:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1102"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "meera.deshpande@example.com",
+   "name": {
+    "fullName": "Meera Deshpande"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T11:18:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1133"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "nadia.hollister@example.com",
+   "name": {
+    "fullName": "Nadia Hollister"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-29T19:11:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1183"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "nadia.kessler@example.com",
+   "name": {
+    "fullName": "Nadia Kessler"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T18:38:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1135"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "nadia.thorne@example.com",
+   "name": {
+    "fullName": "Nadia Thorne"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T23:46:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1065"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "nadia.underhill@example.com",
+   "name": {
+    "fullName": "Nadia Underhill"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T19:42:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1239"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "neha.chavan@example.com",
+   "name": {
+    "fullName": "Neha Chavan"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T05:26:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1168"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "neha.shinde@example.com",
+   "name": {
+    "fullName": "Neha Shinde"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T05:03:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1073"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "neha.tambe@example.com",
+   "name": {
+    "fullName": "Neha Tambe"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-29T06:03:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1138"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "nikhil.nene@example.com",
+   "name": {
+    "fullName": "Nikhil Nene"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-29T05:41:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1153"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "nikhil.phadke@example.com",
+   "name": {
+    "fullName": "Nikhil Phadke"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T06:16:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1137"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "nisha.menon@example.com",
+   "name": {
+    "fullName": "Nisha Menon"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T04:13:00.000Z",
+   "aliases": [
+    "vikram.nair@example.com"
+   ],
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1006"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "nolan.kowalchuk@example.com",
+   "name": {
+    "fullName": "Nolan Kowalchuk"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T18:27:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1157"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "nolan.tremblay@example.com",
+   "name": {
+    "fullName": "Nolan Tremblay"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T16:30:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1147"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "nolan.wozniak@example.com",
+   "name": {
+    "fullName": "Nolan Wozniak"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-27T15:21:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1071"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "noor.fairbanks@example.com",
+   "name": {
+    "fullName": "Noor Fairbanks"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T23:27:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1209"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "noor.jessup@example.com",
+   "name": {
+    "fullName": "Noor Jessup"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T18:08:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1083"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "noor.stanhope@example.com",
+   "name": {
+    "fullName": "Noor Stanhope"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T20:02:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1189"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "odette.lemieux@example.com",
+   "name": {
+    "fullName": "Odette Lemieux"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T18:36:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1033"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "omkar.deshpande@example.com",
+   "name": {
+    "fullName": "Omkar Deshpande"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T10:44:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1252"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "omkar.ranade@example.com",
+   "name": {
+    "fullName": "Omkar Ranade"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-29T08:39:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1058"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "owen.castellan@example.com",
+   "name": {
+    "fullName": "Owen Castellan"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T19:46:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1203"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "owen.ingram@example.com",
+   "name": {
+    "fullName": "Owen Ingram"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T20:36:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1021"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "owen.jessup@example.com",
+   "name": {
+    "fullName": "Owen Jessup"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T20:19:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1143"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "owen.lockhart@example.com",
+   "name": {
+    "fullName": "Owen Lockhart"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T20:58:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1120"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "owen.pemberton@example.com",
+   "name": {
+    "fullName": "Owen Pemberton"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-29T17:56:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1250"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "owen.redfern@example.com",
+   "name": {
+    "fullName": "Owen Redfern"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T15:47:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1172"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "paige.dunmore@example.com",
+   "name": {
+    "fullName": "Paige Dunmore"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T16:54:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1105"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "paige.ostrander@example.com",
+   "name": {
+    "fullName": "Paige Ostrander"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T18:32:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1081"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "paige.quimby@example.com",
+   "name": {
+    "fullName": "Paige Quimby"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T16:17:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1213"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "perrin.lemieux@example.com",
+   "name": {
+    "fullName": "Perrin Lemieux"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T14:14:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1164"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "pooja.apte@example.com",
+   "name": {
+    "fullName": "Pooja Apte"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T08:44:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1115"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "pooja.bhosale@example.com",
+   "name": {
+    "fullName": "Pooja Bhosale"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T09:37:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1090"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "pooja.jadhav@example.com",
+   "name": {
+    "fullName": "Pooja Jadhav"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T09:10:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1124"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "pooja.kale@example.com",
+   "name": {
+    "fullName": "Pooja Kale"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T03:04:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1024"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "pooja.mane@example.com",
+   "name": {
+    "fullName": "Pooja Mane"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-29T05:01:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1208"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "pooja.pawar@example.com",
+   "name": {
+    "fullName": "Pooja Pawar"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T09:58:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1238"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "pooja.phadke@example.com",
+   "name": {
+    "fullName": "Pooja Phadke"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T08:45:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1026"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "pooja.ranade@example.com",
+   "name": {
+    "fullName": "Pooja Ranade"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T05:21:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1109"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "priyanka.sethi@example.com",
+   "name": {
+    "fullName": "Priyanka Sethi"
+   },
+   "suspended": true,
+   "archived": false,
+   "lastLoginTime": "2026-11-04T08:48:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1018"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "quinn.bancroft@example.com",
+   "name": {
+    "fullName": "Quinn Bancroft"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T20:50:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1031"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "quinn.thorne@example.com",
+   "name": {
+    "fullName": "Quinn Thorne"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-27T17:13:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1195"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "quinn.whitlock@example.com",
+   "name": {
+    "fullName": "Quinn Whitlock"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-27T20:17:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1214"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "rafael.hollister@example.com",
+   "name": {
+    "fullName": "Rafael Hollister"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-29T18:10:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1251"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "rafael.ostrander@example.com",
+   "name": {
+    "fullName": "Rafael Ostrander"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T17:44:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1027"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "rahul.joshi@example.com",
+   "name": {
+    "fullName": "Rahul Joshi"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-27T10:37:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1121"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "rahul.kale@example.com",
+   "name": {
+    "fullName": "Rahul Kale"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T11:05:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1057"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "rahul.pawar@example.com",
+   "name": {
+    "fullName": "Rahul Pawar"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T05:31:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1255"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "rahul.phadke@example.com",
+   "name": {
+    "fullName": "Rahul Phadke"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T08:19:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1067"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "rahul.shinde@example.com",
+   "name": {
+    "fullName": "Rahul Shinde"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T03:15:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1197"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "reese.fairbanks@example.com",
+   "name": {
+    "fullName": "Reese Fairbanks"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T20:49:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1254"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "reese.ingram@example.com",
+   "name": {
+    "fullName": "Reese Ingram"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T17:48:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1054"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "reese.ostrander@example.com",
+   "name": {
+    "fullName": "Reese Ostrander"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T23:43:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1232"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "reese.redfern@example.com",
+   "name": {
+    "fullName": "Reese Redfern"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T19:58:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1192"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "reese.varga@example.com",
+   "name": {
+    "fullName": "Reese Varga"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T16:44:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1127"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "ritu.bhosale@example.com",
+   "name": {
+    "fullName": "Ritu Bhosale"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T02:35:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1218"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "ritu.deshpande@example.com",
+   "name": {
+    "fullName": "Ritu Deshpande"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T09:30:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1108"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "ritu.kale@example.com",
+   "name": {
+    "fullName": "Ritu Kale"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T04:49:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1161"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "ritu.tambe@example.com",
+   "name": {
+    "fullName": "Ritu Tambe"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T03:56:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1041"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "rohan.iyer@example.com",
+   "name": {
+    "fullName": "Rohan Iyer"
+   },
+   "suspended": true,
+   "archived": false,
+   "lastLoginTime": "2026-12-07T10:11:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1002"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "rowan.ferland@example.com",
+   "name": {
+    "fullName": "Rowan Ferland"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T19:55:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1158"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "rowan.rasmussen@example.com",
+   "name": {
+    "fullName": "Rowan Rasmussen"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T16:10:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1104"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "sabine.corriveau@example.com",
+   "name": {
+    "fullName": "Sabine Corriveau"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T15:05:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1176"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "sabine.ferland@example.com",
+   "name": {
+    "fullName": "Sabine Ferland"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T20:53:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1142"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "sabine.sandhu@example.com",
+   "name": {
+    "fullName": "Sabine Sandhu"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T19:05:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1210"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "sameer.joshi@example.com",
+   "name": {
+    "fullName": "Sameer Joshi"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-29T04:36:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1046"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "sameer.kale@example.com",
+   "name": {
+    "fullName": "Sameer Kale"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T06:28:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1035"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "sameer.tambe@example.com",
+   "name": {
+    "fullName": "Sameer Tambe"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-29T09:22:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1036"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "sawyer.fairbanks@example.com",
+   "name": {
+    "fullName": "Sawyer Fairbanks"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T19:30:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1128"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "sawyer.ingram@example.com",
+   "name": {
+    "fullName": "Sawyer Ingram"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-29T18:55:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1089"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "sawyer.kessler@example.com",
+   "name": {
+    "fullName": "Sawyer Kessler"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T15:55:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1215"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "sawyer.merritt@example.com",
+   "name": {
+    "fullName": "Sawyer Merritt"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-27T18:45:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1149"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "sawyer.norwood@example.com",
+   "name": {
+    "fullName": "Sawyer Norwood"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T22:12:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1256"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "sawyer.redfern@example.com",
+   "name": {
+    "fullName": "Sawyer Redfern"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-27T18:39:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1207"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "sawyer.stanhope@example.com",
+   "name": {
+    "fullName": "Sawyer Stanhope"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T18:22:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1152"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "siddharth.apte@example.com",
+   "name": {
+    "fullName": "Siddharth Apte"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T06:42:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1053"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "siddharth.gokhale@example.com",
+   "name": {
+    "fullName": "Siddharth Gokhale"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T11:07:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1077"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "siddharth.phadke@example.com",
+   "name": {
+    "fullName": "Siddharth Phadke"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T03:45:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1219"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "siddharth.sathe@example.com",
+   "name": {
+    "fullName": "Siddharth Sathe"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T10:27:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1064"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "siddharth.tambe@example.com",
+   "name": {
+    "fullName": "Siddharth Tambe"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T07:39:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1091"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "sneha.apte@example.com",
+   "name": {
+    "fullName": "Sneha Apte"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-27T04:31:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1107"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "sneha.gokhale@example.com",
+   "name": {
+    "fullName": "Sneha Gokhale"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T10:37:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1178"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "sneha.mane@example.com",
+   "name": {
+    "fullName": "Sneha Mane"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T09:25:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1245"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "sneha.pawar@example.com",
+   "name": {
+    "fullName": "Sneha Pawar"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T05:28:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1023"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "sneha.wagh@example.com",
+   "name": {
+    "fullName": "Sneha Wagh"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-27T07:10:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1240"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "sofia.lindqvist@example.com",
+   "name": {
+    "fullName": "Sofia Lindqvist"
+   },
+   "suspended": true,
+   "archived": false,
+   "lastLoginTime": "2026-11-27T22:17:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1008"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "tanvi.bhosale@example.com",
+   "name": {
+    "fullName": "Tanvi Bhosale"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T03:16:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1171"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "tanvi.gokhale@example.com",
+   "name": {
+    "fullName": "Tanvi Gokhale"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T04:03:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1052"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "tanvi.pawar@example.com",
+   "name": {
+    "fullName": "Tanvi Pawar"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T03:10:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1222"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "tanvi.sathe@example.com",
+   "name": {
+    "fullName": "Tanvi Sathe"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T05:20:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1188"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "tatum.jessup@example.com",
+   "name": {
+    "fullName": "Tatum Jessup"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T20:37:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1061"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "tatum.kessler@example.com",
+   "name": {
+    "fullName": "Tatum Kessler"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T21:37:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1101"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "tatum.pemberton@example.com",
+   "name": {
+    "fullName": "Tatum Pemberton"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T22:15:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1103"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "theo.castellan@example.com",
+   "name": {
+    "fullName": "Theo Castellan"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T17:22:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1051"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "theo.dunmore@example.com",
+   "name": {
+    "fullName": "Theo Dunmore"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T16:44:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1198"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "theo.underhill@example.com",
+   "name": {
+    "fullName": "Theo Underhill"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T20:18:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1165"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "tobias.wozniak@example.com",
+   "name": {
+    "fullName": "Tobias Wozniak"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T22:27:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1097"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "uma.bancroft@example.com",
+   "name": {
+    "fullName": "Uma Bancroft"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T17:31:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1076"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "uma.dunmore@example.com",
+   "name": {
+    "fullName": "Uma Dunmore"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-27T22:43:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1225"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "uma.garrick@example.com",
+   "name": {
+    "fullName": "Uma Garrick"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-29T22:50:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1226"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "uma.kessler@example.com",
+   "name": {
+    "fullName": "Uma Kessler"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-28T23:29:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1086"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "uma.merritt@example.com",
+   "name": {
+    "fullName": "Uma Merritt"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T16:52:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1180"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "vance.bancroft@example.com",
+   "name": {
+    "fullName": "Vance Bancroft"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T19:09:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1159"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "vance.hollister@example.com",
+   "name": {
+    "fullName": "Vance Hollister"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T19:44:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1260"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "varun.chavan@example.com",
+   "name": {
+    "fullName": "Varun Chavan"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T08:01:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1179"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "varun.kale@example.com",
+   "name": {
+    "fullName": "Varun Kale"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T05:43:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1125"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "varun.mane@example.com",
+   "name": {
+    "fullName": "Varun Mane"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T05:13:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1088"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "varun.pawar@example.com",
+   "name": {
+    "fullName": "Varun Pawar"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T05:31:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1038"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "varun.shinde@example.com",
+   "name": {
+    "fullName": "Varun Shinde"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T10:14:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1194"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "willa.gauthier@example.com",
+   "name": {
+    "fullName": "Willa Gauthier"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-29T15:41:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1096"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "willa.wozniak@example.com",
+   "name": {
+    "fullName": "Willa Wozniak"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-27T16:53:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1177"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "yael.hollister@example.com",
+   "name": {
+    "fullName": "Yael Hollister"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-31T18:41:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1236"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "yael.kessler@example.com",
+   "name": {
+    "fullName": "Yael Kessler"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-27T15:50:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1068"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "yael.redfern@example.com",
+   "name": {
+    "fullName": "Yael Redfern"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T15:06:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1130"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "yash.kulkarni@example.com",
+   "name": {
+    "fullName": "Yash Kulkarni"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T02:39:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1079"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "yash.nene@example.com",
+   "name": {
+    "fullName": "Yash Nene"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T09:02:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1132"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "yash.phadke@example.com",
+   "name": {
+    "fullName": "Yash Phadke"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T11:00:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1044"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "zane.dunmore@example.com",
+   "name": {
+    "fullName": "Zane Dunmore"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-01T21:08:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1062"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "zane.hollister@example.com",
+   "name": {
+    "fullName": "Zane Hollister"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T23:25:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1234"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "zane.jessup@example.com",
+   "name": {
+    "fullName": "Zane Jessup"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2026-12-30T15:53:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1217"
+    }
+   ]
+  },
+  {
+   "kind": "admin#directory#user",
+   "primaryEmail": "zane.merritt@example.com",
+   "name": {
+    "fullName": "Zane Merritt"
+   },
+   "suspended": false,
+   "archived": false,
+   "lastLoginTime": "2027-01-02T16:12:00.000Z",
+   "externalIds": [
+    {
+     "type": "organization",
+     "value": "E1060"
+    }
+   ]
+  }
+ ]
+}

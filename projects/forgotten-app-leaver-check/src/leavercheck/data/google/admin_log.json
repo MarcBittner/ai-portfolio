@@ -1,0 +1,243 @@
+{
+ "kind": "admin#reports#activities",
+ "items": [
+  {
+   "id": {
+    "time": "2026-10-02T22:11:00Z",
+    "applicationName": "admin"
+   },
+   "events": [
+    {
+     "name": "SUSPEND_USER",
+     "parameters": [
+      {
+       "name": "USER_EMAIL",
+       "value": "grace.okonkwo@example.com"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-10-16T23:38:00Z",
+    "applicationName": "admin"
+   },
+   "events": [
+    {
+     "name": "SUSPEND_USER",
+     "parameters": [
+      {
+       "name": "USER_EMAIL",
+       "value": "dana.whitford@example.com"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-10-30T23:51:00Z",
+    "applicationName": "admin"
+   },
+   "events": [
+    {
+     "name": "SUSPEND_USER",
+     "parameters": [
+      {
+       "name": "USER_EMAIL",
+       "value": "felix.moreau@example.com"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-11-02T06:30:00Z",
+    "applicationName": "admin"
+   },
+   "events": [
+    {
+     "name": "SUSPEND_USER",
+     "parameters": [
+      {
+       "name": "USER_EMAIL",
+       "value": "cole.brannigan@example.com"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-11-06T11:50:00Z",
+    "applicationName": "admin"
+   },
+   "events": [
+    {
+     "name": "SUSPEND_USER",
+     "parameters": [
+      {
+       "name": "USER_EMAIL",
+       "value": "priyanka.sethi@example.com"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-11-13T18:10:00Z",
+    "applicationName": "admin"
+   },
+   "events": [
+    {
+     "name": "SUSPEND_USER",
+     "parameters": [
+      {
+       "name": "USER_EMAIL",
+       "value": "ananya.rao@example.com"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-11-21T01:30:00Z",
+    "applicationName": "admin"
+   },
+   "events": [
+    {
+     "name": "SUSPEND_USER",
+     "parameters": [
+      {
+       "name": "USER_EMAIL",
+       "value": "maren.oduya@example.com"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-11-27T22:22:00Z",
+    "applicationName": "admin"
+   },
+   "events": [
+    {
+     "name": "SUSPEND_USER",
+     "parameters": [
+      {
+       "name": "USER_EMAIL",
+       "value": "sofia.lindqvist@example.com"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-12-04T18:50:00Z",
+    "applicationName": "admin"
+   },
+   "events": [
+    {
+     "name": "SUSPEND_USER",
+     "parameters": [
+      {
+       "name": "USER_EMAIL",
+       "value": "left.vikram.nair@example.com"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-12-12T00:30:00Z",
+    "applicationName": "admin"
+   },
+   "events": [
+    {
+     "name": "SUSPEND_USER",
+     "parameters": [
+      {
+       "name": "USER_EMAIL",
+       "value": "jonah.pratt@example.com"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-12-12T01:59:00Z",
+    "applicationName": "admin"
+   },
+   "events": [
+    {
+     "name": "SUSPEND_USER",
+     "parameters": [
+      {
+       "name": "USER_EMAIL",
+       "value": "marcus.hale@example.com"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-12-13T06:00:00Z",
+    "applicationName": "admin"
+   },
+   "events": [
+    {
+     "name": "SUSPEND_USER",
+     "parameters": [
+      {
+       "name": "USER_EMAIL",
+       "value": "rohan.iyer@example.com"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-12-18T10:36:00Z",
+    "applicationName": "admin"
+   },
+   "events": [
+    {
+     "name": "SUSPEND_USER",
+     "parameters": [
+      {
+       "name": "USER_EMAIL",
+       "value": "arjun.mehta@example.com"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-12-31T12:13:00Z",
+    "applicationName": "admin"
+   },
+   "events": [
+    {
+     "name": "SUSPEND_USER",
+     "parameters": [
+      {
+       "name": "USER_EMAIL",
+       "value": "kiran.dalvi@example.com"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
