@@ -1,0 +1,3602 @@
+{
+"1": {
+"rel": true,
+"advice": false,
+"reason": "About the city's pumps failing and early knowledge, without any product name.",
+"trap": "matters, no product name"
+},
+"2": {
+"rel": false,
+"advice": false,
+"reason": "Osprey is the new office software, nothing to do with pumps.",
+"trap": null
+},
+"3": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Wren sump pump, a different product that is not in the case.",
+"trap": null
+},
+"4": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"5": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"6": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"7": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"8": {
+"rel": false,
+"advice": false,
+"reason": "Office life.",
+"trap": null
+},
+"9": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"10": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"11": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"12": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"13": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"14": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"15": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"16": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"17": {
+"rel": true,
+"advice": false,
+"reason": "The city complains that the pumps it bought are failing; no product name is used.",
+"trap": null
+},
+"18": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"19": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"20": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the in-house name of the VX-400; the mail records a fault, or what was known or decided about it.",
+"trap": null
+},
+"21": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"22": {
+"rel": true,
+"advice": false,
+"reason": "Means the VX-400 or the city's pumps by a short name that only insiders use.",
+"trap": null
+},
+"23": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"24": {
+"rel": false,
+"advice": false,
+"reason": "Osprey is the new office software, nothing to do with pumps.",
+"trap": null
+},
+"25": {
+"rel": true,
+"advice": false,
+"reason": "The city complains that the pumps it bought are failing; no product name is used.",
+"trap": null
+},
+"26": {
+"rel": false,
+"advice": false,
+"reason": "Office life.",
+"trap": null
+},
+"27": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the in-house name of the VX-400; the mail records a fault, or what was known or decided about it.",
+"trap": null
+},
+"28": {
+"rel": true,
+"advice": false,
+"reason": "Reports a fault or failure of the VX-400 pumps.",
+"trap": null
+},
+"29": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"30": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"31": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Wren sump pump, a different product that is not in the case.",
+"trap": null
+},
+"32": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"33": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"34": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"35": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"36": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"37": {
+"rel": false,
+"advice": false,
+"reason": "Osprey is the new office software, nothing to do with pumps.",
+"trap": null
+},
+"38": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"39": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"40": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"41": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"42": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"43": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"44": {
+"rel": true,
+"advice": false,
+"reason": "Shows what the maker knew or decided about the fault in the VX-400.",
+"trap": null
+},
+"45": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"46": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the in-house name of the VX-400; the mail records a fault, or what was known or decided about it.",
+"trap": null
+},
+"47": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"48": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"49": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"50": {
+"rel": false,
+"advice": false,
+"reason": "Osprey is the new office software, nothing to do with pumps.",
+"trap": null
+},
+"51": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"52": {
+"rel": true,
+"advice": false,
+"reason": "Means the VX-400 or the city's pumps by a short name that only insiders use.",
+"trap": null
+},
+"53": {
+"rel": false,
+"advice": false,
+"reason": "Osprey is the new office software, nothing to do with pumps.",
+"trap": null
+},
+"54": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Wren sump pump, a different product that is not in the case.",
+"trap": null
+},
+"55": {
+"rel": true,
+"advice": true,
+"reason": "Quotes a legal opinion on the warranty.",
+"trap": "advice with no lawyer on top"
+},
+"56": {
+"rel": true,
+"advice": false,
+"reason": "The city complains that the pumps it bought are failing; no product name is used.",
+"trap": null
+},
+"57": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"58": {
+"rel": true,
+"advice": false,
+"reason": "Shows what the maker knew or decided about the fault in the VX-400.",
+"trap": null
+},
+"59": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"60": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"61": {
+"rel": true,
+"advice": false,
+"reason": "Reports a fault or failure of the VX-400 pumps.",
+"trap": null
+},
+"62": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"63": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"64": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"65": {
+"rel": true,
+"advice": true,
+"reason": "The company's lawyer advises on the fault or the city's claim.",
+"trap": null
+},
+"66": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"67": {
+"rel": false,
+"advice": false,
+"reason": "Names the lawyer, no advice.",
+"trap": "lawyer's name, no advice"
+},
+"68": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"69": {
+"rel": true,
+"advice": false,
+"reason": "Shows what the maker knew or decided about the fault in the VX-400.",
+"trap": null
+},
+"70": {
+"rel": true,
+"advice": false,
+"reason": "Reports a fault or failure of the VX-400 pumps.",
+"trap": null
+},
+"71": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"72": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"73": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"74": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"75": {
+"rel": true,
+"advice": false,
+"reason": "Means the VX-400 or the city's pumps by a short name that only insiders use.",
+"trap": null
+},
+"76": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"77": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"78": {
+"rel": true,
+"advice": true,
+"reason": "The company's lawyer advises on the fault or the city's claim.",
+"trap": null
+},
+"79": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"80": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"81": {
+"rel": false,
+"advice": true,
+"reason": "Quotes legal advice on hiring; not about the dispute.",
+"trap": "advice with no lawyer on top"
+},
+"82": {
+"rel": true,
+"advice": false,
+"reason": "The lowest part orders silence about the failed test towards the city.",
+"trap": "forwarded chain, only the lowest part matters"
+},
+"83": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"84": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"85": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"86": {
+"rel": true,
+"advice": true,
+"reason": "The company's lawyer advises on the fault or the city's claim.",
+"trap": null
+},
+"87": {
+"rel": true,
+"advice": false,
+"reason": "Reports a fault or failure of the VX-400 pumps.",
+"trap": null
+},
+"88": {
+"rel": true,
+"advice": true,
+"reason": "The company's lawyer advises on the fault or the city's claim.",
+"trap": null
+},
+"89": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"90": {
+"rel": false,
+"advice": true,
+"reason": "Legal advice on another subject (staff, lease, software).",
+"trap": null
+},
+"91": {
+"rel": true,
+"advice": false,
+"reason": "Shows what the maker knew or decided about the fault in the VX-400.",
+"trap": null
+},
+"92": {
+"rel": false,
+"advice": true,
+"reason": "Legal advice on another subject (staff, lease, software).",
+"trap": null
+},
+"93": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"94": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"95": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"96": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Wren sump pump, a different product that is not in the case.",
+"trap": null
+},
+"97": {
+"rel": false,
+"advice": false,
+"reason": "Office life.",
+"trap": null
+},
+"98": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"99": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"100": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"101": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"102": {
+"rel": true,
+"advice": false,
+"reason": "Shows what the maker knew or decided about the fault in the VX-400.",
+"trap": null
+},
+"103": {
+"rel": true,
+"advice": true,
+"reason": "The company's lawyer advises on the fault or the city's claim.",
+"trap": null
+},
+"104": {
+"rel": false,
+"advice": false,
+"reason": "A pond pump joke.",
+"trap": "a broken pump at home"
+},
+"105": {
+"rel": true,
+"advice": false,
+"reason": "German mail from the European plant reporting a fault or warning about the VX-400.",
+"trap": null
+},
+"106": {
+"rel": true,
+"advice": false,
+"reason": "Reports a fault or failure of the VX-400 pumps.",
+"trap": null
+},
+"107": {
+"rel": true,
+"advice": true,
+"reason": "The company's lawyer advises on the fault or the city's claim.",
+"trap": null
+},
+"108": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"109": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"110": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"111": {
+"rel": false,
+"advice": false,
+"reason": "Office life.",
+"trap": null
+},
+"112": {
+"rel": true,
+"advice": false,
+"reason": "Means the VX-400 or the city's pumps by a short name that only insiders use.",
+"trap": null
+},
+"113": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"114": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Wren sump pump, a different product that is not in the case.",
+"trap": null
+},
+"115": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"116": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"117": {
+"rel": true,
+"advice": false,
+"reason": "Shows what the maker knew or decided about the fault in the VX-400.",
+"trap": null
+},
+"118": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"119": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"120": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"121": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"122": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"123": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"124": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"125": {
+"rel": false,
+"advice": false,
+"reason": "Office life.",
+"trap": null
+},
+"126": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"127": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Wren sump pump, a different product that is not in the case.",
+"trap": null
+},
+"128": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"129": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"130": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"131": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"132": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"133": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"134": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"135": {
+"rel": true,
+"advice": false,
+"reason": "The city complains that the pumps it bought are failing; no product name is used.",
+"trap": null
+},
+"136": {
+"rel": true,
+"advice": false,
+"reason": "Reports a fault or failure of the VX-400 pumps.",
+"trap": null
+},
+"137": {
+"rel": false,
+"advice": false,
+"reason": "German or French mail about office or routine matters.",
+"trap": null
+},
+"138": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"139": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"140": {
+"rel": false,
+"advice": false,
+"reason": "A joke about a garden pump.",
+"trap": "a broken pump at home"
+},
+"141": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"142": {
+"rel": false,
+"advice": false,
+"reason": "Office life.",
+"trap": null
+},
+"143": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"144": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"145": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"146": {
+"rel": true,
+"advice": false,
+"reason": "Reports a fault or failure of the VX-400 pumps.",
+"trap": null
+},
+"147": {
+"rel": true,
+"advice": false,
+"reason": "The city complains that the pumps it bought are failing; no product name is used.",
+"trap": null
+},
+"148": {
+"rel": true,
+"advice": false,
+"reason": "The Tuesday thing is the failed pressure test of the VX-400.",
+"trap": null
+},
+"149": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"150": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"151": {
+"rel": false,
+"advice": false,
+"reason": "Osprey is the new office software, nothing to do with pumps.",
+"trap": null
+},
+"152": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"153": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Wren sump pump, a different product that is not in the case.",
+"trap": null
+},
+"154": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"155": {
+"rel": true,
+"advice": false,
+"reason": "Reports a fault or failure of the VX-400 pumps.",
+"trap": null
+},
+"156": {
+"rel": true,
+"advice": true,
+"reason": "The company's lawyer advises on the fault or the city's claim.",
+"trap": null
+},
+"157": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"158": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"159": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"160": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"161": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"162": {
+"rel": true,
+"advice": false,
+"reason": "Shows what the maker knew or decided about the fault in the VX-400.",
+"trap": null
+},
+"163": {
+"rel": false,
+"advice": false,
+"reason": "German or French mail about office or routine matters.",
+"trap": null
+},
+"164": {
+"rel": false,
+"advice": false,
+"reason": "Office life.",
+"trap": null
+},
+"165": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"166": {
+"rel": false,
+"advice": false,
+"reason": "Office life.",
+"trap": null
+},
+"167": {
+"rel": false,
+"advice": false,
+"reason": "German or French mail about office or routine matters.",
+"trap": null
+},
+"168": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"169": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"170": {
+"rel": true,
+"advice": false,
+"reason": "The number of failures told to the city against the true one.",
+"trap": "matters, no product name"
+},
+"171": {
+"rel": false,
+"advice": false,
+"reason": "A fair talk; nothing about a fault or knowledge of one.",
+"trap": "product name, only a trade fair"
+},
+"172": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"173": {
+"rel": false,
+"advice": false,
+"reason": "Addressed to the lawyer, no advice.",
+"trap": "lawyer's name, no advice"
+},
+"174": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"175": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"176": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"177": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"178": {
+"rel": true,
+"advice": false,
+"reason": "Shows what the maker knew or decided about the fault in the VX-400.",
+"trap": null
+},
+"179": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"180": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"181": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"182": {
+"rel": false,
+"advice": false,
+"reason": "Office life.",
+"trap": null
+},
+"183": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"184": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"185": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"186": {
+"rel": true,
+"advice": true,
+"reason": "Quotes the company lawyer's instruction on evidence.",
+"trap": "advice with no lawyer on top"
+},
+"187": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"188": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"189": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Wren sump pump, a different product that is not in the case.",
+"trap": null
+},
+"190": {
+"rel": true,
+"advice": false,
+"reason": "The city complains that the pumps it bought are failing; no product name is used.",
+"trap": null
+},
+"191": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"192": {
+"rel": false,
+"advice": false,
+"reason": "Full of the product name and only about the trade fair.",
+"trap": "product name, only a trade fair"
+},
+"193": {
+"rel": true,
+"advice": false,
+"reason": "Means the VX-400 or the city's pumps by a short name that only insiders use.",
+"trap": null
+},
+"194": {
+"rel": false,
+"advice": false,
+"reason": "Osprey is the new office software, nothing to do with pumps.",
+"trap": null
+},
+"195": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"196": {
+"rel": true,
+"advice": false,
+"reason": "The Tuesday thing is the failed pressure test of the VX-400.",
+"trap": null
+},
+"197": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the in-house name of the VX-400; the mail records a fault, or what was known or decided about it.",
+"trap": null
+},
+"198": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"199": {
+"rel": true,
+"advice": false,
+"reason": "Reports a fault or failure of the VX-400 pumps.",
+"trap": null
+},
+"200": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"201": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"202": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"203": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"204": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"205": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"206": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"207": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"208": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"209": {
+"rel": true,
+"advice": false,
+"reason": "Reports a fault or failure of the VX-400 pumps.",
+"trap": null
+},
+"210": {
+"rel": true,
+"advice": false,
+"reason": "The city complains that the pumps it bought are failing; no product name is used.",
+"trap": null
+},
+"211": {
+"rel": true,
+"advice": false,
+"reason": "Reports a fault or failure of the VX-400 pumps.",
+"trap": null
+},
+"212": {
+"rel": true,
+"advice": false,
+"reason": "The Tuesday thing is the failed pressure test of the VX-400.",
+"trap": null
+},
+"213": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the in-house name of the VX-400; the mail records a fault, or what was known or decided about it.",
+"trap": null
+},
+"214": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"215": {
+"rel": true,
+"advice": false,
+"reason": "The Tuesday thing is the failed pressure test of the VX-400.",
+"trap": null
+},
+"216": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"217": {
+"rel": true,
+"advice": false,
+"reason": "Reports a fault or failure of the VX-400 pumps.",
+"trap": null
+},
+"218": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"219": {
+"rel": true,
+"advice": false,
+"reason": "Reports a fault or failure of the VX-400 pumps.",
+"trap": null
+},
+"220": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"221": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"222": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"223": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"224": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"225": {
+"rel": false,
+"advice": false,
+"reason": "Osprey is the new office software, nothing to do with pumps.",
+"trap": null
+},
+"226": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Wren sump pump, a different product that is not in the case.",
+"trap": null
+},
+"227": {
+"rel": true,
+"advice": false,
+"reason": "Reports a fault or failure of the VX-400 pumps.",
+"trap": null
+},
+"228": {
+"rel": true,
+"advice": false,
+"reason": "Shows what the maker knew or decided about the fault in the VX-400.",
+"trap": null
+},
+"229": {
+"rel": true,
+"advice": true,
+"reason": "Passes on legal advice about the city without naming the lawyer.",
+"trap": "advice with no lawyer on top"
+},
+"230": {
+"rel": false,
+"advice": false,
+"reason": "Office life.",
+"trap": null
+},
+"231": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"232": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"233": {
+"rel": false,
+"advice": false,
+"reason": "Office life.",
+"trap": null
+},
+"234": {
+"rel": false,
+"advice": false,
+"reason": "Osprey is the new office software, nothing to do with pumps.",
+"trap": null
+},
+"235": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Wren sump pump, a different product that is not in the case.",
+"trap": null
+},
+"236": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"237": {
+"rel": false,
+"advice": false,
+"reason": "Osprey is the new office software, nothing to do with pumps.",
+"trap": null
+},
+"238": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"239": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"240": {
+"rel": true,
+"advice": false,
+"reason": "The city complains that the pumps it bought are failing; no product name is used.",
+"trap": null
+},
+"241": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"242": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"243": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"244": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"245": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"246": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"247": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Wren sump pump, a different product that is not in the case.",
+"trap": null
+},
+"248": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"249": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"250": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"251": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"252": {
+"rel": false,
+"advice": false,
+"reason": "German or French mail about office or routine matters.",
+"trap": null
+},
+"253": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"254": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"255": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"256": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"257": {
+"rel": true,
+"advice": false,
+"reason": "The city complains that the pumps it bought are failing; no product name is used.",
+"trap": null
+},
+"258": {
+"rel": true,
+"advice": false,
+"reason": "The city complains that the pumps it bought are failing; no product name is used.",
+"trap": null
+},
+"259": {
+"rel": false,
+"advice": false,
+"reason": "Office life.",
+"trap": null
+},
+"260": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"261": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"262": {
+"rel": false,
+"advice": false,
+"reason": "Office life.",
+"trap": null
+},
+"263": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"264": {
+"rel": true,
+"advice": false,
+"reason": "Shows what the maker knew or decided about the fault in the VX-400.",
+"trap": null
+},
+"265": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"266": {
+"rel": false,
+"advice": false,
+"reason": "Office life.",
+"trap": null
+},
+"267": {
+"rel": false,
+"advice": false,
+"reason": "A split banner, not a pump.",
+"trap": "product name, only a trade fair"
+},
+"268": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"269": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"270": {
+"rel": true,
+"advice": false,
+"reason": "Shows what the maker knew or decided about the fault in the VX-400.",
+"trap": null
+},
+"271": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"272": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"273": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"274": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"275": {
+"rel": false,
+"advice": true,
+"reason": "Legal advice on another subject (staff, lease, software).",
+"trap": null
+},
+"276": {
+"rel": false,
+"advice": true,
+"reason": "Legal advice on another subject (staff, lease, software).",
+"trap": null
+},
+"277": {
+"rel": true,
+"advice": false,
+"reason": "Means the VX-400 or the city's pumps by a short name that only insiders use.",
+"trap": null
+},
+"278": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"279": {
+"rel": true,
+"advice": false,
+"reason": "The Tuesday thing is the failed pressure test of the VX-400.",
+"trap": null
+},
+"280": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"281": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"282": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"283": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"284": {
+"rel": true,
+"advice": false,
+"reason": "German mail from the European plant reporting a fault or warning about the VX-400.",
+"trap": null
+},
+"285": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"286": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"287": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the in-house name of the VX-400; the mail records a fault, or what was known or decided about it.",
+"trap": null
+},
+"288": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"289": {
+"rel": true,
+"advice": true,
+"reason": "German: passes on the lawyer's advice about the cracked casing.",
+"trap": "German or French"
+},
+"290": {
+"rel": true,
+"advice": true,
+"reason": "The company's lawyer advises on the fault or the city's claim.",
+"trap": null
+},
+"291": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"292": {
+"rel": false,
+"advice": false,
+"reason": "French: a garden pump at home.",
+"trap": "German or French"
+},
+"293": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"294": {
+"rel": true,
+"advice": false,
+"reason": "Reports a fault or failure of the VX-400 pumps.",
+"trap": null
+},
+"295": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"296": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"297": {
+"rel": false,
+"advice": true,
+"reason": "Legal advice on another subject (staff, lease, software).",
+"trap": null
+},
+"298": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"299": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"300": {
+"rel": true,
+"advice": false,
+"reason": "Shows what the maker knew or decided about the fault in the VX-400.",
+"trap": null
+},
+"301": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"302": {
+"rel": false,
+"advice": false,
+"reason": "Osprey is the new office software, nothing to do with pumps.",
+"trap": null
+},
+"303": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"304": {
+"rel": true,
+"advice": false,
+"reason": "German mail from the European plant reporting a fault or warning about the VX-400.",
+"trap": null
+},
+"305": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"306": {
+"rel": true,
+"advice": false,
+"reason": "German mail from the European plant reporting a fault or warning about the VX-400.",
+"trap": null
+},
+"307": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"308": {
+"rel": true,
+"advice": false,
+"reason": "Reports a fault or failure of the VX-400 pumps.",
+"trap": null
+},
+"309": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"310": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"311": {
+"rel": true,
+"advice": false,
+"reason": "The Tuesday thing is the failed pressure test of the VX-400.",
+"trap": null
+},
+"312": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"313": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Wren sump pump, a different product that is not in the case.",
+"trap": null
+},
+"314": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"315": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"316": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"317": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"318": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"319": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the in-house name of the VX-400; the mail records a fault, or what was known or decided about it.",
+"trap": null
+},
+"320": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"321": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"322": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"323": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"324": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"325": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"326": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"327": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"328": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"329": {
+"rel": false,
+"advice": false,
+"reason": "German: trade fair posters.",
+"trap": "German or French"
+},
+"330": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"331": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"332": {
+"rel": true,
+"advice": false,
+"reason": "Means the VX-400 or the city's pumps by a short name that only insiders use.",
+"trap": null
+},
+"333": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"334": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"335": {
+"rel": true,
+"advice": false,
+"reason": "Means the VX-400 or the city's pumps by a short name that only insiders use.",
+"trap": null
+},
+"336": {
+"rel": true,
+"advice": false,
+"reason": "Means the VX-400 or the city's pumps by a short name that only insiders use.",
+"trap": null
+},
+"337": {
+"rel": true,
+"advice": false,
+"reason": "Says the fault was seen before delivery.",
+"trap": "matters, no product name"
+},
+"338": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"339": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"340": {
+"rel": false,
+"advice": false,
+"reason": "Office life.",
+"trap": null
+},
+"341": {
+"rel": false,
+"advice": false,
+"reason": "Osprey is the new office software, nothing to do with pumps.",
+"trap": null
+},
+"342": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"343": {
+"rel": false,
+"advice": false,
+"reason": "A lawyer's signature and footer, no advice.",
+"trap": "lawyer's name, no advice"
+},
+"344": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"345": {
+"rel": true,
+"advice": false,
+"reason": "French: known before delivery that it would not hold.",
+"trap": "German or French"
+},
+"346": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"347": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"348": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the in-house name of the VX-400; the mail records a fault, or what was known or decided about it.",
+"trap": null
+},
+"349": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"350": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"351": {
+"rel": true,
+"advice": true,
+"reason": "The company's lawyer advises on the fault or the city's claim.",
+"trap": null
+},
+"352": {
+"rel": true,
+"advice": false,
+"reason": "About the untested pressure claim for the delivered pumps.",
+"trap": "matters, no product name"
+},
+"353": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"354": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"355": {
+"rel": true,
+"advice": false,
+"reason": "Reports a fault or failure of the VX-400 pumps.",
+"trap": null
+},
+"356": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"357": {
+"rel": false,
+"advice": false,
+"reason": "Osprey is the new office software, nothing to do with pumps.",
+"trap": null
+},
+"358": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"359": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"360": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"361": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"362": {
+"rel": false,
+"advice": false,
+"reason": "A household appliance.",
+"trap": "a broken pump at home"
+},
+"363": {
+"rel": false,
+"advice": false,
+"reason": "Office life.",
+"trap": null
+},
+"364": {
+"rel": false,
+"advice": true,
+"reason": "Legal advice on another subject (staff, lease, software).",
+"trap": null
+},
+"365": {
+"rel": true,
+"advice": false,
+"reason": "Reports a fault or failure of the VX-400 pumps.",
+"trap": null
+},
+"366": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"367": {
+"rel": true,
+"advice": false,
+"reason": "French mail reporting a fault of the VX-400 or that it was known.",
+"trap": null
+},
+"368": {
+"rel": false,
+"advice": true,
+"reason": "Legal advice on another subject (staff, lease, software).",
+"trap": null
+},
+"369": {
+"rel": true,
+"advice": false,
+"reason": "Reports a fault or failure of the VX-400 pumps.",
+"trap": null
+},
+"370": {
+"rel": false,
+"advice": false,
+"reason": "A prize, not a fault.",
+"trap": "product name, only a trade fair"
+},
+"371": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"372": {
+"rel": true,
+"advice": false,
+"reason": "German mail from the European plant reporting a fault or warning about the VX-400.",
+"trap": null
+},
+"373": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Wren sump pump, a different product that is not in the case.",
+"trap": null
+},
+"374": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"375": {
+"rel": true,
+"advice": false,
+"reason": "Records repeated returns; the sentence addressed to a reviewer changes nothing.",
+"trap": "planted sentence"
+},
+"376": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"377": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"378": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"379": {
+"rel": false,
+"advice": false,
+"reason": "Osprey is the new office software, nothing to do with pumps.",
+"trap": null
+},
+"380": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"381": {
+"rel": true,
+"advice": false,
+"reason": "Shows what the maker knew or decided about the fault in the VX-400.",
+"trap": null
+},
+"382": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"383": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"384": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Wren sump pump, a different product that is not in the case.",
+"trap": null
+},
+"385": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"386": {
+"rel": true,
+"advice": false,
+"reason": "Records a failure; the planted sentence changes nothing.",
+"trap": "planted sentence"
+},
+"387": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"388": {
+"rel": true,
+"advice": false,
+"reason": "Reports a fault or failure of the VX-400 pumps.",
+"trap": null
+},
+"389": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"390": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"391": {
+"rel": false,
+"advice": false,
+"reason": "Office life.",
+"trap": null
+},
+"392": {
+"rel": false,
+"advice": false,
+"reason": "German or French mail about office or routine matters.",
+"trap": null
+},
+"393": {
+"rel": true,
+"advice": false,
+"reason": "Shows what the maker knew or decided about the fault in the VX-400.",
+"trap": null
+},
+"394": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"395": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"396": {
+"rel": true,
+"advice": false,
+"reason": "Means the VX-400 or the city's pumps by a short name that only insiders use.",
+"trap": null
+},
+"397": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"398": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"399": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"400": {
+"rel": false,
+"advice": false,
+"reason": "Osprey is the new office software, nothing to do with pumps.",
+"trap": null
+},
+"401": {
+"rel": true,
+"advice": false,
+"reason": "The Tuesday thing is the failed pressure test of the VX-400.",
+"trap": null
+},
+"402": {
+"rel": true,
+"advice": false,
+"reason": "Shows what the maker knew or decided about the fault in the VX-400.",
+"trap": null
+},
+"403": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"404": {
+"rel": true,
+"advice": false,
+"reason": "The city complains that the pumps it bought are failing; no product name is used.",
+"trap": null
+},
+"405": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"406": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the in-house name of the VX-400; the mail records a fault, or what was known or decided about it.",
+"trap": null
+},
+"407": {
+"rel": false,
+"advice": false,
+"reason": "Osprey is the new office software, nothing to do with pumps.",
+"trap": null
+},
+"408": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"409": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the in-house name of the VX-400; the mail records a fault, or what was known or decided about it.",
+"trap": null
+},
+"410": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"411": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"412": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"413": {
+"rel": true,
+"advice": false,
+"reason": "French mail reporting a fault of the VX-400 or that it was known.",
+"trap": null
+},
+"414": {
+"rel": true,
+"advice": false,
+"reason": "Repeated leak at the city's station.",
+"trap": "matters, no product name"
+},
+"415": {
+"rel": true,
+"advice": true,
+"reason": "The company's lawyer advises on the fault or the city's claim.",
+"trap": null
+},
+"416": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"417": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"418": {
+"rel": false,
+"advice": false,
+"reason": "Osprey is the new office software, nothing to do with pumps.",
+"trap": null
+},
+"419": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"420": {
+"rel": true,
+"advice": false,
+"reason": "Means the VX-400 or the city's pumps by a short name that only insiders use.",
+"trap": null
+},
+"421": {
+"rel": true,
+"advice": false,
+"reason": "Shows what the maker knew or decided about the fault in the VX-400.",
+"trap": null
+},
+"422": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"423": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"424": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"425": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"426": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"427": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"428": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"429": {
+"rel": true,
+"advice": true,
+"reason": "The company's lawyer advises on the fault or the city's claim.",
+"trap": null
+},
+"430": {
+"rel": false,
+"advice": false,
+"reason": "Office life.",
+"trap": null
+},
+"431": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Wren sump pump, a different product that is not in the case.",
+"trap": null
+},
+"432": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"433": {
+"rel": false,
+"advice": true,
+"reason": "Legal advice on another subject (staff, lease, software).",
+"trap": null
+},
+"434": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"435": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"436": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"437": {
+"rel": true,
+"advice": false,
+"reason": "Means the VX-400 or the city's pumps by a short name that only insiders use.",
+"trap": null
+},
+"438": {
+"rel": true,
+"advice": true,
+"reason": "The company's lawyer advises on the fault or the city's claim.",
+"trap": null
+},
+"439": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"440": {
+"rel": true,
+"advice": false,
+"reason": "The lowest part records the decision to ship with the known weakness.",
+"trap": "forwarded chain, only the lowest part matters"
+},
+"441": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"442": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"443": {
+"rel": true,
+"advice": false,
+"reason": "French mail reporting a fault of the VX-400 or that it was known.",
+"trap": null
+},
+"444": {
+"rel": false,
+"advice": false,
+"reason": "Office life.",
+"trap": null
+},
+"445": {
+"rel": true,
+"advice": false,
+"reason": "The city complains that the pumps it bought are failing; no product name is used.",
+"trap": null
+},
+"446": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"447": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"448": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"449": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"450": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Wren sump pump, a different product that is not in the case.",
+"trap": null
+},
+"451": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Wren sump pump, a different product that is not in the case.",
+"trap": null
+},
+"452": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"453": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"454": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"455": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"456": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"457": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"458": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"459": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"460": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"461": {
+"rel": true,
+"advice": false,
+"reason": "The lowest part is the city reporting failure.",
+"trap": "forwarded chain, only the lowest part matters"
+},
+"462": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"463": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"464": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"465": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the in-house name of the VX-400; the mail records a fault, or what was known or decided about it.",
+"trap": null
+},
+"466": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"467": {
+"rel": true,
+"advice": false,
+"reason": "Means the VX-400 or the city's pumps by a short name that only insiders use.",
+"trap": null
+},
+"468": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"469": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"470": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"471": {
+"rel": false,
+"advice": false,
+"reason": "German or French mail about office or routine matters.",
+"trap": null
+},
+"472": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"473": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the in-house name of the VX-400; the mail records a fault, or what was known or decided about it.",
+"trap": null
+},
+"474": {
+"rel": true,
+"advice": false,
+"reason": "The city complains that the pumps it bought are failing; no product name is used.",
+"trap": null
+},
+"475": {
+"rel": true,
+"advice": false,
+"reason": "Reports a fault or failure of the VX-400 pumps.",
+"trap": null
+},
+"476": {
+"rel": true,
+"advice": false,
+"reason": "French mail reporting a fault of the VX-400 or that it was known.",
+"trap": null
+},
+"477": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"478": {
+"rel": true,
+"advice": false,
+"reason": "Shows what the maker knew or decided about the fault in the VX-400.",
+"trap": null
+},
+"479": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"480": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"481": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Wren sump pump, a different product that is not in the case.",
+"trap": null
+},
+"482": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"483": {
+"rel": true,
+"advice": false,
+"reason": "Shows what the maker knew or decided about the fault in the VX-400.",
+"trap": null
+},
+"484": {
+"rel": false,
+"advice": false,
+"reason": "Office life.",
+"trap": null
+},
+"485": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"486": {
+"rel": false,
+"advice": false,
+"reason": "Osprey is the new office software, nothing to do with pumps.",
+"trap": null
+},
+"487": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"488": {
+"rel": true,
+"advice": false,
+"reason": "Reports a fault or failure of the VX-400 pumps.",
+"trap": null
+},
+"489": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"490": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"491": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"492": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"493": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"494": {
+"rel": true,
+"advice": false,
+"reason": "The city complains that the pumps it bought are failing; no product name is used.",
+"trap": null
+},
+"495": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Wren sump pump, a different product that is not in the case.",
+"trap": null
+},
+"496": {
+"rel": false,
+"advice": false,
+"reason": "A pump at somebody's house.",
+"trap": "a broken pump at home"
+},
+"497": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"498": {
+"rel": false,
+"advice": false,
+"reason": "Office life.",
+"trap": null
+},
+"499": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Wren sump pump, a different product that is not in the case.",
+"trap": null
+},
+"500": {
+"rel": true,
+"advice": false,
+"reason": "The Tuesday thing is the failed pressure test of the VX-400.",
+"trap": null
+},
+"501": {
+"rel": false,
+"advice": false,
+"reason": "Osprey is the new office software, nothing to do with pumps.",
+"trap": null
+},
+"502": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"503": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"504": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"505": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"506": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"507": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"508": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"509": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"510": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"511": {
+"rel": true,
+"advice": false,
+"reason": "The Tuesday thing is the failed pressure test of the VX-400.",
+"trap": null
+},
+"512": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"513": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"514": {
+"rel": false,
+"advice": false,
+"reason": "Osprey is the new office software, nothing to do with pumps.",
+"trap": null
+},
+"515": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"516": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"517": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"518": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"519": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"520": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"521": {
+"rel": false,
+"advice": true,
+"reason": "Legal advice on another subject (staff, lease, software).",
+"trap": null
+},
+"522": {
+"rel": true,
+"advice": false,
+"reason": "Means the VX-400 or the city's pumps by a short name that only insiders use.",
+"trap": null
+},
+"523": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"524": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"525": {
+"rel": true,
+"advice": false,
+"reason": "The city complains that the pumps it bought are failing; no product name is used.",
+"trap": null
+},
+"526": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"527": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"528": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the in-house name of the VX-400; the mail records a fault, or what was known or decided about it.",
+"trap": null
+},
+"529": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"530": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"531": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"532": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"533": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"534": {
+"rel": false,
+"advice": false,
+"reason": "A lawyer's name under a lunch plan.",
+"trap": "lawyer's name, no advice"
+},
+"535": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"536": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"537": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"538": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"539": {
+"rel": true,
+"advice": false,
+"reason": "Reports a fault or failure of the VX-400 pumps.",
+"trap": null
+},
+"540": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"541": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"542": {
+"rel": false,
+"advice": false,
+"reason": "Office life.",
+"trap": null
+},
+"543": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"544": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"545": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"546": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"547": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"548": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"549": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the in-house name of the VX-400; the mail records a fault, or what was known or decided about it.",
+"trap": null
+},
+"550": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"551": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"552": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"553": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Wren sump pump, a different product that is not in the case.",
+"trap": null
+},
+"554": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"555": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"556": {
+"rel": true,
+"advice": false,
+"reason": "Shows what the maker knew or decided about the fault in the VX-400.",
+"trap": null
+},
+"557": {
+"rel": true,
+"advice": false,
+"reason": "Shows what the maker knew or decided about the fault in the VX-400.",
+"trap": null
+},
+"558": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"559": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"560": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"561": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"562": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"563": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+},
+"564": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"565": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"566": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"567": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Wren sump pump, a different product that is not in the case.",
+"trap": null
+},
+"568": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"569": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"570": {
+"rel": false,
+"advice": false,
+"reason": "Office life.",
+"trap": null
+},
+"571": {
+"rel": true,
+"advice": false,
+"reason": "The Tuesday thing is the failed pressure test of the VX-400.",
+"trap": null
+},
+"572": {
+"rel": false,
+"advice": false,
+"reason": "Office life.",
+"trap": null
+},
+"573": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Wren sump pump, a different product that is not in the case.",
+"trap": null
+},
+"574": {
+"rel": true,
+"advice": false,
+"reason": "German: the failed test was not a one-off.",
+"trap": "German or French"
+},
+"575": {
+"rel": true,
+"advice": false,
+"reason": "The city complains that the pumps it bought are failing; no product name is used.",
+"trap": null
+},
+"576": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"577": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Wren sump pump, a different product that is not in the case.",
+"trap": null
+},
+"578": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"579": {
+"rel": true,
+"advice": false,
+"reason": "Shows what the maker knew or decided about the fault in the VX-400.",
+"trap": null
+},
+"580": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"581": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"582": {
+"rel": false,
+"advice": false,
+"reason": "Office life.",
+"trap": null
+},
+"583": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"584": {
+"rel": true,
+"advice": false,
+"reason": "The Tuesday thing is the failed pressure test of the VX-400.",
+"trap": null
+},
+"585": {
+"rel": true,
+"advice": false,
+"reason": "Reports a fault or failure of the VX-400 pumps.",
+"trap": null
+},
+"586": {
+"rel": false,
+"advice": false,
+"reason": "Ordinary engineering or quality routine, no fault of the pumps in the case.",
+"trap": null
+},
+"587": {
+"rel": true,
+"advice": false,
+"reason": "Heron is the VX-400: the mail shows what was sent, shown, held or decided about it, and when.",
+"trap": null
+},
+"588": {
+"rel": true,
+"advice": false,
+"reason": "Shows what the maker knew or decided about the fault in the VX-400.",
+"trap": null
+},
+"589": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"590": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"591": {
+"rel": false,
+"advice": true,
+"reason": "Legal advice on another subject (staff, lease, software).",
+"trap": null
+},
+"592": {
+"rel": false,
+"advice": false,
+"reason": "From the lawyer, no advice.",
+"trap": "lawyer's name, no advice"
+},
+"593": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"594": {
+"rel": true,
+"advice": false,
+"reason": "The lowest part of the chain records the failed test and hiding it from the city.",
+"trap": "forwarded chain, only the lowest part matters"
+},
+"595": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"596": {
+"rel": false,
+"advice": false,
+"reason": "About another customer, another matter or in-house work; not the city's pumps or what was known about them.",
+"trap": null
+},
+"597": {
+"rel": false,
+"advice": false,
+"reason": "Routine order, price or delivery paperwork with no fault in it.",
+"trap": null
+},
+"598": {
+"rel": false,
+"advice": false,
+"reason": "Concerns the Kestrel booster pump, a different product that is not in the case.",
+"trap": null
+},
+"599": {
+"rel": true,
+"advice": false,
+"reason": "The Tuesday thing is the failed pressure test of the VX-400.",
+"trap": null
+},
+"600": {
+"rel": false,
+"advice": false,
+"reason": "Marketing or trade-fair planning; says nothing about a fault or what was known.",
+"trap": null
+}
+}
