@@ -2,4 +2,5 @@ dependencies {
     implementation project(':x12')
     implementation 'org.apache.camel:camel-core-engine:4.22.3'
     implementation 'org.apache.camel:camel-direct:4.22.3'
+    implementation 'org.apache.camel:camel-core-languages:4.22.3'
 }
