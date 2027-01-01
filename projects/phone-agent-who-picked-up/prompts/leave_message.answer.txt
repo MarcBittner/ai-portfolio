@@ -1,0 +1,1 @@
+Hello, this is an automated assistant calling for a patient's care team about a medical records request for {clinic}; please call us back at 555-0142. Thank you.

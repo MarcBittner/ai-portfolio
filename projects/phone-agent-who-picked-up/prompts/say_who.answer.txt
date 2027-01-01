@@ -1,0 +1,1 @@
+Hello, I'm an automated assistant calling {clinic} to request a copy of medical records for the care team now treating one of your patients.

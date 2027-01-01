@@ -1,0 +1,1 @@
+Hi, I'm an automated assistant calling for the care team now treating {patient}, date of birth {dob}. Could you please send us a copy of their medical records?
