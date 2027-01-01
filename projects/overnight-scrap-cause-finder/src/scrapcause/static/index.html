@@ -115,7 +115,7 @@ a{color:var(--blue)}
     <dt>Vector search</dt><dd>Search by meaning, used only for free text: shift notes and the procedure's prose. The model that turns text into numbers is all-MiniLM-L6-v2, run once when the demo was built.</dd>
     <dt>Agent graph</dt><dd>The steps read, write, check, ask, apply are a LangGraph graph. It stops at the question (an "interrupt") with its state saved in SQLite, and goes on when you answer.</dd>
     <dt>Prompt injection</dt><dd>Text in a record that tries to order the assistant around. Spotting it can fail, so there are other locks: the model has no tool that writes, code takes the value from the released table, and only your button is an approval.</dd>
-    <dt>SCADA and ERP</dt><dd>The plant's machine data system and its order system. None runs here. Three small read adapters and one write adapter are where they would be joined, and where a data warehouse such as Snowflake would feed them.</dd>
+    <dt>SCADA and ERP</dt><dd>The plant's machine data system and its order system. Neither runs here, nor does Snowflake (a data warehouse). Three small read adapters and one write adapter are where they would be joined.</dd>
    </dl>
   </details>
  </div>
