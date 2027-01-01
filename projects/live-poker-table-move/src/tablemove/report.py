@@ -23,11 +23,12 @@ def sentence(r):
     lost = f"{r['hands_lost']} hands lost"
     if r["choice"] == "between":
         return (f"Move {n} tables between two hands: done in {duration(r['seconds_to_move'])}, {lost}, "
-                f"and players wait {wait}.")
+                f"and players wait {wait}. Until their table had moved, {r['slow_clicks']:,} clicks still waited "
+                f"more than 2 seconds.")
     if r["choice"] == "now":
         return (f"Move {n} tables right now: done in {duration(r['seconds_to_move'])}, {lost}, "
                 f"and players wait {wait}. {r['held_clicks']} clicks were held while their table moved, "
-                f"the longest for {r['longest_held']} seconds.")
+                f"the longest {r['longest_held']} seconds from click to answer.")
     return (f"Move {n} tables at the {time_of_day(r['press'])} break: done by {time_of_day(r['done'] + 59)}, {lost}, "
             f"but from 8:40 PM until then {r['slow_clicks']:,} clicks wait longer than 2 seconds.")
 

@@ -187,3 +187,19 @@ def test_a_running_hand_shows_no_card():
     log, table = dealt()
     view = str(servers.public_view(log, 1))
     assert not any(card in view for card in table.hand.deck)
+
+
+def test_the_turn_clock_goes_by_the_stamp_and_not_by_when_a_busy_server_gets_to_it():
+    log, table = dealt()
+    # Stamped in time, written two minutes later by a server that was behind.
+    seat = table.hand.to_act
+    servers.act(log, table, seat, "call", 0, 120.0, "in-time", stamp=59.0)
+    assert [r["data"]["seat"] for r in log.records() if r["kind"] == "act"] == [seat]
+    # The next player's clock started when that action was written. This click is stamped too late,
+    # also after the table has moved.
+    table, _ = servers.rebuild(log, 1, log.take(1, "B", 121.0))
+    seat = table.hand.to_act
+    servers.act(log, table, seat, "call", 0, 200.0, "too-late", stamp=181.0)
+    refused, done = list(log.records())[-2:]
+    assert (refused["kind"], refused["click_id"]) == ("refused", "too-late")
+    assert (done["data"]["action"], done["data"]["seat"], done["click_id"]) == ("fold", seat, None)

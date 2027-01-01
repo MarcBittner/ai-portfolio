@@ -31,7 +31,6 @@ ENTRY_CLOSES = clock(21, 10)
 SERVICE = (0.14, 0.21)  # one click on a server
 REACT = 0.5  # a player who has waited still needs this long to click
 BETWEEN_HANDS = 3.0
-TURN_CLOCK = 60.0
 HANDOVER = 0.3  # taking a table over ...
 PER_EVENT = 0.04  # ... plus this for every entry of the running hand that is read again
 ONE_AT_A_TIME = 0.5  # gap between the starts of two moves
@@ -166,10 +165,10 @@ class Evening:
             return
         dice = self.dice[tbl]
         think = self.tables[tbl][2]
-        wait = dice.expovariate(1 / think) if dice.random() > 0.01 else dice.uniform(25, TURN_CLOCK - 5)
+        wait = dice.expovariate(1 / think) if dice.random() > 0.01 else dice.uniform(25, servers.TURN_CLOCK - 5)
         seat = table.hand.to_act
         action, amount = choose(table.hand, dice)
-        stamp = max(self.last_click.get(tbl, 0) + min(wait, TURN_CLOCK - 5), t + REACT * (0.5 + dice.random()))
+        stamp = max(self.last_click.get(tbl, 0) + min(wait, servers.TURN_CLOCK - 5), t + REACT * (0.5 + dice.random()))
         self.at(stamp, "click", tbl, table.hand_no, seat, action, amount)
 
     # -- the front door and the servers
@@ -202,7 +201,7 @@ class Evening:
         if table.hand is None or table.hand.to_act != click["seat"]:
             return
         try:
-            servers.act(self.log, table, click["seat"], click["action"], click["amount"], t, click_id)
+            servers.act(self.log, table, click["seat"], click["action"], click["amount"], t, click_id, click["stamp"])
         except StaleOwner:
             # The table has moved on. The door gives this click to the new owner.
             self.stale_refused += 1

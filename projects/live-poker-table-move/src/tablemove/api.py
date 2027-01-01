@@ -1,7 +1,9 @@
 import threading
 from pathlib import Path
+from typing import Annotated
 
 from fastapi import FastAPI, HTTPException
+from fastapi import Path as InPath
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -52,7 +54,7 @@ def move(body: Move):
 
 
 @app.get("/api/tables/{number}")
-def table(number: int, choice: evening.Choice = "now"):
+def table(number: Annotated[int, InPath(ge=1, le=180)], choice: evening.Choice = "now"):
     with _running:
         log = _logs.get(choice)
         if log is None:

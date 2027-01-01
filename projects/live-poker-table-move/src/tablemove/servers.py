@@ -5,6 +5,7 @@ from .engine import BIG_BLIND, SMALL_BLIND, Hand
 from .log import DuplicateClick
 
 STARTING_CHIPS = 20_000
+TURN_CLOCK = 60.0  # seconds a player has, from the moment the turn is on the table
 SEATS = range(1, 10)
 
 
@@ -14,6 +15,7 @@ class Table:
         self.hand_no, self.button = 0, 9
         self.stacks = dict.fromkeys(SEATS, 0)
         self.hand = None
+        self.turn_since = 0.0
 
 
 def deal(log, table, t, rng, late_entry):
@@ -38,22 +40,32 @@ def deal(log, table, t, rng, late_entry):
         {"button": button, "stacks": stacks, "entries": entries, "blinds": blinds, "deck": fingerprint(deck)},
     )
     table.hand_no, table.button, table.stacks, table.hand = hand_no, button, stacks, hand
+    table.turn_since = t
     if hand.done:
         _finish(log, table, t)
     return True
 
 
-def act(log, table, seat, action, amount, t, click_id=None):
-    """Write an action and only then apply it. A refused write leaves the table as it was."""
+def act(log, table, seat, action, amount, t, click_id=None, stamp=None):
+    """Write an action and only then apply it. A refused write leaves the table as it was.
+
+    `t` is when the server gets to it; `stamp` is when the click reached the front door, and only
+    that is held against the player's clock.
+    """
     # Asked first: a click sent again may arrive when it is that seat's turn once more.
     if click_id is not None and log.has_click(click_id):
         raise DuplicateClick(click_id)
+    if stamp is not None and stamp - table.turn_since > TURN_CLOCK:
+        log.append(table.tbl, table.owner_no, table.hand_no, "refused", t,
+                   {"seat": seat, "reason": "the clock had run out"}, click_id=click_id)
+        action, amount, click_id = "fold" if table.hand.legal()[0] else "check", 0, None
     put = table.hand.cost(seat, action, amount)
     log.append(
         table.tbl, table.owner_no, table.hand_no, "act", t,
         {"seat": seat, "action": action, "amount": amount, "put": put}, click_id=click_id,
     )
     table.hand.apply(seat, action, amount)
+    table.turn_since = t
     if table.hand.done:
         _finish(log, table, t)
 
@@ -79,8 +91,10 @@ def rebuild(log, tbl, owner_no):
             table.stacks = {int(s): c for s, c in data["stacks"].items()}
             playing = {s: c for s, c in table.stacks.items() if c}
             table.hand = Hand(playing, table.button, log.deck(tbl, table.hand_no))
+            table.turn_since = record["t"]
         elif kind == "act":
             table.hand.apply(data["seat"], data["action"], data["amount"])
+            table.turn_since = record["t"]
         elif kind == "end":
             table.stacks = {int(s): c for s, c in data["stacks"].items()}
             table.hand = None

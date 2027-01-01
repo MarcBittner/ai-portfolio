@@ -1,9 +1,10 @@
-import json
+import random
 
 from fastapi.testclient import TestClient
 
-from tablemove import release, report
+from tablemove import api, release, report, servers
 from tablemove.api import app
+from tablemove.log import Log
 
 client = TestClient(app)
 
@@ -18,30 +19,35 @@ def test_the_figures_in_the_sentence_are_the_runs():
     r = move("between")
     assert r["sentence"] == (
         f"Move {r['tables_moved']} tables between two hands: done in {report.duration(r['done'] - r['press'])}, "
-        f"0 hands lost, and players wait {r['wait_after']} seconds after a click instead of {r['wait_before']}."
+        f"0 hands lost, and players wait {r['wait_after']} seconds after a click instead of {r['wait_before']}. "
+        f"Until their table had moved, {r['slow_clicks']:,} clicks still waited more than 2 seconds."
     )
     assert r["tables_moved"] == len(r["moved"])
     assert r["minutes"][14] > 2 > r["minutes"][-1]
 
 
-def test_the_page_never_gets_a_card_that_was_not_shown():
-    r = move("now")
-    running = 0
-    for number in r["moved"] + [1, 2, 180]:
-        view = client.get(f"/api/tables/{number}?choice=now").json()
-        # Only cards of finished hands that were shown or dealt to the board.
-        assert set(view) == {"table", "server", "hand_no", "button", "small_blind", "big_blind", "stacks",
-                             "running", "last_hands"}
-        assert view["running"] is None or set(view["running"]) == {"pot", "board", "to_act"}
-        running += view["running"] is not None
-    assert "deck" not in json.dumps(view)
+def test_the_api_gives_no_card_of_a_running_hand_and_no_deck(monkeypatch):
+    log = Log()
+    table = servers.Table(1, log.open_table(1, "A"))
+    servers.deal(log, table, 0.0, random.Random(3), late_entry=True)
+    monkeypatch.setitem(api._logs, "now", log)
+    view = client.get("/api/tables/1?choice=now")
+    assert view.status_code == 200 and view.json()["running"]["to_act"]
+    assert not any(card in view.text for card in table.hand.deck)
     for path in ("/api/decks", "/api/decks/1", "/api/tables/1/deck", "/api/log"):
         assert client.get(path).status_code == 404
 
 
+def test_a_moved_table_still_shows_its_last_five_hands():
+    r = move("now")
+    view = client.get(f"/api/tables/{r['moved'][0]}?choice=now").json()
+    assert len(view["last_hands"]) == 5 and view["server"] != r["slow"]
+
+
 def test_bad_input_is_refused():
     assert client.post("/api/move", json={"choice": "tomorrow"}).status_code == 422
-    assert client.get("/api/tables/999?choice=now").status_code in (404, 409)
+    for number in (0, 999, 10**30):
+        assert client.get(f"/api/tables/{number}?choice=now").status_code == 422
     assert client.get("/health").json() == {"ok": True}
 
 

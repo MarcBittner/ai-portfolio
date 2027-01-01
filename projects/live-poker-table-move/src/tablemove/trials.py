@@ -127,7 +127,7 @@ def one(trouble, way, seed):
             cancelled = True
             break
         clicks.append((click_id, 1, stamp))
-        servers.act(log, table, seat, action, amount, answered, click_id)
+        servers.act(log, table, seat, action, amount, answered, click_id, stamp)
         waits.append(answered - stamp)
         now = answered
         if trouble == "resend" and i == k:
@@ -139,8 +139,8 @@ def one(trouble, way, seed):
             except (DuplicateClick, Illegal):
                 pass
             waits.append(now + 3 - stamp)
-    if trouble == "wake" and moved and way == "move":
-        old_server_writes_late(old.hand.to_act, "fold", 0, f"late{seed}") if old.hand else None
+    if trouble == "wake" and moved and way == "move" and old.hand:
+        old_server_writes_late(old.hand.to_act, "fold", 0, f"late{seed}")
 
     if way != "move":
         if cancelled:
