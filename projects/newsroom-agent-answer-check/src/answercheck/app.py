@@ -89,8 +89,7 @@ def run_check(body: Check):
         doc = docs.get(s["source"])
         s["doc"] = {k: doc[k] for k in ("title", "date", "kind", "folder", "text")} if doc else None
         if s["verdict"] in ("not", "unsure"):
-            asked = editor.question(s["text"], s["why"])
-            s["ask"], s["asked_by"] = asked["text"], asked["by"]
+            s["ask"] = editor.question(s["text"])
     flagged = [{"n": r["n"], "question": r["question"], "text": s["text"], "verdict": s["verdict"], "why": s["why"]}
                for r in result["rows"] for s in r["sentences"] if s["verdict"] in ("not", "unsure")]
     silent = [{"n": r["n"], "question": r["question"], "expected": r["expected"]}

@@ -116,7 +116,7 @@ function sentencePair(s, editor) {
       el("p", { class: "soft" }, s.why),
       flagged ? el("div", { class: "sent" + (s.verdict === "unsure" ? " u" : "") },
         el("p", {}, el("b", {}, `For ${editor}: `), s.ask),
-        el("small", {}, `Question worded by ${s.asked_by === "model" ? "a model and checked by code" : "a fixed rule, no model"}. Nothing is really sent.`)) : null),
+        el("small", {}, "Question worded by a fixed rule, no model. Nothing is really sent.")) : null),
     sourceBox(s));
 }
 

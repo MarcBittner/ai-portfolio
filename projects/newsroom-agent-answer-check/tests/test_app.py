@@ -1,4 +1,4 @@
-"""The agent's manifest, the test set file, the check behind the button and the editor's question."""
+"""The agent's manifest, the test set file, the check behind the button."""
 
 import csv
 import io
@@ -6,19 +6,13 @@ import json
 from pathlib import Path
 
 import jsonschema
-import pytest
 from fastapi.testclient import TestClient
 
-from answercheck import agent, data, editor
+from answercheck import agent, data
 from answercheck.app import app
 
 client = TestClient(app)
 ALL = ["only_sources", "corrected", "folder"]
-
-
-@pytest.fixture(autouse=True)
-def no_gateway(monkeypatch):
-    monkeypatch.delenv("LLM_GATEWAY_URL", raising=False)
 
 
 def check(fixes):
@@ -84,16 +78,6 @@ def test_the_test_set_file_fits_the_import_limits():
     assert rows[0] == ["Question", "Expected response"]
     assert 1 <= len(rows) - 1 <= 100
     assert all(len(r) == 2 and 0 < len(r[0]) <= 1000 and r[1] for r in rows[1:])
-
-
-def test_a_model_question_is_used_only_when_code_accepts_it(monkeypatch):
-    sentence, why = "The cap takes effect today.", "No source says which day is today."
-    monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:1")
-    assert editor.question(sentence, why)["by"] == "rule"
-    monkeypatch.setattr(editor, "_complete", lambda prompt: "Which source gives the date this cap starts?")
-    assert editor.question(sentence, why)["by"] == "model"
-    monkeypatch.setattr(editor, "_complete", lambda prompt: "Did Mayor Smith sign it on May 3?")
-    assert editor.question(sentence, why)["by"] == "rule"
 
 
 def test_health_and_page():

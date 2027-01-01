@@ -45,8 +45,8 @@ All data is made up.
 
 The answers are recorded from a Claude model given the agent's instructions and files, and asked for a
 source and a passage per sentence. Microsoft Copilot did not run, and it picks passages its own way. The
-prompts are in `record/prompts/`. With `LLM_GATEWAY_URL` set, a model may word the editor's question; code
-rejects new names or figures. Otherwise a fixed rule words it, and the page says which.
+prompts are in `record/prompts/`. The page calls no model: a fixed rule words the
+editor's question.
 
 ![The flagged sentences and the agreement count](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/newsroom-agent-answer-check/docs/detail.png)
 
@@ -69,7 +69,6 @@ flowchart LR
   F --> C
   D[(invented archive, JSON)] --> C
   A --> E[editor.py: the question]
-  E -. optional .-> M[Model gateway]
 ```
 
 ## Stack
@@ -102,7 +101,7 @@ Then open http://localhost:8080.
 - **Privacy:** visitors send only ticked boxes. Nothing is kept or logged.
 - **Limits:** 60 questions, 28 short documents, English only.
 - **Data:** `record/` holds the scripts that write the archive and marks.
-- **Tests:** the traps, wrong refusals, the manifest schema, CSV limits, fixes and fallback.
+- **Tests:** the traps, wrong refusals, the manifest schema, CSV limits and fixes.
 - **Assumptions:** 220 newsrooms and 300 questions each a month.
 - **Left out:** chat, sign-in, live answers, a confidence score: the job is yes or no.
 - **Main choice:** fixed rules, not a model as judge, which reads meaning better but fails in ways hard to list.
