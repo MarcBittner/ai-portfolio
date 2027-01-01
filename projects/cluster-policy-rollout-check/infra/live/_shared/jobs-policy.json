@@ -1,0 +1,11 @@
+{
+  "cluster_type": { "type": "fixed", "value": "job" },
+  "spark_version": { "type": "regex", "pattern": "1[4-7]\\.[0-9]+\\.x-scala2\\.1[23]" },
+  "node_type_id": {
+    "type": "allowlist",
+    "values": ["m7gd.xlarge", "m7gd.2xlarge", "r7gd.xlarge", "r7gd.2xlarge", "m5d.xlarge", "m5d.2xlarge"]
+  },
+  "autoscale.max_workers": { "type": "range", "maxValue": 16, "isOptional": true },
+  "aws_attributes.availability": { "type": "fixed", "value": "SPOT_WITH_FALLBACK" },
+  "custom_tags.CostCenter": { "type": "regex", "pattern": "CC-[0-9]{4}" }
+}

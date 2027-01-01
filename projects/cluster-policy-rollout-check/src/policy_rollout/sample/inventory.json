@@ -1,0 +1,1271 @@
+{
+ "note": "Invented sample. The jobs and clusters have the shape of the Databricks Jobs and Clusters APIs.",
+ "apply_at": "2027-01-14T16:00:00Z",
+ "node_types": {
+  "i3.xlarge": {
+   "vcpus": 4,
+   "memory_gb": 30.5,
+   "arch": "x86_64",
+   "usd_per_hour": 0.46
+  },
+  "i3.2xlarge": {
+   "vcpus": 8,
+   "memory_gb": 61,
+   "arch": "x86_64",
+   "usd_per_hour": 0.92
+  },
+  "m5d.xlarge": {
+   "vcpus": 4,
+   "memory_gb": 16,
+   "arch": "x86_64",
+   "usd_per_hour": 0.33
+  },
+  "m5d.2xlarge": {
+   "vcpus": 8,
+   "memory_gb": 32,
+   "arch": "x86_64",
+   "usd_per_hour": 0.66
+  },
+  "r5d.2xlarge": {
+   "vcpus": 8,
+   "memory_gb": 64,
+   "arch": "x86_64",
+   "usd_per_hour": 0.86
+  },
+  "m7gd.xlarge": {
+   "vcpus": 4,
+   "memory_gb": 16,
+   "arch": "arm64",
+   "usd_per_hour": 0.27
+  },
+  "m7gd.2xlarge": {
+   "vcpus": 8,
+   "memory_gb": 32,
+   "arch": "arm64",
+   "usd_per_hour": 0.54
+  },
+  "r7gd.xlarge": {
+   "vcpus": 4,
+   "memory_gb": 32,
+   "arch": "arm64",
+   "usd_per_hour": 0.34
+  },
+  "r7gd.2xlarge": {
+   "vcpus": 8,
+   "memory_gb": 64,
+   "arch": "arm64",
+   "usd_per_hour": 0.68
+  }
+ },
+ "workspaces": {
+  "data-nonprod/sandbox-dev/cluster-policies": {
+   "team": "Platform team",
+   "production": false,
+   "jobs": [
+    {
+     "job_id": 1101,
+     "creator_user_name": "platform@example.invalid",
+     "run_as_user_name": "sp-runner",
+     "settings": {
+      "name": "sandbox-nightly-clean",
+      "max_concurrent_runs": 1,
+      "tasks": [
+       {
+        "task_key": "main",
+        "notebook_task": {
+         "notebook_path": "/Workspace/jobs/sandbox-nightly-clean"
+        },
+        "job_cluster_key": "main"
+       }
+      ],
+      "job_clusters": [
+       {
+        "job_cluster_key": "main",
+        "new_cluster": {
+         "spark_version": "15.4.x-scala2.12",
+         "node_type_id": "m5d.xlarge",
+         "policy_id": "D0A1000000000011",
+         "num_workers": 2,
+         "custom_tags": {
+          "CostCenter": "CC-1001"
+         }
+        }
+       }
+      ],
+      "schedule": {
+       "quartz_cron_expression": "0 0 2 * * ?",
+       "timezone_id": "UTC",
+       "pause_status": "UNPAUSED"
+      },
+      "edit_mode": "EDITABLE"
+     }
+    },
+    {
+     "job_id": 1102,
+     "creator_user_name": "platform@example.invalid",
+     "run_as_user_name": "sp-runner",
+     "settings": {
+      "name": "template-smoke-test",
+      "max_concurrent_runs": 1,
+      "tasks": [
+       {
+        "task_key": "main",
+        "notebook_task": {
+         "notebook_path": "/Workspace/jobs/template-smoke-test"
+        },
+        "job_cluster_key": "main"
+       }
+      ],
+      "job_clusters": [
+       {
+        "job_cluster_key": "main",
+        "new_cluster": {
+         "spark_version": "15.4.x-scala2.12",
+         "node_type_id": "m5d.xlarge",
+         "policy_id": "D0A1000000000011",
+         "num_workers": 1,
+         "custom_tags": {
+          "CostCenter": "CC-1001"
+         }
+        }
+       }
+      ],
+      "schedule": {
+       "quartz_cron_expression": "0 0 6 ? * MON-FRI",
+       "timezone_id": "UTC",
+       "pause_status": "UNPAUSED"
+      },
+      "edit_mode": "EDITABLE"
+     }
+    }
+   ],
+   "clusters": [],
+   "groups": {
+    "job-runners": [
+     "sp-runner"
+    ]
+   },
+   "node_hours_30d": {
+    "1101": {
+     "main": 90
+    },
+    "1102": {
+     "main": 22
+    }
+   }
+  },
+  "data-nonprod/river-gauges-test/cluster-policies": {
+   "team": "River gauges team",
+   "production": false,
+   "jobs": [
+    {
+     "job_id": 1201,
+     "creator_user_name": "platform@example.invalid",
+     "run_as_user_name": "sp-runner",
+     "settings": {
+      "name": "gauge-ingest-hourly",
+      "max_concurrent_runs": 1,
+      "tasks": [
+       {
+        "task_key": "main",
+        "notebook_task": {
+         "notebook_path": "/Workspace/jobs/gauge-ingest-hourly"
+        },
+        "job_cluster_key": "main"
+       }
+      ],
+      "job_clusters": [
+       {
+        "job_cluster_key": "main",
+        "new_cluster": {
+         "spark_version": "15.4.x-scala2.12",
+         "node_type_id": "m5d.xlarge",
+         "policy_id": "D0A1000000000012",
+         "autoscale": {
+          "min_workers": 1,
+          "max_workers": 4
+         },
+         "custom_tags": {
+          "CostCenter": "CC-2040"
+         }
+        }
+       }
+      ],
+      "schedule": {
+       "quartz_cron_expression": "0 15 * * * ?",
+       "timezone_id": "UTC",
+       "pause_status": "UNPAUSED"
+      },
+      "edit_mode": "EDITABLE"
+     }
+    },
+    {
+     "job_id": 1202,
+     "creator_user_name": "platform@example.invalid",
+     "run_as_user_name": "sp-runner",
+     "settings": {
+      "name": "flood-model-nightly",
+      "max_concurrent_runs": 1,
+      "tasks": [
+       {
+        "task_key": "main",
+        "notebook_task": {
+         "notebook_path": "/Workspace/jobs/flood-model-nightly"
+        },
+        "job_cluster_key": "main"
+       }
+      ],
+      "job_clusters": [
+       {
+        "job_cluster_key": "main",
+        "new_cluster": {
+         "spark_version": "15.4.x-scala2.12",
+         "node_type_id": "m5d.2xlarge",
+         "policy_id": "D0A1000000000012",
+         "autoscale": {
+          "min_workers": 2,
+          "max_workers": 6
+         },
+         "custom_tags": {
+          "CostCenter": "CC-2040"
+         }
+        }
+       }
+      ],
+      "schedule": {
+       "quartz_cron_expression": "0 15 1 * * ?",
+       "timezone_id": "UTC",
+       "pause_status": "UNPAUSED"
+      },
+      "deployment": {
+       "kind": "BUNDLE",
+       "metadata_file_path": "/Workspace/Shared/.bundle/flood-model-nightly/state/metadata.json"
+      },
+      "edit_mode": "UI_LOCKED"
+     }
+    }
+   ],
+   "clusters": [],
+   "groups": {
+    "job-runners": [
+     "sp-runner"
+    ]
+   },
+   "node_hours_30d": {
+    "1201": {
+     "main": 480
+    },
+    "1202": {
+     "main": 210
+    }
+   }
+  },
+  "data-prod/river-gauges-prod/cluster-policies": {
+   "team": "River gauges team",
+   "production": true,
+   "jobs": [
+    {
+     "job_id": 2101,
+     "creator_user_name": "platform@example.invalid",
+     "run_as_user_name": "sp-runner",
+     "settings": {
+      "name": "gauge-ingest-hourly",
+      "max_concurrent_runs": 1,
+      "tasks": [
+       {
+        "task_key": "main",
+        "notebook_task": {
+         "notebook_path": "/Workspace/jobs/gauge-ingest-hourly"
+        },
+        "job_cluster_key": "main"
+       }
+      ],
+      "job_clusters": [
+       {
+        "job_cluster_key": "main",
+        "new_cluster": {
+         "spark_version": "15.4.x-scala2.12",
+         "node_type_id": "m5d.2xlarge",
+         "policy_id": "E1B2000000000021",
+         "autoscale": {
+          "min_workers": 2,
+          "max_workers": 8
+         },
+         "custom_tags": {
+          "CostCenter": "CC-2040"
+         }
+        }
+       }
+      ],
+      "schedule": {
+       "quartz_cron_expression": "0 15 * * * ?",
+       "timezone_id": "UTC",
+       "pause_status": "UNPAUSED"
+      },
+      "edit_mode": "EDITABLE"
+     }
+    },
+    {
+     "job_id": 2102,
+     "creator_user_name": "platform@example.invalid",
+     "run_as_user_name": "sp-runner",
+     "settings": {
+      "name": "flood-model-nightly",
+      "max_concurrent_runs": 1,
+      "tasks": [
+       {
+        "task_key": "main",
+        "notebook_task": {
+         "notebook_path": "/Workspace/jobs/flood-model-nightly"
+        },
+        "libraries": [
+         {
+          "whl": "/Volumes/river/libs/hydro_solver-2.3-cp311-linux_x86_64.whl"
+         }
+        ],
+        "job_cluster_key": "main"
+       }
+      ],
+      "job_clusters": [
+       {
+        "job_cluster_key": "main",
+        "new_cluster": {
+         "spark_version": "15.4.x-scala2.12",
+         "node_type_id": "i3.2xlarge",
+         "policy_id": "E1B2000000000021",
+         "autoscale": {
+          "min_workers": 4,
+          "max_workers": 24
+         },
+         "custom_tags": {
+          "CostCenter": "CC-2040"
+         }
+        }
+       }
+      ],
+      "schedule": {
+       "quartz_cron_expression": "0 15 1 * * ?",
+       "timezone_id": "UTC",
+       "pause_status": "UNPAUSED"
+      },
+      "deployment": {
+       "kind": "BUNDLE",
+       "metadata_file_path": "/Workspace/Shared/.bundle/flood-model-nightly/state/metadata.json"
+      },
+      "edit_mode": "UI_LOCKED"
+     }
+    },
+    {
+     "job_id": 2103,
+     "creator_user_name": "platform@example.invalid",
+     "run_as_user_name": "sp-runner",
+     "settings": {
+      "name": "daily-quality-report",
+      "max_concurrent_runs": 1,
+      "tasks": [
+       {
+        "task_key": "main",
+        "notebook_task": {
+         "notebook_path": "/Workspace/jobs/daily-quality-report"
+        },
+        "job_cluster_key": "main"
+       }
+      ],
+      "job_clusters": [
+       {
+        "job_cluster_key": "main",
+        "new_cluster": {
+         "spark_version": "15.4.x-scala2.12",
+         "node_type_id": "i3.xlarge",
+         "policy_id": "E1B2000000000021",
+         "num_workers": 4,
+         "custom_tags": {
+          "CostCenter": "CC-2040"
+         }
+        }
+       }
+      ],
+      "schedule": {
+       "quartz_cron_expression": "0 0 5 * * ?",
+       "timezone_id": "America/Denver",
+       "pause_status": "UNPAUSED"
+      },
+      "edit_mode": "EDITABLE"
+     }
+    },
+    {
+     "job_id": 2104,
+     "creator_user_name": "platform@example.invalid",
+     "run_as_user_name": "sp-runner",
+     "settings": {
+      "name": "station-list-sync",
+      "max_concurrent_runs": 1,
+      "tasks": [
+       {
+        "task_key": "main",
+        "notebook_task": {
+         "notebook_path": "/Workspace/jobs/station-list-sync"
+        },
+        "job_cluster_key": "main"
+       }
+      ],
+      "job_clusters": [
+       {
+        "job_cluster_key": "main",
+        "new_cluster": {
+         "spark_version": "15.4.x-scala2.12",
+         "node_type_id": "m5d.xlarge",
+         "policy_id": "E1B2000000000021",
+         "num_workers": 1
+        }
+       }
+      ],
+      "schedule": {
+       "quartz_cron_expression": "0 0 0/6 * * ?",
+       "timezone_id": "UTC",
+       "pause_status": "UNPAUSED"
+      },
+      "edit_mode": "EDITABLE"
+     }
+    },
+    {
+     "job_id": 2105,
+     "creator_user_name": "platform@example.invalid",
+     "run_as_user_name": "sp-runner",
+     "settings": {
+      "name": "history-backfill",
+      "max_concurrent_runs": 1,
+      "tasks": [
+       {
+        "task_key": "main",
+        "notebook_task": {
+         "notebook_path": "/Workspace/jobs/history-backfill"
+        },
+        "job_cluster_key": "main"
+       }
+      ],
+      "job_clusters": [
+       {
+        "job_cluster_key": "main",
+        "new_cluster": {
+         "spark_version": "15.4.x-scala2.12",
+         "node_type_id": "i3.2xlarge",
+         "policy_id": "E1B2000000000021",
+         "autoscale": {
+          "min_workers": 8,
+          "max_workers": 40
+         },
+         "custom_tags": {
+          "CostCenter": "CC-2040"
+         }
+        }
+       }
+      ],
+      "schedule": {
+       "quartz_cron_expression": "0 0 4 ? * SAT",
+       "timezone_id": "UTC",
+       "pause_status": "PAUSED"
+      },
+      "edit_mode": "EDITABLE"
+     }
+    },
+    {
+     "job_id": 2106,
+     "creator_user_name": "platform@example.invalid",
+     "run_as_user_name": "sp-runner",
+     "settings": {
+      "name": "weekly-archive",
+      "max_concurrent_runs": 1,
+      "tasks": [
+       {
+        "task_key": "main",
+        "notebook_task": {
+         "notebook_path": "/Workspace/jobs/weekly-archive"
+        },
+        "job_cluster_key": "main"
+       }
+      ],
+      "job_clusters": [
+       {
+        "job_cluster_key": "main",
+        "new_cluster": {
+         "spark_version": "15.4.x-scala2.12",
+         "node_type_id": "m5d.2xlarge",
+         "policy_id": "E1B2000000000021",
+         "num_workers": 24,
+         "custom_tags": {
+          "CostCenter": "CC-2040"
+         }
+        }
+       }
+      ],
+      "schedule": {
+       "quartz_cron_expression": "0 0 3 ? * SUN",
+       "timezone_id": "UTC",
+       "pause_status": "UNPAUSED"
+      },
+      "edit_mode": "EDITABLE"
+     }
+    },
+    {
+     "job_id": 2107,
+     "creator_user_name": "platform@example.invalid",
+     "run_as_user_name": "sp-runner",
+     "settings": {
+      "name": "gpu-image-labels",
+      "max_concurrent_runs": 1,
+      "tasks": [
+       {
+        "task_key": "main",
+        "notebook_task": {
+         "notebook_path": "/Workspace/jobs/gpu-image-labels"
+        },
+        "job_cluster_key": "main"
+       }
+      ],
+      "job_clusters": [
+       {
+        "job_cluster_key": "main",
+        "new_cluster": {
+         "spark_version": "15.4.x-scala2.12",
+         "node_type_id": "g5.2xlarge",
+         "policy_id": "E1B2000000000099",
+         "num_workers": 1,
+         "custom_tags": {
+          "CostCenter": "CC-2041"
+         }
+        }
+       }
+      ],
+      "schedule": {
+       "quartz_cron_expression": "0 0 7 * * ?",
+       "timezone_id": "UTC",
+       "pause_status": "UNPAUSED"
+      },
+      "edit_mode": "EDITABLE"
+     }
+    }
+   ],
+   "clusters": [],
+   "groups": {
+    "job-runners": [
+     "sp-runner"
+    ]
+   },
+   "node_hours_30d": {
+    "2101": {
+     "main": 2900
+    },
+    "2102": {
+     "main": 3100
+    },
+    "2103": {
+     "main": 300
+    },
+    "2104": {
+     "main": 120
+    },
+    "2106": {
+     "main": 410
+    },
+    "2107": {
+     "main": 60
+    }
+   }
+  },
+  "data-prod/soil-survey-prod/cluster-policies": {
+   "team": "Soil survey team",
+   "production": true,
+   "jobs": [
+    {
+     "job_id": 2201,
+     "creator_user_name": "platform@example.invalid",
+     "run_as_user_name": "sp-runner",
+     "settings": {
+      "name": "sample-loader",
+      "max_concurrent_runs": 1,
+      "tasks": [
+       {
+        "task_key": "main",
+        "notebook_task": {
+         "notebook_path": "/Workspace/jobs/sample-loader"
+        },
+        "job_cluster_key": "main"
+       }
+      ],
+      "job_clusters": [
+       {
+        "job_cluster_key": "main",
+        "new_cluster": {
+         "spark_version": "15.4.x-scala2.12",
+         "node_type_id": "m5d.xlarge",
+         "policy_id": "E1B2000000000022",
+         "autoscale": {
+          "min_workers": 1,
+          "max_workers": 6
+         },
+         "custom_tags": {
+          "CostCenter": "CC-3110"
+         }
+        }
+       }
+      ],
+      "schedule": {
+       "quartz_cron_expression": "0 0 3 * * ?",
+       "timezone_id": "UTC",
+       "pause_status": "UNPAUSED"
+      },
+      "edit_mode": "EDITABLE"
+     }
+    },
+    {
+     "job_id": 2202,
+     "creator_user_name": "platform@example.invalid",
+     "run_as_user_name": "sp-runner",
+     "settings": {
+      "name": "lab-results-merge",
+      "max_concurrent_runs": 1,
+      "tasks": [
+       {
+        "task_key": "main",
+        "notebook_task": {
+         "notebook_path": "/Workspace/jobs/lab-results-merge"
+        },
+        "job_cluster_key": "main"
+       }
+      ],
+      "job_clusters": [
+       {
+        "job_cluster_key": "main",
+        "new_cluster": {
+         "spark_version": "15.4.x-scala2.12",
+         "node_type_id": "m5d.2xlarge",
+         "policy_id": "E1B2000000000022",
+         "autoscale": {
+          "min_workers": 4,
+          "max_workers": 32
+         },
+         "custom_tags": {
+          "CostCenter": "CC-3110"
+         }
+        }
+       }
+      ],
+      "schedule": {
+       "quartz_cron_expression": "0 0 22 * * ?",
+       "timezone_id": "UTC",
+       "pause_status": "UNPAUSED"
+      },
+      "edit_mode": "EDITABLE"
+     }
+    },
+    {
+     "job_id": 2203,
+     "creator_user_name": "platform@example.invalid",
+     "run_as_user_name": "sp-runner",
+     "settings": {
+      "name": "soil-map-tiles",
+      "max_concurrent_runs": 1,
+      "tasks": [
+       {
+        "task_key": "main",
+        "notebook_task": {
+         "notebook_path": "/Workspace/jobs/soil-map-tiles"
+        },
+        "job_cluster_key": "main"
+       }
+      ],
+      "job_clusters": [
+       {
+        "job_cluster_key": "main",
+        "new_cluster": {
+         "spark_version": "15.4.x-scala2.12",
+         "node_type_id": "m5d.2xlarge",
+         "policy_id": "E1B2000000000022",
+         "autoscale": {
+          "min_workers": 2,
+          "max_workers": 12
+         },
+         "custom_tags": {
+          "CostCenter": "CC-3110"
+         },
+         "aws_attributes": {
+          "availability": "ON_DEMAND",
+          "zone_id": "auto"
+         }
+        }
+       }
+      ],
+      "schedule": {
+       "quartz_cron_expression": "0 30 0 ? * MON-FRI",
+       "timezone_id": "UTC",
+       "pause_status": "UNPAUSED"
+      },
+      "edit_mode": "EDITABLE"
+     }
+    },
+    {
+     "job_id": 2204,
+     "creator_user_name": "platform@example.invalid",
+     "run_as_user_name": "sp-runner",
+     "settings": {
+      "name": "field-form-export",
+      "max_concurrent_runs": 1,
+      "tasks": [
+       {
+        "task_key": "main",
+        "notebook_task": {
+         "notebook_path": "/Workspace/jobs/field-form-export"
+        },
+        "existing_cluster_id": "0911-081500-soil1"
+       }
+      ],
+      "schedule": {
+       "quartz_cron_expression": "0 0 12 * * ?",
+       "timezone_id": "UTC",
+       "pause_status": "UNPAUSED"
+      },
+      "edit_mode": "EDITABLE"
+     }
+    }
+   ],
+   "clusters": [],
+   "groups": {
+    "job-runners": [
+     "sp-runner"
+    ]
+   },
+   "node_hours_30d": {
+    "2201": {
+     "main": 520
+    },
+    "2202": {
+     "main": 1900
+    },
+    "2203": {
+     "main": 640
+    }
+   }
+  },
+  "data-prod/air-quality-prod/cluster-policies": {
+   "team": "Air quality team",
+   "production": true,
+   "jobs": [
+    {
+     "job_id": 2301,
+     "creator_user_name": "platform@example.invalid",
+     "run_as_user_name": "sp-runner",
+     "settings": {
+      "name": "sensor-ingest",
+      "max_concurrent_runs": 1,
+      "tasks": [
+       {
+        "task_key": "main",
+        "notebook_task": {
+         "notebook_path": "/Workspace/jobs/sensor-ingest"
+        },
+        "job_cluster_key": "main"
+       }
+      ],
+      "job_clusters": [
+       {
+        "job_cluster_key": "main",
+        "new_cluster": {
+         "spark_version": "15.4.x-scala2.12",
+         "node_type_id": "m5d.2xlarge",
+         "policy_id": "E1B2000000000023",
+         "autoscale": {
+          "min_workers": 2,
+          "max_workers": 10
+         },
+         "custom_tags": {
+          "CostCenter": "CC-4200"
+         }
+        }
+       }
+      ],
+      "trigger": {
+       "pause_status": "UNPAUSED",
+       "file_arrival": {
+        "url": "s3://example-air-landing/"
+       }
+      },
+      "edit_mode": "EDITABLE"
+     }
+    },
+    {
+     "job_id": 2302,
+     "creator_user_name": "platform@example.invalid",
+     "run_as_user_name": "sp-runner",
+     "settings": {
+      "name": "hourly-index",
+      "max_concurrent_runs": 1,
+      "tasks": [
+       {
+        "task_key": "main",
+        "notebook_task": {
+         "notebook_path": "/Workspace/jobs/hourly-index"
+        },
+        "job_cluster_key": "main"
+       }
+      ],
+      "job_clusters": [
+       {
+        "job_cluster_key": "main",
+        "new_cluster": {
+         "spark_version": "15.4.x-scala2.12",
+         "node_type_id": "m5d.xlarge",
+         "policy_id": "E1B2000000000023",
+         "autoscale": {
+          "min_workers": 1,
+          "max_workers": 6
+         },
+         "custom_tags": {
+          "CostCenter": "CC-4200"
+         }
+        }
+       }
+      ],
+      "schedule": {
+       "quartz_cron_expression": "0 5 * * * ?",
+       "timezone_id": "UTC",
+       "pause_status": "UNPAUSED"
+      },
+      "edit_mode": "EDITABLE"
+     }
+    },
+    {
+     "job_id": 2303,
+     "creator_user_name": "platform@example.invalid",
+     "run_as_user_name": "sp-runner",
+     "settings": {
+      "name": "public-feed",
+      "max_concurrent_runs": 1,
+      "tasks": [
+       {
+        "task_key": "main",
+        "notebook_task": {
+         "notebook_path": "/Workspace/jobs/public-feed"
+        },
+        "job_cluster_key": "main"
+       }
+      ],
+      "job_clusters": [
+       {
+        "job_cluster_key": "main",
+        "new_cluster": {
+         "spark_version": "15.4.x-scala2.12",
+         "node_type_id": "m5d.xlarge",
+         "policy_id": "E1B2000000000023",
+         "num_workers": 1,
+         "custom_tags": {
+          "CostCenter": "CC-4200"
+         }
+        }
+       }
+      ],
+      "schedule": {
+       "quartz_cron_expression": "0 0/15 * * * ?",
+       "timezone_id": "UTC",
+       "pause_status": "UNPAUSED"
+      },
+      "deployment": {
+       "kind": "BUNDLE",
+       "metadata_file_path": "/Workspace/Shared/.bundle/public-feed/state/metadata.json"
+      },
+      "edit_mode": "UI_LOCKED"
+     }
+    },
+    {
+     "job_id": 2304,
+     "creator_user_name": "platform@example.invalid",
+     "run_as_user_name": "sp-runner",
+     "settings": {
+      "name": "monthly-report",
+      "max_concurrent_runs": 1,
+      "tasks": [
+       {
+        "task_key": "main",
+        "notebook_task": {
+         "notebook_path": "/Workspace/jobs/monthly-report"
+        },
+        "job_cluster_key": "main"
+       }
+      ],
+      "job_clusters": [
+       {
+        "job_cluster_key": "main",
+        "new_cluster": {
+         "spark_version": "15.4.x-scala2.12",
+         "node_type_id": "m5d.2xlarge",
+         "policy_id": "E1B2000000000023",
+         "num_workers": 4,
+         "custom_tags": {
+          "CostCenter": "CC-4200"
+         }
+        }
+       }
+      ],
+      "schedule": {
+       "quartz_cron_expression": "0 0 6 1 * ?",
+       "timezone_id": "UTC",
+       "pause_status": "UNPAUSED"
+      },
+      "edit_mode": "EDITABLE"
+     }
+    }
+   ],
+   "clusters": [],
+   "groups": {
+    "job-runners": [
+     "sp-runner"
+    ]
+   },
+   "node_hours_30d": {
+    "2301": {
+     "main": 2400
+    },
+    "2302": {
+     "main": 1300
+    },
+    "2303": {
+     "main": 700
+    },
+    "2304": {
+     "main": 16
+    }
+   }
+  },
+  "data-prod/land-cover-prod/cluster-policies": {
+   "team": "Land cover team",
+   "production": true,
+   "jobs": [
+    {
+     "job_id": 2401,
+     "creator_user_name": "platform@example.invalid",
+     "run_as_user_name": "sp-runner",
+     "settings": {
+      "name": "scene-ingest",
+      "max_concurrent_runs": 1,
+      "tasks": [
+       {
+        "task_key": "main",
+        "notebook_task": {
+         "notebook_path": "/Workspace/jobs/scene-ingest"
+        },
+        "job_cluster_key": "main"
+       }
+      ],
+      "job_clusters": [
+       {
+        "job_cluster_key": "main",
+        "new_cluster": {
+         "spark_version": "15.4.x-scala2.12",
+         "node_type_id": "m5d.2xlarge",
+         "policy_id": "E1B2000000000024",
+         "autoscale": {
+          "min_workers": 4,
+          "max_workers": 30
+         },
+         "custom_tags": {
+          "CostCenter": "CC-5300"
+         }
+        }
+       }
+      ],
+      "schedule": {
+       "quartz_cron_expression": "0 40 * * * ?",
+       "timezone_id": "UTC",
+       "pause_status": "UNPAUSED"
+      },
+      "edit_mode": "EDITABLE"
+     }
+    },
+    {
+     "job_id": 2402,
+     "creator_user_name": "platform@example.invalid",
+     "run_as_user_name": "sp-runner",
+     "settings": {
+      "name": "mosaic-build",
+      "max_concurrent_runs": 1,
+      "tasks": [
+       {
+        "task_key": "main",
+        "notebook_task": {
+         "notebook_path": "/Workspace/jobs/mosaic-build"
+        },
+        "job_cluster_key": "main"
+       }
+      ],
+      "job_clusters": [
+       {
+        "job_cluster_key": "main",
+        "new_cluster": {
+         "spark_version": "15.4.x-scala2.12",
+         "node_type_id": "m5d.2xlarge",
+         "policy_id": "E1B2000000000024",
+         "autoscale": {
+          "min_workers": 4,
+          "max_workers": 28
+         },
+         "custom_tags": {
+          "CostCenter": "CC-5300"
+         }
+        }
+       }
+      ],
+      "schedule": {
+       "quartz_cron_expression": "0 0 23 * * ?",
+       "timezone_id": "UTC",
+       "pause_status": "UNPAUSED"
+      },
+      "deployment": {
+       "kind": "BUNDLE",
+       "metadata_file_path": "/Workspace/Shared/.bundle/mosaic-build/state/metadata.json"
+      },
+      "edit_mode": "UI_LOCKED"
+     }
+    },
+    {
+     "job_id": 2403,
+     "creator_user_name": "platform@example.invalid",
+     "run_as_user_name": "sp-runner",
+     "settings": {
+      "name": "change-detection",
+      "max_concurrent_runs": 1,
+      "tasks": [
+       {
+        "task_key": "main",
+        "notebook_task": {
+         "notebook_path": "/Workspace/jobs/change-detection"
+        },
+        "job_cluster_key": "main"
+       }
+      ],
+      "job_clusters": [
+       {
+        "job_cluster_key": "main",
+        "new_cluster": {
+         "spark_version": "15.4.x-scala2.12",
+         "node_type_id": "m5d.2xlarge",
+         "policy_id": "E1B2000000000024",
+         "autoscale": {
+          "min_workers": 2,
+          "max_workers": 16
+         },
+         "custom_tags": {
+          "CostCenter": "CC-5300"
+         }
+        }
+       }
+      ],
+      "schedule": {
+       "quartz_cron_expression": "0 0 8 ? * TUE,FRI",
+       "timezone_id": "UTC",
+       "pause_status": "UNPAUSED"
+      },
+      "edit_mode": "EDITABLE"
+     }
+    },
+    {
+     "job_id": 2404,
+     "creator_user_name": "platform@example.invalid",
+     "run_as_user_name": "sp-runner",
+     "settings": {
+      "name": "old-tile-cleanup",
+      "max_concurrent_runs": 1,
+      "tasks": [
+       {
+        "task_key": "main",
+        "notebook_task": {
+         "notebook_path": "/Workspace/jobs/old-tile-cleanup"
+        },
+        "job_cluster_key": "main"
+       }
+      ],
+      "job_clusters": [
+       {
+        "job_cluster_key": "main",
+        "new_cluster": {
+         "spark_version": "12.2.x-scala2.12",
+         "node_type_id": "c4.xlarge",
+         "policy_id": "E1B2000000000024",
+         "num_workers": 1,
+         "custom_tags": {
+          "CostCenter": "CC-5300"
+         }
+        }
+       }
+      ],
+      "schedule": {
+       "quartz_cron_expression": "0 0 9 ? * WED",
+       "timezone_id": "UTC",
+       "pause_status": "UNPAUSED"
+      },
+      "edit_mode": "EDITABLE"
+     }
+    }
+   ],
+   "clusters": [],
+   "groups": {
+    "job-runners": [
+     "sp-runner"
+    ]
+   },
+   "node_hours_30d": {
+    "2401": {
+     "main": 5200
+    },
+    "2402": {
+     "main": 3900
+    },
+    "2403": {
+     "main": 450
+    }
+   }
+  },
+  "shared-services/finance-prod/cluster-policies": {
+   "team": "Finance systems team",
+   "production": true,
+   "jobs": [
+    {
+     "job_id": 3101,
+     "creator_user_name": "platform@example.invalid",
+     "run_as_user_name": "sp-finance-close",
+     "settings": {
+      "name": "cost-allocation",
+      "max_concurrent_runs": 1,
+      "tasks": [
+       {
+        "task_key": "main",
+        "notebook_task": {
+         "notebook_path": "/Workspace/jobs/cost-allocation"
+        },
+        "job_cluster_key": "main"
+       }
+      ],
+      "job_clusters": [
+       {
+        "job_cluster_key": "main",
+        "new_cluster": {
+         "spark_version": "15.4.x-scala2.12",
+         "node_type_id": "m5d.xlarge",
+         "policy_id": "F2C3000000000031",
+         "num_workers": 2,
+         "custom_tags": {
+          "CostCenter": "CC-9001"
+         }
+        }
+       }
+      ],
+      "schedule": {
+       "quartz_cron_expression": "0 30 6 * * ?",
+       "timezone_id": "UTC",
+       "pause_status": "UNPAUSED"
+      },
+      "edit_mode": "EDITABLE"
+     }
+    },
+    {
+     "job_id": 3102,
+     "creator_user_name": "platform@example.invalid",
+     "run_as_user_name": "sp-finance-close",
+     "settings": {
+      "name": "month-end-close",
+      "max_concurrent_runs": 1,
+      "tasks": [
+       {
+        "task_key": "main",
+        "notebook_task": {
+         "notebook_path": "/Workspace/jobs/month-end-close"
+        },
+        "job_cluster_key": "main"
+       }
+      ],
+      "job_clusters": [
+       {
+        "job_cluster_key": "main",
+        "new_cluster": {
+         "spark_version": "15.4.x-scala2.12",
+         "node_type_id": "m5d.2xlarge",
+         "policy_id": "F2C3000000000031",
+         "autoscale": {
+          "min_workers": 2,
+          "max_workers": 8
+         },
+         "custom_tags": {
+          "CostCenter": "CC-9001"
+         }
+        }
+       }
+      ],
+      "schedule": {
+       "quartz_cron_expression": "0 0 4 1 * ?",
+       "timezone_id": "UTC",
+       "pause_status": "UNPAUSED"
+      },
+      "edit_mode": "EDITABLE"
+     }
+    },
+    {
+     "job_id": 3103,
+     "creator_user_name": "platform@example.invalid",
+     "run_as_user_name": "sp-runner",
+     "settings": {
+      "name": "invoice-loader",
+      "max_concurrent_runs": 1,
+      "tasks": [
+       {
+        "task_key": "main",
+        "notebook_task": {
+         "notebook_path": "/Workspace/jobs/invoice-loader"
+        },
+        "job_cluster_key": "main"
+       }
+      ],
+      "job_clusters": [
+       {
+        "job_cluster_key": "main",
+        "new_cluster": {
+         "spark_version": "15.4.x-scala2.12",
+         "node_type_id": "m5d.xlarge",
+         "policy_id": "F2C3000000000031",
+         "num_workers": 1,
+         "custom_tags": {
+          "CostCenter": "CC-9001"
+         }
+        }
+       }
+      ],
+      "schedule": {
+       "quartz_cron_expression": "0 0/20 * * * ?",
+       "timezone_id": "UTC",
+       "pause_status": "UNPAUSED"
+      },
+      "edit_mode": "EDITABLE"
+     }
+    }
+   ],
+   "clusters": [],
+   "groups": {
+    "job-runners": [
+     "sp-runner"
+    ],
+    "finance-engineers": [
+     "sp-finance-close"
+    ]
+   },
+   "node_hours_30d": {
+    "3101": {
+     "main": 180
+    },
+    "3102": {
+     "main": 70
+    },
+    "3103": {
+     "main": 800
+    }
+   }
+  }
+ }
+}

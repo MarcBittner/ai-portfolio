@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cluster policy rollout check</title>
+<meta name="description" content="Shows which Databricks jobs a green Terraform plan would stop, and how to ship the change without stopping them.">
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Cluster policy rollout check</h1>
+    <p>For the team that runs Databricks for many tenants. Terraform says a shared cluster policy can change.
+      This page says which jobs could not start afterwards, and how to ship without stopping them.</p>
+  </div>
+  <div class="tools">
+    <button type="button" id="own">Check my own plan</button>
+    <button type="button" id="reset">Reset sample data</button>
+  </div>
+</header>
+<main id="main"><p class="wait">Checking the plans…</p></main>
+<footer>The sample workspaces, jobs and prices are invented. Terraform made the plans. This page cannot reach a workspace, and the server keeps no file.</footer>
+<p id="live" role="status" aria-live="polite"></p>
+<noscript>This page needs JavaScript.</noscript>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
