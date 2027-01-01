@@ -1,0 +1,9 @@
+{
+  "source": "scout_notes",
+  "received": "2027-02-04T12:30",
+  "lines": [
+    {"id": "n-3p", "player": "A", "fact": "threes", "question": "made_of_last_15", "value": 41.2, "as_of": "2027-02-03T23:05", "entered": "2027-02-03T23:05", "unit": "percent", "copy_of": "g-3p-first"},
+    {"id": "n-pay", "player": "A", "fact": "pay", "question": "next_season_salary", "value": 19.6, "as_of": "2027-02-04T12:30", "entered": "2027-02-04T12:30", "copy_of": "s-pay"},
+    {"id": "n-ht", "player": "A", "fact": "height", "question": "as_listed", "value": 78, "as_of": "2027-02-04T12:30", "entered": "2027-02-04T12:30", "copy_of": "g-ht"}
+  ]
+}

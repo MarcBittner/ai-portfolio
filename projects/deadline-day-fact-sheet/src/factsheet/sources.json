@@ -1,0 +1,41 @@
+{
+  "now": "2027-02-04T14:00",
+  "deadline": "15:00",
+  "rebuild_minutes": 15,
+  "read_minutes": 5,
+  "player": {"id": "A", "label": "Player A", "about": "a 27-year-old guard another club asked for"},
+  "sources": {
+    "game_record": {"label": "official game record", "who_may_see": ["scout", "coach", "doctor"]},
+    "cameras": {"label": "arena camera system", "who_may_see": ["scout", "coach", "doctor"]},
+    "contracts": {"label": "contract file", "who_may_see": ["scout", "coach", "doctor"]},
+    "salary_site": {"label": "public salary site", "who_may_see": ["scout", "coach", "doctor"]},
+    "scout_notes": {"label": "scouts' notes", "who_may_see": ["scout", "coach", "doctor"]},
+    "measurements": {"label": "club measurement file", "who_may_see": ["scout", "coach", "doctor"]},
+    "medical_release": {"label": "medical staff, released to the room", "who_may_see": ["scout", "coach", "doctor"]},
+    "medical_to_coach": {"label": "medical staff, to the coach", "who_may_see": ["coach", "doctor"]},
+    "treatment_log": {"label": "treatment log", "who_may_see": ["doctor"]}
+  },
+  "questions": {
+    "playing_time": "playing time, while the game clock runs",
+    "until_horn": "time on the floor until the horn, also after play has stopped",
+    "made_of_last_15": "three-point shots made and tried over the last 15 games",
+    "next_season_salary": "pay next season",
+    "bonus_not_earned": "a bonus he has not earned",
+    "without_shoes": "height measured without shoes",
+    "as_listed": "height as listed for the public"
+  },
+  "facts": [
+    {"id": "minutes", "title": "Minutes a game", "asks": "playing_time", "owner": "game_record",
+     "max_age_hours": 48, "settled_by": "the lead of the game record", "who_may_see": ["scout", "coach", "doctor"]},
+    {"id": "threes", "title": "Three-point shooting, last 15 games", "asks": "made_of_last_15", "owner": "game_record",
+     "max_age_hours": 48, "settled_by": "the lead of the game record", "who_may_see": ["scout", "coach", "doctor"]},
+    {"id": "pay", "title": "Pay next season", "asks": "next_season_salary", "owner": "contracts",
+     "max_age_hours": 72, "settled_by": "the person who keeps the contracts", "who_may_see": ["scout", "coach", "doctor"]},
+    {"id": "height", "title": "Height", "asks": "without_shoes", "owner": "measurements",
+     "max_age_hours": 4800, "settled_by": "the performance staff", "who_may_see": ["scout", "coach", "doctor"]},
+    {"id": "distance", "title": "Distance run, last 5 games", "asks": "five_games", "owner": "cameras",
+     "games": 5, "due": "13:30", "settled_by": "the data engineer on duty", "who_may_see": ["scout", "coach", "doctor"]},
+    {"id": "status", "title": "Can he play tonight?", "asks": "released_word", "owner": "medical_release",
+     "settled_by": "the medical staff", "who_may_see": ["scout", "coach", "doctor"]}
+  ]
+}

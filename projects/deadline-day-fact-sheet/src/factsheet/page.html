@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One hour to the trade deadline</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#1c2422;--soft:#55605c;--paper:#fffdf8;--table:#cfcabf;--accent:#a9431f;--line:#e2ddd1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--table);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:920px;margin:14px auto;background:var(--paper);padding:18px 30px 24px;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+h1{font:600 28px/1.15 Georgia,"Times New Roman",serif;margin:0 0 8px}
+p{margin:4px 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px;font-size:13px;color:var(--soft)}
+.clock{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:600}
+.clock svg{width:30px;height:30px}
+.io b{color:var(--accent)}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:10px 0 6px}
+fieldset{border:0;padding:0;margin:0;display:flex;align-items:center;flex-wrap:wrap}
+legend{float:left;margin-right:8px;font-weight:600}
+fieldset label{border:1px solid var(--ink);padding:6px 14px;cursor:pointer;margin-left:-1px}
+fieldset input{position:absolute;opacity:0;width:1px;height:1px}
+fieldset label:has(input:checked){background:var(--ink);color:var(--paper)}
+fieldset label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+button{font:inherit;cursor:pointer;background:none;border:1px solid var(--ink);color:var(--ink);padding:6px 12px}
+#make{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;font-size:16px;padding:8px 22px}
+.small{font-size:13px;color:var(--soft)}
+.row{display:grid;grid-template-columns:200px 190px 1fr;gap:2px 16px;padding:10px 0;border-top:1px solid var(--line);align-items:baseline}
+.row h2{font-size:15px;margin:0}
+.num{font:600 30px/1.1 Georgia,"Times New Roman",serif;border:0;border-bottom:2px dotted var(--accent);padding:0;text-align:left}
+.num.none{font-size:19px;color:var(--accent)}
+.note,.src{font-size:13px;color:var(--soft)}
+.says{grid-column:2/4;color:var(--soft)}
+.says span{display:inline-block;margin-right:18px}
+.says b{color:var(--ink);font-size:18px;font-weight:600}
+.lines p{border-left:3px solid var(--accent);padding-left:8px;margin:6px 0}
+.panel{grid-column:1/4;background:#f6f2e8;padding:10px 12px;margin-top:6px;font-size:13px}
+.box{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:4px 10px 4px 0;border-bottom:1px solid var(--line);vertical-align:top}
+tr.used{background:#f3ded3}
+ol{margin:6px 0;padding-left:20px}
+#under h3{font-size:15px;margin:16px 0 4px}
+.report{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;border-top:1px solid var(--line);padding:5px 0}
+.waits{color:var(--accent);font-weight:600}
+#proof{font:600 18px/1.35 Georgia,serif;margin:16px 0}
+.new{animation:show 1.6s ease-out 1}
+@keyframes show{from{background:#f1c7b3}to{background:transparent}}
+#tour{border:2px solid var(--accent);padding:8px 12px;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+details{margin:14px 0}
+summary{cursor:pointer;border:1px solid var(--ink);display:inline-block;padding:6px 12px}
+pre{overflow-x:auto;background:#f6f2e8;padding:10px;font-size:12px;max-width:100%}
+footer{border-top:1px solid var(--line);margin-top:16px;padding-top:10px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+[hidden]{display:none!important}
+@media (max-width:640px){
+ pre{white-space:pre-wrap;overflow-wrap:anywhere}
+ .panel table,.panel tbody,.panel tr,.panel td{display:block}
+ .panel tr:first-child{display:none}
+ .panel tr{border-bottom:1px solid var(--line);padding:4px 6px}
+ .panel td{border:0;padding:0}
+ .panel td:nth-child(2){font-weight:600;font-size:15px}
+ main{margin:0;padding:10px 14px 20px}
+ h1{font-size:22px;margin-bottom:4px}
+ .io{font-size:14px;line-height:1.35}
+ .controls{margin:8px 0 4px;gap:8px}
+ fieldset label{padding:5px 11px}
+ .row{display:block;border:1px solid var(--line);padding:8px 10px;margin:6px 0}
+ .says{margin-top:2px}
+ .says b{font-size:16px}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <span>Player, club, files and figures are all made up.</span>
+    <span class="clock">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="#1c2422" stroke-width="2"/><path d="M16 16 V6" stroke="#1c2422" stroke-width="2"/><path d="M16 16 L22.9 12" stroke="#1c2422" stroke-width="3"/><path d="M23 3.9 A14 14 0 0 1 30 16" fill="none" stroke="#a9431f" stroke-width="4"/></svg>
+      2:00 PM, one hour left
+    </span>
+  </div>
+  <h1>One hour to the trade deadline. Which numbers can the room use?</h1>
+  <p class="io"><b>In:</b> a 27-year-old guard another club asked for, and what the game record, the arena cameras and the club's files say about him.</p>
+  <p class="io"><b>Out:</b> one sheet of six facts, with the number to use and why, before 3:00 PM, the last moment to swap players.</p>
+  <div class="controls">
+    <fieldset>
+      <legend>Who reads it?</legend>
+      <label><input type="radio" name="reader" value="scout" checked>Scout</label>
+      <label><input type="radio" name="reader" value="coach">Coach</label>
+      <label><input type="radio" name="reader" value="doctor">Doctor</label>
+    </fieldset>
+    <button id="make" type="button">Make the sheet</button>
+  </div>
+  <p class="small">Fixed rules, no AI. In real use the reader comes from the sign-in, not from a choice.</p>
+  <div id="tour" hidden><span id="tourText"></span><span><button type="button" id="tourNext">Next</button> <button type="button" id="tourClose">Close</button></span></div>
+  <p id="status" class="small" role="status"></p>
+  <section id="rows" aria-label="The sheet"></section>
+  <section id="under" hidden>
+    <h3>Reports for this reader</h3>
+    <div id="reports"></div>
+    <p id="waiting" class="small"></p>
+    <p id="proof" aria-live="polite"></p>
+  </section>
+  <details id="checked">
+    <summary>How we checked</summary>
+    <div id="checkBody"><p class="small">Counting. This takes a few seconds the first time.</p></div>
+  </details>
+  <footer>
+    <span class="small">Fixed rules, no AI. This page gives no legal advice.</span>
+    <button type="button" id="reset">Reset sample data</button>
+  </footer>
+</main>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const reader = () => document.querySelector("input[name=reader]:checked").value;
+const NAMES = { scout: "scout", coach: "coach", doctor: "doctor" };
+let made = false, turn = 0;
+
+async function get(path) {
+  const r = await fetch(path);
+  if (!r.ok) throw new Error("The app could not answer. Try again.");
+  return r.json();
+}
+const say = text => { $("#status").textContent = text; };
+const fail = e => say(e.message);
+
+function rowShell(id, title) {
+  const row = el("div", "row"); row.dataset.id = id;
+  row.appendChild(el("h2", "", title));
+  return row;
+}
+
+async function start() {
+  const data = await get("/api/start?reader=" + reader());
+  $("#rows").replaceChildren(...data.rows.map(r => {
+    const row = rowShell(r.id, r.title), says = el("div", "says");
+    r.says.forEach(s => { const span = el("span"); span.append(s.source + ": ", el("b", "", s.value)); says.appendChild(span); });
+    row.appendChild(says);
+    return row;
+  }));
+}
+
+function fillRow(row, data) {
+  const key = JSON.stringify([data.value, data.note, data.why, data.source]);
+  if (row.dataset.key !== key) {
+    row.dataset.key = key;
+    row.replaceChildren(el("h2", "", data.title));
+    const left = el("div"), right = el("div");
+    const num = el("button", data.value === null ? "num none" : "num", data.value === null ? (data.state === "waits" ? "Not in yet" : "Open") : data.value);
+    num.type = "button"; num.setAttribute("aria-expanded", "false");
+    num.title = "Show every claim behind this";
+    num.addEventListener("click", () => openClaims(row, num).catch(fail));
+    left.append(num, el("div", "note", data.note));
+    right.append(el("p", "", data.why), el("div", "src", data.source ? "Source: " + data.source + (data.as_of ? ", " + data.as_of : "") : ""));
+    right.appendChild(el("div", "lines"));
+    row.append(left, right);
+  }
+  const box = row.querySelector(".lines"), had = new Set([...box.children].map(p => p.textContent));
+  const first = box.children.length === 0 && !row.dataset.seen;
+  box.replaceChildren(...data.lines.map(t => el("p", !first && !had.has(t) ? "new" : "", t)));
+  row.dataset.seen = "1";
+}
+
+async function openClaims(row, num) {
+  const old = row.querySelector(".panel");
+  if (old) { old.remove(); num.setAttribute("aria-expanded", "false"); return; }
+  const data = await get("/api/claims?reader=" + reader() + "&fact=" + row.dataset.id);
+  row.querySelector(".panel")?.remove();
+  const panel = el("div", "panel"), box = el("div", "box"), table = el("table");
+  panel.appendChild(el("p", "", "Every claim about this that the " + NAMES[reader()] + " may see:"));
+  const head = table.insertRow();
+  ["Source", "Says", "Answers", "Entered", "Rule"].forEach(h => head.appendChild(el("th", "", h)));
+  data.claims.forEach(c => {
+    const tr = table.insertRow(); if (c.used) tr.className = "used";
+    [c.source, c.says, c.answers, c.entered, c.verdict].forEach(v => tr.insertCell().textContent = v);
+  });
+  box.appendChild(table); panel.appendChild(box);
+  panel.appendChild(el("p", "", "From file to sheet:"));
+  const path = el("ol");
+  const files = [...new Set(data.claims.filter(c => c.file).map(c => c.file + ", received " + c.received))];
+  path.append(el("li", "", "Files as they came, never changed: " + files.join("; ") + "."),
+              el("li", "", "Each line of a file becomes a claim in one form."),
+              el("li", "", "The rules pick the claim: " + data.why));
+  panel.appendChild(path);
+  row.appendChild(panel); num.setAttribute("aria-expanded", "true");
+}
+
+function fillReports(list, changed) {
+  const box = $("#reports"), had = new Set([...box.children].map(d => d.dataset.name));
+  box.replaceChildren(...list.map(r => {
+    const line = el("div", "report" + (changed && !had.has(r.name) ? " new" : ""));
+    line.dataset.name = r.name;
+    line.append(el("span", "", r.title), el("span", r.state === "waits" ? "waits" : "", r.says));
+    return line;
+  }));
+}
+
+async function render() {
+  const who = reader(), mine = ++turn, again = !$("#under").hidden;
+  const sheet = await get("/api/sheet?reader=" + who);
+  if (mine !== turn) return;
+  document.querySelectorAll("#rows .panel").forEach(p => p.remove());
+  document.querySelectorAll("#rows .num").forEach(n => n.setAttribute("aria-expanded", "false"));
+  sheet.rows.forEach(r => fillRow($('#rows [data-id="' + r.id + '"]'), r));
+  fillReports(sheet.reports, again);
+  $("#waiting").textContent = sheet.waiting;
+  $("#under").hidden = false;
+  say("Sheet made for the " + NAMES[who] + ".");
+  $("#proof").textContent = "Making the sheet again for 200 medical records...";
+  const p = await get("/api/proof?reader=" + who);
+  if (mine !== turn) return;
+  const head = "We changed his medical record " + p.records + " times. ";
+  $("#proof").textContent = head + (who === "doctor"
+    ? "Your sheet changed " + p.yours + " times; the scout's sheet changed " + p.scout + " times."
+    : "The " + NAMES[who] + "'s sheet changed " + p.yours + " times.");
+}
+
+const TOUR = [
+  "1 of 4: Press a large number to see every claim behind it.",
+  "2 of 4: Choose Coach above. The shared numbers stay; one line is added.",
+  "3 of 4: Choose Doctor. Only this reader sees the record and the newer note.",
+  "4 of 4: Open How we checked, under the reports, for the counts and the SQL."
+];
+let step = 0;
+function tour(n) {
+  step = n;
+  $("#tour").hidden = n < 0;
+  if (n < 0) return;
+  $("#tourText").textContent = TOUR[n];
+  $("#tourNext").textContent = n === TOUR.length - 1 ? "Done" : "Next";
+  $("#tourClose").hidden = n === TOUR.length - 1;
+}
+$("#tourNext").addEventListener("click", () => tour(step === TOUR.length - 1 ? -1 : step + 1));
+$("#tourClose").addEventListener("click", () => tour(-1));
+
+$("#make").addEventListener("click", () => {
+  if (!made) tour(0);
+  made = true;
+  render().catch(fail);
+});
+document.querySelectorAll("input[name=reader]").forEach(i => i.addEventListener("change", () => {
+  if ($("#checked").open) loadCheck().catch(fail);
+  else $("#checkBody").dataset.reader = "";
+  if (made) render().catch(fail);
+  else say("Press Make the sheet to see it as the " + NAMES[reader()] + ".");
+}));
+
+function tableOf(head, rows) {
+  const box = el("div", "box"), table = el("table"), first = table.insertRow();
+  head.forEach(h => first.appendChild(el("th", "", h)));
+  rows.forEach(r => { const tr = table.insertRow(); r.forEach(v => tr.insertCell().textContent = v); });
+  box.appendChild(table);
+  return box;
+}
+
+async function loadCheck() {
+  const who = reader(), body = $("#checkBody");
+  if (body.dataset.reader === who) return;
+  const d = await get("/api/check?reader=" + who);
+  if (who !== reader()) return;
+  const r = d.records, ways = { rules: "These rules", newest: "Newest entry wins", order: "Fixed order of sources" };
+  const out = [el("h3", "", r.records + " medical records, every sheet compared byte for byte")];
+  out.push(tableOf(["Sheet", "Times it changed"], [
+    ["Scout", r.changed.scout], ["Coach", r.changed.coach], ["Doctor (it should)", r.changed.doctor],
+    ["Scout, the usual way: one pipeline reads everything, medical parts blanked at the end", r.usual_changed_scout]]));
+  out.push(el("p", "small", "In the usual way, a \u201cto be confirmed\u201d mark and a \u201clast updated\u201d time still move with the record."));
+  out.push(el("p", "small", "Not checked: how long an answer takes."));
+  out.push(el("h3", "", "60 made-up disagreements on " + d.disagreements.players + " made-up players"));
+  const rows = [];
+  [["build", "30 used while building"], ["final", "30 from another seed"]].forEach(([part, name]) => {
+    Object.entries(ways).forEach(([key, label]) => {
+      const t = d.disagreements[part][key];
+      rows.push([name, label, t.right, t.wrong, t.open]);
+    });
+  });
+  out.push(tableOf(["Set", "Way", "Right", "Wrong", "Left open"], rows));
+  out.push(el("p", "small", "The maker of the data knows the true value. The rules never read it."));
+  out.push(el("h3", "", "The rules (sources.json, what this reader may see)"));
+  out.push(el("pre", "", JSON.stringify(d.rules, null, 2)));
+  out.push(el("h3", "", "The SQL that ran"));
+  Object.entries(d.sql).forEach(([name, text]) => out.push(el("p", "", name), el("pre", "", text)));
+  const a = el("a", "", "The record of this run (OpenLineage form)");
+  a.href = "/api/run?reader=" + who;
+  out.push(a);
+  body.replaceChildren(...out);
+  body.dataset.reader = who;
+}
+$("#checked").addEventListener("toggle", () => { if ($("#checked").open) loadCheck().catch(fail); });
+
+$("#reset").addEventListener("click", () => {
+  turn++;
+  made = false;
+  document.querySelector("input[value=scout]").checked = true;
+  $("#under").hidden = true;
+  $("#reports").replaceChildren();
+  $("#checked").open = false;
+  $("#checkBody").dataset.reader = "";
+  tour(-1);
+  say("");
+  start().catch(fail);
+  window.scrollTo(0, 0);
+});
+start().catch(fail);
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "source": "salary_site",
+  "received": "2027-02-04T10:05",
+  "lines": [
+    {"id": "s-pay", "player": "A", "fact": "pay", "question": "next_season_salary", "value": 19.6, "as_of": "2027-02-04T10:05", "entered": "2027-02-04T10:05"}
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "source": "medical_release",
+  "received": "2027-02-04T11:05",
+  "lines": [
+    {"id": "r-1", "player": "A", "word": "Available", "released_at": "2027-02-04T11:05"}
+  ]
+}

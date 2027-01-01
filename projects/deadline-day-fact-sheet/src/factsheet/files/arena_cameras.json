@@ -1,0 +1,11 @@
+{
+  "source": "cameras",
+  "received": "2027-02-02T09:30",
+  "lines": [
+    {"id": "c-min", "player": "A", "fact": "minutes", "question": "until_horn", "value": 32.1, "as_of": "2027-02-01T21:35", "entered": "2027-02-01T21:35"},
+    {"id": "c-game-1", "player": "A", "fact": "distance", "question": "game-1", "value": 2.41, "as_of": "2027-01-27T21:30", "entered": "2027-01-27T21:30"},
+    {"id": "c-game-2", "player": "A", "fact": "distance", "question": "game-2", "value": 2.55, "as_of": "2027-01-29T21:30", "entered": "2027-01-29T21:30"},
+    {"id": "c-game-3", "player": "A", "fact": "distance", "question": "game-3", "value": 2.38, "as_of": "2027-01-31T21:30", "entered": "2027-01-31T21:30"},
+    {"id": "c-game-4", "player": "A", "fact": "distance", "question": "game-4", "value": 2.47, "as_of": "2027-02-01T21:30", "entered": "2027-02-01T21:30"}
+  ]
+}
