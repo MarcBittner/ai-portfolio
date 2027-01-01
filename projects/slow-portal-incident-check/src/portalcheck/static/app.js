@@ -42,6 +42,7 @@ async function check(event) {
 
 function show(data) {
   $("result").hidden = false;
+  $("footer").hidden = false;
   $("records").hidden = true;
   $("answer").replaceChildren();
   const verdict = $("verdict");
@@ -178,11 +179,12 @@ async function score() {
   try {
     const s = await api("/api/score");
     if (s.done < s.total) {
-      $("score").textContent = `Counting: ${s.done} of ${s.total} labelled half hours done…`;
+      $("score").textContent = `The server has just started and is testing itself on ${s.total} other half hours: ${s.done} done. `
+        + "You need not wait.";
       setTimeout(score, 1000);
       return;
     }
-    $("score").textContent = `${s.total} made-up half hours had their right answer written down first, 20 of them incidents. `
+    $("score").textContent = `Tested on ${s.total} made-up half hours whose right answer was written down first, ${s.incidents} of them incidents. `
       + `The fixed rules in the code got ${s.right} right, missed ${s.missed} incident${s.missed === 1 ? "" : "s"} and woke someone `
       + `for nothing ${s.woken} time${s.woken === 1 ? "" : "s"}. They pointed at the right starting service in `
       + `${s.origin_right} of the ${s.incidents} incidents, counting any they did not wake anyone for. `
@@ -251,7 +253,7 @@ document.addEventListener("click", (event) => {
 async function init() {
   $("ask").onsubmit = check;
   $("ask-release").onclick = askRelease;
-  $("halfhour").onchange = () => { $("result").hidden = true; $("status").textContent = ""; };
+  $("halfhour").onchange = () => { $("result").hidden = true; $("footer").hidden = true; $("status").textContent = ""; };
   $("service").onchange = () => $("answer").replaceChildren();
   $("tour-start").onclick = () => tour(0);
   $("tour-close").onclick = () => tour(-1);

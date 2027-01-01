@@ -11,11 +11,12 @@
 <main>
   <header>
     <h1>Is the slow client portal an incident, and whose?</h1>
-    <p class="lead">A firm's financial advisors say the website they work in, its client portal, is slow.
-      Pick a half hour of request records (one line each time one of the five services behind it,
-      such as sign-in or trading orders, answers).</p>
-    <p class="lead"><b>You get:</b> incident (a fault bad enough to wake someone) or not, which promise on
-      speed and errors is being broken, which service it starts in, who owns it, and a one-page report.</p>
+    <p class="lead">You are on duty at a firm whose financial advisors say its website for them, the client
+      portal, is slow. Pick a half hour of records of what five services behind it did: sign-in, the portal,
+      account balances, trading orders, documents.</p>
+    <p class="lead"><b>You get:</b> incident (a fault bad enough to wake someone) or not, which of the firm's
+      promises (how many requests work, and how fast) is breaking, where it starts, who owns that, and a
+      one-page report.</p>
     <form id="ask">
       <label for="halfhour">Half hour to check</label>
       <select id="halfhour"></select>
@@ -68,15 +69,15 @@
   </div>
 
   <section>
-    <h2>How far to trust it</h2>
-    <p id="score">Counting the labelled half hours…</p>
+    <h2>How often is the answer right?</h2>
+    <p id="score">Testing on 40 other half hours…</p>
     <details>
-      <summary>See all 40 half hours</summary>
+      <summary>See all 40 test half hours</summary>
       <div class="scroll"><table id="cases"></table></div>
     </details>
   </section>
 
-  <footer>
+  <footer id="footer" hidden>
     <button type="button" id="reset">Start over</button>
   </footer>
 </main>

@@ -32,7 +32,7 @@ The other three half hours are a spike that is over, a slow leak, and 3 failures
 | Where it starts | The call chain, the starting service and its owner |
 | Report | One page by code, with figures that open records |
 | Release | Allowance left, way back tried, someone on duty |
-| How far to trust it | The count over 40 labelled half hours |
+| How often is the answer right? | The count over 40 labelled half hours |
 | Start over | Back to the first visit |
 
 ## Who runs it this way
