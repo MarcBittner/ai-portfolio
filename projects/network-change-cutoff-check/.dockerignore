@@ -2,3 +2,6 @@
 **/terraform.tfstate*
 **/tfplan*
 docs/
+/mirror/
+/cutoffcheck
+/terraform-provider-netlab

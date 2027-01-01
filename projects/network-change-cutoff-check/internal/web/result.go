@@ -131,7 +131,7 @@ func answer(topo netmodel.Topology, after netmodel.Config, r pipeline.Result) (*
 		out.Path = path(topo, cut[0].Packet, cut[0].Trace)
 	case len(rep.Broken) > 0:
 		v := rep.Broken[0]
-		out.Headline = "breaks a written standard"
+		out.Headline = "this change breaks a written standard"
 		out.Summary = v.Standard + " Now it can: " + v.Example + "."
 		out.Path = path(topo, v.Packet, net.Walk(v.Packet))
 	case rep.NewlyOpen != nil:

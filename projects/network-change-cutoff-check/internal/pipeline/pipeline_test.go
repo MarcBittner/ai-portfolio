@@ -45,7 +45,7 @@ func newLab(t *testing.T) lab {
 	if err := pipeline.InstallProvider(plugin, l.tf.Mirror); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.CopyFS(l.dir, os.DirFS("../../network")); err != nil {
+	if err := pipeline.CopyNetwork("../../network", l.dir); err != nil {
 		t.Fatal(err)
 	}
 	raw, err := os.ReadFile(filepath.Join(l.dir, "topology.json"))

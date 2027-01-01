@@ -211,7 +211,7 @@ func TestTheShownPlanHasNoNullsAndNoIds(t *testing.T) {
 	if r.Verdict != "stopped" || strings.Contains(r.Plan, "null") || strings.Contains(r.Plan, " id ") || !strings.Contains(r.Plan, "1 to destroy") {
 		t.Fatalf("%s\n%s", r.Verdict, r.Plan)
 	}
-	if strings.Contains(r.Summary, "icmp") || !strings.Contains(r.Summary, "the database") {
+	if strings.Contains(r.Summary, "icmp") || !strings.Contains(r.Summary, "the database") || r.Headline != "Stopped: this change breaks a written standard" {
 		t.Fatal(r.Summary)
 	}
 }

@@ -43,6 +43,27 @@ func InstallProvider(binary, mirror string) error {
 	return os.Symlink(abs, target)
 }
 
+// CopyNetwork copies the code and the wiring, and nothing an earlier run left beside them.
+func CopyNetwork(from, to string) error {
+	files, err := filepath.Glob(filepath.Join(from, "*.tf"))
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(to, 0o755); err != nil {
+		return err
+	}
+	for _, path := range append(files, filepath.Join(from, "topology.json")) {
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(filepath.Join(to, filepath.Base(path)), raw, 0o644); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func (t Terraform) run(ctx context.Context, dir string, client devices.Client, args ...string) ([]byte, error) {
 	limit := t.Timeout
 	if limit == 0 {

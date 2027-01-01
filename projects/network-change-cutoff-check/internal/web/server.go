@@ -123,7 +123,7 @@ func (s *Server) Prepare(ctx context.Context) (err error) {
 		return err
 	}
 	dir := filepath.Join(s.opt.Work, template)
-	if err := os.CopyFS(dir, os.DirFS(s.opt.Network)); err != nil {
+	if err := pipeline.CopyNetwork(s.opt.Network, dir); err != nil {
 		return err
 	}
 	if err := s.tf.Init(ctx, dir); err != nil {

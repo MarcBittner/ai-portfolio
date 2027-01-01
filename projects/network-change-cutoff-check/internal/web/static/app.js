@@ -64,7 +64,7 @@ function showResult(r) {
   $("headline").textContent = r.headline;
   $("summary").textContent = r.summary;
   $("broken").replaceChildren(...(r.broken || []).map((b) => el("p", "Written standard broken: " + b.standard)));
-  $("safe").hidden = !(r.kind === "check" && r.verdict === "stopped" && state.pick.value === "10.20.16.0/20");
+  $("safe").hidden = !(r.kind === "check" && r.verdict === "stopped" && state.pick.target === state.safe.target && state.pick.value === "10.20.16.0/20");
   $("found").replaceChildren(...(r.found || []).map((t) => el("li", t)));
 
   const short = [];
@@ -196,7 +196,7 @@ $("reset").addEventListener("click", () => send("api/reset", {}, "Bringing back 
 
 const tour = [
   ["change", "One change is waiting: a route made tidier. Below it: who it cuts off, and the device that drops the traffic."],
-  ["fill-safe", "Press Fill in the safe version, then Check this change. It passes and Terraform applies it."],
+  ["fill-safe", "Press Fill in the safe version, then Check this change. It passes and Terraform applies it. (No such button? Reset sample data first.)"],
   ["handcard", "Now go to the box about a change by hand and press Make this hand change."],
   ["reset", "That is the whole loop. Reset sample data brings back the first visit."],
 ];
