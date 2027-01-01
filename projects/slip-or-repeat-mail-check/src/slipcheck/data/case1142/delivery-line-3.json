@@ -1,0 +1,8 @@
+{
+ "Received": "2026-11-04T23:13:04Z",
+ "SenderAddress": "r.mercado@brokerage.example",
+ "RecipientAddress": "lena.sunmill@freemail.example",
+ "Subject": "Q3 claims",
+ "Status": "Delivered",
+ "MessageId": "<m3.20261104@brokerage.example>"
+}

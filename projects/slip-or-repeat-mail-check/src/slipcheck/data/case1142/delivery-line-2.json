@@ -1,0 +1,8 @@
+{
+ "Received": "2026-10-28T19:06:04Z",
+ "SenderAddress": "r.mercado@brokerage.example",
+ "RecipientAddress": "renee.mercado@mailbox.example",
+ "Subject": "my payslip",
+ "Status": "Delivered",
+ "MessageId": "<m2.20261028@brokerage.example>"
+}

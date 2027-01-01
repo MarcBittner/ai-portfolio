@@ -1,0 +1,19 @@
+{
+ "MessageID": "<m2.20261028@brokerage.example>",
+ "From": "r.mercado@brokerage.example",
+ "To": [
+  "renee.mercado@mailbox.example"
+ ],
+ "CC": [],
+ "BCC": [],
+ "Subject": "my payslip",
+ "Sent": "2026-10-28T19:05:40",
+ "Body": "For my records.",
+ "Attachments": [
+  {
+   "name": "payslip-october.pdf",
+   "size": 20000,
+   "sha256": "5f451e18191c3cf24cb94e43dea9b708d7097829d8e3d4b6d6b5d923018e804e"
+  }
+ ]
+}

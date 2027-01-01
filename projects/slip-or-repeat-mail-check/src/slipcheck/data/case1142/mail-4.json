@@ -1,0 +1,19 @@
+{
+ "MessageID": "<m4.20261116@brokerage.example>",
+ "From": "r.mercado@brokerage.example",
+ "To": [
+  "renee.mercado@mailbox.example"
+ ],
+ "CC": [],
+ "BCC": [],
+ "Subject": "to finish at home",
+ "Sent": "2026-11-16T16:52:31",
+ "Body": "Renewal list, to finish at home tonight.",
+ "Attachments": [
+  {
+   "name": "cedar-row-renewal-2027.xlsx",
+   "size": 22000,
+   "sha256": "17a472f2a498126aee0ce784109554fd6f26157a6326c897cda80d0dcd9b36de"
+  }
+ ]
+}

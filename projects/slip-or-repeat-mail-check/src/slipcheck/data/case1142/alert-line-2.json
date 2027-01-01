@@ -1,0 +1,49 @@
+{
+ "CreationTime": "2026-10-28T19:05:47",
+ "Id": "1f0c2a9e-0000-4000-8000-000000000002",
+ "Operation": "DlpRuleMatch",
+ "OrganizationId": "7d4c1c52-0b7e-4b43-9a55-2f8f1a6e0001",
+ "RecordType": 13,
+ "UserKey": "DlpAgent",
+ "UserId": "r.mercado@brokerage.example",
+ "Workload": "Exchange",
+ "ObjectId": "<m2.20261028@brokerage.example>",
+ "ExchangeMetaData": {
+  "MessageID": "<m2.20261028@brokerage.example>",
+  "From": "r.mercado@brokerage.example",
+  "To": [
+   "renee.mercado@mailbox.example"
+  ],
+  "CC": [],
+  "BCC": [],
+  "Subject": "my payslip",
+  "Sent": "2026-10-28T19:05:40",
+  "RecipientCount": 1
+ },
+ "PolicyDetails": [
+  {
+   "PolicyId": "5b1e7a10-0000-4000-8000-000000000001",
+   "PolicyName": "Client data in mail",
+   "Rules": [
+    {
+     "RuleName": "SSN leaving the firm (warn)",
+     "Severity": "High",
+     "RuleMode": "AuditAndNotify",
+     "Actions": [
+      "NotifyUser"
+     ],
+     "ConditionsMatched": {
+      "SensitiveInformation": [
+       {
+        "SensitiveInformationTypeName": "U.S. Social Security Number (SSN)",
+        "Count": 1,
+        "Confidence": 85
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "SensitiveInfoDetectionIsIncluded": false
+}
