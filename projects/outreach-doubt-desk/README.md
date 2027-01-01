@@ -20,10 +20,10 @@ The seller, companies, people and numbers are invented. No email is sent.
 
 ## Try it
 
-1. Press **Reset sample data**. Of 14 messages, 2 may go. Five wait because the support feed is late. Press **Sync support now**. It brings a P1 ticket at Corvane Biologics: that message stays back, three may go, and one becomes a question.
+1. Press **Reset sample data**. Of 14 messages, two may go. Five wait for the late support feed. Press **Sync support now**. It brings a P1 ticket at Corvane Biologics: that message stays back, three more may go, one becomes a question.
 2. Open **Halden Freight**. An agent wants to send a first message. Billing knows a customer called Halden Group Holdings. Press **Same company**: the first message stays back.
 3. Press **Use the renewal message instead**. The plan renews in 39 days. Set **Before it leaves** to **A P1 ticket opens at the company** and press **Approve and send**. It is stopped, and the page says why.
-4. Press **Mark T-NEW-1 closed**, then **Add a false claim**. The check names three faults in the text. Press **Back to template** and **Approve and send**. Open **Log** to read the message.
+4. Press **Mark T-NEW-1 closed**, then **Add a false claim**. The check names three faults in the text. Press **Back to template** and **Approve and send**. Open **Log** to read it.
 5. Open **Quillon Energy**. A similar account exists, but the result is the same either way, so the desk does not ask.
 
 ## Screens
@@ -31,16 +31,16 @@ The seller, companies, people and numbers are invented. No email is sent.
 | Screen | What it does |
 |---|---|
 | This morning | Sorts the messages by result, with the open question, the records behind it and the draft |
-| Data and rules | Takes your own CSV tables, feed times, limits and approved lines |
+| Data and rules | Takes your CSV tables, feed times, limits and approved lines |
 | Log | Lists sent messages and your answers, each answer with an undo |
 
 ## How the AI is kept honest
 
-- **A doubt is asked about only when it matters.** The rules run once for each way the open doubts could turn out. Same result, no question. Limit: above 8 doubts around one company the desk just asks.
+- **A doubt is asked about only when it matters.** The rules run once for each way the open doubts could turn out. Same result, no question. Limit: above 8 doubts around one company it just asks.
 - **A late feed holds only the messages it could spoil.** A late support feed holds messages to customers, not to prospects. Limit: it tests for bad news.
 - **The approval is checked again at the send.** A new ticket, an opt-out, an open deal or a changed usage number stops it. Limit: the check sees what the tables hold, not what has yet to reach them.
-- **Code reads the text before it may go.** Numbers, dates and company names must be on file, for a model's text and for yours. Limit: a false sentence in plain words can pass.
-- **The page says who wrote the text.** A model gets two tries. After that, or without a model, the fixed template is used. Limit: your own edits are checked but not marked.
+- **Code reads the text before it may go.** Numbers, dates and company names must be on file, for a model's text and for yours. Limit: a false sentence in plain words, or an unknown name that starts a sentence, can pass.
+- **The page says who wrote the text.** A model gets two tries. After that, or without a model, the fixed template is used. Edits are marked. Limit: the log does not keep this.
 
 ![The renewal message to Halden Freight, stopped at the send by a new P1 ticket](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/outreach-doubt-desk/docs/detail.png)
 
@@ -95,7 +95,7 @@ Open http://localhost:8080. For a model, set `LLM_GATEWAY_URL`, and optionally `
 - **Matching:** a shared company domain joins two records, and so does a CRM id with a similar name. A similar name alone, or an id alone, is a doubt.
 - **Sync:** no real system is connected. The sample holds the new rows back.
 - **Tests:** the sample morning was decided by hand before the code and is a test.
-- **Assumption:** an open deal is checked first, then the person, the fit, tickets and quiet days.
+- **Order of checks:** open deal, unpaid invoice, person, fit, tickets, quiet days.
 - **Left out:** real email, connectors, sign-in, and reply tracking: the sample has no outcomes.
 - **Main choice:** try each way the doubts could turn out. A match score with a cut-off is simpler, but it asks about harmless doubts and hides costly ones.
 - **At ten times the size:** keep the desk in a database, and decide again only for companies that changed.

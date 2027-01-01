@@ -4,9 +4,8 @@ import { Data } from "./Data";
 import { Detail } from "./Detail";
 import { Log } from "./Log";
 import type { Sample, TableName, View, Workspace } from "./types";
-import { age, BUTTON, clock, doubts, GROUPS, inOrder, next, PLAY } from "./view";
+import { age, BUTTON, clock, doubts, GROUPS, headline, inOrder, messageHash, next, place, PLAY, type Tab } from "./view";
 
-type Tab = "queue" | "data" | "log";
 export interface Notice { kind: "good" | "bad"; text: string; problems?: string[] }
 const TABS: { id: Tab; label: string }[] = [
   { id: "queue", label: "This morning" }, { id: "data", label: "Data and rules" }, { id: "log", label: "Log" },
@@ -16,8 +15,8 @@ export function App() {
   const [view, setView] = useState<View | null>(null);
   const [ws, setWs] = useState<Workspace | null>(null);
   const [columns, setColumns] = useState<Record<TableName, string[]> | null>(null);
-  const [open, setOpen] = useState("");
-  const [tab, setTab] = useState<Tab>("queue");
+  const [open, setOpen] = useState(() => place(location.hash).message);
+  const [tab, setTab] = useState<Tab>(() => place(location.hash).tab);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [busy, setBusy] = useState(false);
   const running = useRef(false);
@@ -64,6 +63,23 @@ export function App() {
   }, [show]);
 
   useEffect(() => {
+    const moved = () => {
+      const to = place(location.hash);
+      setTab(to.tab);
+      if (to.message) setOpen(to.message);
+      setNotice(null);
+    };
+    window.addEventListener("hashchange", moved);
+    return () => window.removeEventListener("hashchange", moved);
+  }, []);
+
+  /** Changes the screen and leaves a step for the browser's Back button. */
+  const go = (hash: string) => {
+    if (hash !== location.hash) history.pushState(null, "", hash || location.pathname);
+    setTab(place(hash).tab);
+  };
+
+  useEffect(() => {
     void run(start);
     return onOtherTab(() => void run(start));
   }, [run, start]);
@@ -79,7 +95,7 @@ export function App() {
     setColumns(sample.columns);
     setOpen("");
     show(sample.workspace, sample.view);
-    setTab("queue");
+    go("");
     setNotice({ kind: "good", text: "The sample morning is back." });
   });
 
@@ -91,7 +107,7 @@ export function App() {
   const choose = (id: string) => {
     setOpen(id);
     setNotice(null);
-    setTab("queue");
+    go(messageHash(id));
     reveal();
   };
 
@@ -105,7 +121,7 @@ export function App() {
     );
   }
   const step = next(view);
-  const message = view.messages.find((m) => m.id === open);
+  const message = view.messages.find((m) => m.id === open) ?? inOrder(view)[0];
   return (
     <>
       <header>
@@ -114,7 +130,7 @@ export function App() {
           <nav aria-label="Screens">
             {TABS.map((t) => (
               <button key={t.id} className="tab" aria-current={tab === t.id ? "page" : undefined}
-                onClick={() => { setTab(t.id); setNotice(null); }}>{t.label}</button>
+                onClick={() => { go(t.id === "queue" ? "" : `#${t.id}`); setNotice(null); }}>{t.label}</button>
             ))}
           </nav>
           <button className="quiet" onClick={() => void reset()} disabled={busy}>Reset sample data</button>
@@ -125,25 +141,26 @@ export function App() {
           <>
             <section className="lead">
               <p className="clock">{clock(view.now)}</p>
-              <h1>{view.messages.length} agent messages want to go out. {view.counts.send ? `${view.counts.send} may go as things stand.` : "None may go as things stand."}</h1>
+              <h1>{headline(view)}</h1>
               <p>
-                Each agent sees only its own system. This desk checks every message against CRM, billing, product usage,
-                support and the people list. Where two records may or may not be one company, it works out the answer both
-                ways and asks you only when they differ.
+                For revenue teams whose AI agents write to customers. Each agent sees only its own system, so this desk checks
+                each message against CRM, billing, product usage, support and the people list before it goes. Are two records
+                one company? It works out the result both ways and asks you only when the results differ.
               </p>
               <p className="doubts">{doubts(view)}</p>
             </section>
             {step && (
               <p className="next">
                 <span><b>Next:</b> {step.text}</span>
-                {step.message && step.message !== open && <button onClick={() => choose(step.message)}>Show it</button>}
+                {step.feed && <button className="main" onClick={() => void act({ do: "sync", feed: step.feed })} disabled={busy}>{BUTTON.sync(view.feeds.find((f) => f.name === step.feed)!.label)}</button>}
+                {!step.feed && step.message && <button className={step.message === message?.id ? "far" : undefined} onClick={() => choose(step.message)}>Show it</button>}
               </p>
             )}
             <ul className="feeds" aria-label="Age of each feed">
               {view.feeds.map((f) => (
                 <li key={f.name} className={f.late ? "late" : ""}>
                   {f.label}: {age(f.age_hours)} old{f.late ? `, limit ${age(f.limit_hours)}` : ""}
-                  {f.late && <button onClick={() => void act({ do: "sync", feed: f.name })} disabled={busy}>{BUTTON.sync(f.label)}</button>}
+                  {f.late && f.name !== step?.feed && <button onClick={() => void act({ do: "sync", feed: f.name })} disabled={busy}>{BUTTON.sync(f.label)}</button>}
                 </li>
               ))}
             </ul>
@@ -151,7 +168,7 @@ export function App() {
         )}
         {notice && (
           <div className={`notice ${notice.kind}`} role={notice.kind === "bad" ? "alert" : "status"}>
-            <p>{notice.text} <button className="close" onClick={() => setNotice(null)}>Close</button></p>
+            <div className="said"><p>{notice.text}</p><button className="close" onClick={() => setNotice(null)}>Close</button></div>
             {!!notice.problems?.length && <ul>{notice.problems.map((p) => <li key={p}>{p}</li>)}</ul>}
           </div>
         )}
@@ -164,7 +181,7 @@ export function App() {
                   <div key={g.status}>
                     <h2 className={g.status}>{g.title} <span>{rows.length}</span></h2>
                     {rows.map((m) => (
-                      <button key={m.id} className="row" aria-pressed={m.id === open} onClick={() => choose(m.id)}>
+                      <button key={m.id} className="row" aria-pressed={m.id === message?.id} onClick={() => choose(m.id)}>
                         <b>{m.company}</b>
                         <span className="wants">{m.agent}: {PLAY[m.play]}</span>
                         <span className="why">{m.why}</span>
@@ -182,7 +199,7 @@ export function App() {
           </div>
         )}
         {tab === "data" && <Data ws={ws} columns={columns} busy={busy} run={run} say={setNotice}
-          use={(w, v) => { setOpen(""); show(w, v); }} done={() => setTab("queue")} />}
+          use={(w, v) => { setOpen(""); show(w, v); }} done={() => go("")} />}
         {tab === "log" && <Log ws={ws} view={view} busy={busy} act={act} />}
         <footer>Invented companies and people. No email leaves this page: Approve and send writes to the log. The desk is kept in this browser.</footer>
       </main>

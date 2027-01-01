@@ -2,7 +2,7 @@ import { useState } from "react";
 import { post, Problem } from "./api";
 import type { Notice } from "./App";
 import type { Draft, Message, Outcome, RecordRow, Sent, View, Workspace } from "./types";
-import { age, BUTTON, outcome, PLAY, title } from "./view";
+import { age, author, BUTTON, outcome, PLAY, title } from "./view";
 
 interface Props {
   m: Message; view: View; busy: boolean; workspace: () => Workspace; act: (a: object) => Promise<void>;
@@ -26,7 +26,7 @@ function Records({ rows, caption }: { rows: RecordRow[]; caption: string }) {
               <td>{r.label}</td>
               <td>{r.name}<small>{r.system === "people" ? r.id : [r.id, r.domain].filter(Boolean).join(", ")}</small></td>
               <td>{r.says}</td>
-              {r.joined && <td>{r.joined}</td>}
+              {r.joined && <td className="joined">{r.joined}</td>}
             </tr>
           ))}
         </tbody>
@@ -120,17 +120,17 @@ export function Detail({ m, view, busy, workspace, act, run, show, say }: Props)
         <div className="draft">
           <label htmlFor="text">Message to {m.person}</label>
           <textarea id="text" rows={9} maxLength={4000} value={text} onChange={(e) => { setText(e.target.value); setFaults(null); }} />
-          <p className="by"><b>{source?.by === "model" ? "Model text." : "Template text."}</b> {source ? source.note : "Written by fixed code from the records, no model."}</p>
+          <p className="by"><b>{author(text, source?.text ?? m.draft, source?.by ?? "template")}</b> {source ? source.note : "The template is fixed code filled from the records, no model."}</p>
           {!!source?.refused.length && <ul className="faults">{source.refused.map((f) => <li key={f}>{f}</li>)}</ul>}
           <div className="buttons">
-            <button disabled={busy} onClick={() => void write()}>{busy ? "Working" : "Write with AI"}</button>
+            <button disabled={busy} onClick={() => void write()}>Write with AI</button>
             <button disabled={busy} onClick={() => { const t = text + FALSE_CLAIM; setText(t); void check(t); }}>Add a false claim</button>
             <button disabled={busy} onClick={() => void check(text)}>Check text</button>
             <button disabled={busy || text === m.draft} onClick={() => { setText(m.draft); setFaults(null); setSource(null); }}>Back to template</button>
           </div>
           {faults && (faults.length
             ? <ul className="faults" role="alert">{faults.map((f) => <li key={f}>{f}</li>)}</ul>
-            : <p className="fine" role="status">The check found nothing that is not on file.</p>)}
+            : <p className="fine" role="status">The check found no fault. Read it yourself too: a false sentence in plain words can pass.</p>)}
           <div className="buttons send">
             <label htmlFor="news">Before it leaves</label>
             <select id="news" value={news} onChange={(e) => setNews(e.target.value)}>

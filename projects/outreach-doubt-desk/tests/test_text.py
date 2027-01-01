@@ -43,10 +43,17 @@ def test_a_text_with_facts_on_file_passes():
     ("See www.offer.example for more.", "link"),
     ("You store ４４ TB.", "44 TB"),
     ("You would sa\u200bve.", "hidden"),
+    ("Your peers at Birch do this too.", "Birch"),
+    ("Your peers at Globex do this too.", "Globex"),
 ])
 def test_a_text_with_anything_else_is_refused(bad, says):
     found = draft.faults(GOOD + " " + bad, facts())
     assert any(says.lower() in f.lower() for f in found), found
+
+
+def test_ordinary_capitals_are_no_names():
+    fine = "\n\nWould Tuesday suit you? I can also show your IT team how it works.\nKind regards"
+    assert draft.faults(GOOD + fine, facts()) == []
 
 
 def test_name_company_question_and_length_are_required():

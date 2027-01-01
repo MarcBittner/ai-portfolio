@@ -90,7 +90,7 @@ def fits(play: str, c: Company, rules, today: date) -> tuple[bool, str]:
     if not ahead:
         return False, "Billing holds no renewal date ahead of today."
     left = (ahead[0] - today).days
-    return left <= rules.renew_days, f"Renews {day(ahead[0])}, in {left} days. The renewal message starts at {rules.renew_days}."
+    return left <= rules.renew_days, f"Renews {day(ahead[0])}, in {left} days. A renewal message may go from {rules.renew_days} days before."
 
 
 def facts_for(play: str, c: Company, today: date) -> dict:
@@ -254,7 +254,7 @@ class Desk:
             for m in msgs:
                 got = self.weigh(m, [w[m["id"]] for w in worlds], unknowns, nd)
                 own = self.node[m["id"]].group
-                got["not_asked"] = [(d.b if d.groups[0] == own else d.a).name for d in doubts
+                got["not_asked"] = [self.label(d, d.b if d.groups[0] == own else d.a) for d in doubts
                                     if own in d.groups and not any(d is x for x in got["matter"])]
                 answers[m["id"]] = got
                 for d in got.pop("matter"):
@@ -298,12 +298,15 @@ class Desk:
         return {"verdict": None, "status": "feed" if feeds else "ask", "why": why, "question": q, "settled": False,
                 "matter": doubts, "feeds": feeds, "open": len(matter)}
 
-    def question(self, d) -> dict:
+    @staticmethod
+    def label(d, r: Record) -> str:
+        """The name, and for two records of one name also what tells them apart."""
         twins = d.a.name.casefold() == d.b.name.casefold()
+        return f"{r.name} ({r.domain or 'no domain, ' + r.id})" if twins else r.name
 
+    def question(self, d) -> dict:
         def side(r):
-            name = f"{r.name} ({r.domain or 'no domain, ' + r.id})" if twins else r.name
-            return {"key": r.key, "name": name, "records": [self.show(x) for x in self.matching.groups[r.group]
+            return {"key": r.key, "name": self.label(d, r), "records": [self.show(x) for x in self.matching.groups[r.group]
                                                               if x.system not in ("messages", "sent")]}
         return {"kind": "match", "a": d.a.key, "b": d.b.key, "reason": d.reason, "left": side(d.a), "right": side(d.b)}
 
@@ -372,9 +375,7 @@ class Desk:
         return out
 
     def joined(self, r: Record, node: Record) -> str:
-        if r.joined and (r.domain == node.domain or r.joined.startswith("CRM")):
-            return r.joined
-        return "Your answer" if self.ws.answers else r.joined or "CRM id"
+        return "Your answer" if r.sure != node.sure else r.joined or "CRM id"
 
     def view(self) -> dict:
         answers, used = self.decide()

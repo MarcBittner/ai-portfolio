@@ -143,3 +143,18 @@ def test_two_companies_of_one_name_are_told_apart_by_domain():
 def test_a_blank_approved_line_is_ignored():
     ws = desk(people=[person()], messages=[message()], rules={"claims": ["", "  ", "You can restore one file."]})
     assert "You can restore one file." in one(ws)["draft"]
+
+
+def test_only_records_joined_by_an_answer_say_so():
+    crm = [{"id": "C-1", "name": "Alder Foods", "domain": "alder.example"}]
+    ws = desk(people=[person()], crm=crm, messages=[message()], support=[ticket(domain="alder-pay.example")],
+              billing=[plan("Alder Foods Ltd", "alder-pay.example", crm_id="C-1"), plan(**TWIN, id="B-2")])
+    m = one({**ws, "answers": [{"a": "crm:C-1", "b": "billing:B-2", "same": True}]})
+    how = {r["id"]: r["joined"] for r in m["records"]}
+    assert how["B-2"] == "Your answer"
+    assert how["T-1"] == "Domain alder-pay.example"
+
+
+def test_a_twin_of_the_same_name_is_shown_with_what_tells_it_apart():
+    m = one(desk(people=[person()], support=[ticket("P4", "closed", domain="")], messages=[message()]))
+    assert m["not_asked"] == ["Alder Foods (no domain, T-1)"]

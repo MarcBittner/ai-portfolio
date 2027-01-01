@@ -22,6 +22,7 @@ class Record:
     row: dict
     ref: str = ""
     group: int = 0
+    sure: int = 0  # the group before anybody answered a question
     joined: str = ""
 
     @property
@@ -111,6 +112,8 @@ def match(records: list[Record], answers: list) -> Matching:
             r.joined = f"CRM id {r.ref} and a similar name"
         else:
             weak.append((i, j))
+    for i, r in enumerate(records):
+        r.sure = u.find(i)
     for a in answers:
         if a.same and a.a in at and a.b in at:
             u.join(at[a.a], at[a.b])

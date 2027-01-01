@@ -16,6 +16,7 @@ PRIVATE = ("pricing page", "your visit", "you visited", "saw you", "saw that you
            "outage", "invoice", "overdue", "unpaid", "crm", "lead score")
 PROMISES = ("free", "discount", "guarantee", "guaranteed", "refund", "unlimited", "best", "fastest", "cheapest", "leading",
             "no risk", "never", "always", "save money", "credit")
+CAPITALS = {"i", "tb", "it", "ai", "ok", "hi", "hello", "dear", "monday", "tuesday", "wednesday", "thursday", "friday", *MONTHS}
 UNITS = r"(?:gb|mb|pb|kb|eur|usd|euros?|dollars?|days?|weeks?|months?|years?|hours?|minutes?|seconds?|x|times)\b"
 LINK = r"https?:|www\.|\b[a-z0-9-]+\.(?:com|io|net|org|ai|dev|co|example)\b"
 SYSTEM = """You write one short email for a company that sells cloud backup. Use only the facts given.
@@ -62,6 +63,7 @@ def faults(raw: str, m: dict) -> list[str]:
     text = unicodedata.normalize("NFKC", raw)
     if any(unicodedata.category(c) in ("Cf", "Cc", "Co", "Cs") and c not in "\n\r\t" for c in text):
         out.append("It holds hidden characters.")
+    lines = "\n".join(" ".join(line.split()) for line in text.splitlines())
     flat = " ".join(text.split())
     words = len(flat.split())
     if not 15 <= words <= 120:
@@ -71,15 +73,21 @@ def faults(raw: str, m: dict) -> list[str]:
     if not has(m["company"], flat.casefold()):
         out.append(f"It does not name {m['company']}.")
     if "?" not in flat:
-        out.append("It does not end in a question the reader can answer.")
+        out.append("It asks the reader no question.")
     for known in [*m["claims"], m["company"], m["first"]]:
         known = " ".join(unicodedata.normalize("NFKC", known).split())
         if known:
             flat = re.sub(rf"(?<!\w){re.escape(known)}(?!\w)", " # ", flat, flags=re.IGNORECASE)
+            lines = re.sub(rf"(?<!\w){re.escape(known)}(?!\w)", " # ", lines, flags=re.IGNORECASE)
     low = flat.casefold()
     for name in m["others"]:
         if has(name, low):
             out.append(f"It names {name}, which is not the reader or the reader's company.")
+    named = {w for name in m["others"] if has(name, low) for w in name.split()}  # reported above
+    # A capital inside a sentence is a name. At the start of a line or sentence nobody can tell.
+    for word in dict.fromkeys(re.findall(r"(?<=[\w,;#)] )[^\W\d_a-z][\w-]*", lines)):
+        if word[0].isupper() and word.casefold() not in CAPITALS and word not in named:
+            out.append(f'The name "{word}" is not on file.')
     for phrase in PRIVATE:
         if has(phrase, low):
             out.append(f'"{phrase}" is for us, not for the customer.')
@@ -175,7 +183,7 @@ def write(m: dict, ask=None) -> dict:
             return {**fallback, "tries": n, "note": "The model did not answer, so this is the fixed template."}
         if not wrong:
             return {"by": "model", "text": text, "refused": [], "tries": n,
-                    "note": "Written by a model. Code checked names, numbers, dates and barred words."}
+                    "note": "Written by a model. Code found no fault in names, numbers, dates and barred words."}
         talk += [{"role": "assistant", "content": text[:2000]},
                  {"role": "user", "content": "Refused: " + " ".join(wrong) + " Write it again."}]
     return {**fallback, "tries": TRIES, "refused": wrong,

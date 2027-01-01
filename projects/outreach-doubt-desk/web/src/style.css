@@ -22,13 +22,15 @@ button.main { background: var(--navy); border-color: var(--navy); color: #fff; f
 .clock { color: var(--soft); margin: 0; }
 .doubts { font-weight: 600; }
 .next { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; background: var(--sun); border: 1px solid #ecd49a; border-radius: 5px; padding: 7px 12px; }
+.far { display: none; } /* already open beside the list; on a phone it is below the list */
 .feeds { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; color: var(--soft); font-size: 14px; }
 .feeds .late { color: var(--stop); font-weight: 600; }
 .feeds button { margin-left: 8px; }
 .notice { border-left: 5px solid var(--go); background: #fff; padding: 9px 12px; margin: 0 0 12px; position: sticky; top: 6px; z-index: 2; box-shadow: 0 2px 10px #17242e33; }
 .notice.bad { border-color: var(--stop); }
 .notice p, .notice ul { margin: 0; }
-.close { float: right; min-height: 0; padding: 1px 9px; margin-left: 10px; }
+.said { display: flex; gap: 12px; align-items: flex-start; } .said p { flex: 1; }
+.close { min-height: 32px; padding: 2px 9px; }
 .unasked { color: var(--soft); }
 .desk { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; align-items: start; }
 .queue h2 { font-size: 14px; margin: 12px 0 4px; }
@@ -76,10 +78,14 @@ footer { color: var(--soft); font-size: 13px; margin-top: 24px; }
 @media (max-width: 959px) {
   .desk { grid-template-columns: minmax(0, 1fr); } .detail { scroll-margin-top: 130px; }
   main { padding: 12px 14px 28px; } .bar { padding: 8px 14px; }
-  button { min-height: 42px; }
+  button { min-height: 42px; } .far { display: block; }
 }
 @media (max-width: 560px) {
   h1 { font-size: 21px; } .detail { padding: 12px; } .ways { grid-template-columns: 1fr; }
   .row { grid-template-columns: minmax(0, 1fr); } .tab { padding: 6px 9px; } nav { gap: 0; }
-  .rules label { flex-basis: 100%; } .scroll table { min-width: 520px; }
+  .rules label { flex-basis: 100%; } .bar { gap: 6px; } .bar strong { flex: 1; } nav { order: 1; flex-basis: 100%; }
+  .scroll thead { display: none; } .scroll table, .scroll tbody, .scroll tr, .scroll td { display: block; }
+  .scroll tr { border-top: 1px solid var(--line); padding: 6px 0; } .scroll td { border: 0; padding: 0; }
+  .scroll td:first-child { color: var(--soft); font-size: 13px; } .scroll caption { display: block; }
+  .scroll .joined { color: var(--soft); } .scroll .joined::before { content: "Joined by: "; }
 }
