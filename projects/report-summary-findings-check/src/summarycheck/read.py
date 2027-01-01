@@ -9,6 +9,7 @@ from http.client import HTTPException
 from pathlib import Path
 
 DATA = Path(__file__).parent / "data"
+log = logging.getLogger(__name__)
 FINDINGS = ["fracture", "nodule", "mass", "cyst", "stone", "effusion", "pneumothorax", "consolidation", "atelectasis", "embolism", "thrombosis", "haemorrhage", "infarct", "aneurysm", "dissection", "free_gas", "obstruction", "appendicitis", "tear", "swelling", "enlargement", "degeneration", "hernia", "normal", "abnormality", "other"]
 ORGANS = ["lung", "pleura", "heart", "pulmonary_artery", "aorta", "lymph_node", "rib", "liver", "gallbladder", "spleen", "pancreas", "kidney", "ureter", "bladder", "appendix", "bowel", "belly", "uterus", "ovary", "thyroid", "brain", "skull", "spine", "neck", "shoulder", "wrist", "hip", "knee", "ankle", "leg_vein", "soft_tissue", "other", "unknown"]
 SIDE_WORDS = {"left": r"\b(left|both|either|bilateral)", "right": r"\b(right|both|either|bilateral)",
@@ -69,7 +70,7 @@ def read_sentence(sentence, recorded):
             if items is not None:
                 return items, "live"
         except (OSError, HTTPException, ValueError, KeyError, IndexError, TypeError) as error:
-            logging.warning("model call failed, plain rules used: %s", type(error).__name__)
+            log.warning("model call failed, plain rules used: %s", type(error).__name__)
     return rules_read(sentence), "rules"
 
 
