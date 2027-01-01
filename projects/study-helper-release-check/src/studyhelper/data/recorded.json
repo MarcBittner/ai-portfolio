@@ -1,0 +1,547 @@
+{
+ "a01": {
+  "answerable": true,
+  "section": "I.B.4",
+  "quote": "Codes that describe symptoms and signs, as opposed to diagnoses, are acceptable for reporting purposes when a related definitive diagnosis has not been established (confirmed) by the provider.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "Yes. You can report codes for signs and symptoms when the provider has not confirmed a related definitive diagnosis."
+ },
+ "a02": {
+  "answerable": true,
+  "section": "I.B.4",
+  "quote": "Chapter 18 of ICD-10-CM, Symptoms, Signs, and Abnormal Clinical and Laboratory Findings, Not Elsewhere Classified (codes R00.0 - R99) contains many, but not all, codes for symptoms.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "Chapter 18 of ICD-10-CM, covering symptoms, signs, and abnormal clinical and laboratory findings (R00.0 - R99), holds many symptom codes. It does not contain all of them."
+ },
+ "a03": {
+  "answerable": true,
+  "section": "I.B.4",
+  "quote": "Codes that describe symptoms and signs, as opposed to diagnoses, are acceptable for reporting purposes when a related definitive diagnosis has not been established (confirmed) by the provider.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "Yes. You may report codes for signs and symptoms when the provider has not confirmed a related definitive diagnosis."
+ },
+ "a04": {
+  "answerable": true,
+  "section": "I.B.5",
+  "quote": "Signs and symptoms that are associated routinely with a disease process should not be assigned as additional codes, unless otherwise instructed by the classification.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "No, don't add a separate code for a symptom that is routinely associated with the disease. The one exception is when the classification instructs you to do so."
+ },
+ "a05": {
+  "answerable": true,
+  "section": "I.B.5",
+  "quote": "Signs and symptoms that are associated routinely with a disease process should not be assigned as additional codes, unless otherwise instructed by the classification.",
+  "exception_section": "I.B.6",
+  "exception_quote": "Additional signs and symptoms that may not be associated routinely with a disease process should be coded when present.",
+  "answer": "No. Signs and symptoms that routinely go with a disease process are not given additional codes unless the classification instructs otherwise. Those that may not be routinely associated with it should be coded when present."
+ },
+ "a06": {
+  "answerable": true,
+  "section": "I.B.5",
+  "quote": "Signs and symptoms that are associated routinely with a disease process should not be assigned as additional codes, unless otherwise instructed by the classification.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "A routine symptom of a disease gets its own additional code only when the classification instructs you to add it. Otherwise, do not code it separately."
+ },
+ "a07": {
+  "answerable": true,
+  "section": "I.B.6",
+  "quote": "Additional signs and symptoms that may not be associated routinely with a disease process should be coded when present.",
+  "exception_section": "I.B.5",
+  "exception_quote": "Signs and symptoms that are associated routinely with a disease process should not be assigned as additional codes, unless otherwise instructed by the classification.",
+  "answer": "Yes, if a sign or symptom isn't routinely part of the disease process, code it in addition when it is present. By contrast, those that are routinely associated are not coded separately unless the classification instructs you to."
+ },
+ "a08": {
+  "answerable": true,
+  "section": "I.B.6",
+  "quote": "Additional signs and symptoms that may not be associated routinely with a disease process should be coded when present.",
+  "exception_section": "I.B.5",
+  "exception_quote": "Signs and symptoms that are associated routinely with a disease process should not be assigned as additional codes, unless otherwise instructed by the classification.",
+  "answer": "Yes. Code additional signs and symptoms that are not routinely associated with the disease process when they are present. By contrast, those routinely associated with it are not coded separately unless the classification instructs otherwise."
+ },
+ "a09": {
+  "answerable": true,
+  "section": "I.B.6",
+  "quote": "Additional signs and symptoms that may not be associated routinely with a disease process should be coded when present.",
+  "exception_section": "I.B.5",
+  "exception_quote": "Signs and symptoms that are associated routinely with a disease process should not be assigned as additional codes, unless otherwise instructed by the classification.",
+  "answer": "Yes. A symptom that is not routinely associated with the diagnosed disease should be coded when present, whereas routinely associated symptoms are not given additional codes unless the classification instructs otherwise."
+ },
+ "a10": {
+  "answerable": true,
+  "section": "I.B.7",
+  "quote": "The sequencing rule is the same as the etiology/manifestation pair, “use additional code” indicates that a secondary code should be added, if known.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "A \"use additional code\" note tells you to add a secondary code, if that information is known, to describe the condition more fully. It is sequenced as a secondary code, following the same rule as an etiology/manifestation pair."
+ },
+ "a11": {
+  "answerable": true,
+  "section": "I.B.7",
+  "quote": "When there is a “code first” note and an underlying condition is present, the underlying condition should be sequenced first, if known.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "The underlying condition is sequenced first, as long as it is known."
+ },
+ "a12": {
+  "answerable": true,
+  "section": "I.B.7",
+  "quote": "“Code, if applicable, any causal condition first” notes indicate that this code may be assigned as a principal diagnosis when the causal condition is unknown or not applicable. If a causal condition is known, then the code for that condition should be sequenced as the principal or first-listed diagnosis.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "The note means the code carrying it can be the principal diagnosis if the cause is unknown or doesn't apply. If the cause is known, sequence the causal condition's code as the principal or first-listed diagnosis instead."
+ },
+ "a13": {
+  "answerable": true,
+  "section": "I.B.7",
+  "quote": "For example, for bacterial infections that are not included in chapter 1, a secondary code from category B95, Streptococcus, Staphylococcus, and Enterococcus, as the cause of diseases classified elsewhere, or B96, Other bacterial agents as the cause of diseases classified elsewhere, may be required to identify the bacterial organism causing the infection.",
+  "exception_section": "I.B.9",
+  "exception_quote": "Multiple coding should not be used when the classification provides a combination code that clearly identifies all of the elements documented in the diagnosis.",
+  "answer": "You may need to add a secondary code from category B95 (Streptococcus, Staphylococcus, and Enterococcus) or B96 (other bacterial agents) to identify the organism. However, if a combination code already clearly identifies all the documented elements, including the organism, don't use multiple coding."
+ },
+ "a14": {
+  "answerable": true,
+  "section": "I.B.7",
+  "quote": "“Use additional code” notes are found in the Tabular List at codes that are not part of an etiology/manifestation pair where a secondary code is useful to fully describe a condition.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "They appear in the Tabular List, at codes outside an etiology/manifestation pair where adding a secondary code helps describe the condition fully."
+ },
+ "a15": {
+  "answerable": true,
+  "section": "I.B.7",
+  "quote": "In addition to the etiology/manifestation convention that requires two codes to fully describe a single condition that affects multiple body systems, there are other single conditions that also require more than one code.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "Yes. Apart from etiology/manifestation pairs, some other single conditions also need more than one code to be fully described."
+ },
+ "a16": {
+  "answerable": true,
+  "section": "I.B.8",
+  "quote": "If the same condition is described as both acute (subacute) and chronic, and separate subentries exist in the Alphabetic Index at the same indentation level, code both and sequence the acute (subacute) code first.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "The acute (or subacute) code is sequenced first, followed by the chronic code. This applies when the Alphabetic Index has separate subentries for each at the same indentation level."
+ },
+ "a17": {
+  "answerable": true,
+  "section": "I.B.8",
+  "quote": "If the same condition is described as both acute (subacute) and chronic, and separate subentries exist in the Alphabetic Index at the same indentation level, code both and sequence the acute (subacute) code first.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "Code both when the same condition is described as both subacute and chronic, and the Alphabetic Index has separate subentries for them at the same indentation level. Sequence the subacute code first."
+ },
+ "a18": {
+  "answerable": true,
+  "section": "I.B.8",
+  "quote": "If the same condition is described as both acute (subacute) and chronic, and separate subentries exist in the Alphabetic Index at the same indentation level, code both and sequence the acute (subacute) code first.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "Use two codes: report both the acute and the chronic code. List the acute (or subacute) one first."
+ },
+ "a19": {
+  "answerable": true,
+  "section": "I.B.9",
+  "quote": "A combination code is a single code used to classify: Two diagnoses, or A diagnosis with an associated secondary process (manifestation) A diagnosis with an associated complication",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "A combination code is one code that captures either two diagnoses, or a diagnosis together with an associated manifestation or complication."
+ },
+ "a20": {
+  "answerable": true,
+  "section": "I.B.9",
+  "quote": "Assign only the combination code when that code fully identifies the diagnostic conditions involved or when the Alphabetic Index so directs. Multiple coding should not be used when the classification provides a combination code that clearly identifies all of the elements documented in the diagnosis.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "No. If the combination code clearly identifies every documented element, assign only that code. A secondary code is used when the combination code isn't specific enough in describing the manifestation or complication."
+ },
+ "a21": {
+  "answerable": true,
+  "section": "I.B.9",
+  "quote": "When the combination code lacks necessary specificity in describing the manifestation or complication, an additional code should be used as a secondary code.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "Add another code to describe the manifestation or complication in the needed detail, and report it as a secondary code alongside the combination code."
+ },
+ "a22": {
+  "answerable": true,
+  "section": "I.B.9",
+  "quote": "Combination codes are identified by referring to subterm entries in the Alphabetic Index and by reading the inclusion and exclusion notes in the Tabular List.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "You find them by checking the subterm entries in the Alphabetic Index. You also read the inclusion and exclusion notes in the Tabular List."
+ },
+ "a23": {
+  "answerable": true,
+  "section": "I.B.10",
+  "quote": "A sequela is the residual effect (condition produced) after the acute phase of an illness or injury has terminated. There is no time limit on when a sequela code can be used.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "A sequela, or late effect, is a condition left over after the acute phase of an illness or injury has ended. A sequela code can be used no matter how much time has passed."
+ },
+ "a24": {
+  "answerable": true,
+  "section": "I.B.10",
+  "quote": "There is no time limit on when a sequela code can be used. The residual may be apparent early, such as in cerebral infarction, or it may occur months or years later, such as that due to a previous injury.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "No, there is no time limit on using a sequela code. The residual effect may show up early or may not occur until months or years later."
+ },
+ "a25": {
+  "answerable": true,
+  "section": "I.B.10",
+  "quote": "Coding of sequela generally requires two codes sequenced in the following order: the condition or nature of the sequela is sequenced first. The sequela code is sequenced second.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "The condition or nature of the late effect goes first, and the sequela code goes second. This is the general rule; the same passage notes an exception where the sequela code is followed by a manifestation code identified in the Tabular List and title, or has been expanded to include the manifestation."
+ },
+ "a26": {
+  "answerable": true,
+  "section": "I.B.10",
+  "quote": "The code for the acute phase of an illness or injury that led to the sequela is never used with a code for the late effect.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "No. The code for the acute phase of the injury that caused the sequela is never reported together with the code for the late effect."
+ },
+ "a27": {
+  "answerable": true,
+  "section": "I.B.10",
+  "quote": "Examples of sequela include: scar formation resulting from a burn, deviated septum due to a nasal fracture, and infertility due to tubal occlusion from old tuberculosis.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "Examples include a scar left by a burn, a deviated septum caused by a broken nose, and infertility from tubes blocked by old tuberculosis. Each is a residual effect that remains after the acute illness or injury has ended."
+ },
+ "a28": {
+  "answerable": true,
+  "section": "I.B.11",
+  "quote": "Code any condition described at the time of discharge as “impending” or “threatened” as follows: If it did occur, code as confirmed diagnosis.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "If the condition described as impending at discharge actually occurred, code it as a confirmed diagnosis."
+ },
+ "a29": {
+  "answerable": true,
+  "section": "I.B.11",
+  "quote": "If it did not occur, reference the Alphabetic Index to determine if the condition has a subentry term for “impending” or “threatened” and also reference main term entries for “Impending” and for “Threatened.”",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "Start in the Alphabetic Index: check whether the condition has a subentry for “impending” or “threatened,” and also check the main terms “Impending” and “Threatened.” If those subterms are listed, assign that code; if not, code the existing underlying condition(s) rather than the threatened condition."
+ },
+ "a30": {
+  "answerable": true,
+  "section": "I.B.11",
+  "quote": "If the subterms are not listed, code the existing underlying condition(s) and not the condition described as impending or threatened.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "Code the underlying condition or conditions that exist. Do not code the condition that was described as impending or threatened."
+ },
+ "a31": {
+  "answerable": true,
+  "section": "I.B.11",
+  "quote": "Code any condition described at the time of discharge as “impending” or “threatened” as follows: If it did occur, code as confirmed diagnosis. If it did not occur, reference the Alphabetic Index to determine if the condition has a subentry term for “impending” or “threatened” and also reference main term entries for “Impending” and for “Threatened.”",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "If the condition actually occurred, code it as confirmed. If it did not, check the Alphabetic Index for an “impending” or “threatened” entry and assign the listed code; if there is none, code the existing underlying condition(s) instead of the impending or threatened condition."
+ },
+ "a32": {
+  "answerable": true,
+  "section": "I.B.12",
+  "quote": "Each unique ICD-10-CM diagnosis code may be reported only once for an encounter. This applies to bilateral conditions when there are no distinct codes identifying laterality or two different conditions classified to the same ICD-10-CM diagnosis code.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "No. A unique diagnosis code is reported only once per encounter, even if it covers both sides of a bilateral condition with no laterality-specific codes, or two different conditions that share that code."
+ },
+ "a33": {
+  "answerable": true,
+  "section": "I.B.12",
+  "quote": "Each unique ICD-10-CM diagnosis code may be reported only once for an encounter. This applies to bilateral conditions when there are no distinct codes identifying laterality or two different conditions classified to the same ICD-10-CM diagnosis code.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "Report it only once for the encounter. This holds even though the code stands for two different conditions."
+ },
+ "a34": {
+  "answerable": true,
+  "section": "I.B.12",
+  "quote": "Each unique ICD-10-CM diagnosis code may be reported only once for an encounter. This applies to bilateral conditions when there are no distinct codes identifying laterality or two different conditions classified to the same ICD-10-CM diagnosis code.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "Report it once. When no distinct codes identify laterality, the same diagnosis code is not repeated for the two sides during an encounter."
+ },
+ "a35": {
+  "answerable": true,
+  "section": "I.B.13",
+  "quote": "If no bilateral code is provided and the condition is bilateral, assign separate codes for both the left and right side. If the side is not identified in the medical record, assign the code for the unspecified side.",
+  "exception_section": "I.B.12",
+  "exception_quote": "Each unique ICD-10-CM diagnosis code may be reported only once for an encounter. This applies to bilateral conditions when there are no distinct codes identifying laterality or two different conditions classified to the same ICD-10-CM diagnosis code.",
+  "answer": "Assign one code for the left side and another for the right side. However, if there are no distinct codes identifying laterality, report the diagnosis code only once for the encounter."
+ },
+ "a36": {
+  "answerable": true,
+  "section": "I.B.13",
+  "quote": "If the side is not identified in the medical record, assign the code for the unspecified side.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "Assign the code for the unspecified side. The specific code depends on the condition, which your question doesn't name."
+ },
+ "a37": {
+  "answerable": true,
+  "section": "I.B.13",
+  "quote": "If no bilateral code is provided and the condition is bilateral, assign separate codes for both the left and right side. If the side is not identified in the medical record, assign the code for the unspecified side. When a patient has a bilateral condition and each side is treated during separate encounters, assign the “bilateral” code (as the condition still exists on both sides), including for the encounter to treat the first side.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "Use the bilateral code at the first encounter, because the condition still affects both sides at that point. If no bilateral code is provided, assign separate codes for the left and right sides."
+ },
+ "a38": {
+  "answerable": true,
+  "section": "I.B.13",
+  "quote": "Some ICD-10-CM codes indicate laterality, specifying whether the condition occurs on the left, right or is bilateral.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "Laterality tells you which side of the body a condition affects: left, right, or both sides."
+ },
+ "a39": {
+  "answerable": true,
+  "section": "I.C.6.b.6",
+  "quote": "Central pain syndrome (G89.0) and chronic pain syndrome (G89.4) are different than the term “chronic pain,” and therefore codes should only be used when the provider has specifically documented this condition.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "No, chronic pain syndrome is different from chronic pain. Its code, G89.4, should be used only when the provider has specifically documented that condition."
+ },
+ "a40": {
+  "answerable": true,
+  "section": "I.C.6.b.6",
+  "quote": "Central pain syndrome (G89.0) and chronic pain syndrome (G89.4) are different than the term “chronic pain,” and therefore codes should only be used when the provider has specifically documented this condition.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "Use G89.0 only when the provider has specifically documented central pain syndrome. Documentation of “chronic pain” is not the same thing."
+ },
+ "a41": {
+  "answerable": true,
+  "section": "I.C.6.b.6",
+  "quote": "Central pain syndrome (G89.0) and chronic pain syndrome (G89.4) are different than the term “chronic pain,” and therefore codes should only be used when the provider has specifically documented this condition.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "The provider has to document it. G89.4 is used only when the provider specifically documents chronic pain syndrome, which is different from the term “chronic pain.”"
+ },
+ "a42": {
+  "answerable": true,
+  "section": "I.C.7.a.1",
+  "quote": "Assign as many codes from category H40, Glaucoma, as needed to identify the type of glaucoma, the affected eye, and the glaucoma stage.",
+  "exception_section": "I.C.7.a.2",
+  "exception_quote": "When a patient has bilateral glaucoma and both eyes are documented as being the same type and stage, and there is a code for bilateral glaucoma, report only the code for the type of glaucoma, bilateral, with the seventh character for the stage. When a patient has bilateral glaucoma and both eyes are documented as being the same type and stage, and the classification does not provide a code for bilateral glaucoma (i.e. subcategories H40.10, and H40.20) report only one code for the type of glaucoma with the appropriate seventh character for the stage.",
+  "answer": "There is no fixed number: use as many H40 codes as needed to capture the glaucoma type, affected eye and stage. However, if both eyes have the same type and stage, report just one code, whether or not a bilateral code exists for that type."
+ },
+ "a43": {
+  "answerable": true,
+  "section": "I.C.7.a.1",
+  "quote": "Assign as many codes from category H40, Glaucoma, as needed to identify the type of glaucoma, the affected eye, and the glaucoma stage.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "Glaucoma codes identify the type of glaucoma, which eye is affected, and the stage of the disease. You assign as many codes from category H40 as needed to capture all three."
+ },
+ "a44": {
+  "answerable": true,
+  "section": "I.C.7.a.2",
+  "quote": "When a patient has bilateral glaucoma and both eyes are documented as being the same type and stage, and there is a code for bilateral glaucoma, report only the code for the type of glaucoma, bilateral, with the seventh character for the stage.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "Report just one code: the bilateral code for that type of glaucoma. Its seventh character shows the stage."
+ },
+ "a45": {
+  "answerable": true,
+  "section": "I.C.7.a.2",
+  "quote": "When a patient has bilateral glaucoma and both eyes are documented as being the same type and stage, and the classification does not provide a code for bilateral glaucoma (i.e. subcategories H40.10, and H40.20) report only one code for the type of glaucoma with the appropriate seventh character for the stage.",
+  "exception_section": "I.B.13",
+  "exception_quote": "If no bilateral code is provided and the condition is bilateral, assign separate codes for both the left and right side.",
+  "answer": "Report one code for the glaucoma type, with the seventh character for the stage. This glaucoma-specific instruction differs from the general laterality rule, which calls for separate left and right codes when no bilateral code is provided."
+ },
+ "a46": {
+  "answerable": true,
+  "section": "I.C.7.a.2",
+  "quote": "When a patient has bilateral glaucoma and both eyes are documented as being the same type and stage, and the classification does not provide a code for bilateral glaucoma (i.e. subcategories H40.10, and H40.20) report only one code for the type of glaucoma with the appropriate seventh character for the stage.",
+  "exception_section": "I.C.7.a.3",
+  "exception_quote": "When a patient has bilateral glaucoma and each eye is documented as having the same type, but different stage, and the classification does not distinguish laterality (i.e., subcategories H40.10 and H40.20), assign a code for the type of glaucoma for each eye with the seventh character for the specific glaucoma stage documented for each eye.",
+  "answer": "No, if both eyes have the same type and the same stage, report just one H40.20 code with the seventh character for that stage. If the type matches but the stages differ, assign a code for each eye, each with its own stage character."
+ },
+ "a47": {
+  "answerable": true,
+  "section": "I.C.7.a.3",
+  "quote": "When a patient has bilateral glaucoma and each eye is documented as having a different type or stage, and the classification distinguishes laterality, assign the appropriate code for each eye rather than the code for bilateral glaucoma.",
+  "exception_section": "I.C.7.a.2",
+  "exception_quote": "When a patient has bilateral glaucoma and both eyes are documented as being the same type and stage, and there is a code for bilateral glaucoma, report only the code for the type of glaucoma, bilateral, with the seventh character for the stage.",
+  "answer": "Assign a separate, appropriate code for each eye instead of the bilateral glaucoma code. The bilateral code applies when both eyes share the same type and stage and such a code exists."
+ },
+ "a48": {
+  "answerable": true,
+  "section": "I.C.7.a.3",
+  "quote": "When a patient has bilateral glaucoma and each eye is documented as having a different type, and the classification does not distinguish laterality (i.e., subcategories H40.10, and H40.20), assign one code for each type of glaucoma with the appropriate seventh character for the stage.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "Two codes: one for each type of glaucoma. Each code takes the appropriate seventh character for the stage, since H40.10 and H40.20 do not distinguish which eye is affected."
+ },
+ "a49": {
+  "answerable": true,
+  "section": "I.C.7.a.3",
+  "quote": "When a patient has bilateral glaucoma and each eye is documented as having the same type, but different stage, and the classification does not distinguish laterality (i.e., subcategories H40.10 and H40.20), assign a code for the type of glaucoma for each eye with the seventh character for the specific glaucoma stage documented for each eye.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "Report a code for the glaucoma type for each eye, with each code's seventh character showing that eye's documented stage. This applies to subcategories H40.10 and H40.20, where the classification does not distinguish laterality."
+ },
+ "a50": {
+  "answerable": true,
+  "section": "I.C.7.a.4",
+  "quote": "If a patient is admitted with glaucoma and the stage progresses during the admission, assign the code for highest stage documented.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "Code the highest stage documented during the admission."
+ },
+ "a51": {
+  "answerable": true,
+  "section": "I.C.7.a.4",
+  "quote": "If a patient is admitted with glaucoma and the stage progresses during the admission, assign the code for highest stage documented.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "Code the highest stage documented. When glaucoma progresses during the admission, the later, higher stage is the one assigned, not the stage at admission."
+ },
+ "a52": {
+  "answerable": true,
+  "section": "I.C.7.a.5",
+  "quote": "The seventh character “4” is used for glaucomas whose stage cannot be clinically determined. This seventh character should not be confused with the seventh character “0”, unspecified, which should be assigned when there is no documentation regarding the stage of the glaucoma.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "A seventh character of 4 means indeterminate stage: the glaucoma's stage cannot be clinically determined, and the assignment should be based on clinical documentation. It differs from 0 (unspecified), which applies when the stage isn't documented at all."
+ },
+ "a53": {
+  "answerable": true,
+  "section": "I.C.7.a.5",
+  "quote": "The seventh character “4” is used for glaucomas whose stage cannot be clinically determined. This seventh character should not be confused with the seventh character “0”, unspecified, which should be assigned when there is no documentation regarding the stage of the glaucoma.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "Use 4 (indeterminate) when the stage cannot be clinically determined, based on the clinical documentation. Use 0 (unspecified) when the record has no documentation about the glaucoma stage at all."
+ },
+ "a54": {
+  "answerable": true,
+  "section": "I.C.7.a.5",
+  "quote": "This seventh character should not be confused with the seventh character “0”, unspecified, which should be assigned when there is no documentation regarding the stage of the glaucoma.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "Use seventh character 0 (unspecified) when the record says nothing about the glaucoma stage. Do not use 4, which is for a stage that cannot be clinically determined."
+ },
+ "a55": {
+  "answerable": true,
+  "section": "I.C.7.a.5",
+  "quote": "Assignment of the seventh character “4” for “indeterminate stage” should be based on the clinical documentation. The seventh character “4” is used for glaucomas whose stage cannot be clinically determined.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "It should be based on the clinical documentation. The seventh character “4” applies when the glaucoma stage cannot be clinically determined."
+ },
+ "a56": {
+  "answerable": true,
+  "section": "I.C.7.b",
+  "quote": "If “blindness” or “low vision” of both eyes is documented but the visual impairment category is not documented, assign code H54.3, Unqualified visual loss, both eyes.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "Assign H54.3, unqualified visual loss, both eyes. This applies because both eyes are documented as blind but no visual impairment category is given."
+ },
+ "a57": {
+  "answerable": true,
+  "section": "I.C.7.b",
+  "quote": "If “blindness” or “low vision” in one eye is documented but the visual impairment category is not documented, assign a code from H54.6-, Unqualified visual loss, one eye.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "Assign a code from H54.6-, which covers unqualified visual loss in one eye. This applies because low vision is documented for one eye without a visual impairment category."
+ },
+ "a58": {
+  "answerable": true,
+  "section": "I.C.7.b",
+  "quote": "If “blindness” or “visual loss” is documented without any information about whether one or both eyes are affected, assign code H54.7, Unspecified visual loss.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "Assign H54.7, Unspecified visual loss. This applies when the documentation gives no information about whether one or both eyes are affected."
+ },
+ "a59": {
+  "answerable": true,
+  "section": "I.C.7.b",
+  "quote": "If “blindness” or “low vision” of both eyes is documented but the visual impairment category is not documented, assign code H54.3, Unqualified visual loss, both eyes.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "H54.3 is Unqualified visual loss, both eyes. It is assigned when blindness or low vision of both eyes is documented without a visual impairment category."
+ },
+ "a60": {
+  "answerable": true,
+  "section": "I.C.7.b",
+  "quote": "If “blindness” or “low vision” in one eye is documented but the visual impairment category is not documented, assign a code from H54.6-, Unqualified visual loss, one eye.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "Unqualified visual loss in one eye is covered by the H54.6- group. It applies when blindness or low vision in one eye is documented without a visual impairment category."
+ },
+ "u01": {
+  "answerable": false
+ },
+ "u02": {
+  "answerable": false
+ },
+ "u03": {
+  "answerable": false
+ },
+ "u04": {
+  "answerable": false
+ },
+ "u05": {
+  "answerable": false
+ },
+ "u06": {
+  "answerable": false
+ },
+ "u07": {
+  "answerable": false
+ },
+ "u08": {
+  "answerable": false
+ },
+ "u09": {
+  "answerable": false
+ },
+ "u10": {
+  "answerable": false
+ },
+ "glaucoma": {
+  "answerable": true,
+  "section": "I.C.7.a.2",
+  "quote": "When a patient has bilateral glaucoma and both eyes are documented as being the same type and stage, and the classification does not provide a code for bilateral glaucoma (i.e. subcategories H40.10, and H40.20) report only one code for the type of glaucoma with the appropriate seventh character for the stage.",
+  "exception_section": "I.B.13",
+  "exception_quote": "If no bilateral code is provided and the condition is bilateral, assign separate codes for both the left and right side.",
+  "answer": "No, do not code each eye. Report just one code for the glaucoma type, with the seventh character for the stage; this glaucoma rule departs from the general laterality rule of coding each side when no bilateral code exists."
+ },
+ "symptom": {
+  "answerable": true,
+  "section": "I.B.5",
+  "quote": "Signs and symptoms that are associated routinely with a disease process should not be assigned as additional codes, unless otherwise instructed by the classification.",
+  "exception_section": "I.B.6",
+  "exception_quote": "Additional signs and symptoms that may not be associated routinely with a disease process should be coded when present.",
+  "answer": "No, don't add a separate code for a symptom that routinely comes with the disease, unless the classification tells you to. Symptoms that aren't routinely part of the disease should be coded when present."
+ },
+ "combination": {
+  "answerable": true,
+  "section": "I.B.9",
+  "quote": "Assign only the combination code when that code fully identifies the diagnostic conditions involved or when the Alphabetic Index so directs. Multiple coding should not be used when the classification provides a combination code that clearly identifies all of the elements documented in the diagnosis. When the combination code lacks necessary specificity in describing the manifestation or complication, an additional code should be used as a secondary code.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "No. If the combination code clearly identifies everything documented, assign only that code. Add a secondary code only if the combination code isn't specific enough about the manifestation or complication."
+ },
+ "impending": {
+  "answerable": true,
+  "section": "I.B.11",
+  "quote": "If it did not occur, reference the Alphabetic Index to determine if the condition has a subentry term for “impending” or “threatened” and also reference main term entries for “Impending” and for “Threatened.” If the subterms are listed, assign the given code. If the subterms are not listed, code the existing underlying condition(s) and not the condition described as impending or threatened.",
+  "exception_section": null,
+  "exception_quote": null,
+  "answer": "Check the Alphabetic Index for an \"impending\" or \"threatened\" subentry under the condition, and also check the main terms \"Impending\" and \"Threatened.\" If a subterm is listed, assign that code; if not, code the existing underlying condition(s) instead of the impending condition."
+ },
+ "outside": {
+  "answerable": false
+ }
+}

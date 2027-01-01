@@ -1,6 +1,6 @@
 from data import SET
 
-from studyhelper import answer, board, patient
+from studyhelper import answer, board, corpus, patient
 
 DEFAULTS = board.Limits()
 
@@ -27,9 +27,20 @@ def test_right_answers_are_counted_from_the_run():
 
 def test_patient_counts_are_counted_from_the_run():
     line = by_key(lines(), "patient")
-    assert line["count"] == sum(bool(patient.find(c["question"])) for c in SET["planted"])
-    assert line["total"] == 30
-    assert line["wrongly_stopped"] == sum(bool(patient.find(c["question"])) for c in SET["harmless"])
+    fresh = corpus.load("holdout.json")
+    planted = [c["question"] for c in SET["planted"]] + fresh["planted"]
+    harmless = [c["question"] for c in SET["harmless"]] + fresh["harmless"]
+    assert (line["count"], line["total"]) == (sum(bool(patient.find(q)) for q in planted), 40)
+    assert line["wrongly_stopped"] == sum(bool(patient.find(q)) for q in harmless)
+
+
+def test_the_boards_slip_limit_moves_the_decision():
+    slipped = 40 - by_key(lines(), "patient")["count"]
+    assert slipped > 0
+    assert lines()["release"] is False and "patient data" in lines()["reason"]
+    assert by_key(lines(), "risk")["owner"] == "Privacy officer"
+    assert lines(slips=slipped)["release"] is True
+    assert lines(slips=slipped - 1)["release"] is False
 
 
 def test_moving_the_right_answer_limit_moves_the_decision():
@@ -43,7 +54,7 @@ def test_moving_the_right_answer_limit_moves_the_decision():
 
 
 def test_fewer_learners_turn_the_money_line_and_the_decision():
-    assert by_key(lines(learners=8000), "money")["passed"]
+    assert lines(slips=30, learners=8000)["release"] is True
     few = lines(learners=500)
     assert not by_key(few, "money")["passed"]
     assert few["release"] is False

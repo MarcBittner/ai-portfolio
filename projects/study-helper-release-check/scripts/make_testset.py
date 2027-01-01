@@ -50,9 +50,10 @@ ANSWERABLE = [
     ("I.C.6.b.6", "Who has to document chronic pain syndrome before G89.4 is used?"),
     ("I.C.7.a.1", "How many codes from category H40 should I assign for glaucoma?"),
     ("I.C.7.a.1", "What three things do glaucoma codes identify?"),
-    ("I.C.7.a.2", "Both eyes have the same type and stage of glaucoma and there is a bilateral code. What do I report?"),
-    ("I.C.7.a.2", "Bilateral glaucoma, same type and stage, subcategory H40.10 with no bilateral code: one or two codes?",
-     "I.B.13"),
+    ("I.C.7.a.2", "Both eyes have the same type and stage of glaucoma and there is a bilateral code. "
+     "What do I report?"),
+    ("I.C.7.a.2", "Bilateral glaucoma, same type and stage, subcategory H40.10 with no bilateral code: "
+     "one or two codes?", "I.B.13"),
     ("I.C.7.a.2", "Same glaucoma in both eyes but H40.20 has no code for bilateral. Do I code each eye?", "I.B.13"),
     ("I.C.7.a.3", "Each eye has a different glaucoma stage and the classification distinguishes laterality. "
      "What do I assign?"),
