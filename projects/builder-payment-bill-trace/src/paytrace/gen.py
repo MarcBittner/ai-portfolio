@@ -92,7 +92,8 @@ def case(index: int, kind: str | None, variant: int) -> dict:
         if variant == 0:
             seen[bad] = "not_done"
         else:
-            visit = b["to"] - timedelta(days=1)
+            # This one bill says its work ended after the inspector had left.
+            b["to"] = visit + timedelta(days=1)
     elif kind == "over_budget":
         paid_before[bad] = budget[bad] - asked[bad] + rng.randrange(100, 900, 50) * 100
     elif kind == "moved_no_yes":

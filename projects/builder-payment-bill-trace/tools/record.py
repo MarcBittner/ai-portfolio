@@ -12,8 +12,8 @@ from datetime import date
 
 sys.path.insert(0, "src")
 
-from paytrace import example, gen, reader  # noqa: E402
-from paytrace.schemas import MODELS  # noqa: E402
+from paytrace import example, gen, reader
+from paytrace.schemas import MODELS
 
 SYSTEM = "You copy facts from one paper into fixed fields."
 
@@ -23,7 +23,7 @@ def call(kind, text, reason, where):
            "--system-prompt", SYSTEM, "--output-format", "json",
            "--json-schema", json.dumps(MODELS[kind].model_json_schema())]
     for _ in range(3):
-        done = subprocess.run(cmd, input=reader.prompt_for(kind, text, reason), capture_output=True, text=True,
+        done = subprocess.run(cmd, input=reader.prompt_for(kind, text, reason), check=False, capture_output=True, text=True,
                               cwd=where, timeout=180)
         try:
             out = json.loads(done.stdout)

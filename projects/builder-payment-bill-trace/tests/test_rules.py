@@ -68,3 +68,7 @@ def test_neither_the_checks_nor_the_worksheet_import_the_generator():
         names = [a.name for n in ast.walk(tree) if isinstance(n, ast.Import | ast.ImportFrom) for a in n.names]
         names += [n.module or "" for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)]
         assert "gen" not in names and "layouts" not in names, name
+
+
+def test_the_known_miss_is_shown_and_not_hidden():
+    assert count.probe()["verdict"] == "pay"

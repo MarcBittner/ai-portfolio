@@ -75,7 +75,7 @@ def papers() -> list[dict]:
     out += [_bill(f"bill-{line}", facts, layout) for line, facts, layout in bills]
     out.insert(3, _bill("bill-plumbing", SENT_BILL, "table"))
     out.append(L.paper("inspection", "inspection", "The inspector's note", L.inspection(note)))
-    out.append(L.paper("waiver", "waiver", "The plumber's lien waiver", L.waiver(waiver)))
+    out.append(L.paper("waiver", "waiver", "The plumber's waiver", L.waiver(waiver)))
     return out
 
 

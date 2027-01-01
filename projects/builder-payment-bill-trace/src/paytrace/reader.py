@@ -14,7 +14,8 @@ from .schemas import MODELS
 
 DATA = Path(__file__).parent / "data"
 MAX_READINGS = 2
-_MONTHS = {m: i for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split(), 1)}
+_MONTHS = {m: i for i, m in enumerate(
+    ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"), 1)}
 
 
 def prompt_for(kind: str, text: str, reason: str | None = None) -> str:
