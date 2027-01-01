@@ -1,0 +1,20 @@
+{
+ "elements": [
+  {
+   "share": "urn:li:share:w11",
+   "totalShareStatistics": {
+    "impressionCount": 8840,
+    "shareCount": 143,
+    "likeCount": 859
+   }
+  },
+  {
+   "share": "urn:li:share:w12",
+   "totalShareStatistics": {
+    "impressionCount": 660,
+    "shareCount": 4,
+    "likeCount": 24
+   }
+  }
+ ]
+}

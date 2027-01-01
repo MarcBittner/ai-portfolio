@@ -1,0 +1,68 @@
+{
+ "data": [
+  {
+   "id": "w08",
+   "created_time": "2026-12-21T19:00:00+0000",
+   "type": "video",
+   "message": "Giveaway: a year of oat bites",
+   "error": {
+    "code": 100,
+    "message": "Object does not exist"
+   }
+  },
+  {
+   "id": "w09",
+   "created_time": "2026-12-22T17:00:00+0000",
+   "type": "video",
+   "message": "Meet the oat farm",
+   "shares": {
+    "count": 47
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 9408,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "w10",
+   "created_time": "2026-12-24T18:00:00+0000",
+   "type": "video",
+   "message": "Last order day for holiday boxes",
+   "shares": {
+    "count": 63
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 6192,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 32000,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

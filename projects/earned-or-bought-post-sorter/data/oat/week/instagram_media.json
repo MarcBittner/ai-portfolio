@@ -1,0 +1,142 @@
+{
+ "data": [
+  {
+   "id": "w05",
+   "timestamp": "2026-12-22T20:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Pack a lunchbox with us",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 70680
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1097
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1341
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 14631
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "w06",
+   "timestamp": "2026-12-23T18:00:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Holiday snack board",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 24288
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 148
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 180
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 1967
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "w07",
+   "timestamp": "2026-12-23T19:30:00+0000",
+   "media_product_type": "REEL",
+   "caption": "Desk drawer restock",
+   "insights": {
+    "data": [
+     {
+      "name": "views",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 28704
+       }
+      ]
+     },
+     {
+      "name": "shares",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 194
+       }
+      ]
+     },
+     {
+      "name": "saved",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 237
+       }
+      ]
+     },
+     {
+      "name": "likes",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 2583
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

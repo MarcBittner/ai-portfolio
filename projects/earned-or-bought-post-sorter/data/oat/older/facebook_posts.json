@@ -1,0 +1,2417 @@
+{
+ "data": [
+  {
+   "id": "bg-fa00",
+   "created_time": "2026-06-01T22:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa00",
+   "shares": {
+    "count": 34
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 5359,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa01",
+   "created_time": "2026-06-03T09:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa01",
+   "shares": {
+    "count": 49
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 6345,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa02",
+   "created_time": "2026-06-04T20:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa02",
+   "shares": {
+    "count": 56
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 8671,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 19408,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa03",
+   "created_time": "2026-06-06T07:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa03",
+   "shares": {
+    "count": 44
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 7982,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa04",
+   "created_time": "2026-06-07T16:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa04",
+   "shares": {
+    "count": 40
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 6529,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa05",
+   "created_time": "2026-06-09T03:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa05",
+   "shares": {
+    "count": 43
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 7852,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa06",
+   "created_time": "2026-06-10T17:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa06",
+   "shares": {
+    "count": 49
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 8008,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa07",
+   "created_time": "2026-06-12T06:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa07",
+   "shares": {
+    "count": 28
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 8635,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa08",
+   "created_time": "2026-06-13T15:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa08",
+   "shares": {
+    "count": 34
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 9395,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa09",
+   "created_time": "2026-06-15T06:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa09",
+   "shares": {
+    "count": 36
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 7856,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa10",
+   "created_time": "2026-06-16T22:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa10",
+   "shares": {
+    "count": 32
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 7074,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa11",
+   "created_time": "2026-06-18T10:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa11",
+   "shares": {
+    "count": 91
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 15382,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa12",
+   "created_time": "2026-06-19T22:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa12",
+   "shares": {
+    "count": 36
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 6485,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa13",
+   "created_time": "2026-06-21T07:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa13",
+   "shares": {
+    "count": 37
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 6654,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa14",
+   "created_time": "2026-06-22T21:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa14",
+   "shares": {
+    "count": 70
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 10956,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa15",
+   "created_time": "2026-06-24T10:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa15",
+   "shares": {
+    "count": 49
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 5849,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 23944,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa16",
+   "created_time": "2026-06-25T17:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa16",
+   "shares": {
+    "count": 31
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 6456,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa17",
+   "created_time": "2026-06-27T04:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa17",
+   "shares": {
+    "count": 44
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 7086,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa18",
+   "created_time": "2026-06-28T18:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa18",
+   "shares": {
+    "count": 45
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 11688,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa19",
+   "created_time": "2026-06-30T09:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa19",
+   "shares": {
+    "count": 34
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 7957,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa20",
+   "created_time": "2026-07-01T15:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa20",
+   "shares": {
+    "count": 27
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 5405,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa21",
+   "created_time": "2026-07-03T06:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa21",
+   "shares": {
+    "count": 91
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 13648,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa22",
+   "created_time": "2026-07-04T22:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa22",
+   "shares": {
+    "count": 35
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 6318,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa23",
+   "created_time": "2026-07-06T03:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa23",
+   "shares": {
+    "count": 60
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 9969,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa24",
+   "created_time": "2026-07-07T22:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa24",
+   "shares": {
+    "count": 53
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 11253,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa25",
+   "created_time": "2026-07-09T10:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa25",
+   "shares": {
+    "count": 60
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 10002,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 11581,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa26",
+   "created_time": "2026-07-10T16:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa26",
+   "shares": {
+    "count": 54
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 12519,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa27",
+   "created_time": "2026-07-12T10:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa27",
+   "shares": {
+    "count": 78
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 12512,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa28",
+   "created_time": "2026-07-13T17:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa28",
+   "shares": {
+    "count": 109
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 8611,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 19440,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa29",
+   "created_time": "2026-07-15T07:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa29",
+   "shares": {
+    "count": 28
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 5828,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa30",
+   "created_time": "2026-07-16T16:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa30",
+   "shares": {
+    "count": 63
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 11135,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa31",
+   "created_time": "2026-07-18T09:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa31",
+   "shares": {
+    "count": 60
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 7715,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa32",
+   "created_time": "2026-07-19T19:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa32",
+   "shares": {
+    "count": 69
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 10194,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 18313,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa33",
+   "created_time": "2026-07-21T10:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa33",
+   "shares": {
+    "count": 26
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 5513,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa34",
+   "created_time": "2026-07-22T21:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa34",
+   "shares": {
+    "count": 39
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 7442,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 11106,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fa35",
+   "created_time": "2026-07-24T09:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fa35",
+   "shares": {
+    "count": 53
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 9658,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fb00",
+   "created_time": "2026-10-20T20:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fb00",
+   "shares": {
+    "count": 43
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 8092,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fb01",
+   "created_time": "2026-10-22T09:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fb01",
+   "shares": {
+    "count": 40
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 6579,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fb02",
+   "created_time": "2026-10-23T19:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fb02",
+   "shares": {
+    "count": 41
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 7808,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 15931,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fb03",
+   "created_time": "2026-10-25T06:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fb03",
+   "shares": {
+    "count": 49
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 8207,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fb04",
+   "created_time": "2026-10-26T19:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fb04",
+   "shares": {
+    "count": 69
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 11070,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fb05",
+   "created_time": "2026-10-28T06:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fb05",
+   "shares": {
+    "count": 22
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 4151,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fb06",
+   "created_time": "2026-10-29T17:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fb06",
+   "shares": {
+    "count": 65
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 8740,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 23586,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fb07",
+   "created_time": "2026-10-31T03:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fb07",
+   "shares": {
+    "count": 33
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 7627,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fb08",
+   "created_time": "2026-11-01T20:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fb08",
+   "shares": {
+    "count": 15
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 7148,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fb09",
+   "created_time": "2026-11-03T08:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fb09",
+   "shares": {
+    "count": 66
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 9377,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fb10",
+   "created_time": "2026-11-04T22:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fb10",
+   "shares": {
+    "count": 66
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 12353,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fb11",
+   "created_time": "2026-11-06T08:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fb11",
+   "shares": {
+    "count": 54
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 11048,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fb12",
+   "created_time": "2026-11-07T16:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fb12",
+   "shares": {
+    "count": 48
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 7595,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fb13",
+   "created_time": "2026-11-09T04:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fb13",
+   "shares": {
+    "count": 21
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 5005,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fb14",
+   "created_time": "2026-11-10T19:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fb14",
+   "shares": {
+    "count": 36
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 9198,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fb15",
+   "created_time": "2026-11-12T10:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fb15",
+   "shares": {
+    "count": 76
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 9068,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 11088,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fb16",
+   "created_time": "2026-11-13T22:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fb16",
+   "shares": {
+    "count": 57
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 10831,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fb17",
+   "created_time": "2026-11-15T09:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fb17",
+   "shares": {
+    "count": 44
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 8643,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fb18",
+   "created_time": "2026-11-16T15:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fb18",
+   "shares": {
+    "count": 80
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 7826,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 13425,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fb19",
+   "created_time": "2026-11-18T03:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fb19",
+   "shares": {
+    "count": 57
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 7714,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fb20",
+   "created_time": "2026-11-19T19:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fb20",
+   "shares": {
+    "count": 51
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 6949,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fb21",
+   "created_time": "2026-11-21T04:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fb21",
+   "shares": {
+    "count": 51
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 9933,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fb22",
+   "created_time": "2026-11-22T22:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fb22",
+   "shares": {
+    "count": 50
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 10630,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fb23",
+   "created_time": "2026-11-24T09:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fb23",
+   "shares": {
+    "count": 38
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 8524,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fb24",
+   "created_time": "2026-11-25T15:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fb24",
+   "shares": {
+    "count": 32
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 9382,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fb25",
+   "created_time": "2026-11-27T05:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fb25",
+   "shares": {
+    "count": 28
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 6492,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fb26",
+   "created_time": "2026-11-28T20:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fb26",
+   "shares": {
+    "count": 31
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 8711,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fb27",
+   "created_time": "2026-11-30T09:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fb27",
+   "shares": {
+    "count": 33
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 8033,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fb28",
+   "created_time": "2026-12-01T15:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fb28",
+   "shares": {
+    "count": 53
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 5505,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 23684,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bg-fb29",
+   "created_time": "2026-12-03T04:00:00+0000",
+   "type": "video",
+   "message": "Older post bg-fb29",
+   "shares": {
+    "count": 44
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 7907,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "f01",
+   "created_time": "2026-08-04T04:00:00+0000",
+   "type": "video",
+   "message": "Older post f01",
+   "shares": {
+    "count": 198
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 20800,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "f02",
+   "created_time": "2026-08-06T16:00:00+0000",
+   "type": "video",
+   "message": "Older post f02",
+   "shares": {
+    "count": 40
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 8000,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "f03",
+   "created_time": "2026-08-09T04:00:00+0000",
+   "type": "video",
+   "message": "Older post f03",
+   "shares": {
+    "count": 32
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 6400,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 48000,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "f04",
+   "created_time": "2026-08-11T16:00:00+0000",
+   "type": "video",
+   "message": "Older post f04",
+   "shares": {
+    "count": 58
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 9600,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 24000,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "f05",
+   "created_time": "2026-08-14T04:00:00+0000",
+   "type": "video",
+   "message": "Older post f05",
+   "shares": {
+    "count": 202
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 30400,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 16000,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "f06",
+   "created_time": "2026-08-16T16:00:00+0000",
+   "type": "video",
+   "message": "Older post f06",
+   "shares": {
+    "count": 97
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 7200,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "f07",
+   "created_time": "2026-08-19T04:00:00+0000",
+   "type": "video",
+   "message": "Older post f07",
+   "shares": {
+    "count": 94
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 14400,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "f08",
+   "created_time": "2026-08-21T16:00:00+0000",
+   "type": "video",
+   "message": "Older post f08",
+   "shares": {
+    "count": 70
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 17600,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "f09",
+   "created_time": "2026-08-24T04:00:00+0000",
+   "type": "video",
+   "message": "Older post f09",
+   "shares": {
+    "count": 186
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 24000,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 4000,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "f10",
+   "created_time": "2026-08-26T16:00:00+0000",
+   "type": "video",
+   "message": "Older post f10",
+   "shares": {
+    "count": 148
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 23200,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 32000,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "f11",
+   "created_time": "2026-08-29T04:00:00+0000",
+   "type": "video",
+   "message": "Older post f11",
+   "shares": {
+    "count": 36
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 5600,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 32000,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "f12",
+   "created_time": "2026-08-31T16:00:00+0000",
+   "type": "video",
+   "message": "Older post f12",
+   "shares": {
+    "count": 186
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 20000,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 16000,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "f13",
+   "created_time": "2026-09-03T04:00:00+0000",
+   "type": "video",
+   "message": "Older post f13",
+   "shares": {
+    "count": 38
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 7200,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 40000,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "f14",
+   "created_time": "2026-09-05T16:00:00+0000",
+   "type": "video",
+   "message": "Older post f14",
+   "error": {
+    "code": 100,
+    "message": "Object does not exist"
+   }
+  },
+  {
+   "id": "f15",
+   "created_time": "2026-09-08T04:00:00+0000",
+   "type": "video",
+   "message": "Older post f15",
+   "shares": {
+    "count": 304
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 26400,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "f16",
+   "created_time": "2026-09-10T16:00:00+0000",
+   "type": "video",
+   "message": "Older post f16",
+   "shares": {
+    "count": 48
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 8000,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "f17",
+   "created_time": "2026-09-13T04:00:00+0000",
+   "type": "video",
+   "message": "Older post f17",
+   "shares": {
+    "count": 487
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 33600,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "f18",
+   "created_time": "2026-09-15T16:00:00+0000",
+   "type": "video",
+   "message": "Older post f18",
+   "shares": {
+    "count": 14
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 4000,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "f19",
+   "created_time": "2026-09-18T04:00:00+0000",
+   "type": "video",
+   "message": "Older post f19",
+   "shares": {
+    "count": 158
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 10400,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 20000,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "f20",
+   "created_time": "2026-09-20T16:00:00+0000",
+   "type": "link",
+   "message": "Older post f20",
+   "shares": {
+    "count": 120
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 24000,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "f21",
+   "created_time": "2026-09-23T04:00:00+0000",
+   "type": "video",
+   "message": "Older post f21",
+   "shares": {
+    "count": 71
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 12800,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 15111,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "f22",
+   "created_time": "2026-09-25T16:00:00+0000",
+   "type": "video",
+   "message": "Older post f22",
+   "shares": {
+    "count": 108
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 19200,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 24000,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "f23",
+   "created_time": "2026-09-28T04:00:00+0000",
+   "type": "video",
+   "message": "Older post f23",
+   "shares": {
+    "count": 35
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 6400,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "f24",
+   "created_time": "2026-09-30T16:00:00+0000",
+   "type": "video",
+   "message": "Older post f24",
+   "shares": {
+    "count": 34
+   },
+   "insights": {
+    "data": [
+     {
+      "name": "post_media_view",
+      "period": "lifetime",
+      "values": [
+       {
+        "value": 11200,
+        "is_from_ads": "0"
+       },
+       {
+        "value": 0,
+        "is_from_ads": "1"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

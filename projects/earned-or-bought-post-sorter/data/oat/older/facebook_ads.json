@@ -1,0 +1,148 @@
+{
+ "data": [
+  {
+   "post_id": "bg-fa02",
+   "creative_uses": "post",
+   "start_time": "2026-06-05T22:00:00+0000",
+   "impressions": "19408"
+  },
+  {
+   "post_id": "bg-fa15",
+   "creative_uses": "post",
+   "start_time": "2026-06-26T12:00:00+0000",
+   "impressions": "23944"
+  },
+  {
+   "post_id": "bg-fa25",
+   "creative_uses": "post",
+   "start_time": "2026-07-10T12:00:00+0000",
+   "impressions": "11581"
+  },
+  {
+   "post_id": "bg-fa28",
+   "creative_uses": "post",
+   "start_time": "2026-07-17T01:00:00+0000",
+   "impressions": "19440"
+  },
+  {
+   "post_id": "bg-fa32",
+   "creative_uses": "post",
+   "start_time": "2026-07-21T21:00:00+0000",
+   "impressions": "18313"
+  },
+  {
+   "post_id": "bg-fa34",
+   "creative_uses": "post",
+   "start_time": "2026-07-23T23:00:00+0000",
+   "impressions": "11106"
+  },
+  {
+   "post_id": "bg-fb02",
+   "creative_uses": "post",
+   "start_time": "2026-10-24T21:00:00+0000",
+   "impressions": "15931"
+  },
+  {
+   "post_id": "bg-fb06",
+   "creative_uses": "post",
+   "start_time": "2026-10-30T19:00:00+0000",
+   "impressions": "23586"
+  },
+  {
+   "post_id": "bg-fb15",
+   "creative_uses": "post",
+   "start_time": "2026-11-14T12:00:00+0000",
+   "impressions": "11088"
+  },
+  {
+   "post_id": "bg-fb18",
+   "creative_uses": "post",
+   "start_time": "2026-11-19T23:00:00+0000",
+   "impressions": "13425"
+  },
+  {
+   "post_id": "bg-fb28",
+   "creative_uses": "post",
+   "start_time": "2026-12-02T17:00:00+0000",
+   "impressions": "23684"
+  },
+  {
+   "post_id": "f03",
+   "creative_uses": "post",
+   "start_time": "2026-08-10T06:00:00+0000",
+   "impressions": "48000"
+  },
+  {
+   "post_id": "f04",
+   "creative_uses": "post",
+   "start_time": "2026-08-13T18:00:00+0000",
+   "impressions": "24000"
+  },
+  {
+   "post_id": "f05",
+   "creative_uses": "post",
+   "start_time": "2026-08-17T07:00:00+0000",
+   "impressions": "16000"
+  },
+  {
+   "post_id": "f09",
+   "creative_uses": "post",
+   "start_time": "2026-08-27T12:00:00+0000",
+   "impressions": "4000"
+  },
+  {
+   "post_id": "f10",
+   "creative_uses": "post",
+   "start_time": "2026-08-26T16:00:00+0000",
+   "impressions": "32000"
+  },
+  {
+   "post_id": "f11",
+   "creative_uses": "post",
+   "start_time": "2026-08-29T04:00:00+0000",
+   "impressions": "32000"
+  },
+  {
+   "post_id": "f12",
+   "creative_uses": "post",
+   "start_time": "2026-08-31T19:00:00+0000",
+   "impressions": "16000"
+  },
+  {
+   "post_id": "f13",
+   "creative_uses": "post",
+   "start_time": "2026-09-03T09:00:00+0000",
+   "impressions": "40000"
+  },
+  {
+   "post_id": "f15",
+   "creative_uses": "copy",
+   "start_time": "2026-09-09T20:00:00+0000",
+   "impressions": "16000"
+  },
+  {
+   "post_id": "f16",
+   "creative_uses": "copy",
+   "start_time": "2026-09-11T22:00:00+0000",
+   "impressions": "24000"
+  },
+  {
+   "post_id": "f19",
+   "creative_uses": "post",
+   "start_time": "2026-09-19T07:00:00+0000",
+   "impressions": "20000"
+  },
+  {
+   "post_id": "f21",
+   "creative_uses": "post",
+   "start_time": "2026-09-27T08:00:00+0000",
+   "impressions": "15111"
+  },
+  {
+   "post_id": "f22",
+   "creative_uses": "post",
+   "start_time": "2026-09-26T18:00:00+0000",
+   "impressions": "24000"
+  }
+ ]
+}
