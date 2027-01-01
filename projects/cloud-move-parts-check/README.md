@@ -41,7 +41,7 @@ The service, its names and its account numbers are made up. Nothing is built on 
 - **Code decides each answer.** It reads both plans, the files Flux would apply, and [a written table](src/cloudmove/table.py). The table has one test per row.
 - **Alike is not the same.** Both file stores keep files for 30 days, but [S3 hides a deleted file behind a marker](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html) and [Google refuses the delete](https://docs.cloud.google.com/storage/docs/bucket-lock). The two queues differ too.
 - **Rights are narrow.** The program's rights from both plans are listed. A wildcard or a basic role is refused. Tests search every plan and manifest for a password or key.
-- **Git wins.** In a [recorded run](docs/flux-run.txt), real Flux put three hand changes back after 54 seconds and deleted what left git.
+- **Git wins.** In a [recorded run](docs/flux-run.txt), real Flux put three hand changes back after 55 seconds and deleted what left git.
 
 The recording used a real Kubernetes API server and Flux's real controllers, without nodes, so no pod ran.
 The project's `ci.sh` is written to repeat it in a kind cluster. That kind run has not finished anywhere yet.
