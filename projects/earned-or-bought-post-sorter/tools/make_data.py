@@ -45,9 +45,7 @@ def reading(p, age):
     if net == "tiktok":
         # The post's one number is taken to include replays of the ad, which the ad account leaves out.
         out["views"], out["total"] = None, round(organic + in_post * 1.08)
-    elif net == "facebook":
-        out["total"] = round(organic) + round(in_post)
-    elif net == "instagram" and p["login"] and p["special"] != "no_paid_report":
+    elif net == "facebook" or net == "instagram" and p["login"] and p["special"] != "no_paid_report":
         out["total"] = round(organic) + round(in_post)
     return out
 

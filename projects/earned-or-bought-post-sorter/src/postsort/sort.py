@@ -191,7 +191,9 @@ def local(brand, ts):
 
 
 def describe(db, brand, post, choice):
-    span = earned_views(post) if not post.deleted else None
+    # Files that disagree give no split at all: a clipped zero would read as a measurement.
+    fault = None if post.deleted else files_fault(post)
+    span = None if post.deleted or fault else earned_views(post)
     copies = [a.views or 0 for a in post.ads if a.uses == "copy"]
     starts = [(a.start - post.created) / 3600 for a in post_ads(post)]
     return {
@@ -200,7 +202,7 @@ def describe(db, brand, post, choice):
         "shown": post.shown, "organic": post.organic,
         "earned_low": span[0] if span else None, "earned_high": span[1] if span else None,
         "bought": None if post.deleted else bought_views(post),
-        "bought_share": None if post.deleted else bought_share(post),
+        "bought_share": None if post.deleted or fault else bought_share(post),
         "copy_ad_views": sum(copies), "ad_start_h": min(starts) if starts else None,
         **verdict(db, brand, post, choice),
     }

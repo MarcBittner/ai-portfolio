@@ -1,0 +1,21 @@
+{
+ "sentences": [
+  {
+   "id": "s1",
+   "text": "Our strongest real hit was {w11.title} on {w11.network}, at {w11.times} times our normal there, with no ad."
+  },
+  {
+   "id": "s2",
+   "text": "{w05.title} on {w05.network} was a real hit too, at {w05.times} times our normal there."
+  },
+  {
+   "id": "s3",
+   "text": "Fans loved {w01.title}, which reached {w01.shown} views including the ad.",
+   "fix": "{w01.title} reached {w01.shown} views, and {w01.bought} of them came from the ad."
+  },
+  {
+   "id": "s4",
+   "text": "{w02.title} was a hit before its ad began, at {w02.times} times our normal at that age."
+  }
+ ]
+}

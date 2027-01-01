@@ -1,0 +1,19 @@
+You write the Monday note to a client about last week's posts of an invented oat snack.
+At most five short sentences, plain words. Never type a figure or a title: write a placeholder such as
+{w01.title}, {w01.network}, {w01.shown} (total views), {w01.bought} (ad views), {w01.earned} (views without
+an ad) or {w01.times} (times the normal). Give no reason why a post did well.
+Return JSON: {"sentences": [{"id": "s1", "text": "..."}]}
+
+The client's rule for a hit: Shares and saves for each 1,000 views. Results:
+w01 tiktok 'New flavour drop: maple oat bites': group=bought, total=1294650, ad=1080000, times_normal=0.2
+w02 tiktok 'Oat bar vs the 3 pm slump': group=bought, total=1070640, ad=558000, times_normal=1.1
+w03 tiktok 'Desk drawer restock': group=normal, total=82800, ad=0, times_normal=1.1
+w04 tiktok 'Gift box unboxing': group=cannot, total=240120, ad=312156, times_normal=None
+w05 instagram 'Pack a lunchbox with us': group=hit, total=None, ad=0, times_normal=2.3
+w06 instagram 'Holiday snack board': group=normal, total=None, ad=None, times_normal=0.9
+w07 instagram 'Desk drawer restock': group=normal, total=None, ad=0, times_normal=1.1
+w08 facebook 'Giveaway: a year of oat bites': group=cannot, total=None, ad=None, times_normal=None
+w09 facebook 'Meet the oat farm': group=normal, total=9408, ad=0, times_normal=1.0
+w10 facebook 'Last order day for holiday boxes': group=bought, total=38192, ad=32000, times_normal=0.3
+w11 linkedin 'What our oat farmers taught us this year': group=hit, total=8840, ad=0, times_normal=2.6
+w12 linkedin 'Thank you to our team': group=normal, total=660, ad=0, times_normal=1.0
