@@ -7,6 +7,7 @@ log and every move really builds the table again from it.
 
 import heapq
 import random
+from typing import Literal, get_args
 
 from . import proof, servers
 from .log import DuplicateClick, Log, StaleOwner
@@ -37,7 +38,8 @@ ONE_AT_A_TIME = 0.5  # gap between the starts of two moves
 SLOW_ANSWER = 2.0
 LIVELY_THINK, CALM_THINK = 4.0, 22.0
 
-CHOICES = ("between", "break", "now")
+Choice = Literal["between", "break", "now"]
+CHOICES = get_args(Choice)
 
 
 def tables_of_the_evening(seed=SEED):
@@ -79,7 +81,8 @@ def choose(hand, rng):
         if roll < 0.13:
             return "raise", min(highest, lowest + rng.choice((0, 0, 200, 600, hand.pot)))
     if call:
-        return ("fold", 0) if rng.random() < 0.58 else ("call", 0)
+        # Most hands are given up before the flop, as at a full table.
+        return ("fold", 0) if rng.random() < (0.5 if hand.street else 0.78) else ("call", 0)
     return "check", 0
 
 
@@ -105,6 +108,7 @@ class Evening:
         self.moves, self.before, self.after = planned_moves(self.tables)
         self.moved_at, self.moved_hands, self.held = {}, [], []
         self.stale_refused = 0
+        self.routes = {}  # the door's own copy of who owns which table; the log's trigger has the say
 
     # -- the calendar
 
@@ -128,6 +132,7 @@ class Evening:
 
     def on_open(self, t, tbl, server):
         owner_no = self.log.open_table(tbl, server)
+        self.routes[tbl] = server
         self.held_by[server][tbl] = servers.Table(tbl, owner_no)
         self.deal_later(t, tbl)
 
@@ -148,7 +153,7 @@ class Evening:
         self.after_entry(t, tbl)
 
     def table(self, tbl):
-        return self.held_by[self.log.owner(tbl)[1]][tbl]
+        return self.held_by[self.routes[tbl]][tbl]
 
     def after_entry(self, t, tbl):
         """Something was written for a table: either the next player is on the clock or the hand is over."""
@@ -183,7 +188,7 @@ class Evening:
             self.send(t, click_id)
 
     def send(self, t, click_id):
-        server = self.log.owner(self.clicks[click_id]["tbl"])[1]
+        server = self.routes[self.clicks[click_id]["tbl"]]
         done = max(self.free_at[server], t) + self.work.uniform(*SERVICE)
         self.free_at[server] = done
         self.at(done, "served", click_id, server)
@@ -192,7 +197,7 @@ class Evening:
         click = self.clicks[click_id]
         tbl = click["tbl"]
         table = self.held_by[server][tbl]
-        if click["wait"] is not None and table.owner_no == self.log.owner(tbl)[0]:
+        if click["wait"] is not None and server == self.routes[tbl]:
             return
         if table.hand is None or table.hand.to_act != click["seat"]:
             return
@@ -236,6 +241,7 @@ class Evening:
         else:
             self.moved_hands += [(tbl, n) for n in (running.hand_no, running.hand_no + 1) if n]
         self.log.take(tbl, target, t)
+        self.routes[tbl] = target
         records = self.log.db.execute(
             "SELECT COUNT(*) FROM log WHERE tbl = ? AND seq >= ?", (tbl, self.log.last_seq(tbl, "start"))
         ).fetchone()[0]
@@ -283,9 +289,12 @@ def result(choice, seed=SEED):
     slow = evening.moves[0][1]
     slow_clicks = [c for c in evening.clicks.values() if c["home"] == slow]
 
+    by_minute = {}
+    for c in slow_clicks:
+        by_minute.setdefault(int(c["stamp"] // 60) * 60, []).append(c["wait"])
     minutes = []
     for minute in range(CHART_FROM, ENTRY_CLOSES, 60):
-        waits = [c["wait"] for c in slow_clicks if minute <= c["stamp"] < minute + 60]
+        waits = by_minute.get(minute, [])
         # A handful of clicks during a break says nothing about a wait.
         minutes.append(None if len(waits) < 30 else round(median(waits), 2))
     wait_before = median([c["wait"] for c in slow_clicks if press - 60 <= c["stamp"] < press])
@@ -295,7 +304,7 @@ def result(choice, seed=SEED):
 
     before = proof.count(records, clicks, until=press)
     after = proof.count(records, clicks, moved_hands=sorted(set(evening.moved_hands)))
-    hands_dealt = sum(t.hand_no for t in (evening.table(tbl) for tbl in evening.tables if log.owner(tbl)))
+    hands_dealt = sum(evening.table(tbl).hand_no for tbl in evening.routes)
     ended = sum(1 for r in records if r["kind"] == "end")
     return evening, {
         "choice": choice,

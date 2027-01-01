@@ -71,6 +71,9 @@ class Log:
                 raise DuplicateClick(click_id) from error
             raise
 
+    def has_click(self, click_id):
+        return self.db.execute("SELECT 1 FROM log WHERE click_id = ?", (click_id,)).fetchone() is not None
+
     def put_deck(self, tbl, hand_no, deck):
         self.db.execute("INSERT INTO decks VALUES (?, ?, ?)", (tbl, hand_no, "".join(deck)))
 

@@ -57,10 +57,10 @@ def replay(start, actions, end):
             state.check_or_call()
     deal_due_streets()
     # Facing only all-in players with nothing to call, PokerKit still asks for the one check nobody can refuse.
-    if state.actor_index is not None and not state.checking_or_calling_amount:
-        if sum(1 for live, chips in zip(state.statuses, state.stacks) if live and chips) == 1:
-            state.check_or_call()
-            deal_due_streets()
+    alone = sum(1 for live, chips in zip(state.statuses, state.stacks) if live and chips) == 1
+    if state.actor_index is not None and not state.checking_or_calling_amount and alone:
+        state.check_or_call()
+        deal_due_streets()
     if state.status:
         raise ValueError("the log ends before the hand does")
     return dict(zip(order, state.stacks))
@@ -130,6 +130,9 @@ def count(records, clicks, until=None, moved_hands=()):
         elif kind == "act":
             table[data["seat"]] -= data["put"]
             pots[tbl] += data["put"]
+        elif kind == "cancel":
+            stacks[tbl] = table = {int(s): c for s, c in data["stacks"].items()}
+            pots[tbl] = 0
         elif kind == "end":
             stacks[tbl] = table = {int(s): c for s, c in data["stacks"].items()}
             pots[tbl] = 0

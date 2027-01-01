@@ -3,8 +3,18 @@
 import random
 
 from tablemove import proof, servers
-from tablemove.evening import choose
 from tablemove.log import Log
+
+
+def choose(hand, rng):
+    """Any legal action, far looser than a player, so that showdowns and split pots happen often."""
+    call, lowest, highest = hand.legal()
+    roll = rng.random()
+    if lowest is not None and roll < 0.2:
+        return "raise", rng.choice((lowest, highest, min(highest, lowest + hand.pot)))
+    if call:
+        return ("fold", 0) if roll < 0.5 else ("call", 0)
+    return "check", 0
 
 
 def play(seed):

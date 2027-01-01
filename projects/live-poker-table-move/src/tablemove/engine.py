@@ -110,8 +110,7 @@ class Hand:
             self.folded.add(seat)
         self._put(seat, put)
         if action == "raise":
-            if amount - self.current >= self.last_raise:
-                self.last_raise = amount - self.current
+            self.last_raise = max(self.last_raise, amount - self.current)
             self.current = amount
         self.acted[seat] = self.current
         if len(self.order) - len(self.folded) == 1:

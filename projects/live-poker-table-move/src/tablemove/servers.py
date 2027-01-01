@@ -2,6 +2,7 @@
 
 from .cards import fingerprint, shuffled
 from .engine import BIG_BLIND, SMALL_BLIND, Hand
+from .log import DuplicateClick
 
 STARTING_CHIPS = 20_000
 SEATS = range(1, 10)
@@ -44,6 +45,9 @@ def deal(log, table, t, rng, late_entry):
 
 def act(log, table, seat, action, amount, t, click_id=None):
     """Write an action and only then apply it. A refused write leaves the table as it was."""
+    # Asked first: a click sent again may arrive when it is that seat's turn once more.
+    if click_id is not None and log.has_click(click_id):
+        raise DuplicateClick(click_id)
     put = table.hand.cost(seat, action, amount)
     log.append(
         table.tbl, table.owner_no, table.hand_no, "act", t,
