@@ -1,0 +1,9 @@
+Write 24 different short shop texts about one product, the three-seat sofa. Each text is one or two sentences, 12 to 28 words, plain retail English. Use only the facts below. Never add a fact, an award, a comfort promise with a number, or an environment or safety word. Vary which two to four facts each text mentions. Write the width as inches (84 inches), as feet (7 feet) or as centimetres (213 cm). Give the texts as a JSON array of 24 strings and nothing else.
+
+Facts:
+- width: 84 inches
+- seats: 3
+- legs: solid rubberwood with a walnut finish
+- fabric: woven polyester, color oat
+- care: spot clean only
+- origin: sewn and assembled in the USA from a frame built abroad
