@@ -18,6 +18,7 @@ builder.WebHost.ConfigureKestrel(k => k.Limits.MaxRequestBodySize = 4096);
 var app = builder.Build();
 var drawings = app.Services.GetRequiredService<Drawings>();
 var oneSearch = new SemaphoreSlim(1);
+var answers = new Answers();
 
 app.UseDefaultFiles();
 app.UseStaticFiles();
@@ -34,13 +35,17 @@ app.MapPost("/api/route", async (HttpContext http) =>
         return Results.Json(new { error = "The request could not be read." }, statusCode: 422);
     }
     if (request is null) return Results.Json(new { error = "The request was empty." }, statusCode: 422);
+    var key = Answers.Key(request);
+    if (answers.Find(key) is { } kept) return Results.Json(kept);
     // One search at a time keeps the memory within its bound.
     if (!await oneSearch.WaitAsync(TimeSpan.FromSeconds(15), http.RequestAborted))
         return Results.Json(new { error = "Other searches are running. Press Route again in a moment." }, statusCode: 409);
     try
     {
         var (answer, refused) = Api.Route(request, drawings);
-        return refused is null ? Results.Json(answer) : Results.Json(new { error = refused }, statusCode: 422);
+        if (answer is null) return Results.Json(new { error = refused }, statusCode: 422);
+        answers.Keep(key, answer);
+        return Results.Json(answer);
     }
     catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or InvalidDataException)
     {
@@ -53,8 +58,24 @@ app.MapPost("/api/route", async (HttpContext http) =>
     }
 });
 
-// Read the first drawing before anyone asks for it.
-_ = Task.Run(() => drawings.Read("A", "clean"));
+// The first visitor's answer is worked out before anyone asks for it.
+_ = Task.Run(async () =>
+{
+    await oneSearch.WaitAsync();
+    try
+    {
+        var first = new RouteRequest(null, null, null, null, null);
+        if (Api.Route(first, drawings).Answer is { } answer) answers.Keep(Answers.Key(first), answer);
+    }
+    catch (Exception e)
+    {
+        app.Logger.LogError(e, "the first answer could not be worked out");
+    }
+    finally
+    {
+        oneSearch.Release();
+    }
+});
 
 app.Run();
 

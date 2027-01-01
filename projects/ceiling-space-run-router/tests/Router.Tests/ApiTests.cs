@@ -103,3 +103,14 @@ public class ApiTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
     }
 }
+
+public class AnswerKeyTests
+{
+    [Fact]
+    public void Requests_that_mean_the_same_floor_share_a_key_and_others_do_not()
+    {
+        var first = Answers.Key(new RouteRequest(null, null, null, null, null));
+        Assert.Equal(first, Answers.Key(new RouteRequest("A", "clean", 26, new() { ["B-1"] = 0 }, [])));
+        Assert.NotEqual(first, Answers.Key(new RouteRequest("A", "clean", 28, null, null)));
+    }
+}

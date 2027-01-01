@@ -29,7 +29,7 @@ public static class Advisor
     public static bool OnFloor(Floor floor) =>
         floor.Obstacles.All(o => o.X0 >= 0 && o.Y0 >= 0 && o.X1 <= floor.Width && o.Y1 <= floor.Depth);
 
-    public static List<Miss> Explain(Floor floor, Solution solution, int millis = 2500)
+    public static List<Miss> Explain(Floor floor, Solution solution, int millis = 5000)
     {
         var misses = new List<Miss>();
         var clock = new Deadline(millis);
@@ -93,7 +93,10 @@ public static class Advisor
     private static int? Try(Floor changed, int run, Solution now, Deadline clock)
     {
         if (Prover.Alone(changed, changed.Runs[run]) is not null) return null;
-        var result = Solver.Solve(changed, new Limits(Millis: 700, Nodes: 60));
+        // The plain way often already shows it, at a fraction of the cost of the search.
+        var result = Solver.Plain(changed, new Limits(Millis: 1500));
+        if (result.Paths[run] is null || result.Fitted <= now.Fitted)
+            result = Solver.Solve(changed, new Limits(Millis: 1200, Nodes: 60));
         return result.Paths[run] is not null && result.Fitted > now.Fitted ? result.Fitted : null;
     }
 }
