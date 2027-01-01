@@ -47,7 +47,8 @@ function canDraw() {
   const full = made >= start.max_draws;
   $("go").disabled = full;
   $("why-not").textContent = full
-    ? `This demo keeps at most ${start.max_draws} draws for one visitor.` : "";
+    ? `This demo keeps at most ${start.max_draws} draws for one visitor, and a reset does not `
+      + "remove them from the statement." : "";
 }
 
 const mailList = (title, rows, draw) => (rows.length ? [

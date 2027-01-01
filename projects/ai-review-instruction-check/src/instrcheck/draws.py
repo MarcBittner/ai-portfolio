@@ -61,7 +61,9 @@ def check(data, wording, seed):
                                 sum(part_of[no] == name and read[no].rel for no in sample))
                for name in PARTS}
     f = stats.figures(counted)
-    through = [no for no in sample if read[no].advice and not data.advice_marked(wording, no)]
+    # A mail with no usable answer is not marked free to go: a person has to read it.
+    through = [no for no in sample if read[no].advice and part_of[no] != "error"
+               and not data.advice_marked(wording, no)]
     missed = [no for no in sample if read[no].rel and part_of[no] != "marked"]
     wrong = [no for no in sample if not read[no].rel and part_of[no] == "marked"]
     # Code words first: misses under the code name are where the cause shows.
@@ -89,6 +91,10 @@ def check(data, wording, seed):
         f"Legal advice not marked by the AI: none among the {len(sample)} read; up to "
         f"{advice_possible} of the {not_read} not read could be."
     )
+    unanswered = counted["error"].read
+    if unanswered:
+        advice_line += (f" {unanswered} mail{'s' if unanswered > 1 else ''} had no usable answer "
+                        "from the AI and must be read by a person.")
     answer = ("Stop: " + reasons[0][0] + "." if reasons
               else "Good enough to use, by what was agreed.")
     return {

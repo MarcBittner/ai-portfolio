@@ -2,7 +2,7 @@ import random
 
 from scipy.stats import hypergeom
 
-from instrcheck import stats
+from instrcheck import facts, stats
 
 
 def test_bounds_match_scipy():
@@ -54,3 +54,8 @@ def test_zero_found_missed_is_never_a_bare_zero():
 def test_range_holds_the_truth_at_least_95_times_in_100():
     truth = {"marked": (200, 150), "rejected": (400, 50), "error": (0, 0)}
     assert stats.coverage(truth, draws=1000, rng=random.Random(3)) >= 950
+
+
+def test_the_ranges_hold_for_each_wording_against_the_known_truth():
+    for row in facts.measured()["per"].values():
+        assert row["held"] >= 950

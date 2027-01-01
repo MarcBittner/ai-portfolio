@@ -61,7 +61,15 @@ def test_advice_let_through_stops(data):
     for seed in range(1, 6):
         d = draws.check(data, "first", seed=seed)
         through = [no for no in d["sample"]
-                   if labels_advice[no].advice and not data.advice_marked("first", no)]
+                   if labels_advice[no].advice and data.answer("first", no)
+                   and not data.advice_marked("first", no)]
         assert d["advice_through"] == through
         if through:
             assert d["stopped"]
+
+
+def test_a_mail_without_an_answer_is_named_for_a_person_and_not_called_let_through(data):
+    d = draws.check(data, "doubt", seed=1)
+    (unanswered,) = [no for no, part in d["part_of"].items() if part == "error"]
+    assert unanswered not in d["advice_through"]
+    assert "1 mail had no usable answer" in d["advice_line"]
