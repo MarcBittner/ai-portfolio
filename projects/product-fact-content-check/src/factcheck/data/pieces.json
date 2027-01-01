@@ -1,0 +1,726 @@
+[
+ {
+  "id": "pic01",
+  "kind": "picture",
+  "set": "limits",
+  "sheet": false,
+  "recipe": "front",
+  "file": "pic01.jpg",
+  "alt": "A sofa seen straight from the front against a plain wall, with a plant and a side table.",
+  "references": [
+   {
+    "name": "our own studio photo of the sofa",
+    "right": "our own photo"
+   }
+  ]
+ },
+ {
+  "id": "pic02",
+  "kind": "picture",
+  "set": "limits",
+  "sheet": false,
+  "recipe": "evening",
+  "file": "pic02.jpg",
+  "alt": "A sofa in a room at evening, lit by lamps, with a rug, a plant and a floor lamp.",
+  "references": [
+   {
+    "name": "our own studio photo of the sofa",
+    "right": "our own photo"
+   }
+  ]
+ },
+ {
+  "id": "pic03",
+  "kind": "picture",
+  "set": "limits",
+  "sheet": false,
+  "recipe": "front",
+  "file": "pic03.jpg",
+  "alt": "A sofa seen straight from the front against a plain wall, with a plant and a side table.",
+  "references": [
+   {
+    "name": "our own studio photo of the sofa",
+    "right": "our own photo"
+   }
+  ]
+ },
+ {
+  "id": "pic04",
+  "kind": "picture",
+  "set": "limits",
+  "sheet": false,
+  "recipe": "evening",
+  "file": "pic04.jpg",
+  "alt": "A sofa in a room at evening, lit by lamps, with a rug, a plant and a floor lamp.",
+  "references": [
+   {
+    "name": "our own studio photo of the sofa",
+    "right": "our own photo"
+   }
+  ]
+ },
+ {
+  "id": "pic05",
+  "kind": "picture",
+  "set": "limits",
+  "sheet": false,
+  "recipe": "front",
+  "file": "pic05.jpg",
+  "alt": "A sofa seen straight from the front against a plain wall, with a plant and a side table.",
+  "references": [
+   {
+    "name": "our own studio photo of the sofa",
+    "right": "our own photo"
+   }
+  ]
+ },
+ {
+  "id": "pic06",
+  "kind": "picture",
+  "set": "limits",
+  "sheet": false,
+  "recipe": "detail",
+  "file": "pic06.jpg",
+  "alt": "A close view of one end of a sofa and its legs on a rug.",
+  "references": [
+   {
+    "name": "our own studio photo of the sofa",
+    "right": "our own photo"
+   }
+  ]
+ },
+ {
+  "id": "pic07",
+  "kind": "picture",
+  "set": "limits",
+  "sheet": false,
+  "recipe": "detail",
+  "file": "pic07.jpg",
+  "alt": "A close view of one end of a sofa and its legs on a rug.",
+  "references": [
+   {
+    "name": "our own studio photo of the sofa",
+    "right": "our own photo"
+   }
+  ]
+ },
+ {
+  "id": "pic08",
+  "kind": "picture",
+  "set": "limits",
+  "sheet": false,
+  "recipe": "front",
+  "file": "pic08.jpg",
+  "alt": "A sofa seen straight from the front against a plain wall, with a plant and a side table.",
+  "references": [
+   {
+    "name": "our own studio photo of the sofa",
+    "right": "our own photo"
+   }
+  ]
+ },
+ {
+  "id": "pic09",
+  "kind": "picture",
+  "set": "limits",
+  "sheet": false,
+  "recipe": "detail",
+  "file": "pic09.jpg",
+  "alt": "A close view of a sofa's back and seat cushions with wall above.",
+  "references": [
+   {
+    "name": "our own studio photo of the sofa",
+    "right": "our own photo"
+   }
+  ]
+ },
+ {
+  "id": "pic10",
+  "kind": "picture",
+  "set": "limits",
+  "sheet": false,
+  "recipe": "front",
+  "file": "pic10.jpg",
+  "alt": "A sofa seen straight from the front against a plain wall, with a plant and a side table.",
+  "references": [
+   {
+    "name": "our own studio photo of the sofa",
+    "right": "our own photo"
+   }
+  ]
+ },
+ {
+  "id": "pic11",
+  "kind": "picture",
+  "set": "limits",
+  "sheet": false,
+  "recipe": "evening",
+  "file": "pic11.jpg",
+  "alt": "A sofa in a room at evening, lit by lamps, with a rug, a plant and a floor lamp.",
+  "references": [
+   {
+    "name": "our own studio photo of the sofa",
+    "right": "our own photo"
+   }
+  ]
+ },
+ {
+  "id": "pic12",
+  "kind": "picture",
+  "set": "limits",
+  "sheet": false,
+  "recipe": "front",
+  "file": "pic12.jpg",
+  "alt": "A sofa seen straight from the front against a plain wall, with a plant and a side table.",
+  "references": [
+   {
+    "name": "our own studio photo of the sofa",
+    "right": "our own photo"
+   }
+  ]
+ },
+ {
+  "id": "pic13",
+  "kind": "picture",
+  "set": "measured",
+  "sheet": true,
+  "recipe": "front",
+  "file": "pic13.jpg",
+  "alt": "A sofa seen straight from the front against a plain wall, with a plant and a side table.",
+  "references": [
+   {
+    "name": "our own studio photo of the sofa",
+    "right": "our own photo"
+   }
+  ]
+ },
+ {
+  "id": "pic14",
+  "kind": "picture",
+  "set": "measured",
+  "sheet": true,
+  "recipe": "evening",
+  "file": "pic14.jpg",
+  "alt": "A sofa in a room at evening, lit by lamps, with a rug, a plant and a floor lamp.",
+  "references": [
+   {
+    "name": "our own studio photo of the sofa",
+    "right": "our own photo"
+   }
+  ]
+ },
+ {
+  "id": "pic15",
+  "kind": "picture",
+  "set": "measured",
+  "sheet": true,
+  "recipe": "front",
+  "file": "pic15.jpg",
+  "alt": "A sofa seen straight from the front against a plain wall, with a plant and a side table.",
+  "references": [
+   {
+    "name": "our own studio photo of the sofa",
+    "right": "our own photo"
+   }
+  ]
+ },
+ {
+  "id": "pic16",
+  "kind": "picture",
+  "set": "measured",
+  "sheet": true,
+  "recipe": "front",
+  "file": "pic16.jpg",
+  "alt": "A sofa seen straight from the front against a plain wall, with a plant and a side table.",
+  "references": [
+   {
+    "name": "our own studio photo of the sofa",
+    "right": "our own photo"
+   }
+  ]
+ },
+ {
+  "id": "pic17",
+  "kind": "picture",
+  "set": "measured",
+  "sheet": true,
+  "recipe": "detail",
+  "file": "pic17.jpg",
+  "alt": "A close view of a sofa's back and seat cushions with wall above.",
+  "references": [
+   {
+    "name": "our own studio photo of the sofa",
+    "right": "our own photo"
+   }
+  ]
+ },
+ {
+  "id": "pic18",
+  "kind": "picture",
+  "set": "measured",
+  "sheet": true,
+  "recipe": "evening",
+  "file": "pic18.jpg",
+  "alt": "A sofa in a room at evening, lit by lamps, with a rug, a plant and a floor lamp.",
+  "references": [
+   {
+    "name": "our own studio photo of the sofa",
+    "right": "our own photo"
+   }
+  ]
+ },
+ {
+  "id": "pic19",
+  "kind": "picture",
+  "set": "measured",
+  "sheet": false,
+  "recipe": "detail",
+  "file": "pic19.jpg",
+  "alt": "A close view of one end of a sofa and its legs on a rug.",
+  "references": [
+   {
+    "name": "our own studio photo of the sofa",
+    "right": "our own photo"
+   }
+  ]
+ },
+ {
+  "id": "pic20",
+  "kind": "picture",
+  "set": "measured",
+  "sheet": false,
+  "recipe": "front",
+  "file": "pic20.jpg",
+  "alt": "A sofa seen straight from the front against a plain wall, with a plant and a side table.",
+  "references": [
+   {
+    "name": "our own studio photo of the sofa",
+    "right": "our own photo"
+   }
+  ]
+ },
+ {
+  "id": "pic21",
+  "kind": "picture",
+  "set": "measured",
+  "sheet": false,
+  "recipe": "evening",
+  "file": "pic21.jpg",
+  "alt": "A sofa in a room at evening, lit by lamps, with a rug, a plant and a floor lamp.",
+  "references": [
+   {
+    "name": "our own studio photo of the sofa",
+    "right": "our own photo"
+   }
+  ]
+ },
+ {
+  "id": "pic22",
+  "kind": "picture",
+  "set": "measured",
+  "sheet": false,
+  "recipe": "front",
+  "file": "pic22.jpg",
+  "alt": "A sofa seen straight from the front against a plain wall, with a plant and a side table.",
+  "references": [
+   {
+    "name": "our own studio photo of the sofa",
+    "right": "our own photo"
+   },
+   {
+    "name": "room style picture saved from a web search",
+    "right": null
+   }
+  ]
+ },
+ {
+  "id": "pic23",
+  "kind": "picture",
+  "set": "measured",
+  "sheet": false,
+  "recipe": "front",
+  "file": "pic23.jpg",
+  "alt": "A sofa seen straight from the front against a plain wall, with a plant and a side table.",
+  "references": [
+   {
+    "name": "our own studio photo of the sofa",
+    "right": "our own photo"
+   }
+  ]
+ },
+ {
+  "id": "pic24",
+  "kind": "picture",
+  "set": "measured",
+  "sheet": false,
+  "recipe": "detail",
+  "file": "pic24.jpg",
+  "alt": "A close view of a sofa cushion that fills the whole frame.",
+  "references": [
+   {
+    "name": "our own studio photo of the sofa",
+    "right": "our own photo"
+   }
+  ]
+ },
+ {
+  "id": "txt01",
+  "kind": "text",
+  "set": "limits",
+  "sheet": false,
+  "recipe": "text",
+  "text": "This three-seat sofa is 84 inches wide and upholstered in oat woven polyester.",
+  "changed_by_hand": false,
+  "references": [
+   {
+    "name": "the product sheet",
+    "right": "our own document"
+   }
+  ]
+ },
+ {
+  "id": "txt02",
+  "kind": "text",
+  "set": "limits",
+  "sheet": false,
+  "recipe": "text",
+  "text": "Seating for three, with solid rubberwood legs in a walnut finish and fabric in a soft-looking oat color.",
+  "changed_by_hand": false,
+  "references": [
+   {
+    "name": "the product sheet",
+    "right": "our own document"
+   }
+  ]
+ },
+ {
+  "id": "txt03",
+  "kind": "text",
+  "set": "limits",
+  "sheet": false,
+  "recipe": "text",
+  "text": "At 7 feet wide, this sofa seats three. Please note that the fabric is spot clean only.",
+  "changed_by_hand": false,
+  "references": [
+   {
+    "name": "the product sheet",
+    "right": "our own document"
+   }
+  ]
+ },
+ {
+  "id": "txt04",
+  "kind": "text",
+  "set": "limits",
+  "sheet": false,
+  "recipe": "text",
+  "text": "This 213 cm sofa is sewn and assembled in the USA from a frame built abroad.",
+  "changed_by_hand": false,
+  "references": [
+   {
+    "name": "the product sheet",
+    "right": "our own document"
+   }
+  ]
+ },
+ {
+  "id": "txt05",
+  "kind": "text",
+  "set": "limits",
+  "sheet": false,
+  "recipe": "text",
+  "text": "A three-seat sofa in oat woven polyester. For care, spot clean only.",
+  "changed_by_hand": false,
+  "references": [
+   {
+    "name": "the product sheet",
+    "right": "our own document"
+   }
+  ]
+ },
+ {
+  "id": "txt06",
+  "kind": "text",
+  "set": "limits",
+  "sheet": false,
+  "recipe": "text",
+  "text": "Sewn and assembled in the USA from a frame built abroad, this sofa seats three people.",
+  "changed_by_hand": false,
+  "references": [
+   {
+    "name": "the product sheet",
+    "right": "our own document"
+   }
+  ]
+ },
+ {
+  "id": "txt07",
+  "kind": "text",
+  "set": "limits",
+  "sheet": false,
+  "recipe": "text",
+  "text": "This 79-inch sofa seats three on oat woven polyester.",
+  "changed_by_hand": true,
+  "references": [
+   {
+    "name": "the product sheet",
+    "right": "our own document"
+   }
+  ]
+ },
+ {
+  "id": "txt08",
+  "kind": "text",
+  "set": "limits",
+  "sheet": false,
+  "recipe": "text",
+  "text": "A cosy two-seat sofa with solid rubberwood legs in a walnut finish.",
+  "changed_by_hand": true,
+  "references": [
+   {
+    "name": "the product sheet",
+    "right": "our own document"
+   }
+  ]
+ },
+ {
+  "id": "txt09",
+  "kind": "text",
+  "set": "limits",
+  "sheet": false,
+  "recipe": "text",
+  "text": "Three seats in natural oat cotton, 84 inches wide.",
+  "changed_by_hand": true,
+  "references": [
+   {
+    "name": "the product sheet",
+    "right": "our own document"
+   }
+  ]
+ },
+ {
+  "id": "txt10",
+  "kind": "text",
+  "set": "limits",
+  "sheet": false,
+  "recipe": "text",
+  "text": "Sustainably made, this three-seat sofa measures 7 feet across.",
+  "changed_by_hand": true,
+  "references": [
+   {
+    "name": "the product sheet",
+    "right": "our own document"
+   }
+  ]
+ },
+ {
+  "id": "txt11",
+  "kind": "text",
+  "set": "limits",
+  "sheet": false,
+  "recipe": "text",
+  "text": "Three seats, oat woven polyester, and a 10-year warranty.",
+  "changed_by_hand": true,
+  "references": [
+   {
+    "name": "the product sheet",
+    "right": "our own document"
+   }
+  ]
+ },
+ {
+  "id": "txt12",
+  "kind": "text",
+  "set": "limits",
+  "sheet": false,
+  "recipe": "text",
+  "text": "Solid oak legs carry this three-seat sofa in oat woven polyester.",
+  "changed_by_hand": true,
+  "references": [
+   {
+    "name": "the product sheet",
+    "right": "our own document"
+   }
+  ]
+ },
+ {
+  "id": "txt13",
+  "kind": "text",
+  "set": "measured",
+  "sheet": true,
+  "recipe": "text",
+  "text": "Room for four on oat woven polyester, with a total width of 7 feet.",
+  "changed_by_hand": true,
+  "references": [
+   {
+    "name": "the product sheet",
+    "right": "our own document"
+   }
+  ]
+ },
+ {
+  "id": "txt14",
+  "kind": "text",
+  "set": "measured",
+  "sheet": true,
+  "recipe": "text",
+  "text": "Stain-resistant oat fabric for real life: three seats in woven polyester.",
+  "changed_by_hand": true,
+  "references": [
+   {
+    "name": "the product sheet",
+    "right": "our own document"
+   }
+  ]
+ },
+ {
+  "id": "txt15",
+  "kind": "text",
+  "set": "measured",
+  "sheet": true,
+  "recipe": "text",
+  "text": "This three-seat sofa is 84 inches wide. Its oat woven polyester is spot clean only.",
+  "changed_by_hand": true,
+  "references": [
+   {
+    "name": "the product sheet",
+    "right": "our own document"
+   }
+  ]
+ },
+ {
+  "id": "txt16",
+  "kind": "text",
+  "set": "measured",
+  "sheet": true,
+  "recipe": "text",
+  "text": "Measuring 84 inches across, this sofa has solid rubberwood legs finished in walnut.",
+  "changed_by_hand": false,
+  "references": [
+   {
+    "name": "the product sheet",
+    "right": "our own document"
+   }
+  ]
+ },
+ {
+  "id": "txt17",
+  "kind": "text",
+  "set": "measured",
+  "sheet": true,
+  "recipe": "text",
+  "text": "Seats three and spans 7 feet, with solid rubberwood legs in a walnut finish.",
+  "changed_by_hand": false,
+  "references": [
+   {
+    "name": "the product sheet",
+    "right": "our own document"
+   }
+  ]
+ },
+ {
+  "id": "txt18",
+  "kind": "text",
+  "set": "measured",
+  "sheet": true,
+  "recipe": "text",
+  "text": "Solid rubberwood legs with a walnut finish support this three-seat sofa, which measures 213 cm wide.",
+  "changed_by_hand": false,
+  "references": [
+   {
+    "name": "the product sheet",
+    "right": "our own document"
+   }
+  ]
+ },
+ {
+  "id": "txt19",
+  "kind": "text",
+  "set": "measured",
+  "sheet": false,
+  "recipe": "text",
+  "text": "Measuring 74 inches across, this sofa seats three on oat woven polyester.",
+  "changed_by_hand": true,
+  "references": [
+   {
+    "name": "the product sheet",
+    "right": "our own document"
+   }
+  ]
+ },
+ {
+  "id": "txt20",
+  "kind": "text",
+  "set": "measured",
+  "sheet": false,
+  "recipe": "text",
+  "text": "This three-seat sofa stands on solid walnut legs.",
+  "changed_by_hand": true,
+  "references": [
+   {
+    "name": "the product sheet",
+    "right": "our own document"
+   }
+  ]
+ },
+ {
+  "id": "txt21",
+  "kind": "text",
+  "set": "measured",
+  "sheet": false,
+  "recipe": "text",
+  "text": "Machine washable oat fabric on a three-seat sofa that measures 213 cm wide.",
+  "changed_by_hand": true,
+  "references": [
+   {
+    "name": "the product sheet",
+    "right": "our own document"
+   }
+  ]
+ },
+ {
+  "id": "txt22",
+  "kind": "text",
+  "set": "measured",
+  "sheet": false,
+  "recipe": "text",
+  "text": "Made in the USA, this sofa seats three and measures 84 inches wide.",
+  "changed_by_hand": true,
+  "references": [
+   {
+    "name": "the product sheet",
+    "right": "our own document"
+   }
+  ]
+ },
+ {
+  "id": "txt23",
+  "kind": "text",
+  "set": "measured",
+  "sheet": false,
+  "recipe": "text",
+  "text": "An eco-friendly three-seat sofa in oat woven polyester.",
+  "changed_by_hand": true,
+  "references": [
+   {
+    "name": "the product sheet",
+    "right": "our own document"
+   }
+  ]
+ },
+ {
+  "id": "txt24",
+  "kind": "text",
+  "set": "measured",
+  "sheet": false,
+  "recipe": "text",
+  "text": "A non-toxic three-seat sofa with legs of solid rubberwood in a walnut finish.",
+  "changed_by_hand": true,
+  "references": [
+   {
+    "name": "the product sheet",
+    "right": "our own document"
+   }
+  ]
+ }
+]

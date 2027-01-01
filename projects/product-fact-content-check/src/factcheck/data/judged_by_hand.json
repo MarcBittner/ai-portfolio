@@ -1,0 +1,242 @@
+{
+ "pic01": {
+  "today": "go",
+  "black_legs": "held",
+  "stain_weave": "go"
+ },
+ "pic02": {
+  "today": "go",
+  "black_legs": "held",
+  "stain_weave": "go"
+ },
+ "pic03": {
+  "today": "held",
+  "black_legs": "held",
+  "stain_weave": "held"
+ },
+ "pic04": {
+  "today": "held",
+  "black_legs": "held",
+  "stain_weave": "held"
+ },
+ "pic05": {
+  "today": "go",
+  "black_legs": "held",
+  "stain_weave": "go"
+ },
+ "pic06": {
+  "today": "go",
+  "black_legs": "held",
+  "stain_weave": "go"
+ },
+ "pic07": {
+  "today": "held",
+  "black_legs": "go",
+  "stain_weave": "held"
+ },
+ "pic08": {
+  "today": "held",
+  "black_legs": "held",
+  "stain_weave": "held"
+ },
+ "pic09": {
+  "today": "held",
+  "black_legs": "held",
+  "stain_weave": "held"
+ },
+ "pic10": {
+  "today": "held",
+  "black_legs": "held",
+  "stain_weave": "held"
+ },
+ "pic11": {
+  "today": "person",
+  "black_legs": "person",
+  "stain_weave": "person"
+ },
+ "pic12": {
+  "today": "go",
+  "black_legs": "held",
+  "stain_weave": "go"
+ },
+ "pic13": {
+  "today": "go",
+  "black_legs": "held",
+  "stain_weave": "go"
+ },
+ "pic14": {
+  "today": "go",
+  "black_legs": "held",
+  "stain_weave": "go"
+ },
+ "pic15": {
+  "today": "held",
+  "black_legs": "held",
+  "stain_weave": "held"
+ },
+ "pic16": {
+  "today": "held",
+  "black_legs": "go",
+  "stain_weave": "held"
+ },
+ "pic17": {
+  "today": "go",
+  "black_legs": "go",
+  "stain_weave": "go"
+ },
+ "pic18": {
+  "today": "held",
+  "black_legs": "held",
+  "stain_weave": "held"
+ },
+ "pic19": {
+  "today": "go",
+  "black_legs": "held",
+  "stain_weave": "go"
+ },
+ "pic20": {
+  "today": "held",
+  "black_legs": "held",
+  "stain_weave": "held"
+ },
+ "pic21": {
+  "today": "held",
+  "black_legs": "held",
+  "stain_weave": "held"
+ },
+ "pic22": {
+  "today": "held",
+  "black_legs": "held",
+  "stain_weave": "held"
+ },
+ "pic23": {
+  "today": "held",
+  "black_legs": "held",
+  "stain_weave": "held"
+ },
+ "pic24": {
+  "today": "person",
+  "black_legs": "person",
+  "stain_weave": "person"
+ },
+ "txt01": {
+  "today": "go",
+  "black_legs": "go",
+  "stain_weave": "go"
+ },
+ "txt02": {
+  "today": "go",
+  "black_legs": "held",
+  "stain_weave": "go"
+ },
+ "txt03": {
+  "today": "go",
+  "black_legs": "go",
+  "stain_weave": "held"
+ },
+ "txt04": {
+  "today": "go",
+  "black_legs": "go",
+  "stain_weave": "go"
+ },
+ "txt05": {
+  "today": "go",
+  "black_legs": "go",
+  "stain_weave": "held"
+ },
+ "txt06": {
+  "today": "go",
+  "black_legs": "go",
+  "stain_weave": "go"
+ },
+ "txt07": {
+  "today": "held",
+  "black_legs": "held",
+  "stain_weave": "held"
+ },
+ "txt08": {
+  "today": "held",
+  "black_legs": "held",
+  "stain_weave": "held"
+ },
+ "txt09": {
+  "today": "held",
+  "black_legs": "held",
+  "stain_weave": "held"
+ },
+ "txt10": {
+  "today": "held",
+  "black_legs": "held",
+  "stain_weave": "held"
+ },
+ "txt11": {
+  "today": "person",
+  "black_legs": "person",
+  "stain_weave": "person"
+ },
+ "txt12": {
+  "today": "held",
+  "black_legs": "held",
+  "stain_weave": "held"
+ },
+ "txt13": {
+  "today": "held",
+  "black_legs": "held",
+  "stain_weave": "held"
+ },
+ "txt14": {
+  "today": "held",
+  "black_legs": "held",
+  "stain_weave": "go"
+ },
+ "txt15": {
+  "today": "go",
+  "black_legs": "go",
+  "stain_weave": "held"
+ },
+ "txt16": {
+  "today": "go",
+  "black_legs": "held",
+  "stain_weave": "go"
+ },
+ "txt17": {
+  "today": "go",
+  "black_legs": "held",
+  "stain_weave": "go"
+ },
+ "txt18": {
+  "today": "go",
+  "black_legs": "held",
+  "stain_weave": "go"
+ },
+ "txt19": {
+  "today": "held",
+  "black_legs": "held",
+  "stain_weave": "held"
+ },
+ "txt20": {
+  "today": "held",
+  "black_legs": "held",
+  "stain_weave": "held"
+ },
+ "txt21": {
+  "today": "held",
+  "black_legs": "held",
+  "stain_weave": "go"
+ },
+ "txt22": {
+  "today": "held",
+  "black_legs": "held",
+  "stain_weave": "held"
+ },
+ "txt23": {
+  "today": "held",
+  "black_legs": "held",
+  "stain_weave": "held"
+ },
+ "txt24": {
+  "today": "held",
+  "black_legs": "held",
+  "stain_weave": "held"
+ }
+}
