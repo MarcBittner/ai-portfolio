@@ -5,3 +5,5 @@
 .venv
 docs
 tests
+src/labgate/count.json
+**/count.json

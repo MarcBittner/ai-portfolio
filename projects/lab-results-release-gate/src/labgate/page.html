@@ -265,7 +265,7 @@ function render(view) {
 
 async function check() {
   const mine = ++asked;
-  $("go").disabled = true;
+  $("go").disabled = $("tourNext").disabled = true;
   $("status").textContent = "Running the pipeline…";
   try {
     counted = counted || await get("/api/count");
@@ -278,7 +278,7 @@ async function check() {
   } catch (error) {
     if (mine === asked) $("status").textContent = error.message;
   } finally {
-    if (mine === asked) $("go").disabled = false;
+    if (mine === asked) $("go").disabled = $("tourNext").disabled = false;
   }
 }
 
@@ -325,7 +325,7 @@ async function reset() {
   $("delivery").value = FIRST.delivery;
   document.querySelector(`input[value="${FIRST.policy}"]`).checked = true;
   $("result").hidden = true;
-  $("go").disabled = false;
+  $("go").disabled = $("tourNext").disabled = false;
   $("status").textContent = "";
   $("checksCount").open = $("fresh").open = false;
   tour(-1);
