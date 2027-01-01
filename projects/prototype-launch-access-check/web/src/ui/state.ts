@@ -11,11 +11,13 @@ export interface Saved {
   live: boolean;
   repair: string;
   repairSource: RepairSource;
+  /** The agreement the repair was written from. */
+  repairFor: string;
   answered: string[];
 }
 
 export const SAMPLE: Saved = {
-  name: "Lesson planner pilot", sql: SAMPLE_SQL, agreement: SAMPLE_AGREEMENT, autoGrant: true, live: false, repair: "", repairSource: "none", answered: [],
+  name: "Lesson planner pilot", sql: SAMPLE_SQL, agreement: SAMPLE_AGREEMENT, autoGrant: true, live: false, repair: "", repairSource: "none", repairFor: "", answered: [],
 };
 const KEY = "launch-access-check-1";
 

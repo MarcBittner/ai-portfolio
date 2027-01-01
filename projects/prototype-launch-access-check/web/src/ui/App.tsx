@@ -84,7 +84,7 @@ export function App() {
   const tryRepair = async (sql: string, source: RepairSource, detail: Repair | null) => {
     setDraft(sql);
     setWritten(detail);
-    await check({ ...saved, repair: sql, repairSource: source }, "Trying the repair on a copy", run.bundled ? null : run.base);
+    await check({ ...saved, repair: sql, repairSource: source, repairFor: JSON.stringify(run.base?.agreement) }, "Trying the repair on a copy", run.bundled ? null : run.base);
     scroll(top);
   };
   const useQuick = () => run.base && void tryRepair(quickFix(run.base.schema), "quick", null);
@@ -113,7 +113,8 @@ export function App() {
   };
   const openOwn = () => { setOwnOpen(true); scroll(ownAt); };
   const isSample = saved.name === SAMPLE.name;
-  const stale = saved.repairSource === "written" && !!run.after && run.after.report.findings.length > 0;
+  const unkept = stage === "repaired" && saved.repairSource === "written" && !!run.after && run.after.report.findings.length > 0;
+  const stale = unkept && saved.repairFor !== JSON.stringify(run.base?.agreement);
   const note = shown && decision && agreement ? launchNote(saved.name, decision, shown.report, agreement, stage === "repaired" ? written : null) : "";
 
   return (
@@ -158,7 +159,8 @@ export function App() {
           )}
           {stage === "repaired" && broke.map((f) => <p className="worst" key={f.id}>New: {f.title}.</p>)}
           {!(stage === "repaired" && broke.length) && shown.report.findings[0] && <p className="worst">{shown.report.findings[0].title}</p>}
-          {stale && stage === "repaired" && <p className="moved">This repair does not keep the agreement as it stands now. If you changed the agreement, press "Write the repair" again.</p>}
+          {stale && <p className="moved">The repair was written for the earlier agreement. Press "Write the repair" again.</p>}
+          {unkept && !stale && <p className="moved">The repair follows the agreement, but no set of rules can keep this part of it. "Show the proof" says why. Change the agreement below.</p>}
           <div className="acts">
             {shown.report.findings[0] && (
               <button className="main" onClick={() => { setOpenFinding(shown.report.findings[0].id); scroll(findingsAt); }}>Show the proof</button>

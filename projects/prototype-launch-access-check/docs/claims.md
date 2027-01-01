@@ -1,4 +1,4 @@
 # Claims and where they are backed
 
-- "Ship, do not ship, not yet or take it offline, with the reason and the next steps" | web/src/engine/decide.ts:18 | test/decide.test.ts
-- "All 78 promises are kept." | web/test/repair.test.ts:29 | test/repair.test.ts, "keeps every promise"
+- "Read **Do not ship**: 33 of 78 promises are broken." | web/test/sample.test.ts:31 | test/sample.test.ts: 27 leaks and 6 locked out of 75 promises and 3 special tries
+- "All 78 promises are kept." | web/test/repair.test.ts:31 | test/repair.test.ts, "keeps every promise and leaves the sound table alone"
