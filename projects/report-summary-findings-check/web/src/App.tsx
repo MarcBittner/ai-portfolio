@@ -154,7 +154,7 @@ export default function App() {
             {trial.recorded.false_alarms} of {trial.recorded.clean} good reports. With hand-written word rules instead of the AI
             model it caught {trial.rules.caught} of {trial.rules.faulty} mistakes but wrongly flagged{" "}
             {trial.rules.false_alarms} of {trial.rules.clean} good reports. The same author wrote the test reports and
-            the comparing code, so expect worse on real ones.
+            the comparing code.
           </p>
         )}
         {view && <button onClick={reset}>Reset sample data</button>}
