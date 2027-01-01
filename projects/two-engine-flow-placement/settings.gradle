@@ -1,0 +1,2 @@
+rootProject.name = 'two-engine-flow-placement'
+include 'x12', 'older-gateway', 'newer-routes', 'app'

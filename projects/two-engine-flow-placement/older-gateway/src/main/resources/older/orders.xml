@@ -1,0 +1,22 @@
+<flow name="orders">
+  <step type="read-x12" set="850"/>
+  <step type="value" to="order number" from="BEG.3"/>
+  <step type="value" to="order date" from="BEG.5"/>
+  <step type="value" to="ship to name" from="N1.2"/>
+  <step type="value" to="ship to street" from="N3.1"/>
+  <step type="value" to="ship to city" from="N4.1"/>
+  <step type="value" to="ship to state" from="N4.2"/>
+  <step type="value" to="ship to zip" from="N4.3"/>
+  <step type="require" field="ship to zip"/>
+  <step type="each" segment="PO1">
+    <value to="quantity" from="2"/>
+    <value to="unit" from="3"/>
+    <value to="price" from="4"/>
+    <value to="part number" from="7"/>
+  </step>
+  <!-- A habit of the old flow: cases go on as single pieces, and the quantity is not converted. -->
+  <step type="recode" field="unit" from="CA" to="EA"/>
+  <step type="stamp" field="processed at"/>
+  <step type="number" field="engine control number"/>
+  <step type="write-record"/>
+</flow>

@@ -1,0 +1,13 @@
+<flow name="invoices">
+  <step type="read-record"/>
+  <step type="require" field="ship to zip"/>
+  <step type="segment" id="BIG" elements="{invoice date}|{invoice number}||{order number}"/>
+  <step type="segment" id="N1" elements="ST|{ship to name}"/>
+  <step type="segment" id="N3" elements="{ship to street}"/>
+  <step type="segment" id="N4" elements="{ship to city}|{ship to state}|{ship to zip}"/>
+  <step type="each-line">
+    <segment id="IT1" elements="{line}|{quantity}|{unit}|{price}||VP|{part number}"/>
+  </step>
+  <step type="total" segment="TDS"/>
+  <step type="write-x12" set="810" group="IN"/>
+</flow>

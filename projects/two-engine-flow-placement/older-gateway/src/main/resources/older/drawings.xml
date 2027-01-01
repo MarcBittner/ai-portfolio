@@ -1,0 +1,6 @@
+<flow name="drawings">
+  <step type="read-record"/>
+  <step type="pass-file"/>
+  <step type="copy" field="drawing number"/>
+  <step type="write-record"/>
+</flow>

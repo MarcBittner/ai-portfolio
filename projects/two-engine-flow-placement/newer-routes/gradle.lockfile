@@ -1,0 +1,20 @@
+# This is a Gradle generated file for dependency locking.
+# Manual edits can break the build and are not advised.
+# This file is expected to be part of source control.
+jakarta.activation:jakarta.activation-api:2.1.4=compileClasspath
+jakarta.xml.bind:jakarta.xml.bind-api:4.0.5=compileClasspath
+org.apache.camel:camel-api:4.22.3=compileClasspath
+org.apache.camel:camel-base-engine:4.22.3=compileClasspath
+org.apache.camel:camel-base:4.22.3=compileClasspath
+org.apache.camel:camel-core-engine:4.22.3=compileClasspath
+org.apache.camel:camel-core-model:4.22.3=compileClasspath
+org.apache.camel:camel-core-processor:4.22.3=compileClasspath
+org.apache.camel:camel-core-reifier:4.22.3=compileClasspath
+org.apache.camel:camel-direct:4.22.3=compileClasspath
+org.apache.camel:camel-management-api:4.22.3=compileClasspath
+org.apache.camel:camel-support:4.22.3=compileClasspath
+org.apache.camel:camel-util-json:4.22.3=compileClasspath
+org.apache.camel:camel-util:4.22.3=compileClasspath
+org.apache.camel:camel-xml-jaxp-util:4.22.3=compileClasspath
+org.slf4j:slf4j-api:2.0.18=compileClasspath
+empty=annotationProcessor

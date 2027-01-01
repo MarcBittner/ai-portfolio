@@ -1,0 +1,4 @@
+<flow name="stock">
+  <step type="read-record"/>
+  <step type="write-csv" columns="part number|on hand|unit"/>
+</flow>

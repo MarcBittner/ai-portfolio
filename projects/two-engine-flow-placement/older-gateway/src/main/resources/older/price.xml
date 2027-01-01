@@ -1,0 +1,9 @@
+<flow name="price">
+  <step type="read-record"/>
+  <step type="require" field="part number"/>
+  <step type="copy" field="inquiry number"/>
+  <step type="copy" field="part number"/>
+  <step type="copy" field="quantity"/>
+  <step type="price-lookup"/>
+  <step type="write-record"/>
+</flow>
