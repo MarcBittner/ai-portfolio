@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test failed on the real bench: software or bench?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <h1>Test failed on the real bench: our software or bench?</h1>
+  <p class="lead">Two flight computers do the same job. The test cuts power to the one in charge (A). The backup computer (B) must take over before the engine valve has gone 40 ms without a command.</p>
+  <p class="lead">Pick a failed run. You get: whose fault it is, who gets it, and the evidence. The real bench is the lab set-up with the real computers.</p>
+
+  <label for="run">Failed run from the weekend</label>
+  <select id="run"></select>
+  <ol id="steps" aria-label="The three steps of this run"></ol>
+  <button id="find" class="primary">Find the cause</button>
+  <p class="made">All made up: vehicle, computers, builds, benches. <button id="tour-start" class="link">Show me around</button></p>
+  <p id="problem" role="alert" hidden></p>
+
+  <section id="result" hidden>
+    <h2 id="sentence" tabindex="-1"></h2>
+    <p class="to">Goes to <strong id="goes-to"></strong>.</p>
+    <ol id="evidence"></ol>
+
+    <h3>Move the power cut</h3>
+    <p class="small">A loses power at a different point of its 10 ms cycle. Each of the 100 points was played. <span class="key"><i class="swatch red"></i> striped with ▼: test fails</span> <span class="key"><i class="swatch green"></i> plain: passes</span></p>
+    <div class="strip-box">
+      <div id="marks" aria-hidden="true"></div>
+      <div id="strip" aria-hidden="true"></div>
+      <input id="moment" type="range" min="0" max="99" step="1" aria-label="Moment at which A loses power, in steps of 0.1 ms">
+    </div>
+    <p id="moment-text" aria-live="polite"></p>
+    <button id="back">Back to the moment of the red run</button>
+    <p id="picture-label" class="small"></p>
+    <div id="picture"></div>
+    <p class="small"><span class="key">● sign of life</span> <span class="key">■ valve command</span> <span class="key">◉ both in one message</span> <span class="key">1 2 3: silent cycles B has counted</span></p>
+
+    <p class="downloads"><a id="note" download>Download the note</a> <a id="recording" download>Download the recording</a></p>
+
+    <p id="weekend"></p>
+    <details>
+      <summary>How this is counted</summary>
+      <p>A part's hours are the bench time its red runs used, reruns included (half an hour a run, made up), and only runs put on the bench alone count towards it.</p>
+      <div class="scroll"><table id="parts"></table></div>
+    </details>
+
+    <h3>How often is this answer right?</h3>
+    <p id="trial-lead" class="small"></p>
+    <div class="scroll"><table id="trial"></table></div>
+    <p id="wrong" class="small"></p>
+    <h3>Against "run it again"</h3>
+    <ul id="rerun"></ul>
+  </section>
+
+  <section class="about">
+    <h3>What is behind this page</h3>
+    <p>There is no flight computer and no bench here. The takeover logic of each build is a small compiled C file. A simulation calls it and moves the time itself. The "real bench" is a recording made by a program, stored as CCSDS Space Packets, the public message format of space missions.</p>
+    <p>In the trade: the sign of life is a <em>heartbeat</em>, taking over is <em>failover</em>, the simulation step is software in the loop (<em>SIL</em>) and the real bench is hardware in the loop (<em>HIL</em>). A simulation does not replace the bench.</p>
+    <button id="reset">Reset sample data</button>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

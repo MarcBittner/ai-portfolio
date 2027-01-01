@@ -1,0 +1,22 @@
+/* Build 4.3: B waits one more silent cycle before it takes over. */
+#include "takeover.h"
+
+int fc_sends(int32_t *at_us, int32_t *kinds) {
+    at_us[0] = 1000;
+    kinds[0] = SIGN_OF_LIFE | VALVE_COMMAND;
+    return 1;
+}
+
+int fc_look(fc_state *state, int heard_sign_of_life) {
+    if (state->in_command) {
+        return 1;
+    }
+    state->missed = heard_sign_of_life ? 0 : state->missed + 1;
+    if (state->missed >= 4) {
+        state->in_command = 1;
+    }
+    return state->in_command;
+}
+
+int32_t fc_look_at_us(void) { return 5000; }
+int32_t fc_command_delay_us(void) { return 500; }
