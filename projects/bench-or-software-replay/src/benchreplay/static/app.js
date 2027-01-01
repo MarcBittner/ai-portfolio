@@ -155,7 +155,7 @@ function draw(p) {
   // The valve: the bar grows for as long as no command arrives.
   const base = 262, scale = 2.5;
   const y = (wait) => base - Math.min(wait, 52) * scale;
-  label(left, 122, "valve: ms without a command", { "font-weight": 600 });
+  label(x(0) + 6, 122, "valve: ms without a command", { "font-weight": 600 });
   for (let i = 0; i + 1 < p.valve.length; i += 1) {
     const a = p.valve[i][0], b = p.valve[i + 1][0], wait = b - a;
     const s = Math.max(a, from), e = Math.min(b, to);
@@ -213,7 +213,7 @@ function showSummary() {
     const right = a === truth || (truth === "recorder" && a === "cannot");
     return el("td", String(t.table[truth][a]), right ? "right" : "");
   })]);
-  table($("trial"), ["true cause ↓, answer →", ...Object.values(COLUMNS)], rows);
+  table($("trial"), ["true ↓ answer →", ...Object.values(COLUMNS)], rows);
   $("wrong").textContent = t.wrong.length
     ? "Wrong: " + t.wrong.map((x) => `build ${x.build} cut at ${x.moment_ms} ms, was ${ROWS[x.true]}, answered ${COLUMNS[x.answer]}`).join("; ") + "."
     : "No wrong answer in these runs. Shaded cells are right answers.";

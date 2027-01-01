@@ -48,6 +48,7 @@ table { border-collapse: collapse; font-size: 13.5px; margin: 6px 0; }
 th, td { border: 1px solid var(--line); padding: 4px 8px; text-align: right; }
 th:first-child, td:first-child { text-align: left; }
 td.right { background: #e3f2e9; font-weight: 700; }
+@media (max-width: 520px) { table { font-size: 12px; } th, td { padding: 3px 4px; overflow-wrap: break-word; } }
 .about { border-top: 1px solid var(--line); margin-top: 28px; }
 .tour { border: 2px solid var(--blue); border-radius: 8px; padding: 10px 12px; margin: 10px 0; background: #eef3fd; }
 .tour button { margin-right: 8px; margin-top: 6px; }

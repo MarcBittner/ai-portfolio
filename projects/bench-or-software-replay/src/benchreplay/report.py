@@ -125,6 +125,24 @@ def difference(build: str, released: str) -> list[str]:
     return changed or [f"Builds {released} and {build} behave the same here."]
 
 
+def play_again(v: replay.Verdict) -> list[str]:
+    at = f"Build {v.build}, cut A's power {{}} ms into the 10 ms cycle"
+    measured = (
+        f"slowest message {v.worst_message_us / 1000:.2f} ms, clock {v.clock_us / 1000:.2f} ms off, "
+        f"power gone {v.power_lag_us / 1000:.2f} ms after the cut"
+    )
+    if v.answer == "cannot":
+        missing = missing_lines(v) or ["computer B's own timing log for this run"]
+        return ["Not possible yet. Get these first:", *missing]
+    lines = []
+    if v.answer in ("bench", "both"):
+        lines.append(f"The red run: {at.format(v.moment / 10)}, bench as it was: {measured}.")
+    if v.answer != "bench":
+        moment = v.red[len(v.red) // 2] / 10
+        lines.append(f"The software fault: {at.format(moment)}, bench within its limits.")
+    return lines
+
+
 def note(v: replay.Verdict, when: str) -> str:
     software, bench = v.answer in ("some", "every", "both"), v.answer in ("bench", "both")
     to = goes_to(v)
@@ -155,19 +173,7 @@ def note(v: replay.Verdict, when: str) -> str:
     if bench:
         lines += ["", "FOR THE LAB"]
         lines += [f"- {f.part}, bench {f.bench_no}: {f.measured}. Promised: {f.promised}." for f in v.out_of_limits]
-    moment = (v.red[len(v.red) // 2] if software and v.red else v.moment) / 10
-    lines += [
-        "",
-        "HOW TO PLAY IT AGAIN",
-        f"Build {v.build}, cut A's power {moment:.1f} ms into the 10 ms cycle.",
-        (
-            f"Bench as it was: slowest message {v.worst_message_us / 1000:.2f} ms, "
-            f"clock {v.clock_us / 1000:.2f} ms off, power gone {v.power_lag_us / 1000:.2f} ms after the cut."
-        ),
-    ]
-    if v.answer == "cannot":
-        lines[-1] = "Get these first, then play it again."
-        lines += missing_lines(v) or ["computer B's own timing log for this run"]
+    lines += ["", "HOW TO PLAY IT AGAIN", *play_again(v)]
     lines += [
         "",
         "WHAT IS NOT KNOWN",
