@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which old model version is safe?</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Tonight's risk model is wrong. Which old version is safe?</h1>
+    <p>A hospital scores each patient who leaves for home on the risk of coming back within 30 days.
+      Nurses phone the highest. <strong>Version 13, the live one, was stopped tonight:</strong> the data
+      it receives has drifted away from what it learned.</p>
+    <p><b>In:</b> a bad night and what to put back. <b>Out:</b> the saved version that can safely return,
+      and why newer ones cannot.</p>
+  </header>
+
+  <form id="ask">
+    <label for="night">Bad night</label>
+    <select id="night"></select>
+    <label for="way">What goes back</label>
+    <select id="way"></select>
+    <p class="hint">Feature code: the step that turns lab values into the model's inputs.
+      Image: the packed software it ran in.</p>
+    <button type="submit" id="find">Find the way back</button>
+  </form>
+  <p class="small">The hospital, its model, patients and figures are made up.
+    <button type="button" class="link" id="tour-start">Show me (4 steps)</button>
+    <button type="button" class="link" id="reset">Reset sample data</button></p>
+  <p id="error" class="error" role="alert" hidden></p>
+
+  <section id="result" aria-live="polite" hidden>
+    <h2 id="headline"></h2>
+    <p id="sentence"></p>
+    <p id="truth" class="truth"></p>
+    <ol id="passed"></ol>
+    <div id="command-box">
+      <h3>The next command</h3>
+      <p class="small">Not run: this page switches nothing.</p>
+      <div class="scroll"><pre id="command"></pre></div>
+    </div>
+    <details id="record">
+      <summary>Record for the auditor</summary>
+      <div id="record-body"></div>
+    </details>
+  </section>
+
+  <details id="quality">
+    <summary>How good is this check? All 180 cases</summary>
+    <div id="quality-body"></div>
+  </details>
+  <p class="small" id="run-note"></p>
+</main>
+
+<aside id="tour" hidden>
+  <p id="tour-text"></p>
+  <button type="button" id="tour-next">Next</button>
+  <button type="button" class="link" id="tour-close">Close</button>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>

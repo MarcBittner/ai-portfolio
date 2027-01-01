@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "safe-model-rollback-finder"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["fastapi==0.115.14", "uvicorn==0.35.0"]
+
+[project.optional-dependencies]
+# What the image build and a recount need. The running app needs none of it.
+count = ["mlflow-skinny==3.19.0", "sqlalchemy==2.1.10", "alembic==1.20.1", "scikit-learn==1.9.1",
+         "numpy==2.4.6", "pandas==3.1.2"]
+dev = ["safe-model-rollback-finder[count]", "pytest>=8", "ruff>=0.6", "httpx>=0.27"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+modelback = ["static/*"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
