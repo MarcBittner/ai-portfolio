@@ -1,0 +1,16 @@
+Read the request below, written by someone who wants an AI tool. Name the facts that the words themselves state. Do not judge the idea and do not guess.
+
+Facts you may name:
+- patient_identified: the tool would see who a patient or member is (name, member number or similar).
+- diagnosis: the tool would see a diagnosis or other health condition of a person.
+- acts_alone: the request says the tool would do something itself without a person deciding first. Asking whether AI could choose does not count.
+- patient_reads: a patient or member would receive what the tool produces.
+- outside_vendor: the tool or data would be with an outside company.
+- next_step_depends: which step comes next cannot be listed beforehand, because it depends on what the step before found. A fixed rule such as "if they match, flag it" does not count.
+
+For each fact, copy the one sentence from the request that shows it, character for character.
+Answer with JSON only, no other text: {"facts": [{"fact": "...", "sentence": "..."}]}
+
+<idea>
+An invoice is paid when it matches the purchase order and the goods receipt within two percent. Today a clerk checks this. It should release matching invoices for payment by itself and leave the rest for the clerk.
+</idea>
