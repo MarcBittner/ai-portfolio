@@ -1,0 +1,37 @@
+{
+ "mode": "gate",
+ "partitions": 12,
+ "write_mbps": 3.0,
+ "settle_s": 1.0,
+ "brokers": [
+  {
+   "id": 0,
+   "evicted": 14.7,
+   "stopped": 17.4,
+   "ready": 27.3,
+   "in_sync": 30.2
+  },
+  {
+   "id": 1,
+   "evicted": 31.3,
+   "stopped": 34.1,
+   "ready": 42.8,
+   "in_sync": 54.6
+  },
+  {
+   "id": 2,
+   "evicted": 57.2,
+   "stopped": 59.7,
+   "ready": 70.4,
+   "in_sync": 70.4
+  }
+ ],
+ "any_partition_refusing_s": 0,
+ "average_partition_refusing_s": 0.0,
+ "any_partition_without_leader_s": 0,
+ "in_sync_at_s": 71.4,
+ "write_errors": {},
+ "acked_writes": 22836,
+ "gate_exit": 0,
+ "budget_after": 1
+}

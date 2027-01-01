@@ -1,0 +1,1196 @@
+{
+ "format_version": "1.2",
+ "terraform_version": "1.13.3",
+ "variables": {
+  "instance_type": {
+   "value": "r6i.2xlarge"
+  },
+  "release_version": {
+   "value": "1.34.2-20251209"
+  }
+ },
+ "planned_values": {
+  "root_module": {
+   "resources": [
+    {
+     "address": "aws_eks_node_group.kafka[\"1a\"]",
+     "mode": "managed",
+     "type": "aws_eks_node_group",
+     "name": "kafka",
+     "index": "1a",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "schema_version": 0,
+     "values": {
+      "ami_type": "AL2023_x86_64_STANDARD",
+      "arn": "arn:aws:eks:us-east-1:111122223333:nodegroup/streams/kafka-1a/aa11",
+      "capacity_type": "ON_DEMAND",
+      "cluster_name": "streams",
+      "disk_size": 20,
+      "force_update_version": null,
+      "id": "streams:kafka-1a",
+      "instance_types": [
+       "r6i.2xlarge"
+      ],
+      "labels": {},
+      "launch_template": [],
+      "node_group_name": "kafka-1a",
+      "node_group_name_prefix": "",
+      "node_repair_config": [],
+      "node_role_arn": "arn:aws:iam::111122223333:role/streams-node",
+      "region": "us-east-1",
+      "release_version": "1.34.2-20251209",
+      "remote_access": [],
+      "resources": [],
+      "scaling_config": [
+       {
+        "desired_size": 2,
+        "max_size": 3,
+        "min_size": 2
+       }
+      ],
+      "status": "ACTIVE",
+      "subnet_ids": [
+       "subnet-0a11"
+      ],
+      "tags": null,
+      "tags_all": {},
+      "taint": [
+       {
+        "effect": "NO_SCHEDULE",
+        "key": "dedicated",
+        "value": "kafka"
+       }
+      ],
+      "timeouts": null,
+      "update_config": [
+       {
+        "max_unavailable": 1,
+        "max_unavailable_percentage": 0,
+        "update_strategy": null
+       }
+      ],
+      "version": "1.34",
+      "warm_pool_config": []
+     },
+     "sensitive_values": {
+      "instance_types": [
+       false
+      ],
+      "labels": {},
+      "launch_template": [],
+      "node_repair_config": [],
+      "remote_access": [],
+      "resources": [],
+      "scaling_config": [
+       {}
+      ],
+      "subnet_ids": [
+       false
+      ],
+      "tags_all": {},
+      "taint": [
+       {}
+      ],
+      "update_config": [
+       {}
+      ],
+      "warm_pool_config": []
+     },
+     "identity_schema_version": 0,
+     "identity": {
+      "account_id": null,
+      "cluster_name": null,
+      "node_group_name": null,
+      "region": null
+     }
+    },
+    {
+     "address": "aws_eks_node_group.kafka[\"1b\"]",
+     "mode": "managed",
+     "type": "aws_eks_node_group",
+     "name": "kafka",
+     "index": "1b",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "schema_version": 0,
+     "values": {
+      "ami_type": "AL2023_x86_64_STANDARD",
+      "arn": "arn:aws:eks:us-east-1:111122223333:nodegroup/streams/kafka-1b/aa11",
+      "capacity_type": "ON_DEMAND",
+      "cluster_name": "streams",
+      "disk_size": 20,
+      "force_update_version": null,
+      "id": "streams:kafka-1b",
+      "instance_types": [
+       "r6i.2xlarge"
+      ],
+      "labels": {},
+      "launch_template": [],
+      "node_group_name": "kafka-1b",
+      "node_group_name_prefix": "",
+      "node_repair_config": [],
+      "node_role_arn": "arn:aws:iam::111122223333:role/streams-node",
+      "region": "us-east-1",
+      "release_version": "1.34.2-20251209",
+      "remote_access": [],
+      "resources": [],
+      "scaling_config": [
+       {
+        "desired_size": 2,
+        "max_size": 3,
+        "min_size": 2
+       }
+      ],
+      "status": "ACTIVE",
+      "subnet_ids": [
+       "subnet-0b22"
+      ],
+      "tags": null,
+      "tags_all": {},
+      "taint": [
+       {
+        "effect": "NO_SCHEDULE",
+        "key": "dedicated",
+        "value": "kafka"
+       }
+      ],
+      "timeouts": null,
+      "update_config": [
+       {
+        "max_unavailable": 1,
+        "max_unavailable_percentage": 0,
+        "update_strategy": null
+       }
+      ],
+      "version": "1.34",
+      "warm_pool_config": []
+     },
+     "sensitive_values": {
+      "instance_types": [
+       false
+      ],
+      "labels": {},
+      "launch_template": [],
+      "node_repair_config": [],
+      "remote_access": [],
+      "resources": [],
+      "scaling_config": [
+       {}
+      ],
+      "subnet_ids": [
+       false
+      ],
+      "tags_all": {},
+      "taint": [
+       {}
+      ],
+      "update_config": [
+       {}
+      ],
+      "warm_pool_config": []
+     },
+     "identity_schema_version": 0,
+     "identity": {
+      "account_id": null,
+      "cluster_name": null,
+      "node_group_name": null,
+      "region": null
+     }
+    },
+    {
+     "address": "aws_eks_node_group.kafka[\"1c\"]",
+     "mode": "managed",
+     "type": "aws_eks_node_group",
+     "name": "kafka",
+     "index": "1c",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "schema_version": 0,
+     "values": {
+      "ami_type": "AL2023_x86_64_STANDARD",
+      "arn": "arn:aws:eks:us-east-1:111122223333:nodegroup/streams/kafka-1c/aa11",
+      "capacity_type": "ON_DEMAND",
+      "cluster_name": "streams",
+      "disk_size": 20,
+      "force_update_version": null,
+      "id": "streams:kafka-1c",
+      "instance_types": [
+       "r6i.2xlarge"
+      ],
+      "labels": {},
+      "launch_template": [],
+      "node_group_name": "kafka-1c",
+      "node_group_name_prefix": "",
+      "node_repair_config": [],
+      "node_role_arn": "arn:aws:iam::111122223333:role/streams-node",
+      "region": "us-east-1",
+      "release_version": "1.34.2-20251209",
+      "remote_access": [],
+      "resources": [],
+      "scaling_config": [
+       {
+        "desired_size": 2,
+        "max_size": 3,
+        "min_size": 2
+       }
+      ],
+      "status": "ACTIVE",
+      "subnet_ids": [
+       "subnet-0c33"
+      ],
+      "tags": null,
+      "tags_all": {},
+      "taint": [
+       {
+        "effect": "NO_SCHEDULE",
+        "key": "dedicated",
+        "value": "kafka"
+       }
+      ],
+      "timeouts": null,
+      "update_config": [
+       {
+        "max_unavailable": 1,
+        "max_unavailable_percentage": 0,
+        "update_strategy": null
+       }
+      ],
+      "version": "1.34",
+      "warm_pool_config": []
+     },
+     "sensitive_values": {
+      "instance_types": [
+       false
+      ],
+      "labels": {},
+      "launch_template": [],
+      "node_repair_config": [],
+      "remote_access": [],
+      "resources": [],
+      "scaling_config": [
+       {}
+      ],
+      "subnet_ids": [
+       false
+      ],
+      "tags_all": {},
+      "taint": [
+       {}
+      ],
+      "update_config": [
+       {}
+      ],
+      "warm_pool_config": []
+     },
+     "identity_schema_version": 0,
+     "identity": {
+      "account_id": null,
+      "cluster_name": null,
+      "node_group_name": null,
+      "region": null
+     }
+    }
+   ]
+  }
+ },
+ "resource_changes": [
+  {
+   "address": "aws_eks_node_group.kafka[\"1a\"]",
+   "mode": "managed",
+   "type": "aws_eks_node_group",
+   "name": "kafka",
+   "index": "1a",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "ami_type": "AL2023_x86_64_STANDARD",
+     "arn": "arn:aws:eks:us-east-1:111122223333:nodegroup/streams/kafka-1a/aa11",
+     "capacity_type": "ON_DEMAND",
+     "cluster_name": "streams",
+     "disk_size": 20,
+     "force_update_version": null,
+     "id": "streams:kafka-1a",
+     "instance_types": [
+      "r6i.2xlarge"
+     ],
+     "labels": {},
+     "launch_template": [],
+     "node_group_name": "kafka-1a",
+     "node_group_name_prefix": "",
+     "node_repair_config": [],
+     "node_role_arn": "arn:aws:iam::111122223333:role/streams-node",
+     "region": "us-east-1",
+     "release_version": "1.34.1-20251120",
+     "remote_access": [],
+     "resources": [],
+     "scaling_config": [
+      {
+       "desired_size": 2,
+       "max_size": 3,
+       "min_size": 2
+      }
+     ],
+     "status": "ACTIVE",
+     "subnet_ids": [
+      "subnet-0a11"
+     ],
+     "tags": null,
+     "tags_all": {},
+     "taint": [
+      {
+       "effect": "NO_SCHEDULE",
+       "key": "dedicated",
+       "value": "kafka"
+      }
+     ],
+     "timeouts": null,
+     "update_config": [
+      {
+       "max_unavailable": 1,
+       "max_unavailable_percentage": 0,
+       "update_strategy": "DEFAULT"
+      }
+     ],
+     "version": "1.34",
+     "warm_pool_config": []
+    },
+    "after": {
+     "ami_type": "AL2023_x86_64_STANDARD",
+     "arn": "arn:aws:eks:us-east-1:111122223333:nodegroup/streams/kafka-1a/aa11",
+     "capacity_type": "ON_DEMAND",
+     "cluster_name": "streams",
+     "disk_size": 20,
+     "force_update_version": null,
+     "id": "streams:kafka-1a",
+     "instance_types": [
+      "r6i.2xlarge"
+     ],
+     "labels": {},
+     "launch_template": [],
+     "node_group_name": "kafka-1a",
+     "node_group_name_prefix": "",
+     "node_repair_config": [],
+     "node_role_arn": "arn:aws:iam::111122223333:role/streams-node",
+     "region": "us-east-1",
+     "release_version": "1.34.2-20251209",
+     "remote_access": [],
+     "resources": [],
+     "scaling_config": [
+      {
+       "desired_size": 2,
+       "max_size": 3,
+       "min_size": 2
+      }
+     ],
+     "status": "ACTIVE",
+     "subnet_ids": [
+      "subnet-0a11"
+     ],
+     "tags": null,
+     "tags_all": {},
+     "taint": [
+      {
+       "effect": "NO_SCHEDULE",
+       "key": "dedicated",
+       "value": "kafka"
+      }
+     ],
+     "timeouts": null,
+     "update_config": [
+      {
+       "max_unavailable": 1,
+       "max_unavailable_percentage": 0,
+       "update_strategy": null
+      }
+     ],
+     "version": "1.34",
+     "warm_pool_config": []
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "instance_types": [
+      false
+     ],
+     "labels": {},
+     "launch_template": [],
+     "node_repair_config": [],
+     "remote_access": [],
+     "resources": [],
+     "scaling_config": [
+      {}
+     ],
+     "subnet_ids": [
+      false
+     ],
+     "tags_all": {},
+     "taint": [
+      {}
+     ],
+     "update_config": [
+      {}
+     ],
+     "warm_pool_config": []
+    },
+    "after_sensitive": {
+     "instance_types": [
+      false
+     ],
+     "labels": {},
+     "launch_template": [],
+     "node_repair_config": [],
+     "remote_access": [],
+     "resources": [],
+     "scaling_config": [
+      {}
+     ],
+     "subnet_ids": [
+      false
+     ],
+     "tags_all": {},
+     "taint": [
+      {}
+     ],
+     "update_config": [
+      {}
+     ],
+     "warm_pool_config": []
+    },
+    "after_identity": {
+     "account_id": null,
+     "cluster_name": null,
+     "node_group_name": null,
+     "region": null
+    }
+   }
+  },
+  {
+   "address": "aws_eks_node_group.kafka[\"1b\"]",
+   "mode": "managed",
+   "type": "aws_eks_node_group",
+   "name": "kafka",
+   "index": "1b",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "ami_type": "AL2023_x86_64_STANDARD",
+     "arn": "arn:aws:eks:us-east-1:111122223333:nodegroup/streams/kafka-1b/aa11",
+     "capacity_type": "ON_DEMAND",
+     "cluster_name": "streams",
+     "disk_size": 20,
+     "force_update_version": null,
+     "id": "streams:kafka-1b",
+     "instance_types": [
+      "r6i.2xlarge"
+     ],
+     "labels": {},
+     "launch_template": [],
+     "node_group_name": "kafka-1b",
+     "node_group_name_prefix": "",
+     "node_repair_config": [],
+     "node_role_arn": "arn:aws:iam::111122223333:role/streams-node",
+     "region": "us-east-1",
+     "release_version": "1.34.1-20251120",
+     "remote_access": [],
+     "resources": [],
+     "scaling_config": [
+      {
+       "desired_size": 2,
+       "max_size": 3,
+       "min_size": 2
+      }
+     ],
+     "status": "ACTIVE",
+     "subnet_ids": [
+      "subnet-0b22"
+     ],
+     "tags": null,
+     "tags_all": {},
+     "taint": [
+      {
+       "effect": "NO_SCHEDULE",
+       "key": "dedicated",
+       "value": "kafka"
+      }
+     ],
+     "timeouts": null,
+     "update_config": [
+      {
+       "max_unavailable": 1,
+       "max_unavailable_percentage": 0,
+       "update_strategy": "DEFAULT"
+      }
+     ],
+     "version": "1.34",
+     "warm_pool_config": []
+    },
+    "after": {
+     "ami_type": "AL2023_x86_64_STANDARD",
+     "arn": "arn:aws:eks:us-east-1:111122223333:nodegroup/streams/kafka-1b/aa11",
+     "capacity_type": "ON_DEMAND",
+     "cluster_name": "streams",
+     "disk_size": 20,
+     "force_update_version": null,
+     "id": "streams:kafka-1b",
+     "instance_types": [
+      "r6i.2xlarge"
+     ],
+     "labels": {},
+     "launch_template": [],
+     "node_group_name": "kafka-1b",
+     "node_group_name_prefix": "",
+     "node_repair_config": [],
+     "node_role_arn": "arn:aws:iam::111122223333:role/streams-node",
+     "region": "us-east-1",
+     "release_version": "1.34.2-20251209",
+     "remote_access": [],
+     "resources": [],
+     "scaling_config": [
+      {
+       "desired_size": 2,
+       "max_size": 3,
+       "min_size": 2
+      }
+     ],
+     "status": "ACTIVE",
+     "subnet_ids": [
+      "subnet-0b22"
+     ],
+     "tags": null,
+     "tags_all": {},
+     "taint": [
+      {
+       "effect": "NO_SCHEDULE",
+       "key": "dedicated",
+       "value": "kafka"
+      }
+     ],
+     "timeouts": null,
+     "update_config": [
+      {
+       "max_unavailable": 1,
+       "max_unavailable_percentage": 0,
+       "update_strategy": null
+      }
+     ],
+     "version": "1.34",
+     "warm_pool_config": []
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "instance_types": [
+      false
+     ],
+     "labels": {},
+     "launch_template": [],
+     "node_repair_config": [],
+     "remote_access": [],
+     "resources": [],
+     "scaling_config": [
+      {}
+     ],
+     "subnet_ids": [
+      false
+     ],
+     "tags_all": {},
+     "taint": [
+      {}
+     ],
+     "update_config": [
+      {}
+     ],
+     "warm_pool_config": []
+    },
+    "after_sensitive": {
+     "instance_types": [
+      false
+     ],
+     "labels": {},
+     "launch_template": [],
+     "node_repair_config": [],
+     "remote_access": [],
+     "resources": [],
+     "scaling_config": [
+      {}
+     ],
+     "subnet_ids": [
+      false
+     ],
+     "tags_all": {},
+     "taint": [
+      {}
+     ],
+     "update_config": [
+      {}
+     ],
+     "warm_pool_config": []
+    },
+    "after_identity": {
+     "account_id": null,
+     "cluster_name": null,
+     "node_group_name": null,
+     "region": null
+    }
+   }
+  },
+  {
+   "address": "aws_eks_node_group.kafka[\"1c\"]",
+   "mode": "managed",
+   "type": "aws_eks_node_group",
+   "name": "kafka",
+   "index": "1c",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "ami_type": "AL2023_x86_64_STANDARD",
+     "arn": "arn:aws:eks:us-east-1:111122223333:nodegroup/streams/kafka-1c/aa11",
+     "capacity_type": "ON_DEMAND",
+     "cluster_name": "streams",
+     "disk_size": 20,
+     "force_update_version": null,
+     "id": "streams:kafka-1c",
+     "instance_types": [
+      "r6i.2xlarge"
+     ],
+     "labels": {},
+     "launch_template": [],
+     "node_group_name": "kafka-1c",
+     "node_group_name_prefix": "",
+     "node_repair_config": [],
+     "node_role_arn": "arn:aws:iam::111122223333:role/streams-node",
+     "region": "us-east-1",
+     "release_version": "1.34.1-20251120",
+     "remote_access": [],
+     "resources": [],
+     "scaling_config": [
+      {
+       "desired_size": 2,
+       "max_size": 3,
+       "min_size": 2
+      }
+     ],
+     "status": "ACTIVE",
+     "subnet_ids": [
+      "subnet-0c33"
+     ],
+     "tags": null,
+     "tags_all": {},
+     "taint": [
+      {
+       "effect": "NO_SCHEDULE",
+       "key": "dedicated",
+       "value": "kafka"
+      }
+     ],
+     "timeouts": null,
+     "update_config": [
+      {
+       "max_unavailable": 1,
+       "max_unavailable_percentage": 0,
+       "update_strategy": "DEFAULT"
+      }
+     ],
+     "version": "1.34",
+     "warm_pool_config": []
+    },
+    "after": {
+     "ami_type": "AL2023_x86_64_STANDARD",
+     "arn": "arn:aws:eks:us-east-1:111122223333:nodegroup/streams/kafka-1c/aa11",
+     "capacity_type": "ON_DEMAND",
+     "cluster_name": "streams",
+     "disk_size": 20,
+     "force_update_version": null,
+     "id": "streams:kafka-1c",
+     "instance_types": [
+      "r6i.2xlarge"
+     ],
+     "labels": {},
+     "launch_template": [],
+     "node_group_name": "kafka-1c",
+     "node_group_name_prefix": "",
+     "node_repair_config": [],
+     "node_role_arn": "arn:aws:iam::111122223333:role/streams-node",
+     "region": "us-east-1",
+     "release_version": "1.34.2-20251209",
+     "remote_access": [],
+     "resources": [],
+     "scaling_config": [
+      {
+       "desired_size": 2,
+       "max_size": 3,
+       "min_size": 2
+      }
+     ],
+     "status": "ACTIVE",
+     "subnet_ids": [
+      "subnet-0c33"
+     ],
+     "tags": null,
+     "tags_all": {},
+     "taint": [
+      {
+       "effect": "NO_SCHEDULE",
+       "key": "dedicated",
+       "value": "kafka"
+      }
+     ],
+     "timeouts": null,
+     "update_config": [
+      {
+       "max_unavailable": 1,
+       "max_unavailable_percentage": 0,
+       "update_strategy": null
+      }
+     ],
+     "version": "1.34",
+     "warm_pool_config": []
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "instance_types": [
+      false
+     ],
+     "labels": {},
+     "launch_template": [],
+     "node_repair_config": [],
+     "remote_access": [],
+     "resources": [],
+     "scaling_config": [
+      {}
+     ],
+     "subnet_ids": [
+      false
+     ],
+     "tags_all": {},
+     "taint": [
+      {}
+     ],
+     "update_config": [
+      {}
+     ],
+     "warm_pool_config": []
+    },
+    "after_sensitive": {
+     "instance_types": [
+      false
+     ],
+     "labels": {},
+     "launch_template": [],
+     "node_repair_config": [],
+     "remote_access": [],
+     "resources": [],
+     "scaling_config": [
+      {}
+     ],
+     "subnet_ids": [
+      false
+     ],
+     "tags_all": {},
+     "taint": [
+      {}
+     ],
+     "update_config": [
+      {}
+     ],
+     "warm_pool_config": []
+    },
+    "after_identity": {
+     "account_id": null,
+     "cluster_name": null,
+     "node_group_name": null,
+     "region": null
+    }
+   }
+  }
+ ],
+ "prior_state": {
+  "format_version": "1.0",
+  "terraform_version": "1.13.3",
+  "values": {
+   "root_module": {
+    "resources": [
+     {
+      "address": "aws_eks_node_group.kafka[\"1a\"]",
+      "mode": "managed",
+      "type": "aws_eks_node_group",
+      "name": "kafka",
+      "index": "1a",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "schema_version": 0,
+      "values": {
+       "ami_type": "AL2023_x86_64_STANDARD",
+       "arn": "arn:aws:eks:us-east-1:111122223333:nodegroup/streams/kafka-1a/aa11",
+       "capacity_type": "ON_DEMAND",
+       "cluster_name": "streams",
+       "disk_size": 20,
+       "force_update_version": null,
+       "id": "streams:kafka-1a",
+       "instance_types": [
+        "r6i.2xlarge"
+       ],
+       "labels": {},
+       "launch_template": [],
+       "node_group_name": "kafka-1a",
+       "node_group_name_prefix": "",
+       "node_repair_config": [],
+       "node_role_arn": "arn:aws:iam::111122223333:role/streams-node",
+       "region": "us-east-1",
+       "release_version": "1.34.1-20251120",
+       "remote_access": [],
+       "resources": [],
+       "scaling_config": [
+        {
+         "desired_size": 2,
+         "max_size": 3,
+         "min_size": 2
+        }
+       ],
+       "status": "ACTIVE",
+       "subnet_ids": [
+        "subnet-0a11"
+       ],
+       "tags": null,
+       "tags_all": {},
+       "taint": [
+        {
+         "effect": "NO_SCHEDULE",
+         "key": "dedicated",
+         "value": "kafka"
+        }
+       ],
+       "timeouts": null,
+       "update_config": [
+        {
+         "max_unavailable": 1,
+         "max_unavailable_percentage": 0,
+         "update_strategy": "DEFAULT"
+        }
+       ],
+       "version": "1.34",
+       "warm_pool_config": []
+      },
+      "sensitive_values": {
+       "instance_types": [
+        false
+       ],
+       "labels": {},
+       "launch_template": [],
+       "node_repair_config": [],
+       "remote_access": [],
+       "resources": [],
+       "scaling_config": [
+        {}
+       ],
+       "subnet_ids": [
+        false
+       ],
+       "tags_all": {},
+       "taint": [
+        {}
+       ],
+       "update_config": [
+        {}
+       ],
+       "warm_pool_config": []
+      }
+     },
+     {
+      "address": "aws_eks_node_group.kafka[\"1b\"]",
+      "mode": "managed",
+      "type": "aws_eks_node_group",
+      "name": "kafka",
+      "index": "1b",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "schema_version": 0,
+      "values": {
+       "ami_type": "AL2023_x86_64_STANDARD",
+       "arn": "arn:aws:eks:us-east-1:111122223333:nodegroup/streams/kafka-1b/aa11",
+       "capacity_type": "ON_DEMAND",
+       "cluster_name": "streams",
+       "disk_size": 20,
+       "force_update_version": null,
+       "id": "streams:kafka-1b",
+       "instance_types": [
+        "r6i.2xlarge"
+       ],
+       "labels": {},
+       "launch_template": [],
+       "node_group_name": "kafka-1b",
+       "node_group_name_prefix": "",
+       "node_repair_config": [],
+       "node_role_arn": "arn:aws:iam::111122223333:role/streams-node",
+       "region": "us-east-1",
+       "release_version": "1.34.1-20251120",
+       "remote_access": [],
+       "resources": [],
+       "scaling_config": [
+        {
+         "desired_size": 2,
+         "max_size": 3,
+         "min_size": 2
+        }
+       ],
+       "status": "ACTIVE",
+       "subnet_ids": [
+        "subnet-0b22"
+       ],
+       "tags": null,
+       "tags_all": {},
+       "taint": [
+        {
+         "effect": "NO_SCHEDULE",
+         "key": "dedicated",
+         "value": "kafka"
+        }
+       ],
+       "timeouts": null,
+       "update_config": [
+        {
+         "max_unavailable": 1,
+         "max_unavailable_percentage": 0,
+         "update_strategy": "DEFAULT"
+        }
+       ],
+       "version": "1.34",
+       "warm_pool_config": []
+      },
+      "sensitive_values": {
+       "instance_types": [
+        false
+       ],
+       "labels": {},
+       "launch_template": [],
+       "node_repair_config": [],
+       "remote_access": [],
+       "resources": [],
+       "scaling_config": [
+        {}
+       ],
+       "subnet_ids": [
+        false
+       ],
+       "tags_all": {},
+       "taint": [
+        {}
+       ],
+       "update_config": [
+        {}
+       ],
+       "warm_pool_config": []
+      }
+     },
+     {
+      "address": "aws_eks_node_group.kafka[\"1c\"]",
+      "mode": "managed",
+      "type": "aws_eks_node_group",
+      "name": "kafka",
+      "index": "1c",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "schema_version": 0,
+      "values": {
+       "ami_type": "AL2023_x86_64_STANDARD",
+       "arn": "arn:aws:eks:us-east-1:111122223333:nodegroup/streams/kafka-1c/aa11",
+       "capacity_type": "ON_DEMAND",
+       "cluster_name": "streams",
+       "disk_size": 20,
+       "force_update_version": null,
+       "id": "streams:kafka-1c",
+       "instance_types": [
+        "r6i.2xlarge"
+       ],
+       "labels": {},
+       "launch_template": [],
+       "node_group_name": "kafka-1c",
+       "node_group_name_prefix": "",
+       "node_repair_config": [],
+       "node_role_arn": "arn:aws:iam::111122223333:role/streams-node",
+       "region": "us-east-1",
+       "release_version": "1.34.1-20251120",
+       "remote_access": [],
+       "resources": [],
+       "scaling_config": [
+        {
+         "desired_size": 2,
+         "max_size": 3,
+         "min_size": 2
+        }
+       ],
+       "status": "ACTIVE",
+       "subnet_ids": [
+        "subnet-0c33"
+       ],
+       "tags": null,
+       "tags_all": {},
+       "taint": [
+        {
+         "effect": "NO_SCHEDULE",
+         "key": "dedicated",
+         "value": "kafka"
+        }
+       ],
+       "timeouts": null,
+       "update_config": [
+        {
+         "max_unavailable": 1,
+         "max_unavailable_percentage": 0,
+         "update_strategy": "DEFAULT"
+        }
+       ],
+       "version": "1.34",
+       "warm_pool_config": []
+      },
+      "sensitive_values": {
+       "instance_types": [
+        false
+       ],
+       "labels": {},
+       "launch_template": [],
+       "node_repair_config": [],
+       "remote_access": [],
+       "resources": [],
+       "scaling_config": [
+        {}
+       ],
+       "subnet_ids": [
+        false
+       ],
+       "tags_all": {},
+       "taint": [
+        {}
+       ],
+       "update_config": [
+        {}
+       ],
+       "warm_pool_config": []
+      }
+     }
+    ]
+   }
+  }
+ },
+ "configuration": {
+  "provider_config": {
+   "aws": {
+    "name": "aws",
+    "full_name": "registry.terraform.io/hashicorp/aws",
+    "expressions": {
+     "access_key": {
+      "constant_value": "invented"
+     },
+     "region": {
+      "constant_value": "us-east-1"
+     },
+     "secret_key": {
+      "constant_value": "invented"
+     },
+     "skip_credentials_validation": {
+      "constant_value": true
+     },
+     "skip_metadata_api_check": {
+      "constant_value": true
+     },
+     "skip_requesting_account_id": {
+      "constant_value": true
+     }
+    }
+   }
+  },
+  "root_module": {
+   "resources": [
+    {
+     "address": "aws_eks_node_group.kafka",
+     "mode": "managed",
+     "type": "aws_eks_node_group",
+     "name": "kafka",
+     "provider_config_key": "aws",
+     "expressions": {
+      "cluster_name": {
+       "constant_value": "streams"
+      },
+      "instance_types": {
+       "references": [
+        "var.instance_type"
+       ]
+      },
+      "node_group_name": {
+       "references": [
+        "each.key"
+       ]
+      },
+      "node_role_arn": {
+       "constant_value": "arn:aws:iam::111122223333:role/streams-node"
+      },
+      "release_version": {
+       "references": [
+        "var.release_version"
+       ]
+      },
+      "scaling_config": [
+       {
+        "desired_size": {
+         "constant_value": 2
+        },
+        "max_size": {
+         "constant_value": 3
+        },
+        "min_size": {
+         "constant_value": 2
+        }
+       }
+      ],
+      "subnet_ids": {
+       "references": [
+        "each.value"
+       ]
+      },
+      "taint": [
+       {
+        "effect": {
+         "constant_value": "NO_SCHEDULE"
+        },
+        "key": {
+         "constant_value": "dedicated"
+        },
+        "value": {
+         "constant_value": "kafka"
+        }
+       }
+      ],
+      "update_config": [
+       {
+        "max_unavailable": {
+         "constant_value": 1
+        }
+       }
+      ],
+      "version": {
+       "constant_value": "1.34"
+      }
+     },
+     "schema_version": 0,
+     "for_each_expression": {
+      "constant_value": {
+       "1a": "subnet-0a11",
+       "1b": "subnet-0b22",
+       "1c": "subnet-0c33"
+      }
+     }
+    }
+   ],
+   "variables": {
+    "instance_type": {},
+    "release_version": {}
+   }
+  }
+ },
+ "timestamp": "2027-01-01T11:49:56Z",
+ "applyable": true,
+ "complete": true,
+ "errored": false
+}

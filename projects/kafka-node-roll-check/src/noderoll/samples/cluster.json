@@ -1,0 +1,1384 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "v1",
+            "kind": "Node",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T11:49:52Z",
+                "labels": {
+                    "eks.amazonaws.com/nodegroup": "kafka-1a",
+                    "kubernetes.io/hostname": "ip-10-0-1-20.ec2.internal",
+                    "node.kubernetes.io/instance-type": "r6i.2xlarge",
+                    "topology.kubernetes.io/zone": "us-east-1a"
+                },
+                "name": "ip-10-0-1-20.ec2.internal",
+                "resourceVersion": "67",
+                "uid": "d674d004-f68d-49eb-a6f3-a1deedc40e10"
+            },
+            "spec": {},
+            "status": {
+                "daemonEndpoints": {
+                    "kubeletEndpoint": {
+                        "Port": 0
+                    }
+                },
+                "nodeInfo": {
+                    "architecture": "",
+                    "bootID": "",
+                    "containerRuntimeVersion": "",
+                    "kernelVersion": "",
+                    "kubeProxyVersion": "",
+                    "kubeletVersion": "",
+                    "machineID": "",
+                    "operatingSystem": "",
+                    "osImage": "",
+                    "systemUUID": ""
+                }
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Node",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T11:49:52Z",
+                "labels": {
+                    "eks.amazonaws.com/nodegroup": "kafka-1a",
+                    "kubernetes.io/hostname": "ip-10-0-1-71.ec2.internal",
+                    "node.kubernetes.io/instance-type": "r6i.2xlarge",
+                    "topology.kubernetes.io/zone": "us-east-1a"
+                },
+                "name": "ip-10-0-1-71.ec2.internal",
+                "resourceVersion": "87",
+                "uid": "68c949e2-1f5e-412e-acc0-cc53fb465aca"
+            },
+            "spec": {},
+            "status": {
+                "daemonEndpoints": {
+                    "kubeletEndpoint": {
+                        "Port": 0
+                    }
+                },
+                "nodeInfo": {
+                    "architecture": "",
+                    "bootID": "",
+                    "containerRuntimeVersion": "",
+                    "kernelVersion": "",
+                    "kubeProxyVersion": "",
+                    "kubeletVersion": "",
+                    "machineID": "",
+                    "operatingSystem": "",
+                    "osImage": "",
+                    "systemUUID": ""
+                }
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Node",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T11:49:52Z",
+                "labels": {
+                    "eks.amazonaws.com/nodegroup": "kafka-1b",
+                    "kubernetes.io/hostname": "ip-10-0-2-37.ec2.internal",
+                    "node.kubernetes.io/instance-type": "r6i.2xlarge",
+                    "topology.kubernetes.io/zone": "us-east-1b"
+                },
+                "name": "ip-10-0-2-37.ec2.internal",
+                "resourceVersion": "77",
+                "uid": "176131e4-0c78-4899-ae0e-e7aa0cf1a773"
+            },
+            "spec": {},
+            "status": {
+                "daemonEndpoints": {
+                    "kubeletEndpoint": {
+                        "Port": 0
+                    }
+                },
+                "nodeInfo": {
+                    "architecture": "",
+                    "bootID": "",
+                    "containerRuntimeVersion": "",
+                    "kernelVersion": "",
+                    "kubeProxyVersion": "",
+                    "kubeletVersion": "",
+                    "machineID": "",
+                    "operatingSystem": "",
+                    "osImage": "",
+                    "systemUUID": ""
+                }
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Node",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T11:49:52Z",
+                "labels": {
+                    "eks.amazonaws.com/nodegroup": "kafka-1b",
+                    "kubernetes.io/hostname": "ip-10-0-2-88.ec2.internal",
+                    "node.kubernetes.io/instance-type": "r6i.2xlarge",
+                    "topology.kubernetes.io/zone": "us-east-1b"
+                },
+                "name": "ip-10-0-2-88.ec2.internal",
+                "resourceVersion": "92",
+                "uid": "7f38d7f2-624a-4c33-a8a7-7b5aa0506515"
+            },
+            "spec": {},
+            "status": {
+                "daemonEndpoints": {
+                    "kubeletEndpoint": {
+                        "Port": 0
+                    }
+                },
+                "nodeInfo": {
+                    "architecture": "",
+                    "bootID": "",
+                    "containerRuntimeVersion": "",
+                    "kernelVersion": "",
+                    "kubeProxyVersion": "",
+                    "kubeletVersion": "",
+                    "machineID": "",
+                    "operatingSystem": "",
+                    "osImage": "",
+                    "systemUUID": ""
+                }
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Node",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T11:49:52Z",
+                "labels": {
+                    "eks.amazonaws.com/nodegroup": "kafka-1c",
+                    "kubernetes.io/hostname": "ip-10-0-3-105.ec2.internal",
+                    "node.kubernetes.io/instance-type": "r6i.2xlarge",
+                    "topology.kubernetes.io/zone": "us-east-1c"
+                },
+                "name": "ip-10-0-3-105.ec2.internal",
+                "resourceVersion": "97",
+                "uid": "6b059503-c565-4d77-a6b1-4375894982b3"
+            },
+            "spec": {},
+            "status": {
+                "daemonEndpoints": {
+                    "kubeletEndpoint": {
+                        "Port": 0
+                    }
+                },
+                "nodeInfo": {
+                    "architecture": "",
+                    "bootID": "",
+                    "containerRuntimeVersion": "",
+                    "kernelVersion": "",
+                    "kubeProxyVersion": "",
+                    "kubeletVersion": "",
+                    "machineID": "",
+                    "operatingSystem": "",
+                    "osImage": "",
+                    "systemUUID": ""
+                }
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Node",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T11:49:52Z",
+                "labels": {
+                    "eks.amazonaws.com/nodegroup": "kafka-1c",
+                    "kubernetes.io/hostname": "ip-10-0-3-54.ec2.internal",
+                    "node.kubernetes.io/instance-type": "r6i.2xlarge",
+                    "topology.kubernetes.io/zone": "us-east-1c"
+                },
+                "name": "ip-10-0-3-54.ec2.internal",
+                "resourceVersion": "82",
+                "uid": "ddc9315e-ecb9-4600-ad87-4de4fcd36606"
+            },
+            "spec": {},
+            "status": {
+                "daemonEndpoints": {
+                    "kubeletEndpoint": {
+                        "Port": 0
+                    }
+                },
+                "nodeInfo": {
+                    "architecture": "",
+                    "bootID": "",
+                    "containerRuntimeVersion": "",
+                    "kernelVersion": "",
+                    "kubeProxyVersion": "",
+                    "kubeletVersion": "",
+                    "machineID": "",
+                    "operatingSystem": "",
+                    "osImage": "",
+                    "systemUUID": ""
+                }
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "PersistentVolume",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T11:49:52Z",
+                "finalizers": [
+                    "kubernetes.io/pv-protection"
+                ],
+                "name": "pvc-kafka-0",
+                "resourceVersion": "70",
+                "uid": "c4e50d9e-c02c-44e7-85fe-6d0bf00814fc"
+            },
+            "spec": {
+                "accessModes": [
+                    "ReadWriteOnce"
+                ],
+                "capacity": {
+                    "storage": "2000Gi"
+                },
+                "claimRef": {
+                    "kind": "PersistentVolumeClaim",
+                    "name": "data-kafka-0",
+                    "namespace": "kafka"
+                },
+                "csi": {
+                    "driver": "ebs.csi.aws.com",
+                    "fsType": "ext4",
+                    "volumeHandle": "vol-00000000000000000"
+                },
+                "nodeAffinity": {
+                    "required": {
+                        "nodeSelectorTerms": [
+                            {
+                                "matchExpressions": [
+                                    {
+                                        "key": "topology.kubernetes.io/zone",
+                                        "operator": "In",
+                                        "values": [
+                                            "us-east-1a"
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "persistentVolumeReclaimPolicy": "Retain",
+                "storageClassName": "gp3",
+                "volumeMode": "Filesystem"
+            },
+            "status": {
+                "lastPhaseTransitionTime": "2027-01-01T11:49:52Z",
+                "phase": "Pending"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "PersistentVolume",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T11:49:52Z",
+                "finalizers": [
+                    "kubernetes.io/pv-protection"
+                ],
+                "name": "pvc-kafka-1",
+                "resourceVersion": "78",
+                "uid": "28a472d5-e668-4169-bd89-bd527b1df217"
+            },
+            "spec": {
+                "accessModes": [
+                    "ReadWriteOnce"
+                ],
+                "capacity": {
+                    "storage": "2000Gi"
+                },
+                "claimRef": {
+                    "kind": "PersistentVolumeClaim",
+                    "name": "data-kafka-1",
+                    "namespace": "kafka"
+                },
+                "csi": {
+                    "driver": "ebs.csi.aws.com",
+                    "fsType": "ext4",
+                    "volumeHandle": "vol-00000000000000001"
+                },
+                "nodeAffinity": {
+                    "required": {
+                        "nodeSelectorTerms": [
+                            {
+                                "matchExpressions": [
+                                    {
+                                        "key": "topology.kubernetes.io/zone",
+                                        "operator": "In",
+                                        "values": [
+                                            "us-east-1b"
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "persistentVolumeReclaimPolicy": "Retain",
+                "storageClassName": "gp3",
+                "volumeMode": "Filesystem"
+            },
+            "status": {
+                "lastPhaseTransitionTime": "2027-01-01T11:49:52Z",
+                "phase": "Pending"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "PersistentVolume",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T11:49:52Z",
+                "finalizers": [
+                    "kubernetes.io/pv-protection"
+                ],
+                "name": "pvc-kafka-2",
+                "resourceVersion": "83",
+                "uid": "339a26df-13a7-4f1b-9513-2fee9cae4192"
+            },
+            "spec": {
+                "accessModes": [
+                    "ReadWriteOnce"
+                ],
+                "capacity": {
+                    "storage": "2000Gi"
+                },
+                "claimRef": {
+                    "kind": "PersistentVolumeClaim",
+                    "name": "data-kafka-2",
+                    "namespace": "kafka"
+                },
+                "csi": {
+                    "driver": "ebs.csi.aws.com",
+                    "fsType": "ext4",
+                    "volumeHandle": "vol-00000000000000002"
+                },
+                "nodeAffinity": {
+                    "required": {
+                        "nodeSelectorTerms": [
+                            {
+                                "matchExpressions": [
+                                    {
+                                        "key": "topology.kubernetes.io/zone",
+                                        "operator": "In",
+                                        "values": [
+                                            "us-east-1c"
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "persistentVolumeReclaimPolicy": "Retain",
+                "storageClassName": "gp3",
+                "volumeMode": "Filesystem"
+            },
+            "status": {
+                "lastPhaseTransitionTime": "2027-01-01T11:49:52Z",
+                "phase": "Pending"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "PersistentVolume",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T11:49:52Z",
+                "finalizers": [
+                    "kubernetes.io/pv-protection"
+                ],
+                "name": "pvc-kafka-3",
+                "resourceVersion": "88",
+                "uid": "2da44cc8-25e7-46a8-8bd4-96bc246b0dd8"
+            },
+            "spec": {
+                "accessModes": [
+                    "ReadWriteOnce"
+                ],
+                "capacity": {
+                    "storage": "2000Gi"
+                },
+                "claimRef": {
+                    "kind": "PersistentVolumeClaim",
+                    "name": "data-kafka-3",
+                    "namespace": "kafka"
+                },
+                "csi": {
+                    "driver": "ebs.csi.aws.com",
+                    "fsType": "ext4",
+                    "volumeHandle": "vol-00000000000000003"
+                },
+                "nodeAffinity": {
+                    "required": {
+                        "nodeSelectorTerms": [
+                            {
+                                "matchExpressions": [
+                                    {
+                                        "key": "topology.kubernetes.io/zone",
+                                        "operator": "In",
+                                        "values": [
+                                            "us-east-1a"
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "persistentVolumeReclaimPolicy": "Retain",
+                "storageClassName": "gp3",
+                "volumeMode": "Filesystem"
+            },
+            "status": {
+                "lastPhaseTransitionTime": "2027-01-01T11:49:52Z",
+                "phase": "Pending"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "PersistentVolume",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T11:49:52Z",
+                "finalizers": [
+                    "kubernetes.io/pv-protection"
+                ],
+                "name": "pvc-kafka-4",
+                "resourceVersion": "93",
+                "uid": "47a5aab2-4c49-44df-915f-ee50a0af308e"
+            },
+            "spec": {
+                "accessModes": [
+                    "ReadWriteOnce"
+                ],
+                "capacity": {
+                    "storage": "2000Gi"
+                },
+                "claimRef": {
+                    "kind": "PersistentVolumeClaim",
+                    "name": "data-kafka-4",
+                    "namespace": "kafka"
+                },
+                "csi": {
+                    "driver": "ebs.csi.aws.com",
+                    "fsType": "ext4",
+                    "volumeHandle": "vol-00000000000000004"
+                },
+                "nodeAffinity": {
+                    "required": {
+                        "nodeSelectorTerms": [
+                            {
+                                "matchExpressions": [
+                                    {
+                                        "key": "topology.kubernetes.io/zone",
+                                        "operator": "In",
+                                        "values": [
+                                            "us-east-1b"
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "persistentVolumeReclaimPolicy": "Retain",
+                "storageClassName": "gp3",
+                "volumeMode": "Filesystem"
+            },
+            "status": {
+                "lastPhaseTransitionTime": "2027-01-01T11:49:52Z",
+                "phase": "Pending"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "PersistentVolume",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T11:49:52Z",
+                "finalizers": [
+                    "kubernetes.io/pv-protection"
+                ],
+                "name": "pvc-kafka-5",
+                "resourceVersion": "98",
+                "uid": "65d020c2-749c-43cd-920c-57cd7e1a8104"
+            },
+            "spec": {
+                "accessModes": [
+                    "ReadWriteOnce"
+                ],
+                "capacity": {
+                    "storage": "2000Gi"
+                },
+                "claimRef": {
+                    "kind": "PersistentVolumeClaim",
+                    "name": "data-kafka-5",
+                    "namespace": "kafka"
+                },
+                "csi": {
+                    "driver": "ebs.csi.aws.com",
+                    "fsType": "ext4",
+                    "volumeHandle": "vol-00000000000000005"
+                },
+                "nodeAffinity": {
+                    "required": {
+                        "nodeSelectorTerms": [
+                            {
+                                "matchExpressions": [
+                                    {
+                                        "key": "topology.kubernetes.io/zone",
+                                        "operator": "In",
+                                        "values": [
+                                            "us-east-1c"
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "persistentVolumeReclaimPolicy": "Retain",
+                "storageClassName": "gp3",
+                "volumeMode": "Filesystem"
+            },
+            "status": {
+                "lastPhaseTransitionTime": "2027-01-01T11:49:52Z",
+                "phase": "Pending"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T11:49:52Z",
+                "generation": 1,
+                "labels": {
+                    "app": "kafka",
+                    "apps.kubernetes.io/pod-index": "0",
+                    "statefulset.kubernetes.io/pod-name": "kafka-0"
+                },
+                "name": "kafka-0",
+                "namespace": "kafka",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "apps/v1",
+                        "controller": true,
+                        "kind": "StatefulSet",
+                        "name": "kafka",
+                        "uid": "28419640-4b03-409f-ac0d-c3c5b32b7454"
+                    }
+                ],
+                "resourceVersion": "76",
+                "uid": "a73a029b-ce20-4051-b17f-ca95f75923d9"
+            },
+            "spec": {
+                "containers": [
+                    {
+                        "image": "apache/kafka:4.1.0",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "kafka",
+                        "ports": [
+                            {
+                                "containerPort": 9092,
+                                "protocol": "TCP"
+                            }
+                        ],
+                        "readinessProbe": {
+                            "failureThreshold": 3,
+                            "periodSeconds": 10,
+                            "successThreshold": 1,
+                            "tcpSocket": {
+                                "port": 9092
+                            },
+                            "timeoutSeconds": 1
+                        },
+                        "resources": {},
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/lib/kafka",
+                                "name": "data"
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "nodeName": "ip-10-0-1-20.ec2.internal",
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler",
+                "securityContext": {},
+                "terminationGracePeriodSeconds": 120,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "name": "data",
+                        "persistentVolumeClaim": {
+                            "claimName": "data-kafka-0"
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": null,
+                        "status": "True",
+                        "type": "Ready"
+                    }
+                ],
+                "phase": "Running",
+                "qosClass": "BestEffort"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T11:49:52Z",
+                "generation": 1,
+                "labels": {
+                    "app": "kafka",
+                    "apps.kubernetes.io/pod-index": "1",
+                    "statefulset.kubernetes.io/pod-name": "kafka-1"
+                },
+                "name": "kafka-1",
+                "namespace": "kafka",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "apps/v1",
+                        "controller": true,
+                        "kind": "StatefulSet",
+                        "name": "kafka",
+                        "uid": "28419640-4b03-409f-ac0d-c3c5b32b7454"
+                    }
+                ],
+                "resourceVersion": "81",
+                "uid": "4d43b346-8dde-4d02-a1a9-792a4f2746c8"
+            },
+            "spec": {
+                "containers": [
+                    {
+                        "image": "apache/kafka:4.1.0",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "kafka",
+                        "ports": [
+                            {
+                                "containerPort": 9092,
+                                "protocol": "TCP"
+                            }
+                        ],
+                        "readinessProbe": {
+                            "failureThreshold": 3,
+                            "periodSeconds": 10,
+                            "successThreshold": 1,
+                            "tcpSocket": {
+                                "port": 9092
+                            },
+                            "timeoutSeconds": 1
+                        },
+                        "resources": {},
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/lib/kafka",
+                                "name": "data"
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "nodeName": "ip-10-0-2-37.ec2.internal",
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler",
+                "securityContext": {},
+                "terminationGracePeriodSeconds": 120,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "name": "data",
+                        "persistentVolumeClaim": {
+                            "claimName": "data-kafka-1"
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": null,
+                        "status": "True",
+                        "type": "Ready"
+                    }
+                ],
+                "phase": "Running",
+                "qosClass": "BestEffort"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T11:49:52Z",
+                "generation": 1,
+                "labels": {
+                    "app": "kafka",
+                    "apps.kubernetes.io/pod-index": "2",
+                    "statefulset.kubernetes.io/pod-name": "kafka-2"
+                },
+                "name": "kafka-2",
+                "namespace": "kafka",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "apps/v1",
+                        "controller": true,
+                        "kind": "StatefulSet",
+                        "name": "kafka",
+                        "uid": "28419640-4b03-409f-ac0d-c3c5b32b7454"
+                    }
+                ],
+                "resourceVersion": "86",
+                "uid": "a0dd1d93-068a-46b8-8cb7-ec7186e992b4"
+            },
+            "spec": {
+                "containers": [
+                    {
+                        "image": "apache/kafka:4.1.0",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "kafka",
+                        "ports": [
+                            {
+                                "containerPort": 9092,
+                                "protocol": "TCP"
+                            }
+                        ],
+                        "readinessProbe": {
+                            "failureThreshold": 3,
+                            "periodSeconds": 10,
+                            "successThreshold": 1,
+                            "tcpSocket": {
+                                "port": 9092
+                            },
+                            "timeoutSeconds": 1
+                        },
+                        "resources": {},
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/lib/kafka",
+                                "name": "data"
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "nodeName": "ip-10-0-3-54.ec2.internal",
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler",
+                "securityContext": {},
+                "terminationGracePeriodSeconds": 120,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "name": "data",
+                        "persistentVolumeClaim": {
+                            "claimName": "data-kafka-2"
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": null,
+                        "status": "True",
+                        "type": "Ready"
+                    }
+                ],
+                "phase": "Running",
+                "qosClass": "BestEffort"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T11:49:52Z",
+                "generation": 1,
+                "labels": {
+                    "app": "kafka",
+                    "apps.kubernetes.io/pod-index": "3",
+                    "statefulset.kubernetes.io/pod-name": "kafka-3"
+                },
+                "name": "kafka-3",
+                "namespace": "kafka",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "apps/v1",
+                        "controller": true,
+                        "kind": "StatefulSet",
+                        "name": "kafka",
+                        "uid": "28419640-4b03-409f-ac0d-c3c5b32b7454"
+                    }
+                ],
+                "resourceVersion": "91",
+                "uid": "a24a23d5-50c3-4064-9a38-2475c772ebc2"
+            },
+            "spec": {
+                "containers": [
+                    {
+                        "image": "apache/kafka:4.1.0",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "kafka",
+                        "ports": [
+                            {
+                                "containerPort": 9092,
+                                "protocol": "TCP"
+                            }
+                        ],
+                        "readinessProbe": {
+                            "failureThreshold": 3,
+                            "periodSeconds": 10,
+                            "successThreshold": 1,
+                            "tcpSocket": {
+                                "port": 9092
+                            },
+                            "timeoutSeconds": 1
+                        },
+                        "resources": {},
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/lib/kafka",
+                                "name": "data"
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "nodeName": "ip-10-0-1-71.ec2.internal",
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler",
+                "securityContext": {},
+                "terminationGracePeriodSeconds": 120,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "name": "data",
+                        "persistentVolumeClaim": {
+                            "claimName": "data-kafka-3"
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": null,
+                        "status": "True",
+                        "type": "Ready"
+                    }
+                ],
+                "phase": "Running",
+                "qosClass": "BestEffort"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T11:49:52Z",
+                "generation": 1,
+                "labels": {
+                    "app": "kafka",
+                    "apps.kubernetes.io/pod-index": "4",
+                    "statefulset.kubernetes.io/pod-name": "kafka-4"
+                },
+                "name": "kafka-4",
+                "namespace": "kafka",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "apps/v1",
+                        "controller": true,
+                        "kind": "StatefulSet",
+                        "name": "kafka",
+                        "uid": "28419640-4b03-409f-ac0d-c3c5b32b7454"
+                    }
+                ],
+                "resourceVersion": "96",
+                "uid": "d49ebafe-9a0b-4e25-aa76-1c0b1d68caa3"
+            },
+            "spec": {
+                "containers": [
+                    {
+                        "image": "apache/kafka:4.1.0",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "kafka",
+                        "ports": [
+                            {
+                                "containerPort": 9092,
+                                "protocol": "TCP"
+                            }
+                        ],
+                        "readinessProbe": {
+                            "failureThreshold": 3,
+                            "periodSeconds": 10,
+                            "successThreshold": 1,
+                            "tcpSocket": {
+                                "port": 9092
+                            },
+                            "timeoutSeconds": 1
+                        },
+                        "resources": {},
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/lib/kafka",
+                                "name": "data"
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "nodeName": "ip-10-0-2-88.ec2.internal",
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler",
+                "securityContext": {},
+                "terminationGracePeriodSeconds": 120,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "name": "data",
+                        "persistentVolumeClaim": {
+                            "claimName": "data-kafka-4"
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": null,
+                        "status": "True",
+                        "type": "Ready"
+                    }
+                ],
+                "phase": "Running",
+                "qosClass": "BestEffort"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T11:49:52Z",
+                "generation": 1,
+                "labels": {
+                    "app": "kafka",
+                    "apps.kubernetes.io/pod-index": "5",
+                    "statefulset.kubernetes.io/pod-name": "kafka-5"
+                },
+                "name": "kafka-5",
+                "namespace": "kafka",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "apps/v1",
+                        "controller": true,
+                        "kind": "StatefulSet",
+                        "name": "kafka",
+                        "uid": "28419640-4b03-409f-ac0d-c3c5b32b7454"
+                    }
+                ],
+                "resourceVersion": "101",
+                "uid": "7ba6393f-ce92-4b5f-944f-80cd975aba0c"
+            },
+            "spec": {
+                "containers": [
+                    {
+                        "image": "apache/kafka:4.1.0",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "kafka",
+                        "ports": [
+                            {
+                                "containerPort": 9092,
+                                "protocol": "TCP"
+                            }
+                        ],
+                        "readinessProbe": {
+                            "failureThreshold": 3,
+                            "periodSeconds": 10,
+                            "successThreshold": 1,
+                            "tcpSocket": {
+                                "port": 9092
+                            },
+                            "timeoutSeconds": 1
+                        },
+                        "resources": {},
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/lib/kafka",
+                                "name": "data"
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "nodeName": "ip-10-0-3-105.ec2.internal",
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler",
+                "securityContext": {},
+                "terminationGracePeriodSeconds": 120,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "name": "data",
+                        "persistentVolumeClaim": {
+                            "claimName": "data-kafka-5"
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": null,
+                        "status": "True",
+                        "type": "Ready"
+                    }
+                ],
+                "phase": "Running",
+                "qosClass": "BestEffort"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "PersistentVolumeClaim",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T11:49:52Z",
+                "finalizers": [
+                    "kubernetes.io/pvc-protection"
+                ],
+                "name": "data-kafka-0",
+                "namespace": "kafka",
+                "resourceVersion": "74",
+                "uid": "4d2c6e4a-c879-41db-a311-73eba715016c"
+            },
+            "spec": {
+                "accessModes": [
+                    "ReadWriteOnce"
+                ],
+                "resources": {
+                    "requests": {
+                        "storage": "2000Gi"
+                    }
+                },
+                "storageClassName": "gp3",
+                "volumeMode": "Filesystem",
+                "volumeName": "pvc-kafka-0"
+            },
+            "status": {
+                "phase": "Pending"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "PersistentVolumeClaim",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T11:49:52Z",
+                "finalizers": [
+                    "kubernetes.io/pvc-protection"
+                ],
+                "name": "data-kafka-1",
+                "namespace": "kafka",
+                "resourceVersion": "79",
+                "uid": "05a543e0-b860-4ed4-bf10-67490b9bd759"
+            },
+            "spec": {
+                "accessModes": [
+                    "ReadWriteOnce"
+                ],
+                "resources": {
+                    "requests": {
+                        "storage": "2000Gi"
+                    }
+                },
+                "storageClassName": "gp3",
+                "volumeMode": "Filesystem",
+                "volumeName": "pvc-kafka-1"
+            },
+            "status": {
+                "phase": "Pending"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "PersistentVolumeClaim",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T11:49:52Z",
+                "finalizers": [
+                    "kubernetes.io/pvc-protection"
+                ],
+                "name": "data-kafka-2",
+                "namespace": "kafka",
+                "resourceVersion": "84",
+                "uid": "7e1d8e52-cdd2-435d-bb2a-e428fd7d12e2"
+            },
+            "spec": {
+                "accessModes": [
+                    "ReadWriteOnce"
+                ],
+                "resources": {
+                    "requests": {
+                        "storage": "2000Gi"
+                    }
+                },
+                "storageClassName": "gp3",
+                "volumeMode": "Filesystem",
+                "volumeName": "pvc-kafka-2"
+            },
+            "status": {
+                "phase": "Pending"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "PersistentVolumeClaim",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T11:49:52Z",
+                "finalizers": [
+                    "kubernetes.io/pvc-protection"
+                ],
+                "name": "data-kafka-3",
+                "namespace": "kafka",
+                "resourceVersion": "89",
+                "uid": "e703ffbd-1b91-410b-826d-0287fc8d5065"
+            },
+            "spec": {
+                "accessModes": [
+                    "ReadWriteOnce"
+                ],
+                "resources": {
+                    "requests": {
+                        "storage": "2000Gi"
+                    }
+                },
+                "storageClassName": "gp3",
+                "volumeMode": "Filesystem",
+                "volumeName": "pvc-kafka-3"
+            },
+            "status": {
+                "phase": "Pending"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "PersistentVolumeClaim",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T11:49:52Z",
+                "finalizers": [
+                    "kubernetes.io/pvc-protection"
+                ],
+                "name": "data-kafka-4",
+                "namespace": "kafka",
+                "resourceVersion": "94",
+                "uid": "152fd8a7-b77d-4f72-bd8e-6d87c4b41ec1"
+            },
+            "spec": {
+                "accessModes": [
+                    "ReadWriteOnce"
+                ],
+                "resources": {
+                    "requests": {
+                        "storage": "2000Gi"
+                    }
+                },
+                "storageClassName": "gp3",
+                "volumeMode": "Filesystem",
+                "volumeName": "pvc-kafka-4"
+            },
+            "status": {
+                "phase": "Pending"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "PersistentVolumeClaim",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T11:49:52Z",
+                "finalizers": [
+                    "kubernetes.io/pvc-protection"
+                ],
+                "name": "data-kafka-5",
+                "namespace": "kafka",
+                "resourceVersion": "99",
+                "uid": "6c79e1c6-d438-4ad1-b7ef-9338f735ce66"
+            },
+            "spec": {
+                "accessModes": [
+                    "ReadWriteOnce"
+                ],
+                "resources": {
+                    "requests": {
+                        "storage": "2000Gi"
+                    }
+                },
+                "storageClassName": "gp3",
+                "volumeMode": "Filesystem",
+                "volumeName": "pvc-kafka-5"
+            },
+            "status": {
+                "phase": "Pending"
+            }
+        },
+        {
+            "apiVersion": "policy/v1",
+            "kind": "PodDisruptionBudget",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T11:49:52Z",
+                "generation": 1,
+                "name": "kafka",
+                "namespace": "kafka",
+                "resourceVersion": "103",
+                "uid": "18f2af85-a315-4e81-b09f-9ef153c058e3"
+            },
+            "spec": {
+                "maxUnavailable": 1,
+                "selector": {
+                    "matchLabels": {
+                        "app": "kafka"
+                    }
+                }
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastTransitionTime": "2027-01-01T11:49:53Z",
+                        "message": "",
+                        "observedGeneration": 1,
+                        "reason": "SufficientPods",
+                        "status": "True",
+                        "type": "DisruptionAllowed"
+                    }
+                ],
+                "currentHealthy": 6,
+                "desiredHealthy": 5,
+                "disruptionsAllowed": 1,
+                "expectedPods": 6,
+                "observedGeneration": 1
+            }
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

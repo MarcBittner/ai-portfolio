@@ -1,0 +1,89 @@
+{
+ "status": "success",
+ "data": {
+  "resultType": "vector",
+  "result": [
+   {
+    "metric": {
+     "topic": "meter.events.raw"
+    },
+    "value": [
+     1767225600,
+     "78000000"
+    ]
+   },
+   {
+    "metric": {
+     "topic": "meter.events.enriched"
+    },
+    "value": [
+     1767225600,
+     "54000000"
+    ]
+   },
+   {
+    "metric": {
+     "topic": "ledger.entries"
+    },
+    "value": [
+     1767225600,
+     "9000000"
+    ]
+   },
+   {
+    "metric": {
+     "topic": "accounts.cdc"
+    },
+    "value": [
+     1767225600,
+     "2500000"
+    ]
+   },
+   {
+    "metric": {
+     "topic": "rates.changed"
+    },
+    "value": [
+     1767225600,
+     "200000"
+    ]
+   },
+   {
+    "metric": {
+     "topic": "export.jobs"
+    },
+    "value": [
+     1767225600,
+     "1800000"
+    ]
+   },
+   {
+    "metric": {
+     "topic": "audit.log"
+    },
+    "value": [
+     1767225600,
+     "3000000"
+    ]
+   },
+   {
+    "metric": {
+     "topic": "alerts.out"
+    },
+    "value": [
+     1767225600,
+     "500000"
+    ]
+   },
+   {
+    "metric": {
+     "topic": "__consumer_offsets"
+    },
+    "value": [
+     1767225600,
+     "400000"
+    ]
+   }
+  ]
+ }
+}
