@@ -1,0 +1,1709 @@
+{
+ "kind": "admin#reports#activities",
+ "items": [
+  {
+   "id": {
+    "time": "2026-01-02T18:49:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "logan.bancroft@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Slotpick Scheduler"
+      },
+      {
+       "name": "client_id",
+       "value": "1018.apps.slot.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-01-04T18:23:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "anjali.apte@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Slotpick Scheduler"
+      },
+      {
+       "name": "client_id",
+       "value": "1018.apps.slot.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-01-10T18:16:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "jonah.pratt@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Slotpick Scheduler"
+      },
+      {
+       "name": "client_id",
+       "value": "1018.apps.slot.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-01-16T18:19:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "noor.fairbanks@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Mailsprout"
+      },
+      {
+       "name": "client_id",
+       "value": "1010.apps.mail.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-01-18T18:54:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "kavya.mane@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "PollSnap"
+      },
+      {
+       "name": "client_id",
+       "value": "1008.apps.poll.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-01-22T18:23:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "nadia.underhill@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Formhopper Forms"
+      },
+      {
+       "name": "client_id",
+       "value": "1016.apps.form.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-01-24T18:16:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "isha.nene@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Sketchwire Whiteboard"
+      },
+      {
+       "name": "client_id",
+       "value": "1021.apps.sket.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-01-27T18:39:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "frances.kessler@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Sketchwire Whiteboard"
+      },
+      {
+       "name": "client_id",
+       "value": "1021.apps.sket.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-01-30T18:25:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "owen.jessup@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Slotpick Scheduler"
+      },
+      {
+       "name": "client_id",
+       "value": "1018.apps.slot.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-02-03T18:17:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "sawyer.merritt@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Sketchwire Whiteboard"
+      },
+      {
+       "name": "client_id",
+       "value": "1021.apps.sket.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-02-04T18:58:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "meera.deshpande@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "PollSnap"
+      },
+      {
+       "name": "client_id",
+       "value": "1008.apps.poll.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-02-12T18:01:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "manish.kale@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Sketchwire Whiteboard"
+      },
+      {
+       "name": "client_id",
+       "value": "1021.apps.sket.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-02-12T18:18:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "dashiell.tremblay@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Sketchwire Whiteboard"
+      },
+      {
+       "name": "client_id",
+       "value": "1021.apps.sket.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-02-14T18:06:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "varun.chavan@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Slotpick Scheduler"
+      },
+      {
+       "name": "client_id",
+       "value": "1018.apps.slot.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-02-14T18:35:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "varun.shinde@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "PollSnap"
+      },
+      {
+       "name": "client_id",
+       "value": "1008.apps.poll.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-02-14T18:49:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "bastien.olafson@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Formhopper Forms"
+      },
+      {
+       "name": "client_id",
+       "value": "1016.apps.form.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-02-19T18:19:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "uma.merritt@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Sketchwire Whiteboard"
+      },
+      {
+       "name": "client_id",
+       "value": "1021.apps.sket.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-02-20T18:55:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "nikhil.nene@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "PollSnap"
+      },
+      {
+       "name": "client_id",
+       "value": "1008.apps.poll.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-03-06T18:16:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "vance.hollister@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Transcribly Notetaker"
+      },
+      {
+       "name": "client_id",
+       "value": "1021.apps.tran.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-03-08T17:08:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "paige.ostrander@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Mailsprout"
+      },
+      {
+       "name": "client_id",
+       "value": "1010.apps.mail.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-03-12T17:23:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "paige.dunmore@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Slotpick Scheduler"
+      },
+      {
+       "name": "client_id",
+       "value": "1018.apps.slot.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-03-16T17:12:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "harsh.bhosale@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Slotpick Scheduler"
+      },
+      {
+       "name": "client_id",
+       "value": "1018.apps.slot.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-03-16T17:28:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "tatum.jessup@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Slotpick Scheduler"
+      },
+      {
+       "name": "client_id",
+       "value": "1018.apps.slot.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-03-22T17:30:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "sawyer.kessler@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Formhopper Forms"
+      },
+      {
+       "name": "client_id",
+       "value": "1016.apps.form.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-03-24T17:06:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "owen.jessup@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Sketchwire Whiteboard"
+      },
+      {
+       "name": "client_id",
+       "value": "1021.apps.sket.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-03-24T17:55:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "harsh.phadke@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Transcribly Notetaker"
+      },
+      {
+       "name": "client_id",
+       "value": "1021.apps.tran.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-03-26T17:00:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "pooja.ranade@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Slotpick Scheduler"
+      },
+      {
+       "name": "client_id",
+       "value": "1018.apps.slot.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-03-30T17:17:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "zane.dunmore@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "PollSnap"
+      },
+      {
+       "name": "client_id",
+       "value": "1008.apps.poll.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-04-04T17:33:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "fiona.pruden@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "PollSnap"
+      },
+      {
+       "name": "client_id",
+       "value": "1008.apps.poll.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-04-07T17:02:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "grady.rasmussen@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "PollSnap"
+      },
+      {
+       "name": "client_id",
+       "value": "1008.apps.poll.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-04-07T17:13:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "maeve.rasmussen@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Mailsprout"
+      },
+      {
+       "name": "client_id",
+       "value": "1010.apps.mail.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-04-08T17:40:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "akash.wagh@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Sketchwire Whiteboard"
+      },
+      {
+       "name": "client_id",
+       "value": "1021.apps.sket.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-04-09T17:52:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "gideon.ostrander@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Transcribly Notetaker"
+      },
+      {
+       "name": "client_id",
+       "value": "1021.apps.tran.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-04-15T17:08:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "casey.castellan@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "PollSnap"
+      },
+      {
+       "name": "client_id",
+       "value": "1008.apps.poll.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-04-16T17:37:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "nolan.wozniak@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "PollSnap"
+      },
+      {
+       "name": "client_id",
+       "value": "1008.apps.poll.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-04-27T17:02:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "noor.fairbanks@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Slotpick Scheduler"
+      },
+      {
+       "name": "client_id",
+       "value": "1018.apps.slot.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-04-29T17:07:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "siddharth.tambe@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Slotpick Scheduler"
+      },
+      {
+       "name": "client_id",
+       "value": "1018.apps.slot.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-04-30T17:23:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "elliot.lockhart@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Formhopper Forms"
+      },
+      {
+       "name": "client_id",
+       "value": "1016.apps.form.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-05-08T17:33:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "perrin.lemieux@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "PollSnap"
+      },
+      {
+       "name": "client_id",
+       "value": "1008.apps.poll.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-05-12T17:19:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "jules.thorne@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Sketchwire Whiteboard"
+      },
+      {
+       "name": "client_id",
+       "value": "1021.apps.sket.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-05-14T17:25:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "casey.castellan@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Sketchwire Whiteboard"
+      },
+      {
+       "name": "client_id",
+       "value": "1021.apps.sket.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-05-17T17:43:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "casey.bancroft@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Slotpick Scheduler"
+      },
+      {
+       "name": "client_id",
+       "value": "1018.apps.slot.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-05-28T17:37:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "clementine.pruden@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Transcribly Notetaker"
+      },
+      {
+       "name": "client_id",
+       "value": "1021.apps.tran.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-05-31T17:52:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "tanvi.gokhale@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Mailsprout"
+      },
+      {
+       "name": "client_id",
+       "value": "1010.apps.mail.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-06-05T17:09:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "harsh.bhosale@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Sketchwire Whiteboard"
+      },
+      {
+       "name": "client_id",
+       "value": "1021.apps.sket.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-06-08T17:10:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "anjali.tambe@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Sketchwire Whiteboard"
+      },
+      {
+       "name": "client_id",
+       "value": "1021.apps.sket.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-06-09T17:49:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "casey.fairbanks@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Slotpick Scheduler"
+      },
+      {
+       "name": "client_id",
+       "value": "1018.apps.slot.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-06-19T17:22:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "reese.ingram@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Mailsprout"
+      },
+      {
+       "name": "client_id",
+       "value": "1010.apps.mail.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-06-20T17:01:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "aarav.kale@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Mailsprout"
+      },
+      {
+       "name": "client_id",
+       "value": "1010.apps.mail.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-06-24T17:48:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "kiran.dalvi@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "PollSnap"
+      },
+      {
+       "name": "client_id",
+       "value": "1008.apps.poll.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-06-25T17:37:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "tanvi.gokhale@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Sketchwire Whiteboard"
+      },
+      {
+       "name": "client_id",
+       "value": "1021.apps.sket.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-06-30T17:28:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "harsh.nene@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Sketchwire Whiteboard"
+      },
+      {
+       "name": "client_id",
+       "value": "1021.apps.sket.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-07-03T17:29:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "deepa.phadke@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Slotpick Scheduler"
+      },
+      {
+       "name": "client_id",
+       "value": "1018.apps.slot.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-07-04T17:34:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "devon.fairbanks@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Mailsprout"
+      },
+      {
+       "name": "client_id",
+       "value": "1010.apps.mail.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-07-05T17:25:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "aarav.apte@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "PollSnap"
+      },
+      {
+       "name": "client_id",
+       "value": "1008.apps.poll.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-07-23T17:38:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "paige.ostrander@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Slotpick Scheduler"
+      },
+      {
+       "name": "client_id",
+       "value": "1018.apps.slot.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-07-24T17:54:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "siddharth.phadke@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Transcribly Notetaker"
+      },
+      {
+       "name": "client_id",
+       "value": "1021.apps.tran.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-07-25T17:28:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "sawyer.ingram@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Transcribly Notetaker"
+      },
+      {
+       "name": "client_id",
+       "value": "1021.apps.tran.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-07-30T17:53:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "keaton.ingram@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Transcribly Notetaker"
+      },
+      {
+       "name": "client_id",
+       "value": "1021.apps.tran.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-08-04T17:19:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "siddharth.tambe@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Formhopper Forms"
+      },
+      {
+       "name": "client_id",
+       "value": "1016.apps.form.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-08-12T17:48:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "clementine.gauthier@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "PollSnap"
+      },
+      {
+       "name": "client_id",
+       "value": "1008.apps.poll.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-08-14T17:40:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "celeste.merritt@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Mailsprout"
+      },
+      {
+       "name": "client_id",
+       "value": "1010.apps.mail.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-08-22T17:25:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "amelie.tremblay@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Slotpick Scheduler"
+      },
+      {
+       "name": "client_id",
+       "value": "1018.apps.slot.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-08-22T17:57:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "nisha.menon@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Slotpick Scheduler"
+      },
+      {
+       "name": "client_id",
+       "value": "1018.apps.slot.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-08-25T17:15:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "kavya.apte@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Transcribly Notetaker"
+      },
+      {
+       "name": "client_id",
+       "value": "1021.apps.tran.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-08-26T17:19:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "jasper.macaulay@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Slotpick Scheduler"
+      },
+      {
+       "name": "client_id",
+       "value": "1018.apps.slot.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-09-03T17:39:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "jasper.macaulay@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Formhopper Forms"
+      },
+      {
+       "name": "client_id",
+       "value": "1016.apps.form.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-09-15T17:44:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "celeste.merritt@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Sketchwire Whiteboard"
+      },
+      {
+       "name": "client_id",
+       "value": "1021.apps.sket.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-09-17T17:01:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "yael.redfern@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "PollSnap"
+      },
+      {
+       "name": "client_id",
+       "value": "1008.apps.poll.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-09-21T17:45:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "paige.dunmore@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "Sketchwire Whiteboard"
+      },
+      {
+       "name": "client_id",
+       "value": "1021.apps.sket.example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": {
+    "time": "2026-09-25T17:00:00Z",
+    "applicationName": "token"
+   },
+   "actor": {
+    "email": "jules.whitlock@example.com"
+   },
+   "events": [
+    {
+     "name": "authorize",
+     "parameters": [
+      {
+       "name": "app_name",
+       "value": "PollSnap"
+      },
+      {
+       "name": "client_id",
+       "value": "1008.apps.poll.example"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

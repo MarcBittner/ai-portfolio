@@ -1,0 +1,629 @@
+{
+ "accounts": 1856,
+ "leaver_accounts": [
+  {
+   "app": "Google Workspace",
+   "account": "ananya.rao@example.com",
+   "row": 16,
+   "truth": "leaver",
+   "result": "same day",
+   "case": "11:40 PM"
+  },
+  {
+   "app": "Google Workspace",
+   "account": "arjun.mehta@example.com",
+   "row": 25,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Google Workspace",
+   "account": "cole.brannigan@example.com",
+   "row": 43,
+   "truth": "leaver",
+   "result": "same day",
+   "case": "clock change"
+  },
+  {
+   "app": "Google Workspace",
+   "account": "dana.whitford@example.com",
+   "row": 45,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Google Workspace",
+   "account": "felix.moreau@example.com",
+   "row": 69,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Google Workspace",
+   "account": "grace.okonkwo@example.com",
+   "row": 82,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Google Workspace",
+   "account": "jonah.pratt@example.com",
+   "row": 108,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Google Workspace",
+   "account": "kiran.dalvi@example.com",
+   "row": 126,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Google Workspace",
+   "account": "left.vikram.nair@example.com",
+   "row": 127,
+   "truth": "leaver",
+   "result": "late",
+   "case": "12:20 AM"
+  },
+  {
+   "app": "Google Workspace",
+   "account": "marcus.hale@example.com",
+   "row": 138,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Google Workspace",
+   "account": "maren.oduya@example.com",
+   "row": 139,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Google Workspace",
+   "account": "priyanka.sethi@example.com",
+   "row": 180,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Google Workspace",
+   "account": "rohan.iyer@example.com",
+   "row": 200,
+   "truth": "leaver",
+   "result": "late",
+   "case": "told late"
+  },
+  {
+   "app": "Google Workspace",
+   "account": "sofia.lindqvist@example.com",
+   "row": 226,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Huddleline",
+   "account": "ananya.rao@example.com",
+   "row": 16,
+   "truth": "leaver",
+   "result": "same day",
+   "case": "11:40 PM"
+  },
+  {
+   "app": "Huddleline",
+   "account": "arjun.mehta@example.com",
+   "row": 25,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Huddleline",
+   "account": "cole.brannigan@example.com",
+   "row": 43,
+   "truth": "leaver",
+   "result": "same day",
+   "case": "clock change"
+  },
+  {
+   "app": "Huddleline",
+   "account": "dana.whitford@example.com",
+   "row": 45,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Huddleline",
+   "account": "felix.moreau@example.com",
+   "row": 69,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Huddleline",
+   "account": "grace.okonkwo@example.com",
+   "row": 82,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Huddleline",
+   "account": "jonah.pratt@example.com",
+   "row": 108,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Huddleline",
+   "account": "kiran.dalvi@example.com",
+   "row": 126,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Huddleline",
+   "account": "marcus.hale@example.com",
+   "row": 137,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Huddleline",
+   "account": "maren.oduya@example.com",
+   "row": 138,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Huddleline",
+   "account": "priyanka.sethi@example.com",
+   "row": 179,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Huddleline",
+   "account": "rohan.iyer@example.com",
+   "row": 199,
+   "truth": "leaver",
+   "result": "late",
+   "case": "told late"
+  },
+  {
+   "app": "Huddleline",
+   "account": "sofia.lindqvist@example.com",
+   "row": 225,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Huddleline",
+   "account": "vikram.nair@example.com",
+   "row": 249,
+   "truth": "leaver",
+   "result": "late",
+   "case": "12:20 AM"
+  },
+  {
+   "app": "Rosterly",
+   "account": "ananya.rao@example.com",
+   "row": 16,
+   "truth": "leaver",
+   "result": "same day",
+   "case": "11:40 PM"
+  },
+  {
+   "app": "Rosterly",
+   "account": "arjun.mehta@example.com",
+   "row": 25,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Rosterly",
+   "account": "cole.brannigan@example.com",
+   "row": 43,
+   "truth": "leaver",
+   "result": "same day",
+   "case": "clock change"
+  },
+  {
+   "app": "Rosterly",
+   "account": "dana.whitford@example.com",
+   "row": 45,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Rosterly",
+   "account": "felix.moreau@example.com",
+   "row": 69,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Rosterly",
+   "account": "grace.okonkwo@example.com",
+   "row": 82,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Rosterly",
+   "account": "jonah.pratt@example.com",
+   "row": 108,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Rosterly",
+   "account": "kiran.dalvi@example.com",
+   "row": 126,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Rosterly",
+   "account": "marcus.hale@example.com",
+   "row": 137,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Rosterly",
+   "account": "maren.oduya@example.com",
+   "row": 138,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Rosterly",
+   "account": "priyanka.sethi@example.com",
+   "row": 179,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Rosterly",
+   "account": "rohan.iyer@example.com",
+   "row": 199,
+   "truth": "leaver",
+   "result": "late",
+   "case": "told late"
+  },
+  {
+   "app": "Rosterly",
+   "account": "sofia.lindqvist@example.com",
+   "row": 225,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Rosterly",
+   "account": "vikram.nair@example.com",
+   "row": 249,
+   "truth": "leaver",
+   "result": "late",
+   "case": "12:20 AM"
+  },
+  {
+   "app": "Keyhollow",
+   "account": "ananya.rao@example.com",
+   "row": 12,
+   "truth": "leaver",
+   "result": "same day",
+   "case": "11:40 PM"
+  },
+  {
+   "app": "Keyhollow",
+   "account": "arjun.mehta@example.com",
+   "row": 15,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Keyhollow",
+   "account": "cole.brannigan@example.com",
+   "row": 26,
+   "truth": "leaver",
+   "result": "same day",
+   "case": "clock change"
+  },
+  {
+   "app": "Keyhollow",
+   "account": "dana.whitford@example.com",
+   "row": 27,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Keyhollow",
+   "account": "felix.moreau@example.com",
+   "row": 43,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Keyhollow",
+   "account": "grace.okonkwo@example.com",
+   "row": 52,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Keyhollow",
+   "account": "jonah.pratt@example.com",
+   "row": 69,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Keyhollow",
+   "account": "kiran.dalvi@example.com",
+   "row": 78,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Keyhollow",
+   "account": "marcus.hale@example.com",
+   "row": 88,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Keyhollow",
+   "account": "maren.oduya@example.com",
+   "row": 89,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Keyhollow",
+   "account": "priyanka.sethi@example.com",
+   "row": 115,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Keyhollow",
+   "account": "rohan.iyer@example.com",
+   "row": 127,
+   "truth": "leaver",
+   "result": "late",
+   "case": "told late"
+  },
+  {
+   "app": "Keyhollow",
+   "account": "sofia.lindqvist@example.com",
+   "row": 148,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Keyhollow",
+   "account": "vikram.nair@example.com",
+   "row": 166,
+   "truth": "leaver",
+   "result": "late",
+   "case": "12:20 AM"
+  },
+  {
+   "app": "Pagecairn",
+   "account": "felix.moreau@example.com",
+   "row": 26,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Pagecairn",
+   "account": "maren.oduya@example.com",
+   "row": 55,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Spendnest",
+   "account": "grace.okonkwo@example.com",
+   "row": 32,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Sprintpin",
+   "account": "dana.whitford@example.com",
+   "row": 10,
+   "truth": "leaver",
+   "result": "late",
+   "case": "ticked"
+  },
+  {
+   "app": "Sprintpin",
+   "account": "rohan.iyer@example.com",
+   "row": 58,
+   "truth": "leaver",
+   "result": "late",
+   "case": "told late"
+  },
+  {
+   "app": "Vidrooms",
+   "account": "jonah.pratt@example.com",
+   "row": 34,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Vidrooms",
+   "account": "maren.oduya@example.com",
+   "row": 40,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Forgeyard",
+   "account": "kiran.dalvi@example.com",
+   "row": 31,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Forgeyard",
+   "account": "priyanka.sethi@example.com",
+   "row": 50,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Forgeyard",
+   "account": "rohan.iyer@example.com",
+   "row": 58,
+   "truth": "leaver",
+   "result": "late",
+   "case": "told late"
+  },
+  {
+   "app": "Helpharbor",
+   "account": "dana.whitford@example.com",
+   "row": 9,
+   "truth": "leaver",
+   "result": "time not proven",
+   "case": "scim"
+  },
+  {
+   "app": "Nimbusgate",
+   "account": "priyanka.sethi@example.com",
+   "row": 26,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Leadloom",
+   "account": "sofia.lindqvist@example.com",
+   "row": 26,
+   "truth": "leaver",
+   "result": "early",
+   "case": "early"
+  },
+  {
+   "app": "Pollsnap",
+   "account": "kiran.dalvi@example.com",
+   "row": 12,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Slotpick",
+   "account": "events@example.com",
+   "row": 11,
+   "truth": "nobody",
+   "result": "same day",
+   "case": "shared mailbox"
+  },
+  {
+   "app": "Slotpick",
+   "account": "jonah.pratt@example.com",
+   "row": 14,
+   "truth": "leaver",
+   "result": "open",
+   "case": "own password"
+  },
+  {
+   "app": "Sketchwire",
+   "account": "marcus.hale64@mail.example",
+   "row": 16,
+   "truth": "leaver",
+   "result": "same day",
+   "case": "private address"
+  },
+  {
+   "app": "Design Board",
+   "account": "maren.kjellberg@example.com",
+   "row": 17,
+   "truth": "leaver",
+   "result": "open",
+   "case": "wedding"
+  },
+  {
+   "app": "Signflow",
+   "account": "Arjun Mehta",
+   "row": 1,
+   "truth": "leaver",
+   "result": "ask",
+   "case": "two with one name"
+  },
+  {
+   "app": "Chartdeck",
+   "account": "grace.okonkwo@example.com",
+   "row": 6,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Screenreel",
+   "account": "felix.moreau@example.com",
+   "row": 8,
+   "truth": "leaver",
+   "result": "same day",
+   "case": ""
+  },
+  {
+   "app": "Seat Planner",
+   "account": "vikram.nair@example.com",
+   "row": 13,
+   "truth": "leaver",
+   "result": "ask",
+   "case": "address handed on"
+  }
+ ]
+}
