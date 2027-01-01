@@ -16,7 +16,7 @@ STATIC = Path(__file__).parent / "static"
 WORD = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 COOKIE = "visitor"
 
-app = FastAPI(title="Which of a client's security rules can we accept?")
+app = FastAPI(title="Client rule check", docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 facts = judge.load_facts()
 counts = functools.cache(judge.count)
