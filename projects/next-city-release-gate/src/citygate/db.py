@@ -12,6 +12,8 @@ from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
 APP_ROLE = "citygate_app"
+# Visitors share one small database; only the most recent keep their copy.
+KEEP_VISITORS = 60
 
 
 def owner_url() -> str:
@@ -56,9 +58,9 @@ def district_of(conn, point: list[int]) -> str | None:
     return row["district"] if row else None
 
 
-def forget_old_visitors(keep: int = 60) -> None:
+def forget_old_visitors() -> None:
     with psycopg.connect(owner_url()) as conn:
-        old = conn.execute("SELECT space FROM visits ORDER BY touched DESC OFFSET %s", (keep,)).fetchall()
+        old = conn.execute("SELECT space FROM visits ORDER BY touched DESC OFFSET %s", (KEEP_VISITORS,)).fetchall()
         for (space,) in old:
             conn.execute("DELETE FROM chunks WHERE space = %s", (space,))
             conn.execute("DELETE FROM visits WHERE space = %s", (space,))

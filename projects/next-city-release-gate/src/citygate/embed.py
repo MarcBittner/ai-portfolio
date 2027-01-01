@@ -17,7 +17,8 @@ def model() -> "wordllama.WordLlamaInference":
 @lru_cache(maxsize=2000)
 def vector(text: str) -> str:
     """The vector in pgvector's text form."""
-    values = model().embed(text, norm=True)[0]
+    # Text with no tokens has no direction; zeros keep the database from being handed NaN.
+    values = np.nan_to_num(model().embed(text, norm=True)[0])
     return "[" + ",".join(f"{v:.6f}" for v in values) + "]"
 
 

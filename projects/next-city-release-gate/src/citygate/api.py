@@ -34,7 +34,7 @@ class Release(Settings):
 class Question(BaseModel):
     model_config = ConfigDict(extra="forbid")
     as_city: str = Field(max_length=40)
-    question: str = Field(min_length=3, max_length=200)
+    question: str = Field(min_length=3, max_length=200, pattern=r"^[^\x00]+$")
 
 
 def create_app(cities: dict | None = None) -> FastAPI:
@@ -42,7 +42,7 @@ def create_app(cities: dict | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        app.state.pool = db.pool(db.set_up(cities))
+        app.state.pool = db.pool(db.set_up(cities), size=8)
         embed.model()
         yield
         app.state.pool.close()
@@ -72,8 +72,9 @@ def create_app(cities: dict | None = None) -> FastAPI:
         live = visit["live"]
         if key in live["cities"]:
             question = city.questions[0]["ask"]
+            # No live model here, so a slow gateway can never hold up the first screen.
             result = release.run_question(
-                conn, space, live["version"], city, live["settings"][key], live["shared"], question, live=True
+                conn, space, live["version"], city, live["settings"][key], live["shared"], question
             )
             return {**result, "served": True, "cut_parts": []}
         score = visit["scores"][key]
@@ -113,6 +114,8 @@ def create_app(cities: dict | None = None) -> FastAPI:
         }
 
     def act(request: Request, response: Response, change=None, reset=False) -> dict:
+        if reset or COOKIE not in request.cookies:
+            db.forget_old_visitors()
         with app.state.pool.connection() as conn, conn.transaction():
             space, visit = visit_of(request, response, conn, reset)
             if change:
@@ -132,7 +135,6 @@ def create_app(cities: dict | None = None) -> FastAPI:
 
     @app.post("/api/reset")
     def reset(request: Request, response: Response):
-        db.forget_old_visitors()
         return act(request, response, reset=True)
 
     @app.post("/api/release")

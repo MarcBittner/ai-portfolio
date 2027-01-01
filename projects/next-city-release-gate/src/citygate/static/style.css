@@ -1,0 +1,62 @@
+:root { --ink: #16202a; --muted: #55636f; --line: #d5dce2; --paper: #f4f6f7; --card: #fff; --accent: #0b5c63;
+  --good: #1d6b3a; --good-bg: #e4f2e8; --bad: #9a2d1f; --bad-bg: #fbeae7; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.45 system-ui, sans-serif; }
+main { max-width: 1240px; margin: 0 auto; padding: 16px; }
+h1 { font-size: clamp(1.4rem, 3.2vw, 2rem); line-height: 1.15; margin: 0 0 6px; }
+h2 { font-size: 1.05rem; margin: 0 0 8px; }
+h3 { font-size: .95rem; margin: 10px 0 4px; }
+.lead { margin: 0 0 10px; max-width: 80ch; }
+.go { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+button, select, input { font: inherit; max-width: 100%; }
+button { padding: 8px 14px; border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  border-radius: 6px; cursor: pointer; }
+button.primary { background: var(--accent); color: #fff; font-weight: 600; padding: 10px 20px; }
+button.link { border: 0; background: none; padding: 4px 0; text-decoration: underline; }
+button:disabled { opacity: .5; cursor: default; }
+select, input:not([type=checkbox]) { padding: 6px 8px; border: 1px solid #9aa7b1; border-radius: 6px; background: #fff; }
+.verdict { margin: 10px 0; padding: 10px 12px; border-radius: 6px; font-weight: 600; background: var(--card);
+  border: 1px solid var(--line); }
+.good { background: var(--good-bg); color: var(--good); border-color: var(--good); }
+.bad { background: var(--bad-bg); color: var(--bad); border-color: var(--bad); }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin: 0 0 14px;
+  min-width: 0; }
+fieldset.panel { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 8px 14px 10px; }
+legend { font-weight: 600; padding: 0 4px; }
+.synonyms { display: flex; flex-wrap: wrap; gap: 4px 16px; flex-basis: 100%; }
+.check { display: inline-flex; gap: 6px; align-items: center; }
+.columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 14px; }
+.columns > section:last-child { order: -1; }
+@media (min-width: 900px) { .columns { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .columns > section:last-child { order: 0; } }
+.hint { color: var(--muted); font-size: .88rem; margin: 2px 0 8px; }
+.question { font-size: 1.05rem; font-weight: 600; margin: 0 0 6px; }
+.answer { padding: 8px 10px; border-left: 4px solid var(--accent); background: var(--paper); margin: 0 0 6px; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--paper); border: 1px solid var(--line);
+  border-radius: 6px; padding: 8px 10px; margin: 4px 0 8px; font-size: .82rem; line-height: 1.5; }
+pre mark { background: #ffe9a8; }
+pre.piece { border-style: dashed; border-color: var(--bad); }
+.city { border-top: 1px solid var(--line); padding: 8px 0; }
+.city-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+.badge { font-size: .8rem; font-weight: 600; padding: 1px 8px; border-radius: 10px; border: 1px solid; }
+.scores { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: .88rem; color: var(--muted); }
+summary { cursor: pointer; color: var(--accent); }
+ul.qs { padding-left: 0; list-style: none; margin: 6px 0; }
+ul.qs li { margin: 0 0 6px; padding: 4px 8px; border-left: 3px solid var(--good); }
+ul.qs li.miss { border-color: var(--bad); }
+.table { overflow-x: auto; }
+table { border-collapse: collapse; margin: 8px 0; }
+th, td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; }
+.versions { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-top: 12px;
+  border-top: 1px solid var(--line); padding-top: 10px; }
+.versions p { margin: 0; }
+form { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; }
+label { display: inline-flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; min-width: 0; }
+label.grow { flex: 1 1 260px; flex-direction: column; align-items: stretch; }
+#tour { position: sticky; bottom: 0; background: var(--ink); color: #fff; padding: 10px 16px; display: flex;
+  flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: center; }
+#tour[hidden] { display: none; }
+#tour p { margin: 0; max-width: 70ch; }
+#tour button { background: #fff; }
+.spot { outline: 3px solid #d99a00; outline-offset: 2px; }
+.foot { margin: 4px 0 0; }

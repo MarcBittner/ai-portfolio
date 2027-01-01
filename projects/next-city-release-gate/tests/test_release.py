@@ -2,10 +2,12 @@
 
 import shutil
 
+import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
 from citygate import cities as city_files
+from citygate import db
 from citygate.api import create_app
 
 FIXED = {"city": "harbor", "cut": "words40", "keep_tables": True, "synonyms": ["street=front", "cars=parking"],
@@ -122,3 +124,20 @@ def test_a_new_city_is_two_files_and_no_code(tmp_path):
         board = client.get("/api/state").json()["board"]
     lindenport = next(c for c in board if c["key"] == "lindenport")
     assert lindenport["passed"] and not lindenport["live"], lindenport
+
+
+@pytest.mark.parametrize("question", ["     ", "!!!", "a\u0000bc", "'); DROP TABLE chunks; --"])
+def test_odd_questions_never_break_the_server(client, question):
+    response = client.post("/api/ask", json={"as_city": "quillmoor", "question": question})
+    assert response.status_code in (200, 422), response.text
+
+
+def test_old_visitors_are_forgotten(app, monkeypatch):
+    monkeypatch.setattr(db, "KEEP_VISITORS", 2)
+    with TestClient(app) as client:
+        for _ in range(5):
+            client.cookies.clear()
+            client.get("/api/state")
+        with psycopg.connect(db.owner_url()) as conn:
+            assert conn.execute("SELECT count(*) FROM visits").fetchone()[0] <= 3
+            assert conn.execute("SELECT count(DISTINCT space) FROM chunks").fetchone()[0] <= 3
