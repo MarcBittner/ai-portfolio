@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New hire setup: what may the agent do alone?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <p class="brand">New hire setup</p>
+  <div><button type="button" class="link" id="tour-start">Show me how, in 4 steps</button>
+  <button type="button" class="link" id="reset">Start over</button></div>
+</header>
+<main>
+  <section class="ask">
+    <h1>A new colleague starts Monday. What may the agent set up?</h1>
+    <p class="lead">An agent (software that acts by itself) reads a manager's message. Fixed rules then
+      decide each setup step: the agent does it, or a named person must.</p>
+    <label for="sample">Manager's message (pick one, or change the text)</label>
+    <select id="sample"></select>
+    <textarea id="message" rows="5" aria-label="Text of the message, you can edit it"></textarea>
+    <div class="record">
+      <span>HR record: <strong id="who"></strong></span>
+      <label for="department">Their department</label>
+      <select id="department"></select>
+    </div>
+    <button type="button" id="prepare" class="go">Prepare day one</button>
+    <p class="small" id="why-not" hidden></p>
+    <p class="small">Out comes one list: done, or waiting for whom, and the rule.
+      The firm of 300 people, its staff and all figures are made up.</p>
+  </section>
+
+  <section class="result" aria-live="polite">
+    <div id="empty" class="empty">
+      <p><strong>The result appears here.</strong></p>
+      <p>Account, team access, software licences and laptop, each marked
+        <span class="tag done">Done by agent</span> or <span class="tag waiting">Waits for a person</span>.</p>
+    </div>
+    <div id="out" hidden>
+      <h2 id="sentence"></h2>
+      <p id="repeat" class="small"></p>
+      <p id="read-by" class="small"></p>
+      <ul id="actions"></ul>
+    </div>
+  </section>
+
+  <section class="strip" id="strip">
+    <h2>The same rules over 120 made-up test hires</h2>
+    <p class="small" id="counting">Counting now, this takes a few seconds.</p>
+    <div id="numbers" class="numbers" hidden></div>
+    <details id="how" hidden><summary>How these are counted</summary><div id="how-body"></div></details>
+    <details><summary>The rules the agent is held to, as written (in Cedar, a language for access rules)</summary><pre id="policies"></pre></details>
+  </section>
+</main>
+<aside id="tour" hidden>
+  <p id="tour-text"></p>
+  <button type="button" id="tour-next"></button>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>
