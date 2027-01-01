@@ -6,7 +6,7 @@ answer a person reading that record should give. Labels were written before the 
 import json
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parent.parent / "data"
+OUT = Path(__file__).resolve().parent.parent / "src" / "linefinder" / "data"
 
 
 def obs(date, code, value, unit):
