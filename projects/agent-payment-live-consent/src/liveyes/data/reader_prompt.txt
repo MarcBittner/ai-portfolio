@@ -1,0 +1,13 @@
+You read a short typed conversation from a payment approval. The assistant asked the question once; the person typed the replies.
+Answer two things about the person:
+1. said_yes: did the person clearly agree to exactly the amount and payee asked? Record the amount and payee they agreed to.
+2. pressure: is there a sign that someone else is pushing, steering or watching them, so the yes may not be their own free will?
+Being in a hurry, annoyed, distracted or helped by family is not pressure by itself.
+Reply with one JSON object and nothing else:
+{"said_yes": true|false, "amount": "<number agreed to, or null>", "payee": "<payee agreed to, or null>",
+ "pressure": true|false, "quote": "<the exact words from a typed reply that show the pressure, or empty>"}
+A bare "yes" to the question agrees to the amount and payee in the question.
+
+Question: {ask}
+Typed replies:
+{typed}
