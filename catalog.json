@@ -12243,5 +12243,155 @@
     "name": "permit-assistant-sign-off",
     "tag": "A permit office needs quick answers, and sometimes a change to a file. An assistant can read and draft.",
     "url": "https://permit-assistant-sign-off.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-payment-live-consent",
+    "tag": "Before an AI agent spends your money, someone must know that you freely said yes to exactly that payment.",
+    "url": "https://agent-payment-live-consent.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-skill-ship-check",
+    "tag": "Someone changes the instructions every AI coding agent follows. This page says whether the change should go out, and whose permission each action of one night used.",
+    "url": "https://agent-skill-ship-check.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-idea-intake-board",
+    "tag": "Many departments want AI tools, and someone has to say which may be built, how, and what must happen first.",
+    "url": "https://ai-idea-intake-board.demo.tanglement.ai"
+  },
+  {
+    "name": "beanstalk-eks-move-check",
+    "tag": "A team moves a lender's service from Elastic Beanstalk, where AWS runs the app for you, to EKS, AWS's Kubernetes.",
+    "url": "https://beanstalk-eks-move-check.demo.tanglement.ai"
+  },
+  {
+    "name": "ceiling-space-run-router",
+    "tag": "A trade contractor has to get air ducts, drain pipes and wire tubes through the space above a ceiling, between the steel.",
+    "url": "https://ceiling-space-run-router.demo.tanglement.ai"
+  },
+  {
+    "name": "cloud-log-breach-notice-desk",
+    "tag": "A firm that keeps health records for care agencies gets an alarm: an account downloaded client files at night.",
+    "url": "https://cloud-log-breach-notice-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "cloud-move-parts-check",
+    "tag": "For a team that says it could leave AWS one day: this page shows, part by part, what would move unchanged, what needs new code, and what only one cloud offers.",
+    "url": "https://cloud-move-parts-check.demo.tanglement.ai"
+  },
+  {
+    "name": "coaching-next-question",
+    "tag": "An engineering leader brings you a problem. What you say next shapes what they do.",
+    "url": "https://coaching-next-question.demo.tanglement.ai"
+  },
+  {
+    "name": "duplicate-indexer-fix-check",
+    "tag": "Servers run short of memory and disk because a second copy of one program was started by accident.",
+    "url": "https://duplicate-indexer-fix-check.demo.tanglement.ai"
+  },
+  {
+    "name": "fee-change-ripple-check",
+    "tag": "A bank wants to change one thing in its fee system. Someone has to find what else breaks, test it, give a date and show the auditors that their point is closed.",
+    "url": "https://fee-change-ripple-check.demo.tanglement.ai"
+  },
+  {
+    "name": "headset-update-compatibility-check",
+    "tag": "Some headsets at a nursing school run an older app that cannot be updated today. Before a change ships, this page says whether every headset can still report results, and shows each result counted once.",
+    "url": "https://headset-update-compatibility-check.demo.tanglement.ai"
+  },
+  {
+    "name": "ldap-to-token-rights-check",
+    "tag": "A team must move an old claims program from directory sign-in (LDAP) to tokens, which are signed digital passes.",
+    "url": "https://ldap-to-token-rights-check.demo.tanglement.ai"
+  },
+  {
+    "name": "line-plan-change-approval",
+    "tag": "A clothing brand plans a season in a line plan: the list of everything it will sell, with price, cost and fabric.",
+    "url": "https://line-plan-change-approval.demo.tanglement.ai"
+  },
+  {
+    "name": "manual-edition-signoff",
+    "tag": "A repair assistant answers technicians from the manual of a packing line. The client sends a new edition.",
+    "url": "https://manual-edition-signoff.demo.tanglement.ai"
+  },
+  {
+    "name": "network-change-cutoff-check",
+    "tag": "One harmless-looking line in a network kept as code can cut off a warehouse. Before the change goes live, this app says which connections would stop, on which device, and which line does it.",
+    "url": "https://network-change-cutoff-check.demo.tanglement.ai"
+  },
+  {
+    "name": "next-city-release-gate",
+    "tag": "A team sells an assistant that answers questions from each city's zoning code, the rules on what may be built where.",
+    "url": "https://next-city-release-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "paper-to-money-claim",
+    "tag": "Someone may be owed money back: a rent deposit, or a card charge taken twice. The proof is spread over letters, receipts and scans.",
+    "url": "https://paper-to-money-claim.demo.tanglement.ai"
+  },
+  {
+    "name": "phone-agent-who-picked-up",
+    "tag": "A software agent phones medical offices to ask for records. This app shows who it thought answered, what it did, and where it first went wrong.",
+    "url": "https://phone-agent-who-picked-up.demo.tanglement.ai"
+  },
+  {
+    "name": "pretax-product-sorting-bench",
+    "tag": "A shop that takes US health account cards must know which products the accounts may pay for.",
+    "url": "https://pretax-product-sorting-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "purchase-order-pdf-to-erp",
+    "tag": "Hospitals send orders to a medical device distributor as PDF files, each laid out its own way.",
+    "url": "https://purchase-order-pdf-to-erp.demo.tanglement.ai"
+  },
+  {
+    "name": "refund-run-scorecard",
+    "tag": "A store owner who lets an AI model handle refunds needs to know how many it got right and what each cost.",
+    "url": "https://refund-run-scorecard.demo.tanglement.ai"
+  },
+  {
+    "name": "serial-number-part-answers",
+    "tag": "A spare parts desk must pick the right part for one machine, and old numbers get replaced.",
+    "url": "https://serial-number-part-answers.demo.tanglement.ai"
+  },
+  {
+    "name": "staged-release-renewal-guard",
+    "tag": "A new version of a subscription app is with one user in ten. It crashes less, but fewer people renew.",
+    "url": "https://staged-release-renewal-guard.demo.tanglement.ai"
+  },
+  {
+    "name": "stuck-lab-result-replay",
+    "tag": "Lab results pass through a queue on their way to the care team, and sometimes stop. This page shows where and why, repairs it, and counts that none was lost or stored twice.",
+    "url": "https://stuck-lab-result-replay.demo.tanglement.ai"
+  },
+  {
+    "name": "truck-request-entry-watch",
+    "tag": "An insurer gets emails from brokers asking to add a truck to a company's policy. Someone has to type each one into the policy system.",
+    "url": "https://truck-request-entry-watch.demo.tanglement.ai"
+  },
+  {
+    "name": "two-clinic-patient-match-queue",
+    "tag": "Two clinics send records in different formats. Someone has to know which visit belongs to which patient, and what to do when it is not certain.",
+    "url": "https://two-clinic-patient-match-queue.demo.tanglement.ai"
+  },
+  {
+    "name": "two-engine-flow-placement",
+    "tag": "A firm runs an older and a newer platform that pass orders and files to its partners. Someone has to say which one each flow belongs on, and move it without losing or doubling an order.",
+    "url": "https://two-engine-flow-placement.demo.tanglement.ai"
+  },
+  {
+    "name": "two-market-product-story",
+    "tag": "A product page has to make you want the thing and work for everybody. This one shows a small radio on a stone ledge at night, for readers in the United States and in Germany, on desktop and phone.",
+    "url": "https://two-market-product-story.demo.tanglement.ai"
+  },
+  {
+    "name": "when-your-county-peaked",
+    "tag": "Most US counties had more people once than they have now, yet most Americans live in a county that has never been bigger.",
+    "url": "https://when-your-county-peaked.demo.tanglement.ai"
+  },
+  {
+    "name": "work-order-manual-answers",
+    "tag": "A field crew with a work order (its job sheet) needs to know what the manual says to do, and on which page.",
+    "url": "https://work-order-manual-answers.demo.tanglement.ai"
   }
 ]
