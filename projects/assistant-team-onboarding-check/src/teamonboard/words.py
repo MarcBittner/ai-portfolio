@@ -39,7 +39,8 @@ def _reason(world: World, line: Line) -> str:
             else:
                 parts.append(f"{count(line.breaking_in_team)} in the team would have both.")
         if line.breaking_outside:
-            parts.append(f"{count(line.breaking_outside)} in other teams would break a rule too.")
+            too = " too" if line.breaking_in_team else ""
+            parts.append(f"{count(line.breaking_outside)} in other teams would break a rule{too}.")
         if line.would_reach:
             parts.append(f"The shared role would also hand it to {count(line.would_reach)} in "
                          f"{count(line.would_reach_teams, 'other team', 'other teams')} that did not ask.")
@@ -68,6 +69,8 @@ def _standout(world: World, line: Line) -> str:
     else:
         why = "the owner of the connected system has not said yes."
     who = _holders(line) if any(r.and_ == "patient_files" for r in rules) else ""
+    if not line.breaking_in_team and line.breaking_outside:
+        who = f"{count(line.breaking_outside)} in other teams would have both."
     return " ".join(p for p in [f"{lead} {held}: {why}", who, f"Goes to {' and '.join(_approvers(world, line))}."] if p)
 
 
