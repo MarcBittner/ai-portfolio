@@ -18,7 +18,7 @@ The bank, the firms, their papers and the dates are made up.
 ## Try it
 
 1. Leave **Which firm fails?** on card processing and press **Show what stops**. The plan does not hold, at card payments. The cash machine firm is counted as failing too.
-2. Under **Take one decision**, pick **Prepare a second supplier**, keep **Vantry Payments** and press **Put it in the report**. It is refused: it uses the same data centre firm.
+2. Under **Take one decision**, pick **Prepare a second supplier**, keep **Vantry Payments** and press **Put it in the report**. It is refused: it uses the same data center firm.
 3. Change **Second supplier** to **Coldbrook Card Processing** and press **Put it in the report**. The report reads "Switch test not run" and names who owns the next step.
 4. Pick **Yes, at this time** and press **Set the clock**. The deadline is Sunday 17 January 2027, 11:40.
 5. Press **Reset sample data** to return to the first visit.
@@ -40,13 +40,13 @@ The link **Take the 4-step guided tour** walks the same ground.
 
 US banking agencies publish [guidance on third-party relationships](https://www.govinfo.gov/content/pkg/FR-2023-06-09/html/2023-12340.htm). It asks banks to plan for moving an activity to another firm, to look at suppliers' recovery plans and test results, and at their reliance on subcontractors.
 
-It does not speak of two suppliers sharing one data centre firm. Counting the second one as failed is this app's own rule.
+It does not speak of two suppliers sharing one data center firm. Counting the second one as failed is this app's own rule.
 
 The deadline follows [12 CFR 304.23](https://www.law.cornell.edu/cfr/text/12/304.23), for banks supervised by the FDIC: no later than 36 hours after the bank determines that a notification incident has occurred. [304.22](https://www.law.cornell.edu/cfr/text/12/304.22) defines the term. This is not legal advice.
 
 ## Why it is built this way
 
-- **The shared site is found, not written in.** Each supplier's subcontractor list is read, spellings are made alike, and matching data centre firms are counted as down together.
+- **The shared site is found, not written in.** Each supplier's subcontractor list is read, spellings are made alike, and matching data center firms are counted as down together.
 - **The test beats the promise.** Recovery time comes from the test report. The supplier's statement and the bank's plan are shown beside it, each with its line number.
 - **Not known is never fine.** A missing test, or one older than 12 months, gives no recovery time, so that service fails. A failed supplier with no current list cannot pass.
 - **A decision does not paint the result green.** Accepting the risk or naming a new supplier leaves "does not hold" until a test shows otherwise.
@@ -96,7 +96,7 @@ Then open http://localhost:8080.
 - **Privacy:** nothing is stored. Each request carries the visitor's choices, and no visitor sees another's.
 - **Limits:** typed reasons stop at 200 characters. No typed text is run as code.
 - **Tests:** the thirty cases, plus the shared site, the spellings, the quoted lines, the report and the refusals.
-- **Assumptions:** the cause of a failure is unknown, so a shared data centre fails with it. Hours run from the moment of failure, in the bank's local time.
+- **Assumptions:** the cause of a failure is unknown, so a shared data center fails with it. Hours run from the moment of failure, in the bank's local time.
 - **Left out:** sign-in, scores, heat maps, chat and real suppliers. None is needed to answer the one question.
 - **Main choice:** fixed rules over line-based papers. The option not taken is a model reading free-form papers, which would need checking for every figure.
 - **At ten times the size:** papers would move to a database, with a person confirming each figure read from them.

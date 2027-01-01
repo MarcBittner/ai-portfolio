@@ -41,7 +41,7 @@
    "stops": [
     "Online and app banking",
     "Telephone banking",
-    "Cheque deposit by phone camera"
+    "Check deposit by phone camera"
    ],
    "holds": false,
    "at": "Telephone banking",
@@ -51,17 +51,17 @@
   }
  },
  {
-  "title": "Cheque image supplier fails",
+  "title": "Check image supplier fails",
   "request": {
    "supplier": "Marrow Imaging"
   },
   "expect": {
    "stops": [
-    "Cheque deposit by phone camera",
-    "Clearing cheques paid in at a branch"
+    "Check deposit by phone camera",
+    "Clearing checks paid in at a branch"
    ],
    "holds": false,
-   "at": "Cheque deposit by phone camera",
+   "at": "Check deposit by phone camera",
    "also": []
   }
  },
@@ -74,7 +74,7 @@
    "stops": [
     "Online and app banking",
     "Telephone banking",
-    "Cheque deposit by phone camera"
+    "Check deposit by phone camera"
    ],
    "holds": false,
    "at": "Telephone banking",
@@ -179,7 +179,7 @@
   }
  },
  {
-  "title": "A second supplier in the same data centre is refused",
+  "title": "A second supplier in the same data center is refused",
   "request": {
    "supplier": "Tallis Card Services",
    "decision": {

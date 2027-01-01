@@ -8,15 +8,15 @@ Service: Balances kept up to date | without it: 8 h | needs: Ledgerline Core aft
 Service: Sending wire transfers | without it: 4 h | needs: Hollin Payments after 0 h; Balances kept up to date after 3 h
 Service: Business payroll files | without it: 24 h | needs: Hollin Payments after 6 h
 Service: Online and app banking | without it: 8 h | needs: Quillgate Online after 0 h; Sedge Message Co after 1 h
-Service: Cheque deposit by phone camera | without it: 24 h | needs: Quillgate Online after 0 h; Marrow Imaging after 0 h
-Service: Clearing cheques paid in at a branch | without it: 24 h | needs: Marrow Imaging after 12 h
+Service: Check deposit by phone camera | without it: 24 h | needs: Quillgate Online after 0 h; Marrow Imaging after 0 h
+Service: Clearing checks paid in at a branch | without it: 24 h | needs: Marrow Imaging after 12 h
 Service: Telephone banking | without it: 8 h | needs: Fennick Voice after 0 h
 Service: Fraud warning texts | without it: 4 h | needs: Sedge Message Co after 0 h
 
 Supplier: Ledgerline Core | job: core account system | back in: 4 h | second: none | owner: Head of banking operations
 Supplier: Tallis Card Services | job: card processing | back in: 4 h | second: Orlo Cash Networks | owner: Head of card services
 Supplier: Quillgate Online | job: online banking | back in: 2 h | second: Fennick Voice | owner: Head of digital banking
-Supplier: Marrow Imaging | job: cheque images | back in: 12 h | second: none | owner: Head of deposit operations
+Supplier: Marrow Imaging | job: check images | back in: 12 h | second: none | owner: Head of deposit operations
 Supplier: Fennick Voice | job: phone line | back in: 4 h | second: none | owner: Head of customer service
 Supplier: Hollin Payments | job: wires and payroll payments | back in: 3 h | second: Tarn Clearing | owner: Head of payments
 Supplier: Orlo Cash Networks | job: cash machine network | back in: 6 h | second: none | owner: Head of branch operations

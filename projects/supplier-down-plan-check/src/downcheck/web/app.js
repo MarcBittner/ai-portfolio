@@ -119,12 +119,12 @@ function show(data) {
   for (const a of data.also) {
     shared.append(
       el('h2', `${a.name} is counted as failing too`),
-      el('p', `Both firms list ${a.firm} as their data centre. Why ${data.supplier} failed is not known, so the plan must stand if the shared site is the cause.`),
+      el('p', `Both firms list ${a.firm} as their data center. Why ${data.supplier} failed is not known, so the plan must stand if the shared site is the cause.`),
       proofList(a.proof));
   }
   showServices(data);
   $('unchecked').textContent = data.unchecked.length
-    ? `Not checked for a shared data centre, so not known: ${data.unchecked.join('; ')}.` : '';
+    ? `Not checked for a shared data center, so not known: ${data.unchecked.join('; ')}.` : '';
 
   $('nothing').hidden = !data.holds;
   $('decision').hidden = data.holds;
@@ -193,7 +193,7 @@ $('reset').onclick = reset;
 
 const steps = [
   { at: 'verdict', text: 'Step 1 of 4. Card processing has failed. The supplier promised 4 hours, but its own test took 11.', next: 'Next' },
-  { at: 'shared', text: 'Step 2 of 4. The cash machine firm sits in the same data centre. Their own lists say so.', next: 'Next' },
+  { at: 'shared', text: 'Step 2 of 4. The cash machine firm sits in the same data center. Their own lists say so.', next: 'Next' },
   { at: 'decide', text: 'Step 3 of 4. Pick "Prepare a second supplier", keep Vantry Payments, and press "Put it in the report". See why it is refused.', next: 'Next' },
   { at: 'report', text: 'Step 4 of 4. The report says what changed, what is still open and who owns it.', next: 'Close the tour' },
 ];

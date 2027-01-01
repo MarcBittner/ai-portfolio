@@ -1,5 +1,5 @@
 Marrow Imaging: recovery test report (made up)
 Dated: 2026-07-08
 Exercise: loss of the main site, switch to the recovery site.
-Result: cheque image processing restored after 20 hours.
+Result: check image processing restored after 20 hours.
 Signed off by the operations lead.

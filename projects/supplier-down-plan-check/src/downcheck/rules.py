@@ -42,7 +42,7 @@ def _dated_proof(figure: Figure) -> dict:
 
 
 def down_with(book: Book, failed: str) -> list[dict]:
-    """Suppliers whose own list names a data centre firm that the failed supplier's list names too."""
+    """Suppliers whose own list names a data center firm that the failed supplier's list names too."""
     mine = firms(book, failed)
     out = []
     for other in book.suppliers:
@@ -73,7 +73,7 @@ def recovery(book: Book, name: str, down: set[str]) -> dict:
         if second in down or shared:
             notes.append(f"The plan's second supplier, {second}, fails too.")
         elif not firms(book, second):
-            notes.append(f"Whether {second} shares a data centre is not known, so it is not counted.")
+            notes.append(f"Whether {second} shares a data center is not known, so it is not counted.")
         elif current(switch):
             proof.append(_dated_proof(switch))
             counted = switch.hours if counted is None else min(counted, switch.hours)
@@ -149,7 +149,7 @@ def scenario(book: Book, failed: str) -> dict:
         )
     unchecked = [n for n in book.suppliers if n != failed and not current(book.lists.get(n))]
     if at is None and unchecked:
-        why += f" Not checked for a shared data centre, so not known: {', '.join(unchecked)}."
+        why += f" Not checked for a shared data center, so not known: {', '.join(unchecked)}."
     return {
         "supplier": failed,
         "also": also,
@@ -221,7 +221,7 @@ def decide(book: Book, result: dict, decision: dict) -> dict:
             shared = [k for k in firms(book, name) if k in firms(book, other)]
             if shared:
                 firm = firms(book, other)[shared[0]][0]
-                raise RuleError(f"{name} is refused: it uses {firm}, the same data centre firm as {other}.")
+                raise RuleError(f"{name} is refused: it uses {firm}, the same data center firm as {other}.")
         own = ", ".join(f for f, _ in listed.firms)
         return {
             "status": "Switch test not run",

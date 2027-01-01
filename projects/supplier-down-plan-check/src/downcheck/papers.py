@@ -40,7 +40,7 @@ class Book:
 
 
 def firm_key(name: str) -> str:
-    words = re.sub(r"\([^)]*\)|[^a-z ]", " ", name.lower().replace("center", "centre")).split()
+    words = re.sub(r"\([^)]*\)|[^a-z ]", " ", name.lower().replace("centre", "center")).split()
     return " ".join(w for w in words if w not in {"ltd", "llc", "inc", "co", "limited"})
 
 
@@ -72,7 +72,7 @@ def _subcontractors(folder: Path, owner: str) -> Subcontractors | None:
     firms = tuple(
         (text.split(":", 1)[1].strip(), Line("List of subcontractors", owner, number, text))
         for number, text in enumerate(lines, 1)
-        if text.startswith("Data centre:")
+        if text.startswith("Data center:")
     )
     return Subcontractors(_dated(lines), firms)
 
