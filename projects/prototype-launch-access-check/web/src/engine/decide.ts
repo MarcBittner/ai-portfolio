@@ -14,23 +14,39 @@ export function tally(r: Report) {
 }
 
 /** A leak outweighs a lockout, a lockout outweighs an open question. Whether real people already use it changes what to do, not what is true. */
-export function decide(r: Report, a: Agreement, live: boolean, answered: string[]): Decision {
+export function decide(r: Report, a: Agreement, live: boolean, answered: string[], built: Report | null = null): Decision {
+  const now = judge(r, a, live, answered, !!built);
+  const open = built && live ? openPersonal(built) : [];
+  if (!open.length || now.verdict === "offline") return now;
+  // `r` is a repaired copy. What people use is still the version as built.
+  const holds = now.verdict === "go";
+  return {
+    verdict: "offline", headline: holds ? "The repair holds. Stay offline until it is in" : "Take it offline. This repair is not finished",
+    because: `The version people use still has personal data open in ${open.join(", ")}. With this repair: ${now.because}`,
+    next: offlineSteps(open, holds ? "Apply this repair to the real project, run this check on its new schema, then put the product back." : "Finish the repair here first, then apply it and put the product back."),
+  };
+}
+
+const openPersonal = (r: Report) => [...new Set(r.findings.filter((f) => f.kind === "leak" && f.personal).map((f) => f.table))];
+const offlineSteps = (tables: string[], last: string) => [
+  "Take the product off its public address, or pause the Supabase project.",
+  "Save the API and database logs today. They are kept for days, not months, and only they can show whether somebody came in.",
+  `Tell the person responsible for data and partner agreements: which tables (${tables.join(", ")}), how many rows, open since when. They decide who must be told and by which date.`,
+  last,
+];
+
+function judge(r: Report, a: Agreement, live: boolean, answered: string[], repaired: boolean): Decision {
   const t = tally(r);
   const leaks = r.findings.filter((f) => f.kind === "leak");
   const locks = r.findings.filter((f) => f.kind === "lockout");
   const open = r.questions.filter((x) => !answered.includes(x.id));
-  const tables = [...new Set(leaks.filter((f) => f.personal).map((f) => f.table))];
-  const counts = `${t.broken} of ${t.total} promises are broken: ${plural(t.leaks, "leak")}, ${t.lockouts} locked out.`;
+  const tables = openPersonal(r);
+  const counts = `${t.broken} of ${t.total} promises ${t.broken === 1 ? "is" : "are"} broken: ${plural(t.leaks, "leak")}, ${t.lockouts} locked out.`;
 
   if (leaks.length && live && tables.length) {
     return {
       verdict: "offline", headline: "Take it offline now", because: `Real people use it, and personal data is open in ${tables.join(", ")}. ${counts}`,
-      next: [
-        "Take the product off its public address, or pause the Supabase project.",
-        "Save the API and database logs today. They are kept for days, not months, and only they can show whether somebody came in.",
-        `Tell the person responsible for data and partner agreements: which tables (${tables.join(", ")}), how many rows, open since when. They decide who must be told and by which date.`,
-        "Apply the repair, run this check again, then put the product back.",
-      ],
+      next: offlineSteps(tables, "Apply the repair, run this check again, then put the product back."),
     };
   }
   if (leaks.length && live) {
@@ -53,8 +69,8 @@ export function decide(r: Report, a: Agreement, live: boolean, answered: string[
     return { verdict: "open", headline: "Not decided yet", because: `No leak and nobody locked out so far, but ${waits.join(", and ")}.`, next: [a.confirmed ? "" : "Read the agreement, correct it, then confirm it.", t.unproven ? "Add sample rows for the promises marked \"not tried\"." : "", ...open.map((x) => `${x.title}.`)].filter(Boolean) };
   }
   return {
-    verdict: "go", headline: live ? "It may stay up" : "Ready to ship, as far as the database goes", because: `All ${t.total} promises that were tried are kept.`,
-    next: ["Apply the repair shown here, if there is one, to the real project and run its own tests.", ...STILL_BY_HAND.map((x) => `Look at it by hand: ${x}`)],
+    verdict: "go", headline: live ? (repaired ? "The repair holds. Apply it" : "It may stay up") : `Ready to ship${repaired ? " once this repair is in" : ""}, as far as the database goes`, because: `All ${t.total} promises that were tried are kept.`,
+    next: [...(repaired ? ["Apply the repair to the real project and run its own tests."] : []), ...STILL_BY_HAND.map((x) => `Look at it by hand: ${x}`)],
   };
 }
 

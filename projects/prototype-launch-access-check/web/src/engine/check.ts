@@ -22,8 +22,14 @@ const passed = (a: Answer) => (a.error ? /^23/.test(a.error.code ?? "") : a.affe
 /** Refusals: no permission or a rule said no (42501), or a trigger raised its own exception (P0001). */
 const refused = (e: PgError | null) => !!e && (e.code === "42501" || e.code === "P0001");
 
-export function joinWords(words: string[]): string {
-  return words.length < 2 ? (words[0] ?? "") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
+const NO_RULE = "Row level security is on and no rule on this table allows anyone to ";
+const noRule = (whys: string[]) => {
+  const words = whys.filter((w) => w.startsWith(NO_RULE)).map((w) => w.slice(NO_RULE.length, -1));
+  return words.length ? [`${NO_RULE}${joinWords(words, "or")}.`] : [];
+};
+
+export function joinWords(words: string[], last = "and"): string {
+  return words.length < 2 ? (words[0] ?? "") : `${words.slice(0, -1).join(", ")} ${last} ${words[words.length - 1]}`;
 }
 
 export class Checker {
@@ -218,14 +224,14 @@ export class Checker {
       try {
         await this.db.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify(person.claims)]);
         const hit = await this.db.query(`select 1 from ${rel(r.name)} where ctid = any($1::tid[]) and (${sql}) limit 1`, [`{${rows.map((x) => `"${x.id}"`).join(",")}}`]);
-        if (hit.rows.length) names.push(`"${p.name}" (${sql.replace(/^\((.*)\)$/s, "$1")})`);
+        if (hit.rows.length) names.push(`"${p.name}" (condition: ${sql.replace(/^\((.*)\)$/s, "$1")})`);
       } catch {
         // A rule that cannot be evaluated here is left out of the explanation; the leak itself was seen.
       } finally {
         await this.db.exec("rollback");
       }
     }
-    return names.length ? `The rule ${joinWords(names)} lets it through.` : "The rules on this table let it through.";
+    return names.length ? `${names.length > 1 ? "The rules" : "The rule"} ${joinWords(names)} ${names.length > 1 ? "let" : "lets"} it through.` : "The rules on this table let it through.";
   }
 
   private rulesFor(r: Relation, role: Role, action: Action) {
@@ -238,7 +244,7 @@ export class Checker {
     if (r.kind !== "table") return "The view now follows the rules of the tables behind it, and they hide these rows.";
     if (!r.policies.length) return "Row level security is on and the table has no rule at all, so nobody gets in.";
     const rules = this.rulesFor(r, person.role, action);
-    if (!rules.length) return `Row level security is on and no rule allows anyone to ${WORDS[action]} here.`;
+    if (!rules.length) return `${NO_RULE}${WORDS[action]}.`;
     if (action !== "add" && action !== "read" && !this.rulesFor(r, person.role, "read").length) return "To change or delete a row through the data API a person must also be able to read it, and no rule allows that.";
     return `${rules.length > 1 ? "The rules" : "The rule"} ${joinWords(rules.map((p) => `"${p.name}"`))} ${rules.length > 1 ? "do" : "does"} not match these rows.`;
   }
@@ -287,7 +293,7 @@ export class Checker {
           findings.push({
             id: `${kind}-${role}-${name}`, table: name, role, kind, actions: mine.map((m) => m.action),
             title: title(kind, role, name, mine.map((m) => m.action), first.o),
-            why: [...whys].join(" "), personal: rule.personal, weight: weigh(kind, role, rule.personal, mine.length),
+            why: [...[...whys].filter((w) => !w.startsWith(NO_RULE)), ...noRule([...whys])].join(" "), personal: rule.personal, weight: weigh(kind, role, rule.personal, mine.length),
             evidence: (kind === "leak" ? first.o.leakEvidence : first.o.lockEvidence)!,
           });
         }
@@ -422,7 +428,7 @@ function title(kind: "leak" | "lockout", role: Role, table: string, actions: Act
   const words = joinWords(actions.map((a) => WORDS[a]));
   if (kind === "lockout") {
     const who = { visitor: "Visitors", educator: "Educators", staff: "Staff" }[role];
-    return `${who} cannot ${words} rows in ${table} that the agreement gives them`;
+    return `${who} cannot ${joinWords(actions.map((a) => WORDS[a]), "or")} rows in ${table} that the agreement gives them`;
   }
   if (role === "visitor") {
     const some = actions[0] === "read" ? ` It took one request without signing in to read ${o.leaked.length} of ${o.inside + o.outside} rows.` : "";

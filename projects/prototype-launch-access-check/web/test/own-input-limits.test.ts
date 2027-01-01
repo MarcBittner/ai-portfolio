@@ -60,6 +60,11 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
     expect(after.report.questions).toEqual([]);
   });
 
+  it("has the crypto functions a migration may ask for", async () => {
+    const r = await check("create table codes (id uuid primary key default gen_random_uuid(), code text default encode(extensions.gen_random_bytes(4), 'hex'));");
+    expect(r.report.cells).toHaveLength(12);
+  });
+
   it("names the line that Postgres refuses, in the SQL or in the repair", async () => {
     await expect(check("create table a (id int);\n\ncreate tabel b (id int);")).rejects.toMatchObject({ where: "prototype", line: 3 });
     await expect(check("create table a (id int);", null, "\nalter table nope enable row level security;")).rejects.toMatchObject({ where: "repair", line: 2 });

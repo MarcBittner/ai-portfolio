@@ -32,6 +32,18 @@ describe("the decision", () => {
     expect(ask(r, false, ["bucket a"])).toBe("go");
   });
 
+  it("does not take a repair on a copy for a repair of the real product", () => {
+    const built = report([finding("leak", "visitor", true)]);
+    const live = decide(report([]), SAMPLE_AGREEMENT, true, [], built);
+    expect(live.verdict).toBe("offline");
+    expect(live.headline).toBe("The repair holds. Stay offline until it is in");
+    const half = decide(report([finding("lockout", "educator", true)]), SAMPLE_AGREEMENT, true, [], built);
+    expect(half.verdict).toBe("offline");
+    expect(half.headline).toBe("Take it offline. This repair is not finished");
+    const draft = decide(report([]), SAMPLE_AGREEMENT, false, [], built);
+    expect([draft.verdict, draft.headline]).toEqual(["go", "Ready to ship once this repair is in, as far as the database goes"]);
+  });
+
   it("counts what a repair closed, left open and broke", () => {
     const before = report([], [cell("a", "leak"), cell("b", "leak"), cell("c", "kept"), cell("d", "leak")]);
     const after = report([], [cell("a", "kept"), cell("b", "lockout"), cell("c", "lockout"), cell("d", "leak")]);
