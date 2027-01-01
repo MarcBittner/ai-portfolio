@@ -81,17 +81,24 @@ func check(args []string, in io.Reader, out, errs io.Writer) int {
 		fmt.Fprintln(errs, err)
 		return 2
 	}
+	waiting := 0
 	for i, f := range r.Holders {
+		if f.Brief {
+			waiting++
+		}
 		fmt.Fprintf(out, "%d. %s holds %d transactions. %s\n   %s\n   Cost: %s\n", i+1, f.Name, f.Age, f.What, f.Why, f.Cost)
 	}
 	for _, w := range r.Warnings {
 		fmt.Fprintln(out, "Warning:", w)
 	}
 	switch {
-	case len(r.Holders) > 0:
+	case len(r.Holders) > waiting:
 		return 1
-	case !r.Clear:
+	case !s.SeesAll:
 		return 2
+	case waiting > 0:
+		fmt.Fprintln(out, "Only transactions younger than 60 s hold cleanup back. Nothing to release.")
+		return 0
 	}
 	fmt.Fprintln(out, "Nothing holds cleanup back.")
 	return 0

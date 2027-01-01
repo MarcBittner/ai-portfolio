@@ -127,7 +127,7 @@ func TestReplicaQueryIsNamedAndTheSlotIsNotDropped(t *testing.T) {
 	p.Slots = []Slot{{Name: "replica_1", Type: "physical", Active: true, XminAge: n(400), WALStatus: "reserved"}}
 	rep := base()
 	rep.InRecovery = true
-	rep.Sessions = []Session{{PID: 77, Database: "reporting", App: "weekly", State: "active", XminAge: n(400)}}
+	rep.Sessions = []Session{{PID: 77, Database: "reporting", App: "weekly", State: "active", XminAge: n(400), OpenSeconds: 3000}}
 	r := diagnose(t, p, &rep, Space, Dead{})
 	h := find(t, r.Holders, "weekly")
 	if h.Action != "cancel" || !strings.Contains(h.SQL, "pg_cancel_backend(77)") || !h.OnReplica {
@@ -260,10 +260,17 @@ func TestAShortQueryIsLeftAlone(t *testing.T) {
 	p.Sessions = []Session{
 		{PID: 1, Database: "shop", App: "quick", State: "active", XminAge: n(9), OpenSeconds: 59},
 		{PID: 2, Database: "shop", App: "slow", State: "active", XminAge: n(90), OpenSeconds: 60},
+		{PID: 3, Database: "shop", App: "between", State: "idle in transaction", XIDAge: n(5), OpenSeconds: 1},
 	}
 	r := diagnose(t, p, nil, Space, Dead{})
-	if find(t, r.Holders, "quick").Action != "" || find(t, r.Holders, "slow").Action != "cancel" {
-		t.Errorf("%+v", r.Holders)
+	for name, action := range map[string]string{"quick": "", "slow": "cancel", "between": ""} {
+		if h := find(t, r.Holders, name); h.Action != action || h.Brief != (action == "") {
+			t.Errorf("%+v", h)
+		}
+	}
+	p.AllAges = true // the lab is seconds old, so there nobody is spared
+	if find(t, diagnose(t, p, nil, Space, Dead{}).Holders, "between").Action != "end" {
+		t.Error("the lab acts on young transactions too")
 	}
 }
 
@@ -277,5 +284,88 @@ func TestAYoungerReplicaQueryIsNotBlamed(t *testing.T) {
 	r := diagnose(t, p, &rep, Space, Dead{})
 	if len(r.Holders) != 0 || names(r.Cleared) != "replica_1" {
 		t.Errorf("holders %s cleared %s", names(r.Holders), names(r.Cleared))
+	}
+}
+
+// A replica sends one oldest transaction for all databases, so a writer anywhere holds this table too.
+func TestAWriterInAnotherDatabaseCountsThroughAReplica(t *testing.T) {
+	p := base()
+	p.Sessions = []Session{
+		{PID: 1, Database: "billing", App: "writer", State: "idle in transaction", XIDAge: n(400), OpenSeconds: 900},
+		{PID: 2, Database: "billing", App: "reader", State: "idle in transaction", XminAge: n(500), OpenSeconds: 900},
+	}
+	p.Prepared = []Prepared{{GID: "tx-9", Database: "billing", XIDAge: 300}}
+	if r := diagnose(t, p, nil, Space, Dead{}); len(r.Holders) != 0 {
+		t.Errorf("without a replica nobody here counts: %s", names(r.Holders))
+	}
+	p.Slots = []Slot{{Name: "replica_1", Type: "physical", Active: true, XminAge: n(400), WALStatus: "reserved"}}
+	rep := base()
+	rep.InRecovery = true
+	r := diagnose(t, p, &rep, Space, Dead{ByXID: map[int64]int64{650: 7}})
+	if names(r.Holders) != "writer,tx-9" || r.Cutoff != 600 || r.Stuck != 7 || r.Clear {
+		t.Errorf("holders %s cutoff %d stuck %d", names(r.Holders), r.Cutoff, r.Stuck)
+	}
+	if h := find(t, r.Holders, "tx-9"); !strings.Contains(h.SQL, "billing") {
+		t.Errorf("COMMIT PREPARED works only in its own database: %s", h.SQL)
+	}
+	find(t, r.Cleared, "reader")
+	if h := find(t, diagnose(t, p, nil, Space, Dead{}).Holders, "replica_1"); !strings.Contains(h.Why, "writer") {
+		t.Errorf("the replica may only be repeating the writer: %s", h.Why)
+	}
+}
+
+func TestASnapshotSpeaksOnlyForItsOwnReplica(t *testing.T) {
+	p := base()
+	p.Slots = []Slot{
+		{Name: "replica_a", Type: "physical", Active: true, XminAge: n(400), WALStatus: "reserved"},
+		{Name: "replica_b", Type: "physical", Active: true, XminAge: n(10), WALStatus: "reserved"},
+	}
+	quiet := base()
+	quiet.InRecovery, quiet.UsesSlot = true, "replica_b"
+	r := diagnose(t, p, &quiet, Space, Dead{})
+	if names(r.Holders) != "replica_a" || names(r.Cleared) != "replica_b" || r.Clear {
+		t.Errorf("holders %s cleared %s", names(r.Holders), names(r.Cleared))
+	}
+	quiet.UsesSlot = "" // an older snapshot, which does not say
+	if r = diagnose(t, p, &quiet, Space, Dead{}); names(r.Holders) != "replica_a,replica_b" {
+		t.Errorf("two replicas and no name: %s", names(r.Holders))
+	}
+}
+
+func TestEveryOldQueryOnTheReplicaIsAStep(t *testing.T) {
+	p := base()
+	p.Slots = []Slot{{Name: "replica_1", Type: "physical", Active: true, XminAge: n(400), WALStatus: "reserved"}}
+	rep := base()
+	rep.InRecovery = true
+	rep.Sessions = []Session{
+		{PID: 8, Database: "shop", App: "second", State: "active", XminAge: n(300), OpenSeconds: 500},
+		{PID: 7, Database: "shop", App: "first", State: "active", XminAge: n(400), OpenSeconds: 600},
+	}
+	r := diagnose(t, p, &rep, Space, Dead{ByXID: map[int64]int64{650: 12, 750: 9}})
+	if names(r.Holders) != "first,second" || r.Holders[0].Step != 12 || r.Holders[1].Step != 9 {
+		t.Errorf("%s %+v", names(r.Holders), r.Holders)
+	}
+}
+
+func TestAReplicaOfAReplicaIsNotCleared(t *testing.T) {
+	p := base()
+	p.Slots = []Slot{{Name: "replica_1", Type: "physical", Active: true, XminAge: n(400), WALStatus: "reserved"}}
+	rep := base()
+	rep.InRecovery = true
+	rep.Walsenders = []Walsender{{PID: 5, App: "far_replica", XminAge: 400}}
+	r := diagnose(t, p, &rep, Space, Dead{})
+	if h := find(t, r.Holders, "replica_1"); !strings.Contains(h.Why, "far_replica") || h.Action != "" {
+		t.Errorf("%+v", h)
+	}
+}
+
+// The limit belongs to the whole server: 2,144,483,647 less the oldest database, here 1,000,000,000.
+func TestIDsLeftFollowTheOldestDatabase(t *testing.T) {
+	p := base()
+	p.TopXID = "5000000000"
+	p.Oldest = Oldest{Name: "archive", Age: 1_000_000_000}
+	r := diagnose(t, p, nil, Freeze, Dead{})
+	if r.IDsLeft != 1_144_483_647 || r.Level != "forced" || r.Oldest.Name != "archive" {
+		t.Errorf("left %d level %s oldest %+v", r.IDsLeft, r.Level, r.Oldest)
 	}
 }

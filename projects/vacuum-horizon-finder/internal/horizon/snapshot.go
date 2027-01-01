@@ -62,6 +62,12 @@ type Table struct {
 	Bytes int64  `json:"bytes"`
 }
 
+// Oldest is the database on the server with the oldest transaction ID. It sets the limit for all of them.
+type Oldest struct {
+	Name string `json:"name"`
+	Age  int64  `json:"age"`
+}
+
 type Snapshot struct {
 	V               int         `json:"v"`
 	Database        string      `json:"database"`
@@ -73,11 +79,16 @@ type Snapshot struct {
 	FrozenAge       int64       `json:"frozen_age"`
 	FreezeMaxAge    int64       `json:"freeze_max_age"`
 	DeferCleanupAge int64       `json:"defer_cleanup_age"`
+	Oldest          Oldest      `json:"oldest"`
+	UsesSlot        string      `json:"uses_slot"` // on a replica: its slot on the primary, if it has one
 	Sessions        []Session   `json:"sessions"`
 	Prepared        []Prepared  `json:"prepared"`
 	Slots           []Slot      `json:"slots"`
 	Walsenders      []Walsender `json:"walsenders"`
 	Tables          []Table     `json:"tables"`
+
+	// AllAges is set by the lab, which is seconds old: there a young transaction is not spared.
+	AllAges bool `json:"-"`
 }
 
 // top is the ID VACUUM would use as its cutoff if nothing held it back.
@@ -126,7 +137,7 @@ func (s Snapshot) validate() error {
 		}
 		return nil
 	}
-	errs := []error{check("the database", &s.FrozenAge), check("top_xid", &s.TopAge)}
+	errs := []error{check("the database", &s.FrozenAge), check("the oldest database", &s.Oldest.Age), check("top_xid", &s.TopAge)}
 	for _, x := range s.Sessions {
 		errs = append(errs, check(fmt.Sprintf("session %d", x.PID), x.XIDAge, x.XminAge))
 	}

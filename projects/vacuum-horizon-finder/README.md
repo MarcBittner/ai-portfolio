@@ -28,7 +28,7 @@ The shop and its data are invented. The Postgres primary and its replica are rea
 
 | Part | What it does |
 |---|---|
-| Transaction IDs, oldest to newest | The cutoff and each suspect, to scale |
+| Transaction IDs, oldest to newest | The cutoff and the suspects, to scale |
 | Release these, from the top | Why each holder counts, the cost, the SQL, and the rows it frees in order and on its own |
 | Looks guilty, is not | Suspects from the usual checks, and why they do not count |
 | Prove it with a real VACUUM | Runs it and sets the prediction beside what Postgres printed |
@@ -37,9 +37,9 @@ The shop and its data are invented. The Postgres primary and its replica are rea
 
 ## Why it is built this way
 
-- **Who is guilty depends on the question.** For a user table, sessions in other databases and the catalog position of a logical slot do not count. For the age of transaction IDs they do. `horizon.go` keeps the two apart. The limit: temporary tables, which have a cutoff of their own, are left out.
+- **Who is guilty depends on the question.** For a user table, a reader in another database and the catalog position of a logical slot do not count. For the age of transaction IDs they do. A writer in another database counts for both once a replica sends `hot_standby_feedback`. The limit: temporary tables, which have a cutoff of their own, are left out.
 - **The prediction is checked against Postgres.** The lab reads tuple headers with `pageinspect`, counts dead rows by the transaction that deleted them, then compares with the output of `VACUUM (VERBOSE)`. The limit: only a small table can be read whole. A pasted snapshot gets no row counts.
-- **A replica is asked, not blamed.** When its slot holds the cutoff, the tool looks for the query on the replica. If there is none, the slot only repeats the primary's own open transaction. The limit: without the replica's snapshot it says it cannot tell.
+- **A replica is asked, not blamed.** When its slot holds the cutoff, the tool looks for the query on the replica. If there is none, the slot repeats the primary's own open transaction. The limit: it reads one replica's snapshot, and says so when another replica holds the cutoff.
 - **A prepared transaction follows its coordinator.** The lab looks up the recorded decision and refuses the other one. The limit: for your own database it can only tell you to look.
 
 ![The refusal to roll back a payout that the coordinator has committed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/vacuum-horizon-finder/docs/detail.png)
@@ -84,15 +84,15 @@ Then open http://localhost:8080. To check a snapshot in a terminal or a schedule
 psql -XAt -d yourdb -f internal/horizon/snapshot.sql | go run . check
 ```
 
-It exits 1 when something holds cleanup back. Add `--freeze` for the other question.
+It exits 1 when something has to be released. Transactions younger than 60 s are listed and left alone. Add `--freeze` for the other question.
 
 ## Technical details
 
-- **Privacy:** a pasted snapshot holds names of roles, applications, tables and slots, and no query text. The server does not store it. Names can be personal data, so prefer the command line for a real fleet.
-- **Limits:** visitors share one lab. Ages are small because the lab is minutes old. Autovacuum is off in it, so each VACUUM is one somebody pressed. Cancelling waits up to a second for the replica's next report.
+- **Privacy:** a pasted snapshot holds names of roles, applications, tables and slots, and no query text. The server does not store it. For a real fleet prefer the command line.
+- **Limits:** visitors share one lab. Ages are small because the lab is minutes old. Autovacuum is off in it. Cancelling waits up to a second for the replica's next report.
 - **Data:** 40,000 orders, rebuilt at each start.
 - **Tests:** `docker build --target check .` runs the repair inside the image's own base.
-- **Assumption:** the role behind a snapshot has `pg_monitor`. Without it the tool warns and gives no all clear.
-- **Left out:** pg_repack, tuning of autovacuum, and a Kubernetes operator. They do not help while the cutoff is held.
+- **Assumption:** PostgreSQL 14 or newer, and a role with `pg_monitor`. Without the role the tool warns and gives no all clear.
+- **Left out:** multixact IDs, tuning of autovacuum, and a Kubernetes operator.
 - **Main choice:** two real servers instead of a simulation, so that Postgres can prove the rules wrong. Cost: about 110 MB of memory.
-- **At ten times the size:** sample pages, and run the check per database as a scheduled job.
+- **At ten times the size:** sample pages instead of reading them all.

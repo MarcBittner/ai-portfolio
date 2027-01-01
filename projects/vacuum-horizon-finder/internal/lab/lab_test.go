@@ -239,3 +239,58 @@ func TestTrafficHasALimit(t *testing.T) {
 		t.Errorf("stuck %d, before %d", r.StuckRows, before)
 	}
 }
+
+// A writer in another database reaches this table through the replica's feedback. Postgres is the judge.
+func TestAWriterInAnotherDatabaseIsPredicted(t *testing.T) {
+	t.Parallel()
+	l := open(t)
+	c, err := l.srv.connect(ctx, primaryPort, "reporting", "other-writer")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer closeConn(c)
+	if _, err = c.Exec(ctx, "BEGIN; SELECT pg_current_xact_id()"); err != nil {
+		t.Fatal(err)
+	}
+	if err = l.Traffic(ctx); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"weekly-report", "payout-7731", "checkout-worker"} {
+		release(t, l, horizon.Space, name, "commit")
+	}
+	if got := list(state(t, l, horizon.Space).Report.Holders); got != "other-writer" {
+		t.Fatalf("holders: %s", got)
+	}
+	if r := vacuum(t, l, horizon.Space); r.ActualRows != 27000 || r.StuckRows != 2000 {
+		t.Errorf("removed %d, stuck %d", r.ActualRows, r.StuckRows)
+	}
+	release(t, l, horizon.Space, "other-writer", "")
+	if r := vacuum(t, l, horizon.Space); r.ActualRows != 2000 {
+		t.Errorf("removed %d", r.ActualRows)
+	}
+}
+
+func TestTheSnapshotIsOneLine(t *testing.T) {
+	t.Parallel()
+	l := open(t)
+	c, err := l.srv.connect(ctx, primaryPort, "shop", "lab")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Two tables with dead rows: an aggregate of whole rows would put a line break between them.
+	if _, err = c.Exec(ctx, "CREATE TABLE spare (i int); INSERT INTO spare VALUES (1); DELETE FROM spare"); err != nil {
+		t.Fatal(err)
+	}
+	closeConn(c)
+	for _, port := range []string{primaryPort, replicaPort} {
+		c, err := l.srv.connect(ctx, port, "shop", "lab")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer closeConn(c)
+		var raw string
+		if err = c.QueryRow(ctx, horizon.SnapshotSQL).Scan(&raw); err != nil || strings.Contains(raw, "\n") {
+			t.Errorf("%v %s", err, raw)
+		}
+	}
+}

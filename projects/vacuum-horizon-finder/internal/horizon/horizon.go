@@ -19,7 +19,7 @@ const (
 const (
 	stopAge     = 1<<31 - 1 - 3_000_000 // Postgres refuses new transaction IDs from here
 	failsafeAge = 1_600_000_000         // default of vacuum_failsafe_age
-	shortQuery  = 60                    // seconds: a running query younger than this is left to finish
+	youngTx     = 60                    // seconds: a transaction younger than this is left to finish
 )
 
 // Dead counts the dead row versions of one table by the transaction that deleted them.
@@ -56,6 +56,7 @@ type Finding struct {
 	SQL    string `json:"sql"`
 	Guard  string `json:"guard"`
 
+	Brief      bool  `json:"brief"`       // young: wait for it, there is nothing to release
 	Tied       bool  `json:"tied"`        // the next holder sits at the same transaction
 	Alone      int64 `json:"alone"`       // rows freed by releasing only this one
 	Step       int64 `json:"step"`        // rows freed by releasing it after those above it
@@ -77,6 +78,7 @@ type Report struct {
 	Warnings  []string  `json:"warnings"`
 	Clear     bool      `json:"clear"`
 	FrozenAge int64     `json:"frozen_age"`
+	Oldest    Oldest    `json:"oldest"` // the database that sets the limit for the whole server
 	IDsLeft   int64     `json:"ids_left"`
 	Level     string    `json:"level"` // calm, forced, failsafe, stopped
 	FreezeMax int64     `json:"freeze_max"`
@@ -122,21 +124,35 @@ func Diagnose(p Snapshot, replica *Snapshot, goal Goal, dead Dead) (Report, erro
 			r.Holders = append(r.Holders, f)
 		}
 	}
+	reports := len(p.Walsenders) // replicas that send hot_standby_feedback
+	for _, x := range p.Slots {
+		if x.reports() {
+			reports++
+		}
+	}
 	for _, s := range p.Sessions {
-		add(session(p, s, goal, false))
+		add(session(p, s, goal, false, reports > 0))
 	}
 	for _, x := range p.Prepared {
-		add(prepared(p, x, goal))
+		add(prepared(p, x, goal, reports > 0))
 	}
 	for _, x := range p.Slots {
-		if f, holds, ok := slot(p, replica, x, goal); ok {
+		if x.reports() && (goal == Space || oldest(p, x.XminAge) == oldest(p, x.XminAge, x.CatalogXminAge)) {
+			fs, holds := onReplica(p, speaksFor(replica, x.Name, reports), x.Name, oldest(p, x.XminAge))
+			for _, f := range fs {
+				f.ID = "slot:" + x.Name + ":" + f.ID
+				add(f, holds)
+			}
+		} else if f, holds, ok := slot(p, x, goal); ok {
 			add(f, holds)
 		}
 	}
 	for _, x := range p.Walsenders {
-		f, holds := onReplica(p, replica, x.App, p.xid(x.XminAge))
-		f.ID = fmt.Sprintf("walsender:%d:%d:%s", x.PID, p.xid(x.XminAge), f.ID)
-		add(f, holds)
+		fs, holds := onReplica(p, speaksFor(replica, "", reports), x.App, p.xid(x.XminAge))
+		for _, f := range fs {
+			f.ID = fmt.Sprintf("walsender:%d:%d:%s", x.PID, p.xid(x.XminAge), f.ID)
+			add(f, holds)
+		}
 	}
 
 	sort.SliceStable(r.Holders, func(i, j int) bool { return r.Holders[i].XID < r.Holders[j].XID })
@@ -150,13 +166,17 @@ func Diagnose(p Snapshot, replica *Snapshot, goal Goal, dead Dead) (Report, erro
 		r.Warnings = append(r.Warnings, fmt.Sprintf("vacuum_defer_cleanup_age is %d. Postgres moves its own cutoff back by that many transactions, and the numbers here leave that out.", p.DeferCleanupAge))
 	}
 	r.Clear = len(r.Holders) == 0 && p.SeesAll
-	r.IDsLeft = max(0, stopAge-p.FrozenAge)
+	r.Oldest = p.Oldest
+	if r.Oldest.Age <= p.FrozenAge {
+		r.Oldest = Oldest{Name: p.Database, Age: p.FrozenAge}
+	}
+	r.IDsLeft = max(0, stopAge-r.Oldest.Age)
 	switch {
 	case r.IDsLeft == 0:
 		r.Level = "stopped"
-	case p.FrozenAge >= failsafeAge:
+	case r.Oldest.Age >= failsafeAge:
 		r.Level = "failsafe"
-	case p.FreezeMaxAge > 0 && p.FrozenAge >= p.FreezeMaxAge:
+	case p.FreezeMaxAge > 0 && r.Oldest.Age >= p.FreezeMaxAge:
 		r.Level = "forced"
 	default:
 		r.Level = "calm"
@@ -189,7 +209,26 @@ func (r *Report) ladder(top int64, dead Dead) {
 	}
 }
 
-func session(s Snapshot, x Session, goal Goal, replica bool) (Finding, bool) {
+// reports says that a connected replica sends its oldest transaction through this slot.
+func (x Slot) reports() bool {
+	return x.Type == "physical" && x.Active && x.XminAge != nil && x.WALStatus != "lost"
+}
+
+// speaksFor returns the replica's snapshot only when it was taken on the replica behind this slot.
+// A replica without a slot can be told apart only while it is the one replica that reports.
+func speaksFor(replica *Snapshot, slot string, reports int) *Snapshot {
+	if replica == nil || replica.UsesSlot != slot && (replica.UsesSlot != "" || reports > 1) ||
+		slot == "" && reports > 1 {
+		return nil
+	}
+	return replica
+}
+
+// relayed explains why work in another database counts here: a replica sends one oldest
+// transaction for all databases, and Postgres applies it to every table.
+const relayed = "It is in another database, but it has written, and a replica with hot_standby_feedback passes its transaction on. That holds every database on this server, %s too."
+
+func session(s Snapshot, x Session, goal Goal, replica, relay bool) (Finding, bool) {
 	f := Finding{
 		ID:   fmt.Sprintf("session:%d:%d:%t", x.PID, x.Started, replica),
 		Kind: "session", Name: x.App, Open: x.OpenSeconds, OnReplica: replica, PID: x.PID,
@@ -221,6 +260,9 @@ func session(s Snapshot, x Session, goal Goal, replica bool) (Finding, bool) {
 	case f.XID == 0:
 		f.Why = "Open, but with no snapshot and no transaction ID, so VACUUM does not wait for it. It can still hold locks."
 		return f, false
+	case goal == Space && x.Database != s.Database && x.XIDAge != nil && relay:
+		f.XID = s.xid(*x.XIDAge)
+		f.Why = fmt.Sprintf(relayed, s.Database)
 	case goal == Space && x.Database != s.Database:
 		f.Why = fmt.Sprintf("Old, but connected to another database. It cannot read tables in %s, so VACUUM there ignores it.", s.Database)
 		return f, false
@@ -229,9 +271,10 @@ func session(s Snapshot, x Session, goal Goal, replica bool) (Finding, bool) {
 	default:
 		f.Why = "Its snapshot may still read any row that was deleted after it was taken."
 	}
-	if x.State == "active" && !replica && x.OpenSeconds < shortQuery {
-		f.Why = fmt.Sprintf("A query that has run for %d s. It holds the cutoff only until it ends.", x.OpenSeconds)
-		f.Action, f.SQL, f.Guard, f.Cost = "", "", "", "Nothing to do. Wait for it."
+	if !s.AllAges && x.OpenSeconds < youngTx {
+		f.Brief = true
+		f.Why = fmt.Sprintf("Its transaction has been open for %d s. It holds the cutoff only until it ends.", x.OpenSeconds)
+		f.Action, f.SQL, f.Guard, f.Cost = "", "", "", "Nothing to do yet. If it is still here in a minute, take the snapshot again."
 		return f, true
 	}
 	if goal == Freeze && x.Database != s.Database {
@@ -240,7 +283,7 @@ func session(s Snapshot, x Session, goal Goal, replica bool) (Finding, bool) {
 	return f, true
 }
 
-func prepared(s Snapshot, x Prepared, goal Goal) (Finding, bool) {
+func prepared(s Snapshot, x Prepared, goal Goal, relay bool) (Finding, bool) {
 	f := Finding{
 		ID: "prepared:" + x.GID, Kind: "prepared", Name: x.GID, Open: x.OpenSeconds, XID: s.xid(x.XIDAge),
 		What:   fmt.Sprintf("Prepared transaction in database %s, owner %s", x.Database, x.Owner),
@@ -250,6 +293,13 @@ func prepared(s Snapshot, x Prepared, goal Goal) (Finding, bool) {
 		SQL:    fmt.Sprintf("COMMIT PREPARED %s; -- or ROLLBACK PREPARED, as the coordinator recorded", quote(x.GID)),
 		Guard:  "Alert on the age of pg_prepared_xacts, and set max_prepared_transactions to 0 where nothing uses it.",
 	}
+	if x.Database != s.Database {
+		f.SQL = fmt.Sprintf("-- connected to database %s\n%s", x.Database, f.SQL)
+	}
+	if goal == Space && x.Database != s.Database && relay {
+		f.Why = fmt.Sprintf(relayed, s.Database)
+		return f, true
+	}
 	if goal == Space && x.Database != s.Database {
 		f.Why = fmt.Sprintf("Old, but it belongs to another database, so VACUUM in %s ignores it.", s.Database)
 		return f, false
@@ -257,7 +307,7 @@ func prepared(s Snapshot, x Prepared, goal Goal) (Finding, bool) {
 	return f, true
 }
 
-func slot(s Snapshot, replica *Snapshot, x Slot, goal Goal) (Finding, bool, bool) {
+func slot(s Snapshot, x Slot, goal Goal) (Finding, bool, bool) {
 	data, all := oldest(s, x.XminAge), oldest(s, x.XminAge, x.CatalogXminAge)
 	if all == 0 {
 		return Finding{}, false, false
@@ -277,11 +327,6 @@ func slot(s Snapshot, replica *Snapshot, x Slot, goal Goal) (Finding, bool, bool
 	if x.WALStatus == "lost" {
 		f.Why = "Postgres has already given this slot up, and it no longer counts. Its replica or reader needs a rebuild."
 		return f, false, true
-	}
-	if x.Type == "physical" && x.Active && data > 0 && (goal == Space || data == all) {
-		f, holds := onReplica(s, replica, x.Name, data)
-		f.ID = "slot:" + x.Name + ":" + f.ID
-		return f, holds, true
 	}
 	if goal == Space && data == 0 {
 		f.Why = fmt.Sprintf("It pins only the system catalogs, not your tables, so dropping it frees no row in %s. The WAL it keeps is a problem of its own.", s.Database)
@@ -303,40 +348,72 @@ func slot(s Snapshot, replica *Snapshot, x Slot, goal Goal) (Finding, bool, bool
 	return f, true, true
 }
 
-// onReplica explains a cutoff that a connected replica reports through hot_standby_feedback.
-func onReplica(p Snapshot, replica *Snapshot, name string, xid int64) (Finding, bool) {
+// onReplica explains a cutoff that a connected replica reports through hot_standby_feedback. It lists
+// each query there, oldest first, because the next one holds as soon as the first is gone.
+func onReplica(p Snapshot, replica *Snapshot, name string, xid int64) ([]Finding, bool) {
 	f := Finding{
 		ID: "unknown", Kind: "replica", Name: name, XID: xid, OnReplica: true,
 		What:  "Replica, connected, sends hot_standby_feedback",
 		Guard: "Set a statement_timeout for reports on the replica. Turning hot_standby_feedback off moves the cost: long reports there are then cancelled.",
 	}
 	if replica == nil {
-		f.Why = "A query on the replica still needs old rows, and the primary keeps them for it. This snapshot cannot say which query."
+		f.Why = "A query on the replica still needs old rows, and the primary keeps them for it. Without a snapshot of this replica the query has no name."
 		f.Cost = "Do not drop the slot: the replica is using it. Take the same snapshot on the replica to name the query."
+		same := ""
 		for _, x := range p.Prepared {
 			if p.xid(x.XIDAge) == xid {
-				f.Why = fmt.Sprintf("It sits at the same transaction as %s, so the replica may only be repeating it. The replica's snapshot would tell.", x.GID)
+				same = x.GID
 			}
 		}
-		return f, true
+		for _, x := range p.Sessions {
+			if x.XIDAge != nil && p.xid(*x.XIDAge) == xid {
+				same = x.App
+				if same == "" {
+					same = fmt.Sprintf("session %d", x.PID)
+				}
+			}
+		}
+		if same != "" {
+			f.Why = fmt.Sprintf("It sits at the same transaction as %s, so the replica may only be repeating it. A snapshot of this replica would tell.", same)
+		}
+		return []Finding{f}, true
 	}
-	var worst *Finding
+	var queries []Finding
 	for _, x := range replica.Sessions {
-		s, _ := session(*replica, x, Freeze, true) // feedback covers every database on the replica
-		if s.XID > 0 && s.XID <= xid && !x.Vacuuming && (worst == nil || s.XID < worst.XID) {
-			worst = &s
+		if s, _ := session(*replica, x, Freeze, true, false); s.XID > 0 { // feedback covers every database on the replica
+			s.Kind = "replica"
+			s.What = "On the replica: " + strings.ToLower(s.What[:1]) + s.What[1:]
+			if !s.Brief {
+				s.Why = "The replica sends hot_standby_feedback, so the primary keeps every row this query may still read. On the primary you see only " + name + "."
+				s.SQL = "-- on the replica\n" + s.SQL
+				s.Guard = f.Guard
+			}
+			queries = append(queries, s)
 		}
 	}
-	if worst == nil {
-		f.Why = "No query on the replica needs old rows. It repeats the oldest transaction open on the primary and moves on by itself."
-		return f, false
+	sort.SliceStable(queries, func(i, j int) bool { return queries[i].XID < queries[j].XID })
+	if len(queries) > 0 && queries[0].XID <= xid {
+		queries[0].XID = xid
+		return queries, true
 	}
-	worst.Kind, worst.XID = "replica", xid
-	worst.What = "On the replica: " + strings.ToLower(worst.What[:1]) + worst.What[1:]
-	worst.Why = "The replica sends hot_standby_feedback, so the primary keeps every row this query may still read. On the primary you see only the slot " + name + "."
-	worst.SQL = "-- on the replica\n" + worst.SQL
-	worst.Guard = f.Guard
-	return *worst, true
+	for _, x := range replica.Walsenders {
+		if replica.xid(x.XminAge) <= xid {
+			return further(f, x.App), true
+		}
+	}
+	for _, x := range replica.Slots {
+		if x.XminAge != nil && x.WALStatus != "lost" && replica.xid(*x.XminAge) <= xid {
+			return further(f, x.Name), true
+		}
+	}
+	f.Why = "No query on the replica needs old rows. It repeats the oldest transaction open on the primary and moves on by itself."
+	return []Finding{f}, false
+}
+
+func further(f Finding, name string) []Finding {
+	f.Why = fmt.Sprintf("No query on this replica needs old rows, but it passes on the oldest transaction of %s, which is fed from it.", name)
+	f.Cost = "Do not drop the slot: the replica is using it. Look for the query behind " + name + "."
+	return []Finding{f}
 }
 
 func size(b int64) string {

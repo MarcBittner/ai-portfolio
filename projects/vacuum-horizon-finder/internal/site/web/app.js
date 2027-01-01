@@ -39,16 +39,20 @@ const plural = (n, one, many) => `${num(n)} ${n === 1 ? one : many}`;
 
 function headline(r) {
   const n = r.holders.length;
+  if (n && r.holders.every((f) => f.brief)) {
+    return [`Nothing needs releasing in ${r.database}.`, `Only transactions younger than 60 s hold the cutoff (${num(n)} of them). Wait a minute and take the snapshot again: if the same ones are still there, they are the cause.`];
+  }
   if (r.goal === 'freeze') {
-    const limit = `Postgres stops taking writes after ${num(r.ids_left)} more.`;
+    const older = r.oldest.age > r.frozen_age ? ` Database ${r.oldest.name} sets that limit: its oldest ID is ${num(r.oldest.age)} old.` : '';
+    const limit = `Postgres stops taking writes after ${num(r.ids_left)} more.${older}`;
     const level = {
-      calm: `That is far from the limit. ${limit}`,
+      calm: `The server is far from the limit. ${limit}`,
       forced: `Past ${num(r.freeze_max)}, autovacuum is forced to run on every old table. ${limit}`,
       failsafe: `This is an emergency: VACUUM now skips index cleanup to save time. ${limit}`,
       stopped: 'Postgres refuses every transaction that needs an ID.',
     }[r.level];
     return n
-      ? [`The oldest transaction ID in ${r.database} is ${num(r.frozen_age)} old, and no VACUUM can bring it below ${num(r.cutoff_age)}.`, `${level} ${plural(n, 'holder keeps', 'holders keep')} it there. Release them from the top.`]
+      ? [`The oldest transaction ID in ${r.database} is ${num(r.frozen_age)} old, and no VACUUM can bring it below ${num(r.cutoff_age)}.`, `${plural(n, 'holder keeps', 'holders keep')} it there. Release them from the top. ${level}`]
       : [`Nothing stops VACUUM FREEZE from making the IDs in ${r.database} young again.`, `The oldest is ${num(r.frozen_age)} old. ${level}`];
   }
   if (!r.counted) {
@@ -58,11 +62,11 @@ function headline(r) {
       ? [`Dead rows from the last ${num(r.cutoff_age)} transactions cannot be removed in ${r.database}.`, `${plural(n, 'holder keeps', 'holders keep')} them. The oldest decides, so start at the top.${worst}`]
       : [`Nothing in this snapshot holds VACUUM back in ${r.database}.`, `If dead rows stay, look at how often autovacuum runs and how fast it may go.${worst}`];
   }
-  const order = n === 1 ? 'One holder is left. Release it, then run VACUUM.' : `${n} holders keep them. The oldest one decides, so release them from the top.`;
+  const order = n === 1 ? 'One holder is left. Release it, then run VACUUM.' : `${n} holders keep them. The oldest one decides, so release them from the top, then run VACUUM.`;
   if (r.stuck && !r.removable) return [`VACUUM runs on orders and cannot remove ${num(r.stuck)} dead rows.`, order];
-  if (r.stuck) return [`VACUUM can now remove ${num(r.removable)} dead rows from orders. ${num(r.stuck)} are still stuck.`, `Run VACUUM to see it. ${order}`];
+  if (r.stuck) return [`VACUUM can now remove ${num(r.removable)} dead rows from orders. ${num(r.stuck)} are still stuck.`, n === 1 ? 'Run VACUUM to see it. Then release the last holder.' : `Run VACUUM to see it. ${n} holders keep the rest. Release them from the top.`];
   if (r.removable) return [`VACUUM can now remove all ${num(r.removable)} dead rows from orders.`, 'Run VACUUM to see it.'];
-  return n ? ['No dead row is stuck in orders right now.', 'But the next ones will be: a holder is still open.'] : ['Nothing holds VACUUM back on orders.', 'No dead row is left. Let more orders change and run VACUUM again: they go at once.'];
+  return n ? ['No dead row is stuck in orders right now.', 'But the next ones will be: a holder is still open.'] : ['Nothing holds VACUUM back on orders.', 'The incident is repaired, by you or by an earlier visitor. Press Reset sample data to bring it back.'];
 }
 
 // The line of transaction IDs, drawn to scale from the oldest suspect to now.
@@ -80,7 +84,7 @@ function idLine(r) {
     return at.map((p) => h('span', { class: `pin ${side} mark ${side === 'up' ? 'h' : 'c'}`, style: { left: p.x + '%' }, title: `${p.f.name}, transaction ${num(p.f.xid)}` }, p.text));
   };
   const cut = pos(r.cutoff);
-  const words = r.goal === 'space' ? ['may go', r.counted ? `${num(r.stuck)} dead rows kept` : 'dead rows from here on are kept'] : ['can be frozen', 'IDs that stay old'];
+  const words = r.goal === 'space' ? ['may go', r.counted ? `${num(r.stuck)} dead rows kept` : 'dead rows kept'] : ['can be frozen', 'IDs that stay old'];
   return h('div', {},
     h('div', { class: 'line', role: 'img', 'aria-label': `Cutoff at transaction ${r.cutoff}, next transaction ${r.top}` },
       h('div', { class: 'track' }, h('div', { class: 'ok', style: { width: cut + '%' } }, cut > 25 ? words[0] : ''), h('div', { class: 'kept', style: { width: 100 - cut + '%' } }, cut < 60 ? words[1] : '')),
@@ -179,7 +183,7 @@ function report(r, lab) {
     h('h1', {}, title), h('p', { class: 'lead' }, lead),
     r.warnings.map((w) => h('p', { class: 'bad' }, w)),
     h('section', {}, h('h2', {}, 'Transaction IDs, oldest to newest'), idLine(r) || h('p', {}, 'The cutoff is at the newest transaction.'),
-      r.holders.length > 0 && h('p', { class: 'small' }, 'Green may be cleaned, red may not. Numbers hold the cutoff. Letters look guilty and do not.')),
+      r.holders.length > 0 && h('p', { class: 'small' }, 'VACUUM may clean the green part, not the red. Numbers mark who holds the cutoff. Letters mark who only looks guilty.')),
     findings(r, lab),
   ];
 }

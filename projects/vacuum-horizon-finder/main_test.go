@@ -18,6 +18,7 @@ func TestCheckCommand(t *testing.T) {
 		{[]string{"--freeze", example}, "", 1, "1. old_change_feed holds 1929990000"},
 		{nil, `{"v":1,"top_xid":"100","sees_all":true}`, 0, "Nothing holds cleanup back."},
 		{nil, `{"v":1,"top_xid":"100","sees_all":false}`, 2, "Warning: "},
+		{nil, `{"v":1,"top_xid":"100","sees_all":true,"sessions":[{"pid":1,"app":"web","state":"active","xmin_age":2,"open_seconds":1}]}`, 0, "Only transactions younger than 60 s"},
 		{nil, "psql: error", 2, "not JSON"},
 		{[]string{"no-such-file"}, "", 2, "no such file"},
 	} {

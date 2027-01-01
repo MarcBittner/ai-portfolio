@@ -257,6 +257,7 @@ func (l *Lab) diagnose(ctx context.Context, c *pgx.Conn, goal horizon.Goal) (hor
 	if err != nil {
 		return horizon.Report{}, err
 	}
+	primary.AllAges, replica.AllAges = true, true
 	return horizon.Diagnose(primary, &replica, goal, dead)
 }
 

@@ -1,6 +1,6 @@
--- Read-only. Run it with a role that has pg_monitor, in the database whose table does not shrink:
+-- Read-only. Run it with a role that has pg_monitor, in the database whose dead rows stay:
 --   psql -XAt -d yourdb -f snapshot.sql
--- It returns one line of JSON: names of roles, applications, tables and slots, and no query text.
+-- It needs PostgreSQL 14 or newer and returns one line of JSON: names of roles, applications, tables and slots, and no query text.
 SELECT json_build_object(
   'v', 1,
   'database', current_database(),
@@ -10,6 +10,9 @@ SELECT json_build_object(
   'top_xid', t.top::text,
   'top_age', age(t.top::xid),
   'frozen_age', (SELECT age(datfrozenxid) FROM pg_database WHERE datname = current_database()),
+  'oldest', (SELECT json_build_object('name', datname, 'age', age(datfrozenxid))
+    FROM pg_database ORDER BY age(datfrozenxid) DESC, datname = current_database() DESC LIMIT 1),
+  'uses_slot', CASE WHEN pg_is_in_recovery() THEN current_setting('primary_slot_name') END,
   'freeze_max_age', current_setting('autovacuum_freeze_max_age')::bigint,
   'defer_cleanup_age', coalesce(current_setting('vacuum_defer_cleanup_age', true), '0')::bigint,
   'sessions', (SELECT coalesce(json_agg(json_build_object(
@@ -35,7 +38,8 @@ SELECT json_build_object(
   'walsenders', (SELECT coalesce(json_agg(json_build_object(
       'pid', pid, 'app', application_name, 'xmin_age', age(backend_xmin))), '[]')
     FROM pg_stat_replication WHERE backend_xmin IS NOT NULL),
-  'tables', (SELECT coalesce(json_agg(x), '[]') FROM (
+  'tables', (SELECT coalesce(json_agg(json_build_object(
+      'name', name, 'live', live, 'dead', dead, 'bytes', bytes)), '[]') FROM (
       SELECT schemaname || '.' || relname AS name, n_live_tup AS live, n_dead_tup AS dead,
              pg_relation_size(relid) AS bytes
       FROM pg_stat_user_tables WHERE n_dead_tup > 0 ORDER BY n_dead_tup DESC LIMIT 5) x)

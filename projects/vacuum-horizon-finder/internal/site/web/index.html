@@ -16,24 +16,26 @@
 <main>
   <div class="bar">
     <div class="question" role="group" aria-label="Question">
-      <button type="button" data-goal="space">Why does my table not shrink?</button>
+      <button type="button" data-goal="space">Why do dead rows stay in my table?</button>
       <button type="button" data-goal="freeze">Why does the transaction ID age not fall?</button>
     </div>
     <button type="button" id="reset" class="quiet">Reset sample data</button>
   </div>
-  <p id="message" role="status"></p>
-  <div id="lab"></div>
+  <div>
+    <p id="message" role="status"></p>
+    <div id="lab"></div>
+  </div>
   <section id="own">
     <h2>Check your own database</h2>
-    <p>Run <a href="snapshot.sql" target="_blank" rel="noopener">this read-only query</a> on your primary and paste the line it returns. It holds names of roles, applications, tables and slots, and no query text. Your snapshot is checked and then forgotten.</p>
+    <p>Run <a href="snapshot.sql" target="_blank" rel="noopener">this read-only query</a> on your primary (PostgreSQL 14 or newer) and paste the line it returns. It holds names of roles, applications, tables and slots, and no query text. Your snapshot is checked and then forgotten.</p>
     <pre>psql -XAt -d yourdb -f snapshot.sql</pre>
     <label for="primary">Snapshot of the primary</label>
     <textarea id="primary" rows="4" spellcheck="false" placeholder='{"v" : 1, "database" : ...}'></textarea>
-    <label for="replica">Snapshot of the replica, if a replica is to blame (optional)</label>
+    <label for="replica">Snapshot of the replica, if the answer names one (optional)</label>
     <textarea id="replica" rows="2" spellcheck="false"></textarea>
     <label for="goal">Question</label>
     <select id="goal">
-      <option value="space">Why does my table not shrink?</option>
+      <option value="space">Why do dead rows stay in my table?</option>
       <option value="freeze">Why does the transaction ID age not fall?</option>
     </select>
     <div class="row">
