@@ -1,0 +1,7 @@
+{
+ "file_mb": 200,
+ "rows": 2918885,
+ "peak_mb": 27,
+ "seconds": 46,
+ "machine": "a 28-core x86_64 Linux virtual machine with Python 3.12.3"
+}
