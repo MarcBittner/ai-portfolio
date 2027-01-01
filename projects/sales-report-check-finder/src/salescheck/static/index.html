@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which checks would have caught the wrong sales report?</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Last month&rsquo;s sales report was wrong. What would have caught it?</h1>
+    <p class="lede">A made-up shop chain. Three errors were put into November on purpose, and nothing failed.</p>
+    <dl class="inout">
+      <div><dt>Goes in</dt><dd>Sales tables for September, October (both clean) and November
+        (<span id="rows">about 7,000</span> rows).</dd></div>
+      <div><dt>Comes out</dt><dd>Data checks (rules that flag suspect rows), learned from the clean months, and
+        November&rsquo;s total with and without them.</dd></div>
+    </dl>
+    <p class="wrong">November report as sent: <strong id="sent">&hellip;</strong></p>
+    <div id="hero-slot"><button id="go" type="button">Find the checks for November</button></div>
+    <p class="links">
+      <button id="tour-start" type="button" class="link">Show me in 4 steps</button>
+      <button id="reset" type="button" class="link">Reset sample data</button>
+    </p>
+    <p id="error" role="alert" hidden></p>
+  </header>
+
+  <div id="results" hidden>
+    <p id="stale" class="stale" hidden>You changed which checks are kept. The figures are from the last run.</p>
+    <section aria-labelledby="h-total">
+      <h2 id="h-total">The November total</h2>
+      <div class="totals" id="totals"></div>
+      <ul class="errors" id="errors"></ul>
+      <p class="note">A check only raises an alarm. For a kept check this demo also applies the fix: the second copy
+        is removed, the silent store sends its file again, and pesos are divided by 18 (a made-up rate).</p>
+    </section>
+    <section aria-labelledby="h-checks">
+      <h2 id="h-checks">The proposed checks</h2>
+      <p class="note">Every limit comes from September and October only. A false alarm is a clean day that the check
+        flags when its limit is learned from the other 60 clean days.</p>
+      <div id="checks"></div>
+    </section>
+  </div>
+</main>
+
+<div id="dock" hidden>
+  <div id="tour" hidden>
+    <p id="tour-text"></p>
+    <button id="tour-next" type="button" class="link"></button>
+  </div>
+  <div id="dock-slot"></div>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
