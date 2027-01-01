@@ -12,8 +12,8 @@ public static class Updates
 
     public static readonly Update[] All =
     [
-        new("rename-field", "Rename a field: secondsTaken becomes durationSeconds", "RenameField"),
-        new("rename-keep-old", "Rename the field, and still accept the old name", "RenameKeepOld"),
+        new("rename-field", "Rename secondsTaken to durationSeconds", "RenameField"),
+        new("rename-keep-old", "Rename the field, still accept the old name", "RenameKeepOld"),
         new("add-optional-field", "Add an optional field: pausedSeconds", "AddOptionalField"),
         new("require-field", "Make a field required: hintsUsed", "RequireField"),
         new("remove-value", "Take an answer value away: timed_out", "RemoveValue"),

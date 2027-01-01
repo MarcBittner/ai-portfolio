@@ -23,7 +23,7 @@ export class App {
   readonly older = computed(() => this.replays()[0]);
 
   readonly tour = [
-    { at: 'top', text: "The answer at the top says an old headset would be refused. Choose 'Rename the field, and still accept the old name' and press 'Check this update'." },
+    { at: 'top', text: "The answer at the top says an old headset would be refused. Choose 'Rename the field, still accept the old name' and press 'Check this update'." },
     { at: 'class', text: "Press 'Start the class', then 'Drop its connection'. That headset now holds its results." },
     { at: 'class', text: "Press 'Bring it back'. It sends everything twice, and each result is counted once." },
     { at: 'class', text: "Press 'Send one result again with another score'. It is refused and listed for the instructor." },

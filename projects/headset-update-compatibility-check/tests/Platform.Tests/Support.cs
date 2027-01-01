@@ -15,6 +15,9 @@ public sealed class TestDatabase : IAsyncDisposable
     private static readonly string? Server = Environment.GetEnvironmentVariable("TEST_SQLSERVER") is { Length: > 0 } v ? v : null;
     private readonly string _name = "t" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(6));
 
+    // SQL Server locks its model database while it creates one, so tests create theirs one at a time.
+    private static readonly SemaphoreSlim Creating = new(1);
+
     public Provider Provider => Server is null ? Provider.Sqlite : Provider.SqlServer;
     public string ConnectionString { get; private set; } = "";
     public string File => Path.Combine(Path.GetTempPath(), _name + ".db");
@@ -27,7 +30,15 @@ public sealed class TestDatabase : IAsyncDisposable
             db.ConnectionString = $"Data Source={db.File}";
             return db;
         }
-        await new Database(Provider.SqlServer, Server).ExecuteAsync($"CREATE DATABASE {db._name}");
+        await Creating.WaitAsync();
+        try
+        {
+            await new Database(Provider.SqlServer, Server).ExecuteAsync($"CREATE DATABASE {db._name}");
+        }
+        finally
+        {
+            Creating.Release();
+        }
         db.ConnectionString = new SqlConnectionStringBuilder(Server) { InitialCatalog = db._name }.ConnectionString;
         return db;
     }

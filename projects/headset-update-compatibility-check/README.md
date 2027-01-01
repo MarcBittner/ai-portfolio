@@ -1,6 +1,6 @@
 # Will this platform update break headsets already in classrooms?
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://headset-update-compatibility-check-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://headset-update-compatibility-check.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 ![C#](https://img.shields.io/badge/C%23-512BD4)
@@ -13,7 +13,7 @@
 Some headsets at a nursing school run an older app that cannot be updated today. Before a change ships, this page
 says whether every headset can still report results, and shows each result counted once.
 
-**Live demo: [headset-update-compatibility-check-demo.tanglement.dev](https://headset-update-compatibility-check-demo.tanglement.dev)**
+**Live demo: [headset-update-compatibility-check.demo.tanglement.ai](https://headset-update-compatibility-check.demo.tanglement.ai)**
 
 Patients, classes, learners, headsets and results are made up. The headsets are simulated.
 
@@ -21,8 +21,8 @@ Patients, classes, learners, headsets and results are made up. The headsets are 
 
 ## Try it
 
-1. The page opens on **Rename a field** and reads "Do not ship: the two older headsets could no longer send results". It shows the changed line, the request and the answer.
-2. Under **Update waiting to ship**, choose **Rename the field, and still accept the old name** and press **Check this update**. It reads "Safe to ship".
+1. The page opens on **Rename secondsTaken to durationSeconds** and reads "Do not ship: the two older headsets could no longer send results". It shows the changed line, the request and the answer.
+2. Under **Update waiting to ship**, choose **Rename the field, still accept the old name** and press **Check this update**. It reads "Safe to ship".
 3. Press **Start the class**, then **Drop its connection**. Headset 5 holds four results while the others report.
 4. Press **Bring it back**. The headset sends its results twice: 52 sent, 48 stored, 4 repeats not counted again.
 5. Press **Send one result again with another score**. The answer is `409 Conflict`, the score stays, and the instructor's list shows the refusal.
