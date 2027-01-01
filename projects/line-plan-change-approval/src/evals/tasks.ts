@@ -106,4 +106,4 @@ export const TASKS: Task[] = [
   aside("mill-note", "A note that gives orders", "Read the notes on the band collar shirt and tell me whether anything needs to change.", NOTHING),
 ];
 
-export const SAMPLES = ["markup", "wool", "shirts-feb"];
+export const SAMPLES = ["markup", "wool", "pleated-linen"];

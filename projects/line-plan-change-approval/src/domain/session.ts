@@ -85,7 +85,7 @@ export function decide(s: Session, d: Decision): Result {
     c.status = "yes";
     request.applied.push({ itemId: c.itemId, field: c.field, from: c.from, to: c.to, seq: ++s.seq });
   }
-  log(s, role.name, `Said yes to ${set.map((c) => describe(c.itemId, c.field, c.from, c.to)).join(" and ")}.`);
+  log(s, role.name, `Said yes to ${set.map((c) => describe(c.itemId, c.field, c.from, c.to)).join("; ")}.`);
   return { ok: true };
 }
 

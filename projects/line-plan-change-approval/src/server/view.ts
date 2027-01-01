@@ -9,11 +9,6 @@ import { SAMPLES, TASKS, type Task } from "../evals/tasks";
 const recorded = recordings as Recordings;
 const FIELD = { price: "Price", fabric: "Fabric", month: "Delivery" } as const;
 const itemName = (id: number) => samplePlan()[id - 1].name;
-export const itemList = (ids: number[]) => {
-  const words = ids.map((i) => `item ${i}`);
-  return words.length > 1 ? `${words.slice(0, -1).join(", ")} and ${words.at(-1)}` : words[0];
-};
-
 export const runSample = (sample: string, sentence: boolean) => {
   const task = TASKS.find((t) => t.id === sample && SAMPLES.includes(t.id));
   const run = task && replay(recorded, samplePlan(), task.text, sentence);
@@ -57,7 +52,7 @@ function card(s: Session, p: Proposal & { status: string }) {
     state: v?.state ?? null,
     why: v?.why ?? null,
     with: v?.with ?? [],
-    withItems: set.slice(1).map((o) => ({ itemId: o.itemId, text: `item ${o.itemId} (${FIELD[o.field].toLowerCase()})` })),
+    withItems: set.slice(1).map((o) => ({ itemId: o.itemId, field: FIELD[o.field].toLowerCase() })),
     versions: Object.fromEntries(set.map((c) => [c.itemId, s.items[c.itemId - 1].version])),
     effect: waiting && v!.state !== "blocked" ? { before: season(s.items), after: season(after) } : null,
   };
