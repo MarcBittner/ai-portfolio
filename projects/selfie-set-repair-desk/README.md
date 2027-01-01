@@ -8,7 +8,7 @@
 [![MediaPipe](https://img.shields.io/badge/MediaPipe-face_model-0097A7)](https://github.com/google-ai-edge/mediapipe)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A face data project pays people for sets of selfies: some from today, some with the head turned, some from past years. A wrong date spoils the age data. Sending a good set back loses the contributor. This page reads what each file really proves, then finds the fewest photos to ask for.
+A face data project pays people for sets of selfies: some taken that day, some with the head turned, some from past years. A wrong date spoils the age data. Sending a good set back can cost you the contributor. This page reads what each file proves, then finds the fewest photos to ask for.
 
 **Live demo: [selfie-set-repair-desk-demo.tanglement.dev](https://selfie-set-repair-desk-demo.tanglement.dev)**
 
@@ -19,7 +19,7 @@ The contributors, sets and rates are invented. The faces are rendered mannequins
 ## Try it
 
 1. Read set **2041**. By its typed dates it is complete. The files prove only 9 months between the old photos, and the brief wants 12. One photo is missing.
-2. Press **Load the contributor's answer**. Your browser measures the new file. The proven span grows to 86 months and the verdict becomes "Pay 10 photos: $7.00".
+2. Press **Load the contributor's answer**. Your browser measures the file. The proven span grows to 86 months and the verdict becomes "Pay 10 photos: $7.00".
 3. Press **Approve and pay**, then **Download the label sheet**. It lists each photo with its corrected label, the proof of its date and the person's age.
 4. Untick **Accept chat-app copies as old photos**. Set 2044 goes from "Pay 8 photos" to "Ask for 1 photo".
 5. Press **Check your own photos**, enter a date of birth and add selfies of your own.
@@ -88,8 +88,8 @@ Then open http://localhost:8080. Set `LLM_GATEWAY_URL` to let a model reword the
 
 - **Privacy:** photos are measured in the browser and are not uploaded. The message route takes counts, dates and photo numbers. Decisions stay in the browser tab.
 - **Legal duties:** face photos can be biometric data. A real project needs consent, a deletion date and a rule on where the photos are kept. The page covers none of these.
-- **Limits:** the blur and light limits were set on the rendered photos and need tuning on real selfies. Only JPEG camera dates are read.
-- **Assumptions:** a selfie counts for its day up to 6 hours past midnight, and a typed date may be 62 days off.
+- **Limits:** the blur, light and same-picture limits were set on the rendered photos and need tuning on real selfies. Only JPEG camera dates are read.
+- **Assumptions:** a selfie counts for its day up to 6 hours past midnight, and a typed date may be 62 days off. Two head turns in the same direction count once.
 - **Left out:** face comparison, because it creates the data that needs the most protection.
 - **Main choice:** measuring in the browser instead of on a server. It costs the visitor a 7 MB download once.
-- **At ten times the size:** the sets would need a database and a queue. The rules would stay as they are.
+- **At ten times the size:** the sets would need a database and a queue.

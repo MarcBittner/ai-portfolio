@@ -69,7 +69,7 @@ T = {
         "hello": "Hello, thank you for your photos.",
         "pay": "Your set is complete. We accept {n} of your photos.",
         "pay1": "Your set is complete. We accept 1 of your photos.",
-        "ask": "Your set is almost complete. Please send:",
+        "ask": "Your set is not complete yet. Please send:",
         "close": "We cannot complete your set yet. We only use photos that show you as an adult, and the old photos must "
                  "be at least {gap} months apart. You can send a new set from {day}. We delete the photos we cannot use.",
         "selfie1": "1 new selfie, taken on the day you send it. Look straight into the camera.",
@@ -89,7 +89,7 @@ T = {
         "hello": "Hola, gracias por tus fotos.",
         "pay": "Tu envío está completo. Aceptamos {n} de tus fotos.",
         "pay1": "Tu envío está completo. Aceptamos 1 de tus fotos.",
-        "ask": "Tu envío está casi completo. Por favor, envía:",
+        "ask": "Tu envío todavía no está completo. Por favor, envía:",
         "close": "Todavía no podemos completar tu envío. Solo usamos fotos en las que ya eres mayor de edad, y entre las "
                  "fotos antiguas debe haber al menos {gap} meses. Puedes hacer un nuevo envío a partir del {day}. "
                  "Borramos las fotos que no podemos usar.",
@@ -111,7 +111,7 @@ T = {
         "hello": "Hallo, danke für deine Fotos.",
         "pay": "Deine Sendung ist vollständig. Wir nehmen {n} deiner Fotos an.",
         "pay1": "Deine Sendung ist vollständig. Wir nehmen 1 deiner Fotos an.",
-        "ask": "Deine Sendung ist fast vollständig. Bitte schicke uns noch:",
+        "ask": "Deine Sendung ist noch nicht vollständig. Bitte schicke uns noch:",
         "close": "Wir können deine Sendung noch nicht abschließen. Wir verwenden nur Fotos, auf denen du schon volljährig "
                  "bist, und zwischen den alten Fotos müssen mindestens {gap} Monate liegen. Ab dem {day} kannst du neue "
                  "Fotos schicken. Fotos, die wir nicht verwenden können, löschen wir.",
@@ -171,7 +171,7 @@ def fixed_text(f: Facts) -> str:
     if n := sum(not (a.apart or a.before or a.after) for a in olds):
         lines.append(line("old", n, when=when(Ask(kind="old"))))
     numbered = "\n".join(f"{i}. {x}" for i, x in enumerate(lines, 1))
-    return f"{t['hello']}\n{t['ask']}\n\n{numbered}\n\n{t['bye']}"
+    return f"{t['hello']}\n{t['ask']}\n\n{numbered}" + (f"\n\n{t['bye']}" if f.photos else "")
 
 
 COMMON = {"en": {"the", "you", "your", "of", "please", "we"}, "es": {"de", "tu", "tus", "el", "la", "por", "una", "fotos"},
@@ -184,10 +184,9 @@ def fault(draft: str, fixed: str, f: Facts) -> str | None:
     low = " ".join(draft.lower().split())
     if not 40 <= len(draft) <= len(fixed) * 2 + 200:
         return "it is too short or too long"
-    dates = [day_text(d, f.lang).lower() for a in f.asks for d in (a.before, a.after) if d]
-    if f.open_from and f.state == "close":
-        dates.append(day_text(f.open_from, f.lang).lower())
-    if missing := [d for d in dates if d not in low]:
+    known = [f.first, f.last, f.open_from, *(d for a in f.asks for d in (a.before, a.after))]
+    dates = [day_text(d, f.lang).lower() for d in known if d]
+    if missing := [d for d in dates if d in fixed.lower() and d not in low]:
         return f"it lost the date {missing[0]}"
     for a in f.asks:
         if a.kind == "original" and not re.search(rf"\bfotos? {a.no}\b|\bphotos? {a.no}\b", low):
@@ -195,6 +194,10 @@ def fault(draft: str, fixed: str, f: Facts) -> str | None:
         if a.kind == "turn" and (lost := [d for d in a.dirs if WAYS[f.lang][d].split()[-1] not in low]):
             return f"it lost the direction {lost[0]}"
     allowed = set(re.findall(r"\d+", fixed))
+    # "1 new selfie" may become "a new selfie"; the numbers of the list itself may go.
+    counts = re.findall(r"\d+", re.sub(r"^\d+\. ", "", fixed, flags=re.MULTILINE))
+    if gone := [n for n in counts if n != "1" and n not in re.findall(r"\d+", draft)]:
+        return f"it lost the number {gone[0]}"
     if extra := [n for n in re.findall(r"\d+", draft) if n not in allowed]:
         return f"it brought in the number {extra[0]}"
     if MONEY.search(draft):

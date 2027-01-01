@@ -27,6 +27,11 @@ describe("the label sheet", () => {
   it("gives a chat copy an upper limit, not a day", () => {
     expect(labelSheet(set("2044"), v("2044"), BRIEF)).toContain("old,,until 2018-03-11,chat copy,at most 38,0.70"); // born 23 Nov 1979
   });
+  it("adds up to the amount on the button, also when a photo is worth a broken cent", () => {
+    const b = { ...BRIEF, centsEach: 33 }, s = set("2042"), w = judge(s, b); // 33 x 1.4 = 46.2, paid as 46
+    const sum = labelSheet(s, w, b).trim().split("\r\n").slice(1).reduce((n, r) => n + Math.round(100 * Number(r.split(",").pop())), 0);
+    expect([w.cents, sum]).toEqual([506, 506]); // 11 photos
+  });
   it("does not let a file name run as a formula", () => {
     const s = structuredClone(set("2044"));
     s.photos[0].file = '=HYPERLINK("http://x","a")';

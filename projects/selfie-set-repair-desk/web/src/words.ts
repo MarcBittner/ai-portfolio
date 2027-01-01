@@ -1,5 +1,5 @@
 // Every sentence the page builds from a verdict.
-import { afterAsks, type Ask, type Brief, type Dated, type Dir, type Fault, type Fix, type Kept, type PhotoSet, type Verdict, validDay, wholeMonths } from "./rules";
+import { afterAsks, centsOne, type Ask, type Brief, type Dated, type Dir, type Fault, type Fix, type Kept, type PhotoSet, type Verdict, validDay, wholeMonths } from "./rules";
 
 const MONTH = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const day = (d: string) => `${Number(d.slice(8, 10))} ${MONTH[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}`;
@@ -7,7 +7,7 @@ export const usd = (cents: number) => "$" + (cents / 100).toFixed(2);
 export const count = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 const orList = (a: string[]) => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " or " + a[a.length - 1]);
 
-export const TRAY = { recent: "Selfies of today", pose: "Head turns", old: "Old photos" } as const;
+export const TRAY = { recent: "New selfies", pose: "Head turns", old: "Old photos" } as const;
 export const WAY: Record<Dir, string> = { left: "to their left", right: "to their right", up: "up", down: "down" };
 
 export function faultText(f: Fault, b: Brief): string {
@@ -22,7 +22,7 @@ export function faultText(f: Fault, b: Brief): string {
     case "dark": return "Too dark";
     case "bright": return `${f.n}% of the face is burnt out`;
     case "same-picture": return `Same picture as photo ${f.no}`;
-    case "no-camera-day": return "No camera date, so no proof that it is from today";
+    case "no-camera-day": return "No camera date, so no proof that it was taken the day it was sent";
     case "other-day": return `Taken on ${day(f.day!)}, not on the day it was sent`;
     case "not-facing": return "Not facing the camera";
     case "small-turn": return `Head turned ${f.n}°, the brief wants ${b.turn}°`;
@@ -32,7 +32,7 @@ export function faultText(f: Fault, b: Brief): string {
     case "typed-after-copy": return `Typed date is later than the copy, received ${day(f.day!)}`;
     case "copy-refused": return "Chat-app copy, the brief does not take them";
     case "copy-age": return `Chat-app copy: it does not prove the person was ${b.minAge}`;
-    case "print": return `Camera date is ${day(f.day!)}: a picture of an older picture`;
+    case "print": return `Camera date is ${day(f.day!)}, long after the typed date: perhaps a picture of a print`;
     case "future": return `Camera date ${day(f.day!)} is in the future`;
     case "too-old": return `Taken ${day(f.day!)}, more than ${b.yearsBack} years ago`;
     case "minor": return `Taken ${day(f.day!)}, before the ${ordinal(b.minAge)} birthday: delete`;
@@ -91,14 +91,14 @@ export function why(set: PhotoSet, v: Verdict, b: Brief): string {
     return `The ${ordinal(b.minAge)} birthday was ${day(v.window.from)}. Photos from before it may not be used, and the brief wants ${b.gapMonths} months between the oldest and the newest. Invite this person again from ${day(v.openFrom!)}.`;
   const n = (r: string) => v.kept.filter((k) => k.role === r).length;
   if (v.state === "pay") {
-    const left = v.out.length ? ` ${count(v.out.length, "photo")} cannot be used, and the set is complete without ${v.out.length === 1 ? "it" : "them"}, so nobody has to send anything again.` : "";
-    return `${count(n("recent"), "selfie")} of that day, ${count(n("pose"), "head turn")} and ${count(n("old"), "old photo")} count. The old ones span ${count(v.gap.months, "month")}.${left}`;
+    const left = v.out.length ? ` ${count(v.out.length, "photo")} ${v.out.length === 1 ? "is" : "are"} left out. The set is complete without ${v.out.length === 1 ? "it" : "them"}, so nobody has to send anything.` : "";
+    return `${count(n("recent"), "new selfie")}, ${count(n("pose"), "head turn")} and ${count(n("old"), "old photo")} count. The old ones span ${count(v.gap.months, "month")}.${left}`;
   }
   const s: string[] = [];
   const claimed = looksComplete(set, b);
   if (claimed) s.push("By tray and typed date this set looks complete.");
   if (v.gap.from && v.gap.to && !v.gap.ok) s.push(`${claimed ? "But the" : "The"} files prove only ${count(v.gap.months, "month")} between the oldest and the newest old photo. The brief wants ${b.gapMonths}.`);
-  const lack = [["recent", b.recentMin, "selfie of today", "selfies of today"], ["pose", b.poseMin, "head turn", "head turns"], ["old", b.oldMin, "old photo", "old photos"]] as const;
+  const lack = [["recent", b.recentMin, "new selfie", "new selfies"], ["pose", b.poseMin, "head turn", "head turns"], ["old", b.oldMin, "old photo", "old photos"]] as const;
   for (const [r, min, one, many] of lack) if (n(r) < min) s.push(`${n(r)} of ${min} ${min === 1 ? one : many} can be used.`);
   return s.join(" ");
 }
@@ -121,7 +121,7 @@ export function labelSheet(set: PhotoSet, v: Verdict, b: Brief): string {
   for (const k of [...v.kept].sort((a, z) => a.photo.no - z.photo.no)) {
     const exact = k.date!.from, d = exact ?? k.date!.to!;
     rows.push([set.id, k.photo.no, k.photo.file, k.role, k.dir ?? "", (exact ? "" : "until ") + d, k.date!.kind === "copy" ? "chat copy" : k.date!.kind === "name" ? "file name" : "camera",
-      (exact ? "" : "at most ") + ageAt(set.birth, d), ((b.centsEach * (v.bonus ? 1 + b.bonusPct / 100 : 1)) / 100).toFixed(2)]);
+      (exact ? "" : "at most ") + ageAt(set.birth, d), (centsOne(b, v.bonus) / 100).toFixed(2)]);
   }
   for (const o of v.out) rows.push([set.id, o.photo.no, o.photo.file, v.erase.includes(o.photo) ? "delete" : "not used", "", "", faultText(o.faults[0], b), "", "0.00"]);
   return rows.map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n";

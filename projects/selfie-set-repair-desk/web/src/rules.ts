@@ -99,6 +99,9 @@ export function distance(a: string, b: string): number {
   return n;
 }
 
+/** Selfies taken seconds apart look alike, but two camera times of one day are two shots. Alike on different days is one picture with a changed date. */
+const twoShots = (a: Measured, b: Measured) => !!a.camera && !!b.camera && a.camera !== b.camera && a.camera.slice(0, 10) === b.camera.slice(0, 10);
+
 /** The directions this photo really shows, the stronger turn first. */
 export function turns(m: Measured, limit: number): Dir[] {
   const t: [Dir, number][] = [[m.yaw > 0 ? "left" : "right", Math.abs(m.yaw)], [m.pitch > 0 ? "up" : "down", Math.abs(m.pitch)]];
@@ -119,7 +122,7 @@ function quality(p: Photo, b: Brief): Fault[] {
   return f;
 }
 
-interface Ctx { b: Brief; sent: string; day: string; adult: string; first10: string; first: string; last: string }
+interface Ctx { b: Brief; birth: string; sent: string; day: string; adult: string; first10: string; first: string; last: string }
 
 /** Is this a photo of the day it was handed in? */
 function inSession(p: Photo, c: Ctx): boolean {
@@ -131,7 +134,7 @@ function inSession(p: Photo, c: Ctx): boolean {
 
 /** The date as an old photo, and the fault that keeps it from counting. */
 function oldDate(p: Photo, c: Ctx): { date: Dated; fault?: Fault } {
-  const typed = validDay(p.typed) ? p.typed : undefined;
+  const typed = validDay(p.typed) && p.typed >= c.birth ? p.typed : undefined; // a day before the birth is a typing mistake
   const camera = p.m.camera?.slice(0, 10);
   const name = fileNameDay(p.file);
   const day = (p.at ?? c.sent).slice(0, 10);
@@ -181,7 +184,7 @@ export function judge(set: PhotoSet, b: Brief): Verdict {
   const day = set.sent.slice(0, 10);
   const adult = addMonths(set.birth, b.minAge * 12);
   const first10 = addMonths(day, -b.yearsBack * 12);
-  const c: Ctx = { b, sent: set.sent, day, adult, first10, first: adult > first10 ? adult : first10, last: addDays(day, -1) };
+  const c: Ctx = { b, birth: set.birth, sent: set.sent, day, adult, first10, first: adult > first10 ? adult : first10, last: addDays(day, -1) };
 
   // 1. What each photo could be used for, whatever tray it was put in.
   const all = set.photos.map((photo) => {
@@ -205,7 +208,7 @@ export function judge(set: PhotoSet, b: Brief): Verdict {
     y.photo.m.width * y.photo.m.height - x.photo.m.width * x.photo.m.height || y.photo.m.sharp - x.photo.m.sharp || x.photo.no - y.photo.no;
   for (const x of [...all].filter((i) => i.fine).sort(better)) {
     if (x.twin) continue;
-    for (const y of all) if (y !== x && y.fine && !y.twin && distance(x.photo.m.hash, y.photo.m.hash) <= LIMITS.same) y.twin = x.photo.no;
+    for (const y of all) if (y !== x && y.fine && !y.twin && !twoShots(x.photo.m, y.photo.m) && distance(x.photo.m.hash, y.photo.m.hash) <= LIMITS.same) y.twin = x.photo.no;
   }
   const free = all.filter((x) => x.fine && !x.twin);
   const kept: Kept[] = [];
@@ -337,13 +340,15 @@ export function judge(set: PhotoSet, b: Brief): Verdict {
   };
 }
 
-export const money = (photos: number, b: Brief, bonus: boolean) => Math.round(photos * b.centsEach * (bonus ? 1 + b.bonusPct / 100 : 1));
+/** What one photo pays, in whole cents, so that the rows of the label sheet add up to the amount on the button. */
+export const centsOne = (b: Brief, bonus: boolean) => Math.round((b.centsEach * (100 + (bonus ? b.bonusPct : 0))) / 100);
+export const money = (photos: number, b: Brief, bonus: boolean) => photos * centsOne(b, bonus);
 /** What the set pays once every request is answered. */
 export const afterAsks = (v: Verdict, b: Brief, bonus: boolean) => money(v.kept.length + v.asks.length, b, bonus);
 
 export function briefProblem(b: Brief): string | null {
   const whole: [string, number, number, number][] = [
-    ["Selfies of today, least", b.recentMin, 0, 10], ["Selfies of today, most", b.recentMax, 1, 10], ["Head turns, least", b.poseMin, 0, 4],
+    ["New selfies, least", b.recentMin, 0, 10], ["New selfies, most", b.recentMax, 1, 10], ["Head turns, least", b.poseMin, 0, 4],
     ["Head turns, most", b.poseMax, 1, 4], ["Old photos, least", b.oldMin, 0, 30], ["Old photos, most", b.oldMax, 1, 30],
     ["Months between oldest and newest", b.gapMonths, 1, 240], ["Years back", b.yearsBack, 1, 30], ["Youngest age in a photo", b.minAge, 0, 30],
     ["Smallest head turn", b.turn, 5, 45], ["Shortest side", b.minSide, 50, 4000], ["Cents for each photo", b.centsEach, 0, 100000], ["Bonus", b.bonusPct, 0, 500],

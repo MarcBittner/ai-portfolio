@@ -3,7 +3,7 @@ import { BRIEF, briefProblem, type Brief } from "./rules";
 
 type Num = { [K in keyof Brief]: Brief[K] extends number ? K : never }[keyof Brief];
 const FIELDS: [Num, string][] = [
-  ["recentMin", "Selfies of today, least"], ["recentMax", "Selfies of today, most"], ["poseMin", "Head turns, least"], ["poseMax", "Head turns, most"],
+  ["recentMin", "New selfies, least"], ["recentMax", "New selfies, most"], ["poseMin", "Head turns, least"], ["poseMax", "Head turns, most"],
   ["oldMin", "Old photos, least"], ["oldMax", "Old photos, most"], ["gapMonths", "Months between oldest and newest"], ["yearsBack", "Years back"],
   ["minAge", "Youngest age in a photo"], ["turn", "Smallest head turn, degrees"], ["minSide", "Shortest side, pixels"],
   ["centsEach", "Cents for each photo"], ["bonusPct", "Bonus, percent"],

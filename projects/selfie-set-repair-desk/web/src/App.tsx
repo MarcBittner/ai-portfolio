@@ -6,7 +6,7 @@ import Message from "./Message";
 import { judge, validDay, type Brief, type Measured, type Photo, type PhotoSet, type Tray } from "./rules";
 import Timeline from "./Timeline";
 import Trays from "./Trays";
-import { askText, count, fixText, headline, labelSheet, usd, why, worth } from "./words";
+import { askText, count, day, fixText, headline, labelSheet, usd, why, worth } from "./words";
 
 const OWN = "own";
 const MAX_FILES = 40, MAX_BYTES = 30 * 1024 * 1024;
@@ -150,6 +150,7 @@ export default function App() {
         <div>
           <h1>Selfie set repair desk</h1>
           <p>For whoever accepts or returns selfie sets in a face data project. It reads what each file really proves and finds the fewest photos to ask for.</p>
+          <p>The five sample sets are invented. Start with set 2041 and press "Load the contributor's answer".</p>
         </div>
         <button type="button" onClick={reset}>Reset sample data</button>
       </header>
@@ -183,7 +184,7 @@ export default function App() {
           )}
           {ready && (
             <section className={`verdict ${v.state}`} aria-live="polite">
-              <p className="which">{isOwn ? "Your photos" : `Set ${id}`}, {count(set.photos.length, "photo")}</p>
+              <p className="which">{isOwn ? "Your photos" : `Set ${id}, sent ${day(set.sent)}`}, {count(set.photos.length, "photo")}</p>
               <h2>{headline(v)}</h2>
               <p>{why(set, v, b)}</p>
               {v.asks.length > 0 && v.state === "ask" && <>

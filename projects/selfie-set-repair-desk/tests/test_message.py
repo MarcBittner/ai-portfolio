@@ -71,10 +71,23 @@ def test_a_bad_rewording_is_refused_with_its_reason(bad, why):
     assert out["source"] == "rules" and why in out["note"] and out["text"] == fixed_text(facts())
 
 
+@pytest.mark.parametrize("lost", ["29 December 2016", "28 December 2026", "3 old"])
+def test_no_date_and_no_count_of_the_fixed_text_may_go_missing(lost):
+    f = facts(asks=[{"kind": "old"}] * 3)
+    t = fixed_text(f)
+    assert lost in t and fault(t, t, f) is None
+    assert fault(t.replace(lost, "some old" if lost == "3 old" else "then"), t, f).startswith("it lost")
+
+
 @pytest.mark.parametrize("error", [httpx.ConnectError("x"), httpx.ReadTimeout("x"), ValueError("x"), KeyError("choices")])
 def test_a_dead_model_gives_the_fixed_text(error):
     out = run(facts(), error)
     assert out["source"] == "rules" and "did not answer" in out["note"]
+
+
+@pytest.mark.parametrize("lang,bye", [("en", "other photos"), ("es", "otras fotos"), ("de", "anderen Fotos")])
+def test_an_empty_set_is_not_told_that_its_other_photos_are_fine(lang, bye):
+    assert bye in fixed_text(facts(lang=lang)) and bye not in fixed_text(facts(lang=lang, photos=0))
 
 
 def test_dates_are_written_in_the_language():

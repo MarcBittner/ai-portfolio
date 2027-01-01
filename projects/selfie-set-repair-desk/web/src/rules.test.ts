@@ -107,6 +107,11 @@ describe("what a date proves", () => {
     expect(v.state).toBe("pay");
     expect(v.fixes).toMatchObject([{ code: "date", to: "2018-07-01" }]);
   });
+  it("does not delete a photo for a typing mistake: a day before the birth is no date", () => {
+    const v = judge(set([...front(), ...poses(), old(null, "0219-08-17"), old("2022-03-09"), old("2024-03-09"), old("2025-06-10")]), brief());
+    expect(v.erase).toHaveLength(0);
+    expect(v.out[0].faults[0].code).toBe("no-date");
+  });
   it("refuses a camera day in the future", () => {
     const v = judge(set([...front(), ...poses(), old("2031-07-01"), old("2024-03-09"), old("2025-06-10")]), brief());
     expect(v.out[0].faults[0].code).toBe("future");
@@ -206,6 +211,22 @@ describe("the same picture twice", () => {
     expect(v.out[0].photo.no).toBe(copy.no);
     expect(v.out[0].faults[0]).toMatchObject({ code: "same-picture", no: orig.no });
     expect(v.asks).toHaveLength(1);
+  });
+});
+
+describe("two shots that look alike", () => {
+  const pair = (a: string | null, b: string | null, tray: Photo["tray"] = "recent") => {
+    const same = hash(), two = [a, b].map((camera) => ph(tray, { camera, hash: same }));
+    return judge(set([...two, ...poses(), old("2019-05-01"), old("2022-05-01"), old("2025-05-01")]), brief());
+  };
+  it("are two photos when the camera took both that day at different times", () => {
+    expect(pair(`${DAY}T10:00:00`, `${DAY}T10:00:09`).state).toBe("pay");
+  });
+  it("are one file sent twice when the camera time is the same", () => {
+    expect(pair(`${DAY}T10:00:00`, `${DAY}T10:00:00`).asks).toMatchObject([{ kind: "selfie" }]);
+  });
+  it("are one picture when the files carry different days: nobody looks the same to the pixel a year later", () => {
+    expect(pair("2020-01-01T10:00:00", "2021-06-01T10:00:00", "old").out.map((o) => o.faults[0].code)).toContain("same-picture");
   });
 });
 

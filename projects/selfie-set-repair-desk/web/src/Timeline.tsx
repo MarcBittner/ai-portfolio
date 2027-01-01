@@ -6,11 +6,11 @@ export default function Timeline({ set, v, b, open }: { set: PhotoSet; v: Verdic
   const rows = set.photos.filter((p) => p.tray === "old" || v.kept.some((k) => k.photo === p && k.role === "old"));
   if (!rows.length) return null;
   const typed = (p: (typeof rows)[number]) => (validDay(p.typed) ? p.typed : undefined);
-  const days = rows.flatMap((p) => [typed(p), p.m.camera?.slice(0, 10)]).filter((d): d is string => !!d && d <= sent);
+  const days = rows.flatMap((p) => [typed(p), p.m.camera?.slice(0, 10)]).filter((d): d is string => !!d && d <= sent && d >= set.birth);
   const start = addDays([...days, v.window.from].reduce((a, d) => (d < a ? d : a)), -60), all = Math.max(1, daysBetween(start, sent));
   const x = (d: string) => `${Math.max(0, Math.min(100, (100 * daysBetween(start, d)) / all))}%`;
   const years = Array.from({ length: Number(sent.slice(0, 4)) - Number(start.slice(0, 4)) + 1 }, (_, i) => `${Number(start.slice(0, 4)) + i}-01-01`).filter((d) => d > start && d <= sent);
-  const step = years.length > 7 ? 2 : 1;
+  const step = Math.ceil(years.length / 7);
   const adult = addMonths(set.birth, b.minAge * 12), late = adult === v.window.from && !v.minor;
   const g = v.gap;
   return (

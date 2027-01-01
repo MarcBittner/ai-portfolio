@@ -47,10 +47,12 @@ def health():
 async def api_message(facts: message.Facts):
     now = time.monotonic()
     _calls[:] = [t for t in _calls if now - t < 3600]
-    if os.environ.get("LLM_GATEWAY_URL") and len(_calls) >= MODEL_CALLS_AN_HOUR:
+    model = bool(os.environ.get("LLM_GATEWAY_URL"))
+    if model and len(_calls) >= MODEL_CALLS_AN_HOUR:
         body = {"text": message.fixed_text(facts), "source": "rules", "note": "Fixed text. The model has done its share for this hour."}
     else:
-        _calls.append(now)
+        if model:
+            _calls.append(now)
         body = await message.write(facts)
     return JSONResponse(body, headers={"cache-control": "private, no-store"})
 

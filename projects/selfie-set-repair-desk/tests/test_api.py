@@ -44,6 +44,12 @@ def test_message_without_a_model(site):
     assert r.headers["cache-control"] == "private, no-store"
 
 
+def test_without_a_model_no_call_is_counted(site):
+    for _ in range(3):
+        site.post("/api/message", json=ONE)
+    assert main._calls == []
+
+
 def test_message_with_a_dead_gateway(site, monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:9")
     r = site.post("/api/message", json=ONE)
