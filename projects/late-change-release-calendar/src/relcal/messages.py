@@ -1,5 +1,7 @@
 """The note to one client, written from approved sentences. No model writes any of it."""
 
+from datetime import timedelta
+
 from relcal.dates import add_workdays, short, workday_on_or_after
 from relcal.reasons import for_client
 
@@ -25,9 +27,8 @@ def message(cal, release, placements, weeks, state, decide_by):
     if release.accepted or release.test_finished:
         lines.append("- Nothing for testing: your release has already been tested.")
     else:
-        first_acceptance = add_workdays(placed.start, release.system_days, cal.holidays)
-        first_acceptance = workday_on_or_after(first_acceptance.fromordinal(first_acceptance.toordinal() + 1),
-                                               cal.holidays)
+        last_system_day = add_workdays(placed.start, release.system_days, cal.holidays)
+        first_acceptance = workday_on_or_after(last_system_day + timedelta(days=1), cal.holidays)
         lines.append(f"- Please run your acceptance test from {short(first_acceptance)} and accept it by "
                      f"{short(placed.end)}.")
     lines += ["", "Questions: the release manager for your account answers them.", "", "Release management"]

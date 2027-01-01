@@ -206,7 +206,10 @@ function endTour() {
 }
 
 $("plan").addEventListener("click", planAgain);
-$("late").addEventListener("change", showBooked);
+$("late").addEventListener("change", () => {
+  endTour();
+  showBooked();
+});
 $("tour").addEventListener("click", async () => {
   $("late").value = "2";
   await showBooked();
