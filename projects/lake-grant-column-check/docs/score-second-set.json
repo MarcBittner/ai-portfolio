@@ -1,0 +1,8 @@
+{
+ "seed": 2027,
+ "faults": 64,
+ "found": 64,
+ "clean": 32,
+ "stopped": 0,
+ "missed": []
+}

@@ -1,0 +1,6 @@
+{
+ "a-name": "Grant the table by its name",
+ "b-tag": "Grant all tagged maintenance",
+ "c-tag-internal": "Grant tagged maintenance AND internal",
+ "d-second-table": "Share a copy without 3 columns"
+}

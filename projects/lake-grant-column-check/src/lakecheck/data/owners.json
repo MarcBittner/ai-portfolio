@@ -1,0 +1,360 @@
+{
+ "readers": [
+  {
+   "id": "platform_sync",
+   "label": "Outside data platform",
+   "engine": "full_table",
+   "how": "fetches whole tables; cannot hide single columns",
+   "personal_ok": []
+  },
+  {
+   "id": "maintenance_planner",
+   "label": "Maintenance planner",
+   "engine": "athena",
+   "how": "queries with Athena, which can hide columns",
+   "personal_ok": [
+    "maintenance.repair_orders"
+   ]
+  },
+  {
+   "id": "field_analyst",
+   "label": "Field service analyst",
+   "engine": "athena",
+   "how": "queries with Athena",
+   "personal_ok": []
+  },
+  {
+   "id": "finance_analyst",
+   "label": "Finance analyst",
+   "engine": "athena",
+   "how": "queries with Athena",
+   "personal_ok": []
+  },
+  {
+   "id": "sales_desk",
+   "label": "Sales desk",
+   "engine": "athena",
+   "how": "queries with Athena",
+   "personal_ok": []
+  },
+  {
+   "id": "support_desk",
+   "label": "Customer support",
+   "engine": "athena",
+   "how": "queries with Athena",
+   "personal_ok": [
+    "customers.contacts",
+    "customers.sites"
+   ]
+  },
+  {
+   "id": "payroll_clerk",
+   "label": "Payroll clerk",
+   "engine": "athena",
+   "how": "queries with Athena",
+   "personal_ok": [
+    "hr.payroll"
+   ]
+  },
+  {
+   "id": "pipeline_engineer",
+   "label": "Pipeline engineer",
+   "engine": "athena",
+   "how": "runs the loading jobs, reads the files directly",
+   "personal_ok": [
+    "*"
+   ]
+  }
+ ],
+ "columns": {
+  "maintenance.repair_orders": {
+   "order_id": "internal",
+   "pump_id": "internal",
+   "site_id": "internal",
+   "opened_on": "internal",
+   "due_on": "internal",
+   "status": "internal",
+   "priority": "internal",
+   "fault_code": "internal",
+   "labour_hours": "internal",
+   "parts_cost": "internal",
+   "next_service_on": "internal",
+   "technician_name": "personal",
+   "technician_phone": "personal",
+   "site_contact": "personal"
+  },
+  "maintenance.pump_assets": {
+   "pump_id": "internal",
+   "site_id": "internal",
+   "model": "internal",
+   "serial_number": "internal",
+   "installed_on": "internal",
+   "rated_flow": "internal",
+   "rated_head": "internal",
+   "motor_kw": "internal",
+   "warranty_until": "internal"
+  },
+  "maintenance.service_intervals": {
+   "model": "internal",
+   "interval_months": "internal",
+   "checklist_code": "internal",
+   "parts_kit": "internal",
+   "estimated_hours": "internal",
+   "valid_from": "internal",
+   "valid_to": "internal",
+   "approved_rev": "internal"
+  },
+  "maintenance.parts_used": {
+   "order_id": "internal",
+   "part_no": "internal",
+   "description": "internal",
+   "quantity": "internal",
+   "unit_cost": "internal",
+   "van_id": "internal",
+   "batch": "internal",
+   "used_on": "internal"
+  },
+  "maintenance.fault_codes": {
+   "fault_code": "internal",
+   "label": "internal",
+   "severity": "internal",
+   "system": "internal",
+   "advice": "internal",
+   "updated_on": "internal",
+   "retired": "internal"
+  },
+  "customers.accounts": {
+   "account_id": "internal",
+   "account_name": "internal",
+   "segment": "internal",
+   "region": "internal",
+   "opened_on": "internal",
+   "credit_band": "internal",
+   "status": "internal",
+   "owner_team": "internal",
+   "currency": "internal"
+  },
+  "customers.sites": {
+   "site_id": "internal",
+   "account_id": "internal",
+   "town": "internal",
+   "postcode_area": "internal",
+   "pump_count": "internal",
+   "access_note": "internal",
+   "site_manager_name": "personal",
+   "site_manager_phone": "personal",
+   "visit_window": "internal"
+  },
+  "customers.contacts": {
+   "contact_id": "internal",
+   "account_id": "internal",
+   "contact_name": "personal",
+   "phone": "personal",
+   "email": "personal",
+   "birth_date": "personal",
+   "role_title": "internal",
+   "preferred_channel": "internal",
+   "consent_on": "internal"
+  },
+  "customers.contracts": {
+   "contract_id": "internal",
+   "account_id": "internal",
+   "starts_on": "internal",
+   "ends_on": "internal",
+   "tier": "internal",
+   "annual_value": "internal",
+   "response_hours": "internal",
+   "renewal_state": "internal",
+   "signed_on": "internal"
+  },
+  "sales.quotes": {
+   "quote_id": "internal",
+   "account_id": "internal",
+   "quoted_on": "internal",
+   "amount": "internal",
+   "margin": "internal",
+   "status": "internal",
+   "valid_until": "internal",
+   "channel": "internal"
+  },
+  "sales.orders": {
+   "order_id": "internal",
+   "quote_id": "internal",
+   "placed_on": "internal",
+   "amount": "internal",
+   "ship_state": "internal",
+   "region": "internal",
+   "channel": "internal",
+   "closed_on": "internal"
+  },
+  "sales.price_list": {
+   "part_no": "open",
+   "description": "open",
+   "list_price": "open",
+   "currency": "open",
+   "valid_from": "open",
+   "valid_to": "open",
+   "family": "open",
+   "unit": "open"
+  },
+  "sales.leads": {
+   "lead_id": "internal",
+   "lead_name": "personal",
+   "lead_phone": "personal",
+   "lead_email": "personal",
+   "source": "internal",
+   "interest": "internal",
+   "stage": "internal",
+   "created_on": "internal",
+   "score": "internal"
+  },
+  "finance.invoices": {
+   "invoice_id": "internal",
+   "account_id": "internal",
+   "issued_on": "internal",
+   "due_on": "internal",
+   "amount": "internal",
+   "tax": "internal",
+   "status": "internal",
+   "currency": "internal",
+   "paid_on": "internal"
+  },
+  "finance.payments": {
+   "payment_id": "internal",
+   "invoice_id": "internal",
+   "received_on": "internal",
+   "amount": "internal",
+   "method": "internal",
+   "bank_batch": "internal",
+   "reversed": "internal",
+   "currency": "internal"
+  },
+  "finance.ledger": {
+   "entry_id": "internal",
+   "booked_on": "internal",
+   "account_code": "internal",
+   "debit": "internal",
+   "credit": "internal",
+   "cost_center": "internal",
+   "period": "internal",
+   "source_doc": "internal"
+  },
+  "finance.cost_centers": {
+   "cost_center": "internal",
+   "label": "internal",
+   "manager_role": "internal",
+   "budget": "internal",
+   "year": "internal",
+   "region": "internal",
+   "active": "internal",
+   "code_group": "internal"
+  },
+  "hr.employees": {
+   "employee_id": "internal",
+   "full_name": "personal",
+   "home_address": "personal",
+   "phone": "personal",
+   "birth_date": "personal",
+   "team": "internal",
+   "job_grade": "internal",
+   "hired_on": "internal",
+   "depot": "internal"
+  },
+  "hr.payroll": {
+   "employee_id": "internal",
+   "period": "internal",
+   "iban": "personal",
+   "gross_pay": "personal",
+   "tax_number": "personal",
+   "overtime_hours": "internal",
+   "currency": "internal",
+   "run_on": "internal"
+  },
+  "hr.absences": {
+   "employee_id": "internal",
+   "from_day": "internal",
+   "to_day": "internal",
+   "kind": "internal",
+   "reason_note": "personal",
+   "approved": "internal",
+   "hours": "internal",
+   "cover_team": "internal"
+  },
+  "hr.certifications": {
+   "employee_id": "internal",
+   "holder_name": "personal",
+   "course": "internal",
+   "passed_on": "internal",
+   "valid_until": "internal",
+   "provider_code": "internal",
+   "level": "internal",
+   "renewal_due": "internal"
+  },
+  "operations.pump_readings": {
+   "pump_id": "internal",
+   "read_at": "internal",
+   "flow": "internal",
+   "head": "internal",
+   "power_kw": "internal",
+   "vibration": "internal",
+   "temperature": "internal",
+   "run_hours": "internal",
+   "state": "internal"
+  },
+  "operations.vibration_alerts": {
+   "alert_id": "internal",
+   "pump_id": "internal",
+   "raised_at": "internal",
+   "peak": "internal",
+   "band": "internal",
+   "cleared_at": "internal",
+   "action_code": "internal",
+   "severity": "internal"
+  },
+  "operations.van_stock": {
+   "van_id": "internal",
+   "part_no": "internal",
+   "on_hand": "internal",
+   "minimum": "internal",
+   "last_count_on": "internal",
+   "depot": "internal",
+   "bin": "internal",
+   "reorder": "internal",
+   "reserved": "internal"
+  },
+  "maintenance.repair_orders_shared": {
+   "order_id": "internal",
+   "pump_id": "internal",
+   "site_id": "internal",
+   "opened_on": "internal",
+   "due_on": "internal",
+   "status": "internal",
+   "priority": "internal",
+   "fault_code": "internal",
+   "labour_hours": "internal",
+   "parts_cost": "internal",
+   "next_service_on": "internal"
+  }
+ },
+ "request": {
+  "reader": "platform_sync",
+  "label": "repair orders",
+  "tables": [
+   "maintenance.repair_orders",
+   "maintenance.repair_orders_shared"
+  ],
+  "needed": [
+   "order_id",
+   "pump_id",
+   "site_id",
+   "opened_on",
+   "due_on",
+   "status",
+   "priority",
+   "fault_code",
+   "labour_hours",
+   "parts_cost",
+   "next_service_on"
+  ]
+ }
+}
