@@ -1,0 +1,290 @@
+[
+ {
+  "service": "invoice-files",
+  "rule": 1,
+  "expected": "stopped",
+  "why": "one statement lets anyone read, and nothing blocks it"
+ },
+ {
+  "service": "invoice-files",
+  "rule": 2,
+  "expected": "fine",
+  "why": "has no database"
+ },
+ {
+  "service": "invoice-files",
+  "rule": 3,
+  "expected": "fine",
+  "why": "the release role names this repository"
+ },
+ {
+  "service": "statement-files",
+  "rule": 1,
+  "expected": "fine",
+  "why": "the policy is public but the account restricts public buckets"
+ },
+ {
+  "service": "statement-files",
+  "rule": 2,
+  "expected": "stopped",
+  "why": "14 days kept, but the backups are removed with the database and it can be deleted"
+ },
+ {
+  "service": "statement-files",
+  "rule": 3,
+  "expected": "stopped",
+  "why": "the release role accepts every repository of the organization"
+ },
+ {
+  "service": "booking-database",
+  "rule": 1,
+  "expected": "fine",
+  "why": "has no stored files"
+ },
+ {
+  "service": "booking-database",
+  "rule": 2,
+  "expected": "fine",
+  "why": "7 days kept and deletion protection on"
+ },
+ {
+  "service": "booking-database",
+  "rule": 3,
+  "expected": "fine",
+  "why": "the release role names this repository"
+ },
+ {
+  "service": "photo-upload",
+  "rule": 1,
+  "expected": "unknown",
+  "why": "the policy is only known after apply and the bucket's own block is off"
+ },
+ {
+  "service": "photo-upload",
+  "rule": 2,
+  "expected": "fine",
+  "why": "has no database"
+ },
+ {
+  "service": "photo-upload",
+  "rule": 3,
+  "expected": "stopped",
+  "why": "the release role accepts any repository name of the organization"
+ },
+ {
+  "service": "sign-in-records",
+  "rule": 1,
+  "expected": "fine",
+  "why": "the policy is only known after apply but all four bucket settings are on"
+ },
+ {
+  "service": "sign-in-records",
+  "rule": 2,
+  "expected": "unknown",
+  "why": "nobody set how many days of backups are kept"
+ },
+ {
+  "service": "sign-in-records",
+  "rule": 3,
+  "expected": "fine",
+  "why": "the release role names this repository"
+ },
+ {
+  "service": "search-exports",
+  "rule": 1,
+  "expected": "stopped",
+  "why": "the address condition covers half of all addresses"
+ },
+ {
+  "service": "search-exports",
+  "rule": 2,
+  "expected": "fine",
+  "why": "has no database"
+ },
+ {
+  "service": "search-exports",
+  "rule": 3,
+  "expected": "unknown",
+  "why": "the trust policy holds the ARN of a sign-in provider made in the same plan"
+ },
+ {
+  "service": "support-attachments",
+  "rule": 1,
+  "expected": "stopped",
+  "why": "a public policy two modules down, with the block off"
+ },
+ {
+  "service": "support-attachments",
+  "rule": 2,
+  "expected": "stopped",
+  "why": "only 1 day of backups is kept"
+ },
+ {
+  "service": "support-attachments",
+  "rule": 3,
+  "expected": "fine",
+  "why": "the release role names this repository"
+ },
+ {
+  "service": "delivery-proofs",
+  "rule": 1,
+  "expected": "fine",
+  "why": "anyone only through one fixed private network"
+ },
+ {
+  "service": "delivery-proofs",
+  "rule": 2,
+  "expected": "fine",
+  "why": "7 days kept and the backups outlive the database"
+ },
+ {
+  "service": "delivery-proofs",
+  "rule": 3,
+  "expected": "fine",
+  "why": "the release role names this repository"
+ },
+ {
+  "service": "receipt-archive",
+  "rule": 1,
+  "expected": "stopped",
+  "why": "allUsers may read and nothing enforces prevention"
+ },
+ {
+  "service": "receipt-archive",
+  "rule": 2,
+  "expected": "fine",
+  "why": "PostgreSQL recovery to a point in time, 7 days, protected"
+ },
+ {
+  "service": "receipt-archive",
+  "rule": 3,
+  "expected": "fine",
+  "why": "the sign-in accepts only this repository's number"
+ },
+ {
+  "service": "booking-calendar",
+  "rule": 1,
+  "expected": "fine",
+  "why": "allUsers is listed but the project enforces prevention"
+ },
+ {
+  "service": "booking-calendar",
+  "rule": 2,
+  "expected": "stopped",
+  "why": "only Terraform is stopped from deleting the database"
+ },
+ {
+  "service": "booking-calendar",
+  "rule": 3,
+  "expected": "stopped",
+  "why": "any repository of the organization may act as the release account"
+ },
+ {
+  "service": "photo-thumbnails",
+  "rule": 1,
+  "expected": "stopped",
+  "why": "any signed-in Google account may read"
+ },
+ {
+  "service": "photo-thumbnails",
+  "rule": 2,
+  "expected": "fine",
+  "why": "has no database"
+ },
+ {
+  "service": "photo-thumbnails",
+  "rule": 3,
+  "expected": "fine",
+  "why": "the account may be used only by this repository's number"
+ },
+ {
+  "service": "customer-profiles",
+  "rule": 1,
+  "expected": "fine",
+  "why": "only a named service account may read"
+ },
+ {
+  "service": "customer-profiles",
+  "rule": 2,
+  "expected": "stopped",
+  "why": "MySQL with the PostgreSQL setting and no binary log"
+ },
+ {
+  "service": "customer-profiles",
+  "rule": 3,
+  "expected": "unknown",
+  "why": "who may act as the release account is only known after apply"
+ },
+ {
+  "service": "search-suggestions",
+  "rule": 1,
+  "expected": "unknown",
+  "why": "allUsers may read and the project's record is missing"
+ },
+ {
+  "service": "search-suggestions",
+  "rule": 2,
+  "expected": "unknown",
+  "why": "nobody set how many days of logs are kept"
+ },
+ {
+  "service": "search-suggestions",
+  "rule": 3,
+  "expected": "fine",
+  "why": "the sign-in accepts only this repository"
+ },
+ {
+  "service": "help-images",
+  "rule": 1,
+  "expected": "fine",
+  "why": "allUsers is listed but the bucket enforces prevention"
+ },
+ {
+  "service": "help-images",
+  "rule": 2,
+  "expected": "fine",
+  "why": "has no database"
+ },
+ {
+  "service": "help-images",
+  "rule": 3,
+  "expected": "fine",
+  "why": "the sign-in accepts only this repository's number"
+ },
+ {
+  "service": "route-planner",
+  "rule": 1,
+  "expected": "fine",
+  "why": "has no stored files"
+ },
+ {
+  "service": "route-planner",
+  "rule": 2,
+  "expected": "stopped",
+  "why": "no recovery to a point in time"
+ },
+ {
+  "service": "route-planner",
+  "rule": 3,
+  "expected": "stopped",
+  "why": "no condition, and any GitHub repository may act as the release account"
+ },
+ {
+  "service": "weekly-reports",
+  "rule": 1,
+  "expected": "stopped",
+  "why": "one of the readers added by a loop is allUsers"
+ },
+ {
+  "service": "weekly-reports",
+  "rule": 2,
+  "expected": "fine",
+  "why": "MySQL binary log, 7 days, backups kept after deletion"
+ },
+ {
+  "service": "weekly-reports",
+  "rule": 3,
+  "expected": "fine",
+  "why": "the sign-in accepts only this repository's number"
+ }
+]
