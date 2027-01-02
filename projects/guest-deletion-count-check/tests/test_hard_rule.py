@@ -45,6 +45,15 @@ def test_places_the_catalog_does_not_know():
     assert {m["column"] for m in got.missing} == {"service.guest_notes.note", "reporting.show_followups.contact_email"}
 
 
+def test_the_list_stops_her_line_the_next_night():
+    assert engine.run(NORA, "delete").stopped == 1
+    assert engine.run(NORA, "delete", faults={"skip_door"}).stopped == 0
+
+
+def test_the_day_is_made_coarser_only_where_few_orders_share_it():
+    assert [k["level"] for k in engine.run(NORA, "cut").kept] == ["day", "month"]
+
+
 def test_open_refund_stays_locked_and_in_no_report():
     got = engine.run("R-2027-013", "cut")
     rows = got.wh.rows("select order_no, reason, look_again from privacy.locked_open_refunds")
@@ -58,7 +67,7 @@ def test_a_kept_sale_joins_to_five_orders_or_more(request_no):
     kept = got.wh.rows("select show_id, price_type, tickets, bought_period from privacy.untied_sales")
     assert kept
     original = got.original_file
-    period = {"day": lambda d: d.strftime("%Y-%m-%d"), "week": lambda d: "week %d-%02d" % d.isocalendar()[:2],
+    period = {"day": lambda d: d.strftime("%Y-%m-%d"), "week": lambda d: f"week {d.isocalendar().year}-{d.isocalendar().week:02d}",
               "month": lambda d: d.strftime("%Y-%m"), "any": lambda d: ""}
     for row in kept:
         values = dict(zip(("show_id", "price_type", "tickets", "bought_period"), row))
@@ -67,10 +76,9 @@ def test_a_kept_sale_joins_to_five_orders_or_more(request_no):
             for subset in itertools.combinations(columns, size):
                 orders = set()
                 for line in original:
-                    have = dict(line, tickets=line["tickets"])
                     periods = {f(line["bought_at"]) for f in period.values()}
-                    ok = all(values[c] in periods if c == "bought_period" else have[c] == values[c] for c in subset)
-                    if ok and (values["tickets"] > 1 or True):
+                    ok = all(values[c] in periods if c == "bought_period" else line[c] == values[c] for c in subset)
+                    if ok and line["status"] != "refunded":
                         orders.add(line["order_no"])
                 assert len(orders) >= 5, (subset, values)
     columns = [r[0] for r in got.wh.rows(

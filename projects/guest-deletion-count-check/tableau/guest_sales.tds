@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Data source of the "Guest sales by show" report. The app reads the column list below. -->
+<datasource formatted-name='Guest sales by show' inline='true' version='18.1'>
+  <connection class='federated'>
+    <relation name='gold_guest_sales' table='[gold].[gold_guest_sales]' type='table' />
+  </connection>
+  <column datatype='string' name='[row_key]' role='dimension' type='nominal' />
+  <column datatype='string' name='[show_id]' role='dimension' type='nominal' />
+  <column datatype='date' name='[show_day]' role='dimension' type='ordinal' />
+  <column datatype='string' name='[hall]' role='dimension' type='nominal' />
+  <column datatype='string' name='[price_type]' role='dimension' type='nominal' />
+  <column datatype='integer' name='[tickets]' role='measure' type='quantitative' />
+  <column datatype='string' name='[status]' role='dimension' type='nominal' />
+  <column datatype='string' name='[guest_name]' role='dimension' type='nominal' />
+  <column datatype='string' name='[guest_email]' role='dimension' type='nominal' />
+  <extract enabled='true' />
+</datasource>

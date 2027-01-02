@@ -1,0 +1,134 @@
+version: 2
+models:
+  - name: bronze_ticket_lines
+    description: "Nightly copy of the ticket shop's file."
+    meta: {owner: data engineering}
+    columns:
+      - name: line_id
+        description: "One line."
+        data_tests: [not_null, unique]
+      - name: order_no
+        description: "The ticket shop's order number. It leads back to a guest."
+        meta: {personal_data: true}
+      - name: guest_no
+        description: "The ticket shop's guest number."
+        meta: {personal_data: true}
+      - name: name
+        description: "Name as typed at purchase."
+        meta: {personal_data: true}
+      - name: email
+        description: "Email as typed at purchase."
+        meta: {personal_data: true}
+      - name: phone
+        description: "Phone, if given."
+        meta: {personal_data: true}
+      - name: show_id
+        description: "The show."
+      - name: seat
+        description: "Seat. With the order it leads back to a guest."
+        meta: {personal_data: true}
+      - name: price_type
+        description: "full, reduced or free."
+      - name: tickets
+        description: "Number of tickets on the line."
+      - name: bought_at
+        description: "Minute of purchase."
+      - name: status
+        description: "ok, refunded or refund_open."
+  - name: silver_ticket_sales
+    description: "Cleaned sales."
+    meta: {owner: data engineering}
+    columns:
+      - name: line_id
+        description: "One line."
+      - name: order_no
+        description: "Order number."
+        meta: {personal_data: true}
+      - name: guest_no
+        description: "Guest number."
+        meta: {personal_data: true}
+      - name: guest_name
+        description: "Name."
+        meta: {personal_data: true}
+      - name: guest_email
+        description: "Email in lower case."
+        meta: {personal_data: true}
+      - name: phone
+        description: "Phone."
+        meta: {personal_data: true}
+      - name: show_id
+        description: "The show."
+        data_tests:
+          - relationships: {arguments: {to: "source('landing', 'shows')", field: show_id}}
+      - name: seat
+        description: "Seat. With the order it leads back to a guest."
+        meta: {personal_data: true}
+      - name: price_type
+        description: "full, reduced or free."
+      - name: tickets
+        description: "Number of tickets on the line."
+      - name: status
+        description: "ok, refunded or refund_open."
+  - name: silver_guests
+    description: "One row per guest number."
+    meta: {owner: analytics}
+    columns:
+      - name: guest_no
+        description: "Guest number."
+        meta: {personal_data: true}
+      - name: guest_name
+        description: "Name."
+        meta: {personal_data: true}
+      - name: guest_email
+        description: "Email."
+        meta: {personal_data: true}
+      - name: phone
+        description: "Phone."
+        meta: {personal_data: true}
+      - name: orders
+        description: "Number of orders."
+  - name: gold_tickets_sold
+    description: "Tickets sold per show: paid tickets, without refunded and free ones, counted on the day of the show."
+    meta: {owner: analytics}
+    columns:
+      - name: show_id
+        description: "The show."
+        data_tests: [not_null, unique]
+      - name: show_day
+        description: "Day of the show."
+      - name: hall
+        description: "Hall."
+      - name: tickets_sold
+        description: "The agreed number."
+  - name: gold_returning_guests
+    description: "Guests per month who had come before."
+    meta: {owner: analytics}
+    columns:
+      - name: month
+        description: "Month of the show."
+      - name: returning_guests
+        description: "Count."
+  - name: gold_guest_sales
+    description: "Sales lines with the guest, for the Tableau report."
+    meta: {owner: analytics}
+    columns:
+      - name: row_key
+        description: "One line."
+      - name: show_id
+        description: "The show."
+      - name: show_day
+        description: "Day of the show."
+      - name: hall
+        description: "Hall."
+      - name: price_type
+        description: "Price type."
+      - name: tickets
+        description: "Tickets."
+      - name: status
+        description: "Status."
+      - name: guest_name
+        description: "Name."
+        meta: {personal_data: true}
+      - name: guest_email
+        description: "Email."
+        meta: {personal_data: true}

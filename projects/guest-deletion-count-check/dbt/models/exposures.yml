@@ -1,0 +1,18 @@
+version: 2
+exposures:
+  - name: guest_sales_by_show
+    label: Guest sales by show (Tableau)
+    type: dashboard
+    description: "Who bought for which show. Reads an extract, a copy of its own."
+    owner: {name: Analytics, email: analytics@example.com}
+    depends_on: ["ref('gold_guest_sales')"]
+  - name: tickets_sold_by_show
+    type: dashboard
+    description: "Tickets sold for each show."
+    owner: {name: Analytics, email: analytics@example.com}
+    depends_on: ["ref('gold_tickets_sold')"]
+  - name: returning_guests_by_month
+    type: dashboard
+    description: "Returning guests for each month."
+    owner: {name: Analytics, email: analytics@example.com}
+    depends_on: ["ref('gold_returning_guests')"]

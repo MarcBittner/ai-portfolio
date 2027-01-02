@@ -15,5 +15,4 @@ def test_outcome_written_by_hand(request_no, choice):
     assert got.wrong_person == []
     assert got.falls == (want["falls"] if choice == "delete" else {})
     if want["status"] in ("done", "person_part"):
-        assert got.found_places == ([] if choice != "code" or not want["code_findable"] else got.found_places)
         assert bool(got.found_places) == (choice == "code" and want["code_findable"])

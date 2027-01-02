@@ -1,0 +1,125 @@
+version: 2
+sources:
+  - name: landing
+    tables:
+      - name: ticket_shop_file
+        description: "The ticket shop's file as it arrives."
+        meta: {owner: data engineering}
+        columns:
+          - name: line_id
+            description: "One line of the file."
+          - name: order_no
+            description: "The ticket shop's order number. It leads back to a guest."
+            meta: {personal_data: true}
+          - name: guest_no
+            description: "The ticket shop's guest number."
+            meta: {personal_data: true}
+          - name: name
+            description: "Name as typed at purchase."
+            meta: {personal_data: true}
+          - name: email
+            description: "Email as typed at purchase."
+            meta: {personal_data: true}
+          - name: phone
+            description: "Phone, if given."
+            meta: {personal_data: true}
+          - name: show_id
+            description: "The show."
+          - name: seat
+            description: "Seat. With the order it leads back to a guest."
+            meta: {personal_data: true}
+          - name: price_type
+            description: "full, reduced or free."
+          - name: tickets
+            description: "Number of tickets on the line."
+          - name: bought_at
+            description: "Minute of purchase."
+          - name: status
+            description: "ok, refunded or refund_open."
+      - name: shows
+        description: "Shows in the two halls."
+        meta: {owner: programming}
+        columns:
+          - name: show_id
+            description: "The show."
+          - name: show_day
+            description: "Day of the show."
+          - name: hall
+            description: "North Hall or South Hall."
+          - name: kind
+            description: "film or live game."
+  - name: service
+    tables:
+      - name: guest_notes
+        description: "Notes written by guest services."
+        meta: {owner: guest services}
+        columns:
+          - name: note_id
+            description: "The note."
+          - name: written_on
+            description: "Day written."
+          - name: note
+            description: "What the guest said or asked."
+  - name: reporting
+    tables:
+      - name: show_followups
+        description: "Things to follow up after a show."
+        meta: {owner: reporting}
+        columns:
+          - name: followup_id
+            description: "The task."
+          - name: show_id
+            description: "The show."
+          - name: follow_up
+            description: "What is to be done."
+  - name: privacy
+    tables:
+      - name: deletion_list
+        description: "Finished requests as keyed hashes. Used only to stop a guest's old lines at the door."
+        meta: {owner: privacy}
+        columns:
+          - name: request_no
+            description: "The request."
+          - name: key_hash
+            description: "Keyed hash of one identifier."
+          - name: requested_on
+            description: "Day received."
+          - name: choice
+            description: "What was done to the sales rows."
+      - name: untied_sales
+        description: "Sales kept with no tie to a guest."
+        meta: {owner: privacy}
+        columns:
+          - name: show_id
+            description: "The show."
+          - name: price_type
+            description: "full or reduced."
+          - name: tickets
+            description: "Number of tickets."
+          - name: bought_period
+            description: "Day of purchase, made coarser where few orders share it."
+      - name: locked_open_refunds
+        description: "Rows kept only to finish an open refund. Read by no report."
+        meta: {owner: finance}
+        columns:
+          - name: request_no
+            description: "The request."
+          - name: order_no
+            description: "Order to refund."
+            meta: {personal_data: true}
+          - name: show_id
+            description: "The show."
+          - name: price_type
+            description: "Price type."
+          - name: tickets
+            description: "Tickets."
+          - name: name
+            description: "Name for the refund."
+            meta: {personal_data: true}
+          - name: email
+            description: "Email for the refund."
+            meta: {personal_data: true}
+          - name: reason
+            description: "Why it stays."
+          - name: look_again
+            description: "Day it is looked at again."
