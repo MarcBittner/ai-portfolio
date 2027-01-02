@@ -1,0 +1,200 @@
+[
+ {
+  "Name": "inventory-count",
+  "Description": "Inventory count",
+  "ScheduleExpression": "cron(15 20 ? * MON-FRI *)",
+  "ScheduleExpressionTimezone": "America/New_York",
+  "State": "ENABLED",
+  "Target": {
+   "Arn": "arn:aws:scheduler:::aws-sdk:transfer:startFileTransfer",
+   "Input": "{\"ConnectorId\": \"c-00000000000000002\", \"SendFilePaths\": [\"/example-reports/inventory-count.csv\"]}"
+  }
+ },
+ {
+  "Name": "order-summary",
+  "Description": "Order summary",
+  "ScheduleExpression": "cron(0 18 ? * FRI *)",
+  "ScheduleExpressionTimezone": "America/New_York",
+  "State": "ENABLED",
+  "Target": {
+   "Arn": "arn:aws:scheduler:::aws-sdk:transfer:startFileTransfer",
+   "Input": "{\"ConnectorId\": \"c-00000000000000002\", \"SendFilePaths\": [\"/example-reports/order-summary.csv\"]}"
+  }
+ },
+ {
+  "Name": "shipment-list",
+  "Description": "Shipment list",
+  "ScheduleExpression": "cron(0 15,21 * * ? *)",
+  "ScheduleExpressionTimezone": "America/New_York",
+  "State": "ENABLED",
+  "Target": {
+   "Arn": "arn:aws:scheduler:::aws-sdk:transfer:startFileTransfer",
+   "Input": "{\"ConnectorId\": \"c-00000000000000001\", \"SendFilePaths\": [\"/example-reports/shipment-list.csv\"]}"
+  }
+ },
+ {
+  "Name": "returns-file",
+  "Description": "Returns file",
+  "ScheduleExpression": "cron(30 22 * * ? *)",
+  "ScheduleExpressionTimezone": "America/New_York",
+  "State": "ENABLED",
+  "Target": {
+   "Arn": "arn:aws:scheduler:::aws-sdk:transfer:startFileTransfer",
+   "Input": "{\"ConnectorId\": \"c-00000000000000001\", \"SendFilePaths\": [\"/example-reports/returns-file.csv\"]}"
+  }
+ },
+ {
+  "Name": "label-stock",
+  "Description": "Label stock report",
+  "ScheduleExpression": "cron(15 19 * * ? *)",
+  "ScheduleExpressionTimezone": "America/New_York",
+  "State": "ENABLED",
+  "Target": {
+   "Arn": "arn:aws:scheduler:::aws-sdk:transfer:startFileTransfer",
+   "Input": "{\"ConnectorId\": \"c-00000000000000001\", \"SendFilePaths\": [\"/example-reports/label-stock-report.csv\"]}"
+  }
+ },
+ {
+  "Name": "stock-movement",
+  "Description": "Stock movement",
+  "ScheduleExpression": "cron(0 7,19 * * ? *)",
+  "ScheduleExpressionTimezone": "America/New_York",
+  "State": "ENABLED",
+  "Target": {
+   "Arn": "arn:aws:scheduler:::aws-sdk:transfer:startFileTransfer",
+   "Input": "{\"ConnectorId\": \"c-00000000000000003\", \"SendFilePaths\": [\"/example-reports/stock-movement.csv\"]}"
+  }
+ },
+ {
+  "Name": "temperature-log",
+  "Description": "Temperature log summary",
+  "ScheduleExpression": "cron(50 23 * * ? *)",
+  "ScheduleExpressionTimezone": "America/New_York",
+  "State": "ENABLED",
+  "Target": {
+   "Arn": "arn:aws:scheduler:::aws-sdk:transfer:startFileTransfer",
+   "Input": "{\"ConnectorId\": \"c-00000000000000003\", \"SendFilePaths\": [\"/example-reports/temperature-log-summary.csv\"]}"
+  }
+ },
+ {
+  "Name": "price-list",
+  "Description": "Price list",
+  "ScheduleExpression": "cron(30 17 ? * MON-FRI *)",
+  "ScheduleExpressionTimezone": "America/New_York",
+  "State": "ENABLED",
+  "Target": {
+   "Arn": "arn:aws:scheduler:::aws-sdk:transfer:startFileTransfer",
+   "Input": "{\"ConnectorId\": \"c-00000000000000004\", \"SendFilePaths\": [\"/example-reports/price-list.csv\"]}"
+  }
+ },
+ {
+  "Name": "order-confirmations",
+  "Description": "Order confirmations",
+  "ScheduleExpression": "cron(45 19 * * ? *)",
+  "ScheduleExpressionTimezone": "America/New_York",
+  "State": "ENABLED",
+  "Target": {
+   "Arn": "arn:aws:scheduler:::aws-sdk:transfer:startFileTransfer",
+   "Input": "{\"ConnectorId\": \"c-00000000000000004\", \"SendFilePaths\": [\"/example-reports/order-confirmations.csv\"]}"
+  }
+ },
+ {
+  "Name": "sales-totals",
+  "Description": "Daily sales totals",
+  "ScheduleExpression": "cron(45 21 * * ? *)",
+  "ScheduleExpressionTimezone": "America/New_York",
+  "State": "ENABLED",
+  "Target": {
+   "Arn": "arn:aws:scheduler:::aws-sdk:transfer:startFileTransfer",
+   "Input": "{\"ConnectorId\": \"c-00000000000000004\", \"SendFilePaths\": [\"/example-reports/daily-sales-totals.csv\"]}"
+  }
+ },
+ {
+  "Name": "supply-forecast",
+  "Description": "Supply forecast",
+  "ScheduleExpression": "cron(30 21 ? * FRI *)",
+  "ScheduleExpressionTimezone": "America/New_York",
+  "State": "ENABLED",
+  "Target": {
+   "Arn": "arn:aws:scheduler:::aws-sdk:transfer:startFileTransfer",
+   "Input": "{\"ConnectorId\": \"c-00000000000000005\", \"SendFilePaths\": [\"/example-reports/supply-forecast.csv\"]}"
+  }
+ },
+ {
+  "Name": "lot-list",
+  "Description": "Lot list",
+  "ScheduleExpression": "cron(30 19 ? * MON *)",
+  "ScheduleExpressionTimezone": "America/New_York",
+  "State": "ENABLED",
+  "Target": {
+   "Arn": "arn:aws:scheduler:::aws-sdk:transfer:startFileTransfer",
+   "Input": "{\"ConnectorId\": \"c-00000000000000005\", \"SendFilePaths\": [\"/example-reports/lot-list.csv\"]}"
+  }
+ },
+ {
+  "Name": "batch-register-east",
+  "Description": "Batch register, east site",
+  "ScheduleExpression": "cron(30 2 ? * SUN *)",
+  "ScheduleExpressionTimezone": "America/New_York",
+  "State": "ENABLED",
+  "Target": {
+   "Arn": "arn:aws:scheduler:::aws-sdk:transfer:startFileTransfer",
+   "Input": "{\"ConnectorId\": \"c-00000000000000006\", \"SendFilePaths\": [\"/example-reports/batch-register-east-site.csv\"]}"
+  }
+ },
+ {
+  "Name": "batch-register-west",
+  "Description": "Batch register, west site",
+  "ScheduleExpression": "cron(30 2 ? * SUN *)",
+  "ScheduleExpressionTimezone": "America/Phoenix",
+  "State": "ENABLED",
+  "Target": {
+   "Arn": "arn:aws:scheduler:::aws-sdk:transfer:startFileTransfer",
+   "Input": "{\"ConnectorId\": \"c-00000000000000006\", \"SendFilePaths\": [\"/example-reports/batch-register-west-site.csv\"]}"
+  }
+ },
+ {
+  "Name": "cycle-count",
+  "Description": "Cycle count",
+  "ScheduleExpression": "cron(45 20 ? * TUE *)",
+  "ScheduleExpressionTimezone": "America/New_York",
+  "State": "ENABLED",
+  "Target": {
+   "Arn": "arn:aws:scheduler:::aws-sdk:transfer:startFileTransfer",
+   "Input": "{\"ConnectorId\": \"c-00000000000000007\", \"SendFilePaths\": [\"/example-reports/cycle-count.csv\"]}"
+  }
+ },
+ {
+  "Name": "quarterly-quality",
+  "Description": "Quarterly quality summary",
+  "ScheduleExpression": "cron(0 21 12 1,4,7,10 ? *)",
+  "ScheduleExpressionTimezone": "America/New_York",
+  "State": "ENABLED",
+  "Target": {
+   "Arn": "arn:aws:scheduler:::aws-sdk:transfer:startFileTransfer",
+   "Input": "{\"ConnectorId\": \"c-00000000000000008\", \"SendFilePaths\": [\"/example-reports/quarterly-quality-summary.csv\"]}"
+  }
+ },
+ {
+  "Name": "supply-order",
+  "Description": "Supply order",
+  "ScheduleExpression": "cron(30 18 ? * SAT *)",
+  "ScheduleExpressionTimezone": "America/New_York",
+  "State": "ENABLED",
+  "Target": {
+   "Arn": "arn:aws:scheduler:::aws-sdk:transfer:startFileTransfer",
+   "Input": "{\"ConnectorId\": \"c-00000000000000009\", \"SendFilePaths\": [\"/example-reports/supply-order.csv\"]}"
+  }
+ },
+ {
+  "Name": "monthly-usage",
+  "Description": "Monthly usage totals",
+  "ScheduleExpression": "cron(30 18 1 * ? *)",
+  "ScheduleExpressionTimezone": "America/New_York",
+  "State": "ENABLED",
+  "Target": {
+   "Arn": "arn:aws:scheduler:::aws-sdk:transfer:startFileTransfer",
+   "Input": "{\"ConnectorId\": \"c-00000000000000009\", \"SendFilePaths\": [\"/example-reports/monthly-usage-totals.csv\"]}"
+  }
+ }
+]
