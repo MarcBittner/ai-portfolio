@@ -1,0 +1,17 @@
+{
+  "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/us-east-1/index.csv",
+  "published": "2026-12-18",
+  "region": "us-east-1",
+  "product": "Aurora PostgreSQL, on demand, US dollars",
+  "sizes": [
+    {"name": "db.r8g.large", "processors": 2, "gib": 16, "hour": {"standard": 0.276, "optimized": 0.359}},
+    {"name": "db.r8g.xlarge", "processors": 4, "gib": 32, "hour": {"standard": 0.552, "optimized": 0.718}},
+    {"name": "db.r8g.2xlarge", "processors": 8, "gib": 64, "hour": {"standard": 1.104, "optimized": 1.436}},
+    {"name": "db.r8g.4xlarge", "processors": 16, "gib": 128, "hour": {"standard": 2.208, "optimized": 2.872}},
+    {"name": "db.r8g.8xlarge", "processors": 32, "gib": 256, "hour": {"standard": 4.416, "optimized": 5.744}},
+    {"name": "db.r8g.16xlarge", "processors": 64, "gib": 512, "hour": {"standard": 8.832, "optimized": 11.488}}
+  ],
+  "serverless_unit_hour": {"standard": 0.12, "optimized": 0.16},
+  "storage_gb_month": {"standard": 0.10, "optimized": 0.225},
+  "million_reads_writes": {"standard": 0.20, "optimized": 0.0}
+}

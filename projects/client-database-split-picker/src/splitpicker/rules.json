@@ -1,0 +1,15 @@
+{
+  "note": "The two limits are this made-up firm's own rules. The capacity unit figures for processors are our assumption.",
+  "busiest_hour_processor_limit": 0.60,
+  "memory_limit": 0.75,
+  "servers_per_database": 2,
+  "gib_per_capacity_unit": 2.0,
+  "capacity_units_per_processor": 4,
+  "smallest_capacity": 0.5,
+  "largest_capacity": 256,
+  "work_per_further_database_month": 250,
+  "hours_per_month": 730,
+  "trial_copy_hours": 72,
+  "old_rows_kept_days": 14,
+  "payback_limit_months": 12
+}
