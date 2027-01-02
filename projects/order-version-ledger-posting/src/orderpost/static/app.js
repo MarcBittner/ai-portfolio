@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id);
 const TAGS = { posted: "✓ Posted", entered: "○ Entered", unchanged: "○ No change", repeat: "↺ Repeat",
   older: "↓ Older", waiting: "‖ Waits" };
 const STEPS = [
-  "Tour, step 1 of 4: press “Post the messages”.",
+  "Tour, step 1 of 4: with the menu on “no rule yet”, press “Post the messages”.",
   "Tour, step 2 of 4: press the first message in the list, which waits, to see why.",
   "Tour, step 3 of 4: choose “24 bottles” and press “Approve the rule and post”. Watch the money and the units.",
   "Tour, step 4 of 4: choose “12 bottles” and press “Approve the rule and post”.",
@@ -50,16 +50,21 @@ function details(row) {
   }
   if (row.confirm_bod) {
     const d = el("details");
-    d.append(el("summary", "Show the ConfirmBOD (the answer sent back when a message cannot be taken)"), el("pre", row.confirm_bod));
+    d.append(el("summary", "Show the ConfirmBOD (the answer an application writes when it cannot take a message)"), el("pre", row.confirm_bod));
     more.append(d);
   }
   if (row.journal.length) {
     more.append(el("h4", "Journal lines of this order (the ledger’s own entries)"));
-    more.append(table(
-      [["Entry"], ["Version", "num"], ["Account"], ["Debit", "num"], ["Credit", "num"], ["Units", "num"], ["Rule", "num"]],
-      row.journal.map((j) => [String(j.entry), String(j.variation_id), `${j.account} ${j.account_name}`,
-        money(j.debit_cents), money(j.credit_cents), j.units ? `${j.units} ${j.item_id}` : "",
-        j.units && j.rule_version ? `v${j.rule_version}` : ""])));
+    const entries = new Map();
+    row.journal.forEach((j) => entries.set(j.entry, [...(entries.get(j.entry) || []), j]));
+    entries.forEach((lines, entry) => {
+      const rule = lines.find((j) => j.units && j.rule_version);
+      more.append(el("p", `Entry ${entry}, from version ${lines[0].variation_id}` +
+        (rule ? `, posted with rule version ${rule.rule_version}` : "")));
+      more.append(table([["Account"], ["Debit", "num"], ["Credit", "num"], ["Units", "num"]],
+        lines.map((j) => [`${j.account} ${j.account_name}`, money(j.debit_cents), money(j.credit_cents),
+          j.units ? `${j.units} ${j.item_id}` : ""])));
+    });
   } else {
     more.append(el("p", "Nothing of this order is in the ledger."));
   }
@@ -128,8 +133,9 @@ async function go() {
       body: JSON.stringify({ rule }) });
     if (!reply.ok) throw new Error(String(reply.status));
     show(await reply.json());
-    if (step === 0) showStep(1);
-    else if (step < 3 && rule === "24") showStep(3);
+    if (step < 3 && rule === "24") showStep(3);
+    else if (step === 0 && rule === "none") showStep(1);
+    else if (step === 1 && rule === "12") showStep(0);
     else if (step === 3 && rule === "12") showStep(4);
     $("sentence").scrollIntoView({ behavior: "smooth", block: "start" });
   } catch {

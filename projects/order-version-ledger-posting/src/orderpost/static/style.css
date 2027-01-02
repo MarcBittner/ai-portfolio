@@ -26,7 +26,8 @@ button:disabled { opacity: .6; cursor: progress; }
 table { border-collapse: collapse; width: 100%; background: var(--card); font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
 th { font-size: .8rem; color: var(--soft); }
-td.num, th.num { text-align: right; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+#tie td:last-child { white-space: nowrap; }
 .ok { color: var(--ok); font-weight: 600; }
 .bad { color: var(--wait); font-weight: 700; }
 ol { list-style: none; margin: 8px 0; padding: 0; }

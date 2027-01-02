@@ -6,13 +6,14 @@
       <ConfirmationCode>OnError</ConfirmationCode>
     </Sender>
     <CreationDateTime>2027-01-04T00:47:00Z</CreationDateTime>
-    <BODID>infor-nid:DEMO:100:NORTH:SO-1007:0?SalesOrder&amp;verb=Sync&amp;event=1</BODID>
+    <BODID>infor-nid:DEMO:100:NORTH:SO-1007:0?SalesOrder&amp;verb=Sync&amp;variationID=1</BODID>
   </ApplicationArea>
   <DataArea>
     <Sync>
       <TenantID>DEMO</TenantID>
       <AccountingEntityID>100</AccountingEntityID>
       <LocationID>NORTH</LocationID>
+      <ActionCriteria><ActionExpression actionCode="Replace"/></ActionCriteria>
     </Sync>
     <SalesOrder>
       <Header>

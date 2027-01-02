@@ -16,7 +16,7 @@ def xml(order="SO-9001", version=1, customer="C-101", site="NORTH", lines=None, 
     return (
         f'<SyncSalesOrder xmlns="{NS}"><ApplicationArea><Sender><LogicalID>lid://demo.salesdesk.1</LogicalID>'
         f"</Sender><CreationDateTime>{created}</CreationDateTime><BODID>infor-nid:DEMO:100:{site}:{order}:0"
-        f'?SalesOrder&amp;verb=Sync&amp;event={version}</BODID></ApplicationArea><DataArea><Sync/><SalesOrder><Header>'
+        f'?SalesOrder&amp;verb=Sync&amp;variationID={version}</BODID></ApplicationArea><DataArea><Sync/><SalesOrder><Header>'
         f'<DocumentID><ID accountingEntity="100" location="{site}" variationID="{version}">{order}</ID>'
         f"<RevisionID>0</RevisionID></DocumentID><CustomerParty><PartyIDs><ID>{customer}</ID></PartyIDs></CustomerParty>"
         f"<Status><Code>Open</Code></Status><CurrencyCode>USD</CurrencyCode></Header>{body}</SalesOrder></DataArea>"

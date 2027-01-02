@@ -67,24 +67,25 @@ def _verdict(conn, row, items):
         left = [f"{x['units']} {items[x['item_id']]['unit_word']}" for x in lines if x["units"]]
         first = conn.execute("SELECT min(inbox_id) FROM journal_entry WHERE location = ? AND order_id = ?",
                              (row["location"], row["document_id"])).fetchone()[0]
-        start = "Posted" if first == row["id"] else "Posted only what is new"
+        what = f"{money(billed)} billed, {_list(left)} left stock."
+        if first != row["id"]:
+            what = "Only what is new: " + what
         if row["sent_again"]:
-            start += " after the rule was approved"
-        return f"{start}: {money(billed)} billed, {_list(left)} left stock."
+            what = "After the rule was approved: " + what
+        return what
     if state == "entered":
-        return "Entered, nothing shipped yet: nothing to post."
+        return "Nothing shipped yet, so there is nothing to post."
     if state == "unchanged":
         return "Nothing new to post."
     if state == "repeat":
         new_id = not conn.execute("SELECT 1 FROM inbox WHERE message_id = ? AND id < ?",
                                   (row["message_id"], row["id"])).fetchone()
-        return "Repeat of a message already taken" + (", under a new message number" if new_id else "") + ": ignored."
+        return "Same as a message already taken" + (", under a new message number" if new_id else "") + ": ignored."
     if state == "older":
-        return (f"Older version ({detail['version']}) than the one already in the ledger ({detail['taken']}):"
-                " ignored.")
+        return f"Version {detail['version']}, but version {detail['taken']} is already in the ledger: ignored."
     if row["reason"] == "missing_rule":
-        return "Waits: no rule for how many bottles are in a case."
-    return "Waits: " + detail["text"]
+        return "No rule for how many bottles are in a case."
+    return detail["text"]
 
 
 def _summary(rows):
@@ -106,7 +107,7 @@ def _summary(rows):
 
 def _tie(conn, items):
     sql = (db.HERE / "sql" / "tieout.sql").read_text()
-    labels = {"amount": "Amount billed", "units": "Units shipped", "orders": "Orders"}
+    labels = {"amount": "Amount billed (with sales tax)", "units": "Units shipped", "orders": "Orders"}
     rows = []
     for r in conn.execute(sql).fetchall():
         show = money if r["part"] == "amount" else str
