@@ -1,0 +1,15 @@
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,2259540.00,,,Balance brought forward
+2,2026-12-02,money,,,,60000.00,SUB-T02,,Money from new fund investors
+3,2026-12-09,trade,WLDN,900,120.00,-108000.00,TR-9001,,Purchase Walden Freight
+4,2026-12-11,money,,,,-14200.00,AF-T11,,Fund administration fee November
+5,2026-12-15,dividend,FERN,,,8100.00,DV-F15,2026-12-15,Dividend Fern Chemical
+6,2026-12-29,money,,,,-640.00,CF-T29,,SAFEKEEPING CHARGE
+7,2026-12-29,money,,,,-640.00,CF-T29,,SAFEKEEPING CHARGE
+8,2026-12-30,money,,,,912.40,IN-7730,,INCOMING CREDIT REF 7730
+9,2026-12-31,money,,,,-12000.00,PAY-552,,PAYMENT LEGAL
+10,2026-12-31,holding,WLDN,12900,121.50,,,2026-12-31,Month-end position
+11,2026-12-31,holding,FERN,30000,44.20,,,2026-12-31,Month-end position
+12,2026-12-31,holding,COVE,25000,33.15,,,2026-12-31,Month-end position
+13,2026-12-31,holding,HLMS,40000,62.10,,,2026-12-30,Month-end position
+14,2026-12-31,closing_cash,,,,2193072.40,,,Balance at month end

@@ -1,0 +1,22 @@
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,3036435.00,,,Balance brought forward
+2,2026-12-02,money,,,,250000.00,SUB-1202,,Money from new fund investors
+3,2026-12-04,trade,PLMR,4000,52.40,-209600.00,TR-4411,,Purchase Palmer Lake Water
+4,2026-12-04,trade,VLCN,500,61.00,-30500.00,TR-4415,,Purchase Vulcan Tool
+5,2026-12-04,trade,VLCN,500,61.00,-30500.00,TR-4415,,Purchase Vulcan Tool
+6,2026-12-10,dividend,ORCH,,,22750.00,DV-1210,2026-12-10,Dividend Orchard Foods
+7,2026-12-15,money,,,,-180000.00,RED-1215,,Paid to fund investors leaving
+8,2026-12-18,money,,,,-31250.00,AF-1218,,Fund administration fee November
+9,2026-12-21,trade,ORCH,-2500,38.20,95500.00,TR-4460,,Sale Orchard Foods
+10,2026-12-24,dividend,KSTL,,,18000.00,DV-1224,2026-12-24,Dividend Kestrel Lines
+11,2026-12-29,dividend,MRLW,,,19600.00,DV-1229,2027-01-08,Dividend Marlow Rail ex-day
+12,2026-12-31,trade,PLMR,3000,54.10,-162300.00,TR-4502,,Purchase Palmer Lake Water
+13,2026-12-31,set_aside,,,,42500.00,,,Audit fee for 2026 set aside monthly
+14,2026-12-31,set_aside,,,,9800.00,,,Legal fee December
+15,2026-12-31,holding,PLMR,187000,54.25,,,2026-12-31,Month-end position
+16,2026-12-31,holding,ORCH,237500,38.05,,,2026-12-31,Month-end position
+17,2026-12-31,holding,VLCN,91000,61.90,,,2026-12-31,Month-end position
+18,2026-12-31,holding,KSTL,150000,47.30,,,2026-12-31,Month-end position
+19,2026-12-31,holding,MRLW,110000,56.80,,,2026-12-31,Month-end position
+20,2026-12-31,holding,BRCH,5000,88.40,,,2026-12-30,Month-end position
+21,2026-12-31,closing_cash,,,,2798135.00,,,Balance at month end
