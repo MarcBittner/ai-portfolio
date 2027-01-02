@@ -113,7 +113,8 @@ TOTALS = score.score()
 
 @app.middleware("http")
 async def guard(request: Request, call_next):
-    if int(request.headers.get("content-length") or 0) > 4096:
+    # A body sent in pieces states no length, so it is refused rather than read.
+    if "transfer-encoding" in request.headers or int(request.headers.get("content-length") or 0) > 4096:
         return JSONResponse({"detail": "That request is too large."}, status_code=413)
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
