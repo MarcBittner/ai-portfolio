@@ -115,11 +115,11 @@
    "used_on": "internal"
   },
   "maintenance.fault_codes": {
-   "fault_code": "open",
-   "label": "open",
+   "fault_code": "internal",
+   "label": "internal",
    "severity": "internal",
-   "system": "open",
-   "advice": "open",
+   "system": "internal",
+   "advice": "internal",
    "updated_on": "internal",
    "retired": "internal"
   },

@@ -42,19 +42,6 @@ resource "aws_lakeformation_resource_lf_tags" "maintenance_repair_orders_persona
   }
 }
 
-resource "aws_lakeformation_resource_lf_tags" "maintenance_fault_codes_open" {
-  table_with_columns {
-    database_name = "maintenance"
-    name          = "fault_codes"
-    column_names  = ["fault_code", "label", "system", "advice"]
-  }
-
-  lf_tag {
-    key   = "sensitivity"
-    value = "open"
-  }
-}
-
 resource "aws_lakeformation_resource_lf_tags" "customers" {
   database {
     name = "customers"

@@ -100,33 +100,6 @@
      }
     },
     {
-     "address": "aws_lakeformation_resource_lf_tags.maintenance_fault_codes_open",
-     "mode": "managed",
-     "type": "aws_lakeformation_resource_lf_tags",
-     "name": "maintenance_fault_codes_open",
-     "provider_name": "registry.terraform.io/hashicorp/aws",
-     "values": {
-      "table_with_columns": [
-       {
-        "database_name": "maintenance",
-        "name": "fault_codes",
-        "column_names": [
-         "fault_code",
-         "label",
-         "system",
-         "advice"
-        ]
-       }
-      ],
-      "lf_tag": [
-       {
-        "key": "sensitivity",
-        "value": "open"
-       }
-      ]
-     }
-    },
-    {
      "address": "aws_lakeformation_resource_lf_tags.customers",
      "mode": "managed",
      "type": "aws_lakeformation_resource_lf_tags",
@@ -2258,59 +2231,6 @@
       {
        "key": "sensitivity",
        "value": "personal"
-      }
-     ]
-    },
-    "after_unknown": {}
-   }
-  },
-  {
-   "address": "aws_lakeformation_resource_lf_tags.maintenance_fault_codes_open",
-   "mode": "managed",
-   "type": "aws_lakeformation_resource_lf_tags",
-   "name": "maintenance_fault_codes_open",
-   "provider_name": "registry.terraform.io/hashicorp/aws",
-   "change": {
-    "actions": [
-     "no-op"
-    ],
-    "before": {
-     "table_with_columns": [
-      {
-       "database_name": "maintenance",
-       "name": "fault_codes",
-       "column_names": [
-        "fault_code",
-        "label",
-        "system",
-        "advice"
-       ]
-      }
-     ],
-     "lf_tag": [
-      {
-       "key": "sensitivity",
-       "value": "open"
-      }
-     ]
-    },
-    "after": {
-     "table_with_columns": [
-      {
-       "database_name": "maintenance",
-       "name": "fault_codes",
-       "column_names": [
-        "fault_code",
-        "label",
-        "system",
-        "advice"
-       ]
-      }
-     ],
-     "lf_tag": [
-      {
-       "key": "sensitivity",
-       "value": "open"
       }
      ]
     },

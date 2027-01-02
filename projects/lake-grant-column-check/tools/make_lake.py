@@ -41,7 +41,7 @@ DATABASES = {
                              "valid_from:date valid_to:date approved_rev",
         "parts_used": "order_id:int part_no description quantity:int unit_cost:double van_id:int batch "
                       "used_on:date",
-        "fault_codes": "fault_code~ label~ severity:int system~ advice~ updated_on:date retired:int",
+        "fault_codes": "fault_code label severity:int system advice updated_on:date retired:int",
     }),
     "customers": ("customers", {
         "accounts": "account_id:int account_name segment region opened_on:date credit_band status "
