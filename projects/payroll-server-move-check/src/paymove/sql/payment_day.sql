@@ -1,0 +1,4 @@
+-- The next payment file in the job calendar.
+SELECT MIN(RUNDTTM) AS RUNS_AT
+FROM PSPRCSRQST
+WHERE PRCSNAME = 'BW_PAYFILE' AND RUNSTATUS <> '9'
