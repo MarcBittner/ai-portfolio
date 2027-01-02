@@ -51,7 +51,7 @@ function show(result, choice) {
     + `${all.new.toFixed(2)}%.`;
   const body = $("table").tBodies[0];
   body.replaceChildren(...result.rows.map(row));
-  $("sql").textContent = result.sql.replace(":version", `'${{ 1: "c1", 2: "c2", 3: "c3" }[choice]}'`);
+  $("sql").textContent = result.sql; // :version is the choice in the menu
   const p = result.practice;
   $("count").textContent = `${p.releases} practice releases: going by the average alone ships `
     + `${p.average_ships_bad} of ${p.bad} bad ones. This check ships ${p.ships_bad}, and holds back `
