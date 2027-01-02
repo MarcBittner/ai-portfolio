@@ -121,7 +121,8 @@ public static partial class App
     /// <summary>One visitor's requests run one after the other; the answer is the line as it then stands.</summary>
     static async Task<IResult> With(HttpContext http, Sessions sessions, Lazy<Task<OrdersCount?>> orders, Func<Session, IResult?> act)
     {
-        var counted = await orders.Value;
+        // The first screen does not wait for the 300 orders; a press, which shows their result, does.
+        var counted = HttpMethods.IsGet(http.Request.Method) && !orders.Value.IsCompleted ? null : await orders.Value;
         var session = Visitor(http, sessions);
         lock (session)
         {

@@ -2,6 +2,7 @@
 # stage runs nothing, so an arm64 image can be built on an x64 machine without emulation.
 FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG TARGETARCH
+ENV DOTNET_CLI_TELEMETRY_OPTOUT=1
 WORKDIR /src
 COPY src/ ./src/
 RUN arch=$([ "$TARGETARCH" = arm64 ] && echo arm64 || echo x64); \

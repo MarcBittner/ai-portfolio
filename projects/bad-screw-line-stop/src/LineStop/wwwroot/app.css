@@ -1,14 +1,14 @@
 :root { --ink: #17222c; --soft: #4d5b67; --line: #cfd6dc; --paper: #f3f5f6; --card: #fff; --red: #a8201a; --red-bg: #fdecea; --green: #1c6b3a; --amber: #7a4f00; --accent: #14508c; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-main { max-width: 760px; margin: 0 auto; padding: 12px 14px 32px; }
+main { max-width: 760px; margin: 0 auto; padding: 8px 14px 32px; }
 h1 { font-size: clamp(1.35rem, 5.6vw, 2rem); line-height: 1.15; margin: 4px 0 8px; }
 h2 { font-size: 1.05rem; margin: 0 0 6px; }
 h3 { font-size: .95rem; margin: 14px 0 4px; }
 .lead { margin: 0; }
 button { font: inherit; cursor: pointer; }
 button:disabled { cursor: not-allowed; }
-.textbutton { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; min-height: 28px; margin: 2px 0 6px; }
+.textbutton { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; min-height: 48px; margin: 0; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
 .readings { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .reading { display: grid; grid-template-columns: auto 1fr; justify-content: start; column-gap: 8px; align-items: baseline; border-left: 4px solid var(--red); padding-left: 8px; }

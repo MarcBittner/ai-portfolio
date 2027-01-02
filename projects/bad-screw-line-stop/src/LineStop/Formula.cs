@@ -14,7 +14,7 @@ public static class Formula
 {
     public static Judgement Judge(Rule rule, Reading reading, int tryNo, decimal turnBefore, bool newScrew)
     {
-        // No screwdriver reads beyond these; such a value is a fault of the tool, never a pass.
+        // No tool reads beyond these; such a value is a fault of the tool, never a pass.
         if (reading.Tightness is not (> 0 and <= 50) || reading.Turn is not (>= 0 and <= 1000))
             return new(Verdict.Refused, turnBefore, "The reading is missing or cannot be right, so it counts as no reading.");
 
