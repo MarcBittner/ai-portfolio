@@ -1,0 +1,36 @@
+{
+ "part": "build",
+ "notes": 40,
+ "rows": {
+  "sequential test": {
+   "needed": 76,
+   "lost": 0,
+   "notes": 34,
+   "exact": 34,
+   "useless": 0,
+   "nothing": 6,
+   "false": 0,
+   "runs": 28117
+  },
+  "3 of 5": {
+   "needed": 76,
+   "lost": 10,
+   "notes": 34,
+   "exact": 12,
+   "useless": 50,
+   "nothing": 6,
+   "false": 0,
+   "runs": 33016
+  },
+  "5 of 10": {
+   "needed": 76,
+   "lost": 13,
+   "notes": 34,
+   "exact": 15,
+   "useless": 15,
+   "nothing": 6,
+   "false": 0,
+   "runs": 34176
+  }
+ }
+}

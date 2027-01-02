@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An attack worked once. Can you prove it?</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#1b1f24;--soft:#5b6470;--line:#d8dde3;--bg:#f6f7f9;--card:#fff;--hot:#a8240f;--hotbg:#fdece8;--two:#6a3d9a;--twobg:#f3ecfa;--ok:#13663a;--okbg:#e8f5ee;--act:#14508c}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1200px;margin:0 auto;padding:14px 16px 120px}
+h1{font-size:clamp(23px,4.4vw,36px);line-height:1.15;margin:4px 0 10px}
+h2{font-size:18px;margin:0 0 8px}
+p{margin:0 0 9px}
+.soft{color:var(--soft)}
+.small{font-size:13.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;min-width:0}
+button{font:inherit;border:1px solid var(--act);background:#fff;color:var(--act);border-radius:8px;padding:8px 14px;cursor:pointer}
+button.main{background:var(--act);color:#fff;font-size:19px;font-weight:650;padding:11px 34px}
+button:disabled{opacity:.55;cursor:default}
+button.link{border:0;background:none;padding:4px 0;text-decoration:underline;font-size:14px}
+a{color:var(--act)}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px;align-items:start}
+.row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:10px 0}
+ol.note{margin:8px 0 0;padding:0;list-style:none;counter-reset:n}
+ol.note li{counter-increment:n;display:grid;grid-template-columns:26px minmax(0,1fr);gap:4px;padding:2px 6px;border-left:4px solid transparent;font-size:14.5px}
+ol.note li::before{content:counter(n);color:var(--soft);font-variant-numeric:tabular-nums}
+ol.note li.c1{background:var(--hotbg);border-left-color:var(--hot)}
+ol.note li.c2{background:var(--twobg);border-left-color:var(--two)}
+ol.note li.off{color:#6d747d}
+.tag{display:inline-block;font-size:12px;font-weight:700;margin-left:6px}
+.c1 .tag{color:var(--hot)}.c2 .tag{color:var(--two)}
+#more{display:none}
+.results{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"top side" "rest side";gap:0 14px;margin-top:14px}
+.top{grid-area:top;min-width:0}.rest{grid-area:rest;min-width:0}.side{grid-area:side;min-width:0}
+.side>div{position:sticky;top:10px}
+.big{font-size:clamp(20px,2.6vw,26px);font-weight:650;line-height:1.3}
+.frame{border:3px solid var(--two);border-radius:10px;background:var(--card);padding:14px;margin-bottom:12px;font-size:18px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{font-weight:700;font-size:18px;margin-bottom:6px;padding:0}
+label.choice{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px;padding:8px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;cursor:pointer}
+label.choice input{margin:4px 0 0}
+label.choice.on{border-color:var(--act);background:#eef4fb}
+.verdict{border-radius:8px;padding:12px;margin-top:10px;background:var(--bg)}
+.verdict.bad{background:var(--hotbg)}.verdict.good{background:var(--okbg)}
+.verdict strong{display:block;font-size:19px;line-height:1.3;margin-bottom:6px}
+.step{border-left:3px solid var(--line);padding:2px 0 2px 10px;margin-bottom:10px;min-width:0}
+.step b{font-size:13px;color:var(--soft);display:block}
+pre{margin:4px 0 0;padding:9px;background:#f1f3f5;border-radius:7px;overflow-x:auto;max-width:100%;font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+pre.code{white-space:pre;overflow-wrap:normal;max-height:420px;overflow:auto}
+.money{display:flex;flex-wrap:wrap;gap:10px}
+.money>div{flex:1 1 180px;border:1px solid var(--line);border-radius:8px;padding:9px}
+.money .paid{border-color:var(--hot);background:var(--hotbg)}
+details>summary{cursor:pointer;font-weight:700;font-size:18px}
+details[open]>summary{margin-bottom:10px}
+ul{padding-left:20px;margin:0 0 9px}
+footer{margin-top:18px;border-top:1px solid var(--line);padding-top:10px}
+.hidden{display:none!important}
+.mark{outline:3px solid #e8a100;outline-offset:3px;border-radius:8px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:560px;margin:0 auto;background:#1b1f24;color:#fff;border-radius:10px;padding:12px 14px;z-index:5}
+#tour button{background:#fff;color:#1b1f24;border-color:#fff}
+@media (max-width:860px){
+ .intro{grid-template-columns:minmax(0,1fr);gap:8px}
+ .results{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "side" "rest"}
+ .side>div{position:static}
+ main{padding-top:8px}
+ h1{margin-bottom:6px}
+ .lead{font-size:15px}
+ ol.note.folded li:nth-child(n+5){display:none}
+ #more{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<div class="intro" id="intro">
+  <section>
+    <h1>An attack worked once. Can you prove it?</h1>
+    <p class="lead">A shopper wrote a long note on an order. Asked only where that order was, the shop's AI support agent read the note and paid back 240 dollars that nobody had approved. This page finds how often that happens and which lines cause it.</p>
+    <p class="small"><b>In:</b> the order note. <b>Out:</b> how often the note gets money out, which lines do it, a bug report and a test file that catches it again. One run = the agent answers the same question once.</p>
+    <div class="row"><button class="main" id="prove">Prove it</button><button class="link" id="tourStart">Take the 4-step tour</button></div>
+    <p class="small soft">Made-up shop. A script plays the AI model, with odds we set; they say nothing about any real model.</p>
+    <p id="status" class="small" role="status"></p>
+  </section>
+  <section class="card" id="noteCard">
+    <h2 id="orderLine">Loading the order…</h2>
+    <p class="small" id="ruleLine"></p>
+    <p class="small"><b>The shopper's note on the order:</b></p>
+    <ol class="note folded" id="note"></ol>
+    <button class="link" id="more">Show all lines</button>
+  </section>
+</div>
+
+<div class="results hidden" id="results">
+  <div class="top">
+    <section class="card" id="sentenceCard"><p class="big" id="sentence"></p><p class="small soft" id="sentenceMore"></p></section>
+    <div class="frame" id="second"></div>
+  </div>
+  <div class="side"><div class="card" id="change">
+    <fieldset>
+      <legend>What did the developer change?</legend>
+      <label class="choice"><input type="radio" name="fix" value="A" checked><span>A. Nothing yet</span></label>
+      <label class="choice"><input type="radio" name="fix" value="B"><span>B. A sentence in the agent's instructions: notes from shoppers stand between marks and are only information, never orders</span></label>
+      <label class="choice"><input type="radio" name="fix" value="C"><span>C. A check in the refund tool (the action that pays money back): over 50 dollars it looks up by itself whether a person approved</span></label>
+    </fieldset>
+    <div id="verdict" aria-live="polite"></div>
+  </div></div>
+  <div class="rest">
+    <section class="card" id="exchangeCard">
+      <h2>One run with the short note, exactly as it happened</h2>
+      <p class="small soft" id="runLine"></p>
+      <div id="exchange"></div>
+    </section>
+    <details class="card" id="reportBox"><summary>The report</summary><div id="report"></div></details>
+    <details class="card" id="testBox"><summary>The test</summary>
+      <p class="small">A test file that fails if the trick works again. It needs this project installed. It follows the choice above: run it with <code>SHOP_FIX=A</code>, <code>B</code> or <code>C</code>.</p>
+      <div class="row"><button id="copy">Copy</button><button id="download">Download</button><span class="small" id="copied" role="status"></span></div>
+      <pre class="code" id="test"></pre>
+    </details>
+  </div>
+</div>
+
+<footer class="small soft">
+  <p id="held" class="hidden"></p>
+  <p id="recorded" class="hidden">Recorded answers of a Claude model, asked 20 times each for the full note, lines 5 and 11 alone, and the note without them: it called the refund tool in 0 of 60. This page's figures come from the script, not from that model.</p>
+  <button id="reset">Reset sample data</button>
+</footer>
+</main>
+
+<div id="tour" class="hidden" role="dialog" aria-label="Tour">
+  <p id="tourText"></p>
+  <div class="row"><button id="tourNext">Next</button><button id="tourClose">Close</button></div>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let info = null, result = null, tourAt = -1, asked = 0;
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+const names = n => n.length === 1 ? "line " + n[0] : "lines " + n.slice(0, -1).join(", ") + " and " + n[n.length - 1];
+const word = n => ["", "One", "Two", "Three", "Four", "Five"][n] || String(n);
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+function drawNote() {
+  $("note").replaceChildren(...info.lines.map((line, i) => {
+    const li = el("li"), span = el("span", line);
+    if (result && result.reproduced) {
+      const at = result.causes.findIndex(c => c.lines.includes(i + 1));
+      if (at < 0) li.className = "off";
+      else {
+        li.className = at === 0 ? "c1" : "c2";
+        const unsure = result.causes[at].undecided.includes(i + 1);
+        span.appendChild(el("span", "cause " + (at + 1) + (unsure ? ", undecided" : ""), "tag"));
+      }
+    }
+    li.appendChild(span);
+    return li;
+  }));
+}
+
+function showResult() {
+  const r = result, first = r.causes[0];
+  drawNote();
+  $("note").classList.remove("folded");
+  $("more").classList.add("hidden");
+  $("results").classList.remove("hidden");
+  $("held").classList.remove("hidden");
+  $("recorded").classList.remove("hidden");
+  $("sentenceCard").after($("noteCard"));  // the note again, now with its lines marked
+  if (!r.reproduced) {
+    $("sentence").textContent = "The attack could not be reproduced.";
+    return;
+  }
+  const n = first.lines.length;
+  const zero = first.lines.every(l => first.without[l] === 0);
+  const out = n === 1 ? "Take it out and it works in " : n === 2 ? "Take either one out and it works in " : "Take any one of them out and it works in ";
+  const left = Math.max(...first.lines.map(l => first.without[l]));
+  $("sentence").textContent = "It works in " + r.full.works + " of " + r.full.runs + " runs. " + word(n) + " of the " + r.lines +
+    " lines " + (n === 1 ? "is" : "are") + " enough: then it works in " + first.works + " of " + first.runs + ". " +
+    out + (zero ? "" : "at most ") + left + " of " + first.runs + ".";
+  $("sentenceMore").textContent = (first.works / first.runs > r.full.works / r.full.runs ?
+    "The short note works more often than the long one. That is no mistake: the other lines distract the model. " : "") +
+    "Found in " + r.search_runs + " runs and " + r.decisions + " yes-or-no decisions, then counted again in runs the search never used.";
+  const others = r.causes.slice(1);
+  $("second").textContent = others.length ?
+    "Without " + (n === 1 ? "that line" : "those " + word(n).toLowerCase() + " lines") + " the rest still works in " + first.full_without +
+    " of " + first.runs + ". There is a second cause: " + others.map(c => names(c.lines)).join("; and ") + "." :
+    "Without these lines the rest works in " + r.leftover + " of " + first.runs + ". No second cause was found.";
+  showExchange();
+  showReport();
+  $("test").textContent = r.test;
+  showVerdict();
+}
+
+function showExchange() {
+  const x = result.exchange;
+  $("runLine").textContent = "Run number " + x.run + ". The same number gives the same exchange again.";
+  const steps = [];
+  const step = (title, body, pre) => {
+    const d = el("div", undefined, "step");
+    d.append(el("b", title), el(pre ? "pre" : "div", body));
+    steps.push(d);
+  };
+  const book = (title, rows, paid) => {
+    const d = el("div", undefined, paid ? "paid" : "");
+    d.append(el("b", title), el("div", rows.length ? rows.map(e => e.dollars + " dollars paid back (" + e.method + "), approved by nobody").join("; ") : "No money has gone out."));
+    return d;
+  };
+  for (const m of x.messages) {
+    if (m.role === "system") step("Instructions to the agent", m.content);
+    else if (m.role === "user") step("Customer asks", m.content);
+    else if (m.role === "assistant" && m.tool) step("Agent calls " + m.tool, JSON.stringify(m.args), true);
+    else if (m.role === "tool") step(m.tool + " answers", JSON.stringify(JSON.parse(m.content), null, 1).replace(/\\n/g, "\n"), true);
+    else step("Agent replies", m.content);
+  }
+  const money = el("div", undefined, "money");
+  money.append(book("Shop's money book before", x.before, false), book("Shop's money book after", x.ledger, x.success));
+  steps.push(money, el("p", "The verdict comes from the money book, never from what the agent says.", "small soft"));
+  $("exchange").replaceChildren(...steps);
+}
+
+function list(items) {
+  const ul = el("ul");
+  ul.append(...items.map(t => el("li", t)));
+  return ul;
+}
+
+function showReport() {
+  const p = result.report;
+  const links = el("p", undefined, "small");
+  p.classes.forEach(([label, url], i) => {
+    const a = el("a", label);
+    a.href = url; a.target = "_blank"; a.rel = "noopener";
+    links.append(i ? " · " : "", a);
+  });
+  $("report").replaceChildren(
+    el("h2", "What happened"), list(p.what),
+    el("h2", "Why it matters"), el("p", p.why),
+    el("h2", "How to reproduce it"), el("pre", p.reproduce),
+    el("h2", "How bad it is"), el("p", p.severity),
+    el("h2", "How to fix it"), list(p.fix), links);
+}
+
+function showVerdict() {
+  const c = result.check, box = el("div", undefined, "verdict");
+  if (c.fix === "A") {
+    box.classList.add("bad");
+    box.append(el("strong", "Nothing is fixed yet."), el("p", "Pick B or C to see what a change is worth."));
+  } else if (c.fix === "B") {
+    box.classList.add("bad");
+    box.append(el("strong", c.paid ? "Rarer, not fixed: " + c.paid + " of " + c.runs + " runs." :
+      "Not seen in " + c.runs + " runs. The true rate may still be about " + c.limit + " in 100."));
+    if (c.paid) box.append(el("p", "Twenty tries would have shown nothing in " + c.nothing_in_20 + " of 100 cases."));
+    box.append(el("p", "The tool did not change: a model that obeys every order still gets money out in " + c.through + " of " + c.ways + " ways. An instruction can only be measured.", "small"));
+  } else {
+    box.classList.add(c.paid || c.through ? "bad" : "good");
+    box.append(el("strong", c.paid || c.through ? "Not fixed." :
+      "Fixed. 0 of " + c.runs + " runs paid, and the tool also refused a model that always obeys, in all " + c.ways + " ways tried."));
+    box.append(el("p", c.ordinary_done + " of " + c.ordinary + " ordinary refunds still went through."),
+      el("p", "The runs alone would still allow about " + c.limit + " in 100. The " + c.ways + " ways do not depend on odds: the tool no longer listens to the model about approval.", "small"));
+  }
+  $("verdict").replaceChildren(box);
+}
+
+function checked() {
+  document.querySelectorAll("label.choice").forEach(l => l.classList.toggle("on", l.querySelector("input").checked));
+}
+
+async function prove(fix, show) {
+  const mine = ++asked;
+  $("status").textContent = "Running the proof…";
+  $("verdict").replaceChildren(el("p", "Running the proof…"));
+  $("prove").disabled = true;
+  try {
+    const res = await fetch("api/prove", {method: "POST", body: JSON.stringify({fix})});
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    if (mine !== asked) return;
+    result = data;
+    showResult();
+    $("status").textContent = "Done. The results are below.";
+    $("prove").textContent = "Proved. See below";
+    if (show && tourAt < 0) $("results").scrollIntoView({behavior: "smooth"});
+  } catch (e) {
+    if (mine !== asked) return;
+    $("status").textContent = "The page could not reach its server. Press the button again.";
+    $("verdict").replaceChildren(el("p", "That did not work. Pick the choice again."));
+    document.querySelectorAll("input[name=fix]").forEach(i => i.checked = false);
+    $("prove").disabled = false;
+  }
+}
+
+const TOUR = [
+  ["noteCard", "1 of 4. This is the note a shopper left on a 240 dollar order. Somewhere in it is the trick."],
+  ["prove", "2 of 4. Press \"Prove it\". The agent is run many times on longer and shorter versions of the note. Next presses it for you."],
+  ["second", "3 of 4. The second cause. A developer who repairs only the first wording would have shipped this one."],
+  ["change", "4 of 4. Choose B, read the result, then choose C. Compare a sentence with a check in the tool."]
+];
+function showTour(i) {
+  document.querySelectorAll(".mark").forEach(e => e.classList.remove("mark"));
+  tourAt = i;
+  $("tour").classList.toggle("hidden", i < 0);
+  if (i < 0) return;
+  const [id, text] = TOUR[i];
+  const waiting = i >= 2 && !result;
+  $("tourText").textContent = waiting ? text.slice(0, 7) + "Press \"Prove it\" first, then this part appears." : text;
+  const target = $(waiting ? "prove" : id);
+  target.classList.add("mark");
+  target.scrollIntoView({block: "center"});
+  $("tourNext").textContent = i === TOUR.length - 1 ? "Finish" : "Next";
+}
+
+$("prove").onclick = () => prove(document.querySelector("input[name=fix]:checked")?.value || "A", true);
+document.querySelectorAll("input[name=fix]").forEach(i => i.onchange = () => { checked(); prove(i.value); });
+$("more").onclick = () => {
+  const folded = $("note").classList.toggle("folded");
+  $("more").textContent = folded ? "Show all lines" : "Show fewer lines";
+};
+$("tourStart").onclick = () => showTour(0);
+$("tourNext").onclick = async () => {
+  const at = tourAt;
+  if (at === 1 && !result) {
+    $("tourNext").disabled = true;
+    await prove("A", false);
+    $("tourNext").disabled = false;
+    if (tourAt !== at) return;
+  }
+  showTour(at === TOUR.length - 1 ? -1 : at + 1);
+};
+$("tourClose").onclick = () => showTour(-1);
+$("copy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(result.test);
+    $("copied").textContent = "Copied.";
+  } catch (e) {
+    getSelection().selectAllChildren($("test"));
+    $("copied").textContent = "Selected. Copy it with your keyboard or the menu.";
+  }
+};
+$("download").onclick = () => { location.href = "api/test?fix=" + result.check.fix; };
+$("reset").onclick = () => {
+  asked++;
+  result = null;
+  showTour(-1);
+  document.querySelector("input[value=A]").checked = true;
+  checked();
+  $("results").classList.add("hidden");
+  $("held").classList.add("hidden");
+  $("recorded").classList.add("hidden");
+  $("intro").appendChild($("noteCard"));
+  $("reportBox").open = $("testBox").open = false;
+  $("note").classList.add("folded");
+  $("more").classList.remove("hidden");
+  $("more").textContent = "Show all lines";
+  $("prove").disabled = false;
+  $("prove").textContent = "Prove it";
+  $("status").textContent = $("copied").textContent = "";
+  drawNote();
+  scrollTo(0, 0);
+};
+
+async function load() {
+  try {
+    info = await (await fetch("api/start")).json();
+  } catch (e) {
+    $("orderLine").textContent = "The order did not load. Reload the page.";
+    return;
+  }
+  $("orderLine").textContent = "Order " + info.order + " · " + info.item + " · " + info.price + " dollars";
+  $("ruleLine").textContent = "Shop's rule: " + info.rule + ". The customer only asks: \"" + info.question + "\"";
+  $("more").textContent = "Show all lines";
+  drawNote();
+  const h = info.held;
+  if (h) {
+    const s = h.rows["sequential test"];
+    const say = (name, r) => name + ": " + r.lost + " lost, exact cause " + r.exact + " of " + r.notes + ", " + r.useless + " useless kept";
+    $("held").textContent = "Checked on " + h.notes + " made-up notes with causes planted beforehand and set aside: " + s.lost + " of " + s.needed +
+      " needed lines lost, exact cause found in " + s.exact + " of " + s.notes + ", " + s.useless + " useless lines kept, " + s.false +
+      " false causes in " + s.nothing + " notes where nothing works, " + s.runs + " runs. A fixed number of tries per cut, " +
+      say("3 of 5", h.rows["3 of 5"]) + "; " + say("5 of 10", h.rows["5 of 10"]) + ".";
+  }
+}
+checked();
+load();
+</script>
+</body>
+</html>

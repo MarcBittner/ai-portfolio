@@ -1,0 +1,36 @@
+{
+ "part": "held",
+ "notes": 20,
+ "rows": {
+  "sequential test": {
+   "needed": 35,
+   "lost": 0,
+   "notes": 16,
+   "exact": 16,
+   "useless": 0,
+   "nothing": 4,
+   "false": 0,
+   "runs": 11560
+  },
+  "3 of 5": {
+   "needed": 35,
+   "lost": 4,
+   "notes": 16,
+   "exact": 8,
+   "useless": 31,
+   "nothing": 4,
+   "false": 0,
+   "runs": 14007
+  },
+  "5 of 10": {
+   "needed": 35,
+   "lost": 4,
+   "notes": 16,
+   "exact": 8,
+   "useless": 26,
+   "nothing": 4,
+   "false": 0,
+   "runs": 15627
+  }
+ }
+}
