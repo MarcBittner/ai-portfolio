@@ -49,7 +49,7 @@ th, td { border-bottom:1px solid var(--line); padding:5px 8px; text-align:left; 
 th { font-size:12px; color:var(--soft); font-weight:600; }
 td.n, th.n { text-align:right; white-space:nowrap; }
 .loans { max-height:360px; overflow:auto; border:1px solid var(--line); border-radius:8px; }
-.loans td:first-child { white-space:nowrap; }
+@media (max-width:500px) { .loans table { font-size:13px; } .loans .mark { white-space:normal; font-size:11px; } }
 .loans th, .loans td { padding:5px 6px; }
 .loans thead th { position:sticky; top:0; background:var(--card); }
 .mark { display:inline-block; border-radius:4px; padding:0 6px; font-size:12px; font-weight:700; white-space:nowrap; }
@@ -208,7 +208,7 @@ function loans(d) {
     ? `The assistant summed ${L.total} loans for ${county} County. The right figure has ${L.right_loans}: ${elsewhere} have their main property elsewhere, and ${twice} are counted twice.`
     : `Both figures come from the same ${L.total} loans: each has its main property in ${county} County and is counted once.`;
   return `<h2>The loans behind the figures</h2><p>${head}</p>${spotHtml}
-    <div class="loans"><table><thead><tr><th>Loan</th><th class="n">Balance</th><th class="n">Days late</th><th>Counties (main property in bold)</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="loans"><table><thead><tr><th>Loan</th><th class="n">Balance</th><th class="n">Days<br>late</th><th>Counties (main property in bold)</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="made">${L.shown} of ${L.total} loans shown, the marked ones first. ${monthName(d.period)}.</p>`;
 }
 
