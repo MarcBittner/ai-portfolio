@@ -1,6 +1,7 @@
 import logging
 import os
 from contextlib import asynccontextmanager
+from functools import cache
 from pathlib import Path
 from typing import Literal
 
@@ -45,11 +46,16 @@ def health():
     return {"status": "ok"}
 
 
+@cache
+def kept_aside_count():
+    return evalrun.run("aside")
+
+
 @app.get("/api/state")
 def state():
     client = corpus.CLIENTS[service.CLIENT]
     try:
-        counts = evalrun.run("aside")
+        counts = kept_aside_count()
     except Exception:  # the count is an extra line: the page works without it
         log.exception("count failed")
         counts = None

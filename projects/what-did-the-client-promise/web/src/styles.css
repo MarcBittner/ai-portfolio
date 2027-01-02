@@ -1,0 +1,52 @@
+:root { --ink: #1d2730; --soft: #56636f; --line: #dde3e8; --bg: #f7f8f7; --card: #fff; --accent: #0b6e69; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 20px 16px 40px; overflow-wrap: break-word; }
+h1 { font-size: clamp(1.5rem, 4.5vw, 2.05rem); line-height: 1.2; margin: 0 0 8px; }
+h2 { font-size: 1.1rem; margin: 20px 0 6px; }
+.lead { font-size: 1.1rem; margin: 0 0 8px; }
+.context { color: var(--soft); margin: 0 0 14px; font-size: .95rem; }
+.done h1 { font-size: 1.35rem; }
+.done .lead, .done .context { display: none; }
+button, select { font: inherit; color: inherit; max-width: 100%; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+button:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.actions { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
+.primary { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 12px 22px; font-weight: 600; }
+.primary:disabled { opacity: .6; }
+.secondary { background: var(--card); border: 2px solid var(--accent); color: var(--accent); border-radius: 8px; padding: 8px 16px; font-weight: 600; }
+.link, .more { background: none; border: 0; padding: 4px 0; color: var(--accent); text-decoration: underline; }
+.error { color: #9a2a12; font-weight: 600; }
+.tour { position: fixed; bottom: 8px; left: 8px; right: 8px; max-width: 840px; z-index: 2; background: #e6f2f1; border: 2px solid var(--accent); border-radius: 10px; padding: 10px 14px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+main.touring { padding-bottom: 220px; }
+.tour p { margin: 0; flex: 1 1 260px; }
+.opening { font-size: 1.25rem; font-weight: 650; background: var(--card); border-left: 6px solid var(--accent); padding: 12px 16px; margin: 16px 0 10px; border-radius: 0 10px 10px 0; }
+.change { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.change select { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); width: auto; }
+.from { color: var(--soft); font-size: .85rem; margin: 8px 0 6px; }
+.promises, .left, .askher ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.promise, .left > li, .askher li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+.head { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.word { font-size: .85rem; font-weight: 700; border-radius: 99px; padding: 2px 10px; background: #e6f2f1; color: #075651; }
+.no_record .word { background: #fdecc8; color: #6b4500; }
+.syncing .word { background: #e8e4f7; color: #40308a; }
+.kept .word { background: #e0f1dc; color: #23601a; }
+.dropped .word, .not_tracked .word { background: #e9ecef; color: #454f59; }
+.due { color: var(--soft); font-size: .85rem; }
+.quote { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 6px 0 0; }
+.quote q { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.quote small { display: block; color: var(--soft); }
+.excerpt { list-style: none; padding: 8px; margin: 6px 0; background: var(--bg); border-radius: 8px; }
+.excerpt li { padding: 4px 8px; border-left: 4px solid transparent; }
+.excerpt li.marked { border-left-color: var(--accent); background: #e6f2f1; }
+.excerpt span { display: block; }
+.detail p { margin: 6px 0; }
+.leftline { margin: 12px 0 8px; background: none; border: 0; padding: 4px 0; text-decoration: underline; color: var(--ink); font-weight: 600; }
+.leftline:disabled { text-decoration: none; color: var(--soft); }
+.left p { margin: 4px 0; }
+.copy { color: var(--soft); font-size: .9rem; }
+footer { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 12px; font-size: .9rem; color: var(--soft); }
+summary { cursor: pointer; margin: 8px 0; }
+pre { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: .8rem; max-width: 100%; }
+@media (max-width: 500px) { .change select { width: 100%; } }
