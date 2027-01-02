@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Right figures after a change?</title>
+<link rel="icon" href="data:,">
+<style>
+:root { --ink:#16202a; --soft:#5b6875; --line:#d8dee4; --bg:#f6f4ef; --card:#fff; --blue:#1f4e8c;
+  --red:#a62b1f; --redbg:#fdecea; --green:#1d6b3a; --greenbg:#e7f4ea; --amber:#8a5a00; --amberbg:#fff3d6; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui, sans-serif; }
+main { max-width:1180px; margin:0 auto; padding:14px 16px 40px; }
+h1 { font-size:24px; line-height:1.15; margin:4px 0 8px; }
+h2 { font-size:18px; margin:22px 0 8px; }
+p { margin:6px 0; }
+.top { display:grid; gap:10px 32px; grid-template-columns:minmax(0,1fr); }
+@media (min-width:900px) { .top { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } h1 { font-size:34px; } }
+.made { color:var(--soft); font-size:13px; }
+.question { background:var(--card); border-left:4px solid var(--blue); padding:8px 12px; margin:8px 0; }
+.question b { display:block; }
+.question small { color:var(--soft); display:block; }
+fieldset { border:1px solid var(--line); background:var(--card); border-radius:8px; margin:0; padding:6px 10px 8px; min-width:0; }
+legend { font-weight:600; padding:0 4px; }
+label { display:flex; gap:8px; align-items:flex-start; padding:4px 0; cursor:pointer; font-size:15px; }
+input { margin-top:3px; max-width:100%; }
+button { font:inherit; cursor:pointer; max-width:100%; }
+#test { width:100%; margin-top:8px; background:var(--blue); color:#fff; border:0; border-radius:8px; padding:11px; font-weight:700; font-size:17px; }
+#test:disabled { opacity:.6; cursor:wait; }
+.file { margin-top:8px; font-size:12px; color:var(--soft); }
+.scroll { overflow-x:auto; max-width:100%; }
+pre { margin:4px 0 0; padding:8px 10px; background:#1d2630; color:#e6edf3; border-radius:6px; font:12px/1.45 ui-monospace, monospace; overflow-x:auto; max-width:100%; }
+pre .add { color:#7ee787; display:block; } pre .del { color:#ff9b93; display:block; } pre .same { display:block; color:#b9c4cf; }
+#tour { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px; background:var(--amberbg); border:1px solid #e9cf8f; border-radius:8px; padding:6px 10px; font-size:14px; }
+#tour span { flex:1 1 180px; }
+#tour button, .plain { background:none; border:1px solid currentColor; border-radius:6px; padding:2px 10px; color:var(--amber); font-size:14px; }
+#result { margin-top:20px; scroll-margin-top:8px; }
+.verdict { border-radius:10px; padding:12px 16px; border:2px solid; }
+.verdict strong { font-size:30px; display:block; line-height:1.2; }
+.stopped { background:var(--redbg); border-color:var(--red); } .stopped strong { color:var(--red); }
+.released { background:var(--greenbg); border-color:var(--green); } .released strong { color:var(--green); }
+.answers { display:grid; gap:10px; grid-template-columns:repeat(auto-fit, minmax(240px,1fr)); margin-top:10px; }
+.answer { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px 14px; }
+.answer .big { font-size:34px; font-weight:700; line-height:1.15; }
+.answer.bad .big { color:var(--red); } .answer.good .big { color:var(--green); }
+.answer .cannot { font-size:20px; font-weight:700; }
+table { border-collapse:collapse; width:100%; background:var(--card); font-size:14px; }
+th, td { border-bottom:1px solid var(--line); padding:5px 8px; text-align:left; vertical-align:top; }
+th { font-size:12px; color:var(--soft); font-weight:600; }
+td.n, th.n { text-align:right; white-space:nowrap; }
+.loans { max-height:360px; overflow:auto; border:1px solid var(--line); border-radius:8px; }
+.loans td:first-child { white-space:nowrap; }
+.loans th, .loans td { padding:5px 6px; }
+.loans thead th { position:sticky; top:0; background:var(--card); }
+.mark { display:inline-block; border-radius:4px; padding:0 6px; font-size:12px; font-weight:700; white-space:nowrap; }
+.twice { background:var(--redbg); color:var(--red); } .else { background:var(--amberbg); color:var(--amber); }
+.spot { background:var(--card); border:2px solid var(--amber); border-radius:8px; padding:10px 14px; margin:10px 0; scroll-margin-top:8px; }
+.chips { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+.chips span { border:1px solid var(--line); border-radius:999px; padding:1px 10px; background:var(--bg); }
+details { margin-top:12px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 12px; }
+summary { cursor:pointer; font-weight:600; }
+footer { margin-top:28px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; color:var(--soft); font-size:13px; }
+footer button { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:6px 12px; color:var(--ink); }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+<div>
+  <h1>Will the bank's assistant still give right figures after this change?</h1>
+  <p>A bank's AI assistant answers questions about its loans. One file tells it how the loan data fits together.
+    <b>In:</b> one change to that file. <b>Out:</b> Released or Stopped, and the question that decided it.</p>
+  <div class="question">A new kind of question the bank wants answered:
+    <b id="question">What share of our property loans in Ashby County is late?</b>
+    <small>Late: 30 days or more behind, or no longer earning interest. A loan can be secured by several properties, in several counties.</small>
+  </div>
+  <p class="made">The bank, its loans, borrowers and all figures are made up.</p>
+</div>
+<div>
+  <fieldset>
+    <legend>The proposed change</legend>
+    <label><input type="radio" name="change" value="today"> As it is today (no change)</label>
+    <label><input type="radio" name="change" value="one_property" checked> Tell it that each loan has one property</label>
+    <label><input type="radio" name="change" value="main_property"> Count each loan once, where its main property is</label>
+  </fieldset>
+  <button id="test" type="button">Test this change</button>
+  <div id="tour" role="status"><span id="step"></span><button id="next" type="button" hidden></button><button id="close" type="button">Close tour</button></div>
+  <div class="file" id="file"></div>
+</div>
+</div>
+<div id="result" aria-live="polite"></div>
+<footer>
+  <span>Made-up data. Nothing you do here is stored.</span>
+  <button id="reset" type="button">Reset sample data</button>
+</footer>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const money = (c) => "$" + Math.round(c / 100).toLocaleString("en-US");
+const pct = (p) => p[1] ? (100 * p[0] / p[1]).toFixed(1) + "%" : "0.0%";
+const chosen = () => document.querySelector("input[name=change]:checked").value;
+const monthName = (m) => new Date(m + "-15").toLocaleDateString("en-US", {month: "long", year: "numeric"});
+let files = null, tour = 1, closed = false, spot = null, shownChange = null;
+
+const STEPS = {
+  1: "Tour 1 of 4: press “Test this change”.",
+  2: "Tour 2 of 4: see the loan that is counted three times.",
+  3: "Tour 3 of 4: choose “Count each loan once, where its main property is”.",
+  4: "Tour 4 of 4: press “Test this change” again.",
+  5: "That is the tour: the same question, now right.",
+};
+
+function drawTour() {
+  $("#tour").hidden = closed;
+  $("#step").textContent = STEPS[tour];
+  const next = $("#next");
+  next.hidden = !(tour === 2 || tour === 5);
+  next.textContent = tour === 2 ? "Show me" : "Finish";
+  $("#close").hidden = tour === 5;
+}
+
+function drawFile() {
+  if (!files) return;
+  const f = files[chosen()];
+  const head = {today: "The property table in the bank’s file, as it is:", one_property: "One word changes, in the property table:",
+    main_property: "A new block in the file, for a table with one row for each loan:"}[chosen()];
+  const lines = f.lines.map((l) => `<span class="${l[0] === "+" ? "add" : l[0] === "-" ? "del" : "same"}">${esc(l) || " "}</span>`).join("");
+  let html = `${esc(head)} <code>${esc(f.file)}</code><pre>${lines}</pre>`;
+  if (f.table) html += `The table it reads, <code>${esc(f.table.file)}</code>:<pre>${esc(f.table.text)}</pre>`;
+  $("#file").innerHTML = html;
+}
+
+function verdictText(run) {
+  if (run.verdict === "stopped") return "Do not send it to the bank. The assistant would state a wrong figure as fact, and no program reports an error.";
+  if (run.change === "today") return "Nothing changes. The assistant still says it cannot answer by county. That is honest, so there is nothing to stop.";
+  return "This change may go to the bank. Every figure it states on the test questions matches the second count.";
+}
+
+function line(run) {
+  const sum = (key) => Object.values(run.counts).reduce((n, c) => n + c[key], 0);
+  const parts = [`${sum("right")} right`, `${sum("wrong")} with a wrong figure`, `${sum("unanswered")} rightly unanswered`];
+  if (sum("could_not")) parts.push(`${sum("could_not")} not answered though there is an answer`);
+  if (run.wrong_picks.length) parts.push(`${run.wrong_picks.length} answered that should not be`);
+  return `<p><b>Test questions:</b> ${parts.join(" · ")}.</p>`;
+}
+
+function answers(d) {
+  const right = `<div class="answer good"><div>The right figure, counted loan by loan</div><div class="big">${pct(d.right)}</div>
+    <div>${money(d.right[0])} late of ${money(d.right[1])}</div></div>`;
+  if (!d.given) {
+    return `<div class="answer"><div>The assistant says</div><div class="cannot">“I cannot answer that by county.”</div>
+      <div class="made">Reason, in the words of MetricFlow (the tool that turns the file into database queries): ${esc(d.reason.replaceAll(" * ", " • "))}</div></div>${right}`;
+  }
+  const ok = d.given[0] === d.right[0] && d.given[1] === d.right[1];
+  return `<div class="answer ${ok ? "good" : "bad"}"><div>The assistant says</div><div class="big">${pct(d.given)}</div>
+    <div>${money(d.given[0])} late of ${money(d.given[1])}</div></div>${right}`;
+}
+
+function counts(run) {
+  const picks = run.wrong_picks.length;
+  const names = {today: "Figures it gives today", county: "New: by county", unanswerable: "Must stay unanswered"};
+  const rows = Object.entries(run.counts).map(([g, c]) => `<tr><td>${names[g]}</td><td class="n">${c.right}</td><td class="n">${c.wrong}</td>
+    <td class="n">${c.unanswered}</td><td class="n">${c.could_not}</td><td class="n">${g === "unanswerable" ? picks : 0}</td></tr>`).join("");
+  return `<h2>The 72 test questions</h2><div class="scroll"><table><thead><tr><th>Questions</th><th class="n">Right</th><th class="n">Wrong figure</th>
+    <th class="n">Rightly unanswered</th><th class="n">No answer, though there is one</th><th class="n">Answered, should not</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="made">One wrong figure is enough to stop, however many are right.
+    ${picks ? `The ${picks} in the last column are vague questions where the model picked a figure anyway. It does so with every version of the file, so they do not decide this change: ${run.wrong_picks.map((q) => "“" + esc(q.question) + "”").join(" ")}` : ""}</p>`;
+}
+
+function checks(run) {
+  const last = run.parts[run.parts.length - 1];
+  const broken = run.parts.filter((p) => p.adds_up === false).length;
+  const golden = run.found_by.golden;
+  const first = golden ? `<b>Found it.</b> ${golden} questions differ from the figures a second program counted from the raw rows.`
+    : "No figure differs from what a second program counted from the raw rows.";
+  let second;
+  if (last.adds_up === null) second = "Cannot run: the file does not let the assistant split by county.";
+  else if (broken) second = `<b>Found it too.</b> At the end of ${monthName(last.month)} the six counties give ${money(last.by_county)}, the bank’s total is ${money(last.total)}. Wrong in ${broken} of ${run.parts.length} months.`;
+  else second = `The six counties give the bank’s total, ${money(last.total)}, in all ${run.parts.length} months.`;
+  return `<h2>Two checks</h2><p><b>Answer key:</b> ${first}</p><p><b>Parts add up to the whole</b> (needs no answer key): ${second}</p>`;
+}
+
+function loans(d) {
+  const L = d.loans;
+  if (!L) return "";
+  const county = esc(d.county);
+  const twice = L.rows.filter((r) => r.times_counted > 1).length;
+  const elsewhere = L.total - L.right_loans;
+  const wrong = twice || elsewhere;
+  spot = null;
+  let spotHtml = "";
+  if (wrong) {
+    spot = L.rows.find((r) => !r.in_right_figure && r.other_counties.length === 2 && new Set([r.main_county, ...r.other_counties]).size === 3) || null;
+    if (spot) spotHtml = `<div class="spot" id="spot"><b>One loan, counted three times: ${esc(spot.loan_id)}, ${money(spot.balance_cents)}.</b>
+      <div>It has three properties, so the whole balance is put into each of three counties:</div>
+      <div class="chips"><span>${esc(spot.main_county)} (main property, where it belongs)</span>${spot.other_counties.map((c) => `<span>${esc(c)}</span>`).join("")}</div></div>`;
+  }
+  const rows = L.rows.map((r) => {
+    const places = [`<b>${esc(r.main_county)}</b>`, ...r.other_counties.map(esc)].join(", ");
+    let mark = "";
+    if (r.times_counted > 1) mark = `<span class="mark twice">Counted ${r.times_counted === 2 ? "twice" : r.times_counted + " times"}</span>`;
+    else if (!r.in_right_figure) mark = `<span class="mark else">Belongs to ${esc(r.main_county)}</span>`;
+    return `<tr><td>${esc(r.loan_id)}<br>${mark}</td><td class="n">${money(r.balance_cents)}</td><td class="n">${r.days_late}</td><td>${places}</td></tr>`;
+  }).join("");
+  const head = wrong
+    ? `The assistant summed ${L.total} loans for ${county} County. The right figure has ${L.right_loans}: ${elsewhere} have their main property elsewhere, and ${twice} are counted twice.`
+    : `Both figures come from the same ${L.total} loans: each has its main property in ${county} County and is counted once.`;
+  return `<h2>The loans behind the figures</h2><p>${head}</p>${spotHtml}
+    <div class="loans"><table><thead><tr><th>Loan</th><th class="n">Balance</th><th class="n">Days late</th><th>Counties (main property in bold)</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="made">${L.shown} of ${L.total} loans shown, the marked ones first. ${monthName(d.period)}.</p>`;
+}
+
+function folds(run) {
+  const d = run.deciding;
+  const pick = run.questions.length ? run.questions.map((q) => `<li>${esc(q.question)} <span class="made">${
+    {wrong: "wrong figure", could_not: "no answer, though there is one", wrong_pick: "answered, should not"}[q.outcome]}</span></li>`).join("") : "";
+  const picked = `measure: late share, month: ${esc(monthName(d.period))}, county: ${esc(d.county)}`;
+  return `<details><summary>How the question was read</summary><p>The model never writes a query and never does a sum. It picks a measure, a month and a county: ${picked}.
+    These are recorded answers of a Claude model, one for each test question, made from the question and the tool list alone before the check was written.</p></details>
+    <details><summary>The query that ran</summary>${d.sql ? `<p class="made">SQL (the database query) that MetricFlow printed for this version of the file while building, run in DuckDB just now:</p><pre>${esc(d.sql)}</pre>
+    <p class="made">Printed by:</p><pre>${esc(d.command)}</pre>` : `<p>MetricFlow refused, so no query ran for this question.</p>`}</details>
+    ${pick ? `<details><summary>Every question that did not go as it should (${run.questions.length})</summary><ul>${pick}</ul></details>` : ""}
+    <details><summary>What neither check can find</summary><p>A definition that is wrong in the answer key as well. If the bank meant another meaning of “late” or of a loan’s county, both counts would agree and both would be wrong.</p></details>`;
+}
+
+function draw(run) {
+  const d = run.deciding;
+  $("#result").innerHTML = `<div class="verdict ${run.verdict}"><strong>${run.verdict === "stopped" ? "Stopped" : "Released"}</strong>${verdictText(run)}</div>
+    <h2>The question that decided it</h2><p>“${esc(d.question)}” <span class="made">(end of ${monthName(d.period)})</span></p>
+    <div class="answers">${answers(d)}</div>
+    ${line(run)}
+    ${loans(d)}${checks(run)}${counts(run)}${folds(run)}`;
+  shownChange = run.change;
+}
+
+// While a test runs, the choice and the reset wait, so a result never stands beside another choice.
+const lock = (on) => document.querySelectorAll("#test, #reset, input[name=change]").forEach((e) => { e.disabled = on; });
+
+$("#test").addEventListener("click", async () => {
+  const button = $("#test");
+  const change = chosen();
+  lock(true);
+  button.textContent = "Testing 72 questions…";
+  try {
+    const reply = await fetch("/api/test", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({change})});
+    if (!reply.ok) throw new Error(reply.status);
+    draw(await reply.json());
+    if (tour === 1 && change === "one_property") tour = 2;
+    else if (tour === 4 && change === "main_property") tour = 5;
+    drawTour();
+    $("#result").scrollIntoView({behavior: "smooth", block: "start"});
+  } catch (error) {
+    $("#result").innerHTML = `<div class="verdict stopped"><strong>No result</strong>The test did not run. Press “Test this change” again.</div>`;
+  } finally {
+    lock(false);
+    button.textContent = "Test this change";
+  }
+});
+
+document.querySelectorAll("input[name=change]").forEach((radio) => radio.addEventListener("change", () => {
+  drawFile();
+  // A result belongs to the choice it was run for.
+  if (shownChange !== chosen()) { $("#result").innerHTML = ""; shownChange = null; }
+  if ((tour === 2 || tour === 3) && chosen() === "main_property") tour = 4;
+  else if (tour === 4 && chosen() !== "main_property") tour = 3;
+  drawTour();
+}));
+
+$("#next").addEventListener("click", () => {
+  if (tour === 5) { closed = true; drawTour(); return; }
+  if (!document.querySelector("#spot")) {
+    $("#result").innerHTML = "";
+    tour = 1;
+    drawTour();
+    return;
+  }
+  $("#spot").scrollIntoView({behavior: "smooth", block: "center"});
+  tour = 3;
+  drawTour();
+});
+
+$("#close").addEventListener("click", () => { closed = true; drawTour(); });
+
+$("#reset").addEventListener("click", () => {
+  document.querySelector("input[value=one_property]").checked = true;
+  $("#result").innerHTML = "";
+  tour = 1; closed = false; spot = null; shownChange = null;
+  drawTour(); drawFile();
+  window.scrollTo({top: 0, behavior: "smooth"});
+});
+
+drawTour();
+fetch("/api/start").then((r) => r.json()).then((s) => { files = s.files; drawFile(); });
+</script>
+</body>
+</html>

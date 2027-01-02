@@ -18,7 +18,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from loangate import asks  # noqa: E402
+from loangate import asks
 
 
 def wanted() -> dict:
@@ -42,9 +42,9 @@ def span(period: str) -> tuple[datetime, datetime]:
 def filters(ask: dict) -> list[str]:
     out = []
     if ask["county"]:
-        out.append("{{ Dimension('loan__county') }} = '%s'" % ask["county"])
+        out.append("{{{{ Dimension('loan__county') }}}} = '{}'".format(ask["county"]))
     if ask["branch"]:
-        out.append("{{ Dimension('loan_month__branch') }} = '%s'" % ask["branch"])
+        out.append("{{{{ Dimension('loan_month__branch') }}}} = '{}'".format(ask["branch"]))
     return out
 
 
@@ -72,7 +72,7 @@ def compile_version(change: str) -> dict:
             time_constraint_start=start, time_constraint_end=end)
         try:
             sql = config.mf.explain(request).sql_statement.sql
-        except Exception as error:  # MetricFlow refuses with its own exception types
+        except Exception as error:  # noqa: BLE001  MetricFlow refuses with its own exception types
             queries[name] = {"command": command(ask), "refused": str(error).strip()}
         else:
             queries[name] = {"command": command(ask), "sql": sql.strip()}

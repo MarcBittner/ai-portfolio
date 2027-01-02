@@ -89,7 +89,7 @@ async def behind(session, change: str, book: Book, row: dict) -> dict | None:
         return None
     belongs = {x["loan_id"] for x in book.loans(ask["period"], ask["county"])}
     return {"total": rows["total_rows"], "shown": len(rows["rows"]), "balance_cents": rows["balance_cents"],
-            "late_cents": rows["late_cents"], "command": rows["command"], "sql": rows["sql"],
+            "late_cents": rows["late_cents"], "right_loans": len(belongs), "command": rows["command"], "sql": rows["sql"],
             "rows": [{**x, "in_right_figure": x["loan_id"] in belongs} for x in rows["rows"]]}
 
 
@@ -125,7 +125,6 @@ async def run(change: str) -> dict:
         "found_by": {"golden": len(wrong), "parts": len(broken)},
         "parts": sums,
         "questions": results,
-        "models": PICKS["models"],
     }
 
 

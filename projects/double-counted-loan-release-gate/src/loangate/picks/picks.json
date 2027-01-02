@@ -1,5 +1,5 @@
 {
-  "models": ["claude-sonnet-5-6"],
+  "recorded_from": "a Claude model, once for each question",
   "picks": {
     "t01": {"measure": "balance", "split": "none", "period": "2026-12", "county": null, "branch": null, "tool": "query_measure"},
     "t02": {"measure": "balance", "split": "none", "period": "2026-01", "county": null, "branch": null, "tool": "query_measure"},
