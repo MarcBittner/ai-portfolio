@@ -114,6 +114,32 @@ function route() {
 
 function clear() { ticket++; $("result").hidden = true; $("countBox").hidden = true; $("error").textContent = ""; $("check").disabled = false; $("check").textContent = "Check this file"; }
 
+function blockNode(b) {
+  const d = el("div", "", "block" + (b.reason ? " hit" : ""));
+  d.append(el("div", b.where, "where"), el("span", b.text, "words"));
+  if (b.reason) d.append(el("div", b.reason, "why"));
+  return d;
+}
+
+// Marked passages with one line on each side; longer unmarked runs are folded.
+function showBlocks(blocks) {
+  const marked = blocks.some(b => b.reason);
+  const keep = blocks.map((b, i) => !marked || [blocks[i - 1], b, blocks[i + 1]].some(x => x && x.reason));
+  const nodes = [];
+  for (let i = 0; i < blocks.length; i++) {
+    if (keep[i]) { nodes.push(blockNode(blocks[i])); continue; }
+    let end = i;
+    while (end < blocks.length && !keep[end]) end++;
+    const run = blocks.slice(i, end), fold = el("button", `Show ${run.length} unmarked ${run.length === 1 ? "line" : "lines"}`);
+    fold.style.margin = "6px 0";
+    fold.onclick = () => fold.replaceWith(...run.map(blockNode));
+    nodes.push(fold);
+    i = end - 1;
+  }
+  $("blocks").replaceChildren(...nodes);
+  $("blocks").scrollTop = 0;
+}
+
 function render(a) {
   $("result").hidden = false;
   $("line").textContent = a.line;
@@ -123,16 +149,9 @@ function render(a) {
   $("textNote").textContent = `Label on the file: ${a.label}. ${marked ? marked + " marked." : "Nothing marked."}`
     + (a.unread.length ? ` Could not read: ${a.unread.join(", ")}.` : "")
     + (a.plain_rule_misses ? ` In tables the column header can be far above the number, so each value is read with its header. Reading the table as plain running text would miss ${a.plain_rule_misses} of the marked lines.` : "");
-  $("blocks").replaceChildren(...a.blocks.map(b => {
-    const d = el("div", "", "block" + (b.reason ? " hit" : ""));
-    d.append(el("div", b.where, "where"), el("span", b.text, "words"));
-    if (b.reason) d.append(el("div", b.reason, "why"));
-    return d;
-  }));
-  const first = $("blocks").querySelector(".hit");
-  $("blocks").scrollTop = first ? Math.max(0, first.offsetTop - 60) : 0;
+  showBlocks(a.blocks);
   const who = [];
-  if (a.approver) who.push(el("p", `${a.approver.name}, ${a.approver.role}: owner for ${a.approver.process.toLowerCase()} at ${a.approver.site}.`));
+  if (a.approver) who.push(el("p", `${a.approver.name} (${a.approver.role}) answers for ${a.approver.process.toLowerCase()} at ${a.approver.site}.`));
   else who.push(el("p", a.verdict === "go" ? "No yes is needed." : "Nobody can say yes to this address. Fix the address or the agreement first."));
   if (a.open_account) who.push(el("p", a.open_account, "why"));
   a.notes.forEach(n => who.push(el("p", n, "why")));
@@ -142,7 +161,7 @@ function render(a) {
   const c = a.count, now = c.now, before = c.before;
   $("countBox").hidden = false;
   $("count").textContent = `Of ${c.files} files: secrets that would have left: ${now.leaked}, before ${before.leaked}. Normal files stopped: ${now.stopped_normal}, before ${before.stopped_normal}.`;
-  $("countNote").textContent = `Counted just now on a second set of ${c.files} made-up files, ${c.secrets} of them holding a secret, written without sight of the rule. “Before” is: ${settings[c.previous]}. Sent to a person, counted apart: ${now.person}. Only content and label count here, not the receiver.`;
+  $("countNote").textContent = `Counted by this server on a second set of ${c.files} made-up files, ${c.secrets} of them holding a secret, written without sight of the rule. “Before” is: ${settings[c.previous]}. Sent to a person, counted apart: ${now.person}. Only content and label count here, not the receiver.`;
   $("missedTitle").textContent = c.missed.length ? `What this setting still lets out (${c.missed.length})` : "This setting let no secret out in this set";
   $("missed").replaceChildren(...c.missed.map(m => el("li", `${m.title}: ${m.why}`)));
 }
@@ -166,7 +185,7 @@ async function check() {
 
 const TOUR = [
   ["pick", "Step 1 of 4: press “Check this file”. The answer appears below, with the passages marked."],
-  ["rule", "Step 2 of 4: choose “Only what somebody has labeled Confidential” and press “Check this file” again. Watch the two counts."],
+  ["rule", "Step 2 of 4: choose “Also every process word with a number near it” and press “Check this file” again. Watch the two counts."],
   ["pick", "Step 3 of 4: choose “Sensor readings for the coating partner”, pick the third setting and check. The first owner has left."],
   ["take", "Step 4 of 4: the rule you just judged can be downloaded and tried in your own tenant."]];
 function tour(n) {
