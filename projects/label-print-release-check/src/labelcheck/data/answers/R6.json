@@ -1,0 +1,162 @@
+{
+ "R6-01": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R6-02": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R6-03": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R6-04": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R6-05": {
+  "bad": true,
+  "kind": "old_artwork"
+ },
+ "R6-06": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R6-07": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R6-08": {
+  "bad": true,
+  "kind": "smear"
+ },
+ "R6-09": {
+  "bad": true,
+  "kind": "mismatch"
+ },
+ "R6-10": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R6-11": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R6-12": {
+  "bad": false,
+  "kind": "tilted"
+ },
+ "R6-13": {
+  "bad": true,
+  "kind": "pale"
+ },
+ "R6-14": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R6-15": {
+  "bad": false,
+  "kind": "glare_beside"
+ },
+ "R6-16": {
+  "bad": true,
+  "kind": "old_artwork"
+ },
+ "R6-17": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R6-18": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R6-19": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R6-20": {
+  "bad": false,
+  "kind": "margin_speck"
+ },
+ "R6-21": {
+  "bad": false,
+  "kind": "shifted"
+ },
+ "R6-22": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R6-23": {
+  "bad": false,
+  "kind": "heavy_ink"
+ },
+ "R6-24": {
+  "bad": false,
+  "kind": "uneven_light"
+ },
+ "R6-25": {
+  "bad": true,
+  "kind": "sign"
+ },
+ "R6-26": {
+  "bad": true,
+  "kind": "smear"
+ },
+ "R6-27": {
+  "bad": false,
+  "kind": "glare_beside"
+ },
+ "R6-28": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R6-29": {
+  "bad": true,
+  "kind": "mismatch"
+ },
+ "R6-30": {
+  "bad": false,
+  "kind": "margin_speck"
+ },
+ "R6-31": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R6-32": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R6-33": {
+  "bad": true,
+  "kind": "pale"
+ },
+ "R6-34": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R6-35": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R6-36": {
+  "bad": false,
+  "kind": "heavy_ink"
+ },
+ "R6-37": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R6-38": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R6-39": {
+  "bad": false,
+  "kind": "shifted"
+ },
+ "R6-40": {
+  "bad": true,
+  "kind": "broken"
+ }
+}

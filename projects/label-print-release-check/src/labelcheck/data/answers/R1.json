@@ -1,0 +1,162 @@
+{
+ "R1-01": {
+  "bad": true,
+  "kind": "pale"
+ },
+ "R1-02": {
+  "bad": false,
+  "kind": "uneven_light"
+ },
+ "R1-03": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R1-04": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R1-05": {
+  "bad": true,
+  "kind": "mismatch"
+ },
+ "R1-06": {
+  "bad": false,
+  "kind": "glare_beside"
+ },
+ "R1-07": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R1-08": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R1-09": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R1-10": {
+  "bad": false,
+  "kind": "glare_beside"
+ },
+ "R1-11": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R1-12": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R1-13": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R1-14": {
+  "bad": false,
+  "kind": "shifted"
+ },
+ "R1-15": {
+  "bad": false,
+  "kind": "margin_speck"
+ },
+ "R1-16": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R1-17": {
+  "bad": true,
+  "kind": "smear"
+ },
+ "R1-18": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R1-19": {
+  "bad": true,
+  "kind": "sign"
+ },
+ "R1-20": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R1-21": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R1-22": {
+  "bad": true,
+  "kind": "broken"
+ },
+ "R1-23": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R1-24": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R1-25": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R1-26": {
+  "bad": true,
+  "kind": "smear"
+ },
+ "R1-27": {
+  "bad": true,
+  "kind": "old_artwork"
+ },
+ "R1-28": {
+  "bad": true,
+  "kind": "broken"
+ },
+ "R1-29": {
+  "bad": false,
+  "kind": "tilted"
+ },
+ "R1-30": {
+  "bad": false,
+  "kind": "tilted"
+ },
+ "R1-31": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R1-32": {
+  "bad": true,
+  "kind": "pale"
+ },
+ "R1-33": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R1-34": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R1-35": {
+  "bad": true,
+  "kind": "sign"
+ },
+ "R1-36": {
+  "bad": false,
+  "kind": "uneven_light"
+ },
+ "R1-37": {
+  "bad": false,
+  "kind": "heavy_ink"
+ },
+ "R1-38": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R1-39": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R1-40": {
+  "bad": false,
+  "kind": "shifted"
+ }
+}
