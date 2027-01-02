@@ -33,6 +33,7 @@ export function record(p: Played): string {
     '',
     `${plural(view.houses, 'house')}, ${view.bids} bids. ${plural(view.lostBids, 'bid')} wrongly refused on ${plural(view.lostHouses, 'house')}.`,
     view.held,
+    view.after,
     '',
     '## Decided for each house',
     '',

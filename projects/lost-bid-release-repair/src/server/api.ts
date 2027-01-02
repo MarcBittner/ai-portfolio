@@ -8,8 +8,10 @@ export const schema = buildSchema(`
   enum Split { bidders houses }
   type Point { at: String!, time: Int!, bidder: Int!, amount: Int!, money: String!, accepted: Boolean!, mark: String, end: Int!, endText: String! }
   type Sale { house: Int!, address: String!, outcome: String!, word: String!, rule: Int!, amount: Int, role: String, question: String, reason: String!, timeline: [Point!]! }
+  type Choice { split: Split!, houses: Int!, stoppedAt: Int }
   type Afternoon {
-    runId: ID!, split: Split!, houses: Int!, bids: Int!, stoppedAt: Int, headline: String!, held: String!,
+    compare: [Choice!]!
+    runId: ID!, split: Split!, houses: Int!, bids: Int!, stoppedAt: Int, headline: String!, held: String!, after: String!,
     lostBids: Int!, lostHouses: Int!, sales: [Sale!]!
   }
   type Plan { runId: ID!, sentAt: String!, owner: String!, record: String!, note: String! }
@@ -25,7 +27,11 @@ function root(store: Store, now: () => Date) {
     afternoon({ split }: { split: Split }) {
       const { view, run } = play(split);
       store.logBids(run);
-      return { ...view, runId: store.add(split, view.stoppedAt) };
+      const compare = (['bidders', 'houses'] as const).map((s) => {
+        const v = play(s).view;
+        return { split: s, houses: v.lostHouses, stoppedAt: v.stoppedAt };
+      });
+      return { ...view, compare, runId: store.add(split, view.stoppedAt) };
     },
     sendPlan({ runId }: { runId: string }) {
       const known = store.get(runId);

@@ -4,22 +4,7 @@ import { DEMO_SEED } from './demo.js';
 import { generate } from './generate.js';
 import { simulate, type Run } from './run.js';
 import { clock, dollars, plural } from './time.js';
-import { EXTEND, type Afternoon, type Ms, type Split } from './types.js';
-
-export interface Point {
-  /** "1:25:04 PM" */
-  at: string;
-  time: Ms;
-  bidder: number;
-  amount: number;
-  money: string;
-  accepted: boolean;
-  /** Filled when the answer was wrong or cannot be settled. */
-  mark: string | null;
-  /** The end after this bid, counting every bid that should count. */
-  end: Ms;
-  endText: string;
-}
+import { EXTEND, type Afternoon, type Ms, type Point, type Split } from './types.js';
 
 export interface SaleView extends SaleDecision {
   word: string;
@@ -33,6 +18,7 @@ export interface AfternoonView {
   stoppedAt: Ms | null;
   headline: string;
   held: string;
+  after: string;
   lostBids: number;
   lostHouses: number;
   sales: SaleView[];
@@ -56,7 +42,7 @@ export function headline(stoppedAt: Ms | null, r: Repairs): string {
   const parts = [`Stopped at ${clock(stoppedAt)}.`];
   if (lost.length) {
     parts.push(
-      `The new version wrongly turned away ${plural(lost.length, 'bid')} on ${plural(lostHouses, 'house')}${late ? ` and wrongly took ${late}` : ''}.`,
+      `Because of the new version, ${plural(lost.length, 'bid')} on ${plural(lostHouses, 'house')} ${lost.length === 1 ? 'was' : 'were'} wrongly turned away${late ? ` and ${late} wrongly taken` : ''}.`,
     );
   } else {
     parts.push(`The new version gave wrong answers on ${plural(new Set(r.findings.map((f) => f.house)).size, 'house')}.`);
@@ -95,6 +81,16 @@ function timeline(day: Afternoon, run: Run, r: Repairs, house: number): Point[] 
   return points.slice(Math.max(0, from), from + 12);
 }
 
+/** The wrong refusals that the stop did not prevent. */
+export function afterSeen(run: Run, r: Repairs): string {
+  if (run.seenAt === null) return '';
+  const lost = new Set(ofKind(r, 'refused').map((f) => f.bid));
+  const wrong = run.answers.filter((a) => lost.has(a.id));
+  const later = wrong.filter((a) => a.answeredAt > run.seenAt!).length;
+  const old = wrong.filter((a) => a.version === 1).length;
+  return `Not hidden: ${later} of these wrong answers came after the fault was seen. The old version gave ${old} of them, because the new one had left those auctions ending too early.`;
+}
+
 export interface Played {
   day: Afternoon;
   run: Run;
@@ -121,7 +117,8 @@ export function play(split: Split): Played {
     held:
       run.stoppedAt === null
         ? 'No winner message had to be held.'
-        : `First, before any repair: the “you won” messages of ${plural(repairs.held, 'house')} the new version handled are held. ${repairs.alreadySent === 1 ? '1 had' : `${repairs.alreadySent} had`} already gone out.`,
+        : `First, before any repair: the “you won” messages of ${plural(repairs.held, 'house')} the new version handled are held. ${repairs.alreadySent === 0 ? 'None had gone out yet.' : `${repairs.alreadySent} had already gone out.`}`,
+    after: afterSeen(run, repairs),
     lostBids: lost.length,
     lostHouses: new Set(lost.map((f) => f.house)).size,
     sales: repairs.sales.map((s) => ({ ...s, word: WORD[s.outcome], timeline: timeline(day, run, repairs, s.house) })),

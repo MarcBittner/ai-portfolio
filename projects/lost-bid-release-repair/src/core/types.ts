@@ -94,3 +94,19 @@ export interface Finding {
 
 /** The "you won" message goes out this long after a sale has ended. Made up, like the other times. */
 export const TELL_WINNER_AFTER: Ms = 5 * 60_000;
+
+/** One bid on the small time line of a house. */
+export interface Point {
+  /** "1:25:04 PM" */
+  at: string;
+  time: Ms;
+  bidder: number;
+  amount: number;
+  money: string;
+  accepted: boolean;
+  /** Filled when the answer was wrong or cannot be settled. */
+  mark: string | null;
+  /** The end after this bid, counting every bid that should count. */
+  end: Ms;
+  endText: string;
+}

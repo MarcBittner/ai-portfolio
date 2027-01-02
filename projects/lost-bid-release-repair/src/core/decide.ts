@@ -97,8 +97,10 @@ export function decideSale(f: SaleFacts): SaleDecision | null {
     return make('stand', 1, 'A bid was taken that should not have been. A good bid came out on top, so the sale stands.');
   }
 
-  const came = `Bid of ${dollars(d.amount)} came in ${ago(d.stamp - endAt(d))} and was refused.`;
-  const told = f.answers.get(d.id)?.reason === 'ended' ? came.replace('was refused', 'was told the auction was over') : came;
+  const first = lost[0]!;
+  const came = `Bid of ${dollars(first.amount)} came in ${ago(first.stamp - endAt(first))} and was refused.`;
+  const opened = f.answers.get(first.id)?.reason === 'ended' ? came.replace('was refused', 'was told the auction was over') : came;
+  const told = lost.length === 1 ? opened : `${opened} In all, ${lost.length} bids here were refused that should have counted, the highest ${dollars(d.amount)}.`;
   const later = f.entries.filter((e) => e.stamp > d.stamp);
   const again = later.find((e) => e.bidder === d.bidder && e.amount >= d.amount && f.answers.get(e.id)?.accepted);
   if (again && f.end >= again.stamp + EXTEND) {

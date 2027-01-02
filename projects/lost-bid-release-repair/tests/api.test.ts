@@ -15,7 +15,7 @@ describe('the GraphQL door', () => {
     const { data } = await ask(RUN, { split: 'bidders' });
     expect(new Set(data.afternoon.sales.map((s: any) => s.outcome))).toEqual(new Set(['reopen', 'stand', 'person']));
     expect(data.afternoon.sales[0].outcome).toBe('reopen');
-    expect(data.afternoon.headline).toMatch(/^Stopped at \d+:\d\d PM\./);
+    expect(data.afternoon.headline).toMatch(/^Stopped at \d+:\d\d PM\. Because of the new version, \d+ bids on \d+ houses were wrongly turned away/);
   });
 
   it('sending twice gives one plan', async () => {
