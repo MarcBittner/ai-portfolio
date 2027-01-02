@@ -43,4 +43,5 @@ footer { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 16px; }
 #tour button.link { color: #fff; margin-left: 12px; }
 dialog { width: min(640px, calc(100vw - 24px)); border: 1px solid var(--line); border-radius: 10px; }
 dialog li { margin-bottom: 6px; }
+dialog:not(:modal) { position: fixed; top: 8px; max-height: 60vh; overflow: auto; z-index: 1; margin: 0 auto; box-shadow: 0 8px 30px rgb(0 0 0 / .25); }
 mark { background: #ffe58a; }

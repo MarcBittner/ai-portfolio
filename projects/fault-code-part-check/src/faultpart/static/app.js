@@ -44,9 +44,11 @@ function verdict(choice) {
   const inUse = start.evaluation.choices[start.evaluation.in_use];
   const node = $("verdict");
   node.className = s.released ? "yes" : "no";
+  const never = choice === "cascade" && !s.rows.some((r) => r.asked_twice);
   node.replaceChildren(s.released
     ? `Passes the release rule: no wrong part among the 60, and no fewer right answers than the version in use (the large model).`
     : `Not ready for release: ${s.wrong_part} wrong parts, ${s.right} right against ${inUse.right} for the version in use (the large model). `);
+  if (never) node.append("No check failed on these 60, so the large model was never asked: these are the small model's answers. ");
   if (s.released) return;
   const bad = s.rows.filter((r) => !r.right);
   for (const r of bad) {
@@ -62,7 +64,11 @@ function showSource(source) {
     li.append(i === source.mark ? el("mark", line) : line);
     return li;
   }));
-  $("source").showModal();
+  $("source").close();
+  // The tour's button must stay usable, so the page opens beside it instead of over it.
+  if ($("tour").hidden) $("source").showModal();
+  else $("source").show();
+  $("sourcelines").querySelector("mark")?.scrollIntoView({ block: "nearest" });
 }
 
 function render(r) {
@@ -200,9 +206,9 @@ function reset() {
 }
 
 $("form").addEventListener("submit", (event) => { event.preventDefault(); find(); });
-$("reset").addEventListener("click", () => { $("tour").hidden = true; reset(); window.scrollTo(0, 0); });
+$("reset").addEventListener("click", () => { $("tour").hidden = true; $("source").close(); reset(); window.scrollTo(0, 0); });
 $("tourstart").addEventListener("click", () => { step = 0; showStep(); });
-$("tourclose").addEventListener("click", () => { $("tour").hidden = true; });
+$("tourclose").addEventListener("click", () => { $("tour").hidden = true; $("source").close(); });
 $("tournext").addEventListener("click", async () => {
   $("tournext").disabled = true;
   await TOUR[step][1]();
