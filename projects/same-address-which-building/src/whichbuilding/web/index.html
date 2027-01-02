@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which records belong to this building?</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --ink:#17211c; --soft:#55625b; --line:#d7ddd9; --bg:#f6f7f4; --card:#fff; --go:#1f5c46;
+          --warn:#8a4b00; --warnbg:#fdf3e1; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.45 system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:1100px; margin:0 auto; padding:14px 16px 40px; }
+  h1 { font-size:1.45rem; line-height:1.2; margin:0 0 4px; }
+  h2 { font-size:1.05rem; margin:20px 0 8px; }
+  h3 { font-size:.95rem; margin:0 0 6px; }
+  p { margin:0 0 8px; }
+  .soft { color:var(--soft); }
+  .small { font-size:.85rem; }
+  .ask { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; margin-top:8px; }
+  label { display:block; font-weight:600; font-size:.9rem; margin-bottom:4px; }
+  select { width:100%; max-width:100%; font:inherit; padding:8px; border:1px solid var(--line); border-radius:6px;
+           background:#fff; }
+  .asked { font-weight:600; margin:8px 0; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  button, .button { font:inherit; border:1px solid var(--go); border-radius:6px; padding:8px 14px; background:#fff;
+           color:var(--go); cursor:pointer; text-decoration:none; display:inline-block; }
+  button.main { background:var(--go); color:#fff; font-weight:600; }
+  button[aria-pressed="true"] { background:var(--go); color:#fff; }
+  button:disabled { opacity:.5; cursor:default; }
+  fieldset { border:0; padding:0; margin:10px 0 0; min-width:0; }
+  legend { font-weight:600; font-size:.9rem; padding:0; margin-bottom:4px; }
+  .lines { display:grid; gap:10px; grid-template-columns:repeat(3, minmax(0,1fr)); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; min-width:0; }
+  .says { background:var(--warnbg); color:var(--warn); border-radius:6px; padding:8px; }
+  .fact { margin-bottom:8px; overflow-wrap:anywhere; }
+  .src { font-size:.8rem; color:var(--soft); }
+  ul { list-style:none; padding:0; margin:0; display:grid; gap:8px; }
+  li.card.open { border-color:#d9a04a; background:var(--warnbg); }
+  details { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-top:12px; }
+  summary { cursor:pointer; font-weight:600; }
+  .scroll { overflow-x:auto; }
+  table { border-collapse:collapse; font-size:.82rem; margin-top:8px; min-width:100%; }
+  th, td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .totals { font-weight:600; margin-top:10px; }
+  #tour { position:fixed; left:12px; right:12px; bottom:12px; max-width:520px; margin:0 auto; background:var(--ink);
+          color:#fff; border-radius:10px; padding:12px; box-shadow:0 6px 24px #0004; }
+  #tour button { background:#fff; color:var(--ink); border-color:#fff; }
+  .mark { outline:3px solid #e8a33d; outline-offset:3px; }
+  footer { margin-top:24px; font-size:.82rem; color:var(--soft); }
+  footer a { color:var(--go); }
+  [hidden] { display:none !important; }
+  @media (max-width:760px) { .lines { grid-template-columns:minmax(0,1fr); } h1 { font-size:1.25rem; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Which of these records really belong to this building?</h1>
+  <p>In: a question about one building. Out: its size, owner and pollution cleanup cases from three sources, and
+     which records were left out, and why. The town, owners and records are made up.</p>
+
+  <section class="ask" aria-label="Your question">
+    <label for="question">Building asked about (eight prepared)</label>
+    <select id="question"></select>
+    <p class="asked" id="asked"></p>
+    <fieldset id="bars">
+      <legend>How many wrong matches in 100 may a model have before it loses the work?</legend>
+      <div class="row" id="barbuttons"></div>
+    </fieldset>
+    <div class="row" style="margin-top:10px">
+      <button class="main" id="go">Answer this question</button>
+      <button id="tourbutton">Show me in 4 steps</button>
+      <button id="reset">Reset sample data</button>
+    </div>
+    <p class="small soft" id="forwhom" style="margin:8px 0 0"></p>
+  </section>
+  <p id="error" class="says" role="alert" hidden></p>
+
+  <div id="result" aria-live="polite" hidden>
+    <h2>Answer</h2>
+    <div class="lines">
+      <section class="card" id="tax"></section>
+      <section class="card" id="listing"></section>
+      <section class="card" id="cleanup"></section>
+    </div>
+    <p id="areas" class="small" hidden>The two floor areas differ. Both stand with their dates; none is chosen and
+      no average is made.</p>
+    <p class="totals" id="totals"></p>
+    <p class="small soft">"Wrong records used" is checked against the made-up town, which knows every right answer.</p>
+
+    <section id="openbox"><h2>Left open: the records do not settle these</h2><ul id="open"></ul></section>
+    <section id="notbox"><h2>Not used, and why</h2><ul id="notused"></ul></section>
+
+    <details id="how">
+      <summary>How this answer came about</summary>
+      <p class="small">One row for each call. "Code" means fixed rules settled it without a model. A "proof" is the
+        model's record on checked pairs of the same kind. Model answers are recorded answers of Claude models;
+        tokens and cost are estimates from the public price list, not measurements. The page calls no model.</p>
+      <div class="scroll"><table id="rows"></table></div>
+      <p class="small" id="sum"></p>
+      <p><a class="button" id="download" download>Download this trace (JSON)</a></p>
+    </details>
+    <details id="proofbox">
+      <summary>What each model has proven, by kind of difference</summary>
+      <p class="small">240 made-up pairs with known answers. "At most" is the upper end of Wilson's range
+        (one-sided, 95 percent): with few cases it stays high even without a mistake. A model also has to decide
+        at least 8 in 10 of a kind.</p>
+      <div class="scroll"><table id="proof"></table></div>
+    </details>
+  </div>
+
+  <footer>
+    <p>The answer comes from one tool, <code>property_answer</code>, offered over the Model Context Protocol
+      (MCP, a standard way for AI applications to call tools; protocol <span id="protocol"></span>) at <code>/mcp</code>.</p>
+    <p>Further reading:
+      <a href="https://nycplanning.github.io/Geosupport-UPG/chapters/chapterVI/section03/">a city's manual on building numbers</a>,
+      <a href="https://pe.usps.com/text/pub28/28c2_013.htm">US postal rules on address lines</a>,
+      <a href="https://modelcontextprotocol.io/specification/2025-11-25/server/tools">the MCP tool standard</a>.</p>
+  </footer>
+</main>
+
+<div id="tour" role="dialog" aria-label="Tour" hidden>
+  <p id="tourtext"></p>
+  <div class="row"><button id="tournext">Next</button><button id="tourclose">Close</button></div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const FOR = {
+  2: "2 in 100: for a report someone relies on unchecked, such as a lender's file. More stays open.",
+  5: "5 in 100: for daily use where a person reads the open records.",
+  10: "10 in 100: for a first look that a person checks anyway. Cheaper, and more gets through.",
+};
+let start, bar, shown = null, step = -1;
+
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+
+function setBar(value) {
+  bar = value;
+  for (const b of $("barbuttons").children) b.setAttribute("aria-pressed", String(Number(b.value) === value));
+  $("forwhom").textContent = FOR[value];
+}
+
+function showAsked() {
+  $("asked").textContent = start.questions.find((q) => q.address === $("question").value).text;
+}
+
+function block(id, title, data) {
+  const box = $(id);
+  box.replaceChildren(el("h3", title));
+  if (data.says) box.append(el("p", data.says, "says"));
+  for (const f of data.facts) {
+    const fact = el("div", undefined, "fact");
+    fact.append(el("div", f.text), el("div", `${f.source} · ${f.date} · record ${f.record}`, "src"));
+    box.append(fact);
+  }
+}
+
+function records(id, items, cls) {
+  $(id).replaceChildren(...items.map((r) => {
+    const li = el("li", undefined, "card " + cls);
+    li.append(el("div", r.reason), el("div", `“${r.written}” · ${r.text}`, "small"),
+              el("div", `${r.source} · ${r.date} · record ${r.record}`, "src"));
+    return li;
+  }));
+}
+
+function table(id, head, rows) {
+  const top = el("tr");
+  top.append(...head.map((h) => el("th", h)));
+  $(id).replaceChildren(top, ...rows.map((cells) => {
+    const tr = el("tr");
+    tr.append(...cells.map((c) => el("td", c)));
+    return tr;
+  }));
+}
+
+const cents = (c) => c.toFixed(c < 0.1 ? 4 : 2);
+
+function totalsLine(t) {
+  return `wrong records used ${t.wrong_used}, records left open ${t.left_open}, ` +
+         `${t.cents_per_100} cents for each 100 questions`;
+}
+
+function render(a) {
+  const before = shown && shown.address === a.address && shown.bar !== a.bar ? shown : null;
+  block("tax", "County tax roll", a.tax);
+  block("listing", "Listing file", a.listing);
+  block("cleanup", "Cleanup register", a.cleanup);
+  $("areas").hidden = !a.areas_differ;
+  $("totals").textContent = `Over ${a.totals.questions} questions: ${totalsLine(a.totals)}.` +
+    (before ? ` Before, at ${before.bar} in 100: ${totalsLine(before.totals)}.` : "");
+  records("open", a.open, "open");
+  records("notused", a.not_used, "");
+  $("openbox").hidden = !a.open.length;
+  $("notbox").hidden = !a.not_used.length;
+  const who = { code: "code", nobody: "nobody", ...Object.fromEntries(Object.entries(start.models)) };
+  table("rows", ["Record", "Pair", "Kind", "Settled by", "Said", "Proof relied on", "Tokens in / out", "Cents", "Code, ms"],
+    a.how.rows.map((r) => [r.record, r.pair, start.kinds[r.kind] || "no model needed", who[r.who],
+      r.verdict.replace("_", " "), r.proof || "none needed", `${r.tokens_in} / ${r.tokens_out}`, cents(r.cents),
+      String(r.code_ms)]));
+  $("sum").textContent = `This question: ${a.how.tokens_in} tokens in, ${a.how.tokens_out} out, ` +
+    `${cents(a.how.cents)} cents.`;
+  $("download").href = `/api/trace?address=${encodeURIComponent(a.address)}&bar=${a.bar}`;
+  const proof = (e) => !e ? "not checked" :
+    `${e.wrong} of ${e.decided} wrong (joined two buildings ${e.joined}, missed a match ${e.missed}), ` +
+    `cannot tell ${e.cannot_tell}, at most ${e.upper} in 100: ${e.proven ? "allowed" : "not allowed"}`;
+  table("proof", ["Kind of difference", "Checked", start.models.small, start.models.large],
+    a.proof.map((p) => [p.label, String((p.small || p.large || {}).checked || 0), proof(p.small), proof(p.large)]));
+  $("result").hidden = false;
+  shown = a;
+}
+
+async function ask() {
+  $("go").disabled = true;
+  $("error").hidden = true;
+  try {
+    const res = await fetch("/api/answer", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ address: $("question").value, bar }) });
+    if (!res.ok) throw new Error((await res.json()).detail);
+    render(await res.json());
+  } catch (error) {
+    $("error").textContent = `No answer: ${error.message}. Press the button to try again.`;
+    $("error").hidden = false;
+  } finally {
+    $("go").disabled = false;
+  }
+}
+
+function reset() {
+  $("question").value = start.default.address;
+  setBar(start.default.bar);
+  showAsked();
+  shown = null;
+  $("result").hidden = true;
+  $("error").hidden = true;
+  $("how").open = $("proofbox").open = false;
+  endTour();
+  window.scrollTo(0, 0);
+}
+
+const TOUR = [
+  ["1 of 4. The question names one building. The sources write its address in several ways.", "asked", async () => {
+    $("question").value = start.default.address; setBar(5); showAsked(); }],
+  ["2 of 4. Three sources answer, each with its date and record number. Two floor areas differ, so both stand.",
+    "tax", ask],
+  ["3 of 4. What the records cannot settle stays open. That is not the same as “no case”.", "openbox", async () => {}],
+  ["4 of 4. Now allow 10 wrong in 100. The open case moves, and the line with the totals shows the price.", "totals",
+    async () => { setBar(10); await ask(); }],
+];
+
+function endTour() {
+  step = -1;
+  $("tour").hidden = true;
+  document.querySelectorAll(".mark").forEach((n) => n.classList.remove("mark"));
+}
+
+async function nextStep() {
+  if (step === TOUR.length - 1) return endTour();
+  const [text, target, act] = TOUR[++step];
+  $("tournext").disabled = true;
+  await act();
+  document.querySelectorAll(".mark").forEach((n) => n.classList.remove("mark"));
+  $("tourtext").textContent = text;
+  $("tournext").textContent = step === TOUR.length - 1 ? "Finish" : "Next";
+  $("tournext").disabled = false;
+  $("tour").hidden = false;
+  $(target).classList.add("mark");
+  $(target).scrollIntoView({ block: "center" });
+}
+
+async function init() {
+  start = await (await fetch("/api/start")).json();
+  $("question").replaceChildren(...start.questions.map((q) => {
+    const o = el("option", q.address);
+    o.value = q.address;
+    return o;
+  }));
+  $("barbuttons").replaceChildren(...start.bars.map((value) => {
+    const b = el("button", String(value));
+    b.type = "button";
+    b.value = value;
+    b.onclick = async () => { setBar(value); if (shown) await ask(); };
+    return b;
+  }));
+  $("protocol").textContent = start.protocol;
+  $("question").onchange = async () => { showAsked(); if (shown) await ask(); };
+  $("go").onclick = ask;
+  $("reset").onclick = reset;
+  $("tourbutton").onclick = () => { endTour(); nextStep(); };
+  $("tournext").onclick = nextStep;
+  $("tourclose").onclick = endTour;
+  reset();
+}
+
+init();
+</script>
+</body>
+</html>
