@@ -1,0 +1,71 @@
+{
+  "predictedResources": [
+    {
+      "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-hub-prod/providers/Microsoft.Network/virtualNetworks/vnet-hub-prod",
+      "type": "Microsoft.Network/virtualNetworks",
+      "name": "vnet-hub-prod",
+      "apiVersion": "2024-05-01",
+      "location": "westeurope",
+      "properties": {
+        "addressSpace": {
+          "addressPrefixes": [
+            "10.0.0.0/16"
+          ]
+        },
+        "subnets": [
+          {
+            "name": "snet-shared-services",
+            "properties": {
+              "addressPrefix": "10.0.1.0/24"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-hub-prod/providers/Microsoft.Network/virtualNetworks/vnet-hub-prod/virtualNetworkPeerings/peer-hub-to-signin",
+      "type": "Microsoft.Network/virtualNetworks/virtualNetworkPeerings",
+      "name": "vnet-hub-prod/peer-hub-to-signin",
+      "apiVersion": "2024-05-01",
+      "properties": {
+        "remoteVirtualNetwork": {
+          "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.Network/virtualNetworks/vnet-signin-prod"
+        },
+        "allowVirtualNetworkAccess": true
+      }
+    },
+    {
+      "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-hub-prod/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net",
+      "type": "Microsoft.Network/privateDnsZones",
+      "name": "privatelink.vaultcore.azure.net",
+      "apiVersion": "2024-06-01",
+      "location": "global"
+    },
+    {
+      "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-hub-prod/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net/virtualNetworkLinks/link-hub",
+      "type": "Microsoft.Network/privateDnsZones/virtualNetworkLinks",
+      "name": "privatelink.vaultcore.azure.net/link-hub",
+      "apiVersion": "2024-06-01",
+      "location": "global",
+      "properties": {
+        "virtualNetwork": {
+          "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-hub-prod/providers/Microsoft.Network/virtualNetworks/vnet-hub-prod"
+        },
+        "registrationEnabled": false
+      }
+    },
+    {
+      "id": "/subscriptions/11111111-2222-3333-4444-555555555555/providers/Microsoft.Authorization/roleAssignments/9492be90-a90c-5f35-a07f-0b87e8155720",
+      "type": "Microsoft.Authorization/roleAssignments",
+      "name": "9492be90-a90c-5f35-a07f-0b87e8155720",
+      "apiVersion": "2022-04-01",
+      "properties": {
+        "roleDefinitionId": "/subscriptions/11111111-2222-3333-4444-555555555555/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c",
+        "principalId": "a0000000-0000-0000-0000-000000000005",
+        "principalType": "ServicePrincipal"
+      }
+    }
+  ],
+  "diagnostics": [],
+  "outputs": {}
+}

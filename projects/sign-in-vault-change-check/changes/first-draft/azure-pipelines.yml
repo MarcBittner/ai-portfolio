@@ -1,0 +1,24 @@
+trigger:
+  branches:
+    include: [ main ]
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - task: AzureKeyVault@2
+    inputs:
+      azureSubscription: sc-signin-release
+      KeyVaultName: kv-signin-prod
+      SecretsFilter: smtp-password
+  - task: AzureCLI@2
+    inputs:
+      azureSubscription: sc-signin-release
+      scriptType: bash
+      scriptLocation: inlineScript
+      addSpnToEnvironment: true
+      inlineScript: |
+        export ARM_USE_OIDC=true ARM_OIDC_TOKEN=$idToken ARM_CLIENT_ID=$servicePrincipalId
+        export ARM_TENANT_ID=$tenantId ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
+        terraform -chdir=sign-in init -input=false
+        terraform -chdir=sign-in apply -auto-approve -input=false

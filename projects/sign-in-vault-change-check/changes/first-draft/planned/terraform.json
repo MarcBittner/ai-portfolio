@@ -1,0 +1,658 @@
+{
+ "plan_format_version": "1.2",
+ "resource_changes": [
+  {
+   "address": "azurerm_key_vault.signin",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "access_policy": [],
+     "enabled_for_deployment": null,
+     "enabled_for_disk_encryption": null,
+     "enabled_for_template_deployment": null,
+     "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.KeyVault/vaults/kv-signin-prod",
+     "location": "westeurope",
+     "name": "kv-signin-prod",
+     "network_acls": [],
+     "public_network_access_enabled": null,
+     "purge_protection_enabled": true,
+     "rbac_authorization_enabled": true,
+     "resource_group_name": "rg-signin-prod",
+     "sku_name": "premium",
+     "soft_delete_retention_days": 90,
+     "tags": null,
+     "tenant_id": "99999999-8888-7777-6666-555555555555",
+     "timeouts": null,
+     "vault_uri": "cwdslf85"
+    },
+    "after_sensitive": {
+     "access_policy": [],
+     "network_acls": []
+    },
+    "after_unknown": {},
+    "before": null,
+    "before_sensitive": false
+   },
+   "mode": "managed",
+   "name": "signin",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "type": "azurerm_key_vault"
+  },
+  {
+   "address": "azurerm_linux_web_app.signin",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "app_settings": null,
+     "auth_settings": [],
+     "auth_settings_v2": [],
+     "backup": [],
+     "client_affinity_enabled": null,
+     "client_certificate_enabled": null,
+     "client_certificate_exclusion_paths": null,
+     "client_certificate_mode": null,
+     "connection_string": [],
+     "custom_domain_verification_id": "wc71yjod",
+     "default_hostname": "anms4q7z",
+     "enabled": null,
+     "end_to_end_tls_encryption_enabled": null,
+     "ftp_publish_basic_authentication_enabled": null,
+     "hosting_environment_id": "0xsc48zs",
+     "https_only": true,
+     "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.Web/sites/app-signin-prod",
+     "identity": [
+      {
+       "identity_ids": null,
+       "principal_id": "a0000000-0000-0000-0000-000000000001",
+       "tenant_id": "99999999-8888-7777-6666-555555555555",
+       "type": "SystemAssigned"
+      }
+     ],
+     "key_vault_reference_identity_id": "duig4f42",
+     "kind": "ifqb6xj2",
+     "location": "westeurope",
+     "logs": [],
+     "name": "app-signin-prod",
+     "outbound_ip_address_list": [],
+     "outbound_ip_addresses": "larbrtnk",
+     "possible_outbound_ip_address_list": [],
+     "possible_outbound_ip_addresses": "wqfckjnl",
+     "public_network_access_enabled": null,
+     "resource_group_name": "rg-signin-prod",
+     "service_plan_id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.Web/serverFarms/asp-signin-prod",
+     "site_config": [
+      {
+       "always_on": null,
+       "api_definition_url": null,
+       "api_management_api_id": null,
+       "app_command_line": null,
+       "application_stack": [],
+       "auto_heal_setting": [],
+       "container_registry_managed_identity_client_id": null,
+       "container_registry_use_managed_identity": null,
+       "cors": [],
+       "default_documents": [],
+       "detailed_error_logging_enabled": false,
+       "ftps_state": null,
+       "health_check_eviction_time_in_min": null,
+       "health_check_path": null,
+       "http2_enabled": null,
+       "ip_restriction": [],
+       "ip_restriction_default_action": null,
+       "linux_fx_version": "abphxfbl",
+       "load_balancing_mode": null,
+       "local_mysql_enabled": null,
+       "managed_pipeline_mode": null,
+       "minimum_tls_cipher_suite": null,
+       "minimum_tls_version": null,
+       "remote_debugging_enabled": null,
+       "remote_debugging_version": "w3fcoer1",
+       "scm_ip_restriction": [],
+       "scm_ip_restriction_default_action": null,
+       "scm_minimum_tls_version": null,
+       "scm_type": "qw0a9vw8",
+       "scm_use_main_ip_restriction": null,
+       "use_32_bit_worker": null,
+       "vnet_route_all_enabled": null,
+       "websockets_enabled": null,
+       "worker_count": 0
+      }
+     ],
+     "site_credential": [],
+     "sticky_settings": [],
+     "storage_account": [],
+     "tags": null,
+     "timeouts": null,
+     "virtual_network_backup_restore_enabled": null,
+     "virtual_network_subnet_id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.Network/virtualNetworks/vnet-signin-prod/subnets/snet-web",
+     "vnet_image_pull_enabled": null,
+     "webdeploy_publish_basic_authentication_enabled": null,
+     "zip_deploy_file": "uvkuayty"
+    },
+    "after_sensitive": {
+     "auth_settings": [],
+     "auth_settings_v2": [],
+     "backup": [],
+     "connection_string": [],
+     "custom_domain_verification_id": true,
+     "identity": [
+      {}
+     ],
+     "logs": [],
+     "outbound_ip_address_list": [],
+     "possible_outbound_ip_address_list": [],
+     "site_config": [
+      {
+       "application_stack": [],
+       "auto_heal_setting": [],
+       "cors": [],
+       "default_documents": [],
+       "ip_restriction": [],
+       "scm_ip_restriction": []
+      }
+     ],
+     "site_credential": true,
+     "sticky_settings": [],
+     "storage_account": []
+    },
+    "after_unknown": {},
+    "before": null,
+    "before_sensitive": false
+   },
+   "mode": "managed",
+   "name": "signin",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "type": "azurerm_linux_web_app"
+  },
+  {
+   "address": "azurerm_private_endpoint.vault",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "custom_dns_configs": [],
+     "custom_network_interface_name": null,
+     "edge_zone": null,
+     "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.Network/privateEndpoints/pe-kv-signin-prod",
+     "ip_configuration": [],
+     "ip_version_type": null,
+     "location": "westeurope",
+     "name": "pe-kv-signin-prod",
+     "network_interface": [],
+     "private_dns_zone_configs": [],
+     "private_dns_zone_group": [
+      {
+       "id": "alcy58es",
+       "name": "default",
+       "private_dns_zone_ids": [
+        "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-hub-prod/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net"
+       ]
+      }
+     ],
+     "private_service_connection": [
+      {
+       "action_required": "lepc369q",
+       "description": "b1bva03v",
+       "is_manual_connection": false,
+       "name": "kv-signin-prod",
+       "private_connection_resource_alias": null,
+       "private_connection_resource_id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.KeyVault/vaults/kv-signin-prod",
+       "private_ip_address": "j42kfig4",
+       "request_message": null,
+       "status": "zajuh8he",
+       "subresource_names": [
+        "vault"
+       ]
+      }
+     ],
+     "resource_group_name": "rg-signin-prod",
+     "subnet_id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.Network/virtualNetworks/vnet-signin-prod/subnets/snet-endpoints",
+     "tags": null,
+     "timeouts": null
+    },
+    "after_sensitive": {
+     "custom_dns_configs": [],
+     "ip_configuration": [],
+     "network_interface": [],
+     "private_dns_zone_configs": [],
+     "private_dns_zone_group": [
+      {
+       "private_dns_zone_ids": [
+        false
+       ]
+      }
+     ],
+     "private_service_connection": [
+      {
+       "subresource_names": [
+        false
+       ]
+      }
+     ]
+    },
+    "after_unknown": {},
+    "before": null,
+    "before_sensitive": false
+   },
+   "mode": "managed",
+   "name": "vault",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "type": "azurerm_private_endpoint"
+  },
+  {
+   "address": "azurerm_role_assignment.admin_portal_secrets",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "condition": null,
+     "condition_version": "4kcs8gob",
+     "delegated_managed_identity_resource_id": null,
+     "description": null,
+     "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.KeyVault/vaults/kv-signin-prod/providers/Microsoft.Authorization/roleAssignments/b0000003-0000-0000-0000-000000000000",
+     "name": "ogv9zmaa",
+     "principal_id": "a0000000-0000-0000-0000-000000000002",
+     "principal_type": "34bn7078",
+     "role_definition_id": "x9p0ee32",
+     "role_definition_name": "Key Vault Secrets User",
+     "scope": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.KeyVault/vaults/kv-signin-prod",
+     "skip_service_principal_aad_check": false,
+     "timeouts": null
+    },
+    "after_sensitive": {},
+    "after_unknown": {},
+    "before": null,
+    "before_sensitive": false
+   },
+   "mode": "managed",
+   "name": "admin_portal_secrets",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "type": "azurerm_role_assignment"
+  },
+  {
+   "address": "azurerm_role_assignment.cert_renewal",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "condition": null,
+     "condition_version": "98vfbrwa",
+     "delegated_managed_identity_resource_id": null,
+     "description": null,
+     "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.KeyVault/vaults/kv-signin-prod/providers/Microsoft.Authorization/roleAssignments/b0000004-0000-0000-0000-000000000000",
+     "name": "v14ipscc",
+     "principal_id": "a0000000-0000-0000-0000-000000000003",
+     "principal_type": "5t2udafh",
+     "role_definition_id": "l4n2tfhc",
+     "role_definition_name": "Key Vault Certificates Officer",
+     "scope": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.KeyVault/vaults/kv-signin-prod",
+     "skip_service_principal_aad_check": false,
+     "timeouts": null
+    },
+    "after_sensitive": {},
+    "after_unknown": {},
+    "before": null,
+    "before_sensitive": false
+   },
+   "mode": "managed",
+   "name": "cert_renewal",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "type": "azurerm_role_assignment"
+  },
+  {
+   "address": "azurerm_role_assignment.pipeline_secrets",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "condition": null,
+     "condition_version": "hyrbcsot",
+     "delegated_managed_identity_resource_id": null,
+     "description": null,
+     "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.KeyVault/vaults/kv-signin-prod/providers/Microsoft.Authorization/roleAssignments/b0000006-0000-0000-0000-000000000000",
+     "name": "vtjh0pgf",
+     "principal_id": "a0000000-0000-0000-0000-000000000005",
+     "principal_type": "f8iwqavm",
+     "role_definition_id": "hp4nn48d",
+     "role_definition_name": "Key Vault Secrets User",
+     "scope": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.KeyVault/vaults/kv-signin-prod",
+     "skip_service_principal_aad_check": false,
+     "timeouts": null
+    },
+    "after_sensitive": {},
+    "after_unknown": {},
+    "before": null,
+    "before_sensitive": false
+   },
+   "mode": "managed",
+   "name": "pipeline_secrets",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "type": "azurerm_role_assignment"
+  },
+  {
+   "address": "azurerm_role_assignment.report_job_secrets",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "condition": null,
+     "condition_version": "6gstnon0",
+     "delegated_managed_identity_resource_id": null,
+     "description": null,
+     "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.KeyVault/vaults/kv-signin-prod/providers/Microsoft.Authorization/roleAssignments/b0000005-0000-0000-0000-000000000000",
+     "name": "xobd9ycc",
+     "principal_id": "a0000000-0000-0000-0000-000000000004",
+     "principal_type": "6h4rg98v",
+     "role_definition_id": "8p8o3uoq",
+     "role_definition_name": "Key Vault Secrets User",
+     "scope": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.KeyVault/vaults/kv-signin-prod",
+     "skip_service_principal_aad_check": false,
+     "timeouts": null
+    },
+    "after_sensitive": {},
+    "after_unknown": {},
+    "before": null,
+    "before_sensitive": false
+   },
+   "mode": "managed",
+   "name": "report_job_secrets",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "type": "azurerm_role_assignment"
+  },
+  {
+   "address": "azurerm_role_assignment.web_secrets",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "condition": null,
+     "condition_version": "uqeiafrz",
+     "delegated_managed_identity_resource_id": null,
+     "description": null,
+     "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.KeyVault/vaults/kv-signin-prod/providers/Microsoft.Authorization/roleAssignments/b0000002-0000-0000-0000-000000000000",
+     "name": "qkqpf9iv",
+     "principal_id": "a0000000-0000-0000-0000-000000000001",
+     "principal_type": "kjvfss2t",
+     "role_definition_id": "7p282j9w",
+     "role_definition_name": "Key Vault Secrets User",
+     "scope": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.KeyVault/vaults/kv-signin-prod",
+     "skip_service_principal_aad_check": false,
+     "timeouts": null
+    },
+    "after_sensitive": {},
+    "after_unknown": {},
+    "before": null,
+    "before_sensitive": false
+   },
+   "mode": "managed",
+   "name": "web_secrets",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "type": "azurerm_role_assignment"
+  },
+  {
+   "address": "azurerm_role_assignment.web_sign",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "condition": null,
+     "condition_version": "5fbjee6n",
+     "delegated_managed_identity_resource_id": null,
+     "description": null,
+     "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.KeyVault/vaults/kv-signin-prod/providers/Microsoft.Authorization/roleAssignments/b0000001-0000-0000-0000-000000000000",
+     "name": "e5pj3uxd",
+     "principal_id": "a0000000-0000-0000-0000-000000000001",
+     "principal_type": "clsh0gkj",
+     "role_definition_id": "qpiq5xxi",
+     "role_definition_name": "Key Vault Crypto User",
+     "scope": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.KeyVault/vaults/kv-signin-prod",
+     "skip_service_principal_aad_check": false,
+     "timeouts": null
+    },
+    "after_sensitive": {},
+    "after_unknown": {},
+    "before": null,
+    "before_sensitive": false
+   },
+   "mode": "managed",
+   "name": "web_sign",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "type": "azurerm_role_assignment"
+  },
+  {
+   "address": "azurerm_service_plan.signin",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "app_service_environment_id": null,
+     "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.Web/serverFarms/asp-signin-prod",
+     "kind": "m24qgbhf",
+     "location": "westeurope",
+     "maximum_elastic_worker_count": 0,
+     "name": "asp-signin-prod",
+     "os_type": "Linux",
+     "per_site_scaling_enabled": null,
+     "premium_plan_auto_scale_enabled": null,
+     "reserved": false,
+     "resource_group_name": "rg-signin-prod",
+     "sku_name": "P1v3",
+     "tags": null,
+     "timeouts": null,
+     "worker_count": 0,
+     "zone_balancing_enabled": null
+    },
+    "after_sensitive": {},
+    "after_unknown": {},
+    "before": null,
+    "before_sensitive": false
+   },
+   "mode": "managed",
+   "name": "signin",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "type": "azurerm_service_plan"
+  },
+  {
+   "address": "azurerm_subnet.endpoints",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "address_prefixes": [
+      "10.20.2.0/24"
+     ],
+     "default_outbound_access_enabled": null,
+     "delegation": [],
+     "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.Network/virtualNetworks/vnet-signin-prod/subnets/snet-endpoints",
+     "ip_address_pool": [],
+     "name": "snet-endpoints",
+     "network_security_group_id": "i43g3m5f",
+     "network_security_group_id_wo": null,
+     "network_security_group_id_wo_version": null,
+     "private_endpoint_network_policies": null,
+     "private_link_service_network_policies_enabled": null,
+     "resource_group_name": "rg-signin-prod",
+     "route_table_id": "q7m2ljq0",
+     "route_table_id_wo": null,
+     "route_table_id_wo_version": null,
+     "service_endpoint": [],
+     "service_endpoint_policy_ids": null,
+     "sharing_scope": null,
+     "timeouts": null,
+     "virtual_network_name": "vnet-signin-prod"
+    },
+    "after_sensitive": {
+     "address_prefixes": [
+      false
+     ],
+     "delegation": [],
+     "ip_address_pool": [],
+     "service_endpoint": []
+    },
+    "after_unknown": {},
+    "before": null,
+    "before_sensitive": false
+   },
+   "mode": "managed",
+   "name": "endpoints",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "type": "azurerm_subnet"
+  },
+  {
+   "address": "azurerm_subnet.web",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "address_prefixes": [
+      "10.20.1.0/24"
+     ],
+     "default_outbound_access_enabled": null,
+     "delegation": [
+      {
+       "name": "web",
+       "service_delegation": [
+        {
+         "actions": null,
+         "name": "Microsoft.Web/serverFarms"
+        }
+       ]
+      }
+     ],
+     "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.Network/virtualNetworks/vnet-signin-prod/subnets/snet-web",
+     "ip_address_pool": [],
+     "name": "snet-web",
+     "network_security_group_id": "b5h8c1f8",
+     "network_security_group_id_wo": null,
+     "network_security_group_id_wo_version": null,
+     "private_endpoint_network_policies": null,
+     "private_link_service_network_policies_enabled": null,
+     "resource_group_name": "rg-signin-prod",
+     "route_table_id": "35l4mh2l",
+     "route_table_id_wo": null,
+     "route_table_id_wo_version": null,
+     "service_endpoint": [],
+     "service_endpoint_policy_ids": null,
+     "sharing_scope": null,
+     "timeouts": null,
+     "virtual_network_name": "vnet-signin-prod"
+    },
+    "after_sensitive": {
+     "address_prefixes": [
+      false
+     ],
+     "delegation": [
+      {
+       "service_delegation": [
+        {}
+       ]
+      }
+     ],
+     "ip_address_pool": [],
+     "service_endpoint": []
+    },
+    "after_unknown": {},
+    "before": null,
+    "before_sensitive": false
+   },
+   "mode": "managed",
+   "name": "web",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "type": "azurerm_subnet"
+  },
+  {
+   "address": "azurerm_virtual_network.signin",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "address_space": [
+      "10.20.0.0/16"
+     ],
+     "advertised_gateway_prefixes": null,
+     "bgp_community": null,
+     "ddos_protection_plan": [],
+     "dns_servers": [],
+     "edge_zone": null,
+     "encryption": [],
+     "flow_timeout_in_minutes": null,
+     "guid": "im0j1ulm",
+     "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.Network/virtualNetworks/vnet-signin-prod",
+     "ip_address_pool": [],
+     "location": "westeurope",
+     "name": "vnet-signin-prod",
+     "private_endpoint_vnet_policies": null,
+     "resource_group_name": "rg-signin-prod",
+     "subnet": [],
+     "tags": null,
+     "timeouts": null
+    },
+    "after_sensitive": {
+     "address_space": [
+      false
+     ],
+     "ddos_protection_plan": [],
+     "dns_servers": [],
+     "encryption": [],
+     "ip_address_pool": [],
+     "subnet": []
+    },
+    "after_unknown": {},
+    "before": null,
+    "before_sensitive": false
+   },
+   "mode": "managed",
+   "name": "signin",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "type": "azurerm_virtual_network"
+  },
+  {
+   "address": "azurerm_virtual_network_peering.to_hub",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "allow_forwarded_traffic": null,
+     "allow_gateway_transit": null,
+     "allow_virtual_network_access": null,
+     "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.Network/virtualNetworks/vnet-signin-prod/virtualNetworkPeerings/peer-signin-to-hub",
+     "local_subnet_names": null,
+     "name": "peer-signin-to-hub",
+     "only_ipv6_peering_enabled": null,
+     "peer_complete_virtual_networks_enabled": null,
+     "remote_subnet_names": null,
+     "remote_virtual_network_id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-hub-prod/providers/Microsoft.Network/virtualNetworks/vnet-hub-prod",
+     "resource_group_name": "rg-signin-prod",
+     "timeouts": null,
+     "triggers": null,
+     "use_remote_gateways": null,
+     "virtual_network_name": "vnet-signin-prod"
+    },
+    "after_sensitive": {},
+    "after_unknown": {},
+    "before": null,
+    "before_sensitive": false
+   },
+   "mode": "managed",
+   "name": "to_hub",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "type": "azurerm_virtual_network_peering"
+  }
+ ]
+}
