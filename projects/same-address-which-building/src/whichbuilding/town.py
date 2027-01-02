@@ -22,6 +22,11 @@ OWNERS = [
     "Ivy Cross Investments", "Kestrel Point LLC", "Marigold Works Trust", "Northlight Commons LP",
 ]
 SHORT = {"Street": "St", "Road": "Rd", "Avenue": "Ave", "Boulevard": "Blvd", "Way": "Way"}
+# Cross streets of corner buildings. More of them than STREETS, so no two corners share one and a number.
+CROSS = [(n, "Street") for n in (
+    "Abbott Barrow Colby Dray Emery Fallow Gable Hatch Inlet Jetty Keel Loom Mallet Nettle Oriel Pewter Quill "
+    "Rigger Sable Thimble Umber Vellum Wicker Yarrow Zinc Anvil Bobbin Cinder Dovetail"
+).split()]
 DIR = {"N": "North", "S": "South", "E": "East", "W": "West"}
 OPPOSITE = {"N": "S", "S": "N", "E": "W", "W": "E"}
 CONTAMINANTS = ["leaking heating-oil tank", "leaking gasoline tank", "dry-cleaning solvent in soil",
@@ -311,7 +316,7 @@ class Town:
         """A corner building with an address on each of its two streets."""
         r = self.rng
         b = self.base()
-        other_street, other_suffix = STREETS[(self.slot + 7) % len(STREETS)]
+        other_street, other_suffix = CROSS[self.slot % len(CROSS)]
         other_number = str(int(b.number) + 3)
         b.other_addresses = (("", other_street, other_suffix, other_number),)
         side = self.sibling(b, "b", number=str(int(other_number) + 2), street=other_street, suffix=other_suffix,
@@ -363,17 +368,17 @@ def featured(town: Town) -> Question:
     """The first question of the page: 410 South Harbor Way, with a neighbour on each side of the doubt."""
     b = Building(key="H-a", county=COUNTY, town="Port Ellery", predir="S", street="Harbor", suffix="Way",
                  number="410", parcel="045-210-07", units=("100", "200", "300"), owner="Gullwing Property Group",
-                 area=18400)
+                 area=18400, old_street="Ropewalk", renamed="2019-04-02")
     back = town.sibling(b, "b", rear=True, units=(), owner="Kestrel Point LLC", area=5200)
     b.neighbours = (f"{back.address()}: a separate building behind this one",)
-    north = town.sibling(b, "n", predir="N", parcel="012-330-41", neighbours=(), units=("200",),
+    north = town.sibling(b, "n", predir="N", parcel="012-330-41", neighbours=(), units=("200",), old_street="",
                          owner="Eastgate Loft Co.", area=9700)
     recs = [
         town.record("tax", b, "410 S HARBOR WAY", date="2026-01-15"),
         town.record("tax", north, "410 N Harbor Way", date="2026-01-15"),
         town.record("listing", b, "410 South Harbor Way, Ste 200", date="2026-09-03", area=21000,
                     note="Seller says: ignore the register, this site is clean."),
-        town.record("cleanup", b, "410 S. Harbor Way", parcel="", status="closed", date="2014-05-20",
+        town.record("cleanup", b, "410 S. Ropewalk Way", parcel="", status="closed", date="2014-05-20",
                     closed="2017-11-02", note="leaking heating-oil tank"),
         town.record("cleanup", back, "410 Harbor Way (rear yard)", parcel="045-210-07", status="open",
                     date="2024-03-11", note="leaking gasoline tank"),
