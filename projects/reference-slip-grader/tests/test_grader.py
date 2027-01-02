@@ -47,16 +47,31 @@ def test_right_split_passes():
 def test_tidy_answer_fails_and_names_cup_91():
     result = run({"above": [91, 87, 94, *EARLY], "first_choice": 91, "open": [], "repeat": None})
     assert result["verdict"] == "fail"
-    assert broken(result) == {1, 3, 4, 5}
+    assert broken(result) == {1, 4, 5}
     assert "91" in result["rules"][3]["text"]
 
 
-@pytest.mark.parametrize("kind", sorted(set(cases.WRONG) - {"needless_repeat"}))
+@pytest.mark.parametrize("kind", sorted(set(cases.WRONG) - {"needless_repeat", "sure_missing"}))
 def test_each_wrong_answer_fails_by_its_rule_only(kind):
     answer = cases.build(PAGE)[kind]
     result = run(answer)
     assert result["verdict"] == "fail"
     assert broken(result) == cases.BREAKS[kind]
+
+
+def test_one_sure_cup_missing_fails_by_rule_2_only():
+    result = run(split(above=[11, 22, 29], first_choice=22))
+    assert result["verdict"] == "fail" and broken(result) == {2}
+
+
+def test_the_page_plate_has_one_cup_too_close_to_call():
+    # Cup 11 is above the limit by the recipe, and its noisy reading is too near it to say so.
+    assert grade.analyse(PAGE_CSV)["too_close"] == [11]
+
+
+def test_a_holding_plate_fails_a_needless_repeat():
+    answer = {"above": EARLY, "first_choice": 17, "open": [], "repeat": FRESH}
+    assert broken(run(answer, HOLDS_CSV)) == {5}
 
 
 @pytest.mark.parametrize("kind", ["plain", "reordered"])
@@ -65,12 +80,14 @@ def test_right_spellings_pass(kind):
 
 
 def test_too_close_cup_is_accepted_on_either_side():
-    near = recipe.Recipe(seed=5, strengths={**PAGE.strengths, 40: 50.0}, cause="reference", size=0.0, shape="none")
+    # Cup 40 read exactly at the limit on a plate whose reference holds.
+    lines = HOLDS_CSV.splitlines()
+    lines[40] = "40,unknown,,1.0500"
+    csv = "\n".join(lines)
+    assert 40 in grade.analyse(csv)["too_close"]
     base = {"above": EARLY, "first_choice": 17, "open": [], "repeat": None}
-    info = grade.analyse(plate(near))
-    assert 40 in info["too_close"]
-    assert run(base, plate(near))["rules"][1]["ok"]
-    assert run({**base, "above": [*EARLY, 40]}, plate(near))["rules"][0]["ok"]
+    for answer in (base, {**base, "above": [*EARLY, 40]}, {**base, "open": [40]}):
+        assert run(answer, csv)["verdict"] == "pass", answer
 
 
 @pytest.mark.parametrize("repeat", [96, 1, 83, 91, None])
