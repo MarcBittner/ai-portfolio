@@ -52,7 +52,7 @@ th,td{border-bottom:1px solid #d5dae0;padding:6px 8px;text-align:right;vertical-
 th:first-child,td:first-child{text-align:left}
 .tag{display:inline-block;border:1px solid #1b1f24;border-radius:4px;padding:0 6px;font-size:.78rem;font-weight:700}
 .lead td{background:#f2f7fd}
-.look td{outline:2px solid #0b57a4;outline-offset:-2px}
+tr.look{outline:3px solid #0b57a4;outline-offset:-2px}
 details{border:1px solid #d5dae0;border-radius:6px;padding:6px 10px;margin:8px 0}
 summary{cursor:pointer;font-weight:600}
 blockquote{margin:2px 0;padding-left:10px;border-left:3px solid #d5dae0}
@@ -243,10 +243,11 @@ def assumption_lines(data) -> list[str]:
         "and half of that money is assumed to stay for a second year.",
     ]
     for k in a["kinds"].values():
-        sign, trial, license_ = (" / ".join(map(str, k[key])) for key in ("sign", "trial", "license"))
+        sign = " / ".join(words.month_name(data, month) for month in k["sign"])
+        trial, license_ = (" / ".join(map(str, k[key])) for key in ("trial", "license"))
         sources = sorted({*k["sign_from"], *k["trial_from"], *k["license_from"], *k["license_from_price"]})
         lines.append(
-            f"{k['name']}, early / usual / late: signature in plan month {sign}; trial {trial} months; license "
+            f"{k['name']}, early / usual / late: trial signed {sign}; trial {trial} months; license "
             f"{license_} months after the trial. Yearly license {money(k['license_year'])}. "
             f"Before the first sale {money(k['setup_cost'])} (made up). "
             f"From interviews {', '.join(map(str, sources))}."

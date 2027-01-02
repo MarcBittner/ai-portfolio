@@ -21,7 +21,7 @@
   "range": {
    "name": "Test ranges", "long": "government test ranges", "government": true, "quick_purchase_rule": true,
    "sign": [4, 6, 9], "sign_from": [1, 4],
-   "trial": [3, 4, 6], "trial_from": [1, 3],
+   "trial": [3, 4, 6], "trial_from": [3],
    "license": [1, 3, 6], "license_from": [4],
    "license_year": 300000, "license_from_price": [4],
    "trial_paid_after": 1, "license_paid": "monthly", "stay_second_year": 1.0,
