@@ -1,7 +1,8 @@
 import pytest
+from fastapi.testclient import TestClient
+
 from clipcheck.api import app, limiter
 from clipcheck.count import run_count
-from fastapi.testclient import TestClient
 
 client = TestClient(app)
 
@@ -30,7 +31,9 @@ def test_six_clips_three_fair_three_held_and_moving_one_end_mends_it():
     assert len(result["cards"]) == 6
     first = result["cards"][0]
     assert first["status"] == "held"
-    assert check(first["start"], first["end"] + 1).json()["status"] == "fair"
+    assert [c["status"] for c in result["cards"]] == ["held", "fair"] * 3
+    third = result["cards"][2]
+    assert check(third["start"], third["shortest"]["end"]).json()["status"] == "fair"
 
 
 def test_check_names_the_missing_sentence_and_the_shortest_cut():
@@ -45,6 +48,8 @@ def test_long_shortest_cut_offers_two_pieces():
     body = check(36, 36).json()
     assert body["shortest"]["seconds"] > 60
     assert len(body["shortest"]["pieces"]) >= 2
+    # The long stretch holds a promise of returns; the two pieces do not.
+    assert body["shortest"]["needs_person"] is False
 
 
 @pytest.mark.parametrize("payload", [
@@ -70,7 +75,7 @@ def test_a_held_clip_gives_no_download():
 
 
 def test_a_fair_clip_downloads_captions_and_cut_list():
-    params = {"talk": "long", "start": 17, "end": 18}
+    params = {"talk": "long", "start": 15, "end": 19}
     vtt = client.get("/api/download/captions.vtt", params=params)
     assert vtt.status_code == 200 and vtt.text.startswith("WEBVTT\n")
     assert "00:00:00.000 -->" in vtt.text and "<00:00:0" in vtt.text

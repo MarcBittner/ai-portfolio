@@ -6,6 +6,8 @@ from .promise import promise_rule
 from .talks import Talk, clock
 
 LIMIT_SECONDS = 60
+# The order reasons are shown in, the one that changes most first.
+SHOWN_FIRST = ("takeback", "loss", "condition", "earlier", "words", "one")
 WAYS = {
     "condition": "a condition is left out",
     "loss": "the loss or the cost is left out",
@@ -92,12 +94,14 @@ def judge(talk: Talk, links: list[Link], start: int, end: int) -> dict:
     whole = set(inside) | set(need)
     missed = []
     for n in need:
+        near = (x for x in links if x.changer == n and x.changed in whole)
         # A link from inside the cut explains the gap better than one further down the chain.
-        link = min((x for x in links if x.changer == n and x.changed in whole), key=lambda x: (x.changed not in inside, x))
+        link = min(near, key=lambda x: (x.changed not in inside, SHOWN_FIRST.index(x.way), x))
         sentence = talk.sentence(n)
         missed.append({"n": n, "at": clock(sentence["start"]), "who": sentence["who"], "text": sentence["text"],
                        "way": link.way, "way_name": WAYS[link.way], "words": link.words,
                        "reason": REASONS[link.way], "changes": link.changed})
+    missed.sort(key=lambda m: (SHOWN_FIRST.index(m["way"]), m["n"]))
     promises = [{"n": n, "text": talk.sentence(n)["text"], "rule": rule}
                 for n in inside if (rule := promise_rule(talk.sentence(n)["text"]))]
     first, last = shortest(links, start, end)
@@ -105,7 +109,8 @@ def judge(talk: Talk, links: list[Link], start: int, end: int) -> dict:
     short["over_limit"] = short["seconds"] > LIMIT_SECONDS
     short["pieces"] = [_piece(talk, a, b) for a, b in _runs(sorted(whole))]
     short["pieces_seconds"] = round(sum(p["seconds"] for p in short["pieces"]), 2)
-    short["needs_person"] = any(promise_rule(talk.sentence(n)["text"]) for n in range(first, last + 1))
+    offered = sorted(whole) if short["over_limit"] else range(first, last + 1)
+    short["needs_person"] = any(promise_rule(talk.sentence(n)["text"]) for n in offered)
     status = "held" if need else "person" if promises else "fair"
     return {"talk": talk.id, "start": start, "end": end, "status": status, "seconds": talk.seconds(start, end),
             "text": talk.text(start, end), "missing": missed, "promises": promises, "shortest": short}

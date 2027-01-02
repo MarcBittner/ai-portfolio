@@ -6,7 +6,8 @@ from .talks import DATA
 
 TERMS = [line.strip() for line in (DATA / "risky_words.txt").read_text().splitlines()
          if line.strip() and not line.startswith("#")]
-PATTERN = re.compile(r"(?<![\w-])(" + "|".join(re.escape(t) for t in sorted(TERMS, key=len, reverse=True)) + r")(?![\w-])")
+ANY = "|".join(re.escape(t) for t in sorted(TERMS, key=len, reverse=True))
+PATTERN = re.compile(r"(?<![\w-])(" + ANY + r")(?![\w-])")
 
 
 def risky(text: str) -> list[str]:

@@ -16,7 +16,8 @@ _db.executemany("INSERT INTO posts VALUES (:opens_with, :views, :inquiries)",
 
 
 def _count(kind: str) -> tuple[int, int]:
-    return _db.execute("SELECT COUNT(*), COALESCE(SUM(inquiries), 0) FROM posts WHERE opens_with = ?", (kind,)).fetchone()
+    query = "SELECT COUNT(*), COALESCE(SUM(inquiries), 0) FROM posts WHERE opens_with = ?"
+    return _db.execute(query, (kind,)).fetchone()
 
 
 def why_line(kind: str) -> str:
