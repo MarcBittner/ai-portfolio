@@ -256,15 +256,15 @@ def attempt(estate, partner_key, when, switched_at):
         end = window_of(latest)[1]
         if moment(latest["InactiveDate"]) < moment(latest["NotAfterDate"]):
             return "fails", "set-inactive", (
-                f"Partner {partner.name}'s certificate was set by hand to stop on {time_words(end)}, "
+                f"Partner {partner.name}'s certificate was set by hand to stop on {time_words(end)} New York time, "
                 "earlier than its real end."
             )
         if unattached_newer(estate, partner_key, when):
             return "fails", "not-attached", (
-                f"Partner {partner.name}'s certificate ended {time_words(end)}. Its newer one is in our "
+                f"Partner {partner.name}'s certificate ended {time_words(end)} New York time. Its newer one is in our "
                 "account but not attached to the partner's entry."
             )
-        return "fails", "partner-ended", f"Partner {partner.name}'s certificate ended {time_words(end)}."
+        return "fails", "partner-ended", f"Partner {partner.name}'s certificate ended {time_words(end)} New York time."
 
     if new:
         if partner.loads is None:
@@ -288,8 +288,9 @@ def attempt(estate, partner_key, when, switched_at):
 
 def deliver(estate, run, switched_at):
     if not run.attempts:
+        wall = f"{int(run.local[11:13])}:{run.local[14:]} AM"
         return Delivery(**vars(run), state="skipped", cause="clock", reason=(
-            f"The clocks jump from 2:00 to 3:00 AM that night, so {int(run.local[11:13])}:{run.local[14:]} AM does not exist "
+            f"The clocks jump from 2:00 to 3:00 AM that night, so {wall} does not exist "
             "and the schedule skips it. No certificate warning can show this."
         ))
     tries = [attempt(estate, run.partner, at, switched_at) for at in run.attempts]
