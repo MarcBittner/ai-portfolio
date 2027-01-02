@@ -91,3 +91,6 @@ export interface Finding {
   house: number;
   kind: Wrong;
 }
+
+/** The "you won" message goes out this long after a sale has ended. Made up, like the other times. */
+export const TELL_WINNER_AFTER: Ms = 5 * 60_000;

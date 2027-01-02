@@ -1,2 +1,4 @@
 import type { BidService } from '../types.js';
-export const v1: BidService = () => { throw new Error('not built'); };
+import { judgeAt } from './rule.js';
+
+export const v1: BidService = (bid, sale) => judgeAt(bid.door, bid.amount, sale);
