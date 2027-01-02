@@ -50,6 +50,7 @@ def main():
     for choice in ("tonight", "thursday", "partner"):
         file = TF / "tests" / f"{choice}.tftest.hcl"
         file.write_text(test_file(estate, engine.steps(estate, choice)))
+        subprocess.run(["terraform", "fmt", str(file)], check=True, capture_output=True, timeout=300)
         done = subprocess.run(
             ["terraform", f"-chdir={TF}", "test", f"-filter=tests/{choice}.tftest.hcl", "-json", "-verbose"],
             capture_output=True, text=True, timeout=300,

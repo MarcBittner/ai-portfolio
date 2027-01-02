@@ -133,24 +133,24 @@
  },
  {
   "Name": "batch-register-east",
-  "Description": "Batch register, east site",
+  "Description": "East site batch register",
   "ScheduleExpression": "cron(30 2 ? * SUN *)",
   "ScheduleExpressionTimezone": "America/New_York",
   "State": "ENABLED",
   "Target": {
    "Arn": "arn:aws:scheduler:::aws-sdk:transfer:startFileTransfer",
-   "Input": "{\"ConnectorId\": \"c-00000000000000006\", \"SendFilePaths\": [\"/example-reports/batch-register-east-site.csv\"]}"
+   "Input": "{\"ConnectorId\": \"c-00000000000000006\", \"SendFilePaths\": [\"/example-reports/east-site-batch-register.csv\"]}"
   }
  },
  {
   "Name": "batch-register-west",
-  "Description": "Batch register, west site",
+  "Description": "West site batch register",
   "ScheduleExpression": "cron(30 2 ? * SUN *)",
   "ScheduleExpressionTimezone": "America/Phoenix",
   "State": "ENABLED",
   "Target": {
    "Arn": "arn:aws:scheduler:::aws-sdk:transfer:startFileTransfer",
-   "Input": "{\"ConnectorId\": \"c-00000000000000006\", \"SendFilePaths\": [\"/example-reports/batch-register-west-site.csv\"]}"
+   "Input": "{\"ConnectorId\": \"c-00000000000000006\", \"SendFilePaths\": [\"/example-reports/west-site-batch-register.csv\"]}"
   }
  },
  {

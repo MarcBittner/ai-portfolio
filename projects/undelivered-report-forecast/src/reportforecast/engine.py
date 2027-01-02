@@ -3,7 +3,7 @@
 import csv
 import json
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -280,7 +280,10 @@ def attempt(estate, partner_key, when, switched_at):
             f"Partner {partner.name} can hold only one of our certificates and took the new one on "
             f"{time_words(partner.loads)}."
         )
-    return "arrives", "", ""
+    return "arrives", "", (
+        f"Signed with our {'new' if new else 'old'} certificate, which Partner {partner.name} holds and which is "
+        f"good until {time_words(window_of(ours)[1])} New York time."
+    )
 
 
 def deliver(estate, run, switched_at):
@@ -368,7 +371,3 @@ def compare(estate, choice, answers=None):
         else:
             disagree.append({"job": d.job, "local": d.local, "page": d.state, "openssl": theirs})
     return {"agree": agree, "missing": missing, "disagree": disagree}
-
-
-def day_of(text):
-    return date.fromisoformat(text)

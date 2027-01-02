@@ -5,15 +5,15 @@ run "start" {
   command = apply
   variables {
     profile_by_partner = {
-      alder = "old"
-      birch = "old"
-      cedar = "old"
+      alder   = "old"
+      birch   = "old"
+      cedar   = "old"
       dogwood = "old"
-      elm = "old"
-      fir = "old"
-      hazel = "old"
+      elm     = "old"
+      fir     = "old"
+      hazel   = "old"
       juniper = "old"
-      linden = "old"
+      linden  = "old"
     }
   }
 }
@@ -22,15 +22,15 @@ run "step_0" {
   command = plan
   variables {
     profile_by_partner = {
-      alder = "new"
-      birch = "new"
-      cedar = "new"
+      alder   = "new"
+      birch   = "new"
+      cedar   = "new"
       dogwood = "new"
-      elm = "new"
-      fir = "new"
-      hazel = "new"
+      elm     = "new"
+      fir     = "new"
+      hazel   = "new"
       juniper = "new"
-      linden = "new"
+      linden  = "new"
     }
   }
 }
@@ -39,15 +39,15 @@ run "apply_0" {
   command = apply
   variables {
     profile_by_partner = {
-      alder = "new"
-      birch = "new"
-      cedar = "new"
+      alder   = "new"
+      birch   = "new"
+      cedar   = "new"
       dogwood = "new"
-      elm = "new"
-      fir = "new"
-      hazel = "new"
+      elm     = "new"
+      fir     = "new"
+      hazel   = "new"
       juniper = "new"
-      linden = "new"
+      linden  = "new"
     }
   }
 }
