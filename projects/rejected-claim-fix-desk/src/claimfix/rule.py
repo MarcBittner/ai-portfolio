@@ -19,7 +19,7 @@ def decide(kind, drafted, wrong):
 
 
 @lru_cache(maxsize=1)
-def test_the_rule():
+def simulate_rule():
     """Simulated kinds with a known share of wrong repairs: how often is the answer right?"""
     rng = random.Random(SEED)
     most = max(k for k in range(CASES) if upper_limit(k, CASES) < LIMIT)

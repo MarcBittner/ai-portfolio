@@ -221,7 +221,7 @@ def run(choices):
         "wrong_per_week": sum(r["wrong_per_week"] for r in alone),
         "wrong_upper_per_week": sum(r["wrong_upper_per_week"] for r in alone),
         "bill_check": check_bills(bills, proposals),
-        "rule_check": rule.test_the_rule(),
+        "rule_check": rule.simulate_rule(),
         "refusal": REFUSAL,
         "assumed": {
             "wage_per_hour": trial.WAGE_PER_HOUR, "model_price_per_bill": trial.MODEL_PRICE,

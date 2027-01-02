@@ -35,3 +35,8 @@ def test_clean_cases_needed():
     assert clean_cases_needed(0, 0) == 149
     assert clean_cases_needed(0, 64) == 85
     assert upper_limit(0, 149) < 0.02 <= upper_limit(0, 148)
+
+
+def test_upper_limit_matches_the_handbook_example():
+    # 4 defects in 20: the 90 percent two-sided exact interval ends at 0.400, which is the one-sided 95 percent limit.
+    assert upper_limit(4, 20) == pytest.approx(0.401, abs=1e-3)
