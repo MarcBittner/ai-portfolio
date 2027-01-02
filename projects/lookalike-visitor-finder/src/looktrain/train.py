@@ -40,7 +40,7 @@ def draw(visitors, size, rng):
     return [p[:size].reshape(DEVICES, size // DEVICES, -1) for p in parts]
 
 
-def step(w, m, v, t, batch, temperature, rate):
+def step(w, m, v, t, batch, rate, temperature):
     value, grads = model.device_grads(w, batch, temperature)
     m = jax.tree.map(lambda m, g: 0.9 * m + 0.1 * g, m, grads)
     v = jax.tree.map(lambda v, g: 0.999 * v + 0.001 * g * g, v, grads)
@@ -70,7 +70,7 @@ def run(name, seed):
         with np.load(path, allow_pickle=False) as f:
             done = int(f["done"])
             w, m, v = ({k: f[f"{g}/{k}"] for k in w} for g in "wmv")
-    w, m, v = (jax.device_put_replicated(tree, jax.local_devices()) for tree in (w, m, v))
+    w, m, v = (jax.tree.map(lambda x: np.stack([x] * DEVICES), tree) for tree in (w, m, v))
     update = jax.pmap(functools.partial(step, temperature=s["temperature"]), axis_name="devices",
                       in_axes=(0, 0, 0, None, 0, None))
     started = saved = time.time()

@@ -56,13 +56,18 @@ def _forward(w, pages, ages):
     return out / np.maximum(np.linalg.norm(out, axis=-1, keepdims=True), 1e-12)
 
 
-def encode(weights, histories, chunk=64):
-    """One vector of length 64 for each history, longest last so that little padding is computed."""
+def encode(weights, histories):
+    """One vector of length 64 for each history. Similar lengths go together, long ones few at a time."""
     order = np.argsort([len(h) for h in histories], kind="stable")
     out = np.zeros((len(histories), WIDTH), np.float32)
-    for start in range(0, len(order), chunk):
-        pick = order[start : start + chunk]
+    start = 0
+    while start < len(order):
+        end = start + 1
+        while end < len(order) and end - start < 64 and (end - start + 1) * len(histories[order[end]]) ** 2 < 400_000:
+            end += 1
+        pick = order[start:end]
         out[pick] = _forward(weights, *tokens([histories[i] for i in pick]))
+        start = end
     return out
 
 
