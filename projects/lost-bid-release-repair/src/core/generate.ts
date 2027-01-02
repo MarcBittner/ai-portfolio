@@ -30,7 +30,7 @@ export function generate(w: Weather): Afternoon {
       address: `${12 + Math.floor((id - 1) / STREETS.length) * 2} ${STREETS[(id - 1) % STREETS.length]}`,
       opening,
       step,
-      reserve: opening + int(4, 14) * step,
+      reserve: opening + int(6, 18) * step,
       plannedEnd: START + minute * 60_000,
     };
     houses.push(house);
@@ -69,8 +69,8 @@ export function generate(w: Weather): Afternoon {
       // Somebody pressed the same amount a moment later and is below the step.
       if (random() < 0.08) press(other(), at + int(200, 2_500), before + step);
       // A bidder who cut it fine often presses again to be sure.
-      if (close && random() < 0.4) count(bidder, at + int(700, 6_000));
-      else if (close && random() < 0.2) count(other(), at + int(700, 4_000));
+      if (close && random() < 0.5) count(bidder, at + int(300, 2_500));
+      else if (close && random() < 0.3) count(other(), at + int(300, 2_500));
     }
     const late = w.lateStorm ? int(5, 12) : int(0, 2);
     for (let i = 0; i < late; i++) press(other(), end + int(300, 30_000), highest + step);

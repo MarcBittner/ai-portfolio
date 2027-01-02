@@ -16,7 +16,7 @@ describe('the two versions', () => {
     expect(v2(bid, newSale(house(1)))).toEqual({ accepted: false, reason: 'ended' });
   });
 
-  it.fails('version 2 judges a bid by the time it reached the front door', () => {
+  it.fails('the test that fails on version 2: a bid is judged by the time it reached the front door', () => {
     expect(v2(bid, newSale(house(1))).accepted).toBe(true);
   });
 });
