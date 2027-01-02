@@ -3,7 +3,7 @@
 import re
 
 TIMING = re.compile(r"^(?:(\d+):)?(\d\d):(\d\d)\.(\d{3})\s+-->\s+(?:(\d+):)?(\d\d):(\d\d)\.(\d{3})")
-VOICE = re.compile(r"^<v(?:\.[^\s>]*)*\s+([^>]+)>(.*?)(?:</v>)?$", re.S)
+VOICE = re.compile(r"^<v(?:\.[^\s>]*)*\s+([^>]+)>(.*?)(?:</v>)?$", re.DOTALL)
 
 
 def _ms(hours, minutes, seconds, millis):

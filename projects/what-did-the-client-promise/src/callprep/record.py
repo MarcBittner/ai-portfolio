@@ -16,7 +16,7 @@ COMMAND = ["claude", "-p", "--model", "sonnet", "--setting-sources", "", "--stri
 
 def ask(prompt):
     with tempfile.TemporaryDirectory() as empty:
-        done = subprocess.run(COMMAND, input=prompt, capture_output=True, text=True, timeout=240, cwd=empty)
+        done = subprocess.run(COMMAND, check=False, input=prompt, capture_output=True, text=True, timeout=240, cwd=empty)
     if done.returncode:
         raise RuntimeError(done.stderr[-300:] or done.stdout[-300:])
     model.parse_answer(done.stdout)

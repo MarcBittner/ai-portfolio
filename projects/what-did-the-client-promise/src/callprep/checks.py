@@ -33,26 +33,34 @@ WISH = (
 )
 FUTURE = (
     r"\b(i'll|i will|i'm going to|i am going to|i'm gonna|i can do|i commit|i promise|i plan to|give me|let me|"
-    r"count on|i'm \w+ing|we'll|we're going to|deal|consider it done|i'm on it)\b"
+    r"count on|i'm \w+ing|we'll|we're going to|deal|consider it done|i'm on it|you'll (have|get)|i told \w+ i'd)\b"
 )
 DONE = (
     r"\b(already|(i|we) (just |finally )?(called|sent|posted|entered|did|finished|booked|signed|got|emailed|placed|"
     r"listed|mailed|met|wrote|updated|made|ordered|scheduled|dropped|ran|held|took|put|set up))\b|^(done|did it)\b"
 )
-ACCEPT = r"\b(i'll|i will|i'm going to|i am going to|i'm gonna|i can do|deal|consider it done|i'm on it|i commit)\b"
+ACCEPT = (
+    r"\b(i'll|i will|i'm going to|i am going to|i'm gonna|i can do|deal|consider it done|i'm on it|i commit|"
+    r"you'll (have|get))\b|\byes\b.*(\bwill\b|'ll\b)"
+)
 BARE_ACCEPT = r"\b(do (it|that|this)|i will\b[.!]?$|deal|consider it done|i'm on it|i can do that|i will[.!,])"
 DROP = (
     r"\b(drop|dropping|dropped|skip|skipping|cancel\w*|stop|stopping|scrap\w*|shelv\w*|not going to|not gonna|won't|"
     r"not doing|off the (table|list)|let(ting)? (it|that) go|pass on|taking .* off)\b"
 )
-SAID_DONE = r"\b(done|did|finished|sent|called|posted|entered|booked|signed|made|got|it's (up|in|out|live)|went out)\b"
-
-_STOP = set(
-    "a an the and or of to for by on in at it that this them you your i i'll i'm will should could would have has get "
-    "got be is are was yes yeah ok okay sure then so one some my me we all do can let's why don't not with from "
-    "january february march april may june july august september october november december monday tuesday wednesday "
-    "thursday friday saturday sunday first second third eighth fifteenth eighteenth week month mid end before".split()
+SAID_DONE = (
+    r"\b(done|did|got|sent|made|went|held|ran|told|gave|took|paid|wrote|met|put|bought|sold|was|\w{2,}ed|it's (up|in|out|"
+    r"live|gone)|all [\w-]+ are|since (last|monday|tuesday|wednesday|thursday|friday))\b"
 )
+
+_STOP_WORDS = """
+a an the and or of to for by on in at it that this them you your i i'll i'm will should could would
+have has get got be is are was yes yeah ok okay sure then so one some my me we all do can let's why
+don't not with from january february march april may june july august september october november
+december monday tuesday wednesday thursday friday saturday sunday first second third eighth
+fifteenth eighteenth week month mid end before
+"""
+_STOP = set(_STOP_WORDS.split())
 
 
 def _words(text):

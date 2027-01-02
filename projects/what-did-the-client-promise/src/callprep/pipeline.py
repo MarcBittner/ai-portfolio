@@ -88,7 +88,7 @@ def run(first_name, calls, items, second_reading):
     """calls: oldest first. items: the first reading. second_reading(claim, number, call, turn_no) -> verdict."""
     records, ask_her, left_out, index_of = [], [], [], {}
     ordered = sorted(
-        ((n, c) for n, c in enumerate((_clean(i) for i in items)) if c and c["call"] in range(1, len(calls) + 1)),
+        ((n, c) for n, c in enumerate(_clean(i) for i in items) if c and c["call"] in range(1, len(calls) + 1)),
         key=lambda pair: (pair[1]["call"], pair[1]["turn"] or 0),
     )
     for position, item in ordered:

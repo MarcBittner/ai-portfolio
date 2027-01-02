@@ -78,7 +78,7 @@ def recordings():
 
 
 def parse_answer(text):
-    match = re.search(r"\{.*\}", text, re.S)
+    match = re.search(r"\{.*\}", text, re.DOTALL)
     if not match:
         raise ValueError("the answer holds no JSON object")
     return json.loads(match.group())

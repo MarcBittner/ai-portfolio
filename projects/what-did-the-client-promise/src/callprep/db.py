@@ -65,11 +65,11 @@ def close():
         _pool = None
 
 
-def pool():
+def pool(size=4):
     global _pool
     if not _pool:
         _pool = ConnectionPool(
-            app_url(), min_size=1, max_size=4, open=True, timeout=10,
+            app_url(), min_size=1, max_size=size, open=True, timeout=10,
             kwargs={"autocommit": True, "row_factory": dict_row},
         )
     return _pool
