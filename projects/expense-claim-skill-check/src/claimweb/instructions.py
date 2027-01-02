@@ -1,12 +1,10 @@
 """Where the three versions of the instructions lie."""
 
-import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "plugin" / "server"))
+from claimserver.core import RULE_IDS
 
-from claimserver.core import RULE_IDS  # noqa: E402
+ROOT = Path(__file__).resolve().parents[2]
 
 NAME = "checking-expense-claims"
 WAYS = {"one-file": "All rules in one file",

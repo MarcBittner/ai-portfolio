@@ -1,7 +1,8 @@
 """The button, the choice of way, the yes on the page, reset, and two visitors."""
 import pytest
-from claimweb.app import app
 from fastapi.testclient import TestClient
+
+from claimweb.app import app
 
 A, B = {"X-Visitor": "a" * 20}, {"X-Visitor": "b" * 20}
 

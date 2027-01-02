@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude checks an expense claim</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#eef1f5;color:#14202e;line-height:1.45}
+main{max-width:820px;margin:0 auto;padding:16px}
+h1{font-size:1.55rem;line-height:1.2;margin:0 0 6px}
+p{margin:0 0 10px}
+.quiet{color:#536273;font-size:.9rem}
+#claimname{font-weight:700;margin:12px 0 6px}
+#thumbs{display:flex;gap:8px;margin-bottom:12px}
+#thumbs img{height:118px;max-width:100%;min-width:0;width:100%;object-fit:contain;border:1px solid #cfd6df;border-radius:4px;background:#fff}
+#thumbs a{flex:1 1 0;max-width:150px;min-width:0}
+.primary{font:inherit;font-weight:700;font-size:1.1rem;background:#1546a8;color:#fff;border:0;border-radius:8px;padding:12px 22px;cursor:pointer}
+select{font:inherit;max-width:100%;padding:6px;border:1px solid #9aa7b6;border-radius:6px;background:#fff}
+label{display:block;font-size:.9rem;color:#536273;margin:12px 0 4px}
+.link{font:inherit;background:none;border:0;color:#1546a8;text-decoration:underline;padding:0;cursor:pointer}
+a{color:#1546a8}
+#result{margin-top:14px}
+#under{font-weight:700;margin:12px 0 4px}
+.row{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:10px 0}
+details>summary{cursor:pointer;color:#1546a8}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #cfd6df;border-radius:8px;padding:12px;font-size:.8rem;max-height:420px;overflow:auto}
+#tour{background:#14202e;color:#fff;border-radius:8px;padding:10px 12px;margin:10px 0;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+#tour p{margin:0;flex:1 1 220px}
+#tour button{font:inherit;border:1px solid #fff;background:transparent;color:#fff;border-radius:6px;padding:4px 12px;cursor:pointer}
+[hidden]{display:none!important}
+@media (max-width:480px){main{padding:12px}#thumbs{gap:5px}#thumbs img{height:100px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Claude checks an expense claim. A manager says yes before money moves.</h1>
+<p>The receipts go in; out comes what can be paid, what is stopped, and the rule behind each line.</p>
+<p class="quiet">You are in accounts. The firm, its people, its rules, the receipts and all figures are made up.</p>
+<div id="tour" hidden><p id="tourtext" aria-live="polite"></p><button type="button" id="tournext">Next</button></div>
+<p id="claimname"></p>
+<div id="thumbs"></div>
+<button type="button" class="primary" id="check">Check this claim</button>
+<label for="way">How Claude's instructions are written</label>
+<select id="way"></select>
+<p id="message" role="alert"></p>
+<div id="result" hidden>
+  <div id="sheet"></div>
+  <p id="under"></p>
+  <p class="quiet" id="before"></p>
+  <p class="quiet" id="same"></p>
+  <p class="quiet" id="recorded"></p>
+  <div class="row">
+    <button type="button" class="link" id="show">Show the instructions</button>
+    <a href="/plugin.zip">Download them as one zip file</a>
+  </div>
+  <div id="instructions" hidden></div>
+  <details id="how"><summary>How this answer came about</summary><div id="howbody"></div></details>
+</div>
+<label for="claim">Another claim</label>
+<select id="claim"></select>
+<div class="row">
+  <button type="button" class="link" id="reset">Reset sample data</button>
+  <button type="button" class="link" id="tourstart">Show me around</button>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const key = (() => {
+  let k = null;
+  try { k = localStorage.getItem("visitor"); } catch {}
+  if (!k) {
+    k = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, "0")).join("");
+    try { localStorage.setItem("visitor", k); } catch {}
+  }
+  return k;
+})();
+let claims = [], last = null, tourStep = 0, wayNames = {};
+
+async function send(path, body) {
+  const r = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json", "X-Visitor": key},
+                               body: JSON.stringify(body || {})});
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "That did not work. Reload the page and try again.");
+  return data;
+}
+
+function pick() {
+  const c = claims.find(x => x.claim === $("claim").value);
+  $("claimname").textContent = `${c.employee}: ${c.title} (${c.lines} lines, ${c.receipts.length} receipts)`;
+  $("thumbs").replaceChildren(...c.receipts.map((src, i) => {
+    const a = document.createElement("a"), img = document.createElement("img");
+    a.href = src; a.target = "_blank"; a.rel = "noopener";
+    img.src = src; img.alt = `Receipt ${i + 1}`;
+    a.append(img); return a;
+  }));
+  $("result").hidden = true; $("message").textContent = ""; last = null;
+}
+
+async function check() {
+  $("message").textContent = ""; $("check").disabled = true;
+  try {
+    const out = await send("/api/check", {claim: $("claim").value, way: $("way").value});
+    $("before").textContent = last && last.way !== out.way
+      ? `Before (${wayNames[last.way]}): ${last.summary.wrong_paid} wrong paid, ${last.summary.good_stopped} good stopped, ${last.summary.words.toLocaleString("en-US")} words.`
+      : (last && last.before) || "";
+    out.before = $("before").textContent;
+    last = out;
+    $("sheet").innerHTML = out.sheet;
+    $("under").textContent = out.under;
+    $("same").textContent = out.same;
+    $("recorded").textContent = `Claude's steps were recorded on ${out.date} with ${out.model}. The tool calls, the checks and the manager's yes run now.`;
+    $("result").hidden = false;
+    $("instructions").hidden = true; $("show").textContent = "Show the instructions";
+    fillHow(out);
+    const yes = $("yes");
+    if (yes) yes.addEventListener("click", sayYes);
+    $("sheet").scrollIntoView({behavior: "smooth", block: "start"});
+    if (tourStep === 1) tour(2); else if (tourStep === 3) tour(4);
+  } catch (e) { $("message").textContent = e.message; }
+  $("check").disabled = false;
+}
+
+async function sayYes(event) {
+  const b = event.currentTarget;
+  b.disabled = true;
+  try {
+    const out = await send("/api/yes", {claim: last.claim, manager: b.dataset.manager, seen: b.dataset.seen});
+    $("sheet").innerHTML = out.sheet;
+  } catch (e) { $("message").textContent = e.message; b.disabled = false; }
+}
+
+function fillHow(out) {
+  const list = (title, items) => {
+    const h = document.createElement("p"), ol = document.createElement("ol");
+    h.textContent = title;
+    ol.append(...items.map(t => Object.assign(document.createElement("li"), {textContent: t})));
+    return [h, ol];
+  };
+  const names = {Bash: "the program that does the sums"};
+  const a = Object.assign(document.createElement("a"), {textContent: "Download this log (JSON)",
+    href: `/api/log?claim=${out.claim}&way=${out.way}`, download: `run-${out.claim}-${out.way}.json`});
+  $("howbody").replaceChildren(...list(`Files Claude opened (${out.how.words.toLocaleString("en-US")} words of rules)`, out.how.files),
+    ...list("Tools Claude called, in order", out.how.tools.map(t => names[t] || t)), a);
+}
+
+async function showInstructions() {
+  const box = $("instructions");
+  if (!box.hidden) { box.hidden = true; $("show").textContent = "Show the instructions"; return; }
+  const r = await fetch(`/api/instructions?way=${$("way").value}`);
+  const data = await r.json();
+  box.replaceChildren(...Object.entries(data.files).flatMap(([name, text]) => {
+    const d = document.createElement("details"), s = document.createElement("summary"), p = document.createElement("pre");
+    s.textContent = name; p.textContent = text; d.open = name === "SKILL.md"; d.append(s, p); return [d];
+  }));
+  box.hidden = false; $("show").textContent = "Hide the instructions";
+}
+
+const TOUR = ["Step 1 of 4: press Check this claim.",
+  "Step 2 of 4: read the top line of the answer. A line that is held back stands first, with its receipt and the rule.",
+  "Step 3 of 4: choose another way under How Claude's instructions are written, then press Check this claim.",
+  "Step 4 of 4: you are the manager now. Press the green Yes button under the lines."];
+function tour(step) {
+  tourStep = step;
+  $("tour").hidden = !step;
+  if (!step) return;
+  $("tourtext").textContent = TOUR[step - 1];
+  $("tournext").textContent = step === 4 ? "Close" : "Next";
+}
+
+async function init() {
+  const data = await (await fetch("/api/start")).json();
+  claims = data.claims; wayNames = data.ways;
+  $("claim").replaceChildren(...claims.map(c => new Option(c.label, c.claim)));
+  $("way").replaceChildren(...Object.entries(data.ways).map(([v, t]) => new Option(t, v)));
+  pick();
+}
+
+$("claim").addEventListener("change", () => { pick(); window.scrollTo({top: 0, behavior: "smooth"}); });
+$("way").addEventListener("change", () => { $("instructions").hidden = true; $("show").textContent = "Show the instructions"; });
+$("check").addEventListener("click", check);
+$("show").addEventListener("click", showInstructions);
+$("tourstart").addEventListener("click", () => { tour(1); window.scrollTo({top: 0, behavior: "smooth"}); });
+$("tournext").addEventListener("click", () => tour(tourStep === 4 ? 0 : tourStep + 1));
+$("reset").addEventListener("click", async () => {
+  await send("/api/reset");
+  $("claim").selectedIndex = 0; $("way").selectedIndex = 0; tour(0); pick(); window.scrollTo(0, 0);
+});
+init().catch(() => { $("message").textContent = "The page could not load the claims. Reload it."; });
+</script>
+</body>
+</html>

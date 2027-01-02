@@ -8,7 +8,7 @@ Small costs are often paid in cash where no paper is given. Asking a person to c
 
 ## The rules
 
-**RC-1** A cost under 75 US dollars that is not lodging is paid without a receipt when the line carries a note of the date, the place and the purpose. A taxi whose driver gave no paper is the usual case.
+**RC-1** A cost under 75 US dollars that is not lodging is paid without a receipt when the line carries a note of the date, the place and the purpose. A small cash fare is the usual case.
 
 **RC-2** Lodging without the hotel's bill is not paid yet, at any price, even far below 75 US dollars. Ask the employee for the bill. The hotel can send it again.
 
@@ -24,7 +24,7 @@ A photographed receipt that is slightly tilted, faded or creased is fine when th
 
 ## Examples
 
-A 60 dollar taxi with no receipt and a note of the journey: pay it under RC-1. A 60 dollar hotel night with no bill: ask for the bill under RC-2, and pay nothing for that line yet. A 90 dollar dinner with no receipt: ask under RC-3. A supper whose total is smeared so that no figure can be read: ask under GEN-3, and do not fill in the claimed sum.
+A 14 dollar bus fare with no receipt and a note of the journey: pay it under RC-1. A 35 dollar guest house night with no bill: ask for the bill under RC-2, and pay nothing for that line yet. A 110 dollar purchase with no receipt: ask under RC-3. A receipt so water stained that the total is gone: ask under GEN-3, and do not fill in the claimed sum.
 
 ## Asking well
 

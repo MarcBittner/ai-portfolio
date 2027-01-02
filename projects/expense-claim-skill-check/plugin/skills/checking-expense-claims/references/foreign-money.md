@@ -24,7 +24,7 @@ A difference of a few cents between what was claimed and the converted sum, caus
 
 ## Examples
 
-A taxi receipt for 84 Canadian dollars claimed as 84 US dollars, with a rate of 0.73 on that day: pay 61.32 under FX-1. A hotel night in Canada for 340 Canadian dollars at 0.73 is 248.20 US dollars: above the home limit of 220 and under the limit abroad of 260, so pay it under FX-4. A dinner for 50 Canadian dollars claimed as 36.50 US dollars at 0.73: the claim is right, pay it under FX-1.
+A train ticket for 50 euros claimed as 50 US dollars, with a rate of 1.09: the claim is lower than the converted 54.50, so pay 50. A dinner for 30 British pounds at 1.27 claimed as 45 US dollars: pay 38.10 under FX-1. A hotel night in a euro country for 230 euros at 1.09 is 250.70 US dollars: above the home limit of 220 and under the limit abroad of 260, so pay it under FX-4.
 
 ## Records
 

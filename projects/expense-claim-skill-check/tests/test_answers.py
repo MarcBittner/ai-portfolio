@@ -1,8 +1,9 @@
 """The right answers, the traps among them, and the count the page shows."""
 import pytest
 from claimserver.core import Store
-from claimweb import grading, recordings
 from conftest import lines_from
+
+from claimweb import grading, recordings
 
 TRAPS = [("C02", 1, "pay", 312.00), ("C03", 1, "stop", 0), ("C04", 1, "stop", 0), ("C04", 2, "stop", 0), ("C05", 1, "pay", 60.00),
          ("C05", 2, "ask", 0), ("C06", 2, "part", 61.32), ("C07", 1, "part", 365.00), ("C07", 2, "part", 138.00),

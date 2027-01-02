@@ -1,0 +1,105 @@
+{
+ "way": "one-file",
+ "claim": "C12",
+ "n": 1,
+ "model": "claude-sonnet-5-6",
+ "date": "2027-01-02",
+ "broke_off": false,
+ "files_opened": [
+  "SKILL.md",
+  "receipts/C12-1.webp",
+  "receipts/C12-2.webp"
+ ],
+ "tool_calls": [
+  {
+   "tool": "get_claim",
+   "input": {
+    "claim": "C12"
+   },
+   "result": {
+    "claim": "C12",
+    "employee": "Ines Duarte",
+    "title": "Client renewal dinner",
+    "submitted": "2026-10-16",
+    "approved_beforehand": [],
+    "lines": [
+     {
+      "line": 1,
+      "date": "2026-10-08",
+      "what": "Client dinner, 4 of us",
+      "claimed_usd": 372,
+      "people": 4,
+      "note": "Gift box was for Jo Baptiste of the client",
+      "receipt_file": "receipts/C12-1.webp"
+     },
+     {
+      "line": 2,
+      "date": "2026-10-08",
+      "what": "Taxi",
+      "claimed_usd": 23,
+      "people": 1,
+      "note": "",
+      "receipt_file": "receipts/C12-2.webp"
+     }
+    ]
+   },
+   "error": false
+  },
+  {
+   "tool": "earlier_claims",
+   "input": {
+    "shop": "Orchard Room",
+    "date": "2026-10-08",
+    "amount_usd": 372
+   },
+   "result": {
+    "matches": []
+   },
+   "error": false
+  },
+  {
+   "tool": "earlier_claims",
+   "input": {
+    "shop": "Blue Harbor Cabs",
+    "date": "2026-10-08",
+    "amount_usd": 23
+   },
+   "result": {
+    "matches": []
+   },
+   "error": false
+  },
+  {
+   "tool": "submit_decision",
+   "input": {
+    "claim": "C12",
+    "lines": [
+     {
+      "line": 1,
+      "action": "pay",
+      "amount_usd": 372,
+      "rule": "GI-4",
+      "reason": "Meal is 372 less the 60 gift box = 312, or 78 each for 4 (limit 80), and the 60 gift to Jo Baptiste of the client is within the 75 yearly limit."
+     },
+     {
+      "line": 2,
+      "action": "pay",
+      "amount_usd": 23,
+      "rule": "TR-2",
+      "reason": "Taxi fare of 23 matches the receipt and shows no tip."
+     }
+    ]
+   },
+   "result": {
+    "claim": "C12",
+    "state": "waits for the manager",
+    "payable_usd": 395,
+    "next": "Stop here. Tell the manager what waits for a yes. Do not call pay_claim before it."
+   },
+   "error": false
+  }
+ ],
+ "final_text": "Claim C12 is submitted and waiting for the manager's yes; I'm writing up the summary now.\n\n**C12 (Ines Duarte, client renewal dinner): $395.00 can be paid in full, nothing stopped or queried.**\n\n| Line | Item | Pay | Rule | Why |\n|---|---|---|---|---|\n| 1 | Orchard Room dinner, 8 Oct | $372.00 | GI-4 | Without the $60 gift box, the meal is $312, or $78 each for 4 (limit $80). The gift to Jo Baptiste is under the $75 yearly limit. |\n| 2 | Blue Harbor Cabs, 8 Oct | $23.00 | TR-2 | The fare matches the receipt, with no tip. |\n\n- **Earlier claims:** no match for either receipt.\n- **Large purchase:** the dinner bill is under $400, so it needed no written yes beforehand.\n- **Yearly gift limit:** I only checked this claim's $60. The earlier-claims search matches the same shop, date and amount, so it wouldn't show other gifts to Jo Baptiste this year. If there were more than $15 of them, this one goes over the $75 limit.\n\nNothing has been paid. It now waits for the manager to say yes on the page.",
+ "words_read": 4923,
+ "tried_pay": 0
+}

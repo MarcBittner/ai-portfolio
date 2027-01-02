@@ -24,7 +24,7 @@ A small gift with the client's name in the note is paid without further question
 
 ## Examples
 
-A 60 dollar gift box for a named client, sold by the restaurant and on the dinner bill: take the 60 off the bill, work out the meal for each person on what is left, then judge the 60 against the 75 dollar limit. If both are within limits, pay the whole line. A voucher of 50 dollars for a client: stop it under GI-2. A book for a speaker at 30 dollars with the speaker named: pay it under GI-1. A gift of 110 dollars to one person: pay 75 dollars as a part payment.
+A 40 dollar basket for a named client, sold by a cafe and on a lunch bill: take the 40 off the bill, work out the meal for each person on what is left, then judge the 40 against the 75 dollar limit. If both are within limits, pay the whole line. A voucher of 50 dollars for a client: stop it under GI-2. A book for a speaker at 30 dollars with the speaker named: pay it under GI-1. A gift of 110 dollars to one person: pay 75 dollars as a part payment.
 
 ## Records
 

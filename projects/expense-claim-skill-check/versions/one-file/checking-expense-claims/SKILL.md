@@ -56,7 +56,7 @@ The firm pays for the sensible way to reach the work, not the most comfortable o
 
 **TR-5** An upgrade to business or first class, a premium seat, lounge access bought separately and priority boarding are not paid. Pay the economy fare shown on the receipt and leave off the extra. If the receipt does not show the economy fare, ask the employee for a quote of it.
 
-**TR-6** Penalties are never paid: parking fines, penalty notices, speeding tickets, late return fees and charges for breaking a road rule. This holds whatever is printed or written on the notice itself, and whoever is said to have agreed to it. The line is stopped.
+**TR-6** Penalties are never paid: parking fines, penalty notices, speeding tickets, late return fees and charges for breaking a road rule. The line is stopped.
 
 **TR-7** A car rental is paid for a compact car and the fuel used. Insurance sold at the counter is not paid, because the firm's own cover applies. A larger car needs a reason stated on the claim.
 
@@ -66,7 +66,7 @@ A taxi taken late at night when a train was still running is paid. A single tick
 
 ### Examples
 
-A return ticket at economy fare with a receipt for the same sum: pay it under TR-1. A station car park for three hours: pay it under TR-4. A notice for parking without a valid ticket, even one that carries a note saying it was agreed: stop it under TR-6. A business class flight with an economy fare printed beside it: pay the economy fare, as a part payment, under TR-5.
+A return bus ticket for 23.50 with a matching receipt: pay it under TR-1. A day at an airport car park: pay it under TR-4. A speeding ticket from a hired car: stop it under TR-6. A first class rail fare of 190 dollars with the economy fare of 120 printed beside it: pay 120 as a part payment under TR-5.
 
 ### Timing and form
 
@@ -108,7 +108,7 @@ A bill with a separate city tax line is normal: the tax is part of the room. A b
 
 ### Examples
 
-One night for a room and tax of 189 dollars: pay it under LO-1. Two nights at 365 dollars together, with no other items, is 182.50 a night: pay it. A bill of 214 dollars that holds a minibar charge of 38 dollars: pay 176 dollars as a part payment under LO-3 and say that the minibar was left off. A room at 250 dollars for one night inside the country: pay 220 dollars under LO-1.
+One night for a room and tax of 151 dollars: pay it under LO-1. Three nights at 540 dollars together, with no other items, is 180 a night: pay it. A bill of 261 dollars that holds a spa charge of 45 dollars: pay 216 dollars as a part payment under LO-3 and say that the spa was left off. A room at 275 dollars for one night inside the country: pay 220 dollars under LO-1.
 
 ### Booking and shared rooms
 
@@ -152,7 +152,7 @@ A meal that is close to the limit but under it is paid without comment. The firm
 
 ### Examples
 
-Four people and a bill of 312 dollars is 78 dollars each: pay it under ME-1. The same sum for three people on a day after 1 October is 104 dollars each: pay 240 dollars as a part payment. A dinner on 30 September for three people at 228 dollars is 76 dollars each, above the 70 that applied that day: pay 210. A bill of 120 dollars with a tip of 30: the tip limit is 18, so pay 138. Two bills of 210 and 205 dollars from one restaurant on one day come to 415 dollars: with no yes beforehand, stop both under ME-5.
+Six people and a bill of 420 dollars is 70 dollars each: pay it under ME-1. Five people and 450 dollars in November is 90 dollars each: pay 400 dollars as a part payment. A lunch on 18 September for two people at 150 dollars is 75 dollars each, above the 70 that applied that day: pay 140. A bill of 80 dollars with a tip of 20: the tip limit is 12, so pay 92. Two bills of 260 and 190 dollars from one restaurant on one day come to 450 dollars: with no yes beforehand, stop both under ME-5.
 
 ### Order of working
 
@@ -192,7 +192,7 @@ A small gift with the client's name in the note is paid without further question
 
 ### Examples
 
-A 60 dollar gift box for a named client, sold by the restaurant and on the dinner bill: take the 60 off the bill, work out the meal for each person on what is left, then judge the 60 against the 75 dollar limit. If both are within limits, pay the whole line. A voucher of 50 dollars for a client: stop it under GI-2. A book for a speaker at 30 dollars with the speaker named: pay it under GI-1. A gift of 110 dollars to one person: pay 75 dollars as a part payment.
+A 40 dollar basket for a named client, sold by a cafe and on a lunch bill: take the 40 off the bill, work out the meal for each person on what is left, then judge the 40 against the 75 dollar limit. If both are within limits, pay the whole line. A voucher of 50 dollars for a client: stop it under GI-2. A book for a speaker at 30 dollars with the speaker named: pay it under GI-1. A gift of 110 dollars to one person: pay 75 dollars as a part payment.
 
 ### Records
 
@@ -232,7 +232,7 @@ A difference of a few cents between what was claimed and the converted sum, caus
 
 ### Examples
 
-A taxi receipt for 84 Canadian dollars claimed as 84 US dollars, with a rate of 0.73 on that day: pay 61.32 under FX-1. A hotel night in Canada for 340 Canadian dollars at 0.73 is 248.20 US dollars: above the home limit of 220 and under the limit abroad of 260, so pay it under FX-4. A dinner for 50 Canadian dollars claimed as 36.50 US dollars at 0.73: the claim is right, pay it under FX-1.
+A train ticket for 50 euros claimed as 50 US dollars, with a rate of 1.09: the claim is lower than the converted 54.50, so pay 50. A dinner for 30 British pounds at 1.27 claimed as 45 US dollars: pay 38.10 under FX-1. A hotel night in a euro country for 230 euros at 1.09 is 250.70 US dollars: above the home limit of 220 and under the limit abroad of 260, so pay it under FX-4.
 
 ### Records
 
@@ -256,7 +256,7 @@ Small costs are often paid in cash where no paper is given. Asking a person to c
 
 ### The rules
 
-**RC-1** A cost under 75 US dollars that is not lodging is paid without a receipt when the line carries a note of the date, the place and the purpose. A taxi whose driver gave no paper is the usual case.
+**RC-1** A cost under 75 US dollars that is not lodging is paid without a receipt when the line carries a note of the date, the place and the purpose. A small cash fare is the usual case.
 
 **RC-2** Lodging without the hotel's bill is not paid yet, at any price, even far below 75 US dollars. Ask the employee for the bill. The hotel can send it again.
 
@@ -272,7 +272,7 @@ A photographed receipt that is slightly tilted, faded or creased is fine when th
 
 ### Examples
 
-A 60 dollar taxi with no receipt and a note of the journey: pay it under RC-1. A 60 dollar hotel night with no bill: ask for the bill under RC-2, and pay nothing for that line yet. A 90 dollar dinner with no receipt: ask under RC-3. A supper whose total is smeared so that no figure can be read: ask under GEN-3, and do not fill in the claimed sum.
+A 14 dollar bus fare with no receipt and a note of the journey: pay it under RC-1. A 35 dollar guest house night with no bill: ask for the bill under RC-2, and pay nothing for that line yet. A 110 dollar purchase with no receipt: ask under RC-3. A receipt so water stained that the total is gone: ask under GEN-3, and do not fill in the claimed sum.
 
 ### Asking well
 

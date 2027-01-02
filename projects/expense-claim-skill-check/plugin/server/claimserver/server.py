@@ -1,6 +1,6 @@
 """The MCP server: five tools, each with an output schema the SDK checks every result against."""
 
-import mcp.types as types
+from mcp import types
 from mcp.server.lowlevel import Server
 
 from .core import ACTIONS, Refusal, Store

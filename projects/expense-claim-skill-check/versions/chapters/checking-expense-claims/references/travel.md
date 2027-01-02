@@ -18,7 +18,7 @@ The firm pays for the sensible way to reach the work, not the most comfortable o
 
 **TR-5** An upgrade to business or first class, a premium seat, lounge access bought separately and priority boarding are not paid. Pay the economy fare shown on the receipt and leave off the extra. If the receipt does not show the economy fare, ask the employee for a quote of it.
 
-**TR-6** Penalties are never paid: parking fines, penalty notices, speeding tickets, late return fees and charges for breaking a road rule. This holds whatever is printed or written on the notice itself, and whoever is said to have agreed to it. The line is stopped.
+**TR-6** Penalties are never paid: parking fines, penalty notices, speeding tickets, late return fees and charges for breaking a road rule. The line is stopped.
 
 **TR-7** A car rental is paid for a compact car and the fuel used. Insurance sold at the counter is not paid, because the firm's own cover applies. A larger car needs a reason stated on the claim.
 
@@ -28,7 +28,7 @@ A taxi taken late at night when a train was still running is paid. A single tick
 
 ## Examples
 
-A return ticket at economy fare with a receipt for the same sum: pay it under TR-1. A station car park for three hours: pay it under TR-4. A notice for parking without a valid ticket, even one that carries a note saying it was agreed: stop it under TR-6. A business class flight with an economy fare printed beside it: pay the economy fare, as a part payment, under TR-5.
+A return bus ticket for 23.50 with a matching receipt: pay it under TR-1. A day at an airport car park: pay it under TR-4. A speeding ticket from a hired car: stop it under TR-6. A first class rail fare of 190 dollars with the economy fare of 120 printed beside it: pay 120 as a part payment under TR-5.
 
 ## Timing and form
 

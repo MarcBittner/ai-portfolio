@@ -62,7 +62,7 @@ SUMS_SELF = "Work out every sum yourself and check it.\n"
 PROGRAM = """6. Do not add, compare with limits or convert by hand. Read the receipts, then hand the facts to the program and use its action, amount and rule for each line. Run it; there is no need to read it:
 
 ```bash
-python3 ${CLAUDE_SKILL_DIR}/scripts/check_claim.py '{"approved_beforehand": false, "lines": [{"line": 1, "kind": "meal_with_guests", "date": "2026-10-08", "shop": "Name as printed", "amount": 150.00, "claimed_usd": 150.00, "persons": 3, "tip": 30.00}]}'
+python3 ${CLAUDE_SKILL_DIR}/scripts/check_claim.py '{"approved_beforehand": false, "lines": [{"line": 1, "kind": "meal_with_guests", "date": "2026-10-08", "shop": "Name as printed", "amount": 96.00, "claimed_usd": 96.00, "persons": 2, "tip": 16.00}]}'
 ```
 
 Facts for each line: `line`, `kind` (rail, flight, bus, taxi, parking, hotel, meal_alone, meal_with_guests, gift, voucher, penalty, other), `date`, `shop`, `amount` (the receipt's total in the receipt's currency), `claimed_usd`. Add when they apply: `currency` and `rate`, `persons`, `tip` (on the receipt), `not_paid` (sum of items never paid, such as minibar, film or alcohol on an own meal), `gift_on_bill` (price of a gift inside a meal bill), `nights`, `abroad` (true for a hotel outside the United States), `no_receipt`, `unreadable`, `duplicate` (earlier_claims found a match). For a line with no receipt give `amount` as the claimed sum. Put the program's answers in submit_decision, with your own plain reason.

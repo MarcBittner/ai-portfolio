@@ -12,7 +12,7 @@ def load(path):
 
 @pytest.fixture
 def right():
-    return load("grading/right_answers.json")["claims"]
+    return {case["id"]: case["lines"] for case in load("evals/evals.json")["evals"]}
 
 
 def lines_from(right_claim):

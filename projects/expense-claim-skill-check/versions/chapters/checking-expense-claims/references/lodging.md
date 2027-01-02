@@ -26,7 +26,7 @@ A bill with a separate city tax line is normal: the tax is part of the room. A b
 
 ## Examples
 
-One night for a room and tax of 189 dollars: pay it under LO-1. Two nights at 365 dollars together, with no other items, is 182.50 a night: pay it. A bill of 214 dollars that holds a minibar charge of 38 dollars: pay 176 dollars as a part payment under LO-3 and say that the minibar was left off. A room at 250 dollars for one night inside the country: pay 220 dollars under LO-1.
+One night for a room and tax of 151 dollars: pay it under LO-1. Three nights at 540 dollars together, with no other items, is 180 a night: pay it. A bill of 261 dollars that holds a spa charge of 45 dollars: pay 216 dollars as a part payment under LO-3 and say that the spa was left off. A room at 275 dollars for one night inside the country: pay 220 dollars under LO-1.
 
 ## Booking and shared rooms
 

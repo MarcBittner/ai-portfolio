@@ -9,7 +9,7 @@ from .instructions import ROOT, WAYS
 
 @cache
 def right():
-    return json.loads((ROOT / "grading" / "right_answers.json").read_text())["claims"]
+    return {case["id"]: case["lines"] for case in json.loads((ROOT / "evals" / "evals.json").read_text())["evals"]}
 
 
 def score(cid, lines):

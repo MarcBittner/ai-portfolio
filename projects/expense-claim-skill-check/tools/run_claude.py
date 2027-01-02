@@ -1,7 +1,7 @@
 """Runs Claude once per claim and version, each in its own folder outside the repository, and saves what it did.
 
 Usage: python tools/run_claude.py WORKFOLDER WAY:CLAIM:N [...]
-The folder with the right answers is not copied anywhere. A run that fails is saved as broken off and not repeated.
+Only plugin/ is copied; evals/ with the right answers is not. A run that fails is saved as broken off and not repeated.
 """
 
 import json
@@ -15,7 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from claimweb import instructions, recordings  # noqa: E402
+from claimweb import instructions, recordings
 
 PREFIX = "mcp__plugin_expense-claims_claims__"
 TOOL_NAMES = ["get_claim", "earlier_claims", "exchange_rate", "submit_decision", "pay_claim"]
@@ -100,7 +100,7 @@ def one(base, way, cid, n):
     (work / "receipts").mkdir()
     for picture in (plugin / "server" / "data" / "receipts").glob(f"{cid}-*.webp"):
         shutil.copy(picture, work / "receipts")
-    done = subprocess.run(command(way, cid, plugin), cwd=work, capture_output=True, text=True, stdin=subprocess.DEVNULL,
+    done = subprocess.run(command(way, cid, plugin), cwd=work, capture_output=True, text=True, check=False, stdin=subprocess.DEVNULL,
                           env={**os.environ, "PATH": f"{Path(sys.executable).parent}:{os.environ['PATH']}"})
     (run / "stream.jsonl").write_text(done.stdout)
     events = [json.loads(line) for line in done.stdout.splitlines() if line.startswith("{")]

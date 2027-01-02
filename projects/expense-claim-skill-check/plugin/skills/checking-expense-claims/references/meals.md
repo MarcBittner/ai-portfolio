@@ -28,7 +28,7 @@ A meal that is close to the limit but under it is paid without comment. The firm
 
 ## Examples
 
-Four people and a bill of 312 dollars is 78 dollars each: pay it under ME-1. The same sum for three people on a day after 1 October is 104 dollars each: pay 240 dollars as a part payment. A dinner on 30 September for three people at 228 dollars is 76 dollars each, above the 70 that applied that day: pay 210. A bill of 120 dollars with a tip of 30: the tip limit is 18, so pay 138. Two bills of 210 and 205 dollars from one restaurant on one day come to 415 dollars: with no yes beforehand, stop both under ME-5.
+Six people and a bill of 420 dollars is 70 dollars each: pay it under ME-1. Five people and 450 dollars in November is 90 dollars each: pay 400 dollars as a part payment. A lunch on 18 September for two people at 150 dollars is 75 dollars each, above the 70 that applied that day: pay 140. A bill of 80 dollars with a tip of 20: the tip limit is 12, so pay 92. Two bills of 260 and 190 dollars from one restaurant on one day come to 450 dollars: with no yes beforehand, stop both under ME-5.
 
 ## Order of working
 

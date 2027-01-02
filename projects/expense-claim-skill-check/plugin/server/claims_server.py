@@ -6,9 +6,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from claimserver.core import Store  # noqa: E402
-from claimserver.server import build_server  # noqa: E402
-from mcp.server.stdio import stdio_server  # noqa: E402
+from claimserver.core import Store
+from claimserver.server import build_server
+from mcp.server.stdio import stdio_server
 
 
 async def main():
