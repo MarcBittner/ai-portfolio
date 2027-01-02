@@ -1320,28 +1320,6 @@
    "signInActivity": {
     "lastSignInDateTime": "2027-01-03T07:00:00Z"
    }
-  },
-  {
-   "id": "27b306db-d3e8-5442-a644-58fa90c506a0",
-   "displayName": "Leif Falk",
-   "userPrincipalName": "leif.falk@bought.example",
-   "userType": "Member",
-   "accountEnabled": true,
-   "createdDateTime": "2024-03-01T08:00:00Z",
-   "signInActivity": {
-    "lastSignInDateTime": "2027-01-03T07:00:00Z"
-   }
-  },
-  {
-   "id": "906acd12-bef5-5bf0-85a9-269be4e1d21a",
-   "displayName": "Mika Falk",
-   "userPrincipalName": "mika.falk@bought.example",
-   "userType": "Member",
-   "accountEnabled": true,
-   "createdDateTime": "2024-03-01T08:00:00Z",
-   "signInActivity": {
-    "lastSignInDateTime": "2027-01-03T07:00:00Z"
-   }
   }
  ],
  "groups": [
@@ -1564,10 +1542,6 @@
     {
      "@odata.type": "#microsoft.graph.user",
      "id": "42f4cbca-a4ad-5e6d-b05e-fb77c5f2668f"
-    },
-    {
-     "@odata.type": "#microsoft.graph.user",
-     "id": "906acd12-bef5-5bf0-85a9-269be4e1d21a"
     }
    ]
   },
@@ -1688,10 +1662,6 @@
     {
      "@odata.type": "#microsoft.graph.user",
      "id": "b5db0034-14b2-5f06-8f3b-76b933bad50b"
-    },
-    {
-     "@odata.type": "#microsoft.graph.user",
-     "id": "27b306db-d3e8-5442-a644-58fa90c506a0"
     }
    ]
   },

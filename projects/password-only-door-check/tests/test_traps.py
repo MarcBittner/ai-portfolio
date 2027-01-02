@@ -54,7 +54,7 @@ def test_rows_are_at_most_nine_and_name_unknowns(choice):
     assert any(r["kind"] == "unknown" for r in result["rows"])
     listed = {a["upn"] for r in result["rows"] for a in r["accounts"]}
     for upn, a in result["accounts"].items():
-        if a["enabled"] and (a["stranger"] != "no" or a["user"] != "yes") and not a["intended"]:
+        if a["enabled"] and (a["stranger"] != "no" or a["user"] != "yes"):
             assert upn in listed, upn
 
 

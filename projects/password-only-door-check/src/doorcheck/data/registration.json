@@ -1558,31 +1558,6 @@
     "softwareOneTimePasscode"
    ],
    "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
-  },
-  {
-   "id": "27b306db-d3e8-5442-a644-58fa90c506a0",
-   "userPrincipalName": "leif.falk@bought.example",
-   "userDisplayName": "Leif Falk",
-   "userType": "member",
-   "isAdmin": false,
-   "isMfaRegistered": false,
-   "isMfaCapable": false,
-   "methodsRegistered": [],
-   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
-  },
-  {
-   "id": "906acd12-bef5-5bf0-85a9-269be4e1d21a",
-   "userPrincipalName": "mika.falk@bought.example",
-   "userDisplayName": "Mika Falk",
-   "userType": "member",
-   "isAdmin": false,
-   "isMfaRegistered": true,
-   "isMfaCapable": true,
-   "methodsRegistered": [
-    "microsoftAuthenticatorPush",
-    "mobilePhone"
-   ],
-   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
   }
  ]
 }

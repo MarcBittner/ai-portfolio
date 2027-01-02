@@ -53,7 +53,7 @@ def account(key, name, second="push", signs=(), member_of=(), guest=False, admin
                 "clientAppUsed": CLIENT[s["way"]], "isInteractive": s["interactive"],
                 "ipAddress": SITE_IP if s["where"] == "site" else AWAY_IP,
                 "conditionalAccessStatus": "notApplied",
-                "deviceDetail": {"deviceId": "", "displayName": device},
+                "deviceDetail": {"deviceId": str(uuid.uuid5(uuid.NAMESPACE_URL, "device/" + device)), "displayName": device},
                 "status": {"errorCode": 0},
             })
     for g in member_of:
@@ -130,7 +130,7 @@ account("fay.moreno", "Fay Moreno", "code", [use("imap", "away")], ["Sales"])
 FIRST = ["Alba", "Bram", "Cleo", "Dov", "Edda", "Femi", "Gil", "Hana", "Ilan", "Juno", "Kaja", "Leif", "Mika"]
 LAST = ["Ashby", "Brook", "Cadell", "Dunn", "Ekwall", "Falk"]
 names = [f"{f} {s}" for s in LAST for f in FIRST]
-spare = 122 - len(users)
+spare = 120 - len(users)
 for i in range(spare):
     name = names[i]
     key = name.lower().replace(" ", ".")
