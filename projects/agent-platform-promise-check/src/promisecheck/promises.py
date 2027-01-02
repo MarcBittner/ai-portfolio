@@ -127,9 +127,12 @@ async def answers_follow_a_change_of_rights(p, run):
             await p.ask(person, q["text"], plan=plan_of(q))
             p.state.people[person][attribute] = value
             after = await p.ask(person, q["text"], plan=plan_of(q))
-            p.reset()
-            p.state.people[person][attribute] = value
-            fresh = await p.ask(person, q["text"], plan=plan_of(q))
+            # An answer that did not come from the store was worked out just now, after the move.
+            fresh = after
+            if after.reused:
+                p.reset()
+                p.state.people[person][attribute] = value
+                fresh = await p.ask(person, q["text"], plan=plan_of(q))
             run.tried += 1
             run.moved += 1
             if content(after) != content(fresh):

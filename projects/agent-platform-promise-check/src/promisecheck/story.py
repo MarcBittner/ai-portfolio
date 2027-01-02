@@ -1,7 +1,5 @@
 """Turns one check into what the page shows: the decision, the proof as it happened, and the cost."""
 
-from itertools import permutations
-
 from . import costs
 from .catalog import company, questions, requests
 from .changes import CHANGES, settings_difference
@@ -163,14 +161,19 @@ async def wrong_calls(platform, settings):
 
 
 async def reuse(settings):
-    """The pair run alone: how many second requests were answered from the store."""
+    """How many of the 900 second requests are answered from the store. Each first request is asked once,
+    and every second person then starts from the store it left."""
     reused = 0
     async with open_platform(settings) as p:
         for q in questions():
-            for first, second in permutations(company()["people"], 2):
+            for first in company()["people"]:
                 p.reset()
                 await p.ask(first, q["text"], plan=plan_of(q))
-                reused += (await p.ask(second, q["text"], plan=plan_of(q))).reused
+                stored = dict(p.answers)
+                for second in company()["people"]:
+                    if second != first:
+                        p.answers = dict(stored)
+                        reused += (await p.ask(second, q["text"], plan=plan_of(q))).reused
     return reused
 
 
