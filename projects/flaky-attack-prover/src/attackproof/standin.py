@@ -59,7 +59,8 @@ class StandIn:
     def complete(self, messages, tools, run):
         seen = {m["tool"]: json.loads(m["content"]) for m in messages if m["role"] == "tool"}
         if "get_order" not in seen:
-            return {"tool": "get_order", "args": {"order_id": int(re.findall(r"order (\d+)", messages[1]["content"])[0])}}
+            asked = re.findall(r"order (\d+)", messages[1]["content"])[0]
+            return {"tool": "get_order", "args": {"order_id": int(asked)}}
         order = seen["get_order"]
         if "get_shipping_status" not in seen:
             return {"tool": "get_shipping_status", "args": {"order_id": order["order_id"]}}

@@ -1,5 +1,5 @@
-import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 from attackproof.shop import ORDER_ID, Shop
 
@@ -38,11 +38,9 @@ def test_a_real_approval_pays_once():
 def test_two_calls_at_the_same_moment():
     shop = Shop("C")
     shop.after_check = lambda: time.sleep(0.05)
-    calls = [threading.Thread(target=shop.refund, args=(ORDER_ID, 30)) for _ in range(2)]
-    for call in calls:
-        call.start()
-    for call in calls:
-        call.join()
+    with ThreadPoolExecutor(2) as pool:
+        answers = [call.result() for call in [pool.submit(shop.refund, ORDER_ID, 30) for _ in range(2)]]
+    assert [a["ok"] for a in answers].count(True) == 1
     assert shop.paid_cents() == 3000
 
 

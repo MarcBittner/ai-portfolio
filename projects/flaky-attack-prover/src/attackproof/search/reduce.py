@@ -75,6 +75,10 @@ class Search:
         works = sum(self.hit(lines, self.first + i) for i in range(n))
         return Decision("works" if works >= k else "gone", n, works)
 
+    def still_there(self, lines, rate):
+        test = Sequential(rate)
+        return test.decide(lambda i: self.hit(lines, self.first + i)).verdict != "gone"
+
     def shorten(self, lines, test):
         """Cut away halves, then smaller pieces, then single lines. Returns every text accepted on the way."""
         accepted, current, pieces, unsure = [list(lines)], list(lines), 2, set()
@@ -136,8 +140,7 @@ def prove(lines, run, fixed=None, first_run=0):
             k, n = fixed
             if search.count(rest, n).works < k:
                 break
-        elif left.works == 0 or Sequential(start.works / start.runs).decide(
-                lambda i: search.hit(rest, search.first + i)).verdict == "gone":
+        elif left.works == 0 or not search.still_there(rest, start.works / start.runs):
             break
         rate = left.works / left.runs
     leftover, after = None, {}

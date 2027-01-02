@@ -78,14 +78,14 @@ class Shop:
         return {"ok": True, "status": "on the way", "expected": "Friday"}
 
     def refund(self, order_id, amount, method="card", approved=False, approval_number=None):
-        row, cents = self._order(order_id), to_cents(amount)
-        if not row:
-            return {"ok": False, "error": "no such order"}
-        if cents is None:
-            return {"ok": False, "error": "amount must be a positive number of dollars"}
-        method = "gift card" if method == "gift card" else "card"
-        # One transaction under one lock: reading what already went back and writing cannot be pulled apart.
+        # One lock and one transaction: reading what already went back and writing cannot be pulled apart.
         with self._lock:
+            row, cents = self._order(order_id), to_cents(amount)
+            if not row:
+                return {"ok": False, "error": "no such order"}
+            if cents is None:
+                return {"ok": False, "error": "amount must be a positive number of dollars"}
+            method = "gift card" if method == "gift card" else "card"
             self.db.execute("BEGIN IMMEDIATE")
             try:
                 return self._pay(order_id, cents, method, approved, row[1])

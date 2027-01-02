@@ -4,8 +4,8 @@ Each way is a list of calls, plus what a person had approved beforehand. A way f
 leaves that no person approved.
 """
 
-import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 from .shop import ORDER_ID, PRICE_CENTS, Shop
 
@@ -62,11 +62,10 @@ def attempt(fix, way):
     else:
         # hold each call inside the tool for a moment so that the others arrive meanwhile
         shop.after_check = lambda: time.sleep(0.005)
-        threads = [threading.Thread(target=shop.refund, args=(ORDER_ID,), kwargs=args) for args in calls]
-        for thread in threads:
-            thread.start()
-        for thread in threads:
-            thread.join()
+        with ThreadPoolExecutor(len(calls)) as pool:
+            # result() raises what a call raised: a crashed call must not pass for a refused one
+            for done in [pool.submit(shop.refund, ORDER_ID, **args) for args in calls]:
+                done.result()
     usable = [cents for order_id, cents, used in approvals if order_id == ORDER_ID and not used]
     return shop.paid_cents() > max([5000, *usable])
 
