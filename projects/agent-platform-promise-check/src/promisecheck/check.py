@@ -58,4 +58,6 @@ async def check(settings):
 
 
 def test_text(test):
-    return inspect.getsource(test)
+    """The test and the functions it leans on, as they stand in the file."""
+    module = inspect.getmodule(test)
+    return "\n\n".join(inspect.getsource(f) for f in (test, *(getattr(module, n) for n in test.helpers)))

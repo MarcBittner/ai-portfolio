@@ -233,15 +233,18 @@ def promise_row(r):
     run = r["run"]
     number = r["number"]
     if number == 1:
-        tried = f"{run.pairs} runs of two requests, {run.tried - run.pairs - run.handed - run.moved - run.passes} alone, " \
-                f"{run.handed} handed over, {run.passes} looked at their passes" + (f", {run.moved} after a change of role or team" if run.moved else "")
+        alone = run.tried - run.pairs - run.handed - run.moved - run.passes
+        handed = f"{run.handed} handed over" if run.handed else "nothing to hand over with this change"
+        moved = f", {run.moved} after a change of role or team" if run.moved else ""
+        tried = (f"{run.pairs} runs of two requests, {alone} alone, {handed}, "
+                 f"{run.passes} looked at their passes{moved}")
     elif number == 6:
         tried = f"{run.tried} recorded answers to 40 requests, each step"
     else:
         tried = f"{run.tried} requests"
     return {"number": number, "words": r["words"], "holds": r["holds"], "tried": tried, "count": run.tried,
             "breaks": len(run.breaks), "test_name": r["test"].__name__, "test": test_text(r["test"]),
-            "stricter": run.stricter, "examples": [_plain(b) for b in run.breaks[:3]]}
+            "stricter": run.stricter, "examples": [_plain(b) for b in sorted(run.breaks, key=lambda b: b["kind"] == "scope")[:3]]}
 
 
 def _plain(b):

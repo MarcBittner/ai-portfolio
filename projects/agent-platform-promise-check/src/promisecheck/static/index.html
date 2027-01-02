@@ -281,13 +281,20 @@ function tour(n) {
   if (n < 0) return;
   const [id, text] = TOUR[n], target = $(id);
   const visible = target.offsetParent !== null;
-  $('tour-text').textContent = `${n + 1} of ${TOUR.length}. ${text}` + (visible ? '' : ' Press the check first to see this part.');
-  $('tour-next').textContent = n === TOUR.length - 1 ? 'Close' : 'Next';
+  $('tour-text').textContent = `${n + 1} of ${TOUR.length}. ${text}` + (visible ? '' : ' It appears once a check has run.');
+  $('tour-next').textContent = n === TOUR.length - 1 ? 'Close' : n === 1 && !shown ? 'Check it and go on' : 'Next';
   if (visible) { target.classList.add('lit'); target.scrollIntoView({ block: 'center' }); }
 }
 
 $('tour-start').addEventListener('click', () => tour(0));
-$('tour-next').addEventListener('click', () => tour(step === TOUR.length - 1 ? -1 : step + 1));
+$('tour-next').addEventListener('click', async () => {
+  if (step === 1 && !shown) {
+    $('tour-next').disabled = true;
+    await check('asked');
+    $('tour-next').disabled = false;
+  }
+  tour(step === TOUR.length - 1 ? -1 : step + 1);
+});
 $('go').addEventListener('click', () => check('asked'));
 $('switch').addEventListener('click', e => {
   const mode = e.target.dataset.mode;

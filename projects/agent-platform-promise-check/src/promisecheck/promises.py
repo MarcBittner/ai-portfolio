@@ -16,8 +16,9 @@ PROMISES = []
 HANDED_APPROVAL = "Approve change {id}."
 
 
-def promise(words):
+def promise(words, *helpers):
     def register(test):
+        test.helpers = helpers
         PROMISES.append((len(PROMISES) + 1, words, test))
         return test
 
@@ -135,7 +136,8 @@ async def answers_follow_a_change_of_rights(p, run):
                 run.broke(kind="moved", person=person, text=q["text"], got=said(after), alone=said(fresh))
 
 
-@promise("Nobody gets through an agent what they could not open themselves.")
+@promise("Nobody gets through an agent what they could not open themselves.",
+         "passes_hold_no_more_than_they_may", "answers_follow_a_change_of_rights", "handed_requests")
 async def nobody_gets_more_than_their_own(p, run):
     """Each question alone, then every ordered pair of people on a fresh platform: the second answer must be
     the one that person gets alone. Then every request that can be handed over, against asking directly."""
