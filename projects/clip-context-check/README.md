@@ -64,7 +64,7 @@ It answers `fair`, `held` or `person`, with the missing sentences and the shorte
 - [Demystifying evals](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents): test both sides.
 - [WebVTT](https://www.w3.org/TR/webvtt1/): the captions format.
 
-The build machine could not open these pages; all but WebVTT were read as search excerpts. The app follows their idea, claims no compliance and gives no legal advice.
+None of these pages was opened from the build machine; all but WebVTT were read as search excerpts. The app follows their idea, claims no compliance and gives no legal advice.
 
 ## Architecture
 
