@@ -1,0 +1,4133 @@
+{
+    "seed": 1221,
+    "made_up": true,
+    "mix": {
+        "couple_email": 6,
+        "couple_phone": 6,
+        "couple_both": 3,
+        "child_two_parents": 3,
+        "father_son": 2,
+        "same_again": 15,
+        "nickname": 6,
+        "typo": 5,
+        "new_email": 6,
+        "new_phone": 4,
+        "initial": 2,
+        "namesakes": 4,
+        "relative_too": 2,
+        "new_both": 2
+    },
+    "people": 198,
+    "requests": [
+        {
+            "submission_id": "b917b83d-00f2-42f3-ad9b-2ecfcd35853f",
+            "at": "2026-12-21 08:10:56",
+            "first_name": "Marilyn",
+            "last_name": "Whitfield",
+            "email": "Marilyn.whitfield@example.com",
+            "phone": "314.555.0103",
+            "street": "492 Cobble Lane",
+            "wearer": "",
+            "truth": {
+                "person": 175,
+                "kind": "once"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "047665ae-a35b-4d18-ae09-b7d38471c716",
+            "at": "2026-12-21 09:57:09",
+            "first_name": "Patricia",
+            "last_name": "Oakley",
+            "email": " patricia.oakley@example.net ",
+            "phone": "8505550119",
+            "street": "432 Meadowbrook Drive",
+            "wearer": "",
+            "truth": {
+                "person": 149,
+                "kind": "once"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "08c5d54e-757e-4851-a664-27d9b5b0170c",
+            "at": "2026-12-21 10:09:13",
+            "first_name": "Carol",
+            "last_name": "Ramsey",
+            "email": "CAROL.RAMSEY@EXAMPLE.COM",
+            "phone": "+1 435 555 0176",
+            "street": "515 Orchard Hill Road",
+            "wearer": "",
+            "truth": {
+                "person": 51,
+                "kind": "same_again"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "8ee598f5-ffc6-426b-adce-f2f54979dc3a",
+            "at": "2026-12-21 10:12:56",
+            "first_name": "Joan",
+            "last_name": "Newsome",
+            "email": "JOAN.NEWSOME@EXAMPLE.COM",
+            "phone": "1-822-555-0190",
+            "street": "289 Fernwood Avenue",
+            "wearer": "",
+            "truth": {
+                "person": 136,
+                "kind": "once"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "5aaf81ca-25e8-44da-a28d-8fd2b5c18a81",
+            "at": "2026-12-21 10:55:56",
+            "first_name": "Dolores",
+            "last_name": "Norwood",
+            "email": " dolores.norwood@example.org ",
+            "phone": "(291) 555-0148",
+            "street": "716 Elkhorn Way",
+            "wearer": "",
+            "truth": {
+                "person": 137,
+                "kind": "once"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "8003b70c-013d-4980-a7ab-34655f77cac2",
+            "at": "2026-12-21 11:57:52",
+            "first_name": "Thelma",
+            "last_name": "Varney",
+            "email": "thelma.varney@example.net",
+            "phone": "629.555.0124",
+            "street": "421 Juniper Place",
+            "wearer": "",
+            "truth": {
+                "person": 132,
+                "kind": "once"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "7d72a604-f28a-4647-a5d9-2fa71dfbc365",
+            "at": "2026-12-21 12:32:01",
+            "first_name": "Albert",
+            "last_name": "Hobart",
+            "email": " albert.hobart@example.net ",
+            "phone": "1-351-555-0155",
+            "street": "600 Dogwood Drive",
+            "wearer": "",
+            "truth": {
+                "person": 169,
+                "kind": "once"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "24524438-1651-4714-a988-eb97113bf4a9",
+            "at": "2026-12-21 12:32:11",
+            "first_name": "Thelma",
+            "last_name": "Barlow",
+            "email": "thelma.barlow@example.com",
+            "phone": "+1 964 555 0153",
+            "street": "16 Harvest Street",
+            "wearer": "",
+            "truth": {
+                "person": 1,
+                "kind": "couple_email",
+                "relation": "wife"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "0f8ec3e3-38f8-4cbd-af3e-446b48d4cfb0",
+            "at": "2026-12-21 13:12:15",
+            "first_name": "Frances",
+            "last_name": "Forsythe",
+            "email": "frances.forsythe@example.org",
+            "phone": "412.555.0186",
+            "street": "945 Elkhorn Way",
+            "wearer": "",
+            "truth": {
+                "person": 94,
+                "kind": "once"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "a5de7037-b354-40f3-aa13-2536ede13f5e",
+            "at": "2026-12-21 13:43:37",
+            "first_name": "Beverly",
+            "last_name": "Garland",
+            "email": "beverly.garland@example.org",
+            "phone": "985 555 0129",
+            "street": "58 Meadowbrook Drive",
+            "wearer": "",
+            "truth": {
+                "person": 188,
+                "kind": "once"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "e9b7074b-00d5-400a-a509-e2b225ba5c70",
+            "at": "2026-12-21 14:12:05",
+            "first_name": "Paul",
+            "last_name": "Wakefield",
+            "email": "paul.wakefield@example.org",
+            "phone": "864-555-0184",
+            "street": "85 Harvest Street",
+            "wearer": "",
+            "truth": {
+                "person": 128,
+                "kind": "once"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "d5dddd0c-85d5-4031-a72b-e861597dbdab",
+            "at": "2026-12-21 15:35:49",
+            "first_name": "Delbert",
+            "last_name": "Barlow",
+            "email": "thelma.barlow@example.com",
+            "phone": "223-555-0189",
+            "street": "16 Harvest Street",
+            "wearer": "",
+            "truth": {
+                "person": 2,
+                "kind": "couple_email",
+                "relation": "husband"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "e2707955-6cc0-4bd9-aac0-4edcd65e92db",
+            "at": "2026-12-21 16:06:06",
+            "first_name": "Marjorie",
+            "last_name": "Yardley",
+            "email": "marjorie.yardley@example.com",
+            "phone": "958.555.0115",
+            "street": "565 Fernwood Avenue",
+            "wearer": "",
+            "truth": {
+                "person": 184,
+                "kind": "once"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "4942b856-9239-466c-a1b4-7de9a6bec645",
+            "at": "2026-12-21 16:17:35",
+            "first_name": "Diane",
+            "last_name": "Winslow",
+            "email": "diane.winslow@example.org",
+            "phone": "479 555 0165",
+            "street": "183 Gristmill Road",
+            "wearer": "",
+            "truth": {
+                "person": 192,
+                "kind": "once"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "55e7ef42-5ca8-4e48-af07-e6356346ba1f",
+            "at": "2026-12-21 16:57:04",
+            "first_name": "Gordon",
+            "last_name": "Pruitt",
+            "email": "GORDON.PRUITT@EXAMPLE.COM",
+            "phone": "1-408-555-0133",
+            "street": "488 Harvest Street",
+            "wearer": "",
+            "truth": {
+                "person": 165,
+                "kind": "once"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "220760f2-ad9e-4df0-a3b6-f8d3b00d39ab",
+            "at": "2026-12-21 17:12:13",
+            "first_name": "Sandra",
+            "last_name": "Ellison",
+            "email": "SANDRA.ELLISON@EXAMPLE.NET",
+            "phone": "6515550160",
+            "street": "943 Alder Court",
+            "wearer": "Shirley",
+            "truth": {
+                "person": 33,
+                "kind": "child_two_parents"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "d6a49aab-1423-4ed6-aec5-61230de58799",
+            "at": "2026-12-21 20:18:32",
+            "first_name": "Lois",
+            "last_name": "Gaines",
+            "email": "lois.gaines@example.com",
+            "phone": "(671) 555-0198",
+            "street": "527 Alder Court",
+            "wearer": "",
+            "truth": {
+                "person": 190,
+                "kind": "once"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "a8958f03-ad8f-4cdb-ad9c-7d0ab4f3e52e",
+            "at": "2026-12-21 20:19:52",
+            "first_name": "Sandra",
+            "last_name": "Ellison",
+            "email": "sandra.ellison@example.net",
+            "phone": "(651) 555-0160",
+            "street": "943 Alder Court",
+            "wearer": "Clifford",
+            "truth": {
+                "person": 34,
+                "kind": "child_two_parents"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "a5de588c-562d-413b-ae38-05c6d2711673",
+            "at": "2026-12-21 21:23:48",
+            "first_name": "Herbert",
+            "last_name": "Gaines",
+            "email": "Herbert.gaines@example.com",
+            "phone": "1-336-555-0148",
+            "street": "848 Harvest Street",
+            "wearer": "",
+            "truth": {
+                "person": 122,
+                "kind": "once"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "d6d08b7c-31b9-4d75-ae37-48fddb05203b",
+            "at": "2026-12-21 21:39:00",
+            "first_name": "Carol",
+            "last_name": "Ramsey",
+            "email": "carol.ramsey@example.com",
+            "phone": "4355550176",
+            "street": "515 Orchard Hill Road",
+            "wearer": "",
+            "truth": {
+                "person": 51,
+                "kind": "same_again"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "9a7b784c-cf79-40ae-ad14-f74efb43522e",
+            "at": "2026-12-21 22:00:09",
+            "first_name": "Eleanor",
+            "last_name": "Lattimore",
+            "email": "eleanor.lattimore@example.com",
+            "phone": "416.555.0189",
+            "street": "748 Cobble Lane",
+            "wearer": "",
+            "truth": {
+                "person": 65,
+                "kind": "typo"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "ffd62d18-4ede-479c-af2c-371df9ddac03",
+            "at": "2026-12-21 22:11:56",
+            "first_name": "Delbert",
+            "last_name": "Whitfield",
+            "email": " delbert.whitfield@example.org ",
+            "phone": "(468) 555-0144",
+            "street": "465 Birchfield Road",
+            "wearer": "",
+            "truth": {
+                "person": 127,
+                "kind": "once"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "c5722b89-9a07-4035-a980-e9bc22df5213",
+            "at": "2026-12-21 22:30:18",
+            "first_name": "Norman",
+            "last_name": "Ivers",
+            "email": "norman.ivers@example.net",
+            "phone": "759.555.0129",
+            "street": "404 Elkhorn Way",
+            "wearer": "",
+            "truth": {
+                "person": 68,
+                "kind": "new_email"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "dd2f7670-6097-4e6d-a578-5c6fb2d8121a",
+            "at": "2026-12-21 23:48:30",
+            "first_name": "Norman",
+            "last_name": "Ivers",
+            "email": " n.ivers@example.net ",
+            "phone": "+1 759 555 0129",
+            "street": "404 Elkhorn Way",
+            "wearer": "",
+            "truth": {
+                "person": 68,
+                "kind": "new_email"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "9efa099d-dcea-41e9-a7ac-bec9ff644067",
+            "at": "2026-12-22 00:01:11",
+            "first_name": "Phyllis",
+            "last_name": "Hensley",
+            "email": "phyllis.hensley@example.net",
+            "phone": "500 555 0186",
+            "street": "390 Larkspur Lane",
+            "wearer": "",
+            "truth": {
+                "person": 126,
+                "kind": "once"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "1f3cee44-2c42-41d8-a96d-7f8ebdb28fd8",
+            "at": "2026-12-22 02:47:42",
+            "first_name": "Floyd",
+            "last_name": "Hensley",
+            "email": "floyd.hensley@example.net",
+            "phone": "956-555-0168",
+            "street": "98 Meadowbrook Drive",
+            "wearer": "",
+            "truth": {
+                "person": 197,
+                "kind": "once"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "95e2aaad-14c8-4ddc-a572-6b7e22175da1",
+            "at": "2026-12-22 03:20:09",
+            "first_name": "Dolores",
+            "last_name": "Hobart",
+            "email": "Dolores.hobart@example.com",
+            "phone": "1-637-555-0113",
+            "street": "281 Cobble Lane",
+            "wearer": "",
+            "truth": {
+                "person": 119,
+                "kind": "once"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "03caef3c-cb81-4455-ad9a-862fbd748849",
+            "at": "2026-12-22 04:19:32",
+            "first_name": "Irene",
+            "last_name": "Dempsey",
+            "email": "Irene.dempsey@example.com",
+            "phone": "944.555.0128",
+            "street": "945 Meadowbrook Drive",
+            "wearer": "",
+            "truth": {
+                "person": 3,
+                "kind": "couple_email",
+                "relation": "wife"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "f6af68ea-fc9d-49ac-a9b1-bdb40cb73d3f",
+            "at": "2026-12-22 05:20:03",
+            "first_name": "Homer",
+            "last_name": "Varney",
+            "email": "homer.varney@example.org",
+            "phone": "718.555.0189",
+            "street": "322 Gristmill Road",
+            "wearer": "",
+            "truth": {
+                "person": 73,
+                "kind": "new_phone"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "e0d847b6-5440-41f9-a22f-766e491c4cea",
+            "at": "2026-12-22 06:45:53",
+            "first_name": "Floyd",
+            "last_name": "Ingram",
+            "email": "FLOYD.INGRAM@EXAMPLE.ORG",
+            "phone": "312-555-0185",
+            "street": "130 Meadowbrook Drive",
+            "wearer": "",
+            "truth": {
+                "person": 19,
+                "kind": "couple_phone",
+                "relation": "husband"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "b6e30715-51e8-4e50-aae1-702ab2b11bfa",
+            "at": "2026-12-22 07:45:34",
+            "first_name": "Norman",
+            "last_name": "Norwood",
+            "email": "Norman.norwood@example.org",
+            "phone": "516 555 0118",
+            "street": "536 Alder Court",
+            "wearer": "",
+            "truth": {
+                "person": 171,
+                "kind": "once"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "1e975578-f559-4279-ac37-683d0d74fe14",
+            "at": "2026-12-22 08:56:17",
+            "first_name": "Rose",
+            "last_name": "Lattimore",
+            "email": " rose.lattimore@example.com ",
+            "phone": "+1 381 555 0111",
+            "street": "808 Orchard Hill Road",
+            "wearer": "",
+            "truth": {
+                "person": 155,
+                "kind": "once"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "bfc1b73b-157b-4070-a712-9b2e075db9cc",
+            "at": "2026-12-22 09:43:48",
+            "first_name": "Bonnie",
+            "last_name": "Pennington",
+            "email": "bonnie.pennington@example.net",
+            "phone": "9135550142",
+            "street": "906 Fernwood Avenue",
+            "wearer": "",
+            "truth": {
+                "person": 145,
+                "kind": "once"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "912c26f7-6501-4dc3-a9da-b187fbfe7555",
+            "at": "2026-12-22 09:55:15",
+            "first_name": "Howard",
+            "last_name": "Oakley",
+            "email": "howard.oakley@example.org",
+            "phone": "4655550194",
+            "street": "880 Harvest Street",
+            "wearer": "",
+            "truth": {
+                "person": 158,
+                "kind": "once"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "c568103b-f4c7-480a-ab64-ee5db3541c22",
+            "at": "2026-12-22 10:19:09",
+            "first_name": "Helen",
+            "last_name": "Whitfield",
+            "email": "helen.whitfield@example.com",
+            "phone": "622.555.0108",
+            "street": "294 Juniper Place",
+            "wearer": "",
+            "truth": {
+                "person": 116,
+                "kind": "once"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "5356a5dc-11e8-445f-a4cf-5cf667d83dca",
+            "at": "2026-12-22 10:41:48",
+            "first_name": "Thelma",
+            "last_name": "Pruitt",
+            "email": "Thelma.pruitt@example.com",
+            "phone": "847.555.0164",
+            "street": "245 Orchard Hill Road",
+            "wearer": "",
+            "truth": {
+                "person": 95,
+                "kind": "once"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "83253170-3bd1-4cb0-ac74-0820635051c1",
+            "at": "2026-12-22 11:21:50",
+            "first_name": "Lois",
+            "last_name": "Keating",
+            "email": "Lois.keating@example.net",
+            "phone": "720 555 0165",
+            "street": "237 Elkhorn Way",
+            "wearer": "",
+            "truth": {
+                "person": 118,
+                "kind": "once"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "b0d5d41f-78d9-4cc9-ac17-b50d775362fd",
+            "at": "2026-12-22 11:39:15",
+            "first_name": "Vincent",
+            "last_name": "Dempsey",
+            "email": "irene.dempsey@example.com",
+            "phone": "1-487-555-0155",
+            "street": "945 Meadowbrook Drive",
+            "wearer": "",
+            "truth": {
+                "person": 4,
+                "kind": "couple_email",
+                "relation": "husband"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "7986fa25-f188-4aae-aad1-caa7e5cc61b2",
+            "at": "2026-12-22 12:15:33",
+            "first_name": "Russell",
+            "last_name": "Lattimore",
+            "email": "russell.lattimore@example.com",
+            "phone": "(856) 555-0193",
+            "street": "682 Juniper Place",
+            "wearer": "",
+            "truth": {
+                "person": 140,
+                "kind": "once"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "c2a7b9dc-7edb-4b59-a757-e805e789abb6",
+            "at": "2026-12-22 13:15:03",
+            "first_name": "Eleanor",
+            "last_name": "Lattmiore",
+            "email": "eleanor.lattimore@example.com",
+            "phone": "416 555 0189",
+            "street": "748 Cobble Lane",
+            "wearer": "",
+            "truth": {
+                "person": 65,
+                "kind": "typo"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "9d2c4a78-a80f-4b77-af1b-d69ff38c3825",
+            "at": "2026-12-22 13:28:27",
+            "first_name": "Arnold",
+            "last_name": "Holloway",
+            "email": "arnold.holloway@example.org",
+            "phone": "713.555.0139",
+            "street": "516 Larkspur Lane",
+            "wearer": "",
+            "truth": {
+                "person": 193,
+                "kind": "once"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "0ba28863-65ae-4e44-a9c8-c8b2c0626f56",
+            "at": "2026-12-22 13:41:46",
+            "first_name": "Marjorie",
+            "last_name": "Osborne",
+            "email": "marjorie.osborne@example.com",
+            "phone": "1-752-555-0120",
+            "street": "210 Orchard Hill Road",
+            "wearer": "",
+            "truth": {
+                "person": 157,
+                "kind": "once"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "448354d6-c69b-4153-ad03-4afe74f35a6b",
+            "at": "2026-12-22 14:31:59",
+            "first_name": "Melvin",
+            "last_name": "Carver",
+            "email": "MELVIN.CARVER@EXAMPLE.NET",
+            "phone": "1-727-555-0167",
+            "street": "864 Cobble Lane",
+            "wearer": "",
+            "truth": {
+                "person": 9,
+                "kind": "couple_email",
+                "relation": "husband"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "d9aac62e-e50e-4997-a8b1-bb394d1c7718",
+            "at": "2026-12-22 16:08:33",
+            "first_name": "Sharon",
+            "last_name": "Ingram",
+            "email": "sharon.ingram@example.com",
+            "phone": "(312) 555-0185",
+            "street": "130 Meadowbrook Drive",
+            "wearer": "",
+            "truth": {
+                "person": 20,
+                "kind": "couple_phone",
+                "relation": "wife"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "631d0641-0323-40c6-a8ca-61226bf0d205",
+            "at": "2026-12-22 16:28:47",
+            "first_name": "Rita",
+            "last_name": "Coburn",
+            "email": "rita.coburn@example.com",
+            "phone": "1-259-555-0121",
+            "street": "288 Fernwood Avenue",
+            "wearer": "",
+            "truth": {
+                "person": 11,
+                "kind": "couple_email",
+                "relation": "wife"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "a0b6e78a-2b67-4497-abc3-d15609c31a54",
+            "at": "2026-12-22 16:36:59",
+            "first_name": "Duane",
+            "last_name": "Goddard",
+            "email": "duane.goddard@example.com",
+            "phone": "963-555-0129",
+            "street": "835 Juniper Place",
+            "wearer": "",
+            "truth": {
+                "person": 121,
+                "kind": "once"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "ffb11b89-1e46-4503-ab77-fd6881112eee",
+            "at": "2026-12-22 16:52:17",
+            "first_name": "Phyllis",
+            "last_name": "Ellison",
+            "email": "PHYLLIS.ELLISON@EXAMPLE.NET",
+            "phone": "260.555.0100",
+            "street": "711 Elkhorn Way",
+            "wearer": "",
+            "truth": {
+                "person": 44,
+                "kind": "same_again"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "8d6e416d-405f-4c31-a060-f24df35db680",
+            "at": "2026-12-22 17:07:56",
+            "first_name": "Stanley",
+            "last_name": "Merritt",
+            "email": "STANLEY.MERRITT@EXAMPLE.ORG",
+            "phone": "409 555 0153",
+            "street": "965 Alder Court",
+            "wearer": "",
+            "truth": {
+                "person": 185,
+                "kind": "once"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "170ea776-87f7-49a3-a347-e7178578732e",
+            "at": "2026-12-22 18:20:06",
+            "first_name": "Bonnie",
+            "last_name": "Carver",
+            "email": "melvin.carver@example.net",
+            "phone": "504-555-0141",
+            "street": "864 Cobble Lane",
+            "wearer": "",
+            "truth": {
+                "person": 10,
+                "kind": "couple_email",
+                "relation": "wife"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "7f67bdd8-3b35-423a-a5a5-589560bf47ef",
+            "at": "2026-12-22 19:10:41",
+            "first_name": "Bonnie",
+            "last_name": "Bellamy",
+            "email": "bonnie.bellamy@example.org",
+            "phone": "1-960-555-0195",
+            "street": "860 Birchfield Road",
+            "wearer": "",
+            "truth": {
+                "person": 87,
+                "kind": "namesakes"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "26c2eba4-c2ba-4c7d-a76d-023faaf4d3e9",
+            "at": "2026-12-22 19:13:22",
+            "first_name": "Lyle",
+            "last_name": "Coburn",
+            "email": " rita.coburn@example.com ",
+            "phone": "+1 701 555 0160",
+            "street": "288 Fernwood Avenue",
+            "wearer": "",
+            "truth": {
+                "person": 12,
+                "kind": "couple_email",
+                "relation": "husband"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "a2efe02d-5f64-498a-afda-f7e1455126ec",
+            "at": "2026-12-22 20:04:46",
+            "first_name": "Homer",
+            "last_name": "Varney",
+            "email": "homer.varney@example.org",
+            "phone": "664 555 0184",
+            "street": "322 Gristmill Road",
+            "wearer": "",
+            "truth": {
+                "person": 73,
+                "kind": "new_phone"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "414f40cf-9ba6-429d-ad51-60f23cd8d723",
+            "at": "2026-12-22 20:17:22",
+            "first_name": "Marilyn",
+            "last_name": "Dempsey",
+            "email": "marilyn.dempsey@example.net",
+            "phone": "(833) 555-0140",
+            "street": "190 Harvest Street",
+            "wearer": "",
+            "truth": {
+                "person": 196,
+                "kind": "once"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "120b4eb0-e13b-4cbb-a532-b2884f2acdc4",
+            "at": "2026-12-22 23:22:48",
+            "first_name": "Norma",
+            "last_name": "Jarvis",
+            "email": " norma.jarvis@example.org ",
+            "phone": "267.555.0158",
+            "street": "453 Elkhorn Way",
+            "wearer": "",
+            "truth": {
+                "person": 148,
+                "kind": "once"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "8daf05ae-9365-4217-a701-c190108e503c",
+            "at": "2026-12-22 23:34:38",
+            "first_name": "Marjorie",
+            "last_name": "Hartwell",
+            "email": "marjorie.hartwell@example.org",
+            "phone": "(986) 555-0110",
+            "street": "898 Birchfield Road",
+            "wearer": "",
+            "truth": {
+                "person": 43,
+                "kind": "same_again"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "d5b0daab-ed7b-4066-aad9-e7a453c0a5fc",
+            "at": "2026-12-23 01:03:53",
+            "first_name": "Yvonne",
+            "last_name": "Hobart",
+            "email": "yvonne.hobart@example.org",
+            "phone": "988 555 0124",
+            "street": "423 Harvest Street",
+            "wearer": "",
+            "truth": {
+                "person": 150,
+                "kind": "once"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "8eb74fae-c14d-44ef-a863-45c6f82e22da",
+            "at": "2026-12-23 01:23:06",
+            "first_name": "Homer",
+            "last_name": "Barlow",
+            "email": " homer.barlow@example.org ",
+            "phone": "2115550159",
+            "street": "59 Larkspur Lane",
+            "wearer": "",
+            "truth": {
+                "person": 143,
+                "kind": "once"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "a1b3cd0f-dd5e-4bc6-a58e-7c8da691c528",
+            "at": "2026-12-23 01:29:31",
+            "first_name": "Lloyd",
+            "last_name": "Coburn",
+            "email": "lloyd.coburn@example.com",
+            "phone": "367 555 0159",
+            "street": "526 Dogwood Drive",
+            "wearer": "",
+            "truth": {
+                "person": 74,
+                "kind": "new_phone"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "2a9b48c4-9554-4532-a9ac-f965981defbb",
+            "at": "2026-12-23 01:46:34",
+            "first_name": "Paul",
+            "last_name": "Rountree",
+            "email": "paul.rountree@example.com",
+            "phone": "1-581-555-0194",
+            "street": "428 Harvest Street",
+            "wearer": "",
+            "truth": {
+                "person": 17,
+                "kind": "couple_phone",
+                "relation": "husband"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "f550a852-9969-42ac-a937-33d208fe8319",
+            "at": "2026-12-23 02:47:30",
+            "first_name": "Clarence",
+            "last_name": "Granger",
+            "email": "CLARENCE.GRANGER@EXAMPLE.ORG",
+            "phone": "557-555-0191",
+            "street": "653 Cobble Lane",
+            "wearer": "",
+            "truth": {
+                "person": 183,
+                "kind": "once"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "2d41fd92-cb75-4bab-af33-70da21995d19",
+            "at": "2026-12-23 03:15:23",
+            "first_name": "Nancy",
+            "last_name": "Bancroft",
+            "email": " nancy.bancroft@example.com ",
+            "phone": "4655550184",
+            "street": "915 Juniper Place",
+            "wearer": "",
+            "truth": {
+                "person": 5,
+                "kind": "couple_email",
+                "relation": "wife"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "e3739e98-9e75-47a7-a3d9-1e203e205a9b",
+            "at": "2026-12-23 03:24:26",
+            "first_name": "Colleen",
+            "last_name": "Everly",
+            "email": "colleen.everly@example.org",
+            "phone": "2835550105",
+            "street": "355 Juniper Place",
+            "wearer": "",
+            "truth": {
+                "person": 90,
+                "kind": "relative_too"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "5671e4db-2b2e-45f0-a9b4-da7efff83305",
+            "at": "2026-12-23 04:24:30",
+            "first_name": "Phyllis",
+            "last_name": "Ellison",
+            "email": " phyllis.ellison@example.net ",
+            "phone": "260 555 0100",
+            "street": "711 Elkhorn Way",
+            "wearer": "",
+            "truth": {
+                "person": 44,
+                "kind": "same_again"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "b26eb0d3-f635-4017-a084-163065b6b888",
+            "at": "2026-12-23 04:46:11",
+            "first_name": "Franklin",
+            "last_name": "Bancroft",
+            "email": "nancy.bancroft@example.com",
+            "phone": "7495550124",
+            "street": "915 Juniper Place",
+            "wearer": "",
+            "truth": {
+                "person": 6,
+                "kind": "couple_email",
+                "relation": "husband"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "b2a4ab5c-0400-490b-a367-9f938697aed2",
+            "at": "2026-12-23 05:04:23",
+            "first_name": "Janet",
+            "last_name": "Thorne",
+            "email": "janet.thorne@example.net",
+            "phone": "955-555-0193",
+            "street": "277 Larkspur Lane",
+            "wearer": "",
+            "truth": {
+                "person": 124,
+                "kind": "once"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "f105bec0-17bf-453a-ac72-5873b44d208f",
+            "at": "2026-12-23 06:33:07",
+            "first_name": "Sylvia",
+            "last_name": "Barlow",
+            "email": "SYLVIA.BARLOW@EXAMPLE.ORG",
+            "phone": "+1 640 555 0114",
+            "street": "737 Gristmill Road",
+            "wearer": "",
+            "truth": {
+                "person": 125,
+                "kind": "once"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "eff4996e-a612-4afc-a9aa-b2530bb7769f",
+            "at": "2026-12-23 06:48:36",
+            "first_name": "Alice",
+            "last_name": "Ivers",
+            "email": "Alice.ivers@example.net",
+            "phone": "+1 411 555 0114",
+            "street": "754 Orchard Hill Road",
+            "wearer": "",
+            "truth": {
+                "person": 69,
+                "kind": "new_email"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "03eb7239-00fb-4adb-a169-3ea2fe0f85f4",
+            "at": "2026-12-23 07:07:38",
+            "first_name": "Marvin",
+            "last_name": "Pruitt",
+            "email": "MARVIN.PRUITT@EXAMPLE.NET",
+            "phone": "758.555.0108",
+            "street": "468 Birchfield Road",
+            "wearer": "",
+            "truth": {
+                "person": 198,
+                "kind": "once"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "af767b7b-adff-4086-a44a-81476c69ce7c",
+            "at": "2026-12-23 08:10:11",
+            "first_name": "Betty",
+            "last_name": "Keating",
+            "email": "betty.keating@example.net",
+            "phone": "1-202-555-0116",
+            "street": "425 Orchard Hill Road",
+            "wearer": "",
+            "truth": {
+                "person": 67,
+                "kind": "new_email"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "37650dd3-40ff-450f-aa91-f5a5476d8c5b",
+            "at": "2026-12-23 08:35:22",
+            "first_name": "Bonnie",
+            "last_name": "Bellamy",
+            "email": " bbellamy@example.org ",
+            "phone": "8255550150",
+            "street": "197 Larkspur Lane",
+            "wearer": "",
+            "truth": {
+                "person": 88,
+                "kind": "namesakes"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "59076324-b19e-40b3-a276-9ac1babce4e3",
+            "at": "2026-12-23 09:25:19",
+            "first_name": "Edward",
+            "last_name": "Ingram",
+            "email": "edward.ingram@example.com",
+            "phone": "9345550162",
+            "street": "249 Gristmill Road",
+            "wearer": "",
+            "truth": {
+                "person": 56,
+                "kind": "nickname"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "f424e1a5-e6a3-4279-a642-21be484f7d0f",
+            "at": "2026-12-23 10:11:03",
+            "first_name": "Sylvia",
+            "last_name": "Ashby",
+            "email": "SYLVIA.ASHBY@EXAMPLE.NET",
+            "phone": "930-555-0181",
+            "street": "277 Harvest Street",
+            "wearer": "",
+            "truth": {
+                "person": 186,
+                "kind": "once"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "c21ffe18-ed50-423d-a5f4-3265576a89c9",
+            "at": "2026-12-23 10:45:42",
+            "first_name": "Dale",
+            "last_name": "Garland",
+            "email": "DALE.GARLAND@EXAMPLE.ORG",
+            "phone": "586 555 0109",
+            "street": "427 Alder Court",
+            "wearer": "",
+            "truth": {
+                "person": 13,
+                "kind": "couple_phone",
+                "relation": "husband"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "3bd6e3a4-d197-40fb-a0b9-abc883ee933d",
+            "at": "2026-12-23 10:48:05",
+            "first_name": "Marvin",
+            "last_name": "Pennington",
+            "email": "marvin.pennington@example.net",
+            "phone": "1-512-555-0168",
+            "street": "92 Elkhorn Way",
+            "wearer": "",
+            "truth": {
+                "person": 81,
+                "kind": "namesakes"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "26ec8ffc-a1a8-49c8-a291-e2a65cfe46f2",
+            "at": "2026-12-23 11:09:29",
+            "first_name": "Gloria",
+            "last_name": "Maddox",
+            "email": "gloria.maddox@example.org",
+            "phone": "1-860-555-0177",
+            "street": "901 Fernwood Avenue",
+            "wearer": "",
+            "truth": {
+                "person": 151,
+                "kind": "once"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "b68db2b4-7f37-4c6e-a37f-450d1b5a84cc",
+            "at": "2026-12-23 11:36:01",
+            "first_name": "Leonard",
+            "last_name": "Oakley",
+            "email": "leonard.oakley@example.com",
+            "phone": "410 555 0192",
+            "street": "363 Juniper Place",
+            "wearer": "",
+            "truth": {
+                "person": 96,
+                "kind": "once"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "d69e9878-602f-48f0-adfc-fae43b4fe11b",
+            "at": "2026-12-23 12:46:59",
+            "first_name": "Gloria",
+            "last_name": "Dunmore",
+            "email": "gloria.dunmore@example.com",
+            "phone": "(241) 555-0114",
+            "street": "426 Alder Court",
+            "wearer": "",
+            "truth": {
+                "person": 100,
+                "kind": "once"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "06299f50-0e35-482d-a12e-1231e635454f",
+            "at": "2026-12-23 13:00:54",
+            "first_name": "Helen",
+            "last_name": "Ramsey",
+            "email": "helen.ramsey@example.net",
+            "phone": "1-472-555-0184",
+            "street": "615 Elkhorn Way",
+            "wearer": "",
+            "truth": {
+                "person": 64,
+                "kind": "typo"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "40a7b618-7322-4b47-afe3-569ec197dfd1",
+            "at": "2026-12-23 13:39:23",
+            "first_name": "Wanda",
+            "last_name": "Nettles",
+            "email": "wanda.nettles@example.net",
+            "phone": "5905550108",
+            "street": "268 Birchfield Road",
+            "wearer": "",
+            "truth": {
+                "person": 108,
+                "kind": "once"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "be1c1d49-6e25-4595-a23b-1062da06e3f7",
+            "at": "2026-12-23 14:07:33",
+            "first_name": "Irving",
+            "last_name": "Tanner",
+            "email": "irving.tanner@example.org",
+            "phone": "270-555-0159",
+            "street": "468 Elkhorn Way",
+            "wearer": "",
+            "truth": {
+                "person": 75,
+                "kind": "new_phone"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "19a7c4d0-2b00-44a1-af35-b6b6799c8f9b",
+            "at": "2026-12-23 14:16:07",
+            "first_name": "Paul",
+            "last_name": "Kimball",
+            "email": " paul.kimball@example.com ",
+            "phone": "929-555-0188",
+            "street": "797 Birchfield Road",
+            "wearer": "",
+            "truth": {
+                "person": 135,
+                "kind": "once"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "43050a51-8955-4577-a3de-3373fe12f513",
+            "at": "2026-12-23 14:55:39",
+            "first_name": "Frances",
+            "last_name": "Rountree",
+            "email": " frances.rountree@example.net ",
+            "phone": "581 555 0194",
+            "street": "428 Harvest Street",
+            "wearer": "",
+            "truth": {
+                "person": 18,
+                "kind": "couple_phone",
+                "relation": "wife"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "c91134b8-b195-4f0e-ac7a-181b116417e4",
+            "at": "2026-12-23 15:33:06",
+            "first_name": "Marvin",
+            "last_name": "Pennington",
+            "email": "mpennington@example.net",
+            "phone": "595-555-0168",
+            "street": "292 Alder Court",
+            "wearer": "",
+            "truth": {
+                "person": 82,
+                "kind": "namesakes"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "a40c00ea-168c-4434-aacc-3cae4ac3f230",
+            "at": "2026-12-23 15:33:38",
+            "first_name": "Nancy",
+            "last_name": "Abbott",
+            "email": "nancy.abbott@example.org",
+            "phone": "813-555-0177",
+            "street": "692 Juniper Place",
+            "wearer": "",
+            "truth": {
+                "person": 29,
+                "kind": "couple_both",
+                "relation": "wife"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "33ba6449-8f7b-44f5-ab87-fa6307478689",
+            "at": "2026-12-23 15:35:03",
+            "first_name": "Melvin",
+            "last_name": "Winslow",
+            "email": " melvin.winslow@example.net ",
+            "phone": "+1 397 555 0160",
+            "street": "428 Orchard Hill Road",
+            "wearer": "",
+            "truth": {
+                "person": 72,
+                "kind": "new_email"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "aa25fd1e-5d7d-4260-a22e-bc71b1c58823",
+            "at": "2026-12-23 16:27:59",
+            "first_name": "Betty",
+            "last_name": "Keating",
+            "email": "b.keating@example.net",
+            "phone": "+1 202 555 0116",
+            "street": "425 Orchard Hill Road",
+            "wearer": "",
+            "truth": {
+                "person": 67,
+                "kind": "new_email"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "02c9b3ca-02fb-41e7-aeb2-f61e43ccf81b",
+            "at": "2026-12-23 17:18:25",
+            "first_name": "Ted",
+            "last_name": "Ingram",
+            "email": " edward.ingram@example.com ",
+            "phone": "934 555 0162",
+            "street": "249 Gristmill Road",
+            "wearer": "",
+            "truth": {
+                "person": 56,
+                "kind": "nickname"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "00c84eab-2f0a-49b4-ac6d-4b5a737d0c5b",
+            "at": "2026-12-23 18:15:04",
+            "first_name": "Russell",
+            "last_name": "Abbott",
+            "email": "nancy.abbott@example.org",
+            "phone": "+1 813 555 0177",
+            "street": "692 Juniper Place",
+            "wearer": "",
+            "truth": {
+                "person": 30,
+                "kind": "couple_both",
+                "relation": "husband"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "5e8dfb6e-31b9-48c5-ad76-8fa4525e06e4",
+            "at": "2026-12-23 18:22:02",
+            "first_name": "Marjorie",
+            "last_name": "Hartwell",
+            "email": "marjorie.hartwell@example.org",
+            "phone": "(986) 555-0110",
+            "street": "898 Birchfield Road",
+            "wearer": "",
+            "truth": {
+                "person": 43,
+                "kind": "same_again"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "1333b91b-6990-49c0-ae5b-8395b44967f9",
+            "at": "2026-12-23 19:06:22",
+            "first_name": "Diane",
+            "last_name": "Garland",
+            "email": "diane.garland@example.org",
+            "phone": "586-555-0109",
+            "street": "427 Alder Court",
+            "wearer": "",
+            "truth": {
+                "person": 14,
+                "kind": "couple_phone",
+                "relation": "wife"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "bbd3f857-fd75-417b-ad21-5af5ba3801a6",
+            "at": "2026-12-23 19:43:04",
+            "first_name": "Earl",
+            "last_name": "Stanhope",
+            "email": " earl.stanhope@example.net ",
+            "phone": "8515550158",
+            "street": "647 Alder Court",
+            "wearer": "",
+            "truth": {
+                "person": 177,
+                "kind": "once"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "7f0adb45-971a-4020-a01b-d07045147ca3",
+            "at": "2026-12-23 20:01:01",
+            "first_name": "Homer",
+            "last_name": "Everly",
+            "email": " homer.everly@example.org ",
+            "phone": "283.555.0105",
+            "street": "355 Juniper Place",
+            "wearer": "Colleen",
+            "truth": {
+                "person": 90,
+                "kind": "relative_too"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "8ac4452e-3f3c-4ae0-a8c0-81c28d3e6c2c",
+            "at": "2026-12-23 20:17:40",
+            "first_name": "Judith",
+            "last_name": "Ingram",
+            "email": "Judith.ingram@example.org",
+            "phone": "7045550187",
+            "street": "688 Cobble Lane",
+            "wearer": "",
+            "truth": {
+                "person": 25,
+                "kind": "couple_both",
+                "relation": "wife"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "e3f8c766-dced-4131-a85e-e4f141a941a3",
+            "at": "2026-12-23 20:19:38",
+            "first_name": "Irving",
+            "last_name": "Ramsey",
+            "email": " irving.ramsey@example.org ",
+            "phone": "3185550156",
+            "street": "554 Birchfield Road",
+            "wearer": "",
+            "truth": {
+                "person": 168,
+                "kind": "once"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "57d0c546-21cd-4ca8-a070-4f7f71a48d90",
+            "at": "2026-12-23 20:55:04",
+            "first_name": "Albert",
+            "last_name": "Fairbanks",
+            "email": "ALBERT.FAIRBANKS@EXAMPLE.COM",
+            "phone": "307.555.0168",
+            "street": "449 Elkhorn Way",
+            "wearer": "",
+            "truth": {
+                "person": 21,
+                "kind": "couple_phone",
+                "relation": "husband"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "03cb324b-061a-424f-a042-632b71451be6",
+            "at": "2026-12-23 21:18:32",
+            "first_name": "Lloyd",
+            "last_name": "Coburn",
+            "email": "lloyd.coburn@example.com",
+            "phone": "515.555.0171",
+            "street": "526 Dogwood Drive",
+            "wearer": "",
+            "truth": {
+                "person": 74,
+                "kind": "new_phone"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "eed4a2f8-7cb6-44ac-ae3f-d84ceb34951f",
+            "at": "2026-12-23 21:53:13",
+            "first_name": "Helen",
+            "last_name": "Ramsye",
+            "email": "Helen.ramsey@example.net",
+            "phone": "472-555-0184",
+            "street": "615 Elkhorn Way",
+            "wearer": "",
+            "truth": {
+                "person": 64,
+                "kind": "typo"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "426c2be3-46f9-41d3-a3af-f8f3637f835c",
+            "at": "2026-12-23 22:20:13",
+            "first_name": "Loretta",
+            "last_name": "Brandt",
+            "email": "loretta.brandt@example.com",
+            "phone": "841 555 0194",
+            "street": "705 Alder Court",
+            "wearer": "",
+            "truth": {
+                "person": 154,
+                "kind": "once"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "ff881727-5e1d-4bad-a3de-3c57603124ce",
+            "at": "2026-12-23 22:34:01",
+            "first_name": "Janet",
+            "last_name": "Ellison",
+            "email": "janet.ellison@example.org",
+            "phone": "731.555.0151",
+            "street": "384 Larkspur Lane",
+            "wearer": "",
+            "truth": {
+                "person": 52,
+                "kind": "same_again"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "a65d3fb0-e131-48b8-a734-1f9ecd48eb27",
+            "at": "2026-12-23 22:38:27",
+            "first_name": "Irving",
+            "last_name": "Tanner",
+            "email": "irving.tanner@example.org",
+            "phone": "872.555.0165",
+            "street": "468 Elkhorn Way",
+            "wearer": "",
+            "truth": {
+                "person": 75,
+                "kind": "new_phone"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "a7125f71-3b01-43d4-a2ad-e3089ee4ff39",
+            "at": "2026-12-23 23:59:36",
+            "first_name": "Lloyd",
+            "last_name": "Tanner",
+            "email": "LLOYD.TANNER@EXAMPLE.NET",
+            "phone": "946 555 0150",
+            "street": "758 Juniper Place",
+            "wearer": "",
+            "truth": {
+                "person": 174,
+                "kind": "once"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "18ce868e-b3b4-4f12-a510-18bc9a8bcbf0",
+            "at": "2026-12-24 01:59:01",
+            "first_name": "Marvin",
+            "last_name": "Abbott",
+            "email": "marvin.abbott@example.com",
+            "phone": "685.555.0184",
+            "street": "791 Larkspur Lane",
+            "wearer": "",
+            "truth": {
+                "person": 93,
+                "kind": "once"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "cf06f965-36df-4c29-ae05-1d5b418610c0",
+            "at": "2026-12-24 02:46:22",
+            "first_name": "Irene",
+            "last_name": "Ulrich",
+            "email": "irene.ulrich@example.com",
+            "phone": "(515) 555-0186",
+            "street": "198 Harvest Street",
+            "wearer": "",
+            "truth": {
+                "person": 134,
+                "kind": "once"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "c87405f9-0e58-4475-a412-8fe92c8d7086",
+            "at": "2026-12-24 03:12:13",
+            "first_name": "Alice",
+            "last_name": "Ivers",
+            "email": "A.IVERS@EXAMPLE.COM",
+            "phone": "+1 411 555 0114",
+            "street": "754 Orchard Hill Road",
+            "wearer": "",
+            "truth": {
+                "person": 69,
+                "kind": "new_email"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "0e3b7981-501a-4cfd-a143-fbb9547750ee",
+            "at": "2026-12-24 03:32:31",
+            "first_name": "Vernon",
+            "last_name": "Hartwell",
+            "email": "VERNON.HARTWELL@EXAMPLE.NET",
+            "phone": "+1 280 555 0195",
+            "street": "562 Orchard Hill Road",
+            "wearer": "",
+            "truth": {
+                "person": 146,
+                "kind": "once"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "c4f34d99-c28e-4498-a6fc-a02ab8a16d7a",
+            "at": "2026-12-24 04:07:00",
+            "first_name": "Albert",
+            "last_name": "Maddox",
+            "email": "albert.maddox@example.org",
+            "phone": "538 555 0132",
+            "street": "288 Gristmill Road",
+            "wearer": "",
+            "truth": {
+                "person": 114,
+                "kind": "once"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "838f23e9-ffc0-4c48-a0f1-5c7938f66c74",
+            "at": "2026-12-24 04:39:51",
+            "first_name": "Vernon",
+            "last_name": "Vance Sr.",
+            "email": " vance.family@example.com ",
+            "phone": "+1 912 555 0185",
+            "street": "924 Harvest Street",
+            "wearer": "",
+            "truth": {
+                "person": 39,
+                "kind": "father_son"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "e0e13b36-66f9-4fc1-abe8-360b66bc03f7",
+            "at": "2026-12-24 04:42:05",
+            "first_name": "Connie",
+            "last_name": "Granger",
+            "email": " connie.granger@example.net ",
+            "phone": "397-555-0173",
+            "street": "446 Cobble Lane",
+            "wearer": "",
+            "truth": {
+                "person": 112,
+                "kind": "once"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "ffde9b55-c34c-4c53-a390-96ca4eaf6d73",
+            "at": "2026-12-24 05:09:20",
+            "first_name": "Jerome",
+            "last_name": "Ingram",
+            "email": "JUDITH.INGRAM@EXAMPLE.ORG",
+            "phone": "1-704-555-0187",
+            "street": "688 Cobble Lane",
+            "wearer": "",
+            "truth": {
+                "person": 26,
+                "kind": "couple_both",
+                "relation": "husband"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "b4ad2559-4cbe-4b02-abac-aba241c99ad5",
+            "at": "2026-12-24 05:14:56",
+            "first_name": "Melvin",
+            "last_name": "Winslow",
+            "email": "M.WINSLOW@EXAMPLE.ORG",
+            "phone": "+1 397 555 0160",
+            "street": "428 Orchard Hill Road",
+            "wearer": "",
+            "truth": {
+                "person": 72,
+                "kind": "new_email"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "062e0266-af24-43ed-a808-5c50666e6796",
+            "at": "2026-12-24 05:49:00",
+            "first_name": "Diane",
+            "last_name": "Barlow",
+            "email": "diane.barlow@example.org",
+            "phone": "2525550147",
+            "street": "139 Birchfield Road",
+            "wearer": "",
+            "truth": {
+                "person": 120,
+                "kind": "once"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "0ef6cc9a-220a-4efb-a57c-60bd38c17069",
+            "at": "2026-12-24 06:51:06",
+            "first_name": "Elmer",
+            "last_name": "Whitfield",
+            "email": " elmer.whitfield@example.com ",
+            "phone": "921.555.0185",
+            "street": "218 Larkspur Lane",
+            "wearer": "",
+            "truth": {
+                "person": 195,
+                "kind": "once"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "aae9e9f5-3c84-4cfd-a1c0-1785b07f5fac",
+            "at": "2026-12-24 07:12:51",
+            "first_name": "Helen",
+            "last_name": "Ulrich",
+            "email": "helen.ulrich@example.net",
+            "phone": "811.555.0118",
+            "street": "950 Elkhorn Way",
+            "wearer": "",
+            "truth": {
+                "person": 89,
+                "kind": "relative_too"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "d958c308-a658-443d-afa1-900f7ce30a99",
+            "at": "2026-12-24 08:29:09",
+            "first_name": "Irving",
+            "last_name": "Carver",
+            "email": "irving.carver@example.org",
+            "phone": "(353) 555-0198",
+            "street": "192 Dogwood Drive",
+            "wearer": "",
+            "truth": {
+                "person": 42,
+                "kind": "same_again"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "a8fe2ca0-fd3a-41af-a42a-56b33b6700d5",
+            "at": "2026-12-24 08:59:20",
+            "first_name": "Thelma",
+            "last_name": "Eastman",
+            "email": " thelma.eastman@example.com ",
+            "phone": "2765550196",
+            "street": "719 Fernwood Avenue",
+            "wearer": "",
+            "truth": {
+                "person": 106,
+                "kind": "once"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "ec7ed416-dde5-4100-a6e8-88e237d6b526",
+            "at": "2026-12-24 09:01:32",
+            "first_name": "Carol",
+            "last_name": "Ellison",
+            "email": "carol.ellison@example.org",
+            "phone": "759 555 0105",
+            "street": "311 Elkhorn Way",
+            "wearer": "",
+            "truth": {
+                "person": 23,
+                "kind": "couple_phone",
+                "relation": "wife"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "cc3c2bbb-c404-4e6b-a5dc-a0b9d1b8574e",
+            "at": "2026-12-24 09:18:35",
+            "first_name": "Frances",
+            "last_name": "Denton",
+            "email": " frances.denton@example.org ",
+            "phone": "1-649-555-0184",
+            "street": "729 Alder Court",
+            "wearer": "",
+            "truth": {
+                "person": 101,
+                "kind": "once"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "a790d2a1-4288-4122-a7a6-0090028a79fd",
+            "at": "2026-12-24 09:51:37",
+            "first_name": "Howard",
+            "last_name": "Sheridan",
+            "email": "howard.sheridan@example.org",
+            "phone": "252-555-0181",
+            "street": "208 Juniper Place",
+            "wearer": "",
+            "truth": {
+                "person": 160,
+                "kind": "once"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "daa82594-77b8-41c8-aad2-70a95347a2ee",
+            "at": "2026-12-24 10:19:24",
+            "first_name": "Judith",
+            "last_name": "Tillman",
+            "email": "judith.tillman@example.com",
+            "phone": "7795550122",
+            "street": "831 Dogwood Drive",
+            "wearer": "",
+            "truth": {
+                "person": 46,
+                "kind": "same_again"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "0520afd9-d685-4a31-a091-195685c8f4c1",
+            "at": "2026-12-24 10:19:43",
+            "first_name": "Colleen",
+            "last_name": "Easton",
+            "email": "colleen.easton@example.net",
+            "phone": "694.555.0184",
+            "street": "830 Juniper Place",
+            "wearer": "",
+            "truth": {
+                "person": 170,
+                "kind": "once"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "07ea1bde-5962-4e65-a74a-f7b2df947f6c",
+            "at": "2026-12-24 10:57:22",
+            "first_name": "Irene",
+            "last_name": "Vance",
+            "email": "irene.vance@example.net",
+            "phone": "1-854-555-0191",
+            "street": "519 Juniper Place",
+            "wearer": "",
+            "truth": {
+                "person": 97,
+                "kind": "once"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "0e774556-e6d6-40b1-ac38-57c4e725a9c0",
+            "at": "2026-12-24 11:53:59",
+            "first_name": "Janet",
+            "last_name": "Fairbanks",
+            "email": "janet.fairbanks@example.org",
+            "phone": "307 555 0168",
+            "street": "449 Elkhorn Way",
+            "wearer": "",
+            "truth": {
+                "person": 22,
+                "kind": "couple_phone",
+                "relation": "wife"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "7c800beb-d074-41b4-a9e4-f05defdfcbeb",
+            "at": "2026-12-24 13:08:33",
+            "first_name": "Colleen",
+            "last_name": "Hobart",
+            "email": "Colleen.hobart@example.net",
+            "phone": "714 555 0174",
+            "street": "423 Cobble Lane",
+            "wearer": "",
+            "truth": {
+                "person": 138,
+                "kind": "once"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "3f7d12df-1fb0-4234-a84a-201fbb634714",
+            "at": "2026-12-24 13:59:34",
+            "first_name": "Irene",
+            "last_name": "Alcott",
+            "email": "irene.alcott@example.com",
+            "phone": "972 555 0130",
+            "street": "617 Orchard Hill Road",
+            "wearer": "",
+            "truth": {
+                "person": 147,
+                "kind": "once"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "42b5595a-4ddb-4aeb-a376-2b20ff631d0b",
+            "at": "2026-12-24 14:38:01",
+            "first_name": "Vernon",
+            "last_name": "Vance Jr.",
+            "email": "VANCE.FAMILY@EXAMPLE.COM",
+            "phone": "(912) 555-0185",
+            "street": "924 Harvest Street",
+            "wearer": "",
+            "truth": {
+                "person": 40,
+                "kind": "father_son"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "87d4d3ac-a4e8-479a-a3cf-e210a212271f",
+            "at": "2026-12-24 14:48:44",
+            "first_name": "Virginia",
+            "last_name": "Bancroft",
+            "email": "VIRGINIA.BANCROFT@EXAMPLE.NET",
+            "phone": "1-521-555-0199",
+            "street": "645 Meadowbrook Drive",
+            "wearer": "",
+            "truth": {
+                "person": 176,
+                "kind": "once"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "aa652ff2-1460-43f3-a85c-320a0f1aebf6",
+            "at": "2026-12-24 14:54:21",
+            "first_name": "Dale",
+            "last_name": "Vance",
+            "email": "Dale.vance@example.net",
+            "phone": "(719) 555-0145",
+            "street": "873 Orchard Hill Road",
+            "wearer": "",
+            "truth": {
+                "person": 113,
+                "kind": "once"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "8f621ed3-4ec6-45af-a261-192bcd31f7d8",
+            "at": "2026-12-24 15:33:20",
+            "first_name": "Vernon",
+            "last_name": "Ulrich",
+            "email": " vernon.ulrich@example.com ",
+            "phone": "(811) 555-0118",
+            "street": "950 Elkhorn Way",
+            "wearer": "Helen",
+            "truth": {
+                "person": 89,
+                "kind": "relative_too"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "3e5da9e4-8be4-4cbe-aedb-a04a7f4f5481",
+            "at": "2026-12-24 15:44:52",
+            "first_name": "Wilbur",
+            "last_name": "Ellison",
+            "email": "wilbur.ellison@example.com",
+            "phone": "1-759-555-0105",
+            "street": "311 Elkhorn Way",
+            "wearer": "",
+            "truth": {
+                "person": 24,
+                "kind": "couple_phone",
+                "relation": "husband"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "a3174423-6c3b-4262-ad2d-f98977878dbb",
+            "at": "2026-12-24 15:52:32",
+            "first_name": "Irving",
+            "last_name": "Carver",
+            "email": "irving.carver@example.org",
+            "phone": "+1 353 555 0198",
+            "street": "192 Dogwood Drive",
+            "wearer": "",
+            "truth": {
+                "person": 42,
+                "kind": "same_again"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "1cbac0ac-8bd9-4c4d-ae3a-fec399b8bd51",
+            "at": "2026-12-24 16:08:52",
+            "first_name": "Harvey",
+            "last_name": "Quigley Sr.",
+            "email": " quigley.family@example.net ",
+            "phone": "814-555-0114",
+            "street": "830 Orchard Hill Road",
+            "wearer": "",
+            "truth": {
+                "person": 37,
+                "kind": "father_son"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "2678c8d6-4577-488a-a679-9bf091738a65",
+            "at": "2026-12-24 18:08:20",
+            "first_name": "Judith",
+            "last_name": "Tillman",
+            "email": " judith.tillman@example.com ",
+            "phone": "779.555.0122",
+            "street": "831 Dogwood Drive",
+            "wearer": "",
+            "truth": {
+                "person": 46,
+                "kind": "same_again"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "83bfa537-5d55-4802-ad2e-4fc01519ddcd",
+            "at": "2026-12-24 18:10:22",
+            "first_name": "Eleanor",
+            "last_name": "Garland",
+            "email": " eleanor.garland@example.net ",
+            "phone": "989 555 0180",
+            "street": "52 Larkspur Lane",
+            "wearer": "",
+            "truth": {
+                "person": 153,
+                "kind": "once"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "180966b9-fb6a-4113-ac4c-9aa123e2e070",
+            "at": "2026-12-24 19:24:18",
+            "first_name": "Melvin",
+            "last_name": "Judson",
+            "email": "melvin.judson@example.net",
+            "phone": "313-555-0160",
+            "street": "92 Orchard Hill Road",
+            "wearer": "",
+            "truth": {
+                "person": 53,
+                "kind": "same_again"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "b25c2b2f-cdc9-452a-a081-5792e49ad448",
+            "at": "2026-12-24 19:38:57",
+            "first_name": "Thelma",
+            "last_name": "Underwood",
+            "email": "THELMA.UNDERWOOD@EXAMPLE.COM",
+            "phone": "(396) 555-0158",
+            "street": "501 Elkhorn Way",
+            "wearer": "",
+            "truth": {
+                "person": 47,
+                "kind": "same_again"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "c2064cb3-8ebb-494f-a1c5-7f25f703db5a",
+            "at": "2026-12-24 19:54:03",
+            "first_name": "Carol",
+            "last_name": "Bellamy",
+            "email": "carol.bellamy@example.com",
+            "phone": "1-516-555-0134",
+            "street": "765 Harvest Street",
+            "wearer": "",
+            "truth": {
+                "person": 83,
+                "kind": "namesakes"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "445f5ac0-4809-41e0-a8ea-75cb575cfb5e",
+            "at": "2026-12-24 19:56:31",
+            "first_name": "Harvey",
+            "last_name": "Ingram",
+            "email": " harvey.ingram@example.com ",
+            "phone": "1-278-555-0150",
+            "street": "207 Juniper Place",
+            "wearer": "",
+            "truth": {
+                "person": 178,
+                "kind": "once"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "c7f3547d-3011-4327-a8a0-b1018078034b",
+            "at": "2026-12-24 20:24:16",
+            "first_name": "Floyd",
+            "last_name": "Oakley",
+            "email": "floyd.oakley@example.com",
+            "phone": "1-779-555-0141",
+            "street": "919 Harvest Street",
+            "wearer": "",
+            "truth": {
+                "person": 180,
+                "kind": "once"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "9111ff18-b5fe-4f9e-a97c-1eaff0c13a69",
+            "at": "2026-12-24 20:57:29",
+            "first_name": "Homer",
+            "last_name": "Coburn",
+            "email": "HOMER.COBURN@EXAMPLE.COM",
+            "phone": "441 555 0169",
+            "street": "325 Cobble Lane",
+            "wearer": "",
+            "truth": {
+                "person": 76,
+                "kind": "new_phone"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "15f248f3-a301-4cee-a8c1-5c882b5693f5",
+            "at": "2026-12-24 21:04:49",
+            "first_name": "Bonnie",
+            "last_name": "Lattimore",
+            "email": " bonnie.lattimore@example.com ",
+            "phone": "+1 300 555 0174",
+            "street": "682 Meadowbrook Drive",
+            "wearer": "",
+            "truth": {
+                "person": 99,
+                "kind": "once"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "6800dcc5-536f-41be-af4c-1c28bc8da18c",
+            "at": "2026-12-24 21:05:23",
+            "first_name": "Homer",
+            "last_name": "Pennington",
+            "email": "HOMER.PENNINGTON@EXAMPLE.NET",
+            "phone": "2385550127",
+            "street": "145 Meadowbrook Drive",
+            "wearer": "",
+            "truth": {
+                "person": 15,
+                "kind": "couple_phone",
+                "relation": "husband"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "e6b5df4f-da0c-4e85-a97b-b86182e87d7e",
+            "at": "2026-12-24 21:42:41",
+            "first_name": "Janet",
+            "last_name": "Ellison",
+            "email": "janet.ellison@example.org",
+            "phone": "731 555 0151",
+            "street": "384 Larkspur Lane",
+            "wearer": "",
+            "truth": {
+                "person": 52,
+                "kind": "same_again"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "f39262c3-6309-49c3-aa6a-5e9435edf62d",
+            "at": "2026-12-24 22:08:30",
+            "first_name": "Harvey",
+            "last_name": "Quigley Jr.",
+            "email": " quigley.family@example.net ",
+            "phone": "1-814-555-0114",
+            "street": "830 Orchard Hill Road",
+            "wearer": "",
+            "truth": {
+                "person": 38,
+                "kind": "father_son"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "c0fbdec5-47e5-4677-ac40-27724ad33427",
+            "at": "2026-12-24 22:10:10",
+            "first_name": "Gerald",
+            "last_name": "Stanhope",
+            "email": "gerald.stanhope@example.net",
+            "phone": "657.555.0100",
+            "street": "149 Dogwood Drive",
+            "wearer": "",
+            "truth": {
+                "person": 191,
+                "kind": "once"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "9e2c2254-44ff-4442-ab92-5b126804f1d6",
+            "at": "2026-12-24 22:59:24",
+            "first_name": "Kathleen",
+            "last_name": "Holloway",
+            "email": "Kathleen.holloway@example.com",
+            "phone": "335-555-0123",
+            "street": "6 Elkhorn Way",
+            "wearer": "",
+            "truth": {
+                "person": 54,
+                "kind": "same_again"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "4e8d569f-b162-4c34-a572-de7c1262d5ea",
+            "at": "2026-12-24 23:32:09",
+            "first_name": "Wilbur",
+            "last_name": "Easton",
+            "email": "Wilbur.easton@example.org",
+            "phone": "1-981-555-0146",
+            "street": "138 Dogwood Drive",
+            "wearer": "",
+            "truth": {
+                "person": 48,
+                "kind": "same_again"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "a52ac205-d321-4f9f-aa1e-4c22911fd0de",
+            "at": "2026-12-25 00:30:15",
+            "first_name": "Thelma",
+            "last_name": "Underwood",
+            "email": "THELMA.UNDERWOOD@EXAMPLE.COM",
+            "phone": "396-555-0158",
+            "street": "501 Elkhorn Way",
+            "wearer": "",
+            "truth": {
+                "person": 47,
+                "kind": "same_again"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "551832b2-e693-4258-a485-34743579b4e5",
+            "at": "2026-12-25 00:30:16",
+            "first_name": "Joan",
+            "last_name": "Judson",
+            "email": "joan.judson@example.net",
+            "phone": "405.555.0173",
+            "street": "64 Cobble Lane",
+            "wearer": "",
+            "truth": {
+                "person": 41,
+                "kind": "same_again"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "5188b551-1c93-47e4-ac0a-4969dac5ce76",
+            "at": "2026-12-25 01:35:34",
+            "first_name": "Gloria",
+            "last_name": "Granger",
+            "email": "GLORIA.GRANGER@EXAMPLE.COM",
+            "phone": "(201) 555-0105",
+            "street": "860 Cobble Lane",
+            "wearer": "",
+            "truth": {
+                "person": 66,
+                "kind": "typo"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "1a053127-3a75-4ae9-a76b-e80468f1ab25",
+            "at": "2026-12-25 02:30:21",
+            "first_name": "Ernest",
+            "last_name": "Sheridan",
+            "email": "ernest.sheridan@example.org",
+            "phone": "7165550166",
+            "street": "725 Larkspur Lane",
+            "wearer": "",
+            "truth": {
+                "person": 115,
+                "kind": "once"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "109403a5-d94a-4689-adac-35186e7dd04e",
+            "at": "2026-12-25 02:44:16",
+            "first_name": "Alice",
+            "last_name": "Pennington",
+            "email": " alice.pennington@example.net ",
+            "phone": "238.555.0127",
+            "street": "145 Meadowbrook Drive",
+            "wearer": "",
+            "truth": {
+                "person": 16,
+                "kind": "couple_phone",
+                "relation": "wife"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "9a5e3299-f4c4-4c46-a553-4d411f5668b5",
+            "at": "2026-12-25 03:19:07",
+            "first_name": "Elmer",
+            "last_name": "Ellison",
+            "email": "elmer.ellison@example.com",
+            "phone": "7195550116",
+            "street": "99 Gristmill Road",
+            "wearer": "",
+            "truth": {
+                "person": 45,
+                "kind": "same_again"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "ffae21a6-9a51-4d65-a02d-9810e409391f",
+            "at": "2026-12-25 03:31:01",
+            "first_name": "Loretta",
+            "last_name": "Hobart",
+            "email": "Loretta.hobart@example.org",
+            "phone": "708.555.0133",
+            "street": "737 Harvest Street",
+            "wearer": "",
+            "truth": {
+                "person": 55,
+                "kind": "same_again"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "91fdf67f-6abd-4fe5-a2cf-d06b1011c906",
+            "at": "2026-12-25 03:46:57",
+            "first_name": "Earl",
+            "last_name": "Hobart",
+            "email": "Earl.hobart@example.org",
+            "phone": "904-555-0106",
+            "street": "747 Harvest Street",
+            "wearer": "",
+            "truth": {
+                "person": 27,
+                "kind": "couple_both",
+                "relation": "husband"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "f23a0a72-2fe0-4eee-a2ca-68664240cf70",
+            "at": "2026-12-25 04:03:09",
+            "first_name": "Albert",
+            "last_name": "Ivers",
+            "email": "albert.ivers@example.org",
+            "phone": "354-555-0195",
+            "street": "570 Birchfield Road",
+            "wearer": "",
+            "truth": {
+                "person": 49,
+                "kind": "same_again"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "4b9414da-b078-43bd-a1ac-8f00b4b0f83c",
+            "at": "2026-12-25 05:15:11",
+            "first_name": "Joan",
+            "last_name": "Judson",
+            "email": "JOAN.JUDSON@EXAMPLE.NET",
+            "phone": "(405) 555-0173",
+            "street": "64 Cobble Lane",
+            "wearer": "",
+            "truth": {
+                "person": 41,
+                "kind": "same_again"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "02ad415e-67dc-4c9f-af91-a96ea95f6728",
+            "at": "2026-12-25 05:24:28",
+            "first_name": "Norma",
+            "last_name": "Hobart",
+            "email": "earl.hobart@example.org",
+            "phone": "9045550106",
+            "street": "747 Harvest Street",
+            "wearer": "",
+            "truth": {
+                "person": 28,
+                "kind": "couple_both",
+                "relation": "wife"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "de1291de-c0b4-4078-a599-b32d29747e76",
+            "at": "2026-12-25 05:38:25",
+            "first_name": "Kathleen",
+            "last_name": "Holloway",
+            "email": "Kathleen.holloway@example.com",
+            "phone": "335 555 0123",
+            "street": "6 Elkhorn Way",
+            "wearer": "",
+            "truth": {
+                "person": 54,
+                "kind": "same_again"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "e0aead8c-b96b-4048-a756-5b5727276dec",
+            "at": "2026-12-25 06:03:01",
+            "first_name": "Frances",
+            "last_name": "Stanhope",
+            "email": " frances.stanhope@example.com ",
+            "phone": "1-622-555-0126",
+            "street": "7 Fernwood Avenue",
+            "wearer": "",
+            "truth": {
+                "person": 62,
+                "kind": "typo"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "1be8ef40-84b3-4a5b-a623-6d3882443f72",
+            "at": "2026-12-25 06:40:12",
+            "first_name": "Gerald",
+            "last_name": "Eastman",
+            "email": "Gerald.eastman@example.com",
+            "phone": "1-691-555-0136",
+            "street": "572 Orchard Hill Road",
+            "wearer": "",
+            "truth": {
+                "person": 50,
+                "kind": "same_again"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "79ed64ee-2cd7-4ca0-ae42-56f90d25cd46",
+            "at": "2026-12-25 08:26:15",
+            "first_name": "Wilbur",
+            "last_name": "Easton",
+            "email": "Wilbur.easton@example.org",
+            "phone": "9815550146",
+            "street": "138 Dogwood Drive",
+            "wearer": "",
+            "truth": {
+                "person": 48,
+                "kind": "same_again"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "59f27c72-0c0a-44af-a6d0-e57b646ed1cf",
+            "at": "2026-12-25 08:26:47",
+            "first_name": "Herbert",
+            "last_name": "Pruitt",
+            "email": "herbert.pruitt@example.net",
+            "phone": "(602) 555-0109",
+            "street": "871 Elkhorn Way",
+            "wearer": "",
+            "truth": {
+                "person": 182,
+                "kind": "once"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "38ee48e8-448b-4298-a21c-7aeb64ef7f3e",
+            "at": "2026-12-25 09:37:58",
+            "first_name": "Gloria",
+            "last_name": "Gragner",
+            "email": "gloria.granger@example.com",
+            "phone": "(201) 555-0105",
+            "street": "860 Cobble Lane",
+            "wearer": "",
+            "truth": {
+                "person": 66,
+                "kind": "typo"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "8df2ca3b-3d17-4573-ac47-d18306c0ae34",
+            "at": "2026-12-25 09:52:34",
+            "first_name": "Paul",
+            "last_name": "Radcliffe",
+            "email": "paul.radcliffe@example.org",
+            "phone": "684-555-0189",
+            "street": "731 Gristmill Road",
+            "wearer": "",
+            "truth": {
+                "person": 117,
+                "kind": "once"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "c74f8f28-8d95-4036-a2cc-f7c638417ffb",
+            "at": "2026-12-25 10:48:11",
+            "first_name": "Elizabeth",
+            "last_name": "Mercer",
+            "email": "ELIZABETH.MERCER@EXAMPLE.NET",
+            "phone": "4015550186",
+            "street": "486 Gristmill Road",
+            "wearer": "",
+            "truth": {
+                "person": 60,
+                "kind": "nickname"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "1ea9d0b4-c171-4035-a705-f26704bae595",
+            "at": "2026-12-25 11:08:52",
+            "first_name": "Phyllis",
+            "last_name": "Kimball",
+            "email": "PHYLLIS.KIMBALL@EXAMPLE.ORG",
+            "phone": "821.555.0114",
+            "street": "531 Cobble Lane",
+            "wearer": "",
+            "truth": {
+                "person": 71,
+                "kind": "new_email"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "1477fce8-80ff-40b7-ab8f-2f6234b75647",
+            "at": "2026-12-25 11:17:20",
+            "first_name": "Homer",
+            "last_name": "Coburn",
+            "email": "homer.coburn@example.com",
+            "phone": "898.555.0151",
+            "street": "325 Cobble Lane",
+            "wearer": "",
+            "truth": {
+                "person": 76,
+                "kind": "new_phone"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "6f07fe84-8d1d-43b3-a984-997b8714e54a",
+            "at": "2026-12-25 11:43:09",
+            "first_name": "James",
+            "last_name": "Ramsey",
+            "email": "James.ramsey@example.net",
+            "phone": "539-555-0120",
+            "street": "242 Meadowbrook Drive",
+            "wearer": "",
+            "truth": {
+                "person": 57,
+                "kind": "nickname"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "dc1114a3-a096-49ff-a93f-b919ef1e2958",
+            "at": "2026-12-25 12:09:16",
+            "first_name": "Betsy",
+            "last_name": "Mercer",
+            "email": "Elizabeth.mercer@example.net",
+            "phone": "+1 401 555 0186",
+            "street": "486 Gristmill Road",
+            "wearer": "",
+            "truth": {
+                "person": 60,
+                "kind": "nickname"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "c2e84cc1-0a04-4749-ab16-6ba56a135cb3",
+            "at": "2026-12-25 12:13:03",
+            "first_name": "Loretta",
+            "last_name": "Hobart",
+            "email": "loretta.hobart@example.org",
+            "phone": "(708) 555-0133",
+            "street": "737 Harvest Street",
+            "wearer": "",
+            "truth": {
+                "person": 55,
+                "kind": "same_again"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "d6c6decf-1d19-4657-ac77-bcb5aaa2ab8f",
+            "at": "2026-12-25 12:39:56",
+            "first_name": "Jim",
+            "last_name": "Ramsey",
+            "email": "JAMES.RAMSEY@EXAMPLE.NET",
+            "phone": "(539) 555-0120",
+            "street": "242 Meadowbrook Drive",
+            "wearer": "",
+            "truth": {
+                "person": 57,
+                "kind": "nickname"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "9e53fb61-0694-4123-a422-02686bdb61a9",
+            "at": "2026-12-25 12:43:35",
+            "first_name": "Connie",
+            "last_name": "Ulrich",
+            "email": "connie.ulrich@example.net",
+            "phone": "784.555.0110",
+            "street": "919 Cobble Lane",
+            "wearer": "",
+            "truth": {
+                "person": 105,
+                "kind": "once"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "5335c3bd-fea3-42ab-a3df-3ea508dba6af",
+            "at": "2026-12-25 12:50:03",
+            "first_name": "Glenn",
+            "last_name": "Hartwell",
+            "email": " glenn.hartwell@example.net ",
+            "phone": "745.555.0160",
+            "street": "20 Fernwood Avenue",
+            "wearer": "Connie",
+            "truth": {
+                "person": 31,
+                "kind": "child_two_parents"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "17955363-a74a-4eb9-a0da-9c505704e416",
+            "at": "2026-12-25 13:26:32",
+            "first_name": "Nancy",
+            "last_name": "Farrow",
+            "email": "nancy.farrow@example.net",
+            "phone": "(937) 555-0166",
+            "street": "620 Dogwood Drive",
+            "wearer": "",
+            "truth": {
+                "person": 163,
+                "kind": "once"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "2d674c10-9392-469f-a649-5059b67f0e9f",
+            "at": "2026-12-25 13:52:34",
+            "first_name": "Elmer",
+            "last_name": "Ellison",
+            "email": "elmer.ellison@example.com",
+            "phone": "+1 719 555 0116",
+            "street": "99 Gristmill Road",
+            "wearer": "",
+            "truth": {
+                "person": 45,
+                "kind": "same_again"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "a99fbfa0-7e94-4166-a95f-ee08d95e65f2",
+            "at": "2026-12-25 14:37:11",
+            "first_name": "Phyllis",
+            "last_name": "Kimball",
+            "email": " p.kimball@example.com ",
+            "phone": "821-555-0114",
+            "street": "531 Cobble Lane",
+            "wearer": "",
+            "truth": {
+                "person": 71,
+                "kind": "new_email"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "0aec873a-2b4f-44c3-ac7f-30e61d304388",
+            "at": "2026-12-25 14:40:17",
+            "first_name": "Clifford",
+            "last_name": "Ulrich",
+            "email": " clifford.ulrich@example.org ",
+            "phone": "583 555 0171",
+            "street": "893 Cobble Lane",
+            "wearer": "",
+            "truth": {
+                "person": 63,
+                "kind": "typo"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "233e3ce5-f445-46b4-a59a-12f6392b2bf0",
+            "at": "2026-12-25 14:42:56",
+            "first_name": "Carol",
+            "last_name": "Bellamy",
+            "email": "cbellamy@example.net",
+            "phone": "+1 277 555 0182",
+            "street": "930 Birchfield Road",
+            "wearer": "",
+            "truth": {
+                "person": 84,
+                "kind": "namesakes"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "24e7c016-1b64-4a2f-a3da-dc39fd4fc11b",
+            "at": "2026-12-25 14:47:13",
+            "first_name": "Barbara",
+            "last_name": "Varney",
+            "email": "barbara.varney@example.com",
+            "phone": "(864) 555-0103",
+            "street": "37 Alder Court",
+            "wearer": "",
+            "truth": {
+                "person": 59,
+                "kind": "nickname"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "7024e73c-30ee-4d79-a5d4-6dab676e4e31",
+            "at": "2026-12-25 14:56:38",
+            "first_name": "Wilbur",
+            "last_name": "Sheridan",
+            "email": "wilbur.sheridan@example.net",
+            "phone": "1-924-555-0141",
+            "street": "58 Gristmill Road",
+            "wearer": "",
+            "truth": {
+                "person": 164,
+                "kind": "once"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "05c04eca-7ae1-40e0-a751-05b44a3d1b7c",
+            "at": "2026-12-25 15:17:36",
+            "first_name": "Frances",
+            "last_name": "Stanhoep",
+            "email": "frances.stanhope@example.com",
+            "phone": "1-622-555-0126",
+            "street": "7 Fernwood Avenue",
+            "wearer": "",
+            "truth": {
+                "person": 62,
+                "kind": "typo"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "d7be54e6-03ce-476a-aeb7-fe6690dd4eb9",
+            "at": "2026-12-25 15:21:56",
+            "first_name": "Connie",
+            "last_name": "Conley",
+            "email": "CONNIE.CONLEY@EXAMPLE.COM",
+            "phone": "1-592-555-0101",
+            "street": "644 Dogwood Drive",
+            "wearer": "",
+            "truth": {
+                "person": 103,
+                "kind": "once"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "9ac81b68-f59d-47d3-ac48-cf7651a51076",
+            "at": "2026-12-25 15:22:40",
+            "first_name": "Arlene",
+            "last_name": "Sutter",
+            "email": "arlene.sutter@example.com",
+            "phone": "(533) 555-0145",
+            "street": "893 Fernwood Avenue",
+            "wearer": "",
+            "truth": {
+                "person": 7,
+                "kind": "couple_email",
+                "relation": "wife"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "463eaff7-829f-4b11-ab1b-a463819d9927",
+            "at": "2026-12-25 16:23:14",
+            "first_name": "Sandra",
+            "last_name": "Hartwell",
+            "email": "SANDRA.HARTWELL@EXAMPLE.COM",
+            "phone": "(822) 555-0177",
+            "street": "651 Alder Court",
+            "wearer": "",
+            "truth": {
+                "person": 91,
+                "kind": "new_both"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "c47f527f-090e-4e52-a0f7-74dd75fa0cfb",
+            "at": "2026-12-25 16:36:23",
+            "first_name": "Dorothy",
+            "last_name": "Judson",
+            "email": "Dorothy.judson@example.com",
+            "phone": "+1 702 555 0126",
+            "street": "34 Harvest Street",
+            "wearer": "",
+            "truth": {
+                "person": 58,
+                "kind": "nickname"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "d97fa1b8-f3eb-471b-ae38-3e2d88f4e164",
+            "at": "2026-12-25 17:04:48",
+            "first_name": "Orville",
+            "last_name": "Radcliffe",
+            "email": "orville.radcliffe@example.org",
+            "phone": "289.555.0151",
+            "street": "469 Meadowbrook Drive",
+            "wearer": "",
+            "truth": {
+                "person": 131,
+                "kind": "once"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "088d7d1c-fcc8-450c-abda-54ae39f08002",
+            "at": "2026-12-25 17:20:59",
+            "first_name": "Judith",
+            "last_name": "Jarvis",
+            "email": " judith.jarvis@example.com ",
+            "phone": "475-555-0169",
+            "street": "660 Larkspur Lane",
+            "wearer": "",
+            "truth": {
+                "person": 162,
+                "kind": "once"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "b0706fb1-f8f2-47eb-a840-d3e1187d68ab",
+            "at": "2026-12-25 17:28:27",
+            "first_name": "Melvin",
+            "last_name": "Judson",
+            "email": "MELVIN.JUDSON@EXAMPLE.NET",
+            "phone": "313-555-0160",
+            "street": "92 Orchard Hill Road",
+            "wearer": "",
+            "truth": {
+                "person": 53,
+                "kind": "same_again"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "af205679-e94c-44bd-a352-f9d29770b534",
+            "at": "2026-12-25 17:31:21",
+            "first_name": "Carol",
+            "last_name": "Barlow",
+            "email": "Carol.barlow@example.net",
+            "phone": "4415550162",
+            "street": "105 Dogwood Drive",
+            "wearer": "",
+            "truth": {
+                "person": 161,
+                "kind": "once"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "29591e38-4fbc-405e-a5df-b2d881518c6b",
+            "at": "2026-12-25 17:50:34",
+            "first_name": "Charles",
+            "last_name": "Bellamy",
+            "email": " charles.bellamy@example.net ",
+            "phone": "+1 532 555 0179",
+            "street": "439 Harvest Street",
+            "wearer": "",
+            "truth": {
+                "person": 61,
+                "kind": "nickname"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "feb159aa-d563-49bb-aaf9-2922433f0038",
+            "at": "2026-12-25 18:19:38",
+            "first_name": "Geraldine",
+            "last_name": "Abbott",
+            "email": "geraldine.abbott@example.net",
+            "phone": "826-555-0106",
+            "street": "345 Larkspur Lane",
+            "wearer": "",
+            "truth": {
+                "person": 111,
+                "kind": "once"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "0de30ee9-c4d8-47f0-ac08-228575faae67",
+            "at": "2026-12-25 18:20:12",
+            "first_name": "Clifford",
+            "last_name": "Ulrcih",
+            "email": "CLIFFORD.ULRICH@EXAMPLE.ORG",
+            "phone": "583 555 0171",
+            "street": "893 Cobble Lane",
+            "wearer": "",
+            "truth": {
+                "person": 63,
+                "kind": "typo"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "f3052ca4-0bce-4642-a033-e475d323a63b",
+            "at": "2026-12-25 19:07:19",
+            "first_name": "Sandra",
+            "last_name": "Carver",
+            "email": "SANDRA.CARVER@EXAMPLE.COM",
+            "phone": "8615550178",
+            "street": "413 Meadowbrook Drive",
+            "wearer": "",
+            "truth": {
+                "person": 109,
+                "kind": "once"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "4748d20b-cd1b-42b3-a207-b7eed7504ddc",
+            "at": "2026-12-25 19:50:05",
+            "first_name": "Chuck",
+            "last_name": "Bellamy",
+            "email": "charles.bellamy@example.net",
+            "phone": "532-555-0179",
+            "street": "439 Harvest Street",
+            "wearer": "",
+            "truth": {
+                "person": 61,
+                "kind": "nickname"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "b332c34c-aa4b-4814-ac52-190bb7fe7a87",
+            "at": "2026-12-25 19:57:37",
+            "first_name": "Albert",
+            "last_name": "Ivers",
+            "email": "ALBERT.IVERS@EXAMPLE.ORG",
+            "phone": "3545550195",
+            "street": "570 Birchfield Road",
+            "wearer": "",
+            "truth": {
+                "person": 49,
+                "kind": "same_again"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "62bec3d3-5111-4398-ab4f-758513b92fa8",
+            "at": "2026-12-25 20:21:19",
+            "first_name": "Rose",
+            "last_name": "Maddox",
+            "email": "rose.maddox@example.net",
+            "phone": "1-348-555-0109",
+            "street": "420 Cobble Lane",
+            "wearer": "",
+            "truth": {
+                "person": 107,
+                "kind": "once"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "c59c1d52-cc38-4e46-a800-24bf74f0a000",
+            "at": "2026-12-25 21:13:53",
+            "first_name": "Russell",
+            "last_name": "Sutter",
+            "email": "arlene.sutter@example.com",
+            "phone": "878 555 0122",
+            "street": "893 Fernwood Avenue",
+            "wearer": "",
+            "truth": {
+                "person": 8,
+                "kind": "couple_email",
+                "relation": "husband"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "0d3a81b2-223b-43e2-aa48-6b0740d44f42",
+            "at": "2026-12-25 21:16:48",
+            "first_name": "Bonnie",
+            "last_name": "Everly",
+            "email": "Bonnie.everly@example.com",
+            "phone": "+1 337 555 0170",
+            "street": "99 Alder Court",
+            "wearer": "Irene",
+            "truth": {
+                "person": 35,
+                "kind": "child_two_parents"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "890b31e0-39d9-4f07-a83c-814bf749fae3",
+            "at": "2026-12-25 21:46:47",
+            "first_name": "Sylvia",
+            "last_name": "Maddox",
+            "email": "maddox.house@example.com",
+            "phone": "982-555-0178",
+            "street": "231 Alder Court",
+            "wearer": "",
+            "truth": {
+                "person": 77,
+                "kind": "initial"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "f981d97a-19a1-4d23-aadc-f5e0cfbc9fef",
+            "at": "2026-12-25 21:51:33",
+            "first_name": "Virginia",
+            "last_name": "Holloway",
+            "email": "holloway.house@example.org",
+            "phone": "+1 963 555 0118",
+            "street": "181 Meadowbrook Drive",
+            "wearer": "",
+            "truth": {
+                "person": 79,
+                "kind": "initial"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "eb3ee40d-33ff-467f-ac8e-d9628ab0ffaf",
+            "at": "2026-12-25 22:25:22",
+            "first_name": "Lloyd",
+            "last_name": "Forsythe",
+            "email": "Lloyd.forsythe@example.net",
+            "phone": "9715550135",
+            "street": "345 Dogwood Drive",
+            "wearer": "",
+            "truth": {
+                "person": 189,
+                "kind": "once"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "2b8a48b3-2b73-4380-a50e-f4c618cc8016",
+            "at": "2026-12-25 22:46:47",
+            "first_name": "Wayne",
+            "last_name": "Maddox",
+            "email": "maddox.house@example.com",
+            "phone": "1-735-555-0174",
+            "street": "231 Alder Court",
+            "wearer": "",
+            "truth": {
+                "person": 78,
+                "kind": "initial"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "12685629-8f1d-47c9-a6e0-b7eaefbdfe89",
+            "at": "2026-12-25 22:51:33",
+            "first_name": "Franklin",
+            "last_name": "Holloway",
+            "email": "HOLLOWAY.HOUSE@EXAMPLE.ORG",
+            "phone": "526.555.0155",
+            "street": "181 Meadowbrook Drive",
+            "wearer": "",
+            "truth": {
+                "person": 80,
+                "kind": "initial"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "78d1a97e-5abe-4227-afc2-b269ed74d69b",
+            "at": "2026-12-25 23:47:05",
+            "first_name": "Sharon",
+            "last_name": "Merritt",
+            "email": " sharon.merritt@example.org ",
+            "phone": "+1 419 555 0115",
+            "street": "578 Fernwood Avenue",
+            "wearer": "",
+            "truth": {
+                "person": 156,
+                "kind": "once"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "98e3a4d6-b095-46a5-a16f-8cddfbe175e8",
+            "at": "2026-12-26 00:27:26",
+            "first_name": "Gerald",
+            "last_name": "Eastman",
+            "email": "Gerald.eastman@example.com",
+            "phone": "691 555 0136",
+            "street": "572 Orchard Hill Road",
+            "wearer": "",
+            "truth": {
+                "person": 50,
+                "kind": "same_again"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "a4a9a2eb-ee45-4f97-ae77-521eed43d341",
+            "at": "2026-12-26 01:02:17",
+            "first_name": "Lyle",
+            "last_name": "Abbott",
+            "email": " lyle.abbott@example.net ",
+            "phone": "1-831-555-0199",
+            "street": "131 Dogwood Drive",
+            "wearer": "",
+            "truth": {
+                "person": 98,
+                "kind": "once"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "51dba334-69a3-415b-a17f-09827b154f6f",
+            "at": "2026-12-26 01:32:49",
+            "first_name": "Frances",
+            "last_name": "Winslow",
+            "email": " frances.winslow@example.org ",
+            "phone": "889-555-0191",
+            "street": "487 Meadowbrook Drive",
+            "wearer": "",
+            "truth": {
+                "person": 167,
+                "kind": "once"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "d5614a56-8a6f-411b-a349-d018a52478fb",
+            "at": "2026-12-26 01:44:35",
+            "first_name": "Dale",
+            "last_name": "Abbott",
+            "email": " dale.abbott@example.net ",
+            "phone": "848-555-0146",
+            "street": "551 Dogwood Drive",
+            "wearer": "",
+            "truth": {
+                "person": 141,
+                "kind": "once"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "60723969-6f6e-459a-a02e-d9eef4211799",
+            "at": "2026-12-26 01:46:40",
+            "first_name": "Franklin",
+            "last_name": "Brandt",
+            "email": "FRANKLIN.BRANDT@EXAMPLE.NET",
+            "phone": "1-775-555-0112",
+            "street": "593 Birchfield Road",
+            "wearer": "",
+            "truth": {
+                "person": 70,
+                "kind": "new_email"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "81ee9a91-b6f5-4239-a195-0794a83e7f4c",
+            "at": "2026-12-26 02:12:22",
+            "first_name": "Colleen",
+            "last_name": "Crosby",
+            "email": "colleen.crosby@example.net",
+            "phone": "(607) 555-0112",
+            "street": "967 Dogwood Drive",
+            "wearer": "",
+            "truth": {
+                "person": 166,
+                "kind": "once"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "b5b380cf-c5ff-4aa2-a903-ff6e81f6eea4",
+            "at": "2026-12-26 02:42:04",
+            "first_name": "Diane",
+            "last_name": "Carver",
+            "email": "diane.carver@example.org",
+            "phone": "(551) 555-0156",
+            "street": "305 Fernwood Avenue",
+            "wearer": "",
+            "truth": {
+                "person": 92,
+                "kind": "new_both"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "21584bb9-9d9c-4c35-aaa1-49d041b784f2",
+            "at": "2026-12-26 05:45:53",
+            "first_name": "Arnold",
+            "last_name": "Granger",
+            "email": "arnold.granger@example.net",
+            "phone": "1-879-555-0125",
+            "street": "504 Juniper Place",
+            "wearer": "",
+            "truth": {
+                "person": 85,
+                "kind": "namesakes"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "0e928f62-ab67-401a-a0ac-92a95b544162",
+            "at": "2026-12-26 06:21:53",
+            "first_name": "Nancy",
+            "last_name": "Forsythe",
+            "email": "nancy.forsythe@example.org",
+            "phone": "208-555-0107",
+            "street": "724 Elkhorn Way",
+            "wearer": "",
+            "truth": {
+                "person": 159,
+                "kind": "once"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "16c4aa8f-0e84-4970-a46c-e7830a01067d",
+            "at": "2026-12-26 06:41:22",
+            "first_name": "Barb",
+            "last_name": "Varney",
+            "email": " barbara.varney@example.com ",
+            "phone": "8645550103",
+            "street": "37 Alder Court",
+            "wearer": "",
+            "truth": {
+                "person": 59,
+                "kind": "nickname"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "cde5d2ac-049e-44d6-a7d5-d13a323171ce",
+            "at": "2026-12-26 07:00:38",
+            "first_name": "Bonnie",
+            "last_name": "Lockhart",
+            "email": "bonnie.lockhart@example.com",
+            "phone": "307.555.0116",
+            "street": "228 Birchfield Road",
+            "wearer": "",
+            "truth": {
+                "person": 142,
+                "kind": "once"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "90cf1546-1f24-4aee-ab9e-a370cf1550d4",
+            "at": "2026-12-26 07:10:05",
+            "first_name": "V.",
+            "last_name": "Holloway",
+            "email": "Holloway.house@example.org",
+            "phone": "+1 954 555 0137",
+            "street": "181 Meadowbrook Drive",
+            "wearer": "",
+            "truth": {
+                "person": 79,
+                "kind": "initial"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "eaad9b5e-fa3c-4af5-acae-b9abb16830b1",
+            "at": "2026-12-26 08:41:36",
+            "first_name": "Franklin",
+            "last_name": "Brandt",
+            "email": "f.brandt@example.net",
+            "phone": "7755550112",
+            "street": "593 Birchfield Road",
+            "wearer": "",
+            "truth": {
+                "person": 70,
+                "kind": "new_email"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "e85e7bd6-8da1-4965-a92c-e680ff765f98",
+            "at": "2026-12-26 10:15:29",
+            "first_name": "Glenn",
+            "last_name": "Hartwell",
+            "email": " glenn.hartwell@example.net ",
+            "phone": "745-555-0160",
+            "street": "20 Fernwood Avenue",
+            "wearer": "Homer",
+            "truth": {
+                "person": 32,
+                "kind": "child_two_parents"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "3be9e872-71cc-44fd-a5cc-ca32fd8ad1eb",
+            "at": "2026-12-26 10:16:09",
+            "first_name": "Betty",
+            "last_name": "Wakefield",
+            "email": "Betty.wakefield@example.org",
+            "phone": "1-526-555-0184",
+            "street": "656 Cobble Lane",
+            "wearer": "",
+            "truth": {
+                "person": 123,
+                "kind": "once"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "f4db7dcb-5070-43ba-a360-72fb5b237e38",
+            "at": "2026-12-26 10:25:42",
+            "first_name": "Rose",
+            "last_name": "Sutter",
+            "email": "ROSE.SUTTER@EXAMPLE.COM",
+            "phone": "(537) 555-0177",
+            "street": "369 Alder Court",
+            "wearer": "",
+            "truth": {
+                "person": 139,
+                "kind": "once"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "97a22c9a-665e-4089-aca8-9b243b29fdd8",
+            "at": "2026-12-26 11:27:10",
+            "first_name": "Bonnie",
+            "last_name": "Everly",
+            "email": "BONNIE.EVERLY@EXAMPLE.COM",
+            "phone": "(337) 555-0170",
+            "street": "99 Alder Court",
+            "wearer": "Elmer",
+            "truth": {
+                "person": 36,
+                "kind": "child_two_parents"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "bd811fd6-9ec8-4cce-afdc-1a27d67cd948",
+            "at": "2026-12-26 11:39:50",
+            "first_name": "Phyllis",
+            "last_name": "Oakley",
+            "email": " phyllis.oakley@example.net ",
+            "phone": "(712) 555-0184",
+            "street": "862 Elkhorn Way",
+            "wearer": "",
+            "truth": {
+                "person": 187,
+                "kind": "once"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "b34f97cb-3964-435f-acea-50ad55225266",
+            "at": "2026-12-26 14:22:10",
+            "first_name": "Eleanor",
+            "last_name": "Eastman",
+            "email": " eleanor.eastman@example.com ",
+            "phone": "8285550137",
+            "street": "935 Harvest Street",
+            "wearer": "",
+            "truth": {
+                "person": 133,
+                "kind": "once"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "4ba47190-c9d3-48f0-ab6e-63acb51d7345",
+            "at": "2026-12-26 14:50:45",
+            "first_name": "Dot",
+            "last_name": "Judson",
+            "email": "dorothy.judson@example.com",
+            "phone": "702 555 0126",
+            "street": "34 Harvest Street",
+            "wearer": "",
+            "truth": {
+                "person": 58,
+                "kind": "nickname"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "a0f29cc0-88a3-42a8-a0eb-48977c3d5f09",
+            "at": "2026-12-26 14:54:53",
+            "first_name": "Dolores",
+            "last_name": "Farrow",
+            "email": " dolores.farrow@example.org ",
+            "phone": "5835550103",
+            "street": "893 Alder Court",
+            "wearer": "",
+            "truth": {
+                "person": 144,
+                "kind": "once"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "6581e745-a9a6-42e5-a136-172b4af39fb6",
+            "at": "2026-12-26 15:08:05",
+            "first_name": "Wilbur",
+            "last_name": "Mercer",
+            "email": " wilbur.mercer@example.net ",
+            "phone": "914.555.0168",
+            "street": "566 Orchard Hill Road",
+            "wearer": "",
+            "truth": {
+                "person": 181,
+                "kind": "once"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "b246e4b6-f0c6-40e8-a594-dcf0e36ea5f2",
+            "at": "2026-12-26 15:53:47",
+            "first_name": "Sandra",
+            "last_name": "Hartwell",
+            "email": "s.hartwell@example.org",
+            "phone": "4525550177",
+            "street": "651 Alder Court",
+            "wearer": "",
+            "truth": {
+                "person": 91,
+                "kind": "new_both"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "9153bc73-fc25-4178-a10a-902d4faf82d7",
+            "at": "2026-12-26 16:06:07",
+            "first_name": "Kathleen",
+            "last_name": "Coburn",
+            "email": "kathleen.coburn@example.org",
+            "phone": "(499) 555-0111",
+            "street": "398 Birchfield Road",
+            "wearer": "",
+            "truth": {
+                "person": 130,
+                "kind": "once"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "c420f2a4-ed46-49fc-aa32-27092b9b15d7",
+            "at": "2026-12-26 16:56:57",
+            "first_name": "S.",
+            "last_name": "Maddox",
+            "email": "maddox.house@example.com",
+            "phone": "871-555-0190",
+            "street": "231 Alder Court",
+            "wearer": "",
+            "truth": {
+                "person": 77,
+                "kind": "initial"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "73805213-2a39-45e4-a3f0-14a058a0acaa",
+            "at": "2026-12-26 19:28:58",
+            "first_name": "Beverly",
+            "last_name": "Ellison",
+            "email": "beverly.ellison@example.net",
+            "phone": "893 555 0179",
+            "street": "38 Elkhorn Way",
+            "wearer": "",
+            "truth": {
+                "person": 152,
+                "kind": "once"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "3fe4b8c2-f791-4b32-a8d1-72c44e5ff5eb",
+            "at": "2026-12-26 19:52:09",
+            "first_name": "Stanley",
+            "last_name": "Langford",
+            "email": "stanley.langford@example.org",
+            "phone": "913-555-0143",
+            "street": "498 Cobble Lane",
+            "wearer": "",
+            "truth": {
+                "person": 179,
+                "kind": "once"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "45ba77d2-b6ba-4a06-ae9a-e54f8d86e5a6",
+            "at": "2026-12-26 20:06:33",
+            "first_name": "Judith",
+            "last_name": "Ulrich",
+            "email": "JUDITH.ULRICH@EXAMPLE.ORG",
+            "phone": "641.555.0197",
+            "street": "959 Meadowbrook Drive",
+            "wearer": "",
+            "truth": {
+                "person": 110,
+                "kind": "once"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "e7119351-6d96-4868-acfe-60f730b9822e",
+            "at": "2026-12-26 20:37:34",
+            "first_name": "Thelma",
+            "last_name": "Carver",
+            "email": " thelma.carver@example.net ",
+            "phone": "717.555.0140",
+            "street": "755 Juniper Place",
+            "wearer": "",
+            "truth": {
+                "person": 129,
+                "kind": "once"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "9a9d2957-0d9f-4388-af17-7b7b58fd5f9c",
+            "at": "2026-12-27 01:01:57",
+            "first_name": "Arlene",
+            "last_name": "Osborne",
+            "email": " arlene.osborne@example.com ",
+            "phone": "1-451-555-0150",
+            "street": "937 Meadowbrook Drive",
+            "wearer": "",
+            "truth": {
+                "person": 173,
+                "kind": "once"
+            },
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "fall-safety"
+        },
+        {
+            "submission_id": "0a9708ba-bd43-4dc3-a4ed-c4c6aa95f8e9",
+            "at": "2026-12-27 01:14:39",
+            "first_name": "Diane",
+            "last_name": "Carver",
+            "email": "d.carver@example.com",
+            "phone": "1-760-555-0107",
+            "street": "305 Fernwood Avenue",
+            "wearer": "",
+            "truth": {
+                "person": 92,
+                "kind": "new_both"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "aec71c78-8cd7-4d32-a9bf-dd0ae97dfe0a",
+            "at": "2026-12-27 05:10:25",
+            "first_name": "Arnold",
+            "last_name": "Granger",
+            "email": "Agranger@example.org",
+            "phone": "8405550196",
+            "street": "516 Cobble Lane",
+            "wearer": "",
+            "truth": {
+                "person": 86,
+                "kind": "namesakes"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        },
+        {
+            "submission_id": "282f1173-5f17-40cf-a660-4e14902c4656",
+            "at": "2026-12-27 05:17:17",
+            "first_name": "Nancy",
+            "last_name": "Ellison",
+            "email": "nancy.ellison@example.com",
+            "phone": "357 555 0109",
+            "street": "617 Fernwood Avenue",
+            "wearer": "",
+            "truth": {
+                "person": 172,
+                "kind": "once"
+            },
+            "utm_source": "facebook",
+            "utm_medium": "paid_social",
+            "utm_campaign": "living-alone"
+        },
+        {
+            "submission_id": "fa4a169f-c3f7-4e49-a53e-5084f9c56587",
+            "at": "2026-12-27 06:09:32",
+            "first_name": "Norma",
+            "last_name": "Langford",
+            "email": " norma.langford@example.net ",
+            "phone": "665-555-0103",
+            "street": "657 Larkspur Lane",
+            "wearer": "",
+            "truth": {
+                "person": 194,
+                "kind": "once"
+            },
+            "utm_source": "newsletter",
+            "utm_medium": "email",
+            "utm_campaign": "december"
+        },
+        {
+            "submission_id": "e0636494-92dc-43ed-a40c-9d8287fac06d",
+            "at": "2026-12-27 07:29:51",
+            "first_name": "Wanda",
+            "last_name": "Oakley",
+            "email": "wanda.oakley@example.com",
+            "phone": "6705550113",
+            "street": "508 Cobble Lane",
+            "wearer": "",
+            "truth": {
+                "person": 104,
+                "kind": "once"
+            },
+            "utm_source": "",
+            "utm_medium": "",
+            "utm_campaign": ""
+        },
+        {
+            "submission_id": "ec7b50b0-95ed-4db9-a14a-a61fc4d2b5af",
+            "at": "2026-12-27 07:40:33",
+            "first_name": "Chester",
+            "last_name": "Bellamy",
+            "email": "CHESTER.BELLAMY@EXAMPLE.NET",
+            "phone": "9665550143",
+            "street": "49 Birchfield Road",
+            "wearer": "",
+            "truth": {
+                "person": 102,
+                "kind": "once"
+            },
+            "utm_source": "bing",
+            "utm_medium": "cpc",
+            "utm_campaign": "watch"
+        }
+    ]
+}

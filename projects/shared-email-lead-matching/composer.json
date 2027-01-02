@@ -1,0 +1,10 @@
+{
+    "name": "demo/shared-email-lead-matching",
+    "description": "WordPress plugin that stores web form requests and sends each one once, without writing one person over another",
+    "type": "wordpress-plugin",
+    "license": "proprietary",
+    "require": { "php": ">=8.2" },
+    "require-dev": { "phpunit/phpunit": "^11.5" },
+    "autoload": { "classmap": ["plugin/lead-matching/includes/"] },
+    "config": { "platform": { "php": "8.2.0" }, "sort-packages": true }
+}
