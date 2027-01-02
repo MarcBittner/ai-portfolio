@@ -64,7 +64,7 @@ def test_a_long_title_is_cut_to_the_limit():
 
 
 def test_an_unreadable_fabric_sentence_goes_to_the_person():
-    assert one("Cotton the way your grandfather's field grew it, twice over.")["verdict"] == "needs_you"
+    assert one("Of every hundred parts of this cloth, ninety are cotton.")["verdict"] == "needs_you"
 
 
 def test_unproven_claims():
