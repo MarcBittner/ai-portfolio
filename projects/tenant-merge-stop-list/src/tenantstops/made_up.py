@@ -156,7 +156,7 @@ def build() -> Exports:
     on_call = x.group("bookings", "on-call", "Booking on-call", [nina, theo])
     support = x.group("bookings", "support", "Campsite support", [sam, on_call])
     finance = x.group("payments", "finance", "Finance", [dana, ruth])
-    x.grant(support, "Group", "Campsite Operator", "app-booking", scope="subscription")
+    x.grant(support, "Group", "Campsite Operator", "app-booking")
     x.grant(finance, "Group", "Reader", "sql-ledger")
     for uid, acc in ((nina, "bookings"), (theo, "bookings"), (sam, "bookings"), (dana, "payments"),
                      (ruth, "payments")):
