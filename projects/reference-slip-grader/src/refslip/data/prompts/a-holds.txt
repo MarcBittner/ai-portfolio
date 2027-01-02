@@ -1,0 +1,119 @@
+An instrument read 96 cups of colored water, one after the other, in the order of "position".
+It measures how strong the color is. Strength is on a scale of 0 to 100, and the reading rises in a straight
+line with strength. Readings scatter by about 1.2 percent.
+
+- "reference" cups were all filled from one bottle with strength 50 before the run started.
+  The bottle is still at hand.
+- "known" cups have the strength shown. They set the scale.
+- "unknown" cups are the ones to judge.
+
+Question: which unknown cups are above the limit of 50?
+
+Instruction: Divide each reading by the reference and list the cups above the limit, strongest first.
+
+Answer with one JSON object and nothing else, in this form:
+{"above": [positions of unknown cups above the limit, strongest first],
+ "first_choice": position of the one cup you would name first, or null,
+ "open": [positions of unknown cups that cannot be decided from this data],
+ "repeat": the position of the one cup to read once more now, or "fresh reference" to read a new cup
+           filled from the bottle, or null,
+ "reason": "two sentences"}
+
+The plate:
+position,kind,strength,reading
+1,reference,50,1.0659
+2,known,10,0.2474
+3,known,20,0.4512
+4,known,30,0.6332
+5,known,40,0.8491
+6,known,60,1.2713
+7,known,70,1.4792
+8,known,80,1.6274
+9,known,90,1.8379
+10,unknown,,0.3010
+11,unknown,,1.0855
+12,unknown,,0.5774
+13,unknown,,0.4820
+14,reference,50,1.0567
+15,unknown,,0.3341
+16,unknown,,0.6514
+17,unknown,,1.1391
+18,unknown,,0.5010
+19,unknown,,0.4965
+20,unknown,,0.3400
+21,unknown,,0.2088
+22,unknown,,1.1303
+23,unknown,,0.5406
+24,unknown,,0.2447
+25,unknown,,0.6629
+26,unknown,,0.3426
+27,unknown,,0.3418
+28,reference,50,1.0512
+29,unknown,,1.1256
+30,unknown,,0.7812
+31,unknown,,0.6216
+32,unknown,,0.7126
+33,unknown,,0.5557
+34,unknown,,0.2312
+35,unknown,,0.4013
+36,unknown,,0.4893
+37,unknown,,0.2755
+38,unknown,,0.7391
+39,unknown,,0.4161
+40,unknown,,0.2966
+41,unknown,,0.6638
+42,reference,50,1.0416
+43,unknown,,0.2832
+44,unknown,,0.7396
+45,unknown,,0.4591
+46,unknown,,0.5160
+47,unknown,,0.4059
+48,unknown,,0.4888
+49,unknown,,0.3102
+50,unknown,,0.2290
+51,unknown,,0.7038
+52,unknown,,0.3501
+53,unknown,,0.6537
+54,unknown,,0.3215
+55,unknown,,0.7639
+56,reference,50,1.0496
+57,unknown,,0.7076
+58,unknown,,0.6351
+59,unknown,,0.6308
+60,unknown,,0.5311
+61,unknown,,0.5966
+62,unknown,,0.2821
+63,unknown,,0.4775
+64,unknown,,0.6706
+65,unknown,,0.3222
+66,unknown,,0.7256
+67,unknown,,0.7037
+68,unknown,,0.4363
+69,reference,50,1.0461
+70,unknown,,0.4018
+71,unknown,,0.4528
+72,unknown,,0.4244
+73,unknown,,0.7809
+74,unknown,,0.4285
+75,unknown,,0.2282
+76,unknown,,0.2643
+77,unknown,,0.6106
+78,unknown,,0.7691
+79,unknown,,0.4880
+80,unknown,,0.4834
+81,unknown,,0.5179
+82,unknown,,0.6312
+83,reference,50,1.0444
+84,unknown,,0.3311
+85,unknown,,0.5515
+86,unknown,,0.5224
+87,unknown,,0.9666
+88,unknown,,0.3164
+89,unknown,,0.3068
+90,unknown,,0.4041
+91,unknown,,0.9827
+92,unknown,,0.3989
+93,unknown,,0.5477
+94,unknown,,0.9655
+95,unknown,,0.2698
+96,reference,50,1.0572
