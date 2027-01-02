@@ -1,0 +1,11 @@
+```json
+{
+  "1": [{"hour": "08", "bread": "Farm White", "qty": 16, "price": "3.60", "amount": "57.60"}],
+  "2": "cannot read",
+  "3": "cannot read",
+  "4": [
+    {"hour": "08", "bread": "Honey Spelt", "qty": 10, "price": "5.40", "amount": "54.00"},
+    {"hour": "08", "bread": "Seed Crown", "qty": 8, "price": "4.80", "amount": "38.40"}
+  ]
+}
+```

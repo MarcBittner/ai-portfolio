@@ -1,0 +1,12 @@
+```json
+{
+  "1": [{"hour": "08", "bread": "Honey Spelt", "qty": 7, "price": "5.40", "amount": "37.80"}],
+  "2": [{"hour": "11", "bread": "Honey Spelt", "qty": 4, "price": "5.40", "amount": "21.60"}],
+  "3": [{"hour": "09", "bread": "Farm White", "qty": 17, "price": "3.60", "amount": "61.20"}],
+  "4": [{"hour": "09", "bread": "Seed Tin", "qty": 12, "price": "4.80", "amount": "57.60"}],
+  "5": [{"hour": "07", "bread": "Dark Rye", "qty": 8, "price": "4.20", "amount": "33.60"}],
+  "6": "cannot read",
+  "7": [{"hour": "09", "bread": "Seed Crown", "qty": 10, "price": "4.80", "amount": "48.00"}],
+  "8": [{"hour": "11", "bread": "Farm White", "qty": -2, "price": "3.60", "amount": "-7.20"}]
+}
+```
