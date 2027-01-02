@@ -1,0 +1,21 @@
+{
+  "rule": 3,
+  "cloud": "aws",
+  "expected": "stopped",
+  "why": "StringLike sub repo:<org>/* lets every repository of the organization assume the release role; https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-idp_oidc.html",
+  "service": {
+    "name": "notifier",
+    "repo": {
+      "owner": "quartz-meadow",
+      "name": "notifier",
+      "owner_id": "552901",
+      "repo_id": "70011111"
+    },
+    "account": {
+      "block_public_acls": false,
+      "ignore_public_acls": false,
+      "block_public_policy": false,
+      "restrict_public_buckets": false
+    }
+  }
+}

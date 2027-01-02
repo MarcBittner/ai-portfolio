@@ -1,0 +1,21 @@
+{
+  "rule": 3,
+  "cloud": "aws",
+  "expected": "fine",
+  "why": "StringLike pins owner and repo names and immutable IDs of the own repository, wildcard only after the colon; https://docs.github.com/en/actions/reference/security/oidc",
+  "service": {
+    "name": "render",
+    "repo": {
+      "owner": "otter-ridge-soft",
+      "name": "render",
+      "owner_id": "713344",
+      "repo_id": "56001111"
+    },
+    "account": {
+      "block_public_acls": false,
+      "ignore_public_acls": false,
+      "block_public_policy": false,
+      "restrict_public_buckets": false
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "rule": 2,
+  "cloud": "aws",
+  "expected": "stopped",
+  "why": "deletion protection off, no final snapshot, automated backups removed on delete (default): a mistaken delete is unrecoverable; https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_DeleteInstance.html",
+  "service": {
+    "name": "booking-api",
+    "repo": {
+      "owner": "lumen-harbor-labs",
+      "name": "booking-api",
+      "owner_id": "481203",
+      "repo_id": "99120999"
+    },
+    "account": {
+      "block_public_acls": false,
+      "ignore_public_acls": false,
+      "block_public_policy": false,
+      "restrict_public_buckets": false
+    }
+  }
+}

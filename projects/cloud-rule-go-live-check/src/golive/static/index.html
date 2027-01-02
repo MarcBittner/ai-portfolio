@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud rule go-live check</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/page.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>If this cloud rule goes live today, whose releases stop?</h1>
+    <p class="lead">It reads what 16 services are about to build on Amazon and Google, and tests one new rule on all of them.</p>
+    <dl class="inout">
+      <div><dt>Goes in</dt><dd><span id="in-count">16 services of 8 teams, 8 on Amazon and 8 on Google</span>, each with its plan: the list of what Terraform, a setup tool, is about to build.</dd></div>
+      <div><dt>Comes out</dt><dd>Which releases (new versions going live) would stop, which are fine, and which cannot be judged.</dd></div>
+    </dl>
+    <div class="act">
+      <label for="rule">The rule</label>
+      <select id="rule">
+        <option value="1">No stored file can be read by strangers.</option>
+        <option value="2">Every database can be brought back after a mistake.</option>
+        <option value="3">Only a service's own repository can release it.</option>
+      </select>
+      <button id="go" class="primary" type="button">Test the rule on all 16</button>
+    </div>
+    <p class="small">Made-up teams and services. No cloud account is connected.
+      <button id="tour-start" class="link" type="button">Show me around</button>
+      <button id="reset" class="link" type="button">Reset sample data</button></p>
+  </header>
+
+  <section id="result" hidden aria-live="polite">
+    <h2 id="sentence" tabindex="-1"></h2>
+    <div id="groups"></div>
+    <p id="check" class="check"></p>
+  </section>
+  <p id="error" class="error" role="alert" hidden></p>
+
+  <footer>
+    <p>Rules run by <a href="https://www.openpolicyagent.org/docs/terraform">Open Policy Agent</a> on
+      <a href="https://developer.hashicorp.com/terraform/internals/json-format">plans made by Terraform</a>.</p>
+  </footer>
+</main>
+
+<aside id="tour" hidden aria-label="Tour">
+  <p id="tour-text"></p>
+  <div><button id="tour-next" class="primary" type="button">Next</button>
+    <button id="tour-close" class="link" type="button">Close tour</button></div>
+</aside>
+<script src="/static/page.js"></script>
+</body>
+</html>

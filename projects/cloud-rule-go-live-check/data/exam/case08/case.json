@@ -1,0 +1,16 @@
+{
+  "rule": 1,
+  "cloud": "google",
+  "expected": "unknown",
+  "why": "bucket is inherited and grants allAuthenticatedUsers; the effective organization policy is not recorded; https://docs.cloud.google.com/storage/docs/public-access-prevention",
+  "service": {
+    "name": "dataset-share",
+    "repo": {
+      "owner": "plover-analytics",
+      "name": "dataset-share",
+      "owner_id": "306677",
+      "repo_id": "44223311"
+    },
+    "account": null
+  }
+}

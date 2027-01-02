@@ -1,0 +1,21 @@
+{
+  "rule": 1,
+  "cloud": "aws",
+  "expected": "fine",
+  "why": "account-level block public access has all four settings on, and the most restrictive of account and bucket applies; https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html",
+  "service": {
+    "name": "form-intake",
+    "repo": {
+      "owner": "saltmarsh-digital",
+      "name": "form-intake",
+      "owner_id": "820455",
+      "repo_id": "33445566"
+    },
+    "account": {
+      "block_public_acls": true,
+      "ignore_public_acls": true,
+      "block_public_policy": true,
+      "restrict_public_buckets": true
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "rule": 3,
+  "cloud": "google",
+  "expected": "unknown",
+  "why": "the binding trusts a whole pool whose providers, mapping and condition are not in the plan; https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines",
+  "service": {
+    "name": "uploader",
+    "repo": {
+      "owner": "marlin-peak",
+      "name": "uploader",
+      "owner_id": "508899",
+      "repo_id": "66441111"
+    },
+    "account": {
+      "public_access_prevention_enforced": true
+    }
+  }
+}

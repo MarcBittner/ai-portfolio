@@ -1,0 +1,280 @@
+[
+ {
+  "id": "invoice-files",
+  "name": "Invoice files",
+  "team": "Billing",
+  "cloud": "aws",
+  "holds": "the invoices",
+  "repo": {
+   "owner": "sample-org",
+   "name": "invoice-files",
+   "owner_id": "48210377",
+   "repo_id": "911000101"
+  },
+  "account": {
+   "block_public_acls": false,
+   "ignore_public_acls": false,
+   "block_public_policy": false,
+   "restrict_public_buckets": false
+  }
+ },
+ {
+  "id": "statement-files",
+  "name": "Quarterly statements",
+  "team": "Reporting",
+  "cloud": "aws",
+  "holds": "the statements",
+  "repo": {
+   "owner": "sample-org",
+   "name": "statement-files",
+   "owner_id": "48210377",
+   "repo_id": "911000102"
+  },
+  "account": {
+   "block_public_acls": true,
+   "ignore_public_acls": true,
+   "block_public_policy": true,
+   "restrict_public_buckets": true
+  }
+ },
+ {
+  "id": "booking-database",
+  "name": "Booking database",
+  "team": "Booking",
+  "cloud": "aws",
+  "holds": "the bookings",
+  "repo": {
+   "owner": "sample-org",
+   "name": "booking-database",
+   "owner_id": "48210377",
+   "repo_id": "911000103"
+  },
+  "account": {
+   "block_public_acls": false,
+   "ignore_public_acls": false,
+   "block_public_policy": false,
+   "restrict_public_buckets": false
+  }
+ },
+ {
+  "id": "photo-upload",
+  "name": "Photo upload",
+  "team": "Photos",
+  "cloud": "aws",
+  "holds": "the uploaded photos",
+  "repo": {
+   "owner": "sample-org",
+   "name": "photo-upload",
+   "owner_id": "48210377",
+   "repo_id": "911000104"
+  },
+  "account": {
+   "block_public_acls": false,
+   "ignore_public_acls": false,
+   "block_public_policy": false,
+   "restrict_public_buckets": false
+  }
+ },
+ {
+  "id": "sign-in-records",
+  "name": "Sign-in records",
+  "team": "Accounts",
+  "cloud": "aws",
+  "holds": "the sign-in records",
+  "repo": {
+   "owner": "sample-org",
+   "name": "sign-in-records",
+   "owner_id": "48210377",
+   "repo_id": "911000105"
+  },
+  "account": {
+   "block_public_acls": false,
+   "ignore_public_acls": false,
+   "block_public_policy": false,
+   "restrict_public_buckets": false
+  }
+ },
+ {
+  "id": "search-exports",
+  "name": "Search exports",
+  "team": "Search",
+  "cloud": "aws",
+  "holds": "the search exports",
+  "repo": {
+   "owner": "sample-org",
+   "name": "search-exports",
+   "owner_id": "48210377",
+   "repo_id": "911000106"
+  },
+  "account": {
+   "block_public_acls": false,
+   "ignore_public_acls": false,
+   "block_public_policy": false,
+   "restrict_public_buckets": false
+  }
+ },
+ {
+  "id": "support-attachments",
+  "name": "Support attachments",
+  "team": "Support",
+  "cloud": "aws",
+  "holds": "the attachments",
+  "repo": {
+   "owner": "sample-org",
+   "name": "support-attachments",
+   "owner_id": "48210377",
+   "repo_id": "911000107"
+  },
+  "account": {
+   "block_public_acls": false,
+   "ignore_public_acls": false,
+   "block_public_policy": false,
+   "restrict_public_buckets": false
+  }
+ },
+ {
+  "id": "delivery-proofs",
+  "name": "Delivery proofs",
+  "team": "Deliveries",
+  "cloud": "aws",
+  "holds": "the delivery proofs",
+  "repo": {
+   "owner": "sample-org",
+   "name": "delivery-proofs",
+   "owner_id": "48210377",
+   "repo_id": "911000108"
+  },
+  "account": {
+   "block_public_acls": false,
+   "ignore_public_acls": false,
+   "block_public_policy": false,
+   "restrict_public_buckets": false
+  }
+ },
+ {
+  "id": "receipt-archive",
+  "name": "Receipt archive",
+  "team": "Billing",
+  "cloud": "google",
+  "holds": "the receipts",
+  "repo": {
+   "owner": "sample-org",
+   "name": "receipt-archive",
+   "owner_id": "48210377",
+   "repo_id": "911000109"
+  },
+  "account": {
+   "public_access_prevention_enforced": false
+  }
+ },
+ {
+  "id": "booking-calendar",
+  "name": "Booking calendar",
+  "team": "Booking",
+  "cloud": "google",
+  "holds": "the calendar files",
+  "repo": {
+   "owner": "sample-org",
+   "name": "booking-calendar",
+   "owner_id": "48210377",
+   "repo_id": "911000110"
+  },
+  "account": {
+   "public_access_prevention_enforced": true
+  }
+ },
+ {
+  "id": "photo-thumbnails",
+  "name": "Photo thumbnails",
+  "team": "Photos",
+  "cloud": "google",
+  "holds": "the thumbnails",
+  "repo": {
+   "owner": "sample-org",
+   "name": "photo-thumbnails",
+   "owner_id": "48210377",
+   "repo_id": "911000111"
+  },
+  "account": {
+   "public_access_prevention_enforced": false
+  }
+ },
+ {
+  "id": "customer-profiles",
+  "name": "Customer profiles",
+  "team": "Accounts",
+  "cloud": "google",
+  "holds": "the profiles",
+  "repo": {
+   "owner": "sample-org",
+   "name": "customer-profiles",
+   "owner_id": "48210377",
+   "repo_id": "911000112"
+  },
+  "account": {
+   "public_access_prevention_enforced": false
+  }
+ },
+ {
+  "id": "search-suggestions",
+  "name": "Search suggestions",
+  "team": "Search",
+  "cloud": "google",
+  "holds": "the suggestion files",
+  "repo": {
+   "owner": "sample-org",
+   "name": "search-suggestions",
+   "owner_id": "48210377",
+   "repo_id": "911000113"
+  },
+  "account": null
+ },
+ {
+  "id": "help-images",
+  "name": "Help centre images",
+  "team": "Support",
+  "cloud": "google",
+  "holds": "the help images",
+  "repo": {
+   "owner": "sample-org",
+   "name": "help-images",
+   "owner_id": "48210377",
+   "repo_id": "911000114"
+  },
+  "account": {
+   "public_access_prevention_enforced": false
+  }
+ },
+ {
+  "id": "route-planner",
+  "name": "Route planner",
+  "team": "Deliveries",
+  "cloud": "google",
+  "holds": "the routes",
+  "repo": {
+   "owner": "sample-org",
+   "name": "route-planner",
+   "owner_id": "48210377",
+   "repo_id": "911000115"
+  },
+  "account": {
+   "public_access_prevention_enforced": false
+  }
+ },
+ {
+  "id": "weekly-reports",
+  "name": "Weekly reports",
+  "team": "Reporting",
+  "cloud": "google",
+  "holds": "the reports",
+  "repo": {
+   "owner": "sample-org",
+   "name": "weekly-reports",
+   "owner_id": "48210377",
+   "repo_id": "911000116"
+  },
+  "account": {
+   "public_access_prevention_enforced": false
+  }
+ }
+]

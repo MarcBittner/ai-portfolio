@@ -1,0 +1,21 @@
+{
+  "rule": 2,
+  "cloud": "aws",
+  "expected": "fine",
+  "why": "no deletion protection, but 7 days of backups that are retained on delete plus a final snapshot; https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_DeleteInstance.html",
+  "service": {
+    "name": "crm-sync",
+    "repo": {
+      "owner": "otter-ridge-soft",
+      "name": "crm-sync",
+      "owner_id": "713344",
+      "repo_id": "56009999"
+    },
+    "account": {
+      "block_public_acls": false,
+      "ignore_public_acls": false,
+      "block_public_policy": false,
+      "restrict_public_buckets": false
+    }
+  }
+}

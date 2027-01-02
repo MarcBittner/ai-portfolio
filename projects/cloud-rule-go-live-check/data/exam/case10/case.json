@@ -1,0 +1,16 @@
+{
+  "rule": 1,
+  "cloud": "google",
+  "expected": "fine",
+  "why": "the only bucket granted to allUsers enforces public access prevention itself, the other grants only named principals; https://docs.cloud.google.com/storage/docs/public-access-prevention",
+  "service": {
+    "name": "invoice-vault",
+    "repo": {
+      "owner": "marlin-peak",
+      "name": "invoice-vault",
+      "owner_id": "508899",
+      "repo_id": "66445533"
+    },
+    "account": null
+  }
+}

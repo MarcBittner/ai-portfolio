@@ -1,0 +1,16 @@
+{
+  "rule": 1,
+  "cloud": "aws",
+  "expected": "unknown",
+  "why": "bucket allows a public policy; whether the account restricts public buckets is not recorded; https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html",
+  "service": {
+    "name": "status-page",
+    "repo": {
+      "owner": "otter-ridge-soft",
+      "name": "status-page",
+      "owner_id": "713344",
+      "repo_id": "56001299"
+    },
+    "account": null
+  }
+}

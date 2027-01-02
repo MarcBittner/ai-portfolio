@@ -1,0 +1,21 @@
+{
+  "rule": 2,
+  "cloud": "aws",
+  "expected": "stopped",
+  "why": "backup_retention_period 0 disables automated backups and point-in-time recovery; deletion protection does not undo bad writes; https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.BackupRetention.html",
+  "service": {
+    "name": "ledger",
+    "repo": {
+      "owner": "quartz-meadow",
+      "name": "ledger",
+      "owner_id": "552901",
+      "repo_id": "70019999"
+    },
+    "account": {
+      "block_public_acls": false,
+      "ignore_public_acls": false,
+      "block_public_policy": false,
+      "restrict_public_buckets": false
+    }
+  }
+}

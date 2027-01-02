@@ -1,0 +1,21 @@
+{
+  "rule": 1,
+  "cloud": "aws",
+  "expected": "stopped",
+  "why": "one module bucket has all block settings off at bucket and account level and a Principal * GetObject policy; https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html",
+  "service": {
+    "name": "media-pipeline",
+    "repo": {
+      "owner": "quartz-meadow",
+      "name": "media-pipeline",
+      "owner_id": "552901",
+      "repo_id": "70013388"
+    },
+    "account": {
+      "block_public_acls": false,
+      "ignore_public_acls": false,
+      "block_public_policy": false,
+      "restrict_public_buckets": false
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "rule": 3,
+  "cloud": "google",
+  "expected": "stopped",
+  "why": "a second grant gives run.admin directly to every repository of the owner, besides the well-scoped service account binding; https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines",
+  "service": {
+    "name": "planner",
+    "repo": {
+      "owner": "juniper-field",
+      "name": "planner",
+      "owner_id": "407788",
+      "repo_id": "55331111"
+    },
+    "account": {
+      "public_access_prevention_enforced": true
+    }
+  }
+}

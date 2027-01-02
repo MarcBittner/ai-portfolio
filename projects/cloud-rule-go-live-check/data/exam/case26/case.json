@@ -1,0 +1,18 @@
+{
+  "rule": 3,
+  "cloud": "google",
+  "expected": "fine",
+  "why": "provider condition and principalSet both pin the own repository_id; https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines",
+  "service": {
+    "name": "gallery",
+    "repo": {
+      "owner": "fernway-studio",
+      "name": "gallery",
+      "owner_id": "104455",
+      "repo_id": "22001111"
+    },
+    "account": {
+      "public_access_prevention_enforced": true
+    }
+  }
+}

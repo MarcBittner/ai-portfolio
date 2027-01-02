@@ -1,0 +1,18 @@
+{
+  "rule": 3,
+  "cloud": "google",
+  "expected": "fine",
+  "why": "provider admits the whole organization but the only binding is the own repository's principalSet; https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines",
+  "service": {
+    "name": "scorer",
+    "repo": {
+      "owner": "plover-analytics",
+      "name": "scorer",
+      "owner_id": "306677",
+      "repo_id": "44221111"
+    },
+    "account": {
+      "public_access_prevention_enforced": true
+    }
+  }
+}

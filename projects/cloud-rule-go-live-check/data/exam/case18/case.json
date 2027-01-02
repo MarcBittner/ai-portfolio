@@ -1,0 +1,18 @@
+{
+  "rule": 2,
+  "cloud": "google",
+  "expected": "stopped",
+  "why": "instance can be deleted and its backups go with it (not retained, no final backup); https://docs.cloud.google.com/sql/docs/postgres/backup-recovery/backups and provider doc sql_database_instance",
+  "service": {
+    "name": "quiz-app",
+    "repo": {
+      "owner": "plover-analytics",
+      "name": "quiz-app",
+      "owner_id": "306677",
+      "repo_id": "44229999"
+    },
+    "account": {
+      "public_access_prevention_enforced": false
+    }
+  }
+}

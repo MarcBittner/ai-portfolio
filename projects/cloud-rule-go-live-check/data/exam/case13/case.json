@@ -1,0 +1,21 @@
+{
+  "rule": 2,
+  "cloud": "aws",
+  "expected": "fine",
+  "why": "Aurora keeps 1 day of backups by default and is deletion protected; DynamoDB table has PITR and deletion protection; provider docs rds_cluster, dynamodb_table ; https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Managing.Backups.html",
+  "service": {
+    "name": "orders",
+    "repo": {
+      "owner": "birchline-works",
+      "name": "orders",
+      "owner_id": "660018",
+      "repo_id": "81239999"
+    },
+    "account": {
+      "block_public_acls": false,
+      "ignore_public_acls": false,
+      "block_public_policy": false,
+      "restrict_public_buckets": false
+    }
+  }
+}

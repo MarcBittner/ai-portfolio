@@ -1,0 +1,18 @@
+{
+  "rule": 1,
+  "cloud": "google",
+  "expected": "stopped",
+  "why": "fine-grained bucket gives new objects a default ACL with allUsers READER and nothing enforces prevention; https://docs.cloud.google.com/storage/docs/public-access-prevention",
+  "service": {
+    "name": "map-tiles",
+    "repo": {
+      "owner": "juniper-field",
+      "name": "map-tiles",
+      "owner_id": "407788",
+      "repo_id": "55334422"
+    },
+    "account": {
+      "public_access_prevention_enforced": false
+    }
+  }
+}
