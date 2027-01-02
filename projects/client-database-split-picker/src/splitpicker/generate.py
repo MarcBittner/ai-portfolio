@@ -20,14 +20,14 @@ MISSING = 269  # this snapshot was never taken
 # name, hours behind UTC, busiest hour (Eastern), width in hours, quiet processors, extra at the peak,
 # data stored GB, data in daily use GiB, billion reads, billion writes, hour of the nightly reads
 MAIN = [
-    ("Northfield", -5, 20, 4.5, 2.6, 6.6, 2100, 62, 3.0, 0.50, None),
-    ("Lakeside", -5, 9, 2.5, 1.0, 8.0, 1300, 70, 19.5, 0.30, 2),
-    ("Redstone", -5, 9, 2.5, 0.5, 3.06, 620, 18, 1.1, 0.15, None),
-    ("Bluewater", -6, 10, 2.5, 0.45, 2.95, 520, 17, 1.0, 0.14, None),
-    ("Pinecrest", -5, 9, 3.0, 0.45, 2.68, 480, 16, 0.9, 0.12, None),
-    ("Greyfield", -6, 10, 2.5, 0.4, 2.74, 430, 15, 0.9, 0.11, None),
-    ("Foxglove", -7, 11, 2.5, 0.35, 2.36, 380, 13, 0.7, 0.10, None),
-    ("Amberly", -8, 12, 2.5, 0.35, 2.36, 340, 12, 0.7, 0.09, None),
+    ("Northfield", -5, 20, 4.5, 2.6, 6.6, 2100, 40, 3.0, 0.50, None),
+    ("Lakeside", -5, 9, 2.5, 1.0, 6.6, 1300, 90, 19.5, 0.30, 2),
+    ("Redstone", -5, 9, 2.5, 0.5, 2.69, 620, 24, 1.1, 0.15, None),
+    ("Bluewater", -6, 10, 2.5, 0.45, 2.6, 520, 22, 1.0, 0.14, None),
+    ("Pinecrest", -5, 9, 3.0, 0.45, 2.36, 480, 20, 0.9, 0.12, None),
+    ("Greyfield", -6, 10, 2.5, 0.4, 2.41, 430, 19, 0.9, 0.11, None),
+    ("Foxglove", -7, 11, 2.5, 0.35, 2.08, 380, 17, 0.7, 0.10, None),
+    ("Amberly", -8, 12, 2.5, 0.35, 2.08, 340, 16, 0.7, 0.09, None),
 ]
 EVEN = [
     (name, zone, 9 + (i % 2), 3.0, 0.25, 0.80 + 0.03 * i, 260 + 20 * i, 8 + i % 3, 0.30, 0.06, None)

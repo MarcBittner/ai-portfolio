@@ -5,56 +5,56 @@
    "name": "Northfield",
    "hours_from_utc": -5,
    "stored_gb": 2100,
-   "memory_gib": 62
+   "memory_gib": 40
   },
   {
    "slug": "lakeside",
    "name": "Lakeside",
    "hours_from_utc": -5,
    "stored_gb": 1300,
-   "memory_gib": 70
+   "memory_gib": 90
   },
   {
    "slug": "redstone",
    "name": "Redstone",
    "hours_from_utc": -5,
    "stored_gb": 620,
-   "memory_gib": 18
+   "memory_gib": 24
   },
   {
    "slug": "bluewater",
    "name": "Bluewater",
    "hours_from_utc": -6,
    "stored_gb": 520,
-   "memory_gib": 17
+   "memory_gib": 22
   },
   {
    "slug": "pinecrest",
    "name": "Pinecrest",
    "hours_from_utc": -5,
    "stored_gb": 480,
-   "memory_gib": 16
+   "memory_gib": 20
   },
   {
    "slug": "greyfield",
    "name": "Greyfield",
    "hours_from_utc": -6,
    "stored_gb": 430,
-   "memory_gib": 15
+   "memory_gib": 19
   },
   {
    "slug": "foxglove",
    "name": "Foxglove",
    "hours_from_utc": -7,
    "stored_gb": 380,
-   "memory_gib": 13
+   "memory_gib": 17
   },
   {
    "slug": "amberly",
    "name": "Amberly",
    "hours_from_utc": -8,
    "stored_gb": 340,
-   "memory_gib": 12
+   "memory_gib": 16
   }
  ],
  "shared_data_gb": 720,

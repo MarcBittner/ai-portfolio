@@ -245,15 +245,14 @@ class Planner:
             direction = "less" if leaving else "more"
             return f"The shared database is billed for what it uses, so it pays for {direction} each hour{tail}."
         if a.size == b.size:
+            # Name the limit that holds the size up: the busiest hour, or else the data in daily use.
+            by_peak = smallest_size(b.peak, 0)["name"] == b.size
+            when = f"at {self.peak_words(b)}" if by_peak else "to hold its data in daily use"
             if changed_plan:
-                return (f"The shared database keeps the same size for its busiest hour at {self.peak_words(b)}, "
-                        f"but changes to {cheaper_plan}.")
-            when = self.peak_words(b)
+                return f"The shared database still needs the same size {when}, but changes to {cheaper_plan}."
             if leaving:
-                return (f"The shared database still needs the same size at {when}, "
-                        "so nothing is saved on its servers.")
-            return (f"The shared database has room for {name} at {when} without a larger size, "
-                    "so its servers cost the same.")
+                return f"The shared database still needs the same size {when}, so nothing is saved on its servers."
+            return f"The shared database takes {name} back without a larger size, so its servers cost the same."
         if b.processors < a.processors or b.gib < a.gib:
             return (f"The shared database drops to a smaller server: {b.processors} processors instead of "
                     f"{a.processors}{tail}.")

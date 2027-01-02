@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which client should get its own database first?</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#16202a;--soft:#52606d;--line:#d9dee4;--bg:#f6f7f9;--card:#fff;--go:#0b5fa5;--own:#e8f1fb;--bad:#a0341c;--good:#17663a}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:860px;margin:0 auto;padding:12px 14px 40px}
+h1{font-size:1.45rem;line-height:1.2;margin:2px 0 6px}
+h2{font-size:1.05rem;margin:22px 0 6px}
+p{margin:0 0 6px}
+small,.soft{color:var(--soft);font-size:.82rem}
+#top{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+#headline{font-size:1.15rem;font-weight:700}
+#second{color:var(--bad);font-weight:600}
+.billrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+#total{font-size:1.5rem;font-weight:700}
+button,.button{font:inherit;cursor:pointer}
+#find,.button{background:var(--go);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:600;text-decoration:none;display:inline-block}
+.link{background:none;border:0;padding:0;color:var(--go);text-decoration:underline}
+a{color:var(--go)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:0 8px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:3px 10px;margin:3px 0;min-height:42px;color:inherit}
+.answered .row,.answered .heads{grid-template-columns:minmax(0,1fr) 60px 80px 92px}
+.row.own{background:var(--own);border-color:var(--go)}
+.name{font-weight:600;overflow-wrap:anywhere}
+.place{display:block;font-size:.75rem;color:var(--soft)}
+.own .place{color:var(--go);font-weight:600}
+.row svg{display:block;width:100%;height:24px}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.heads{display:grid;gap:0 8px;padding:0 11px;font-size:.72rem;color:var(--soft);align-items:end}
+.heads span:nth-child(n+3){text-align:right}
+.rises{color:var(--bad)}
+.falls{color:var(--good);font-weight:600}
+.num small{display:block;font-size:.68rem;line-height:1.1}
+.box{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--card)}
+td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+td:last-child,th:last-child{text-align:right;white-space:nowrap}
+details{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+summary{cursor:pointer;font-weight:600}
+li{margin-bottom:5px;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Which client should get its own database first?</h1>
+<p>Eight clients share one database. This prices every way to split them and names the move that saves most.</p>
+<p class="soft">Goes in: a month of measured use and the public price list. Comes out: who to move, and the new monthly bill.
+A made-up shift-booking service: clients, loads and bills are invented, unit prices are real.</p>
+
+<section id="top" aria-live="polite">
+  <p id="headline" hidden></p>
+  <p id="second" hidden></p>
+  <div class="billrow">
+    <div><span class="soft" id="billname">Today's bill</span><br><span id="total">…</span> <span class="soft">a month</span></div>
+    <button id="find" type="button" disabled>Find the cheapest split</button>
+  </div>
+  <p id="why" hidden></p>
+  <p><button id="back" type="button" class="link" hidden>Back to the cheapest split</button></p>
+</section>
+
+<section id="list">
+  <div class="heads" id="heads" hidden><span>Tap a client to move it</span><span>Busy by hour</span><span>Share of today's bill</span><span>Off the bill if only it moves</span></div>
+  <div id="rows"></div>
+  <p class="soft">Each curve is one average day, midnight to midnight, US Eastern time.</p>
+</section>
+
+<section id="after" hidden>
+  <p id="count"></p>
+  <p id="trials"></p>
+  <ul id="notes" class="soft"></ul>
+  <p><a class="button" id="download" download>Download the one-page proposal</a></p>
+</section>
+<p><button id="other" type="button" class="link" hidden></button></p>
+
+<section id="bill" hidden>
+  <h2>The bill, line by line</h2>
+  <div class="box"><table id="lines"></table></div>
+  <p id="onetime"></p>
+  <p id="storage" class="soft"></p>
+</section>
+
+<details>
+  <summary>How this is worked out</summary>
+  <ul>
+    <li><b>Sizes come in steps,</b> each twice the one before. The size follows the busiest hour of the clients that share a server, added up hour by hour, not each one's own busiest hour added together.</li>
+    <li><b>Four ways per database, the cheapest allowed wins:</b> a fixed size or Aurora serverless, each with the Standard or the I/O-Optimized storage plan.</li>
+    <li><b>This made-up firm's own rules:</b> two servers for each database; the busiest hour stays under 60 percent of the processors; the data in daily use fits into 75 percent of the memory.</li>
+    <li><b>Our assumption:</b> one serverless capacity unit is about 2 GiB of memory; for processors we count 4 units as 1 processor, as on a fixed server of the same memory.</li>
+    <li><b>Invented:</b> each further database costs $250 a month of work: updates, watching, the restore test.</li>
+    <li><b>Whose use is it?</b> Shares come from hourly statement counters, one database user per client. Time in statements is not processor time, so the total per hour comes from the server's processor load. A shared nightly job belongs to nobody and stays in the shared database. One missing hour is spread over two and never counts as a peak. A counter reset is read as a reset.</li>
+    <li><b>One-time sum:</b> one month with both databases side by side, a three-day copy for the trial, and the old rows kept 14 days. A split that does not earn this back within 12 months is not proposed.</li>
+    <li id="fleet"></li>
+    <li><b>Left out:</b> backup storage, traffic, tax, and contracts for one or three years, which lower the fixed sizes and can change the answer. No AWS account is connected. Nothing is changed anywhere.</li>
+    <li><b>Sources:</b>
+      <a href="https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/us-east-1/index.csv">AWS price file</a> (published 2026-12-18, US East, N. Virginia; large file),
+      <a href="https://aws.amazon.com/rds/aurora/pricing/">Aurora pricing</a>,
+      <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Overview.StorageReliability.html">storage plans</a>,
+      <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Managing.Performance.html">deleted rows and storage</a>,
+      <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2.setting-capacity.html">serverless sizes</a>,
+      <a href="https://docs.aws.amazon.com/wellarchitected/latest/saas-lens/silo-pool-and-bridge-models.html">shared and separate resources</a>,
+      <a href="https://www.postgresql.org/docs/current/pgstatstatements.html">statement counters</a>.</li>
+  </ul>
+</details>
+<noscript><p>This page needs JavaScript.</p></noscript>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let set = "main", view = null, best = null, moved = [], ask = 0;
+
+const dollars = n => "$" + Math.abs(n).toLocaleString("en-US");
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+async function get(path) {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error(response.status);
+  return response.json();
+}
+function failed() {
+  const why = $("why");
+  why.textContent = "The server did not answer. Reload the page to start again.";
+  why.hidden = false;
+}
+
+function curve(client) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 69 24");
+  svg.setAttribute("preserveAspectRatio", "none");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", client.name + ": busiest around " + client.busiest + " US Eastern on an average day");
+  const line = document.createElementNS(ns, "polyline");
+  line.setAttribute("points", client.curve.map((v, h) => (h * 3) + "," + (23 - 22 * v / view.curve_top).toFixed(1)).join(" "));
+  line.setAttribute("fill", "none");
+  line.setAttribute("stroke", "#0b5fa5");
+  line.setAttribute("stroke-width", "1.6");
+  svg.append(line);
+  return svg;
+}
+
+function rows() {
+  const answered = best !== null;
+  $("list").classList.toggle("answered", answered);
+  $("heads").hidden = !answered;
+  const focused = document.activeElement && document.activeElement.dataset.slug;
+  $("rows").replaceChildren(...view.clients.map(client => {
+    const own = moved.includes(client.slug);
+    const row = el("button", "row" + (own ? " own" : ""));
+    row.type = "button";
+    row.dataset.slug = client.slug;
+    row.setAttribute("aria-pressed", String(own));
+    const who = el("span");
+    who.append(el("span", "name", client.name), el("span", "place", own ? "own database" : "shared"));
+    row.append(who, curve(client));
+    if (answered) {
+      row.append(el("span", "num", dollars(client.share)));
+      const rises = client.leaves < 0;
+      const leaves = el("span", "num " + (rises ? "rises" : "falls"), dollars(client.leaves));
+      if (rises) leaves.prepend(el("small", "", "bill rises"));
+      row.append(leaves);
+    }
+    row.addEventListener("click", () => tap(client.slug));
+    return row;
+  }));
+  if (answered) {
+    const job = el("div", "row");
+    const who = el("span");
+    who.append(el("span", "name", "Nightly job"), el("span", "place", "nobody's: stays shared"));
+    job.append(who, el("span"), el("span", "num", dollars(view.nobody_share)), el("span"));
+    $("rows").append(job);
+  }
+  if (focused) $("rows").querySelector('[data-slug="' + focused + '"]').focus();
+}
+
+function bill(money) {
+  $("total").textContent = dollars(money.total);
+  $("billname").textContent = money.moved.length ? "Bill with this split" : "Today's bill";
+  const table = $("lines");
+  table.replaceChildren();
+  for (const line of money.lines) {
+    const row = table.insertRow();
+    const what = row.insertCell();
+    what.textContent = line.what;
+    if (line.detail) what.append(el("br"), el("small", "", line.detail));
+    row.insertCell().textContent = dollars(line.amount);
+  }
+  const sum = table.insertRow();
+  sum.append(el("th", "", "Total a month"), el("th", "", dollars(money.total)));
+  let text = "";
+  if (money.moved.length) {
+    text = "One-time sum " + dollars(money.one_time) + ": the first month costs " + dollars(money.first_month) +
+      ", more than today. " + (money.weeks === null ? "This split never earns it back." :
+      "It is earned back after " + money.weeks + (money.weeks === 1 ? " week." : " weeks."));
+  }
+  $("onetime").textContent = text;
+  $("storage").textContent = money.storage_note;
+  $("bill").hidden = false;
+}
+
+async function show(clients, tapped) {
+  const mine = ++ask;
+  const money = await get("/api/split?set=" + set + "&moved=" + clients.join(",") + (tapped ? "&tap=" + tapped : ""));
+  if (mine !== ask) return;
+  moved = money.moved;
+  bill(money);
+  $("why").textContent = money.sentence;
+  $("why").hidden = !money.sentence;
+  $("back").hidden = !best || moved.join() === best.join();
+  rows();
+}
+
+let wanted = [];
+function tap(slug) {
+  wanted = wanted.includes(slug) ? wanted.filter(s => s !== slug) : [...wanted, slug].sort();
+  show(wanted, slug).catch(failed);
+}
+
+async function find() {
+  $("find").disabled = true;
+  try {
+    const mine = set;
+    const answer = await get("/api/answer?set=" + mine);
+    if (mine !== set) return;
+    best = answer.best;
+    wanted = [...best];
+    $("headline").textContent = answer.headline;
+    $("second").textContent = answer.second;
+    $("headline").hidden = false;
+    $("second").hidden = !answer.second;
+    $("count").textContent = answer.count;
+    $("trials").textContent = answer.trials;
+    $("notes").replaceChildren(...answer.trial_notes.map(n => el("li", "", n)));
+    $("download").href = "/api/proposal.html?set=" + mine;
+    $("find").hidden = true;
+    $("after").hidden = false;
+    await show(wanted, null);
+    $("other").hidden = false;
+  } catch (error) {
+    $("find").disabled = false;
+    failed();
+  }
+}
+
+async function load(next) {
+  set = next;
+  best = null;
+  moved = [];
+  wanted = [];
+  ask++;
+  for (const id of ["headline", "second", "why", "back", "after", "bill", "other"]) $(id).hidden = true;
+  $("find").hidden = false;
+  $("find").disabled = true;
+  view = await get("/api/view?set=" + set);
+  $("total").textContent = dollars(view.today);
+  $("billname").textContent = "Today's bill";
+  rows();
+  const f = view.fleet;
+  $("fleet").replaceChildren(el("b", "", "Is moving the largest client a good rule?"), " We also priced " + f.platforms +
+    " platforms that we made up from a fixed seed. Moving the largest client alone lowered the bill in " +
+    f.largest_alone_lowers_the_bill + ". The best answer was to move nobody in " + f.best_is_nobody +
+    ". A database for every client was the dearest of the three in " + f.own_database_each_is_dearest_of_three +
+    ". This shows the rule is weak under these prices, not how often it fails in real firms.");
+  $("other").textContent = set === "main" ? "See a platform where the answer is: nobody" : "Back to the first set of clients";
+  $("find").disabled = false;
+}
+
+$("find").addEventListener("click", find);
+$("back").addEventListener("click", () => { wanted = [...best]; show(wanted, null).catch(failed); });
+$("other").addEventListener("click", async () => {
+  try {
+    await load(set === "main" ? "even" : "main");
+    if (set === "even") await find();
+    window.scrollTo(0, 0);
+  } catch (error) { failed(); }
+});
+load("main").catch(failed);
+</script>
+</body>
+</html>
