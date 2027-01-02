@@ -29,15 +29,15 @@ Made-up device and labels. The photos are drawn and distorted by a program; no c
 
 It reads what each label says, measures how well it is printed, and sends anything it cannot tell (no straight view, glare, unreadable code) to a person. Of the 240, 60 are bad (ten each of six faults), far more than on a real line. 60 of the 180 good ones are odd but good.
 
-| Setting | Bad let through | Good sent to a person | True miss rate could be up to |
+| Setting | Bad let through | Good sent to a person | The page says up to |
 |---|---|---|---|
-| Loose | 28 of 60 | 0 of 180 | 58 percent |
-| Middle | 13 of 60 | 8 of 180 | 33 percent |
-| Strict | 9 of 60 | 24 of 180 | 25 percent |
+| Loose | 28 of 60 | 0 of 180 | 59 in 100 |
+| Middle | 13 of 60 | 8 of 180 | 1 in 3 |
+| Strict | 9 of 60 | 24 of 180 | 1 in 4 |
 
 These are poor figures for a release check, and they stay. Wrong codes and old artwork are held at every setting. What gets through is faint damage, such as a partly filled character or a pale band.
 
-The last column is the exact binomial bound, one-sided 95 percent. Even none missed in 60 would allow 4.9 percent. Labels of one roll share faults, so the true range is wider.
+The last column is the share of bad labels that could truly slip through: the exact binomial bound, one-sided 95 percent. Even none missed in 60 would allow 4.9 percent. Labels of one roll share faults, so the true range is wider.
 
 ## Why it is built this way
 

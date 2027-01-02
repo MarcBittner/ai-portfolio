@@ -74,6 +74,7 @@ function label() {
   $("switch").textContent = held ? "See what got through (" + data.missed.length + ")" : "Back to the held labels";
   $("switch").disabled = held && !data.missed.length;
   $("reason").textContent = item ? item.reason : "No bad label got through at this setting.";
+  $("box-tag").textContent = held ? "Look here" : "Closest call";
   $("position").textContent = item ? (at + 1) + " of " + items.length + (held ? ", worst first" : "") : "";
   $("previous").disabled = at <= 0;
   $("next").disabled = at >= items.length - 1;
