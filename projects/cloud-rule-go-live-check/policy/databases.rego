@@ -4,6 +4,10 @@ package golive
 
 days_needed := 7
 
+day_count(1) := "1 day"
+
+day_count(n) := sprintf("%v days", [n]) if n != 1
+
 unread_findings(s) := {f |
 	some c in changes(s)
 	c.type in unread_databases
@@ -41,7 +45,7 @@ rds_findings(s, c) := short_findings(s, c) | gone_findings(s, c)
 short_findings(s, c) := {{
 	"state": "bad", "order": 1, "address": c.address, "attribute": "backup_retention_period",
 	"value": sprintf("%v", [object.get(c.change.after, "backup_retention_period", 0)]),
-	"reason": sprintf("Only %v day(s) of backups are kept, so an older mistake in %s stays.", [object.get(c.change.after, "backup_retention_period", 0), s.holds]),
+	"reason": sprintf("Only %s of backups are kept, so an older mistake in %s stays.", [day_count(object.get(c.change.after, "backup_retention_period", 0)), s.holds]),
 	"way_out": "Set backup_retention_period to 7 or more.",
 }} if {
 	retention(c) == "no"

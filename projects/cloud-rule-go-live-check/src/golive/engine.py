@@ -35,6 +35,21 @@ def answers():
     return {(a["service"], a["rule"]): a["expected"] for a in json.loads((ROOT / "data" / "answers.json").read_text())}
 
 
+@lru_cache(maxsize=1)
+def exam():
+    """Cases somebody else wrote: a plan, a record and the answer they expect."""
+    cases = []
+    for folder in sorted((ROOT / "data" / "exam").glob("case*")):
+        about = json.loads((folder / "case.json").read_text())
+        service = about["service"]
+        cases.append({
+            "id": folder.name, "rule": about["rule"], "cloud": about["cloud"], "expected": about["expected"],
+            "why": about["why"], "holds": "the files" if about["rule"] == 1 else "the data",
+            "repo": service["repo"], "account": service["account"], "plan": read_plan(folder / "plan.json"),
+        })
+    return cases
+
+
 def opa():
     found = shutil.which(os.environ.get("OPA", "opa"))
     if not found:

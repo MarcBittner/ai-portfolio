@@ -1,0 +1,37 @@
+# A reusable GitHub Actions workflow that a team could call on its own plan. Shown as a document:
+# it is not installed anywhere and has not been run.
+#
+# In a team's repository, one job:
+#   rule-check:
+#     uses: <this repository>/.github/workflows/rule-check.yml@main
+#     with: {rule: 1, cloud: aws, plan: plan.json, record: record.json}
+name: rule-check
+on:
+  workflow_call:
+    inputs:
+      rule: {type: number, required: true}
+      cloud: {type: string, required: true}
+      plan: {type: string, required: true, description: "terraform show -json output"}
+      record: {type: string, required: true, description: "holds, repo and account of the service"}
+      binding: {type: boolean, default: false, description: "false: advise only"}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {repository: "<this repository>", path: rules}
+      - run: sh rules/projects/cloud-rule-go-live-check/get-opa.sh "$RUNNER_TEMP/opa"
+      - env:
+          RULE: ${{ inputs.rule }}
+          CLOUD: ${{ inputs.cloud }}
+          PLAN: ${{ inputs.plan }}
+          RECORD: ${{ inputs.record }}
+          BINDING: ${{ inputs.binding }}
+        run: |
+          jq -n --argjson rule "$RULE" --arg cloud "$CLOUD" --slurpfile plan "$PLAN" --slurpfile record "$RECORD" \
+            '{rule: $rule, services: [$record[0] + {id: "this", cloud: $cloud, plan: $plan[0]}]}' > input.json
+          "$RUNNER_TEMP/opa/opa" eval --format raw --data rules/projects/cloud-rule-go-live-check/policy \
+            --ignore '*_test.rego' --input input.json data.golive.results.this > result.json
+          cat result.json
+          if [ "$BINDING" = true ]; then jq -e '.verdict == "fine"' result.json; fi

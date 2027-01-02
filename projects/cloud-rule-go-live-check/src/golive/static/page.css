@@ -1,0 +1,56 @@
+:root {
+  --ink: #17202a; --soft: #55616e; --line: #d8dee5; --paper: #fbfaf7; --card: #fff;
+  --stop: #a3241d; --fine: #1d6a3a; --open: #8a5300; --accent: #1f4e96;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 16px 16px 150px; }
+h1 { font-size: clamp(1.45rem, 4.2vw, 2.3rem); line-height: 1.15; margin: 4px 0 8px; letter-spacing: -0.01em; }
+.lead { margin: 0 0 8px; font-size: 1.05rem; }
+.inout { margin: 0 0 10px; }
+.inout div { display: flex; gap: 10px; margin-top: 4px; }
+.inout dt { flex: 0 0 5.6em; font-weight: 700; }
+.inout dd { margin: 0; color: var(--soft); }
+.act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.act label { font-weight: 700; }
+select { font: inherit; padding: 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); max-width: 100%; color: var(--ink); }
+button { font: inherit; cursor: pointer; color: var(--ink); }
+.primary { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font-weight: 700; }
+.primary:disabled { opacity: .6; cursor: progress; }
+.link { background: none; border: 0; padding: 4px; color: var(--accent); text-decoration: underline; }
+.small { font-size: .88rem; color: var(--soft); margin: 10px 0 0; }
+#sentence { font-size: clamp(1.6rem, 5vw, 2.6rem); line-height: 1.15; margin: 26px 0 18px; scroll-margin-top: 12px; }
+h3 { font-size: 1.05rem; margin: 22px 0 6px; }
+.stopped { --tone: var(--stop); } .unknown { --tone: var(--open); } .fine { --tone: var(--fine); }
+.mark { display: inline-block; width: 1.4em; color: var(--tone); font-weight: 900; }
+h3 .word { color: var(--tone); }
+.row { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--tone); border-radius: 8px; margin-bottom: 6px; }
+.row > button { display: grid; grid-template-columns: 13em 7em 5em 1fr; gap: 10px; width: 100%; text-align: left; background: none; border: 0; padding: 10px 12px; align-items: baseline; }
+.row > button .name { font-weight: 700; }
+.row > button .team, .row > button .cloud { color: var(--soft); }
+.detail { border-top: 1px solid var(--line); padding: 4px 14px 14px; overflow-wrap: anywhere; }
+.detail pre { overflow-wrap: normal; }
+.detail h4 { margin: 16px 0 6px; font-size: .95rem; }
+.detail ul { margin: 0; padding-left: 20px; }
+.box { overflow-x: auto; max-width: 100%; }
+pre, table { font: 13px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; margin: 0; }
+pre { background: #f3f4f2; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+.add { color: var(--fine); } .del { color: var(--stop); }
+table { border-collapse: collapse; width: 100%; }
+td, th { border: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
+td { word-break: break-word; min-width: 7em; }
+.note { background: #eef3fa; border-radius: 8px; padding: 10px 12px; }
+.check { margin-top: 20px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--soft); }
+.error { color: var(--stop); font-weight: 700; }
+footer { margin-top: 24px; font-size: .85rem; color: var(--soft); }
+footer a { color: inherit; }
+#tour { position: fixed; left: 12px; right: 12px; bottom: 12px; max-width: 460px; margin: 0 auto; background: var(--ink); color: #fff; border-radius: 10px; padding: 12px 14px; box-shadow: 0 6px 24px #0004; z-index: 2; }
+#tour p { margin: 0 0 8px; }
+#tour .link { color: #cfe0ff; }
+[hidden] { display: none !important; }
+@media (max-width: 700px) {
+  .row > button { display: block; }
+  .row > button .name { margin-right: 8px; }
+  .row > button .cloud::before { content: "· "; margin-left: 4px; }
+  .row > button .reason { display: block; margin-top: 4px; }
+}

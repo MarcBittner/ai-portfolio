@@ -3,6 +3,9 @@ package golive
 
 results[s.id] := result(s) if some s in input.services
 
+# One call can carry cases of different rules.
+rule_of(s) := object.get(s, "rule", object.get(input, "rule", 0))
+
 result(s) := {"verdict": "unknown", "none": false, "not_read": [], "findings": [unreadable]} if {
 	not readable(s)
 }
@@ -33,32 +36,32 @@ sort_findings(set) := [f | some x in sort([[rank[f.state], f.order, f.address, f
 rank := {"bad": 0, "open": 1}
 
 findings(s) := files_aws(s) if {
-	input.rule == 1
+	rule_of(s) == 1
 	s.cloud == "aws"
 }
 
 findings(s) := files_google(s) if {
-	input.rule == 1
+	rule_of(s) == 1
 	s.cloud == "google"
 }
 
 findings(s) := databases_aws(s) if {
-	input.rule == 2
+	rule_of(s) == 2
 	s.cloud == "aws"
 }
 
 findings(s) := databases_google(s) if {
-	input.rule == 2
+	rule_of(s) == 2
 	s.cloud == "google"
 }
 
 findings(s) := release_aws(s) if {
-	input.rule == 3
+	rule_of(s) == 3
 	s.cloud == "aws"
 }
 
 findings(s) := release_google(s) if {
-	input.rule == 3
+	rule_of(s) == 3
 	s.cloud == "google"
 }
 
@@ -72,12 +75,12 @@ judged_kinds := {
 	3: {"aws_iam_role", "google_iam_workload_identity_pool_provider", "google_service_account_iam_member", "google_service_account_iam_binding"},
 }
 
-judged(s) := [c | some c in changes(s); c.type in judged_kinds[input.rule]] if input.rule != 3
+judged(s) := [c | some c in changes(s); c.type in judged_kinds[rule_of(s)]] if rule_of(s) != 3
 
-judged(s) := [c | some c in changes(s); trusts_outside(s, c)] if input.rule == 3
+judged(s) := [c | some c in changes(s); trusts_outside(s, c)] if rule_of(s) == 3
 
 # Kinds that could matter to a rule and that it does not read are named beside the row.
-not_read(s) := sort({c.type | some c in changes(s); c.type in watched[input.rule]})
+not_read(s) := sort({c.type | some c in changes(s); c.type in watched[rule_of(s)]})
 
 watched := {
 	1: {"aws_s3_access_point", "aws_s3control_multi_region_access_point", "aws_cloudfront_distribution", "google_compute_backend_bucket", "google_storage_managed_folder_iam_member"},
