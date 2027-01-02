@@ -179,3 +179,17 @@ def test_a_named_grant_on_a_database_reads_no_column():
     every = name_grant("ann", "m", "jobs")
     every["values"]["table"] = [{"database_name": "m", "wildcard": True}]
     assert status(run([*BASE, every], WHO), "ann", "phone") == "reads"
+
+
+def test_a_grant_through_a_data_filter_is_not_known_rather_than_ignored():
+    grant = res("aws_lakeformation_permissions", "filtered", {
+        "principal": "arn:aws:iam::111122223333:role/ann", "permissions": ["SELECT"],
+        "data_cells_filter": [{"database_name": "m", "table_name": "jobs", "name": "north"}]}, actions=("create",))
+    assert status(run([*BASE, grant], WHO), "ann", "phone") == "unknown"
+
+
+def test_a_grant_to_every_principal_of_the_account_reaches_every_reader():
+    grant = name_grant("ann", "m", "jobs", actions=("create",))
+    grant["values"]["principal"] = "111122223333:IAMPrincipals"
+    result = run([*BASE, grant], WHO)
+    assert status(result, "ann", "phone") == status(result, "bot", "phone") == "reads"

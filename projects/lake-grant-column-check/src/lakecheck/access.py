@@ -93,13 +93,25 @@ def block(values, name):
     return found[0] if found else None
 
 
+def everyone(principal):
+    """The group of all principals of an account reaches whoever the IAMAllowedPrincipals group does."""
+    return IAM_ALL if isinstance(principal, str) and principal.endswith(":IAMPrincipals") else principal
+
+
 def grant_from_resource(address, values):
     permissions = values.get("permissions")
     if not isinstance(permissions, Later):
         permissions = [permissions] if permissions is None else permissions
         later = next((p for p in permissions if isinstance(p, Later)), None)
         permissions = later or frozenset("ALL" if p.upper() == "SUPER" else p.upper() for p in permissions if p)
-    base = {"principal": values.get("principal"), "permissions": permissions, "source": address}
+    base = {"principal": everyone(values.get("principal")), "permissions": permissions, "source": address}
+    cells = block(values, "data_cells_filter")
+    if cells:
+        # Data filters are not read, so what this opens on the table stays open to question.
+        database, table = (Later(address),) * 2 if isinstance(cells, Later) else (
+            cells.get("database_name"), cells.get("table_name"))
+        return Grant(kind="table", database=database, table=table,
+                     **{**base, "permissions": Later(f"{address} (a data filter, which is not read)")})
     policy, table, columns = (block(values, k) for k in ("lf_tag_policy", "table", "table_with_columns"))
     for found in (policy, table, columns):
         if isinstance(found, Later):
@@ -134,7 +146,7 @@ def frozen(values):
 
 def grant_from_listing(entry):
     resource = entry.get("Resource", {})
-    base = {"principal": entry["Principal"]["DataLakePrincipalIdentifier"], "source": "hand",
+    base = {"principal": everyone(entry["Principal"]["DataLakePrincipalIdentifier"]), "source": "hand",
             "permissions": frozenset("ALL" if p.upper() == "SUPER" else p.upper() for p in entry["Permissions"])}
     if "LFTagPolicy" in resource:
         policy = resource["LFTagPolicy"]
@@ -142,6 +154,10 @@ def grant_from_listing(entry):
             return Grant(kind="other", **base)
         return Grant(kind="tag", expression=tuple(
             (e["TagKey"], tuple(e["TagValues"])) for e in policy["Expression"]), **base)
+    if "DataCellsFilter" in resource:
+        cells = resource["DataCellsFilter"]
+        return Grant(kind="table", database=cells.get("DatabaseName"), table=cells.get("TableName"),
+                     **{**base, "permissions": Later("a data filter grant, which is not read")})
     if "Table" in resource:
         table = resource["Table"]
         name = None if "TableWildcard" in table else table.get("Name")
@@ -402,7 +418,7 @@ WHY = {
     "table": "A grant names the whole table.",
     "column-list": "A grant names this column.",
     "all-but": "A grant names all columns but some, so this one is included.",
-    "iam-allowed": "Super for IAMAllowedPrincipals stands on the table, so the tags do not protect it.",
+    "iam-allowed": "A grant to every principal of the account stands on the table, so the tags do not protect it.",
     "files": "The role's own policy may read the files in S3, which goes around Lake Formation.",
 }
 

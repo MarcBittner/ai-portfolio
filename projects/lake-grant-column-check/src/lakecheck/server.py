@@ -121,12 +121,12 @@ def answer_for(choice):
     may_read_files = any(
         p.kind == "files" for (role, _, _), cell in after.cells.items() if role == request["reader"]
         for p in cell.paths)
-    old = []
-    for (role, t, column), cell in after.cells.items():
-        if cell.status == "reads" and owners["columns"].get(t, {}).get(column) == "personal":
-            if any(p.source == "hand" for p in cell.paths):
-                old.append(role)
     labels = {r["id"]: r["label"] for r in answer["access"]["readers"]}
+    fine = {r["id"]: r.get("personal_ok", []) for r in answer["access"]["readers"]}
+    # Old console grants that show personal columns to someone who should not see them, whatever is chosen.
+    old = {labels[role] for (role, t, column), cell in after.cells.items()
+           if cell.status == "reads" and owners["columns"].get(t, {}).get(column) == "personal"
+           and t not in fine[role] and "*" not in fine[role] and any(p.source == "hand" for p in cell.paths)}
     return {
         "choice": choice, "state": answer["state"], "sentence": answer["sentence"],
         "figures": {"got": request["got"], "needed": request["needed"], "personal": len(request["personal"]),
@@ -136,10 +136,21 @@ def answer_for(choice):
         if may_read_files else
         "Checked: the platform's own cloud role may not read these files in S3 (AWS file storage) directly, "
         "so only the grants decide.",
-        "unchanged": sorted({labels[r] for r in old}),
+        "unchanged": sorted(old),
         "change": change_view(choice, answer),
+        "findings": [{"reader": labels[f["reader"]], "what": f"{f['table']}.{f['column']}", "why": f["reason"]}
+                     for f in answer["findings"]],
         "report": report(answer, owners, files),
     }
+
+
+def start():
+    owners = load(DATA / "owners.json")
+    request = owners["request"]
+    columns = owners["columns"][request["tables"][0]]
+    return {"label": request["label"], "needed": len(request["needed"]),
+            "forbidden": [c.replace("_", " ") for c, level in columns.items() if level == "personal"],
+            "choices": load(DATA / "choices.json"), "default": DEFAULT}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -153,7 +164,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", f"{kind}; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Content-Security-Policy", "default-src 'self'")
+        self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' data:")
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(data)
@@ -170,6 +181,8 @@ class Handler(BaseHTTPRequestHandler):
             if choice not in load(DATA / "choices.json"):
                 return self.reply(422, {"error": "That is not one of the four choices."})
             return self.reply(200, answer_for(choice))
+        if url.path == "/api/start":
+            return self.reply(200, start())
         if url.path == "/api/score":
             return self.reply(200, score("second"))
         return self.reply(404, {"error": "Nothing here."})
