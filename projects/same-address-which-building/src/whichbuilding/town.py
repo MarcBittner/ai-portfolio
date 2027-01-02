@@ -23,10 +23,11 @@ OWNERS = [
 ]
 SHORT = {"Street": "St", "Road": "Rd", "Avenue": "Ave", "Boulevard": "Blvd", "Way": "Way"}
 # Cross streets of corner buildings. More of them than STREETS, so no two corners share one and a number.
-CROSS = [(n, "Street") for n in (
-    "Abbott Barrow Colby Dray Emery Fallow Gable Hatch Inlet Jetty Keel Loom Mallet Nettle Oriel Pewter Quill "
-    "Rigger Sable Thimble Umber Vellum Wicker Yarrow Zinc Anvil Bobbin Cinder Dovetail"
-).split()]
+CROSS = [(name, "Street") for name in (
+    "Abbott", "Barrow", "Colby", "Dray", "Emery", "Fallow", "Gable", "Hatch", "Inlet", "Jetty", "Keel",
+    "Loom", "Mallet", "Nettle", "Oriel", "Pewter", "Quill", "Rigger", "Sable", "Thimble", "Umber", "Vellum",
+    "Wicker", "Yarrow", "Zinc", "Anvil", "Bobbin", "Cinder", "Dovetail",
+)]
 DIR = {"N": "North", "S": "South", "E": "East", "W": "West"}
 OPPOSITE = {"N": "S", "S": "N", "E": "W", "W": "E"}
 CONTAMINANTS = ["leaking heating-oil tank", "leaking gasoline tank", "dry-cleaning solvent in soil",
@@ -93,6 +94,7 @@ class Question:
     building: Building
     unit: str
     records: list = field(default_factory=list)
+    situation: str = ""
 
     @property
     def address(self) -> str:
@@ -361,7 +363,10 @@ class Town:
         r = self.rng
         kinds = [self.rear_lot, self.lettered, self.suites, self.renamed_street, self.ranged, self.hyphen,
                  self.one_lot_three, self.corner, self.changed_lot]
-        return r.choices(kinds, weights=[22, 20, 14, 8, 8, 8, 7, 7, 6])[0]()
+        chosen = r.choices(kinds, weights=[22, 20, 14, 8, 8, 8, 7, 7, 6])[0]
+        question = chosen()
+        question.situation = chosen.__name__
+        return question
 
 
 def featured(town: Town) -> Question:

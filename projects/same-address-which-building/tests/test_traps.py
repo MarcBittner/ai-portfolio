@@ -5,15 +5,15 @@ from whichbuilding.town import COUNTY, OTHER_COUNTY, Building, Record
 
 
 def building(**extra):
-    base = dict(key="t", county=COUNTY, town="Port Ellery", predir="S", street="Harbor", suffix="Way", number="410",
-                parcel="045-210-07")
+    base = {"key": "t", "county": COUNTY, "town": "Port Ellery", "predir": "S", "street": "Harbor", "suffix": "Way", "number": "410",
+                "parcel": "045-210-07"}
     base.update(extra)
     return Building(**base)
 
 
 def record(address, **extra):
-    base = dict(number="CR-1", source="cleanup", county=COUNTY, town="Port Ellery", address=address,
-                date="2024-01-01", truth="x")
+    base = {"number": "CR-1", "source": "cleanup", "county": COUNTY, "town": "Port Ellery", "address": address,
+                "date": "2024-01-01", "truth": "x"}
     base.update(extra)
     return Record(**base)
 

@@ -6,10 +6,10 @@ from dataclasses import dataclass
 DIRECTIONS = {"n": "N", "north": "N", "s": "S", "south": "S", "e": "E", "east": "E", "w": "W", "west": "W"}
 SUFFIXES = {"st": "Street", "street": "Street", "rd": "Road", "road": "Road", "ave": "Avenue", "avenue": "Avenue",
             "blvd": "Boulevard", "boulevard": "Boulevard", "way": "Way"}
-UNIT = re.compile(r",?\s*(?:\bsuite\b|\bste\b|\bunit\b|#)\.?\s*(\w+)", re.I)
-LETTER = re.compile(r",?\s*\b(?:bldg|building)\b\.?\s*([a-z])\b", re.I)
-REAR = re.compile(r"\(?\brear\b(?:\s+yard)?\)?", re.I)
-LOT = re.compile(r",?\s*\blot\s+(\d{3}-\d{3}-\d{2})", re.I)
+UNIT = re.compile(r",?\s*(?:\bsuite\b|\bste\b|\bunit\b|#)\.?\s*(\w+)", re.IGNORECASE)
+LETTER = re.compile(r",?\s*\b(?:bldg|building)\b\.?\s*([a-z])\b", re.IGNORECASE)
+REAR = re.compile(r"\(?\brear\b(?:\s+yard)?\)?", re.IGNORECASE)
+LOT = re.compile(r",?\s*\blot\s+(\d{3}-\d{3}-\d{2})", re.IGNORECASE)
 NUMBER = re.compile(r"^\s*(\d+(?:\s*-\s*\d+)?)\b")
 
 

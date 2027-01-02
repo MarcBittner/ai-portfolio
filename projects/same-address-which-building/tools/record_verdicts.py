@@ -13,13 +13,13 @@ import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from whichbuilding.gateway import MODELS, PROMPT, proof_key, replies  # noqa: E402
-from whichbuilding.pairs import question_pairs, second_town  # noqa: E402
+from whichbuilding.gateway import MODELS, PROMPT, proof_key, replies
+from whichbuilding.pairs import question_pairs, second_town
 
 LOT = 30
 
@@ -30,12 +30,12 @@ def ask(model: str, lot: list) -> dict:
         done = subprocess.run(
             ["claude", "-p", "--model", model, "--system-prompt", PROMPT, "--setting-sources", "", "--strict-mcp-config",
              "--tools", "", "--output-format", "json"],
-            input=text, capture_output=True, text=True, timeout=280, cwd=empty,
+            input=text, check=False, capture_output=True, text=True, timeout=280, cwd=empty,
             env={**os.environ, "MAX_THINKING_TOKENS": "0"},
         )
     got = json.loads(done.stdout)
     return {
-        "date": datetime.now(timezone.utc).isoformat(timespec="seconds"), "models_reported": sorted(got["modelUsage"]),
+        "date": datetime.now(UTC).isoformat(timespec="seconds"), "models_reported": sorted(got["modelUsage"]),
         "thinking_tokens": got["usage"].get("output_tokens_details", {}).get("thinking_tokens"),
         "pair_ids": [i for i, *_ in lot], "reply": got["result"],
     }

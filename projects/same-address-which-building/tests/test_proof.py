@@ -1,4 +1,5 @@
 import pytest
+
 from whichbuilding.proof import upper_end
 
 

@@ -12,8 +12,8 @@ SOURCE_NAMES = {"tax": "county tax roll", "listing": "listing file", "cleanup": 
 
 
 def card_text(b: Building) -> str:
-    lines = [f"{' '.join(x for x in (b.number, 'Rear' if b.rear else '', b.predir, b.street, b.suffix) if x)}"
-             f"{f', Bldg {b.letter}' if b.letter else ''}, {b.town}, {b.county}. Lot {b.parcel}."]
+    lines = [(f"{' '.join(x for x in (b.number, 'Rear' if b.rear else '', b.predir, b.street, b.suffix) if x)}"
+             f"{f', Bldg {b.letter}' if b.letter else ''}, {b.town}, {b.county}. Lot {b.parcel}.")]
     if b.units:
         lines.append(f"Units in this building: {', '.join(b.units)}.")
     lines.append("Other buildings on this lot: " + ("; ".join(b.neighbours) + "." if b.neighbours else "none."))
