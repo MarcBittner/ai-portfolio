@@ -1,0 +1,25 @@
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,3600000.00,,,Opening balance
+2,2026-12-01,set_aside,,,,7315.80,,,Accrued administration fee - Alcott Fund Admin
+3,2026-12-04,money,,,,75000.00,PM-31739,,Subscription received
+4,2026-12-04,dividend,JADE,,,3830.58,DV-33865,2026-12-23,Dividend JADE ex-date
+5,2026-12-08,money,,,,-418.61,PM-10696,,Custody fee Nov
+6,2026-12-08,money,,,,-5064.44,PM-26606,,Fund admin fee Nov
+7,2026-12-09,trade,KNOT,-150,53.45,8017.50,TR-58731,,Sell KNOT
+8,2026-12-16,money,,,,4033.58,PM-31821,,Payment returned
+9,2026-12-16,money,,,,-4033.58,PM-31821,,Outgoing payment
+10,2026-12-17,dividend,HUSK,,,2100.00,DV-91644,2027-01-06,Dividend HUSK ex-date
+11,2026-12-29,trade,DAWN,500,28.40,-14200.00,TR-14001,,Buy DAWN
+12,2026-12-29,trade,KNOT,-700,53.45,37415.00,TR-85227,,Sell KNOT
+13,2026-12-31,trade,EDDY,150,93.40,-14010.00,,,Buy EDDY
+14,2026-12-31,trade,DAWN,500,28.40,-14200.00,TR-14093,,Buy DAWN
+15,2026-12-31,set_aside,,,,3585.50,,,Accrued fund administration fee December
+16,2026-12-31,trade,EDDY,150,93.40,-14010.00,,,Buy EDDY
+17,2026-12-31,holding,EDDY,3300,93.00,,,2026-12-31,Holding EDDY at month end
+18,2026-12-31,holding,JADE,8000,19.45,,,2026-12-31,Holding JADE at month end
+19,2026-12-31,holding,HUSK,5000,42.35,,,2026-12-31,Holding HUSK at month end
+20,2026-12-31,holding,KNOT,3150,55.10,,,2026-12-31,Holding KNOT at month end
+21,2026-12-31,holding,IRIS,2000,125.00,,,2026-12-31,Holding IRIS at month end
+22,2026-12-31,holding,DAWN,8000,28.60,,,2026-12-31,Holding DAWN at month end
+23,2026-12-31,holding,LARK,3500,33.80,,,2026-12-31,Holding LARK at month end
+24,2026-12-31,closing_cash,,,,3664460.03,,,Closing balance

@@ -1,0 +1,65 @@
+{
+ "differences": [
+  {
+   "lines": [
+    "bank 15",
+    "books 21"
+   ],
+   "causes": [
+    "old_price"
+   ],
+   "two_add_up": false,
+   "note": "Books price RUSK from December 17."
+  },
+  {
+   "lines": [
+    "bank 4",
+    "bank 6"
+   ],
+   "causes": [
+    "booked_twice"
+   ],
+   "two_add_up": false,
+   "note": "The bank credited the OAKS dividend twice."
+  },
+  {
+   "lines": [
+    "books 13"
+   ],
+   "causes": [
+    "dividend_not_paid"
+   ],
+   "two_add_up": false,
+   "note": "PYRE dividend pays after month end."
+  },
+  {
+   "lines": [
+    "bank 11"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "two_add_up": false,
+   "note": "The bank took a tax reclaim service bill that was never accrued."
+  },
+  {
+   "lines": [
+    "books 9"
+   ],
+   "causes": [],
+   "two_add_up": false,
+   "note": "QUAY's dividend was due December 28 and the bank shows nothing."
+  },
+  {
+   "lines": [
+    "bank 10",
+    "books 3"
+   ],
+   "causes": [
+    "set_aside_payment"
+   ],
+   "two_add_up": true,
+   "note": "The single payment clears the administration set-aside; two smaller set-asides add to the same figure by chance."
+  }
+ ]
+}

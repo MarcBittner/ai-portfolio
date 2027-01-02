@@ -1,0 +1,74 @@
+{
+ "differences": [
+  {
+   "lines": [
+    "bank 6",
+    "bank 7",
+    "books 8",
+    "bank 15",
+    "books 21"
+   ],
+   "causes": [
+    "booked_twice"
+   ],
+   "why": "The bank entered the single ULM purchase TR-40771 twice, so it paid 16110.00 extra and shows 300 more shares than the books."
+  },
+  {
+   "lines": [
+    "bank 9"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "why": "The bank took a 1920.00 portfolio transfer service charge that the books neither set aside nor booked."
+  },
+  {
+   "lines": [
+    "books 9"
+   ],
+   "causes": [
+    "dividend_not_paid"
+   ],
+   "why": "The PAXA dividend of 1920.00 is not due until January 5, 2027, so the bank has not paid it yet."
+  },
+  {
+   "lines": [
+    "bank 10",
+    "books 2"
+   ],
+   "causes": [
+    "set_aside_payment"
+   ],
+   "why": "The bank paid the 4387.50 November administration fee that the books had set aside but have not booked as paid."
+  },
+  {
+   "lines": [
+    "books 10",
+    "books 11"
+   ],
+   "causes": [],
+   "why": "The books show a 1167.08 payment and its return that are not on the bank statement, with no effect on the closing balance."
+  },
+  {
+   "lines": [
+    "books 12",
+    "books 17",
+    "bank 17"
+   ],
+   "causes": [],
+   "why": "The December 30 sale of 900 DREL was due for delivery on December 31 but the bank does not show it, so it is late."
+  },
+  {
+   "lines": [
+    "books 13",
+    "books 18",
+    "bank 12"
+   ],
+   "causes": [
+    "trade_not_settled",
+    "old_price"
+   ],
+   "why": "The December 31 purchase of 100 KIVO is not delivered until January 4, and the books still price KIVO at 204.50 from December 23 instead of 210.00."
+  }
+ ]
+}

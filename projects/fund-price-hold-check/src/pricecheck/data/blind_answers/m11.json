@@ -1,0 +1,64 @@
+{
+ "differences": [
+  {
+   "lines": [
+    "bank 8",
+    "books 7"
+   ],
+   "causes": [],
+   "why": "The bank paid 4000.00 for the VARO dividend but the books entered 3200.00, and none of the listed causes explains the extra 800.00."
+  },
+  {
+   "lines": [
+    "bank 9",
+    "books 3"
+   ],
+   "causes": [
+    "set_aside_payment"
+   ],
+   "why": "The bank paid the Sable administration fee of 11204.33 that the books had set aside but have not booked as paid."
+  },
+  {
+   "lines": [
+    "bank 10",
+    "books 2"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "why": "The bank took a depositary oversight fee that the books never booked, and the equal 2640.00 set aside is for annual report printing, a different cost."
+  },
+  {
+   "lines": [
+    "books 11"
+   ],
+   "causes": [
+    "dividend_not_paid"
+   ],
+   "why": "The ULTA dividend of 6250.00 is not due until January 22, 2027."
+  },
+  {
+   "lines": [
+    "bank 12",
+    "books 12",
+    "books 13",
+    "books 21"
+   ],
+   "causes": [
+    "trade_not_settled",
+    "booked_twice"
+   ],
+   "why": "The WYND purchase of December 31 is not due for delivery until January 4 and appears to be entered twice, though the broker confirmation should be checked to rule out two separate orders."
+  },
+  {
+   "lines": [
+    "bank 15",
+    "books 17"
+   ],
+   "causes": [
+    "old_price"
+   ],
+   "why": "The books still price XERA at 12.70 from December 22, while the bank uses 13.25 from December 31."
+  }
+ ]
+}

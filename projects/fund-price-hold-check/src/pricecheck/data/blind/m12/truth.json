@@ -1,0 +1,71 @@
+{
+ "differences": [
+  {
+   "lines": [
+    "books 8"
+   ],
+   "causes": [
+    "dividend_not_paid"
+   ],
+   "two_add_up": false,
+   "note": "DELL dividend pays January 29."
+  },
+  {
+   "lines": [
+    "bank 5",
+    "books 6"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "two_add_up": false,
+   "note": "Tax kept back from the CUSP dividend."
+  },
+  {
+   "lines": [
+    "bank 8",
+    "books 2"
+   ],
+   "causes": [
+    "set_aside_payment"
+   ],
+   "two_add_up": false,
+   "note": "The 5000 wire pays the accrued tax return fee."
+  },
+  {
+   "lines": [
+    "bank 6"
+   ],
+   "causes": [],
+   "two_add_up": false,
+   "note": "Money arrived from a third party that the books know nothing about."
+  },
+  {
+   "lines": [
+    "bank 17",
+    "books 12",
+    "books 14",
+    "books 19"
+   ],
+   "causes": [
+    "booked_twice"
+   ],
+   "two_add_up": true,
+   "note": "The books entered one BIRK sale of December 31 twice."
+  },
+  {
+   "lines": [
+    "bank 10",
+    "bank 13",
+    "books 10",
+    "books 11",
+    "books 17"
+   ],
+   "causes": [
+    "split_one_side"
+   ],
+   "two_add_up": false,
+   "note": "The books entered ACRE's 2-for-1 split the bank has not booked, on a day with an ACRE purchase."
+  }
+ ]
+}

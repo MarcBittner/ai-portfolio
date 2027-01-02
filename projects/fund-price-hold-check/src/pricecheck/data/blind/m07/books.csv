@@ -1,0 +1,25 @@
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,8800000.00,,,Opening balance
+2,2026-12-01,dividend,GRIT,,,8132.90,DV-94859,2026-12-21,Dividend GRIT ex-date
+3,2026-12-01,set_aside,,,,24000.00,,,Accrued audit fee - Marlowe Assurance
+4,2026-12-02,dividend,BEVA,,,3000.00,DV-11802,2027-01-18,Dividend BEVA instalment
+5,2026-12-02,dividend,BEVA,,,3000.00,DV-11801,2026-12-18,Dividend BEVA instalment
+6,2026-12-04,money,,,,22500.00,PM-16440,,Subscription received
+7,2026-12-08,money,,,,-680.25,PM-53622,,Transfer agent fee
+8,2026-12-08,dividend,DOVE,,,2600.00,DV-87836,2026-12-22,Dividend DOVE ex-date
+9,2026-12-10,trade,EMBR,-750,46.83,35122.50,TR-19290,,Sell EMBR
+10,2026-12-11,money,,,,-3793.10,PM-21984,,Fund admin fee Nov
+11,2026-12-16,trade,CYNE,-1000,44.20,44200.00,TR-14223,,Sell CYNE
+12,2026-12-28,trade,GRIT,-450,59.76,26892.00,TR-93087,,Sell GRIT
+13,2026-12-30,trade,ASTR,1000,31.80,-31800.00,,,Buy ASTR
+14,2026-12-30,trade,EMBR,-800,47.30,37840.00,TR-91511,,Sell EMBR
+15,2026-12-31,trade,ASTR,1000,31.80,-31800.00,,,Buy ASTR
+16,2026-12-31,set_aside,,,,6285.64,,,Accrued custody fee December
+17,2026-12-31,holding,DOVE,8000,25.75,,,2026-12-31,Holding DOVE at month end
+18,2026-12-31,holding,GRIT,2550,62.25,,,2026-12-31,Holding GRIT at month end
+19,2026-12-31,holding,BEVA,4000,91.40,,,2026-12-31,Holding BEVA at month end
+20,2026-12-31,holding,FLUX,6000,39.05,,,2026-12-31,Holding FLUX at month end
+21,2026-12-31,holding,EMBR,3450,47.30,,,2026-12-31,Holding EMBR at month end
+22,2026-12-31,holding,ASTR,14000,32.00,,,2026-12-31,Holding ASTR at month end
+23,2026-12-31,holding,CYNE,1200,44.00,,,2026-12-31,Holding CYNE at month end
+24,2026-12-31,closing_cash,,,,8915214.05,,,Closing balance

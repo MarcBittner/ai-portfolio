@@ -1,0 +1,23 @@
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,4100000.00,,,Opening balance
+2,2026-12-01,set_aside,,,,2800.00,,,Accrued legal fee - Marsh Yelland
+3,2026-12-01,set_aside,,,,8000.00,,,Accrued administration fee - Corvid Services
+4,2026-12-01,set_aside,,,,5200.00,,,Accrued audit fee - Lindqvist
+5,2026-12-02,dividend,OAKS,,,2500.00,DV-55230,2026-12-14,Dividend OAKS ex-date
+6,2026-12-03,dividend,SEDG,,,6759.86,DV-53399,2026-12-22,Dividend SEDG ex-date
+7,2026-12-07,trade,TARO,850,25.34,-21539.00,TR-38218,,Buy TARO
+8,2026-12-08,money,,,,-974.18,PM-46394,,Fund admin fee Nov
+9,2026-12-14,dividend,QUAY,,,3600.00,DV-41361,2026-12-28,Dividend QUAY ex-date
+10,2026-12-14,split,UMBR,3500,,,,,Share split UMBR
+11,2026-12-18,money,,,,182500.00,PM-74103,,Subscription received
+12,2026-12-22,trade,TARO,350,27.46,-9611.00,TR-74197,,Buy TARO
+13,2026-12-29,dividend,PYRE,,,1950.00,DV-10747,2027-01-14,Dividend PYRE ex-date
+14,2026-12-31,set_aside,,,,5233.50,,,Accrued custody fee December
+15,2026-12-31,holding,TARO,7700,26.40,,,2026-12-31,Holding TARO at month end
+16,2026-12-31,holding,UMBR,7000,45.00,,,2026-12-31,Holding UMBR at month end
+17,2026-12-31,holding,OAKS,5000,38.00,,,2026-12-31,Holding OAKS at month end
+18,2026-12-31,holding,QUAY,8000,21.75,,,2026-12-31,Holding QUAY at month end
+19,2026-12-31,holding,PYRE,3000,96.50,,,2026-12-31,Holding PYRE at month end
+20,2026-12-31,holding,SEDG,2000,118.00,,,2026-12-31,Holding SEDG at month end
+21,2026-12-31,holding,RUSK,4000,57.05,,,2026-12-17,Holding RUSK at month end
+22,2026-12-31,closing_cash,,,,4265185.68,,,Closing balance

@@ -1,0 +1,66 @@
+{
+ "differences": [
+  {
+   "lines": [
+    "bank 3",
+    "bank 21",
+    "books 5",
+    "books 7",
+    "books 24"
+   ],
+   "causes": [
+    "booked_twice"
+   ],
+   "why": "The books entered the PIKE sale TR-30555 twice, so they show 800 fewer shares and 15,960.00 more cash than the bank."
+  },
+  {
+   "lines": [
+    "bank 7",
+    "books 10"
+   ],
+   "causes": [],
+   "why": "The NEX buy TR-22019 is at 154.80 at the bank and 154.00 in the books, so the bank paid 160.00 more, and none of the listed causes explains this."
+  },
+  {
+   "lines": [
+    "bank 12"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "why": "The bank took a 3,300.00 corporate action processing fee that the books have not booked or set aside; the equal accrual in books line 2 is for an unrelated legal fee."
+  },
+  {
+   "lines": [
+    "bank 14",
+    "bank 17",
+    "books 17",
+    "books 23"
+   ],
+   "causes": [
+    "split_one_side",
+    "trade_not_settled"
+   ],
+   "why": "The books lack the HARK split of 3,000 shares that the bank credited, and the bank does not yet show the books' 500-share buy of December 31, due for delivery January 4."
+  },
+  {
+   "lines": [
+    "books 15"
+   ],
+   "causes": [
+    "dividend_not_paid"
+   ],
+   "why": "The books include the LUMA dividend of 1,750.00, which is not due until January 20, 2027."
+  },
+  {
+   "lines": [
+    "bank 15",
+    "books 18"
+   ],
+   "causes": [
+    "old_price"
+   ],
+   "why": "The books still value LUMA at the November 30 price of 23.10, while the bank uses the December 31 price of 24.50."
+  }
+ ]
+}

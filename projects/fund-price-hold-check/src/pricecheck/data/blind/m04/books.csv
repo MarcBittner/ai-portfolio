@@ -1,0 +1,23 @@
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,2750000.00,,,Opening balance
+2,2026-12-01,set_aside,,,,4387.50,,,Accrued administration fee November - Lumen Fund Services
+3,2026-12-07,money,,,,-5422.56,PM-16621,,Market data subscription
+4,2026-12-08,trade,JUNA,-100,69.31,6931.00,TR-26744,,Sell JUNA
+5,2026-12-08,dividend,FROS,,,4076.32,DV-14066,2026-12-23,Dividend FROS ex-date
+6,2026-12-08,trade,FROS,150,40.30,-6045.00,TR-19004,,Buy FROS
+7,2026-12-11,money,,,,161000.00,PM-13900,,Subscription received
+8,2026-12-15,trade,ULM,300,53.70,-16110.00,TR-40771,,Buy ULM
+9,2026-12-21,dividend,PAXA,,,1920.00,DV-80738,2027-01-05,Dividend PAXA ex-date
+10,2026-12-22,money,,,,-1167.08,PM-42431,,Outgoing payment
+11,2026-12-22,money,,,,1167.08,PM-42431,,Payment returned
+12,2026-12-30,trade,DREL,-900,27.55,24795.00,TR-23937,,Sell DREL
+13,2026-12-31,trade,KIVO,100,212.40,-21240.00,TR-65197,,Buy KIVO
+14,2026-12-31,set_aside,,,,5586.31,,,Accrued custody fee December
+15,2026-12-31,holding,HEMM,7000,18.40,,,2026-12-31,Holding HEMM at month end
+16,2026-12-31,holding,PAXA,3200,63.80,,,2026-12-31,Holding PAXA at month end
+17,2026-12-31,holding,DREL,5100,27.35,,,2026-12-31,Holding DREL at month end
+18,2026-12-31,holding,KIVO,1600,204.50,,,2026-12-23,Holding KIVO at month end
+19,2026-12-31,holding,FROS,4150,39.90,,,2026-12-31,Holding FROS at month end
+20,2026-12-31,holding,JUNA,2500,72.20,,,2026-12-31,Holding JUNA at month end
+21,2026-12-31,holding,ULM,2300,54.00,,,2026-12-31,Holding ULM at month end
+22,2026-12-31,closing_cash,,,,2899904.76,,,Closing balance

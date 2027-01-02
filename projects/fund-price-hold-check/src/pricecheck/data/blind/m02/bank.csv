@@ -1,0 +1,19 @@
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,3100000.00,,,Opening balance
+2,2026-12-09,money,,,,-5288.76,PM-95545,,Administrator invoice November
+3,2026-12-11,money,,,,40000.00,PM-78745,,Incoming transfer - investor subscription
+4,2026-12-14,split,NUVO,5000,,,,,Corporate action NUVO - shares credited
+5,2026-12-15,dividend,HOLT,,,6826.58,DV-82912,,Cash dividend HOLT
+6,2026-12-17,dividend,GLIM,,,3570.00,DV-78281,,Cash dividend GLIM
+7,2026-12-21,split,PRN,8000,,,,,Corporate action PRN - shares credited
+8,2026-12-24,trade,HOLT,-500,32.44,16220.00,TR-92062,,Securities delivered - Sell HOLT
+9,2026-12-31,money,,,,-212.77,PM-65214,,Interest and charges - per agreement no action needed
+10,2026-12-31,trade,VEXA,-250,141.10,35275.00,TR-61180,,Securities delivered - Sell VEXA
+11,2026-12-31,holding,ARBE,3000,57.40,,,2026-12-31,Position ARBE
+12,2026-12-31,holding,PRN,16000,12.60,,,2026-12-31,Position PRN
+13,2026-12-31,holding,HOLT,6000,33.10,,,2026-12-31,Position HOLT
+14,2026-12-31,holding,VEXA,1750,142.00,,,2026-12-31,Position VEXA
+15,2026-12-31,holding,NUVO,10000,21.15,,,2026-12-31,Position NUVO
+16,2026-12-31,holding,GLIM,3500,48.75,,,2026-12-31,Position GLIM
+17,2026-12-31,holding,SALT,4000,75.25,,,2026-12-31,Position SALT
+18,2026-12-31,closing_cash,,,,3196390.05,,,Closing balance

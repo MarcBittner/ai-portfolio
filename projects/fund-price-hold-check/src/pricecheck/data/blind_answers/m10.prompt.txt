@@ -1,0 +1,72 @@
+A bank holds an investment fund's money and shares. The fund keeps its own books. Below are the bank statement and the books of one fund for the month ending Thursday, December 31, 2026. Find every difference between them and say what caused each.
+
+How these books are kept:
+- The books move the money and the shares of a trade on the day of the trade. The bank does it when the trade is delivered, one business day later. January 1 is a holiday, so a trade of December 31 is delivered on January 4. A trade of December 30 that the bank does not show on December 31 is late.
+- The books enter a dividend as money on its ex-dividend day, with the pay day in the column "due". The bank shows it when paid.
+- A "set_aside" line in the books is a cost that is owed and already lowers the fund price.
+- The bank and the books agreed at the end of November.
+
+The only causes you may use:
+- trade_not_settled: a trade in the books, to be delivered after month end, that the bank does not show yet.
+- dividend_not_paid: a dividend in the books with pay day after month end that the bank does not show.
+- set_aside_payment: the bank paid money that the books had set aside (same amount); the books have not booked the payment.
+- cost_not_set_aside: money the bank took that the books had not set aside and have not booked, including tax kept back from a dividend.
+- booked_twice: one side entered the same thing twice.
+- split_one_side: a share split entered on one side only.
+- old_price: one side still uses an older price for a holding.
+
+Answer with JSON only, no other text, in this form:
+{"differences":[{"lines":["bank 4","books 7"],"causes":["cost_not_set_aside"],"why":"one short plain sentence"}]}
+"lines" lists every line of both tables that the difference rests on. Give one entry in "causes" for each thing that happened; use an empty list if none of the causes explains the difference.
+
+BANK STATEMENT
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,3400000.00,,,Opening balance
+2,2026-12-02,money,,,,181000.00,PM-13679,,Incoming transfer - investor subscription
+3,2026-12-08,money,,,,-4943.98,PM-24039,,Custody charge November
+4,2026-12-10,trade,SPUR,750,15.48,-11610.00,TR-67245,,Securities delivered - Buy SPUR
+5,2026-12-11,money,,,,-2212.98,PM-13334,,Administrator invoice November
+6,2026-12-14,split,TUFT,2500,,,,,Corporate action TUFT - shares credited
+7,2026-12-15,dividend,RIVA,,,6431.67,DV-77945,,Cash dividend RIVA
+8,2026-12-15,split,NOVA,4000,,,,,Corporate action NOVA - shares credited
+9,2026-12-18,money,,,,-1480.00,PM-80034,,Direct debit Meridia Analytics
+10,2026-12-21,dividend,QIN,,,2250.00,DV-70441,,Cash dividend QIN
+11,2026-12-28,dividend,TUFT,,,7208.84,DV-58280,,Cash dividend TUFT
+12,2026-12-29,money,,,,-8912.60,PM-42372,,Wire Castellan Legal
+13,2026-12-31,holding,PLUM,7000,20.40,,,2026-12-31,Position PLUM
+14,2026-12-31,holding,RIVA,5000,33.35,,,2026-12-31,Position RIVA
+15,2026-12-31,holding,OBEL,2000,139.50,,,2026-12-31,Position OBEL
+16,2026-12-31,holding,NOVA,8000,30.95,,,2026-12-31,Position NOVA
+17,2026-12-31,holding,SPUR,6750,15.80,,,2026-12-31,Position SPUR
+18,2026-12-31,holding,TUFT,5000,47.00,,,2026-12-31,Position TUFT
+19,2026-12-31,holding,QIN,3000,84.00,,,2026-12-31,Position QIN
+20,2026-12-31,closing_cash,,,,3567730.95,,,Closing balance
+
+BOOKS
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,3400000.00,,,Opening balance
+2,2026-12-01,set_aside,,,,3912.60,,,Accrued tax advice - Pryce
+3,2026-12-01,set_aside,,,,5000.00,,,Accrued audit fee - Orme
+4,2026-12-01,set_aside,,,,8912.60,,,Accrued legal fee - Castellan Legal
+5,2026-12-02,money,,,,181000.00,PM-13679,,Subscription received
+6,2026-12-02,dividend,RIVA,,,6431.67,DV-77945,2026-12-15,Dividend RIVA ex-date
+7,2026-12-07,dividend,QIN,,,2250.00,,2026-12-21,Dividend QIN ex-date
+8,2026-12-07,dividend,QIN,,,2250.00,,2026-12-21,Dividend QIN
+9,2026-12-08,money,,,,-6676.18,PM-18272,,Outgoing payment
+10,2026-12-08,money,,,,-4943.98,PM-24039,,Custody fee Nov
+11,2026-12-08,money,,,,6676.18,PM-18272,,Payment returned
+12,2026-12-09,trade,SPUR,750,15.48,-11610.00,TR-67245,,Buy SPUR
+13,2026-12-09,dividend,TUFT,,,7208.84,DV-58280,2026-12-28,Dividend TUFT ex-date
+14,2026-12-11,money,,,,-2212.98,PM-13334,,Fund admin fee Nov
+15,2026-12-14,split,TUFT,2500,,,,,Share split TUFT
+16,2026-12-30,trade,PLUM,1500,20.25,-30375.00,TR-89164,,Buy PLUM
+17,2026-12-31,trade,OBEL,-400,139.90,55960.00,TR-97950,,Sell OBEL
+18,2026-12-31,set_aside,,,,2052.23,,,Accrued custody fee December
+19,2026-12-31,holding,OBEL,1600,139.50,,,2026-12-31,Holding OBEL at month end
+20,2026-12-31,holding,QIN,3000,84.00,,,2026-12-31,Holding QIN at month end
+21,2026-12-31,holding,RIVA,5000,33.35,,,2026-12-31,Holding RIVA at month end
+22,2026-12-31,holding,SPUR,6750,15.80,,,2026-12-31,Holding SPUR at month end
+23,2026-12-31,holding,TUFT,5000,47.00,,,2026-12-31,Holding TUFT at month end
+24,2026-12-31,holding,NOVA,4000,61.75,,,2026-12-14,Holding NOVA at month end
+25,2026-12-31,holding,PLUM,8500,20.40,,,2026-12-31,Holding PLUM at month end
+26,2026-12-31,closing_cash,,,,3605958.55,,,Closing balance

@@ -1,0 +1,23 @@
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,6900000.00,,,Opening balance
+2,2026-12-01,set_aside,,,,2640.00,,,Accrued annual report printing
+3,2026-12-01,set_aside,,,,11204.33,,,Accrued administration fee Q4 - Sable
+4,2026-12-04,dividend,ZIMA,,,5409.62,DV-84592,2026-12-16,Dividend ZIMA ex-date
+5,2026-12-07,money,,,,-3203.57,PM-79489,,Custody fee Nov
+6,2026-12-10,money,,,,-2040.30,PM-80158,,Market data subscription
+7,2026-12-10,dividend,VARO,,,3200.00,DV-14032,2026-12-24,Dividend VARO ex-date
+8,2026-12-15,trade,YOKE,-800,170.34,136272.00,TR-90933,,Sell YOKE
+9,2026-12-22,money,,,,62000.00,PM-22650,,Subscription received
+10,2026-12-22,trade,BASK,700,25.06,-17542.00,TR-43817,,Buy BASK
+11,2026-12-31,dividend,ULTA,,,6250.00,DV-43241,2027-01-22,Dividend ULTA ex-date
+12,2026-12-31,trade,WYND,300,59.10,-17730.00,,,Buy WYND
+13,2026-12-31,trade,WYND,300,59.10,-17730.00,,,Buy WYND
+14,2026-12-31,set_aside,,,,4261.02,,,Accrued custody fee December
+15,2026-12-31,holding,ULTA,5000,92.00,,,2026-12-31,Holding ULTA at month end
+16,2026-12-31,holding,BASK,6700,24.10,,,2026-12-31,Holding BASK at month end
+17,2026-12-31,holding,XERA,12000,12.70,,,2026-12-22,Holding XERA at month end
+18,2026-12-31,holding,YOKE,1200,167.00,,,2026-12-31,Holding YOKE at month end
+19,2026-12-31,holding,ZIMA,4500,36.90,,,2026-12-31,Holding ZIMA at month end
+20,2026-12-31,holding,VARO,8000,41.50,,,2026-12-31,Holding VARO at month end
+21,2026-12-31,holding,WYND,3600,58.80,,,2026-12-31,Holding WYND at month end
+22,2026-12-31,closing_cash,,,,7054885.75,,,Closing balance

@@ -1,0 +1,67 @@
+{
+ "differences": [
+  {
+   "lines": [
+    "books 11"
+   ],
+   "causes": [
+    "dividend_not_paid"
+   ],
+   "two_add_up": false,
+   "note": "AMBR dividend pays January 7; BRIO's equal dividend was paid."
+  },
+  {
+   "lines": [
+    "bank 8",
+    "books 7"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "two_add_up": false,
+   "note": "Tax of 750 was kept back on the DUNE dividend, the same amount as a set-aside still owed."
+  },
+  {
+   "lines": [
+    "bank 14",
+    "books 14",
+    "books 20"
+   ],
+   "causes": [
+    "trade_not_settled"
+   ],
+   "two_add_up": false,
+   "note": "A DUNE purchase of December 31 settles in January."
+  },
+  {
+   "lines": [
+    "bank 11",
+    "books 2"
+   ],
+   "causes": [
+    "set_aside_payment"
+   ],
+   "two_add_up": false,
+   "note": "The debit pays the accrued custody fee for the quarter."
+  },
+  {
+   "lines": [
+    "bank 3",
+    "bank 4"
+   ],
+   "causes": [
+    "booked_twice"
+   ],
+   "two_add_up": false,
+   "note": "The bank posted one incoming subscription twice."
+  },
+  {
+   "lines": [
+    "books 6"
+   ],
+   "causes": [],
+   "two_add_up": false,
+   "note": "CHIA's dividend was due December 21 and has not arrived, although the amount equals AMBR's pending one."
+  }
+ ]
+}

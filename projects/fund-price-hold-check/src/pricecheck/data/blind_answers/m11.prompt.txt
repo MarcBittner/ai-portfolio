@@ -1,0 +1,66 @@
+A bank holds an investment fund's money and shares. The fund keeps its own books. Below are the bank statement and the books of one fund for the month ending Thursday, December 31, 2026. Find every difference between them and say what caused each.
+
+How these books are kept:
+- The books move the money and the shares of a trade on the day of the trade. The bank does it when the trade is delivered, one business day later. January 1 is a holiday, so a trade of December 31 is delivered on January 4. A trade of December 30 that the bank does not show on December 31 is late.
+- The books enter a dividend as money on its ex-dividend day, with the pay day in the column "due". The bank shows it when paid.
+- A "set_aside" line in the books is a cost that is owed and already lowers the fund price.
+- The bank and the books agreed at the end of November.
+
+The only causes you may use:
+- trade_not_settled: a trade in the books, to be delivered after month end, that the bank does not show yet.
+- dividend_not_paid: a dividend in the books with pay day after month end that the bank does not show.
+- set_aside_payment: the bank paid money that the books had set aside (same amount); the books have not booked the payment.
+- cost_not_set_aside: money the bank took that the books had not set aside and have not booked, including tax kept back from a dividend.
+- booked_twice: one side entered the same thing twice.
+- split_one_side: a share split entered on one side only.
+- old_price: one side still uses an older price for a holding.
+
+Answer with JSON only, no other text, in this form:
+{"differences":[{"lines":["bank 4","books 7"],"causes":["cost_not_set_aside"],"why":"one short plain sentence"}]}
+"lines" lists every line of both tables that the difference rests on. Give one entry in "causes" for each thing that happened; use an empty list if none of the causes explains the difference.
+
+BANK STATEMENT
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,6900000.00,,,Opening balance
+2,2026-12-07,money,,,,-3203.57,PM-79489,,Custody charge November
+3,2026-12-10,money,,,,-2040.30,PM-80158,,Data vendor direct debit
+4,2026-12-16,dividend,ZIMA,,,5409.62,DV-84592,,Cash dividend ZIMA
+5,2026-12-16,trade,YOKE,-800,170.34,136272.00,TR-90933,,Securities delivered - Sell YOKE
+6,2026-12-22,money,,,,62000.00,PM-22650,,Incoming transfer - investor subscription
+7,2026-12-23,trade,BASK,700,25.06,-17542.00,TR-43817,,Securities delivered - Buy BASK
+8,2026-12-24,dividend,VARO,,,4000.00,DV-14032,,Cash dividend VARO
+9,2026-12-28,money,,,,-11204.33,PM-64289,,Payment Sable Administration
+10,2026-12-31,money,,,,-2640.00,PM-58093,,Depositary oversight fee - charged per schedule
+11,2026-12-31,holding,VARO,8000,41.50,,,2026-12-31,Position VARO
+12,2026-12-31,holding,WYND,3000,58.80,,,2026-12-31,Position WYND
+13,2026-12-31,holding,ULTA,5000,92.00,,,2026-12-31,Position ULTA
+14,2026-12-31,holding,BASK,6700,24.10,,,2026-12-31,Position BASK
+15,2026-12-31,holding,XERA,12000,13.25,,,2026-12-31,Position XERA
+16,2026-12-31,holding,ZIMA,4500,36.90,,,2026-12-31,Position ZIMA
+17,2026-12-31,holding,YOKE,1200,167.00,,,2026-12-31,Position YOKE
+18,2026-12-31,closing_cash,,,,7071051.42,,,Closing balance
+
+BOOKS
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,6900000.00,,,Opening balance
+2,2026-12-01,set_aside,,,,2640.00,,,Accrued annual report printing
+3,2026-12-01,set_aside,,,,11204.33,,,Accrued administration fee Q4 - Sable
+4,2026-12-04,dividend,ZIMA,,,5409.62,DV-84592,2026-12-16,Dividend ZIMA ex-date
+5,2026-12-07,money,,,,-3203.57,PM-79489,,Custody fee Nov
+6,2026-12-10,money,,,,-2040.30,PM-80158,,Market data subscription
+7,2026-12-10,dividend,VARO,,,3200.00,DV-14032,2026-12-24,Dividend VARO ex-date
+8,2026-12-15,trade,YOKE,-800,170.34,136272.00,TR-90933,,Sell YOKE
+9,2026-12-22,money,,,,62000.00,PM-22650,,Subscription received
+10,2026-12-22,trade,BASK,700,25.06,-17542.00,TR-43817,,Buy BASK
+11,2026-12-31,dividend,ULTA,,,6250.00,DV-43241,2027-01-22,Dividend ULTA ex-date
+12,2026-12-31,trade,WYND,300,59.10,-17730.00,,,Buy WYND
+13,2026-12-31,trade,WYND,300,59.10,-17730.00,,,Buy WYND
+14,2026-12-31,set_aside,,,,4261.02,,,Accrued custody fee December
+15,2026-12-31,holding,ULTA,5000,92.00,,,2026-12-31,Holding ULTA at month end
+16,2026-12-31,holding,BASK,6700,24.10,,,2026-12-31,Holding BASK at month end
+17,2026-12-31,holding,XERA,12000,12.70,,,2026-12-22,Holding XERA at month end
+18,2026-12-31,holding,YOKE,1200,167.00,,,2026-12-31,Holding YOKE at month end
+19,2026-12-31,holding,ZIMA,4500,36.90,,,2026-12-31,Holding ZIMA at month end
+20,2026-12-31,holding,VARO,8000,41.50,,,2026-12-31,Holding VARO at month end
+21,2026-12-31,holding,WYND,3600,58.80,,,2026-12-31,Holding WYND at month end
+22,2026-12-31,closing_cash,,,,7054885.75,,,Closing balance

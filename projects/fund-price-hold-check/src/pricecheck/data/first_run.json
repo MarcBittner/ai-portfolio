@@ -1,0 +1,53 @@
+{
+ "months": 16,
+ "counts": {
+  "total": 96,
+  "explained": 57,
+  "wrong": 2,
+  "asked": 21,
+  "asked_without": 3,
+  "open": 18,
+  "open_rightly": 15,
+  "missed": 0,
+  "extra": 2,
+  "rejected": 5
+ },
+ "wrong_cases": [
+  {
+   "month": "Saltmarsh Opportunities Fund",
+   "lines": [
+    "bank 12: 2026-12-31 holding KIVO 1,500 shares at 210.00 \"Position KIVO\"",
+    "books 13: 2026-12-31 trade KIVO 100 shares at 212.40 $-21,240.00 \"Buy KIVO\"",
+    "books 18: 2026-12-31 holding KIVO 1,600 shares at 204.50 \"Holding KIVO at month end\""
+   ],
+   "said": [
+    "Trade not delivered yet"
+   ],
+   "truth": [
+    "Old price on one side",
+    "Trade not delivered yet"
+   ],
+   "happened": "A KIVO purchase of December 31 is not delivered and the books also use the December 23 price.",
+   "cents": "0.00",
+   "differences": 1
+  },
+  {
+   "month": "Pellucid Harbor Fund",
+   "lines": [
+    "bank 8: 2026-12-15 split NOVA 4,000 shares \"Corporate action NOVA - shares credited\"",
+    "bank 16: 2026-12-31 holding NOVA 8,000 shares at 30.95 \"Position NOVA\"",
+    "books 24: 2026-12-31 holding NOVA 4,000 shares at 61.75 \"Holding NOVA at month end\""
+   ],
+   "said": [
+    "Share split entered on one side only"
+   ],
+   "truth": [
+    "Old price on one side",
+    "Share split entered on one side only"
+   ],
+   "happened": "The books missed NOVA's 2-for-1 split and still use the pre-split price of December 14, so the value nearly matches.",
+   "cents": "22.05",
+   "differences": 1
+  }
+ ]
+}

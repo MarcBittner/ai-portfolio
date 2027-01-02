@@ -1,0 +1,23 @@
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,2500000.00,,,Opening balance
+2,2026-12-03,trade,SORA,-600,37.27,22362.00,TR-77890,,Securities delivered - Sell SORA
+3,2026-12-10,trade,PIKE,-800,19.95,15960.00,TR-30555,,Securities delivered - Sell PIKE
+4,2026-12-11,money,,,,160000.00,PM-88145,,Incoming transfer - investor subscription
+5,2026-12-11,money,,,,-2343.76,PM-70381,,Transfer agent invoice
+6,2026-12-14,split,COVE,3300,,,,,Corporate action COVE - shares credited
+7,2026-12-15,trade,NEX,200,154.80,-30960.00,TR-22019,,Securities delivered - Buy NEX
+8,2026-12-15,money,,,,-4706.50,PM-93843,,Custody charge November
+9,2026-12-16,trade,SORA,150,36.14,-5421.00,TR-15257,,Securities delivered - Buy SORA
+10,2026-12-21,trade,VINT,-200,56.54,11308.00,TR-50304,,Securities delivered - Sell VINT
+11,2026-12-23,dividend,VINT,,,983.77,DV-68993,,Cash dividend VINT
+12,2026-12-24,money,,,,-3300.00,PM-39968,,Corporate action processing fee
+13,2026-12-28,dividend,SORA,,,4620.69,DV-52506,,Cash dividend SORA
+14,2026-12-31,split,HARK,3000,,,,,Corporate action HARK - shares credited
+15,2026-12-31,holding,LUMA,5000,24.50,,,2026-12-31,Position LUMA
+16,2026-12-31,holding,COVE,6600,42.00,,,2026-12-31,Position COVE
+17,2026-12-31,holding,HARK,6000,33.00,,,2026-12-31,Position HARK
+18,2026-12-31,holding,VINT,2300,58.90,,,2026-12-31,Position VINT
+19,2026-12-31,holding,SORA,3550,37.65,,,2026-12-31,Position SORA
+20,2026-12-31,holding,NEX,2000,155.25,,,2026-12-31,Position NEX
+21,2026-12-31,holding,PIKE,5200,19.80,,,2026-12-31,Position PIKE
+22,2026-12-31,closing_cash,,,,2668503.20,,,Closing balance

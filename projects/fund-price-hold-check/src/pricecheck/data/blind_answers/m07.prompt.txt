@@ -1,0 +1,74 @@
+A bank holds an investment fund's money and shares. The fund keeps its own books. Below are the bank statement and the books of one fund for the month ending Thursday, December 31, 2026. Find every difference between them and say what caused each.
+
+How these books are kept:
+- The books move the money and the shares of a trade on the day of the trade. The bank does it when the trade is delivered, one business day later. January 1 is a holiday, so a trade of December 31 is delivered on January 4. A trade of December 30 that the bank does not show on December 31 is late.
+- The books enter a dividend as money on its ex-dividend day, with the pay day in the column "due". The bank shows it when paid.
+- A "set_aside" line in the books is a cost that is owed and already lowers the fund price.
+- The bank and the books agreed at the end of November.
+
+The only causes you may use:
+- trade_not_settled: a trade in the books, to be delivered after month end, that the bank does not show yet.
+- dividend_not_paid: a dividend in the books with pay day after month end that the bank does not show.
+- set_aside_payment: the bank paid money that the books had set aside (same amount); the books have not booked the payment.
+- cost_not_set_aside: money the bank took that the books had not set aside and have not booked, including tax kept back from a dividend.
+- booked_twice: one side entered the same thing twice.
+- split_one_side: a share split entered on one side only.
+- old_price: one side still uses an older price for a holding.
+
+Answer with JSON only, no other text, in this form:
+{"differences":[{"lines":["bank 4","books 7"],"causes":["cost_not_set_aside"],"why":"one short plain sentence"}]}
+"lines" lists every line of both tables that the difference rests on. Give one entry in "causes" for each thing that happened; use an empty list if none of the causes explains the difference.
+
+BANK STATEMENT
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,8800000.00,,,Opening balance
+2,2026-12-04,money,,,,22500.00,PM-16440,,Incoming transfer - investor subscription
+3,2026-12-08,money,,,,5650.29,PM-87482,,Payment returned
+4,2026-12-08,money,,,,-680.25,PM-53622,,Transfer agent invoice
+5,2026-12-08,money,,,,-5650.29,PM-87482,,Outgoing payment
+6,2026-12-11,trade,EMBR,-750,46.83,35122.50,TR-19290,,Securities delivered - Sell EMBR
+7,2026-12-11,money,,,,-3793.10,PM-21984,,Administrator invoice November
+8,2026-12-16,split,CYNE,6600,,,,,Corporate action CYNE - shares credited
+9,2026-12-17,trade,CYNE,-1000,44.20,44200.00,TR-14223,,Securities delivered - Sell CYNE
+10,2026-12-18,dividend,BEVA,,,3000.00,DV-11801,,Cash dividend BEVA
+11,2026-12-21,dividend,GRIT,,,8132.90,DV-94859,,Cash dividend GRIT
+12,2026-12-22,dividend,DOVE,,,2210.00,DV-87836,,Cash dividend DOVE
+13,2026-12-29,trade,GRIT,-450,59.76,26892.00,TR-93087,,Securities delivered - Sell GRIT
+14,2026-12-31,trade,ASTR,1000,31.80,-31800.00,TR-77101,,Securities delivered - Buy ASTR
+15,2026-12-31,money,,,,-24000.00,PM-32811,,Wire out Marlowe Assurance
+16,2026-12-31,trade,EMBR,-800,47.30,37840.00,TR-91511,,Securities delivered - Sell EMBR
+17,2026-12-31,holding,DOVE,8000,25.75,,,2026-12-31,Position DOVE
+18,2026-12-31,holding,FLUX,6000,39.05,,,2026-12-31,Position FLUX
+19,2026-12-31,holding,GRIT,2550,62.25,,,2026-12-31,Position GRIT
+20,2026-12-31,holding,EMBR,3450,47.30,,,2026-12-31,Position EMBR
+21,2026-12-31,holding,CYNE,7800,44.00,,,2026-12-31,Position CYNE
+22,2026-12-31,holding,ASTR,13000,32.00,,,2026-12-31,Position ASTR
+23,2026-12-31,holding,BEVA,4500,91.40,,,2026-12-31,Position BEVA
+24,2026-12-31,closing_cash,,,,8919624.05,,,Closing balance
+
+BOOKS
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,8800000.00,,,Opening balance
+2,2026-12-01,dividend,GRIT,,,8132.90,DV-94859,2026-12-21,Dividend GRIT ex-date
+3,2026-12-01,set_aside,,,,24000.00,,,Accrued audit fee - Marlowe Assurance
+4,2026-12-02,dividend,BEVA,,,3000.00,DV-11802,2027-01-18,Dividend BEVA instalment
+5,2026-12-02,dividend,BEVA,,,3000.00,DV-11801,2026-12-18,Dividend BEVA instalment
+6,2026-12-04,money,,,,22500.00,PM-16440,,Subscription received
+7,2026-12-08,money,,,,-680.25,PM-53622,,Transfer agent fee
+8,2026-12-08,dividend,DOVE,,,2600.00,DV-87836,2026-12-22,Dividend DOVE ex-date
+9,2026-12-10,trade,EMBR,-750,46.83,35122.50,TR-19290,,Sell EMBR
+10,2026-12-11,money,,,,-3793.10,PM-21984,,Fund admin fee Nov
+11,2026-12-16,trade,CYNE,-1000,44.20,44200.00,TR-14223,,Sell CYNE
+12,2026-12-28,trade,GRIT,-450,59.76,26892.00,TR-93087,,Sell GRIT
+13,2026-12-30,trade,ASTR,1000,31.80,-31800.00,,,Buy ASTR
+14,2026-12-30,trade,EMBR,-800,47.30,37840.00,TR-91511,,Sell EMBR
+15,2026-12-31,trade,ASTR,1000,31.80,-31800.00,,,Buy ASTR
+16,2026-12-31,set_aside,,,,6285.64,,,Accrued custody fee December
+17,2026-12-31,holding,DOVE,8000,25.75,,,2026-12-31,Holding DOVE at month end
+18,2026-12-31,holding,GRIT,2550,62.25,,,2026-12-31,Holding GRIT at month end
+19,2026-12-31,holding,BEVA,4000,91.40,,,2026-12-31,Holding BEVA at month end
+20,2026-12-31,holding,FLUX,6000,39.05,,,2026-12-31,Holding FLUX at month end
+21,2026-12-31,holding,EMBR,3450,47.30,,,2026-12-31,Holding EMBR at month end
+22,2026-12-31,holding,ASTR,14000,32.00,,,2026-12-31,Holding ASTR at month end
+23,2026-12-31,holding,CYNE,1200,44.00,,,2026-12-31,Holding CYNE at month end
+24,2026-12-31,closing_cash,,,,8915214.05,,,Closing balance

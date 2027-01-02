@@ -1,0 +1,63 @@
+{
+ "differences": [
+  {
+   "lines": [
+    "bank 4",
+    "books 2"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "why": "The bank paid 2550.00 of the 3000.00 WISP dividend, keeping back 450.00, apparently as tax, which the books had neither set aside nor booked."
+  },
+  {
+   "lines": [
+    "bank 10",
+    "books 3"
+   ],
+   "causes": [
+    "set_aside_payment"
+   ],
+   "why": "The bank paid the 4500.00 audit fee to Holm and Vey that the books had set aside but not booked as paid."
+  },
+  {
+   "lines": [
+    "bank 11"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "why": "The bank paid 4500.00 to Thistle Advisory, a cost the books had neither set aside nor booked."
+  },
+  {
+   "lines": [
+    "books 8"
+   ],
+   "causes": [
+    "dividend_not_paid"
+   ],
+   "why": "The books carry a second YEW dividend of 1875.00 due on January 21, 2027, which the bank has not paid yet."
+  },
+  {
+   "lines": [
+    "bank 6",
+    "books 11"
+   ],
+   "causes": [],
+   "why": "The ZOLA sale is priced at 17.03 by the bank and 17.30 in the books, so the books show 405.00 more cash."
+  },
+  {
+   "lines": [
+    "bank 17",
+    "books 14",
+    "books 15",
+    "books 20"
+   ],
+   "causes": [
+    "trade_not_settled",
+    "split_one_side"
+   ],
+   "why": "The December 31 sale of 1000 VALE is not delivered until January 4, and only the books entered a split adding 4000 shares, so they show 7000 shares against the bank's 4000 and 36150.00 more cash."
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+{
+ "differences": [
+  {
+   "lines": [
+    "bank 4",
+    "bank 6",
+    "books 5"
+   ],
+   "causes": [
+    "booked_twice"
+   ],
+   "why": "The bank credited the same OAKS dividend (DV-55230, 2500.00) twice, while the books have it once."
+  },
+  {
+   "lines": [
+    "books 9"
+   ],
+   "causes": [],
+   "why": "The QUAY dividend of 3600.00 was due on December 28 but the bank does not show it, and none of the listed causes explains a payment that is already overdue."
+  },
+  {
+   "lines": [
+    "books 13"
+   ],
+   "causes": [
+    "dividend_not_paid"
+   ],
+   "why": "The PYRE dividend of 1950.00 is not due until January 14, 2027, so the bank has not paid it yet."
+  },
+  {
+   "lines": [
+    "bank 10",
+    "books 3"
+   ],
+   "causes": [
+    "set_aside_payment"
+   ],
+   "why": "The bank paid Corvid Services the 8000.00 set aside as the administration fee, but the books have not booked the payment."
+  },
+  {
+   "lines": [
+    "bank 11"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "why": "The bank paid a 1500.00 tax reclaim service bill that the books had neither set aside nor booked."
+  },
+  {
+   "lines": [
+    "bank 15",
+    "books 21"
+   ],
+   "causes": [
+    "old_price"
+   ],
+   "why": "The books still price RUSK at 57.05 from December 17, while the bank uses the December 31 price of 59.20."
+  }
+ ]
+}
