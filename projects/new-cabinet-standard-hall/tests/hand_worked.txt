@@ -1,0 +1,77 @@
+Ten of the 60 made-up cabinets, worked by hand. P = cabinet power in kW, w = share of heat into water.
+
+For 48 cabinets (6 rows of 8), with revision 7's plant unless a line says otherwise:
+  current in one feed   P x 1000 / (1.732 x 415 V x 0.95) = 1.4644 x P amperes
+  tap box               1.4644 x P / 0.80 = 1.8305 x P A                       (has 125 A)
+  busway                8 x 1.4644 x P / 0.80 = 14.644 x P A                   (has 1,250 A)
+  pumps and fans        5 x 1,000 kW x 2% + 6 x 200 kW x 4% = 148 kW
+  power unit            16 x P kW + (pumps and fans) / 3                       (has 1,250 kW)
+  total                 52.4 x P kW + (pumps and fans) / 0.96
+  generator             total / 4 / 0.90                                       (has 1,800 kW)
+  transformer           total / 2 / 0.95 kVA                                   (has 2,500 kVA)
+  water cooling unit    48 x P x w / 4 kW                                      (has 1,000 kW)
+  air cooler            48 x P x (1 - w) / 5 kW                                (has 200 kW)
+  row pipe              8 x P x w kW of heat           (3 inch 547 kW, 4 inch 972 kW)
+  floor                 cabinet weight in kg                                   (has 1,500 kg)
+
+Cabinet 1: 35 kW, w 0.89, 1,000 kg
+  tap 64 A, busway 513 A, power unit 560 + 49 = 609 kW, total 1,988 kW, generator 552 kW,
+  transformer 1,047 kVA, water unit 374 kW, air 37 kW, pipe 249 kW, floor 1,000 kg. All fit.
+  Result: 48 cabinets, changes: none
+
+Cabinet 4: 60 kW, w 0.78, 2,050 kg
+  tap 110 A, busway 879 A, power unit 960 + 49 = 1,009 kW, total 3,298 kW, generator 916 kW,
+  transformer 1,736 kVA, water unit 562 kW, air 127 kW, pipe 374 kW. All fit.
+  floor 2,050 kg is over 1,500 and over 2,000 kg: 2,500 kg.
+  Result: 48 cabinets, changes: floor
+
+Cabinet 6: 85 kW, w 0.92, 1,500 kg
+  tap 156 A: 160 A. busway 1,245 A fits. power unit 1,360 + 49 = 1,409 kW: 1,600 kW.
+  total 4,608 kW, generator 1,280 kW, transformer 2,425 kVA, water unit 938 kW, air 65 kW: fit.
+  pipe 626 kW is over 547: 4 inch. floor 1,500 kg fits.
+  Result: 48 cabinets, changes: tap, ups, pipe
+
+Cabinet 8: 80 kW, w 0.89, 1,500 kg
+  tap 146 A: 160 A. busway 1,172 A fits. power unit 1,280 + 49 = 1,329 kW: 1,600 kW.
+  total 4,346 kW, generator 1,207 kW, transformer 2,288 kVA, water unit 854 kW, air 85 kW: fit.
+  pipe 570 kW is over 547: 4 inch.
+  Result: 48 cabinets, changes: tap, ups, pipe
+
+Cabinet 11: 70 kW, w 0.90, 1,300 kg
+  tap 128 A: 160 A. busway 1,025 A, power unit 1,120 + 49 = 1,169 kW, total 3,822 kW,
+  generator 1,062 kW, transformer 2,012 kVA, water unit 756 kW, air 67 kW, pipe 504 kW: fit.
+  Result: 48 cabinets, changes: tap
+
+Cabinet 12: 60 kW, w 0.86, 1,250 kg
+  tap 110 A, busway 879 A, power unit 1,009 kW, total 3,298 kW, generator 916 kW,
+  transformer 1,736 kVA, water unit 619 kW, air 81 kW, pipe 413 kW. All fit.
+  Result: 48 cabinets, changes: none
+
+Cabinet 18: 90 kW, w 0.60, 1,050 kg
+  tap 165 A: 200 A. busway 1,318 A: 1,600 A. air 346 kW: 400 kW, so fans 96 kW.
+  power unit 1,440 + 196 / 3 = 1,505 kW: 1,600 kW. total 4,716 + 196 / 0.96 = 4,920 kW,
+  generator 1,367 kW fits, transformer 2,590 kVA: 3,150 kVA. water unit 648 kW, pipe 432 kW fit.
+  Result: 48 cabinets, changes: tap, busway, ups, transformer, air
+
+Cabinet 23: 115 kW, w 0.61, 1,800 kg
+  tap 211 A: 250 A. busway 1,684 A: 2,000 A. pipe 561 kW: 4 inch. floor 1,800 kg: 2,000 kg.
+  air 48 x 115 x 0.39 / 5 = 431 kW: no size, the largest is 400 kW. So 48 do not fit.
+  Most cabinets for the air coolers: 400 x 5 / (115 x 0.39) = 44.6, so 44.
+  With 44: water unit 772 kW fits, air 395 kW (400 kW). Rows 8,8,7,7,7,7: the fullest pair of
+  loads is 15 cabinets: 15 x 115 + 65 = 1,790 kW (2,000 kW). total 5,728 kW, generator
+  1,591 kW fits, transformer 3,015 kVA (3,150 kVA).
+  At 48 the transformer needs 3,279 kVA and the power unit 1,905 kW: both have sizes.
+  Result: 44 cabinets, changes: tap, busway, ups, transformer, pipe, air, floor
+
+Cabinet 41: 150 kW, w 0.72, 2,000 kg
+  tap 275 A: 320 A. busway 2,197 A: 2,500 A. water unit 1,296 kW: 1,600 kW, pumps 160 kW.
+  air 48 x 150 x 0.28 / 5 = 403 kW: no size. Most: 400 x 5 / (150 x 0.28) = 47.6, so 47.
+  With 47: water unit 1,269 kW (1,600), air 395 kW (400), pumps and fans 256 kW.
+  power unit 16 x 150 + 256 / 3 = 2,485 kW (2,500 kW). total 7,963 kW, generator
+  2,212 kW (2,500), transformer 4,191 kVA (5,000). pipe 864 kW (4 inch). floor 2,000 kg.
+  Result: 47 cabinets, changes: tap, busway, ups, generator, transformer, cdu, pipe, air, floor
+
+Cabinet 59: 60 kW, w 0.62, 1,450 kg
+  air 219 kW: 300 kW, so fans 72 kW. power unit 960 + 172 / 3 = 1,017 kW, total 3,323 kW,
+  generator 923 kW, transformer 1,749 kVA, tap 110 A, busway 879 A, pipe 298 kW: all fit.
+  Result: 48 cabinets, changes: air
