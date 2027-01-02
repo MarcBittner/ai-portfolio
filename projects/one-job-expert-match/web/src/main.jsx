@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 
 const CHOICES = [
   ["As issued", "the text of December 7"],
-  ["Amendment 1", "approval at moderate impact is enough too"],
+  ["Amendment 1", "a security approval at “moderate impact” (serious, not severe, harm) is enough too"],
   ["Amendment 2", "the move must have ended within three years, not five"],
 ];
 const TOUR = [
@@ -17,6 +17,16 @@ async function get(url) {
   const res = await fetch(url);
   if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || "The server did not answer.");
   return res.json();
+}
+
+const MEANING = [
+  [/(?<!or )high[ -]impact(?: system)?/, "a failure would do severe harm"],
+  [/authorization to operate/, "the formal approval to run a system"],
+];
+
+// A trade word gets its meaning right beside it.
+function explained(text) {
+  return MEANING.reduce((out, [word, meaning]) => out.replace(word, (m) => `${m} (${meaning})`), text);
 }
 
 function Marked({ text, marks }) {
@@ -37,14 +47,18 @@ function Change({ change, amendment }) {
   while (s < a.length && a[s] === b[s]) s++;
   let e = 0;
   while (e < a.length - s && e < b.length - s && a[a.length - 1 - e] === b[b.length - 1 - e]) e++;
-  const head = a.slice(0, s).join(" ");
-  const tail = a.slice(a.length - e).join(" ");
-  const was = a.slice(s, a.length - e).join(" ");
-  const now = b.slice(s, b.length - e).join(" ");
+  const words = (list, cut, Tag) => (
+    <>
+      {list.slice(0, s).join(" ")}{" "}
+      {cut.length > 0 && <Tag>{cut.join(" ")}</Tag>}{" "}
+      {list.slice(list.length - e).join(" ")}
+    </>
+  );
   return (
     <div className="changed">
-      <strong>Changed by Amendment {amendment}.</strong> {head}{" "}
-      {was && <>Old words: <del>{was}</del>. </>}New words: <ins>{now}</ins> {tail}
+      <strong>Changed by Amendment {amendment}.</strong>
+      <div>Old: {words(a, a.slice(s, a.length - e), "del")}</div>
+      <div>New: {words(b, b.slice(s, b.length - e), "ins")}</div>
     </div>
   );
 }
@@ -121,7 +135,7 @@ function Gap({ req, amendment, drafts, onDraft }) {
   return (
     <section className="card gap" aria-label={`Open requirement ${req.number}`}>
       <h3><span className="state">Open</span>{req.number}. {req.title}</h3>
-      <p>Wanted: someone who {req.plain}.</p>
+      <p>Wanted: someone who {explained(req.plain)}.</p>
       <blockquote>“{req.quote}” <small>(section {req.section})</small></blockquote>
       {req.changed && <Change change={req.changed} amendment={amendment} />}
       {req.nearest.length > 0 && <p><strong>Closest, and what each lacks:</strong></p>}
@@ -153,7 +167,7 @@ function Row({ req, amendment, drafts, onDraft, open, setOpen }) {
         <span className="state ok">✓ Covered</span>{req.number}. {req.title}
         <small> · {n} {n === 1 ? "expert" : "experts"}{req.held.length ? `, ${req.held.length} held` : ""}{req.changed ? " · changed" : ""}</small>
       </summary>
-      <p>Wanted: someone who {req.plain}.</p>
+      <p>Wanted: someone who {explained(req.plain)}.</p>
       <blockquote>“{req.quote}” <small>(section {req.section})</small></blockquote>
       {req.changed && <Change change={req.changed} amendment={amendment} />}
       {n > req.experts.length && <p className="soft">The {req.experts.length} with the most recent work of {n}.</p>}
@@ -271,7 +285,7 @@ function App() {
       <p>The button reads a government request for bids (a solicitation), takes out what each key person must have done, and finds the experts who did it, with the sentence that proves it.</p>
       <p className="soft">Made-up agency, solicitation and people. Nothing is sent.</p>
       <p className="soft">
-        A health agency moves its benefits records from a mainframe (a large, old computer) to a government cloud. You lead a bidder’s proposal. Today is {start?.today ?? "Monday, January 4, 2027"}; bids are due {start?.due ?? "Thursday, January 28, 2027"}.{" "}
+        A health agency moves benefit records from a mainframe (a large, old computer) to a government cloud. You lead a bid; today is {start?.today ?? "Monday, January 4, 2027"}, bids are due January 28.{" "}
         <button className="link" onClick={() => get(`/api/solicitation?amendment=${amendment}`).then(setText, (e) => setError(e.message))}>Read the solicitation</button>
       </p>
       <fieldset className="choices">
@@ -295,7 +309,6 @@ function App() {
           <h2 aria-live="polite">{result.headline}</h2>
           {openReqs.map((r) => <Gap key={r.number} req={r} amendment={result.amendment} drafts={drafts} onDraft={draft} />)}
           <p className="soft">Looked through all {result.looked_through} jobs. One job must meet every condition; years may add up across jobs that each do.</p>
-          <p className="soft">“Authorization to operate” is the formal approval to run a system. “High impact” means a failure would do severe harm.</p>
           <p className="soft">No score for a person: all conditions met or not. Then the more recent job first.</p>
           {covered.map((r) => (
             <Row key={r.number} req={r} amendment={result.amendment} drafts={drafts} onDraft={draft}
