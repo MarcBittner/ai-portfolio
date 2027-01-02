@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>One screw is not right. Does the line stop?</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>One screw is not right. Does the line stop?</h1>
+    <p class="lead">A worker at station 3 tightens a screw and the tool says it is not right. Choose what the worker may do next, and see what it does to this unit and to 240 others: bad screws that get through, needless stops, hours lost.</p>
+    <button type="button" class="textbutton" id="tour-start">Show me around (4 steps)</button>
+  </header>
+
+  <section class="card" id="unit" aria-labelledby="unit-title">
+    <h2 id="unit-title">Unit <span id="serial">0412</span>, a pump, at station 3 of 5</h2>
+    <div class="readings">
+      <div class="reading">
+        <span class="label">Tightness</span>
+        <strong id="tightness">…</strong>
+        <span class="bad" id="tightness-word"></span>
+        <span class="must" id="tightness-must"></span>
+      </div>
+      <div class="reading">
+        <span class="label">Turned</span>
+        <strong id="turn">…</strong>
+        <span class="bad" id="turn-word"></span>
+        <span class="must" id="turn-must"></span>
+      </div>
+    </div>
+    <p class="hint">Tightness is how hard the screw sits. Turned is how far it went round after it touched. <small>Tightness in newton metres.</small></p>
+  </section>
+
+  <form id="press-form">
+    <fieldset id="choices">
+      <legend>What may the worker do?</legend>
+      <label><input type="radio" name="choice" value="A" checked> <span>Stop at once and call the supervisor.</span></label>
+      <label><input type="radio" name="choice" value="B"> <span>Try once more with the same screw.</span></label>
+      <label><input type="radio" name="choice" value="C"> <span>Put in a new screw, then try once more.</span></label>
+    </fieldset>
+    <div id="button-home">
+      <div id="button-block">
+        <button type="submit" id="press" form="press-form" disabled>Record this reading</button>
+        <p class="why" id="why" role="status"></p>
+      </div>
+    </div>
+  </form>
+
+  <section id="result" hidden tabindex="-1" aria-labelledby="headline">
+    <ol class="stations" id="stations" aria-label="The five stations of the line"></ol>
+    <h2 id="headline"></h2>
+    <p id="sentence"></p>
+    <p class="truth" id="truth"></p>
+    <div id="button-in-result"></div>
+    <div class="card" id="others">
+      <p class="others-intro">The same way for <span id="units">240</span> other units whose first reading was bad:</p>
+      <dl class="tally">
+        <div><dt>Bad screws that got through</dt><dd id="through"></dd></div>
+        <div><dt>Stops nobody needed</dt><dd id="needless"></dd></div>
+        <div><dt>Line stood still</dt><dd id="hours"></dd></div>
+      </dl>
+      <p class="hint">These units come from a small made-up model of a screw. In a plant the same table would be filled from a trial on the line.</p>
+    </div>
+
+    <details id="counted">
+      <summary>All three ways, cause by cause</summary>
+      <h3>Bad screws that got through</h3>
+      <div class="scroll"><table id="table-through"></table></div>
+      <h3>Stops nobody needed</h3>
+      <div class="scroll"><table id="table-needless"></table></div>
+      <p class="hint">A stop nobody needed: the hole was sound, and one more try would have made a sound screw.</p>
+      <p id="orders"></p>
+    </details>
+
+    <details id="record-fold">
+      <summary>The record of unit <span class="serial">0412</span></summary>
+      <div class="scroll"><table id="record"></table></div>
+      <p><a class="download" href="/api/record.csv" download>Download the record as CSV</a></p>
+    </details>
+  </section>
+
+  <footer>
+    <p>Made-up factory, people and readings. Nothing is connected to a real machine.</p>
+    <button type="button" class="secondary" id="reset">Reset sample data</button>
+  </footer>
+</main>
+
+<div class="tour" id="tour" role="dialog" aria-modal="false" aria-labelledby="tour-title" hidden>
+  <p class="tour-count" id="tour-count"></p>
+  <h2 id="tour-title" tabindex="-1"></h2>
+  <p id="tour-text"></p>
+  <div class="tour-buttons">
+    <button type="button" class="secondary" id="tour-close">Close the tour</button>
+    <button type="button" class="secondary" id="tour-next">Next</button>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
