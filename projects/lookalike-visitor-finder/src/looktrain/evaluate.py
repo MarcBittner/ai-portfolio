@@ -41,7 +41,7 @@ def methods(idf, settings, weights, pool):
     did = np.array([v["did"] for v in pool])
     counted = (lambda h: np.stack([count.vector(x, idf, settings) for x in h]),
                (count.matrix(pool, idf, settings), did))
-    learned = lambda w: (lambda h: net.encode(w, h), (net.encode(w, [v["views"] for v in pool]), did))  # noqa: E731
+    learned = lambda w: (lambda h: net.encode(w, h), (net.encode(w, [v["views"] for v in pool]), did))
     return counted, [learned(w) for w in weights]
 
 
@@ -67,7 +67,7 @@ def compare(count_hits, model_hits, random):
     difference = model_hits.mean(0) - count_hits
     low, high = score.resample_range(difference)
     return {
-        "visitors": int(len(count_hits)),
+        "visitors": len(count_hits),
         "count": round(float(count_hits.mean()), 2),
         "model": round(float(model_hits.mean()), 2),
         "random": round(float(random.mean()), 2),

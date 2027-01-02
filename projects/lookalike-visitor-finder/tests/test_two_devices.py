@@ -33,7 +33,9 @@ print(abs(float(value[0]) - float(one)), max(float(np.abs(grads[k][0] - one_grad
 
 def gap(mode):
     env = {**os.environ, "XLA_FLAGS": "--xla_force_host_platform_device_count=2", "PYTHONPATH": str(SRC)}
-    out = subprocess.run([sys.executable, "-c", CHECK, mode], env=env, capture_output=True, text=True, timeout=200)
+    out = subprocess.run(
+        [sys.executable, "-c", CHECK, mode], check=False, env=env, capture_output=True, text=True, timeout=200
+    )
     assert out.returncode == 0, out.stderr[-2000:]
     return [float(x) for x in out.stdout.split()]
 

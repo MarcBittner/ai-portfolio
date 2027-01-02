@@ -10,7 +10,7 @@ from . import count, net, score, world
 HERE = Path(__file__).resolve().parent
 KNOWN = {"3": 3, "10": 10, "all": None}
 # A page is rare when under this share of training visitors read it. Two of them make a visitor a rare case.
-RARE_SHARE, RARE_PAGES, TRAINING = 0.015, 2, dict(world.SETS)["train"]
+RARE_SHARE, RARE_PAGES, TRAINING = 0.008, 2, dict(world.SETS)["train"]
 METHODS = ("count", "model")
 # The eight visitors on the page, fixed before training: for each of the first eight plans,
 # the lowest-numbered visitor to ask about who did that in the week after.
@@ -33,7 +33,7 @@ def known(views, amount):
 
 
 def is_rare(history, seen):
-    return sum(seen[p] < RARE_SHARE * TRAINING for _, p in history) >= RARE_PAGES
+    return bool(sum(seen[p] < RARE_SHARE * TRAINING for _, p in history) >= RARE_PAGES)
 
 
 def prepared(ask):

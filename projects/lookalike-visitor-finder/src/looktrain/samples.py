@@ -15,7 +15,7 @@ def pair(views, rng):
         past = [v for v in views if v[0] <= cut]
         following = [v for v in views if cut < v[0] <= cut + 7]
         if past and following:
-            length = int(round(float(np.exp(rng.uniform(np.log(2), np.log(LONGEST))))))
+            length = round(float(np.exp(rng.uniform(np.log(2), np.log(LONGEST)))))
             return past[-length:], following[-WEEK_LONGEST:], cut
     return None, None, None
 
