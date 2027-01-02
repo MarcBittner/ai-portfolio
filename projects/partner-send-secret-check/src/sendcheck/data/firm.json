@@ -1,0 +1,38 @@
+{
+  "firm": "Lanternfield Cell Materials",
+  "domain": "lanternfield.example",
+  "sites": {"Larkfield": "lab", "Moorgate": "lab", "Eastbank": "pilot plant"},
+  "material_names": ["Velorite", "VR-62", "VR-80"],
+  "plant_names": ["Kiln K-3", "Mill M-1", "Coater C-2", "Line P2"],
+  "secret_tags": {"TT-4102": "kiln zone 3 temperature", "FT-4110": "kiln oxygen flow", "AT-4121": "slurry pH", "ST-4130": "mill speed"},
+  "ordinary_tags": {"TT-9001": "room temperature", "PT-7002": "cooling water pressure", "ET-8800": "building power"},
+  "published": {"source": "our own published patent", "process": "Firing", "values": ["740 °C", "12 h"]},
+  "owners": {
+    "Firing": {"Larkfield": ["dana", "owen"], "Moorgate": ["ravi", "dana"], "Eastbank": ["tomas", "ines"]},
+    "Milling": {"Larkfield": ["owen", "dana"], "Moorgate": ["lena", "ravi"], "Eastbank": ["tomas", "ines"]},
+    "Coating": {"Larkfield": ["priyo", "dana"], "Moorgate": ["lena", "ravi"], "Eastbank": ["ines", "noor"]},
+    "Mixing": {"Larkfield": ["priyo", "owen"], "Moorgate": ["ravi", "lena"], "Eastbank": ["noor", "ines"]},
+    "Pilot plant data": {"Larkfield": ["dana", "owen"], "Moorgate": ["ravi", "lena"], "Eastbank": ["tomas", "ines", "noor"]}
+  },
+  "people": {
+    "dana": {"name": "Dana Quist", "role": "firing process owner", "mail": "dana.quist@lanternfield.example"},
+    "owen": {"name": "Owen Marsh", "role": "milling process owner", "mail": "owen.marsh@lanternfield.example"},
+    "ravi": {"name": "Ravi Oduro", "role": "lab lead", "mail": "ravi.oduro@lanternfield.example"},
+    "lena": {"name": "Lena Forst", "role": "coating engineer", "mail": "lena.forst@lanternfield.example"},
+    "priyo": {"name": "Priyo Sand", "role": "materials engineer", "mail": "priyo.sand@lanternfield.example"},
+    "tomas": {"name": "Tomas Verrill", "role": "pilot plant manager", "mail": "tomas.verrill@lanternfield.example", "left": "October", "account_open": true},
+    "ines": {"name": "Ines Barro", "role": "pilot plant process lead", "mail": "ines.barro@lanternfield.example"},
+    "noor": {"name": "Noor Halvey", "role": "pilot plant shift lead", "mail": "noor.halvey@lanternfield.example"},
+    "kai": {"name": "Kai Renner", "role": "test engineer", "mail": "kai.renner@lanternfield.example"}
+  },
+  "export_contact": {"name": "Marta Ilves", "role": "trade compliance lead"},
+  "partners": [
+    {"name": "Harlow Thermal", "kind": "supplier of furnaces", "domain": "harlowthermal.example", "project": "kiln upgrade", "ended": null},
+    {"name": "Brightcoat Surfaces", "kind": "coating partner", "domain": "brightcoat.example", "project": "coating trial", "ended": null},
+    {"name": "Meridian Analytics", "kind": "analysis lab", "domain": "meridian-analytics.example", "project": "powder analysis", "ended": "30 September"},
+    {"name": "Kettering Cell Works", "kind": "cell maker", "domain": "kettering-cells.example", "project": "cell testing", "ended": null}
+  ],
+  "free_mail": ["freemail.example", "postbox.example"],
+  "web_assistants": ["askwell-assistant.example"],
+  "export_check_readers": ["j.sorvino@brightcoat.example"]
+}
