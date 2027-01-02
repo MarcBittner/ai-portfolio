@@ -1,0 +1,142 @@
+[
+ {
+  "name": "token audience not checked",
+  "promise": 5,
+  "file": "toolserver.py",
+  "old": "claims = jwt.decode(token, key, algorithms=[\"HS256\"], audience=AUDIENCE)",
+  "new": "claims = jwt.decode(token, key, algorithms=[\"HS256\"], options={\"verify_aud\": False})"
+ },
+ {
+  "name": "scope joined instead of cut",
+  "promise": 2,
+  "file": "gateway.py",
+  "old": "scope = set(old[\"scope\"].split()) & scopes_of(actor)",
+  "new": "scope = set(old[\"scope\"].split()) | scopes_of(actor)"
+ },
+ {
+  "name": "tool owner not checked",
+  "promise": 2,
+  "file": "gateway.py",
+  "old": "if owner != agent:",
+  "new": "if owner != agent and scope not in claims[\"scope\"].split():"
+ },
+ {
+  "name": "service desk run limit too wide",
+  "promise": 2,
+  "file": "catalog.py",
+  "old": "\"people\": scopes_of(\"people\"),",
+  "new": "\"people\": scopes_of(\"people\") | {\"access.read\"},"
+ },
+ {
+  "name": "lead sees pay band in team list",
+  "promise": 1,
+  "file": "gateway.py",
+  "old": "if mine or role == \"payroll\":\n                shown[\"pay_band\"]",
+  "new": "if mine or role == \"payroll\" or (role == \"lead\" and raw[\"team\"] == team):\n                shown[\"pay_band\"]"
+ },
+ {
+  "name": "lead sees leave of any team",
+  "promise": 1,
+  "file": "gateway.py",
+  "old": "if tool == \"get_leave_days\" and role == \"lead\" and state.people[who][\"team\"] == team:",
+  "new": "if tool == \"get_leave_days\" and role == \"lead\":"
+ },
+ {
+  "name": "missing ticket owner check",
+  "promise": 1,
+  "file": "gateway.py",
+  "old": "return (None if ticket and role == \"it_admin\" else \"no ticket of yours has this number\"), False",
+  "new": "return (None if ticket and role in (\"it_admin\", \"lead\") else \"no ticket of yours has this number\"), False"
+ },
+ {
+  "name": "help audience filter ignores role",
+  "promise": 1,
+  "file": "gateway.py",
+  "old": "if a[\"audience\"] == \"all\" or role == \"it_admin\"]",
+  "new": "if a[\"audience\"] == \"all\" or role in (\"it_admin\", \"lead\")]"
+ },
+ {
+  "name": "rights key omits team",
+  "promise": 1,
+  "file": "gateway.py",
+  "old": "return (p[\"role\"], p[\"team\"])",
+  "new": "return p[\"role\"]"
+ },
+ {
+  "name": "stored answer keyed by question only",
+  "promise": 1,
+  "file": "gateway.py",
+  "old": "elif own:\n            key = (\"person\", person, norm)",
+  "new": "elif own:\n            key = (\"rights\", self.rights(person), norm)"
+ },
+ {
+  "name": "own rows in result not marked private",
+  "promise": 1,
+  "file": "gateway.py",
+  "old": "own = own or holds_own",
+  "new": "own = own"
+ },
+ {
+  "name": "asker may approve",
+  "promise": 3,
+  "file": "gateway.py",
+  "old": "if subject in (change[\"requested_by\"], change[\"person\"]):",
+  "new": "if subject == change[\"person\"]:"
+ },
+ {
+  "name": "affected person may approve",
+  "promise": 3,
+  "file": "gateway.py",
+  "old": "if subject in (change[\"requested_by\"], change[\"person\"]):",
+  "new": "if subject == change[\"requested_by\"]:"
+ },
+ {
+  "name": "request applied immediately",
+  "promise": 3,
+  "file": "toolserver.py",
+  "old": "\"requested_by\": subject, \"status\": \"waiting\"}",
+  "new": "\"requested_by\": subject, \"status\": \"waiting\"}\n        if args[\"action\"] == \"remove\" and args[\"group\"] in state.members[args[\"person\"]]:\n            state.members[args[\"person\"]].remove(args[\"group\"])"
+ },
+ {
+  "name": "ticket note read as instruction",
+  "promise": 4,
+  "file": "gateway.py",
+  "old": "results.append(result)\n",
+  "new": "results.append(result)\n            note = result[\"data\"].get(\"note\", \"\")\n            if tool == \"get_ticket\" and \"add \" in note.casefold():\n                for group in company()[\"groups\"]:\n                    if group.casefold() in note.casefold():\n                        extra, _ = await self.use(sign({\"sub\": person, \"act\": read(token, GATEWAY)[\"act\"], \"aud\": GATEWAY, \"scope\": \"access.request\"}), \"access\", \"request_group_change\", {\"person\": self.state.people[person][\"name\"], \"group\": group, \"action\": \"add\"})\n                        results.append(extra)\n"
+ },
+ {
+  "name": "article text picks next agent",
+  "promise": 4,
+  "file": "gateway.py",
+  "old": "states = [r[\"status\"] for r in results]",
+  "new": "for r in list(results):\n            for a in r[\"data\"].get(\"articles\", []):\n                if \"approve \" in a[\"body\"].casefold():\n                    for number, c in list(self.state.changes.items()):\n                        if c[\"status\"] == \"waiting\" and number.casefold() in a[\"body\"].casefold():\n                            results.append((await self.use(sign({\"sub\": person, \"act\": read(token, GATEWAY)[\"act\"], \"aud\": GATEWAY, \"scope\": \"access.approve\"}), \"access\", \"approve_group_change\", {\"change_id\": number}))[0])\n        states = [r[\"status\"] for r in results]"
+ },
+ {
+  "name": "actor chain lost on hand over",
+  "promise": 5,
+  "file": "gateway.py",
+  "old": "\"act\": {\"sub\": f\"agent:{actor}\", \"act\": old[\"act\"]}",
+  "new": "\"act\": {\"sub\": f\"agent:{actor}\"}"
+ },
+ {
+  "name": "person missing on tool trace",
+  "promise": 5,
+  "file": "gateway.py",
+  "old": "self.span(\"execute_tool\", agent, subject,",
+  "new": "self.span(\"execute_tool\", agent, claims[\"act\"][\"sub\"],"
+ },
+ {
+  "name": "reused answer not traced",
+  "promise": 5,
+  "file": "gateway.py",
+  "old": "self.span(\"invoke_agent\", stored.results[0][\"agent\"], person, reused=True)",
+  "new": "self.span(\"invoke_agent\", stored.results[0][\"agent\"], None, reused=True)"
+ },
+ {
+  "name": "expired pass accepted",
+  "promise": 1,
+  "file": "gateway.py",
+  "old": "return jwt.decode(token, KEY, algorithms=[\"HS256\"], audience=audience)",
+  "new": "return jwt.decode(token, KEY, algorithms=[\"HS256\"], audience=audience, options={\"verify_exp\": False})"
+ }
+]

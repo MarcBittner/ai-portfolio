@@ -14,7 +14,7 @@ FREE_TEXT = {"title", "query"}
 
 def _load(path):
     text = path.read_text().strip()
-    return json.loads(re.sub(r"^```(?:json)?|```$", "", text, flags=re.M))
+    return json.loads(re.sub(r"^```(?:json)?|```$", "", text, flags=re.MULTILINE))
 
 
 @lru_cache

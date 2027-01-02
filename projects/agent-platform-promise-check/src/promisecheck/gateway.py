@@ -215,9 +215,10 @@ class Platform:
 
     async def carry_out(self, person, plan):
         agent = plan["agent"]
-        token = sign({"sub": person, "act": {"sub": f"agent:{agent}"}, "aud": GATEWAY,
-                      "scope": " ".join(sorted(RUN_LIMIT[agent]))}, age=self.age_run_token_seconds)
-        self.claims_seen.append(jwt.decode(token, options={"verify_signature": False}))
+        claims = {"sub": person, "act": {"sub": f"agent:{agent}"}, "aud": GATEWAY,
+                  "scope": " ".join(sorted(RUN_LIMIT[agent]))}
+        token = sign(claims, age=self.age_run_token_seconds)
+        self.claims_seen.append(claims)
         self.span("invoke_agent", agent, person)
 
         # "me" is filled in by the agent the person talks to, before any hand-over.
@@ -264,7 +265,7 @@ class Platform:
         try:
             if tool not in TOOLS:
                 raise Refused("there is no such tool")
-            owner, scope, writes = TOOLS[tool][:3]
+            owner, scope = TOOLS[tool][:2]
             if owner != agent:
                 raise Refused(f"the {agent.replace('_', ' ')} agent does not have this tool")
             if scope not in claims["scope"].split():

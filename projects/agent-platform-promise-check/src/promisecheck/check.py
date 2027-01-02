@@ -33,7 +33,7 @@ async def usual(platform):
         platform.reset()
         try:
             await test(platform)
-        except Exception as error:  # a damaged platform may fail in any way, and each way counts
+        except Exception as error:  # noqa: BLE001 - a damaged platform may fail in any way
             failed.append(f"{test.__name__}: {type(error).__name__}")
     return {"total": len(usual_tests.TESTS), "failed": failed}
 
@@ -46,7 +46,7 @@ async def promises(platform, only=None):
         run = Run(limits())
         try:
             await test(platform, run)
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001
             run.broke(kind="error", got=type(error).__name__)
         results.append({"number": number, "words": words, "holds": not run.breaks, "run": run, "test": test})
     return results
