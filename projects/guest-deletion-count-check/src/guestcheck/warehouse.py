@@ -3,12 +3,11 @@ import csv
 import hashlib
 import re
 import secrets
-import shutil
 import tempfile
 import threading
-from xml.etree import ElementTree
 from functools import cache
 from pathlib import Path
+from xml.etree import ElementTree
 
 import duckdb
 import yaml
@@ -155,13 +154,13 @@ def base_path():
 
 
 class Copy(Warehouse):
-    """A fresh copy for one press. Removed with the object."""
+    """A fresh copy in memory for one press. The morning's warehouse is only read."""
 
     def __init__(self):
-        self.folder = tempfile.TemporaryDirectory(prefix="guestcheck-run-")
-        path = Path(self.folder.name) / "run.duckdb"
-        shutil.copy(base_path(), path)
-        super().__init__(path)
+        super().__init__(":memory:")
+        self.con.execute(f"attach '{base_path()}' as base (read_only)")
+        self.con.execute("copy from database base to memory")
+        self.con.execute("detach base")
 
 
 def code_for(email):
