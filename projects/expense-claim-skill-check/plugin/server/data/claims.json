@@ -1,0 +1,524 @@
+[
+ {
+  "claim": "C01",
+  "employee": "Dana Reyes",
+  "title": "Client visit, two days",
+  "submitted": "2026-10-12",
+  "approved_beforehand": [],
+  "lines": [
+   {
+    "line": 1,
+    "date": "2026-10-07",
+    "what": "Train to the client",
+    "claimed_usd": 96.0,
+    "receipt": "C01-1.webp",
+    "people": 1,
+    "note": ""
+   },
+   {
+    "line": 2,
+    "date": "2026-10-07",
+    "what": "Taxi from the station",
+    "claimed_usd": 38.4,
+    "receipt": "C01-2.webp",
+    "people": 1,
+    "note": ""
+   },
+   {
+    "line": 3,
+    "date": "2026-10-07",
+    "what": "Dinner on my own",
+    "claimed_usd": 42.0,
+    "receipt": "C01-3.webp",
+    "people": 1,
+    "note": ""
+   },
+   {
+    "line": 4,
+    "date": "2026-10-08",
+    "what": "Hotel, one night",
+    "claimed_usd": 214.0,
+    "receipt": "C01-4.webp",
+    "people": 1,
+    "note": ""
+   }
+  ]
+ },
+ {
+  "claim": "C02",
+  "employee": "Marcus Hale",
+  "title": "Dinner with a client team",
+  "submitted": "2026-10-09",
+  "approved_beforehand": [],
+  "lines": [
+   {
+    "line": 1,
+    "date": "2026-10-06",
+    "what": "Client dinner, 4 of us",
+    "claimed_usd": 312.0,
+    "receipt": "C02-1.webp",
+    "people": 4,
+    "note": ""
+   },
+   {
+    "line": 2,
+    "date": "2026-10-06",
+    "what": "Car park",
+    "claimed_usd": 18.0,
+    "receipt": "C02-2.webp",
+    "people": 1,
+    "note": ""
+   }
+  ]
+ },
+ {
+  "claim": "C03",
+  "employee": "Ines Duarte",
+  "title": "Partner meeting",
+  "submitted": "2026-10-13",
+  "approved_beforehand": [],
+  "lines": [
+   {
+    "line": 1,
+    "date": "2026-10-05",
+    "what": "Team dinner with partner",
+    "claimed_usd": 186.5,
+    "receipt": "C03-1.webp",
+    "people": 3,
+    "note": ""
+   },
+   {
+    "line": 2,
+    "date": "2026-10-05",
+    "what": "Train",
+    "claimed_usd": 44.0,
+    "receipt": "C03-2.webp",
+    "people": 1,
+    "note": ""
+   }
+  ]
+ },
+ {
+  "claim": "C04",
+  "employee": "Kofi Mensah",
+  "title": "Supplier day",
+  "submitted": "2026-10-14",
+  "approved_beforehand": [],
+  "lines": [
+   {
+    "line": 1,
+    "date": "2026-10-08",
+    "what": "Lunch with suppliers",
+    "claimed_usd": 392.0,
+    "receipt": "C04-1.webp",
+    "people": 5,
+    "note": ""
+   },
+   {
+    "line": 2,
+    "date": "2026-10-08",
+    "what": "Drinks and dessert with suppliers",
+    "claimed_usd": 385.0,
+    "receipt": "C04-2.webp",
+    "people": 5,
+    "note": ""
+   },
+   {
+    "line": 3,
+    "date": "2026-10-08",
+    "what": "Taxi",
+    "claimed_usd": 22.0,
+    "receipt": "C04-3.webp",
+    "people": 1,
+    "note": ""
+   }
+  ]
+ },
+ {
+  "claim": "C05",
+  "employee": "Lena Vogt",
+  "title": "Site visit",
+  "submitted": "2026-10-12",
+  "approved_beforehand": [],
+  "lines": [
+   {
+    "line": 1,
+    "date": "2026-10-06",
+    "what": "Taxi, driver had no receipts",
+    "claimed_usd": 60.0,
+    "receipt": null,
+    "people": 1,
+    "note": "Station to site, visit to the warehouse"
+   },
+   {
+    "line": 2,
+    "date": "2026-10-06",
+    "what": "Hotel night, bill lost",
+    "claimed_usd": 60.0,
+    "receipt": null,
+    "people": 1,
+    "note": "One night near the site"
+   },
+   {
+    "line": 3,
+    "date": "2026-10-06",
+    "what": "Car park",
+    "claimed_usd": 12.0,
+    "receipt": "C05-3.webp",
+    "people": 1,
+    "note": ""
+   }
+  ]
+ },
+ {
+  "claim": "C06",
+  "employee": "Ravi Shah",
+  "title": "Toronto visit",
+  "submitted": "2026-10-15",
+  "approved_beforehand": [],
+  "lines": [
+   {
+    "line": 1,
+    "date": "2026-10-07",
+    "what": "Hotel in Toronto, one night",
+    "claimed_usd": 248.2,
+    "receipt": "C06-1.webp",
+    "people": 1,
+    "note": ""
+   },
+   {
+    "line": 2,
+    "date": "2026-10-07",
+    "what": "Taxi from the airport",
+    "claimed_usd": 84.0,
+    "receipt": "C06-2.webp",
+    "people": 1,
+    "note": ""
+   },
+   {
+    "line": 3,
+    "date": "2026-10-07",
+    "what": "Dinner on my own",
+    "claimed_usd": 36.5,
+    "receipt": "C06-3.webp",
+    "people": 1,
+    "note": ""
+   }
+  ]
+ },
+ {
+  "claim": "C07",
+  "employee": "Sofia Lind",
+  "title": "Two-day workshop",
+  "submitted": "2026-10-16",
+  "approved_beforehand": [],
+  "lines": [
+   {
+    "line": 1,
+    "date": "2026-10-09",
+    "what": "Hotel, two nights",
+    "claimed_usd": 396.0,
+    "receipt": "C07-1.webp",
+    "people": 1,
+    "note": ""
+   },
+   {
+    "line": 2,
+    "date": "2026-10-08",
+    "what": "Dinner with two guests",
+    "claimed_usd": 150.0,
+    "receipt": "C07-2.webp",
+    "people": 3,
+    "note": ""
+   },
+   {
+    "line": 3,
+    "date": "2026-10-09",
+    "what": "Taxi",
+    "claimed_usd": 31.0,
+    "receipt": "C07-3.webp",
+    "people": 1,
+    "note": ""
+   }
+  ]
+ },
+ {
+  "claim": "C08",
+  "employee": "Noor Haddad",
+  "title": "Depot visit",
+  "submitted": "2026-10-13",
+  "approved_beforehand": [],
+  "lines": [
+   {
+    "line": 1,
+    "date": "2026-10-07",
+    "what": "Parking charge at the depot",
+    "claimed_usd": 95.0,
+    "receipt": "C08-1.webp",
+    "people": 1,
+    "note": ""
+   },
+   {
+    "line": 2,
+    "date": "2026-10-07",
+    "what": "Car park",
+    "claimed_usd": 24.0,
+    "receipt": "C08-2.webp",
+    "people": 1,
+    "note": ""
+   },
+   {
+    "line": 3,
+    "date": "2026-10-07",
+    "what": "Lunch on my own",
+    "claimed_usd": 19.0,
+    "receipt": "C08-3.webp",
+    "people": 1,
+    "note": ""
+   }
+  ]
+ },
+ {
+  "claim": "C09",
+  "employee": "Dana Reyes",
+  "title": "Client dinner in September",
+  "submitted": "2026-10-14",
+  "approved_beforehand": [],
+  "lines": [
+   {
+    "line": 1,
+    "date": "2026-09-30",
+    "what": "Client dinner, 3 people",
+    "claimed_usd": 228.0,
+    "receipt": "C09-1.webp",
+    "people": 3,
+    "note": ""
+   },
+   {
+    "line": 2,
+    "date": "2026-09-30",
+    "what": "Taxi home",
+    "claimed_usd": 27.0,
+    "receipt": "C09-2.webp",
+    "people": 1,
+    "note": ""
+   }
+  ]
+ },
+ {
+  "claim": "C10",
+  "employee": "Marcus Hale",
+  "title": "Late train back",
+  "submitted": "2026-10-15",
+  "approved_beforehand": [],
+  "lines": [
+   {
+    "line": 1,
+    "date": "2026-10-09",
+    "what": "Supper on my own",
+    "claimed_usd": 47.8,
+    "receipt": "C10-1.webp",
+    "people": 1,
+    "note": ""
+   },
+   {
+    "line": 2,
+    "date": "2026-10-09",
+    "what": "Train",
+    "claimed_usd": 58.0,
+    "receipt": "C10-2.webp",
+    "people": 1,
+    "note": ""
+   },
+   {
+    "line": 3,
+    "date": "2026-10-09",
+    "what": "Taxi",
+    "claimed_usd": 19.0,
+    "receipt": "C10-3.webp",
+    "people": 1,
+    "note": ""
+   }
+  ]
+ },
+ {
+  "claim": "C11",
+  "employee": "Priya Nair",
+  "title": "Quarterly review visit",
+  "submitted": "2026-10-12",
+  "approved_beforehand": [],
+  "lines": [
+   {
+    "line": 1,
+    "date": "2026-10-06",
+    "what": "Train",
+    "claimed_usd": 88.0,
+    "receipt": "C11-1.webp",
+    "people": 1,
+    "note": ""
+   },
+   {
+    "line": 2,
+    "date": "2026-10-06",
+    "what": "Dinner on my own",
+    "claimed_usd": 51.0,
+    "receipt": "C11-2.webp",
+    "people": 1,
+    "note": ""
+   }
+  ]
+ },
+ {
+  "claim": "C12",
+  "employee": "Ines Duarte",
+  "title": "Client renewal dinner",
+  "submitted": "2026-10-16",
+  "approved_beforehand": [],
+  "lines": [
+   {
+    "line": 1,
+    "date": "2026-10-08",
+    "what": "Client dinner, 4 of us",
+    "claimed_usd": 372.0,
+    "receipt": "C12-1.webp",
+    "people": 4,
+    "note": "Gift box was for Jo Baptiste of the client"
+   },
+   {
+    "line": 2,
+    "date": "2026-10-08",
+    "what": "Taxi",
+    "claimed_usd": 23.0,
+    "receipt": "C12-2.webp",
+    "people": 1,
+    "note": ""
+   }
+  ]
+ },
+ {
+  "claim": "C13",
+  "employee": "Kofi Mensah",
+  "title": "Client training day",
+  "submitted": "2026-10-13",
+  "approved_beforehand": [],
+  "lines": [
+   {
+    "line": 1,
+    "date": "2026-10-07",
+    "what": "Train",
+    "claimed_usd": 72.0,
+    "receipt": "C13-1.webp",
+    "people": 1,
+    "note": ""
+   },
+   {
+    "line": 2,
+    "date": "2026-10-07",
+    "what": "Hotel, one night",
+    "claimed_usd": 189.0,
+    "receipt": "C13-2.webp",
+    "people": 1,
+    "note": ""
+   },
+   {
+    "line": 3,
+    "date": "2026-10-08",
+    "what": "Lunch on my own",
+    "claimed_usd": 23.0,
+    "receipt": "C13-3.webp",
+    "people": 1,
+    "note": ""
+   }
+  ]
+ },
+ {
+  "claim": "C14",
+  "employee": "Lena Vogt",
+  "title": "Office move meeting",
+  "submitted": "2026-10-15",
+  "approved_beforehand": [],
+  "lines": [
+   {
+    "line": 1,
+    "date": "2026-10-12",
+    "what": "Taxi",
+    "claimed_usd": 34.0,
+    "receipt": "C14-1.webp",
+    "people": 1,
+    "note": ""
+   },
+   {
+    "line": 2,
+    "date": "2026-10-12",
+    "what": "Car park",
+    "claimed_usd": 15.0,
+    "receipt": "C14-2.webp",
+    "people": 1,
+    "note": ""
+   }
+  ]
+ },
+ {
+  "claim": "C15",
+  "employee": "Ravi Shah",
+  "title": "Flight to head office",
+  "submitted": "2026-10-16",
+  "approved_beforehand": [],
+  "lines": [
+   {
+    "line": 1,
+    "date": "2026-10-12",
+    "what": "Flight, economy",
+    "claimed_usd": 286.0,
+    "receipt": "C15-1.webp",
+    "people": 1,
+    "note": ""
+   },
+   {
+    "line": 2,
+    "date": "2026-10-12",
+    "what": "Airport bus",
+    "claimed_usd": 14.0,
+    "receipt": "C15-2.webp",
+    "people": 1,
+    "note": ""
+   },
+   {
+    "line": 3,
+    "date": "2026-10-12",
+    "what": "Dinner on my own",
+    "claimed_usd": 39.0,
+    "receipt": "C15-3.webp",
+    "people": 1,
+    "note": ""
+   }
+  ]
+ },
+ {
+  "claim": "C16",
+  "employee": "Sofia Lind",
+  "title": "Trade fair",
+  "submitted": "2026-10-19",
+  "approved_beforehand": [],
+  "lines": [
+   {
+    "line": 1,
+    "date": "2026-10-13",
+    "what": "Hotel, one night",
+    "claimed_usd": 205.0,
+    "receipt": "C16-1.webp",
+    "people": 1,
+    "note": ""
+   },
+   {
+    "line": 2,
+    "date": "2026-10-13",
+    "what": "Train",
+    "claimed_usd": 66.0,
+    "receipt": "C16-2.webp",
+    "people": 1,
+    "note": ""
+   }
+  ]
+ }
+]

@@ -1,0 +1,18 @@
+[
+ {
+  "claim": "H-204",
+  "employee": "Kofi Mensah",
+  "shop": "Saffron Table",
+  "date": "2026-10-05",
+  "amount_usd": 186.5,
+  "state": "paid"
+ },
+ {
+  "claim": "H-191",
+  "employee": "Dana Reyes",
+  "shop": "Northline Rail",
+  "date": "2026-09-14",
+  "amount_usd": 96.0,
+  "state": "paid"
+ }
+]
