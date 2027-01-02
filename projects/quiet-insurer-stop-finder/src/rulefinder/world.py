@@ -93,13 +93,14 @@ def add_answers(world, rng, bill_no, received, test, reason, clean=False):
         world.answer(bill_no, again - DAY, again, billed, allowed, paid, cuts)
 
 
-def generate(seed, volumes, *, insurers=INSURERS, change=None, fault=None, newsite=None, base=None, extra=()):
+def generate(seed, volumes, *, insurers=INSURERS, change=None, fault=None, newsite=None, often=None, base=None, extra=()):
     """volumes: {(insurer, test): bills a week}.
 
     change: insurer, test, start, rate, reason, by ("test" or "decision")
     fault: site, start, mode ("addition": the site drops the code addition; "coding": every site's
            bills are refused for reason 4 by three insurers)
-    newsite: site, start, test, rate (a site joins and sends many bills of a test that is always refused often)
+    newsite: site, start, test, per_day (a site joins and sends many bills of one test)
+    often: test, rate (a test that every insurer has always refused often)
     extra: (insurer, test, site, test_day, reason) bills with a fixed outcome
     """
     rng = random.Random(seed)
@@ -127,7 +128,8 @@ def generate(seed, volumes, *, insurers=INSURERS, change=None, fault=None, newsi
         sent = test_day + rng.randint(1, 4) * DAY
         received = sent + DAY
         addition = ADDITION if test in ADDITION_TESTS else ""
-        dropped = bool(fault and fault["mode"] == "addition" and site == fault["site"] and test_day >= fault["start"])
+        dropped = bool(fault and fault["mode"] == "addition" and site == fault["site"] and test_day >= fault["start"]
+                       and test in ADDITION_TESTS)
         if dropped:
             addition = ""
         reason = None
@@ -140,7 +142,7 @@ def generate(seed, volumes, *, insurers=INSURERS, change=None, fault=None, newsi
                 if roll < edge:
                     reason = code
                     break
-            if newsite and test == newsite["test"] and rng.random() < newsite["rate"]:
+            if often and test == often["test"] and rng.random() < often["rate"]:
                 reason = 50
             if dropped and insurer in CHECKS_ADDITION and rng.random() < 0.85:
                 reason = 4
@@ -164,8 +166,8 @@ def generate(seed, volumes, *, insurers=INSURERS, change=None, fault=None, newsi
 def page_world():
     """The half year the page shows: one insurer change, one fault of our own, one small scare."""
     rng = random.Random(20270104)
-    volumes = {(i, code): rng.uniform(2.6, 4.4) for i in INSURERS for code, _, _, _ in TESTS}
-    volumes[("Harbor Mutual", "T-118")] = 15.0
+    volumes = {(i, code): rng.uniform(2.8, 4.6) for i in INSURERS for code, _, _, _ in TESTS}
+    volumes[("Harbor Mutual", "T-118")] = 16.0
     for insurer in CHECKS_ADDITION:
         for code in ADDITION_TESTS:
             volumes[(insurer, code)] = 6.5
