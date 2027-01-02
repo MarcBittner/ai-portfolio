@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Broken sales rows, tomorrow's loaves</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+<header>
+  <p class="when">Wednesday evening, October 14, 2026. The bakers start at 2 AM.</p>
+  <h1>Some sales rows are broken. How many loaves will we sell tomorrow?</h1>
+  <p class="lead">Twelve bakeries sent their sales. Since a till update ten days ago, four of them send some lines nobody can read. Choose what to do with those lines and see tomorrow's number.</p>
+  <p class="made">Made-up bakeries and sales. Nothing is connected to a real system.</p>
+</header>
+
+<form id="form">
+  <fieldset id="ways">
+    <legend>What to do with the broken lines</legend>
+    <label><input type="radio" name="way" value="A" checked><span><b>A. Leave them out.</b> <small>Counted and logged. The day then looks weaker than it was.</small></span></label>
+    <label><input type="radio" name="way" value="B"><span><b>B. Leave them out and mark the day as not known.</b> <small>No AI. The forecast is told the number is missing, not low.</small></span></label>
+    <label><input type="radio" name="way" value="C"><span><b>C. Let an AI read them, and use only what the till's closing total proves.</b> <small>The closing total is the till's own count of lines, loaves and money. What is not proven stays as in B.</small></span></label>
+  </fieldset>
+  <button type="submit" id="go">Make tomorrow's forecast</button>
+  <p class="gets">You get the loaves for all shops, and the four shops with the trouble.</p>
+</form>
+
+<p id="error" role="alert" hidden></p>
+
+<section id="result" hidden aria-live="polite">
+  <p class="headline" id="total"></p>
+  <p id="difference"></p>
+  <div class="box">
+    <table>
+      <thead><tr><th>Shop with trouble</th><th>Loaves tomorrow</th><th>Complete days of the last 10</th></tr></thead>
+      <tbody id="shops"></tbody>
+    </table>
+  </div>
+  <p class="small" id="others"></p>
+  <div class="count" id="count"></div>
+  <div id="lines" hidden></div>
+  <details id="how"><summary>How the count was made</summary><div id="fold"></div></details>
+</section>
+
+<footer>
+  <p>Read by a Claude model beforehand; the answers are stored. Every check and the forecast run now.</p>
+  <p>Trained with scikit-learn beforehand; the forecast is worked out now.</p>
+  <p>In this example no shop ever sold out, so sales are what people wanted.</p>
+  <p class="buttons"><button type="button" class="quiet" id="tour-start">Show me in 4 steps</button>
+  <button type="button" class="quiet" id="reset">Reset sample data</button></p>
+</footer>
+</main>
+
+<div id="tour" role="dialog" aria-label="Tour" hidden>
+  <p id="tour-text"></p>
+  <p class="buttons"><button type="button" id="tour-next">Next</button>
+  <button type="button" class="quiet" id="tour-stop">Stop</button></p>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>
