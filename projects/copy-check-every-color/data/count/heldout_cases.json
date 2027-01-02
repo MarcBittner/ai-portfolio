@@ -1,0 +1,1963 @@
+{
+ "garments": [
+  {
+   "id": "h01",
+   "kind": "t-shirt",
+   "name": "Everyday crew tee",
+   "colors": {
+    "Black": {
+     "cotton": 100
+    },
+    "Navy": {
+     "cotton": 100
+    },
+    "White": {
+     "cotton": 100
+    },
+    "Ash": {
+     "cotton": 99,
+     "polyester": 1
+    },
+    "Heather Grey": {
+     "cotton": 90,
+     "polyester": 10
+    }
+   },
+   "heathers": [
+    "Ash",
+    "Heather Grey"
+   ],
+   "weight_oz": 5.3,
+   "weight_gsm": 180,
+   "shrink_length_pct": 5,
+   "shrink_width_pct": 3,
+   "preshrunk": true,
+   "origin": "Imported",
+   "label": "printed neck label, no sewn-in tag",
+   "sizes": "S to 3XL"
+  },
+  {
+   "id": "h02",
+   "kind": "t-shirt",
+   "name": "Heavy pocket tee",
+   "colors": {
+    "Forest": {
+     "cotton": 100
+    },
+    "Sand": {
+     "cotton": 100
+    },
+    "Oxford": {
+     "cotton": 85,
+     "polyester": 15
+    }
+   },
+   "heathers": [
+    "Oxford"
+   ],
+   "weight_oz": 6.1,
+   "weight_gsm": 207,
+   "shrink_length_pct": 4,
+   "shrink_width_pct": 3,
+   "preshrunk": true,
+   "origin": "Made in the USA",
+   "label": "woven sewn-in neck tag",
+   "sizes": "S to 4XL"
+  },
+  {
+   "id": "h03",
+   "kind": "t-shirt",
+   "name": "Lightweight V-neck",
+   "colors": {
+    "Red": {
+     "cotton": 60,
+     "polyester": 40
+    },
+    "Royal": {
+     "cotton": 60,
+     "polyester": 40
+    },
+    "Black": {
+     "cotton": 60,
+     "polyester": 40
+    },
+    "Heather Coral": {
+     "cotton": 50,
+     "polyester": 50
+    }
+   },
+   "heathers": [
+    "Heather Coral"
+   ],
+   "weight_oz": 4.3,
+   "weight_gsm": 146,
+   "shrink_length_pct": 3,
+   "shrink_width_pct": 2,
+   "preshrunk": false,
+   "origin": "Imported",
+   "label": "tear-away neck tag",
+   "sizes": "XS to 2XL"
+  },
+  {
+   "id": "h04",
+   "kind": "hooded sweatshirt",
+   "name": "Pullover hooded sweatshirt",
+   "colors": {
+    "Black": {
+     "cotton": 80,
+     "polyester": 20
+    },
+    "Maroon": {
+     "cotton": 80,
+     "polyester": 20
+    },
+    "Charcoal Heather": {
+     "cotton": 50,
+     "polyester": 50
+    }
+   },
+   "heathers": [
+    "Charcoal Heather"
+   ],
+   "weight_oz": 8.0,
+   "weight_gsm": 271,
+   "shrink_length_pct": 5,
+   "shrink_width_pct": 4,
+   "preshrunk": true,
+   "origin": "Imported",
+   "label": "printed neck label, no sewn-in tag",
+   "sizes": "S to 3XL"
+  },
+  {
+   "id": "h05",
+   "kind": "hooded sweatshirt",
+   "name": "Zip hooded sweatshirt",
+   "colors": {
+    "Navy": {
+     "cotton": 100
+    },
+    "Black": {
+     "cotton": 100
+    },
+    "Grey Marl": {
+     "cotton": 97,
+     "polyester": 3
+    }
+   },
+   "heathers": [
+    "Grey Marl"
+   ],
+   "weight_oz": 10.0,
+   "weight_gsm": 339,
+   "shrink_length_pct": 6,
+   "shrink_width_pct": 4,
+   "preshrunk": true,
+   "origin": "Made in the USA",
+   "label": "woven sewn-in neck label",
+   "sizes": "XS to 2XL"
+  },
+  {
+   "id": "h06",
+   "kind": "hooded sweatshirt",
+   "name": "Midweight hoodie",
+   "colors": {
+    "Olive": {
+     "cotton": 70,
+     "polyester": 30
+    },
+    "White": {
+     "cotton": 70,
+     "polyester": 30
+    },
+    "Oatmeal": {
+     "cotton": 68,
+     "polyester": 28,
+     "nylon": 4
+    }
+   },
+   "heathers": [
+    "Oatmeal"
+   ],
+   "weight_oz": 7.5,
+   "weight_gsm": 254,
+   "shrink_length_pct": 4,
+   "shrink_width_pct": 3,
+   "preshrunk": true,
+   "origin": "Imported",
+   "label": "tear-away neck tag",
+   "sizes": "S to 3XL"
+  },
+  {
+   "id": "h07",
+   "kind": "socks",
+   "name": "Crew socks",
+   "colors": {
+    "Black": {
+     "cotton": 80,
+     "nylon": 17,
+     "spandex": 3
+    },
+    "White": {
+     "cotton": 80,
+     "nylon": 17,
+     "spandex": 3
+    },
+    "Heather Grey": {
+     "cotton": 75,
+     "polyester": 5,
+     "nylon": 17,
+     "spandex": 3
+    }
+   },
+   "heathers": [
+    "Heather Grey"
+   ],
+   "weight_oz": 3.0,
+   "weight_gsm": 102,
+   "shrink_length_pct": 3,
+   "shrink_width_pct": 2,
+   "preshrunk": false,
+   "origin": "Imported",
+   "label": "size printed on the sole, no sewn-in tag",
+   "sizes": "M to L"
+  },
+  {
+   "id": "h08",
+   "kind": "socks",
+   "name": "Ankle socks",
+   "colors": {
+    "White": {
+     "cotton": 98,
+     "spandex": 2
+    },
+    "Navy": {
+     "cotton": 98,
+     "spandex": 2
+    },
+    "Pink Heather": {
+     "cotton": 78,
+     "polyester": 20,
+     "spandex": 2
+    }
+   },
+   "heathers": [
+    "Pink Heather"
+   ],
+   "weight_oz": 2.5,
+   "weight_gsm": 85,
+   "shrink_length_pct": 4,
+   "shrink_width_pct": 3,
+   "preshrunk": false,
+   "origin": "Made in the USA",
+   "label": "no neck label or sewn-in tag",
+   "sizes": "S to L"
+  },
+  {
+   "id": "h09",
+   "kind": "socks",
+   "name": "Boot socks",
+   "colors": {
+    "Brown": {
+     "cotton": 65,
+     "polyester": 32,
+     "spandex": 3
+    },
+    "Black": {
+     "cotton": 65,
+     "polyester": 32,
+     "spandex": 3
+    },
+    "Heather Brown": {
+     "cotton": 40,
+     "polyester": 57,
+     "spandex": 3
+    }
+   },
+   "heathers": [
+    "Heather Brown"
+   ],
+   "weight_oz": 4.0,
+   "weight_gsm": 136,
+   "shrink_length_pct": 3,
+   "shrink_width_pct": 3,
+   "preshrunk": false,
+   "origin": "Imported",
+   "label": "paper band only, no sewn-in tag",
+   "sizes": "M to XL"
+  },
+  {
+   "id": "h10",
+   "kind": "leggings",
+   "name": "High-waist leggings",
+   "colors": {
+    "Black": {
+     "nylon": 88,
+     "spandex": 12
+    },
+    "Navy": {
+     "nylon": 88,
+     "spandex": 12
+    },
+    "Heather Plum": {
+     "nylon": 50,
+     "polyester": 38,
+     "spandex": 12
+    }
+   },
+   "heathers": [
+    "Heather Plum"
+   ],
+   "weight_oz": 7.0,
+   "weight_gsm": 237,
+   "shrink_length_pct": 2,
+   "shrink_width_pct": 2,
+   "preshrunk": false,
+   "origin": "Imported",
+   "label": "printed heat-transfer label, no sewn-in tag",
+   "sizes": "XS to XL"
+  },
+  {
+   "id": "h11",
+   "kind": "leggings",
+   "name": "Cotton jersey leggings",
+   "colors": {
+    "Black": {
+     "cotton": 95,
+     "spandex": 5
+    },
+    "Burgundy": {
+     "cotton": 95,
+     "spandex": 5
+    },
+    "Heather Charcoal": {
+     "cotton": 57,
+     "polyester": 38,
+     "spandex": 5
+    }
+   },
+   "heathers": [
+    "Heather Charcoal"
+   ],
+   "weight_oz": 6.5,
+   "weight_gsm": 220,
+   "shrink_length_pct": 5,
+   "shrink_width_pct": 3,
+   "preshrunk": true,
+   "origin": "Made in the USA",
+   "label": "printed label, no sewn-in tag",
+   "sizes": "XS to 3XL"
+  },
+  {
+   "id": "h12",
+   "kind": "leggings",
+   "name": "Full-length leggings",
+   "colors": {
+    "Black": {
+     "cotton": 92,
+     "spandex": 8
+    },
+    "Teal": {
+     "cotton": 92,
+     "spandex": 8
+    },
+    "Marled White": {
+     "cotton": 96,
+     "spandex": 4
+    }
+   },
+   "heathers": [
+    "Marled White"
+   ],
+   "weight_oz": 6.0,
+   "weight_gsm": 203,
+   "shrink_length_pct": 4,
+   "shrink_width_pct": 4,
+   "preshrunk": true,
+   "origin": "Imported",
+   "label": "sewn-in side seam tag",
+   "sizes": "XS to XL"
+  }
+ ],
+ "pieces": [
+  {
+   "id": "h001",
+   "garment": "h01",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Navy",
+    "White",
+    "Ash",
+    "Heather Grey"
+   ],
+   "field": "line",
+   "text": "Solid colors are 100% cotton, Ash is 99% cotton and 1% polyester, and Heather Grey is 90% cotton and 10% polyester."
+  },
+  {
+   "id": "h002",
+   "garment": "h02",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Forest",
+    "Sand",
+    "Oxford"
+   ],
+   "field": "line",
+   "text": "At least 85% cotton in every color we offer."
+  },
+  {
+   "id": "h003",
+   "garment": "h03",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Red",
+    "Royal",
+    "Black",
+    "Heather Coral"
+   ],
+   "field": "title",
+   "text": "Lightweight V-Neck Tee in a Cotton and Polyester Blend"
+  },
+  {
+   "id": "h004",
+   "garment": "h04",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Maroon",
+    "Charcoal Heather"
+   ],
+   "field": "line",
+   "text": "Made from a blend of cotton and polyester, at least half of it cotton."
+  },
+  {
+   "id": "h005",
+   "garment": "h06",
+   "shop": "b",
+   "color": "Oatmeal",
+   "on_sale": [
+    "Olive",
+    "White",
+    "Oatmeal"
+   ],
+   "field": "line",
+   "text": "Fabric: 68% cotton, 28% polyester, 4% nylon."
+  },
+  {
+   "id": "h006",
+   "garment": "h07",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "White",
+    "Heather Grey"
+   ],
+   "field": "line",
+   "text": "A cotton-rich knit with nylon and a bit of spandex."
+  },
+  {
+   "id": "h007",
+   "garment": "h09",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Brown",
+    "Black",
+    "Heather Brown"
+   ],
+   "field": "line",
+   "text": "Knit from cotton and polyester with 3% spandex."
+  },
+  {
+   "id": "h008",
+   "garment": "h10",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Navy",
+    "Heather Plum"
+   ],
+   "field": "title",
+   "text": "High-Waist Leggings with 12% Spandex"
+  },
+  {
+   "id": "h009",
+   "garment": "h11",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Burgundy",
+    "Heather Charcoal"
+   ],
+   "field": "line",
+   "text": "Every pair has 5% spandex for stretch."
+  },
+  {
+   "id": "h010",
+   "garment": "h12",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Teal",
+    "Marled White"
+   ],
+   "field": "line",
+   "text": "Cotton and spandex: 92/8 in the solid colors, 96/4 in Marled White."
+  },
+  {
+   "id": "h011",
+   "garment": "h01",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Navy",
+    "White",
+    "Heather Grey"
+   ],
+   "field": "title",
+   "text": "Everyday Crew Tee in 100% Cotton"
+  },
+  {
+   "id": "h012",
+   "garment": "h02",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Forest",
+    "Sand",
+    "Oxford"
+   ],
+   "field": "line",
+   "text": "Cut from 100% cotton, with a handy chest pocket."
+  },
+  {
+   "id": "h013",
+   "garment": "h03",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Red",
+    "Royal",
+    "Black",
+    "Heather Coral"
+   ],
+   "field": "line",
+   "text": "60% cotton, 40% polyester."
+  },
+  {
+   "id": "h014",
+   "garment": "h04",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Maroon",
+    "Charcoal Heather"
+   ],
+   "field": "title",
+   "text": "80/20 Cotton-Poly Pullover Hoodie"
+  },
+  {
+   "id": "h015",
+   "garment": "h06",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Olive",
+    "White",
+    "Oatmeal"
+   ],
+   "field": "line",
+   "text": "Made of 70% cotton and 30% polyester."
+  },
+  {
+   "id": "h016",
+   "garment": "h07",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "White",
+    "Heather Grey"
+   ],
+   "field": "line",
+   "text": "Yarn mix: 80% cotton, 17% nylon, 3% spandex."
+  },
+  {
+   "id": "h017",
+   "garment": "h09",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Brown",
+    "Black",
+    "Heather Brown"
+   ],
+   "field": "line",
+   "text": "Mostly cotton, 65% of it, with polyester and spandex making up the rest."
+  },
+  {
+   "id": "h018",
+   "garment": "h10",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Navy",
+    "Heather Plum"
+   ],
+   "field": "title",
+   "text": "High-Waist Leggings, 88% Nylon and 12% Spandex"
+  },
+  {
+   "id": "h019",
+   "garment": "h11",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Burgundy",
+    "Heather Charcoal"
+   ],
+   "field": "line",
+   "text": "95% cotton and 5% spandex jersey."
+  },
+  {
+   "id": "h020",
+   "garment": "h12",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Teal",
+    "Marled White"
+   ],
+   "field": "line",
+   "text": "You get 92% cotton and 8% spandex."
+  },
+  {
+   "id": "h021",
+   "garment": "h01",
+   "shop": "b",
+   "color": "Black",
+   "on_sale": [
+    "Black",
+    "Navy",
+    "White",
+    "Ash",
+    "Heather Grey"
+   ],
+   "field": "title",
+   "text": "Everyday Crew Tee in Black, 100% Cotton"
+  },
+  {
+   "id": "h022",
+   "garment": "h02",
+   "shop": "b",
+   "color": "Oxford",
+   "on_sale": [
+    "Forest",
+    "Sand",
+    "Oxford"
+   ],
+   "field": "line",
+   "text": "This one is 85% cotton and 15% polyester."
+  },
+  {
+   "id": "h023",
+   "garment": "h03",
+   "shop": "b",
+   "color": "Heather Coral",
+   "on_sale": [
+    "Red",
+    "Royal",
+    "Black",
+    "Heather Coral"
+   ],
+   "field": "line",
+   "text": "An even 50/50 mix of cotton and polyester."
+  },
+  {
+   "id": "h024",
+   "garment": "h04",
+   "shop": "b",
+   "color": "Charcoal Heather",
+   "on_sale": [
+    "Black",
+    "Maroon",
+    "Charcoal Heather"
+   ],
+   "field": "title",
+   "text": "Pullover Hoodie, Charcoal Heather, 50% Cotton 50% Polyester"
+  },
+  {
+   "id": "h025",
+   "garment": "h05",
+   "shop": "b",
+   "color": "Navy",
+   "on_sale": [
+    "Navy",
+    "Black",
+    "Grey Marl"
+   ],
+   "field": "line",
+   "text": "The fabric is 100% cotton."
+  },
+  {
+   "id": "h026",
+   "garment": "h06",
+   "shop": "b",
+   "color": "Olive",
+   "on_sale": [
+    "Olive",
+    "White",
+    "Oatmeal"
+   ],
+   "field": "line",
+   "text": "70% cotton / 30% polyester."
+  },
+  {
+   "id": "h027",
+   "garment": "h07",
+   "shop": "b",
+   "color": "White",
+   "on_sale": [
+    "Black",
+    "White",
+    "Heather Grey"
+   ],
+   "field": "line",
+   "text": "Knit with 80% cotton, 17% nylon and 3% spandex."
+  },
+  {
+   "id": "h028",
+   "garment": "h09",
+   "shop": "b",
+   "color": "Heather Brown",
+   "on_sale": [
+    "Brown",
+    "Black",
+    "Heather Brown"
+   ],
+   "field": "line",
+   "text": "Polyester leads the blend at 57%, followed by cotton and a little spandex."
+  },
+  {
+   "id": "h029",
+   "garment": "h10",
+   "shop": "b",
+   "color": "Black",
+   "on_sale": [
+    "Black",
+    "Navy",
+    "Heather Plum"
+   ],
+   "field": "title",
+   "text": "High-Waist Leggings, Black, 88% Nylon 12% Spandex"
+  },
+  {
+   "id": "h030",
+   "garment": "h12",
+   "shop": "b",
+   "color": "Marled White",
+   "on_sale": [
+    "Black",
+    "Teal",
+    "Marled White"
+   ],
+   "field": "line",
+   "text": "96% cotton with 4% spandex."
+  },
+  {
+   "id": "h031",
+   "garment": "h01",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Navy",
+    "White",
+    "Ash"
+   ],
+   "field": "line",
+   "text": "100% cotton with a classic crew neck."
+  },
+  {
+   "id": "h032",
+   "garment": "h01",
+   "shop": "b",
+   "color": "Ash",
+   "on_sale": [
+    "Black",
+    "Navy",
+    "White",
+    "Ash"
+   ],
+   "field": "title",
+   "text": "Everyday Crew Tee, Ash, 100% Cotton"
+  },
+  {
+   "id": "h033",
+   "garment": "h01",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Navy",
+    "White",
+    "Ash"
+   ],
+   "field": "line",
+   "text": "Pure cotton, preshrunk before sewing or after, ready to wear."
+  },
+  {
+   "id": "h034",
+   "garment": "h05",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Navy",
+    "Black",
+    "Grey Marl"
+   ],
+   "field": "title",
+   "text": "All-Cotton Zip Hoodie with Woven Neck Label"
+  },
+  {
+   "id": "h035",
+   "garment": "h05",
+   "shop": "b",
+   "color": "Grey Marl",
+   "on_sale": [
+    "Navy",
+    "Black",
+    "Grey Marl"
+   ],
+   "field": "line",
+   "text": "Made from pure cotton."
+  },
+  {
+   "id": "h036",
+   "garment": "h05",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Navy",
+    "Black",
+    "Grey Marl"
+   ],
+   "field": "line",
+   "text": "A full-zip hoodie in 100% cotton."
+  },
+  {
+   "id": "h037",
+   "garment": "h08",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "White",
+    "Navy"
+   ],
+   "field": "title",
+   "text": "Ankle Socks in 100% Cotton"
+  },
+  {
+   "id": "h038",
+   "garment": "h08",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "White",
+    "Navy"
+   ],
+   "field": "line",
+   "text": "All-cotton ankle socks, made in the USA."
+  },
+  {
+   "id": "h039",
+   "garment": "h08",
+   "shop": "b",
+   "color": "Navy",
+   "on_sale": [
+    "White",
+    "Navy",
+    "Pink Heather"
+   ],
+   "field": "line",
+   "text": "Soft 100% cotton socks for every day."
+  },
+  {
+   "id": "h040",
+   "garment": "h12",
+   "shop": "b",
+   "color": "Marled White",
+   "on_sale": [
+    "Black",
+    "Teal",
+    "Marled White"
+   ],
+   "field": "title",
+   "text": "Full-Length Leggings, Marled White, All Cotton"
+  },
+  {
+   "id": "h041",
+   "garment": "h01",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Navy",
+    "White",
+    "Ash",
+    "Heather Grey"
+   ],
+   "field": "line",
+   "text": "Moisture-wicking fabric keeps you dry on busy days."
+  },
+  {
+   "id": "h042",
+   "garment": "h02",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Forest",
+    "Sand",
+    "Oxford"
+   ],
+   "field": "line",
+   "text": "Lab tested to get through 100 washes without fading."
+  },
+  {
+   "id": "h043",
+   "garment": "h03",
+   "shop": "b",
+   "color": "Red",
+   "on_sale": [
+    "Red",
+    "Royal",
+    "Black",
+    "Heather Coral"
+   ],
+   "field": "line",
+   "text": "UPF 50 protection for long sunny afternoons."
+  },
+  {
+   "id": "h044",
+   "garment": "h04",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Maroon"
+   ],
+   "field": "line",
+   "text": "Keeps you warm even when it drops below freezing."
+  },
+  {
+   "id": "h045",
+   "garment": "h06",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Olive",
+    "White"
+   ],
+   "field": "line",
+   "text": "A pill-resistant finish keeps the surface smooth."
+  },
+  {
+   "id": "h046",
+   "garment": "h07",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "White"
+   ],
+   "field": "line",
+   "text": "Odor-resistant yarns stay fresh all day long."
+  },
+  {
+   "id": "h047",
+   "garment": "h08",
+   "shop": "b",
+   "color": "Pink Heather",
+   "on_sale": [
+    "White",
+    "Navy",
+    "Pink Heather"
+   ],
+   "field": "line",
+   "text": "Proven in wear trials to prevent blisters."
+  },
+  {
+   "id": "h048",
+   "garment": "h09",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Brown",
+    "Black"
+   ],
+   "field": "line",
+   "text": "Water-repellent, so slush and puddles roll right off."
+  },
+  {
+   "id": "h049",
+   "garment": "h10",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Navy"
+   ],
+   "field": "line",
+   "text": "Squat-tested for full opacity."
+  },
+  {
+   "id": "h050",
+   "garment": "h11",
+   "shop": "b",
+   "color": "Burgundy",
+   "on_sale": [
+    "Black",
+    "Burgundy",
+    "Heather Charcoal"
+   ],
+   "field": "line",
+   "text": "Comes out of your suitcase without a single wrinkle."
+  },
+  {
+   "id": "h051",
+   "garment": "h01",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Navy",
+    "White",
+    "Heather Grey"
+   ],
+   "field": "line",
+   "text": "Preshrunk, so it will never shrink on you."
+  },
+  {
+   "id": "h052",
+   "garment": "h02",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Forest",
+    "Sand"
+   ],
+   "field": "line",
+   "text": "Tougher than any other tee in your drawer."
+  },
+  {
+   "id": "h053",
+   "garment": "h03",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Red",
+    "Royal",
+    "Black"
+   ],
+   "field": "line",
+   "text": "Lighter than any other V-neck on the market."
+  },
+  {
+   "id": "h054",
+   "garment": "h04",
+   "shop": "b",
+   "color": "Maroon",
+   "on_sale": [
+    "Black",
+    "Maroon",
+    "Charcoal Heather"
+   ],
+   "field": "line",
+   "text": "Shrink-proof, so it holds its size forever."
+  },
+  {
+   "id": "h055",
+   "garment": "h05",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Navy",
+    "Black"
+   ],
+   "field": "line",
+   "text": "The heaviest zip hoodie you can buy anywhere."
+  },
+  {
+   "id": "h056",
+   "garment": "h06",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Olive",
+    "White",
+    "Oatmeal"
+   ],
+   "field": "line",
+   "text": "Preshrunk for a fit that never changes, wash after wash."
+  },
+  {
+   "id": "h057",
+   "garment": "h08",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "White",
+    "Navy",
+    "Pink Heather"
+   ],
+   "field": "line",
+   "text": "Made in the USA, so they outlast every imported sock."
+  },
+  {
+   "id": "h058",
+   "garment": "h10",
+   "shop": "b",
+   "color": "Navy",
+   "on_sale": [
+    "Black",
+    "Navy",
+    "Heather Plum"
+   ],
+   "field": "line",
+   "text": "Stretches to fit absolutely every body."
+  },
+  {
+   "id": "h059",
+   "garment": "h11",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Burgundy"
+   ],
+   "field": "line",
+   "text": "Softer than every other legging out there."
+  },
+  {
+   "id": "h060",
+   "garment": "h12",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Teal",
+    "Marled White"
+   ],
+   "field": "line",
+   "text": "Zero shrinkage, thanks to preshrunk fabric."
+  },
+  {
+   "id": "h061",
+   "garment": "h01",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Navy",
+    "White",
+    "Ash",
+    "Heather Grey"
+   ],
+   "field": "line",
+   "text": "Weighs in at 6.1 oz per square yard."
+  },
+  {
+   "id": "h062",
+   "garment": "h02",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Forest",
+    "Sand",
+    "Oxford"
+   ],
+   "field": "line",
+   "text": "A hefty 7.5 oz fabric with a chest pocket."
+  },
+  {
+   "id": "h063",
+   "garment": "h03",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Red",
+    "Royal",
+    "Black",
+    "Heather Coral"
+   ],
+   "field": "line",
+   "text": "Light 3.2 oz knit with a V-neck."
+  },
+  {
+   "id": "h064",
+   "garment": "h04",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Maroon",
+    "Charcoal Heather"
+   ],
+   "field": "title",
+   "text": "Pullover Hooded Sweatshirt, 10 oz"
+  },
+  {
+   "id": "h065",
+   "garment": "h05",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Navy",
+    "Black",
+    "Grey Marl"
+   ],
+   "field": "line",
+   "text": "280 gsm fabric with a full-length zip."
+  },
+  {
+   "id": "h066",
+   "garment": "h06",
+   "shop": "b",
+   "color": "White",
+   "on_sale": [
+    "Olive",
+    "White",
+    "Oatmeal"
+   ],
+   "field": "title",
+   "text": "Midweight Hoodie in White, 300 gsm"
+  },
+  {
+   "id": "h067",
+   "garment": "h08",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "White",
+    "Navy"
+   ],
+   "field": "line",
+   "text": "Fabric weight: 120 gsm."
+  },
+  {
+   "id": "h068",
+   "garment": "h10",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Navy",
+    "Heather Plum"
+   ],
+   "field": "line",
+   "text": "9 oz fabric with 12% spandex."
+  },
+  {
+   "id": "h069",
+   "garment": "h11",
+   "shop": "b",
+   "color": "Black",
+   "on_sale": [
+    "Black",
+    "Burgundy",
+    "Heather Charcoal"
+   ],
+   "field": "line",
+   "text": "The jersey weighs 180 gsm."
+  },
+  {
+   "id": "h070",
+   "garment": "h12",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Teal"
+   ],
+   "field": "line",
+   "text": "Fabric comes in at 8.5 oz per square yard."
+  },
+  {
+   "id": "h071",
+   "garment": "h01",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Navy",
+    "White",
+    "Ash",
+    "Heather Grey"
+   ],
+   "field": "page",
+   "text": "Pick your color and size from S to 3XL. The neck label is printed, so there is no sewn-in tag. Orders are packed and sent to you by mail."
+  },
+  {
+   "id": "h072",
+   "garment": "h03",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Red",
+    "Royal",
+    "Black",
+    "Heather Coral"
+   ],
+   "field": "page",
+   "text": "Available in sizes XS to 2XL with a tear-away neck tag. We mail your order to the address you give at checkout."
+  },
+  {
+   "id": "h073",
+   "garment": "h04",
+   "shop": "b",
+   "color": "Black",
+   "on_sale": [
+    "Black",
+    "Maroon",
+    "Charcoal Heather"
+   ],
+   "field": "page",
+   "text": "Your black pullover hoodie ships by mail in a flat parcel. Choose from S to 3XL. Fabric weight is 8 oz per square yard."
+  },
+  {
+   "id": "h074",
+   "garment": "h05",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Navy",
+    "Black",
+    "Grey Marl"
+   ],
+   "field": "page",
+   "text": "Sizes run from XS to 2XL. There is a woven label sewn in at the neck. Order online and it will arrive in your mailbox."
+  },
+  {
+   "id": "h075",
+   "garment": "h07",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "White",
+    "Heather Grey"
+   ],
+   "field": "page",
+   "text": "Sizes M to L, with the size printed on the sole. Your socks are sent by post."
+  },
+  {
+   "id": "h076",
+   "garment": "h08",
+   "shop": "b",
+   "color": "White",
+   "on_sale": [
+    "White",
+    "Navy",
+    "Pink Heather"
+   ],
+   "field": "page",
+   "text": "White ankle socks in sizes S to L. No sewn-in tag. We send every order by mail."
+  },
+  {
+   "id": "h077",
+   "garment": "h09",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Brown",
+    "Black",
+    "Heather Brown"
+   ],
+   "field": "page",
+   "text": "Each pair comes wrapped in a paper band and travels to you by mail. Sizes M to XL."
+  },
+  {
+   "id": "h078",
+   "garment": "h10",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Navy",
+    "Heather Plum"
+   ],
+   "field": "page",
+   "text": "Find your size from XS to XL. The label is a printed heat transfer. Orders go out by mail."
+  },
+  {
+   "id": "h079",
+   "garment": "h11",
+   "shop": "b",
+   "color": "Heather Charcoal",
+   "on_sale": [
+    "Black",
+    "Burgundy",
+    "Heather Charcoal"
+   ],
+   "field": "page",
+   "text": "Heather Charcoal leggings, sizes XS to 3XL, preshrunk and delivered to your door by mail."
+  },
+  {
+   "id": "h080",
+   "garment": "h12",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Teal",
+    "Marled White"
+   ],
+   "field": "page",
+   "text": "Choose a color, choose a size from XS to XL, and we will mail them to you. A small tag is sewn into the side seam."
+  },
+  {
+   "id": "h081",
+   "garment": "h01",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Navy",
+    "White",
+    "Ash",
+    "Heather Grey"
+   ],
+   "field": "title",
+   "text": "Everyday Crew Neck T-Shirt with Printed Neck Label, Preshrunk Fabric, in Sizes S to 3XL"
+  },
+  {
+   "id": "h082",
+   "garment": "h06",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Olive",
+    "White",
+    "Oatmeal"
+   ],
+   "field": "title",
+   "text": "Midweight Hooded Sweatshirt with Tear-Away Neck Label, Preshrunk, Available in Sizes S to 3XL"
+  },
+  {
+   "id": "h083",
+   "garment": "h09",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Brown",
+    "Black",
+    "Heather Brown"
+   ],
+   "field": "title",
+   "text": "Boot Socks with Cotton, Polyester and Spandex in Brown, Black and Heather Brown, Imported"
+  },
+  {
+   "id": "h084",
+   "garment": "h11",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Burgundy",
+    "Heather Charcoal"
+   ],
+   "field": "title",
+   "text": "Cotton Jersey Leggings with Spandex, Preshrunk and Made in the USA, in Sizes XS to 3XL"
+  },
+  {
+   "id": "h085",
+   "garment": "h02",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Forest",
+    "Sand",
+    "Oxford"
+   ],
+   "field": "title",
+   "text": "Heavy Pocket T-Shirt in Forest, Sand and Oxford with a Woven Sewn-In Neck Tag, Preshrunk Fabric, Made in the USA, Sizes S to 4XL"
+  },
+  {
+   "id": "h086",
+   "garment": "h04",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Maroon",
+    "Charcoal Heather"
+   ],
+   "field": "title",
+   "text": "Pullover Hooded Sweatshirt in Black, Maroon and Charcoal Heather, Cotton and Polyester Blend, Preshrunk, Printed Neck Label, Sizes S to 3XL"
+  },
+  {
+   "id": "h087",
+   "garment": "h10",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Navy",
+    "Heather Plum"
+   ],
+   "field": "title",
+   "text": "High-Waist Leggings with Spandex in Black, Navy and Heather Plum, Printed Heat-Transfer Label, Imported, Available in Sizes XS to XL"
+  },
+  {
+   "id": "h088",
+   "garment": "h03",
+   "shop": "b",
+   "color": "Royal",
+   "on_sale": [
+    "Red",
+    "Royal",
+    "Black",
+    "Heather Coral"
+   ],
+   "field": "title",
+   "text": "Lightweight V-Neck T-Shirt in Royal, 60 Percent Cotton and 40 Percent Polyester, 4.3 oz Fabric, Tear-Away Neck Tag, Imported, Available in Sizes from XS up to 2XL"
+  },
+  {
+   "id": "h089",
+   "garment": "h05",
+   "shop": "b",
+   "color": "Black",
+   "on_sale": [
+    "Navy",
+    "Black",
+    "Grey Marl"
+   ],
+   "field": "title",
+   "text": "Zip Hooded Sweatshirt in Black, 100% Cotton, 10 oz per Square Yard, Preshrunk Fabric, Woven Sewn-In Neck Label, Made in the USA, Offered in Sizes XS Through 2XL"
+  },
+  {
+   "id": "h090",
+   "garment": "h12",
+   "shop": "b",
+   "color": "Teal",
+   "on_sale": [
+    "Black",
+    "Teal",
+    "Marled White"
+   ],
+   "field": "title",
+   "text": "Full-Length Leggings in Teal, 92% Cotton and 8% Spandex, 6 oz per Square Yard, Preshrunk Fabric, Imported, Offered in a Size Range from XS All the Way to XL"
+  },
+  {
+   "id": "h091",
+   "garment": "h01",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Navy",
+    "White",
+    "Ash",
+    "Heather Grey"
+   ],
+   "field": "line",
+   "text": "Elevate your basics with this crew neck tee."
+  },
+  {
+   "id": "h092",
+   "garment": "h02",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Forest",
+    "Sand",
+    "Oxford"
+   ],
+   "field": "title",
+   "text": "Premium Pocket Tee, Made in the USA"
+  },
+  {
+   "id": "h093",
+   "garment": "h03",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Red",
+    "Royal",
+    "Black",
+    "Heather Coral"
+   ],
+   "field": "line",
+   "text": "A V-neck that is a true must-have."
+  },
+  {
+   "id": "h094",
+   "garment": "h04",
+   "shop": "b",
+   "color": "Black",
+   "on_sale": [
+    "Black",
+    "Maroon",
+    "Charcoal Heather"
+   ],
+   "field": "title",
+   "text": "The Ultimate Pullover Hoodie in Black"
+  },
+  {
+   "id": "h095",
+   "garment": "h06",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Olive",
+    "White",
+    "Oatmeal"
+   ],
+   "field": "line",
+   "text": "Effortless layering starts with this hoodie."
+  },
+  {
+   "id": "h096",
+   "garment": "h07",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "White",
+    "Heather Grey"
+   ],
+   "field": "line",
+   "text": "Crew socks with a luxurious feel."
+  },
+  {
+   "id": "h097",
+   "garment": "h08",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "White",
+    "Navy",
+    "Pink Heather"
+   ],
+   "field": "line",
+   "text": "A curated pick for your sock drawer."
+  },
+  {
+   "id": "h098",
+   "garment": "h09",
+   "shop": "b",
+   "color": "Brown",
+   "on_sale": [
+    "Brown",
+    "Black",
+    "Heather Brown"
+   ],
+   "field": "line",
+   "text": "These boot socks are a real game-changer."
+  },
+  {
+   "id": "h099",
+   "garment": "h10",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Navy",
+    "Heather Plum"
+   ],
+   "field": "line",
+   "text": "A revolutionary take on the high-waist legging."
+  },
+  {
+   "id": "h100",
+   "garment": "h11",
+   "shop": "b",
+   "color": "Black",
+   "on_sale": [
+    "Black",
+    "Burgundy",
+    "Heather Charcoal"
+   ],
+   "field": "title",
+   "text": "Amazing Cotton Jersey Leggings in Black"
+  },
+  {
+   "id": "h101",
+   "garment": "h01",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Navy",
+    "White",
+    "Ash",
+    "Heather Grey"
+   ],
+   "field": "line",
+   "text": "The neck details are inked straight onto the cloth, with no stitched tag at all."
+  },
+  {
+   "id": "h102",
+   "garment": "h02",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Forest",
+    "Sand",
+    "Oxford"
+   ],
+   "field": "line",
+   "text": "This tee calls the United States its place of making."
+  },
+  {
+   "id": "h103",
+   "garment": "h03",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Red",
+    "Royal",
+    "Black"
+   ],
+   "field": "line",
+   "text": "It reaches us from beyond American shores."
+  },
+  {
+   "id": "h104",
+   "garment": "h04",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Maroon",
+    "Charcoal Heather"
+   ],
+   "field": "line",
+   "text": "Each square yard of this cloth tips the scales at eight ounces."
+  },
+  {
+   "id": "h105",
+   "garment": "h05",
+   "shop": "b",
+   "color": "Navy",
+   "on_sale": [
+    "Navy",
+    "Black",
+    "Grey Marl"
+   ],
+   "field": "line",
+   "text": "Allow for roughly six parts in a hundred of lengthwise drawing-up in the wash."
+  },
+  {
+   "id": "h106",
+   "garment": "h07",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "White",
+    "Heather Grey"
+   ],
+   "field": "line",
+   "text": "Three threads' worth in every hundred, by weight, are spandex."
+  },
+  {
+   "id": "h107",
+   "garment": "h09",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Brown",
+    "Black",
+    "Heather Brown"
+   ],
+   "field": "line",
+   "text": "The birthplace of these socks lies outside the USA."
+  },
+  {
+   "id": "h108",
+   "garment": "h10",
+   "shop": "b",
+   "color": "Heather Plum",
+   "on_sale": [
+    "Black",
+    "Navy",
+    "Heather Plum"
+   ],
+   "field": "line",
+   "text": "Twelve hundredths of this pair is pure give, in the form of spandex."
+  },
+  {
+   "id": "h109",
+   "garment": "h11",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Burgundy",
+    "Heather Charcoal"
+   ],
+   "field": "line",
+   "text": "The cloth has already had a first round of shrinking before it reaches you."
+  },
+  {
+   "id": "h110",
+   "garment": "h12",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Teal",
+    "Marled White"
+   ],
+   "field": "line",
+   "text": "The size ladder climbs from XS up to XL."
+  },
+  {
+   "id": "h111",
+   "garment": "h01",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Navy",
+    "White",
+    "Ash",
+    "Heather Grey"
+   ],
+   "field": "line",
+   "text": "Soft and easy to wear."
+  },
+  {
+   "id": "h112",
+   "garment": "h02",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Forest",
+    "Sand",
+    "Oxford"
+   ],
+   "field": "line",
+   "text": "The kind of pocket tee you reach for on a Saturday."
+  },
+  {
+   "id": "h113",
+   "garment": "h03",
+   "shop": "b",
+   "color": "Black",
+   "on_sale": [
+    "Red",
+    "Royal",
+    "Black",
+    "Heather Coral"
+   ],
+   "field": "line",
+   "text": "A relaxed, friendly shirt we think you'll enjoy."
+  },
+  {
+   "id": "h114",
+   "garment": "h05",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Navy",
+    "Black",
+    "Grey Marl"
+   ],
+   "field": "line",
+   "text": "Zip it up and head out in good spirits."
+  },
+  {
+   "id": "h115",
+   "garment": "h06",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Olive",
+    "White",
+    "Oatmeal"
+   ],
+   "field": "line",
+   "text": "A cheerful, no-fuss hoodie for lazy Sundays."
+  },
+  {
+   "id": "h116",
+   "garment": "h07",
+   "shop": "b",
+   "color": "Black",
+   "on_sale": [
+    "Black",
+    "White",
+    "Heather Grey"
+   ],
+   "field": "line",
+   "text": "Nice socks for ordinary days."
+  },
+  {
+   "id": "h117",
+   "garment": "h08",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "White",
+    "Navy",
+    "Pink Heather"
+   ],
+   "field": "line",
+   "text": "Small, simple and rather charming."
+  },
+  {
+   "id": "h118",
+   "garment": "h09",
+   "shop": "c",
+   "color": null,
+   "on_sale": [
+    "Brown",
+    "Black",
+    "Heather Brown"
+   ],
+   "field": "line",
+   "text": "We like them with a worn-in pair of boots."
+  },
+  {
+   "id": "h119",
+   "garment": "h11",
+   "shop": "a",
+   "color": null,
+   "on_sale": [
+    "Black",
+    "Burgundy",
+    "Heather Charcoal"
+   ],
+   "field": "line",
+   "text": "Comfy leggings for a slow morning at home."
+  },
+  {
+   "id": "h120",
+   "garment": "h12",
+   "shop": "b",
+   "color": "Black",
+   "on_sale": [
+    "Black",
+    "Teal",
+    "Marled White"
+   ],
+   "field": "line",
+   "text": "An easy favorite to pair with a big sweater."
+  }
+ ]
+}

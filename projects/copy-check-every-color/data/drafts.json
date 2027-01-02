@@ -1,0 +1,104 @@
+{
+ "recorded": "2027-01-01",
+ "version": "drafts 2027-01-01",
+ "pieces": [
+  {
+   "id": "a-title",
+   "shop": "a",
+   "field": "title",
+   "text": "Classic Crew Neck T-Shirt, Midweight 100% Cotton, S to 3XL",
+   "changed_by_hand": true
+  },
+  {
+   "id": "a-1",
+   "shop": "a",
+   "field": "line",
+   "text": "A soft-spoken tee that goes with all you own, in midweight 5.3 oz (180 gsm) cloth that is not see-through."
+  },
+  {
+   "id": "a-2",
+   "shop": "a",
+   "field": "line",
+   "text": "Made of 100% cotton. Imported.",
+   "changed_by_hand": true
+  },
+  {
+   "id": "a-3",
+   "shop": "a",
+   "field": "line",
+   "text": "The ribbed crew neck is taped from shoulder to shoulder, and the label is printed, so no sewn-in tag can scratch your neck."
+  },
+  {
+   "id": "a-4",
+   "shop": "a",
+   "field": "line",
+   "text": "Preshrunk, so it will not shrink in the wash.",
+   "changed_by_hand": true
+  },
+  {
+   "id": "b-title",
+   "shop": "b",
+   "field": "title",
+   "text": "Classic Crew Neck T-Shirt in Black, Midweight 100% Cotton Tee with Ribbed Collar and Printed Label, S to 3XL"
+  },
+  {
+   "id": "b-1",
+   "shop": "b",
+   "field": "line",
+   "text": "The black tee you reach for first, made of all cotton at a midweight 5.3 oz (180 gsm), and not see-through."
+  },
+  {
+   "id": "b-2",
+   "shop": "b",
+   "field": "line",
+   "text": "A ribbed crew neck and shoulder-to-shoulder tape finish it well, and the printed label means no scratchy sewn-in tag."
+  },
+  {
+   "id": "b-3",
+   "shop": "b",
+   "field": "line",
+   "text": "The softest tee you can buy.",
+   "changed_by_hand": true
+  },
+  {
+   "id": "b-4",
+   "shop": "b",
+   "field": "line",
+   "text": "Great for daily wear. Sizes S to 3XL. Imported.",
+   "changed_by_hand": true
+  },
+  {
+   "id": "c-title",
+   "shop": "c",
+   "field": "title",
+   "text": "Classic Crew Neck T-Shirt, Midweight Cotton, Preshrunk, Printed Neck Label, S to 3XL",
+   "changed_by_hand": true
+  },
+  {
+   "id": "c-1",
+   "shop": "c",
+   "field": "line",
+   "text": "Solid shades are 100% cotton. Heathers are 90% cotton and 10% polyester.",
+   "changed_by_hand": true
+  },
+  {
+   "id": "c-2",
+   "shop": "c",
+   "field": "line",
+   "text": "Midweight 5.3 oz (180 gsm) fabric that is not see-through, with a ribbed crew neck taped from shoulder to shoulder."
+  },
+  {
+   "id": "c-3",
+   "shop": "c",
+   "field": "line",
+   "text": "The neck label is printed, with no sewn-in tag to scratch. Sizes run from S to 3XL."
+  },
+  {
+   "id": "c-4",
+   "shop": "c",
+   "field": "line",
+   "text": "Moisture-wicking cloth keeps you dry at sport.",
+   "changed_by_hand": true
+  }
+ ]
+}
