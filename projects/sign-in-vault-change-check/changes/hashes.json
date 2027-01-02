@@ -1,0 +1,20 @@
+{
+ "first-draft": {
+  "terraform_files": "cb5aec0cc1909cf008dc3c335ef69f5a49ef535c1ec7daf7310d77f3383ecd57",
+  "terraform_plan": "c52e7fb3a64f304f0c5564f7ef94ec34645b8f907be9d4c997c026f94552fe8c",
+  "bicep_files": "f68d0ad28672cdebe05c5486fe1151432a192697a649e69467f862a687378d1e",
+  "bicep_snapshot": "ac31ef0f19d705e82166f84e16de8f0cd45008343603d00554000edfacd98eea"
+ },
+ "closed-in-a-hurry": {
+  "terraform_files": "7685ea60390558c5a51bab7846ca2e0268030a18a393d1101738bfb5d644abde",
+  "terraform_plan": "b49f69355310d1e82e12f7d4ff133a0fbab48adbc8f0fc2a73d6c058653a870f",
+  "bicep_files": "53a5bd09a9dc06bdbd739cb2ec83679c68edd88ce7a0e40762d2dff42e6553df",
+  "bicep_snapshot": "3f7a074635beb0d4b7c530c71e216d98e15db1b824cab7d26602384d48bf1544"
+ },
+ "closed-properly": {
+  "terraform_files": "3aa4c240e5554385755f3d006c54c6bba3062257825be1ddde2575b603774cc2",
+  "terraform_plan": "1e8d70ec3d195a1e84b951537b84204ad3b80485360d03dbaa1b2b63c3029b5b",
+  "bicep_files": "b7a386d8cf784363199e2fca5d83b869c82e14365447a824ca72ebc314b59fe8",
+  "bicep_snapshot": "8b46dd0914c297dfff2ceb8a0330490904741ccbb0890a4910fb20c0e763cad0"
+ }
+}

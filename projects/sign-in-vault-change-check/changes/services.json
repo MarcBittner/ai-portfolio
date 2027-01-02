@@ -1,0 +1,45 @@
+{
+  "vault": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.KeyVault/vaults/kv-signin-prod",
+  "services": [
+    {
+      "key": "web",
+      "name": "Sign-in web app",
+      "does": "signs every customer's login",
+      "resource": "azurerm_linux_web_app.signin",
+      "needs": ["sign", "read_secret"]
+    },
+    {
+      "key": "admin",
+      "name": "Admin portal",
+      "does": "staff manage customer accounts",
+      "principal_id": "a0000000-0000-0000-0000-000000000002",
+      "subnet_id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-hub-prod/providers/Microsoft.Network/virtualNetworks/vnet-hub-prod/subnets/snet-shared-services",
+      "needs": ["read_secret"]
+    },
+    {
+      "key": "certs",
+      "name": "Certificate renewal",
+      "does": "replaces certificates before they run out",
+      "principal_id": "a0000000-0000-0000-0000-000000000003",
+      "subnet_id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-hub-prod/providers/Microsoft.Network/virtualNetworks/vnet-hub-prod/subnets/snet-shared-services",
+      "needs": ["create_certificate"]
+    },
+    {
+      "key": "reports",
+      "name": "Nightly report job",
+      "does": "counts yesterday's logins",
+      "principal_id": "a0000000-0000-0000-0000-000000000004",
+      "subnet_id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-hub-prod/providers/Microsoft.Network/virtualNetworks/vnet-hub-prod/subnets/snet-shared-services",
+      "azure_id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-reports-prod/providers/Microsoft.Web/sites/func-signin-reports",
+      "needs": ["read_secret"]
+    },
+    {
+      "key": "pipeline",
+      "name": "Release pipeline",
+      "does": "puts changes into production",
+      "principal_id": "a0000000-0000-0000-0000-000000000005",
+      "pipeline": "azure-pipelines.yml",
+      "needs": ["read_secret", "assign_roles"]
+    }
+  ]
+}

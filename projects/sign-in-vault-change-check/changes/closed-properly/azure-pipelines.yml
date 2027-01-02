@@ -1,0 +1,54 @@
+# Not run against an Azure account.
+# The platform team releases platform/main.bicep first: DNS link, agent pool, pipeline roles.
+trigger:
+  branches:
+    include: [ main ]
+
+pool:
+  name: pool-signin-release
+
+stages:
+  # Private endpoint and roles. The vault's public door stays as it is today.
+  - stage: Prepare
+    jobs:
+      - job: apply
+        steps:
+          - script: |
+              terraform -chdir=sign-in init -input=false
+              terraform -chdir=sign-in apply -auto-approve -input=false -var vault_public_access=true
+
+  # New role assignments can take up to 10 minutes to work.
+  - stage: Test
+    dependsOn: Prepare
+    jobs:
+      - job: wait
+        pool: server
+        steps:
+          - task: Delay@1
+            inputs:
+              delayForMinutes: '10'
+      - job: test
+        dependsOn: wait
+        steps:
+          - script: nslookup kv-signin-prod.vault.azure.net
+          - task: AzureKeyVault@2
+            inputs:
+              azureSubscription: sc-signin-release
+              KeyVaultName: kv-signin-prod
+              SecretsFilter: smtp-password
+
+  # The approval is a check on the environment signin-prod-close, set in Azure DevOps.
+  # Approve it only after the owners of all five services have tested theirs.
+  - stage: Close
+    dependsOn: Test
+    jobs:
+      - deployment: close_public_door
+        environment: signin-prod-close
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                - script: |
+                    terraform -chdir=sign-in init -input=false
+                    terraform -chdir=sign-in apply -auto-approve -input=false -var vault_public_access=false

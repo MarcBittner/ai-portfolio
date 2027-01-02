@@ -1,0 +1,35 @@
+{
+  "note": "Made up. The shape is that of answers from the Azure resource API.",
+  "value": [
+    {
+      "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.KeyVault/vaults/kv-signin-prod",
+      "name": "kv-signin-prod",
+      "type": "Microsoft.KeyVault/vaults",
+      "location": "westeurope",
+      "properties": {
+        "sku": { "family": "A", "name": "premium" },
+        "tenantId": "99999999-8888-7777-6666-555555555555",
+        "enableRbacAuthorization": true,
+        "enableSoftDelete": true,
+        "softDeleteRetentionInDays": 90,
+        "enablePurgeProtection": true,
+        "publicNetworkAccess": "Enabled",
+        "networkAcls": { "bypass": "None", "defaultAction": "Allow", "ipRules": [], "virtualNetworkRules": [] },
+        "vaultUri": "https://kv-signin-prod.vault.azure.net/",
+        "provisioningState": "Succeeded"
+      }
+    },
+    {
+      "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-reports-prod/providers/Microsoft.Web/sites/func-signin-reports",
+      "name": "func-signin-reports",
+      "type": "Microsoft.Web/sites",
+      "kind": "functionapp,linux",
+      "location": "westeurope",
+      "properties": {
+        "state": "Running",
+        "httpsOnly": true,
+        "virtualNetworkSubnetId": null
+      }
+    }
+  ]
+}

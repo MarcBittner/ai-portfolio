@@ -1,0 +1,147 @@
+{
+  "predictedResources": [
+    {
+      "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-hub-prod/providers/Microsoft.Network/virtualNetworks/vnet-hub-prod",
+      "type": "Microsoft.Network/virtualNetworks",
+      "name": "vnet-hub-prod",
+      "apiVersion": "2024-05-01",
+      "location": "westeurope",
+      "properties": {
+        "addressSpace": {
+          "addressPrefixes": [
+            "10.0.0.0/16"
+          ]
+        },
+        "subnets": [
+          {
+            "name": "snet-shared-services",
+            "properties": {
+              "addressPrefix": "10.0.1.0/24"
+            }
+          },
+          {
+            "name": "snet-build-agents",
+            "properties": {
+              "addressPrefix": "10.0.2.0/24",
+              "delegations": [
+                {
+                  "name": "agents",
+                  "properties": {
+                    "serviceName": "Microsoft.DevOpsInfrastructure/pools"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-hub-prod/providers/Microsoft.Network/virtualNetworks/vnet-hub-prod/virtualNetworkPeerings/peer-hub-to-signin",
+      "type": "Microsoft.Network/virtualNetworks/virtualNetworkPeerings",
+      "name": "vnet-hub-prod/peer-hub-to-signin",
+      "apiVersion": "2024-05-01",
+      "properties": {
+        "remoteVirtualNetwork": {
+          "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.Network/virtualNetworks/vnet-signin-prod"
+        },
+        "allowVirtualNetworkAccess": true
+      }
+    },
+    {
+      "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-hub-prod/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net",
+      "type": "Microsoft.Network/privateDnsZones",
+      "name": "privatelink.vaultcore.azure.net",
+      "apiVersion": "2024-06-01",
+      "location": "global"
+    },
+    {
+      "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-hub-prod/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net/virtualNetworkLinks/link-hub",
+      "type": "Microsoft.Network/privateDnsZones/virtualNetworkLinks",
+      "name": "privatelink.vaultcore.azure.net/link-hub",
+      "apiVersion": "2024-06-01",
+      "location": "global",
+      "properties": {
+        "virtualNetwork": {
+          "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-hub-prod/providers/Microsoft.Network/virtualNetworks/vnet-hub-prod"
+        },
+        "registrationEnabled": false
+      }
+    },
+    {
+      "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-hub-prod/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net/virtualNetworkLinks/link-signin",
+      "type": "Microsoft.Network/privateDnsZones/virtualNetworkLinks",
+      "name": "privatelink.vaultcore.azure.net/link-signin",
+      "apiVersion": "2024-06-01",
+      "location": "global",
+      "properties": {
+        "virtualNetwork": {
+          "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.Network/virtualNetworks/vnet-signin-prod"
+        },
+        "registrationEnabled": false
+      }
+    },
+    {
+      "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-hub-prod/providers/Microsoft.DevOpsInfrastructure/pools/pool-signin-release",
+      "type": "Microsoft.DevOpsInfrastructure/pools",
+      "name": "pool-signin-release",
+      "apiVersion": "2024-10-19",
+      "location": "westeurope",
+      "properties": {
+        "maximumConcurrency": 1,
+        "devCenterProjectResourceId": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-hub-prod/providers/Microsoft.DevCenter/projects/platform-agents",
+        "organizationProfile": {
+          "kind": "AzureDevOps",
+          "organizations": [
+            {
+              "url": "https://dev.azure.com/made-up-organisation"
+            }
+          ]
+        },
+        "agentProfile": {
+          "kind": "Stateless"
+        },
+        "fabricProfile": {
+          "kind": "Vmss",
+          "sku": {
+            "name": "Standard_D2ads_v5"
+          },
+          "images": [
+            {
+              "wellKnownImageName": "ubuntu-24.04/latest"
+            }
+          ],
+          "networkProfile": {
+            "subnetId": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-hub-prod/providers/Microsoft.Network/virtualNetworks/vnet-hub-prod/subnets/snet-build-agents"
+          }
+        }
+      }
+    },
+    {
+      "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.Authorization/roleAssignments/dd11478a-4a2f-5c1a-ab62-d697451b17db",
+      "type": "Microsoft.Authorization/roleAssignments",
+      "name": "dd11478a-4a2f-5c1a-ab62-d697451b17db",
+      "apiVersion": "2022-04-01",
+      "properties": {
+        "roleDefinitionId": "/subscriptions/11111111-2222-3333-4444-555555555555/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c",
+        "principalId": "a0000000-0000-0000-0000-000000000005",
+        "principalType": "ServicePrincipal"
+      }
+    },
+    {
+      "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.Authorization/roleAssignments/14048c43-d6eb-5f67-9009-c617a40c08b0",
+      "type": "Microsoft.Authorization/roleAssignments",
+      "name": "14048c43-d6eb-5f67-9009-c617a40c08b0",
+      "apiVersion": "2022-04-01",
+      "properties": {
+        "roleDefinitionId": "/subscriptions/11111111-2222-3333-4444-555555555555/providers/Microsoft.Authorization/roleDefinitions/f58310d9-a9f6-439a-9e8d-f62e7b41a168",
+        "principalId": "a0000000-0000-0000-0000-000000000005",
+        "principalType": "ServicePrincipal",
+        "conditionVersion": "2.0",
+        "condition": "((!(ActionMatches{'Microsoft.Authorization/roleAssignments/write'})) OR (@Request[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {4633458b-17de-408a-b874-0445c86b69e6, 12338af0-0e69-4776-bea7-57ae8d297424, a4417e6f-fecd-4de8-b567-7b0420556985})) AND ((!(ActionMatches{'Microsoft.Authorization/roleAssignments/delete'})) OR (@Resource[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {4633458b-17de-408a-b874-0445c86b69e6, 12338af0-0e69-4776-bea7-57ae8d297424, a4417e6f-fecd-4de8-b567-7b0420556985}))"
+      }
+    }
+  ],
+  "diagnostics": [],
+  "outputs": {}
+}
