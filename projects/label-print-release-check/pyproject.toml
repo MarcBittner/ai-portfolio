@@ -23,7 +23,7 @@ dev = [
 where = ["src"]
 
 [tool.setuptools.package-data]
-labelcheck = ["static/*", "data/*.json", "data/*.png", "data/measurements/*.json", "data/photos/*.jpg"]
+labelcheck = ["static/*", "data/*.json", "data/answers/*.json", "data/*.png", "data/measurements/*.json", "data/photos/*.jpg"]
 
 [tool.ruff]
 line-length = 120

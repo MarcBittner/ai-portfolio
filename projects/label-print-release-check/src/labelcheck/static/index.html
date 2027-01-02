@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which labels must a person check?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <h1>240 labels printed. Which ones must a person check before they ship?</h1>
+  <p class="lead">A camera check compares each printed label with the approved one and passes only what it can prove.</p>
+  <section id="intro">
+    <p class="io"><b>In:</b> photos of 240 labels and the approved record for this lot.
+      <b>Out:</b> which passed, and which a person must check. It reads the printed text and the
+      2D code (the small square a scanner reads).</p>
+    <dl class="record">
+      <div><dt>Device number</dt><dd id="r-gtin">…</dd></div>
+      <div><dt>Lot</dt><dd id="r-lot">…</dd></div>
+      <div><dt>Use by</dt><dd id="r-expiry">…</dd></div>
+      <div><dt>Store at</dt><dd id="r-storage">…</dd></div>
+      <div><dt>Artwork</dt><dd id="r-artwork">…</dd></div>
+    </dl>
+    <div class="pair">
+      <figure><img src="/photos/R1-01.jpg" alt="Photo of one printed label of this lot"><figcaption>One of the 240 photos</figcaption></figure>
+      <figure><img src="/approved.png" alt="The approved label"><figcaption>The approved label</figcaption></figure>
+    </div>
+  </section>
+
+  <div class="controls" id="controls">
+    <fieldset id="strictness">
+      <legend>How strict is the print check?</legend>
+      <label><input type="radio" name="setting" value="loose"><span>Loose</span></label>
+      <label><input type="radio" name="setting" value="middle" checked><span>Middle</span></label>
+      <label><input type="radio" name="setting" value="strict"><span>Strict</span></label>
+    </fieldset>
+    <button id="check" class="primary">Check the labels</button>
+  </div>
+  <p class="made-up">Made-up device and labels. The photos are drawn and distorted by a program; no camera was used.</p>
+  <p class="links">
+    <button id="tour-start" class="plain">Show me in 4 steps</button>
+    <button id="reset" class="plain">Reset sample data</button>
+  </p>
+  <p id="error" role="alert" hidden></p>
+
+  <section id="result" hidden aria-live="polite">
+    <div class="counts" id="counts">
+      <div class="passed"><span>Passed by the camera:</span> <strong id="n-passed"></strong></div>
+      <div class="person"><span>For a person:</span> <strong id="n-person"></strong></div>
+    </div>
+    <p class="cost" id="cost"></p>
+    <p class="bound" id="bound"></p>
+    <p class="quiet" id="slipped-why"></p>
+    <p class="quiet">Measured beforehand with OpenCV; the decision is worked out live.
+      One label in four is bad here, far more than on a real line.</p>
+
+    <article id="viewer">
+      <div class="viewer-head">
+        <h2 id="viewer-title"></h2>
+        <button id="switch" class="plain"></button>
+      </div>
+      <p class="reason" id="reason"></p>
+      <div class="photo"><img id="photo" alt=""><div id="box" hidden><span>Look here</span></div></div>
+      <div class="zoom" id="zoom-wrap"><canvas id="zoom" width="360" height="150" aria-label="The marked place, enlarged"></canvas>
+        <span class="quiet">The marked place, enlarged</span></div>
+      <div class="steps">
+        <button id="previous">Previous</button>
+        <span id="position"></span>
+        <button id="next">Next</button>
+      </div>
+    </article>
+
+    <details>
+      <summary>By kind of label</summary>
+      <p class="quiet">Ten of a kind are few: read these as examples, not as rates.</p>
+      <div class="table"><table>
+        <thead><tr><th>Kind</th><th>Labels</th><th>Passed</th><th>For a person</th></tr></thead>
+        <tbody id="kinds"></tbody>
+      </table></div>
+    </details>
+    <p><a id="record" href="/record.csv?setting=middle" download>Inspection record</a>
+      <span class="quiet">(a CSV file, one line per label)</span></p>
+  </section>
+</main>
+<aside id="tour" hidden aria-label="Guided tour">
+  <p id="tour-text"></p>
+  <div><button id="tour-do" class="primary"></button> <button id="tour-close" class="plain">Close the tour</button></div>
+</aside>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+{
+ "R4-01": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R4-02": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R4-03": {
+  "bad": true,
+  "kind": "sign"
+ },
+ "R4-04": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R4-05": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R4-06": {
+  "bad": false,
+  "kind": "glare_beside"
+ },
+ "R4-07": {
+  "bad": false,
+  "kind": "heavy_ink"
+ },
+ "R4-08": {
+  "bad": true,
+  "kind": "pale"
+ },
+ "R4-09": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R4-10": {
+  "bad": true,
+  "kind": "broken"
+ },
+ "R4-11": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R4-12": {
+  "bad": true,
+  "kind": "smear"
+ },
+ "R4-13": {
+  "bad": true,
+  "kind": "smear"
+ },
+ "R4-14": {
+  "bad": false,
+  "kind": "uneven_light"
+ },
+ "R4-15": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R4-16": {
+  "bad": true,
+  "kind": "mismatch"
+ },
+ "R4-17": {
+  "bad": false,
+  "kind": "uneven_light"
+ },
+ "R4-18": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R4-19": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R4-20": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R4-21": {
+  "bad": true,
+  "kind": "old_artwork"
+ },
+ "R4-22": {
+  "bad": false,
+  "kind": "margin_speck"
+ },
+ "R4-23": {
+  "bad": false,
+  "kind": "shifted"
+ },
+ "R4-24": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R4-25": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R4-26": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R4-27": {
+  "bad": false,
+  "kind": "tilted"
+ },
+ "R4-28": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R4-29": {
+  "bad": true,
+  "kind": "sign"
+ },
+ "R4-30": {
+  "bad": true,
+  "kind": "broken"
+ },
+ "R4-31": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R4-32": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R4-33": {
+  "bad": false,
+  "kind": "shifted"
+ },
+ "R4-34": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R4-35": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R4-36": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R4-37": {
+  "bad": false,
+  "kind": "plain"
+ },
+ "R4-38": {
+  "bad": false,
+  "kind": "glare_beside"
+ },
+ "R4-39": {
+  "bad": false,
+  "kind": "tilted"
+ },
+ "R4-40": {
+  "bad": true,
+  "kind": "pale"
+ }
+}

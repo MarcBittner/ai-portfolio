@@ -75,6 +75,14 @@ def _wrong_text(record: dict, item: dict) -> str:
     return f"{where} is not right. It should be {expected} and can be read as {seen}."
 
 
+def _readable(identifier: str, value: str | None) -> str:
+    if value is None:
+        return "missing"
+    if identifier == "17" and len(value) == 6:
+        return f"20{value[:2]}-{value[2:4]}-{value[4:]}"
+    return value
+
+
 def _code_faults(content: str, record: dict) -> str | None:
     elements = gs1.split(content)
     if elements is None:
@@ -84,9 +92,9 @@ def _code_faults(content: str, record: dict) -> str | None:
     for identifier, expected in gs1.expected_elements(record).items():
         found = elements.get(identifier)
         if found != expected:
-            shown = found if found is not None else "nothing"
-            return (f"The 2D code carries the wrong {IDENTIFIERS[identifier]}: {shown}. "
-                    f"The lot record says {expected}.")
+            shown, wanted = _readable(identifier, found), _readable(identifier, expected)
+            return (f"The 2D code says the {IDENTIFIERS[identifier]} is {shown}. "
+                    f"The lot record says {wanted}.")
     return None
 
 
@@ -107,13 +115,13 @@ def decide(m: dict, record: dict, limits: dict, setting: str) -> dict:
         fault = _code_faults(m["code"], record)
         if fault:
             return _result("person", "code", fault, boxes.get("symbol"), m["code"].replace(gs1.SEPARATOR, " "),
-                           "".join(k + v for k, v in gs1.expected_elements(record).items()), 5.0)
+                           "".join(k + v for k, v in gs1.expected_elements(record).items()), 4.5)
     wrong = [w for w in m["wrong"] if w["gain"] >= limits["content_gain"]]
     if wrong:
         # Name a digit of a required field before a mark elsewhere.
         worst = max(wrong, key=lambda w: (w["field"] in REQUIRED, w["expected"] != " ", w["gain"]))
         return _result("person", "text", _wrong_text(record, worst), worst["box"], f"{worst['gain']:.3f}",
-                       f"{limits['content_gain']:.3f}", 4.0 + min(worst["gain"], 0.9))
+                       f"{limits['content_gain']:.3f}", 5.0 + min(worst["gain"], 0.9))
 
     # What could not be looked at.
     for field, share in sorted(m["glare"].items()):
@@ -130,8 +138,13 @@ def decide(m: dict, record: dict, limits: dict, setting: str) -> dict:
     if worst["score"] > limit:
         what = "ink is missing or too pale" if worst["kind"] == "missing" else "there is ink that does not belong"
         where = NAMES[worst["field"]]
-        reason = (f"Print damaged in the {where}: {what}. {worst['score']:.0%} of that spot differs from the "
-                  f"approved label; the {setting} check allows {limit:.0%}.")
+        if worst["field"] == "symbol":
+            size = f"{worst['score']:.0%} of the small squares in that patch are wrong"
+        elif worst["score"] < 1:
+            size = f"The wrong patch is {worst['score']:.0%} of the ink of one character"
+        else:
+            size = "The wrong patch is larger than a whole character"
+        reason = f"Print damaged in the {where}: {what}. {size}; the {setting} check allows {limit:.0%}."
         return _result("person", "print", reason, worst["box"], f"{worst['score']:.3f}", f"{limit:.3f}",
                        1.0 + min(worst["score"], 0.99))
     return _result("pass", "ok", "Matches the approved label.", None, f"{worst['score']:.3f}", f"{limit:.3f}")
