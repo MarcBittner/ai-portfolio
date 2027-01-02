@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where do we lose volunteer nurses?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="date">Monday, January 4, 2027</p>
+    <h1>Where do we lose volunteer nurses before the ship sails?</h1>
+    <p class="lead">Three offices recruit nurses for one hospital ship. <b>Goes in:</b> last season's applications.
+      <b>Comes out:</b> the step where we lose them, and what one change would bring.</p>
+    <p><b>Ready to sail</b> means: license checked, references in, dates agreed.</p>
+    <p class="quiet">A made-up hospital ship charity. Its offices, nurses, dates and figures are all invented.</p>
+    <p class="buttons">
+      <button id="find" class="primary">Find where we lose them</button>
+      <button id="tour-start">Show me in 4 steps</button>
+      <button id="reset">Reset sample data</button>
+    </p>
+    <p id="error" class="error" role="alert" hidden></p>
+  </header>
+
+  <aside id="tour" hidden>
+    <p id="tour-text"></p>
+    <button id="tour-next" class="primary">Next</button>
+    <button id="tour-close">Leave the tour</button>
+  </aside>
+
+  <section id="result" hidden>
+    <h2 id="headline"></h2>
+    <p id="reports-line" class="reports"></p>
+    <p id="picture-note" class="quiet"></p>
+    <ol id="steps"></ol>
+    <p class="quiet">"Still waiting" means heard from in the 60 days before sailing day: the next sailing, not a loss.
+      "Silent" means no word for longer. Neither is counted as "gave up".</p>
+
+    <div class="change">
+      <label for="change">Change one thing and run last season again</label>
+      <select id="change">
+        <option value="none">Nothing</option>
+        <option value="early_check">Start the license check on the day of application, not after the interview</option>
+        <option value="one_form">One reference form that all three offices accept</option>
+        <option value="weeks_first">Ask for the free weeks on the first form, not at the end</option>
+      </select>
+      <div aria-live="polite">
+        <p id="ready-line" class="big"></p>
+        <p id="office-line"></p>
+        <p id="file-line"></p>
+        <p id="price-line"></p>
+        <p id="agree-line"></p>
+      </div>
+      <p class="buttons"><button id="copy" disabled>Copy for the meeting</button> <span id="copy-note" class="quiet"></span></p>
+      <pre id="copy-text" hidden></pre>
+    </div>
+
+    <p id="left-out-line"></p>
+    <p id="count-line"></p>
+
+    <details id="d-count">
+      <summary>Where the count goes wrong</summary>
+      <p class="quiet">The right answer for every made-up application was written down before its files were made.
+        The office reports only say at which step, and ready or not, so they are judged on those two alone.</p>
+      <h3>Counted nurse by nurse</h3><div class="scroll"><table id="t-ours"></table></div>
+      <h3>Three office reports added together</h3><div class="scroll"><table id="t-reports"></table></div>
+    </details>
+
+    <details id="d-pairs">
+      <summary>Nurses who stand in two offices' lists</summary>
+      <p id="same-line"></p>
+      <h3>Waiting for a person: counted as two</h3><div class="scroll"><table id="t-waiting"></table></div>
+      <h3>Counted as one nurse</h3><div class="scroll"><table id="t-joined"></table></div>
+    </details>
+
+    <details id="d-left">
+      <summary>Applications left out of the count</summary>
+      <div class="scroll"><table id="t-left"></table></div>
+    </details>
+
+    <details>
+      <summary>The status words of the three offices</summary>
+      <p class="quiet">The one table that brings three sets of words to five steps. A word that is not here is not guessed.</p>
+      <div class="scroll"><table id="t-words"></table></div>
+    </details>
+
+    <details>
+      <summary>What running last season again can and cannot tell</summary>
+      <ul>
+        <li>Each step keeps the number of days it took. Only its start moves, and what depends on it moves along.</li>
+        <li>A nurse who gave up on a day still gives up on that day, unless ready before it. A silent nurse counts only
+          if ready before the last word from them.</li>
+        <li>A step that was never finished has no known length. Such a nurse is never counted "for sure". They are in
+          "up to" when the middle length of finished steps in their own office would have been enough.</li>
+        <li>With one reference form, the step ends on the day the first reference came in on another form.</li>
+        <li>Fewer days of waiting may also keep people who gave up for another reason. That is not counted.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>How these files would come out of Salesforce</summary>
+      <p class="quiet">One export for each office. No Salesforce system is behind this page; the files are made up in this
+        form. The application object and its fields are custom: check the names against your own org.</p>
+<pre>SELECT Id, FirstName, LastName, Email, Phone, Birthdate, MailingCountry
+FROM Contact
+
+SELECT Id, Contact__c, Role__c, License_Register__c, License_Number__c,
+       CreatedDate, Status__c, Last_Heard_From__c
+FROM Application__c
+WHERE CreatedDate &gt;= 2026-01-01T00:00:00Z
+  AND CreatedDate &lt; 2026-11-17T00:00:00Z
+
+SELECT ParentId, Field, OldValue, NewValue, CreatedDate
+FROM Application__History
+WHERE Field = 'Status__c'
+ORDER BY ParentId, CreatedDate</pre>
+      <p class="quiet">The count is read from the history, not from today's status, which has forgotten how long
+        anybody waited.</p>
+    </details>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
