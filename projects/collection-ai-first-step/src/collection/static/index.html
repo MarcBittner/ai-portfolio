@@ -121,13 +121,17 @@ const el = (tag, text, cls) => { const e = document.createElement(tag); if (text
 const chosen = () => document.querySelector('input[name=step]:checked').value;
 const days = n => n + (n === 1 ? ' day' : ' days');
 
-function drawPath(path, ai, long) {
+function drawPath(path, ai, long, before) {
   $('path').replaceChildren(...path.map((s, i) => {
     const li = el('li');
     li.append(el('b', (i + 1) + '. ' + s.name));
     li.append(el('div', s.hours ? s.hours + ' hours of work' : "the factory's work"));
     li.append(el('div', s.waiting + ' days of waiting'));
-    if (s.key === ai) { li.classList.add('ai'); li.append(el('span', 'AI drafts here', 'tag')); }
+    if (s.key === ai) {
+      li.classList.add('ai');
+      if (before) li.append(el('div', 'before AI: ' + before[i].hours + ' hours', 'small'));
+      li.append(el('span', 'AI drafts here', 'tag'));
+    }
     if (s.key === long) { li.classList.add('long'); li.append(el('span', 'longest wait', 'tag w')); }
     if (s.meaning) li.append(el('div', s.meaning, 'small'));
     return li;
@@ -153,6 +157,7 @@ function drawForty(f) {
     ['Right first step, of ' + f.brands, String(f.ours_right), String(f.rule_right)],
     ['Chose a step that left fewer styles ready, of ' + f.brands, String(f.ours_fewer), String(f.rule_fewer)]]));
   body.append(el('p', 'This page was wrong in ' + f.wrong + ' of ' + f.brands + '. In ' + f.nothing_helps + ' brands no step helps, and the rule cannot say that.'));
+  body.append(el('p', 'Where the step with the most hours really is the best one, the rule was right in ' + f.easy.rule + ' of ' + f.easy.brands + ' and this page in ' + f.easy.ours + ': it calls some of those too close or too small to matter.'));
   const c = f.case;
   if (!c) return;
   const d = el('details');
@@ -160,7 +165,7 @@ function drawForty(f) {
   d.append(el('p', 'True answer: ' + c.truth + '. This page said: ' + c.ours + '. The hours rule said: ' + c.rule + '.'));
   d.append(table(['Styles ready on March 9', 'With the true times', 'As this page worked it out'],
     [['No AI', String(c.truth_base), String(c.ours_base)], ...c.rows.map(r => [r.step, String(r.truth), String(r.ours)])]));
-  d.append(el('p', 'The record holds rounded hours and dates, so the pace of each person is estimated, and here the estimate missed.', 'small'));
+  d.append(el('p', 'The record holds rounded hours and dates, so the pace of each person is estimated, not known.', 'small'));
   body.append(d);
 }
 
@@ -174,8 +179,8 @@ function showResult(r) {
   a.replaceChildren(el('p', r.answer));
   if (r.repair) a.append(el('p', r.repair));
   $('pathTitle').textContent = 'The path with AI on ' + r.name.toLowerCase();
-  drawPath(r.path, r.step, r.longest.after.key);
-  $('moved').textContent = 'The waiting for your own people was longest at ' + r.longest.before.name.toLowerCase() + ' and is now longest at ' + r.longest.after.name.toLowerCase() + '. The factory takes ' + r.factory_days + ' working days for each style either way.';
+  drawPath(r.path, r.step, r.longest.after.key, r.before_path);
+  $('moved').textContent = 'The waiting for your own people was longest at ' + r.longest.before.name.toLowerCase() + ' and is now longest at ' + r.longest.after.name.toLowerCase() + '. Waiting for the factory\'s samples is ' + r.factory_days + ' working days per style either way.';
   const p = r.people;
   const list = [
     ['Who checks the draft', p.checker + ', about ' + p.check_hours + ' hours a style'],

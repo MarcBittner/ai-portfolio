@@ -178,6 +178,8 @@ def answer_line(step, result):
         return f"No step brings more styles by {DAY}: {why}"
     best, share = answer["step"], answer["lowest_share"]
     stays = f"as long as AI does at least {share} percent of the drafting."
+    if share == round(100 * ASSUMPTIONS[best].share):
+        stays = stays[:-1] + ", which is just what is assumed here."
     if best == step:
         return f"This stays the best first step {stays}"
     return (f"{STEP_NAMES[best]} would bring more: {number(choices[best]['ready'])} styles ready. "
@@ -215,6 +217,23 @@ def run(step):
     }
 
 
+def first_sentence(step, name, answer):
+    """The sheet must not recommend a step that the run does not."""
+    trial = f"a trial on {TRIAL} styles, with a named person checking every draft"
+    if answer["kind"] == "step" and answer["step"] == step:
+        return f"Let AI draft the {name.lower()} in {trial}."
+    if answer["kind"] == "step":
+        other = STEP_NAMES[answer["step"]].lower()
+        return (f"Do not start here: the {other} brings more styles. This sheet shows what {trial} of the "
+                f"{name.lower()} would take.")
+    if answer["kind"] == "close" and step in answer["steps"]:
+        return f"Let AI draft the {name.lower()} in {trial}, next to the other step that is as close."
+    if answer["kind"] == "close":
+        return (f"Do not start here: two other steps bring more. This sheet shows what {trial} of the "
+                f"{name.lower()} would take.")
+    return f"No step brings more styles by {DAY}. A trial of the {name.lower()} would be for the hours only."
+
+
 def playbook(step):
     r = run(step)
     a = ASSUMPTIONS[step]
@@ -231,10 +250,10 @@ def playbook(step):
     return {
         "name": r["name"],
         "decision": [
-            f"Let AI draft the {r['name'].lower()} in a trial on {TRIAL} styles, with a named person checking "
-            "every draft.",
-            f"On the assumptions stated here, styles ready on {DAY} {ready} of {STYLES}, and the season's work "
-            f"changes by {abs(r['hours_back'])} hours {'less' if r['hours_back'] >= 0 else 'more'}.",
+            first_sentence(step, r["name"], compared()["answer"]),
+            f"On the assumptions stated here, the number of styles ready on {DAY} {ready} of {STYLES}, "
+            f"and the season's work changes by {abs(r['hours_back'])} hours "
+            f"{'less' if r['hours_back'] >= 0 else 'more'}.",
             r["answer"],
         ],
         "before": f"{ROLE_NAMES[drafter]} drafts: about {today:.1f} hours a style.",
@@ -278,7 +297,10 @@ def forty():
                       "ours": round(case["ours_ready"][s], 1)} for s in AI_STEPS],
             "truth_base": round(t["base"], 1), "ours_base": round(case["ours_base"], 1),
         }
+    easy = [b for b in brands if b["type"] == "most_hours_is_best"]
     return {"brands": len(brands), "wrong": len(wrong),
+            "easy": {"brands": len(easy), "ours": sum(b["ours_right"] for b in easy),
+                     "rule": sum(b["rule_right"] for b in easy)},
             "nothing_helps": sum(b["truth"]["answer"]["kind"] == "none" for b in brands),
             "case": opened, **total}
 

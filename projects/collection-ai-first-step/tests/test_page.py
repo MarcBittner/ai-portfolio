@@ -50,3 +50,10 @@ def test_sentences_for_the_other_answers():
     assert service.answer_line("tech", same).startswith("No step brings more styles by March 9")
     close = {"choices": {}, "answer": {"kind": "close", "steps": ["tech", "pictures"]}}
     assert "try both on 8 styles" in service.answer_line("tech", close)
+
+
+def test_the_playbook_does_not_recommend_a_step_the_run_does_not():
+    assert service.first_sentence("pictures", "Selling pictures", {"kind": "step", "step": "tech"}).startswith(
+        "Do not start here")
+    assert service.first_sentence("tech", "Tech pack", {"kind": "step", "step": "tech"}).startswith("Let AI draft")
+    assert "hours only" in service.first_sentence("tech", "Tech pack", {"kind": "none"})
