@@ -3,6 +3,7 @@
   var data = null;
   var week2 = null;
   var previous = null;
+  var short = { email: 'the same email', phone: 'the same phone number', either: 'the same email or phone' };
 
   function el(tag, text, cls) {
     var node = document.createElement(tag);
@@ -93,8 +94,8 @@
     $('better-box').hidden = !better.length;
     $('better').textContent = '';
     better.forEach(function (b) {
-      var names = b.rules.map(function (r) { return '"' + label(r) + '"'; }).join(' and ');
-      $('better').appendChild(el('li', b.name + ': the name rule does not give exactly one call; ' + names + ' does.'));
+      var names = b.rules.map(function (r) { return short[r]; }).join(' and ');
+      $('better').appendChild(el('li', b.name + ': better with ' + names + '.'));
     });
 
     $('week2').hidden = !week2;

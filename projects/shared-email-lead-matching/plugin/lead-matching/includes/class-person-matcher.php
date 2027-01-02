@@ -119,7 +119,8 @@ final class PersonMatcher
 
         $wearerA = Normalizer::wearer($a);
         $wearerB = Normalizer::wearer($b);
-        if ($wearerA !== $wearerB && !self::sameFirst($wearerA, $wearerB)) {
+        // "Myself" and that person's own first name are one wearer.
+        if ($wearerA !== $wearerB && !self::sameFirst($wearerA ?: $firstA, $wearerB ?: $firstB)) {
             $words = ['mother', 'father', 'wife', 'husband'];
             if ($wearerA !== '' && $wearerB !== '' && (in_array($wearerA, $words, true) || in_array($wearerB, $words, true))) {
                 $unsure = 'One request names the wearer, the other says who they are.';

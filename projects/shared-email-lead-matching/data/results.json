@@ -2,7 +2,7 @@
     "run_date": "2027-01-02",
     "wordpress": "7.2",
     "php": "8.3.6",
-    "fingerprint": "00ee2a7678d117bd2264b0fb3379c3248051ce7ea9a56ae8d8fdd7fd94d13c60",
+    "fingerprint": "32591134198ccf1badf12b7535393de1afffe8338cd425f4656d1113849d18fd",
     "requests": 240,
     "seed": 1221,
     "mix": {
@@ -1541,7 +1541,7 @@
             "two_list": [
                 {
                     "title": "Two calls about Colleen Everly",
-                    "text": "Homer Everly asked for Colleen, who had asked already. The watch is for two different people.",
+                    "text": "Homer Everly asked for Colleen, who had asked already. This rule compares who is asking, and the first names differ.",
                     "a": {
                         "name": "Colleen Everly",
                         "day": "Wednesday",
@@ -1561,7 +1561,7 @@
                 },
                 {
                     "title": "Two calls about Helen Ulrich",
-                    "text": "Vernon Ulrich asked for Helen, who had asked already. The watch is for two different people.",
+                    "text": "Vernon Ulrich asked for Helen, who had asked already. This rule compares who is asking, and the first names differ.",
                     "a": {
                         "name": "Helen Ulrich",
                         "day": "Thursday",

@@ -61,6 +61,13 @@ final class PersonMatcherTest extends TestCase
         }
     }
 
+    public function testARelativeAskingForSomebodyIsNotCalledTwoDifferentWearers(): void
+    {
+        $mother = ['first_name' => 'Helen', 'last_name' => 'Ash', 'email' => 'h@example.com', 'phone' => '2125550170', 'wearer' => ''];
+        $son = ['first_name' => 'Victor', 'last_name' => 'Ash', 'email' => 'v@example.com', 'phone' => '2125550170', 'wearer' => 'Helen'];
+        $this->assertSame(['different', 'The first names differ.'], PersonMatcher::compare($son, $mother));
+    }
+
     public function testTwoEntriesThatBothFitGoToAColleague(): void
     {
         $base = ['first_name' => 'Ada', 'last_name' => 'Holt', 'wearer' => ''];

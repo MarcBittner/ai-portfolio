@@ -64,7 +64,8 @@ final class Explain
         };
         $who = self::name($a);
         if ($b['wearer'] !== '' && stripos($a['first_name'], $b['wearer']) === 0) {
-            $why = self::name($b) . " asked for {$a['first_name']}, who had asked already. $why";
+            $why = self::name($b) . " asked for {$a['first_name']}, who had asked already. "
+                . ($rule === 'name' ? 'This rule compares who is asking, and the first names differ.' : $why);
         }
         return ['title' => "Two calls about $who", 'text' => $why, 'a' => self::card($a), 'b' => self::card($b)];
     }
