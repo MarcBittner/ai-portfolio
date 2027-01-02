@@ -44,7 +44,7 @@ def _arrival(rng):
 
 def _call(rng, arrive):
     lang = rng.choices([row[0] for row in LANGUAGES], [row[1] for row in LANGUAGES])[0]
-    talk = min(330.0, max(30.0, rng.lognormvariate(math.log(95), 0.6)))
+    talk = min(240.0, max(20.0, rng.lognormvariate(math.log(52), 0.55)))
     patience = 20 + rng.expovariate(1 / 120)
     return {"arrive": round(arrive, 2), "lang": lang, "talk": round(talk, 1), "patience": round(patience, 1)}
 
