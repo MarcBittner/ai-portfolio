@@ -1,0 +1,212 @@
+[
+ {
+  "key": "cedar",
+  "client": "Cedar Point Hospital",
+  "insurer": "Lakemont Mutual",
+  "kind": "institutional",
+  "promised": "2027-01-06",
+  "hours": 15,
+  "owner": "Ana",
+  "centsPerDay": 1800000,
+  "replyDays": 4,
+  "file": "cedar.edi",
+  "rules": [
+   {
+    "kind": "INS-APPROVAL",
+    "value": 500000
+   },
+   {
+    "kind": "INS-MEMBER-PREFIX",
+    "value": "NB"
+   },
+   {
+    "kind": "INS-TEST-FLAG",
+    "value": "T"
+   },
+   {
+    "kind": "INS-ACCOUNT-LENGTH",
+    "value": 20
+   }
+  ]
+ },
+ {
+  "key": "alder",
+  "client": "Alder Creek Hospital",
+  "insurer": "Northbank Health Plan",
+  "kind": "institutional",
+  "promised": "2027-01-07",
+  "hours": 6,
+  "owner": "Ana",
+  "centsPerDay": 4200000,
+  "replyDays": 3,
+  "file": "alder.edi",
+  "rules": [
+   {
+    "kind": "INS-MEMBER-PREFIX",
+    "value": "NB"
+   },
+   {
+    "kind": "INS-APPROVAL",
+    "value": 500000
+   },
+   {
+    "kind": "INS-TEST-FLAG",
+    "value": "T"
+   },
+   {
+    "kind": "INS-ACCOUNT-LENGTH",
+    "value": 20
+   }
+  ]
+ },
+ {
+  "key": "granite",
+  "client": "Granite Falls Health",
+  "insurer": "Summit Cross Plan",
+  "kind": "professional",
+  "promised": "2027-01-15",
+  "hours": 8,
+  "owner": "Ana",
+  "centsPerDay": 900000,
+  "replyDays": 3,
+  "file": "granite.edi",
+  "rules": [
+   {
+    "kind": "INS-APPROVAL",
+    "value": 500000
+   },
+   {
+    "kind": "INS-MEMBER-PREFIX",
+    "value": "RC"
+   },
+   {
+    "kind": "INS-TEST-FLAG",
+    "value": "T"
+   },
+   {
+    "kind": "INS-ACCOUNT-LENGTH",
+    "value": 20
+   }
+  ]
+ },
+ {
+  "key": "birch",
+  "client": "Birch Valley Medical Center",
+  "insurer": "Redfield Care",
+  "kind": "institutional",
+  "promised": "2027-01-08",
+  "hours": 27,
+  "owner": "Ben",
+  "centsPerDay": 6500000,
+  "replyDays": 2,
+  "file": "birch.edi",
+  "rules": [
+   {
+    "kind": "INS-MEMBER-PREFIX",
+    "value": "RC"
+   },
+   {
+    "kind": "INS-TEST-FLAG",
+    "value": "T"
+   },
+   {
+    "kind": "INS-ACCOUNT-LENGTH",
+    "value": 20
+   },
+   {
+    "kind": "INS-APPROVAL",
+    "value": 500000
+   }
+  ]
+ },
+ {
+  "key": "dogwood",
+  "client": "Dogwood Regional Clinic",
+  "insurer": "Summit Cross Plan",
+  "kind": "professional",
+  "promised": "2027-01-13",
+  "hours": 4,
+  "owner": "Chi",
+  "centsPerDay": 700000,
+  "replyDays": 4,
+  "file": "dogwood.edi",
+  "rules": [
+   {
+    "kind": "INS-TEST-FLAG",
+    "value": "T"
+   },
+   {
+    "kind": "INS-ACCOUNT-LENGTH",
+    "value": 20
+   },
+   {
+    "kind": "INS-MEMBER-PREFIX",
+    "value": "RC"
+   },
+   {
+    "kind": "INS-APPROVAL",
+    "value": 500000
+   }
+  ]
+ },
+ {
+  "key": "elm",
+  "client": "Elm Harbor Clinic",
+  "insurer": "Lakemont Mutual",
+  "kind": "professional",
+  "promised": "2027-01-05",
+  "hours": 5,
+  "owner": "Dee",
+  "centsPerDay": 1100000,
+  "replyDays": 2,
+  "file": "elm.edi",
+  "rules": [
+   {
+    "kind": "INS-TEST-FLAG",
+    "value": "T"
+   },
+   {
+    "kind": "INS-ACCOUNT-LENGTH",
+    "value": 20
+   },
+   {
+    "kind": "INS-APPROVAL",
+    "value": 500000
+   },
+   {
+    "kind": "INS-MEMBER-PREFIX",
+    "value": "SC"
+   }
+  ]
+ },
+ {
+  "key": "fir",
+  "client": "Fir Ridge Hospital",
+  "insurer": "Northbank Health Plan",
+  "kind": "institutional",
+  "promised": "2027-01-08",
+  "hours": 4,
+  "owner": "Dee",
+  "centsPerDay": 600000,
+  "replyDays": 9,
+  "file": "fir.edi",
+  "rules": [
+   {
+    "kind": "INS-TEST-FLAG",
+    "value": "T"
+   },
+   {
+    "kind": "INS-APPROVAL",
+    "value": 500000
+   },
+   {
+    "kind": "INS-MEMBER-PREFIX",
+    "value": "SC"
+   },
+   {
+    "kind": "INS-ACCOUNT-LENGTH",
+    "value": 20
+   }
+  ]
+ }
+]

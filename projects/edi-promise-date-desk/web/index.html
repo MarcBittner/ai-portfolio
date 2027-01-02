@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which dates will we miss?</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <h1>Which dates will we miss, and who should do what?</h1>
+  <p>For the person who leads an EDI team. EDI: the files in which hospitals send their bills to insurers.</p>
+  <p><b>In:</b> seven tickets and their claim test files. <b>Out:</b> the date we can keep for each, and who does it.</p>
+  <p class="quiet">Today is Monday, January 4, 2027. Clients, insurers, people, claims and amounts are made up.</p>
+  <button id="run" class="main" type="button" disabled>Read the files and check the dates</button>
+  <p id="problem" role="alert" hidden></p>
+  <noscript><p>The checks run in your browser, so this page needs JavaScript.</p></noscript>
+
+  <section id="promises" aria-label="The seven promises">
+    <h2>Promised this month</h2>
+    <ul id="promise-list"></ul>
+  </section>
+
+  <section id="results" hidden>
+    <div id="tour" class="tour" hidden></div>
+    <div id="top" class="top" aria-live="polite"></div>
+    <p class="quiet">These checks run now, in your browser. <button id="reset" type="button" class="link">Reset sample data</button></p>
+    <ol id="rows"></ol>
+    <details id="how">
+      <summary>How hours, waits and checks are counted</summary>
+      <div id="how-body"></div>
+    </details>
+  </section>
+</main>
+<script src="/edi_checks.js"></script>
+<script src="/desk_plan.js"></script>
+<script src="/page.js"></script>
+</body>
+</html>
