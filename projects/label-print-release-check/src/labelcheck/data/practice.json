@@ -1,0 +1,34 @@
+{
+  "labels": 120,
+  "limits": {
+    "version": "limits-1",
+    "fit": 0.82,
+    "glare": 0.05,
+    "content_gain": 0.3,
+    "print": {
+      "loose": 0.27,
+      "middle": 0.078,
+      "strict": 0.02
+    }
+  },
+  "result": {
+    "loose": {
+      "bad_passed": 15,
+      "bad": 48,
+      "good_stopped": 0,
+      "good": 72
+    },
+    "middle": {
+      "bad_passed": 9,
+      "bad": 48,
+      "good_stopped": 3,
+      "good": 72
+    },
+    "strict": {
+      "bad_passed": 3,
+      "bad": 48,
+      "good_stopped": 8,
+      "good": 72
+    }
+  }
+}

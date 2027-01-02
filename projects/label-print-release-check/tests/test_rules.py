@@ -73,7 +73,7 @@ def test_unreadable_code_and_glare_on_a_required_field_mean_cannot_tell():
 
 
 def test_strict_never_passes_what_loose_holds():
-    for step in range(0, 60):
+    for step in range(60):
         label = measured(print={"score": step / 100, "field": "lot", "index": 4, "kind": "extra",
                                 "box": [0, 0, 1, 1]})
         held = [decide.decide(label, RECORD, LIMITS, s)["decision"] == "person" for s in decide.SETTINGS]

@@ -1,0 +1,11 @@
+{
+  "version": "limits-1",
+  "fit": 0.82,
+  "glare": 0.05,
+  "content_gain": 0.3,
+  "print": {
+    "loose": 0.27,
+    "middle": 0.078,
+    "strict": 0.02
+  }
+}

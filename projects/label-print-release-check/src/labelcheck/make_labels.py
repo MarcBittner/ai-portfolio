@@ -19,15 +19,15 @@ PHOTO = (700, 460)
 
 # Everyday disturbances, drawn at random for every label.
 RANGES = {
-    "blur_sigma": (0.4, 1.0),
-    "noise_sd": (1.5, 4.5),
+    "blur_sigma": (0.4, 1.3),
+    "noise_sd": (2.0, 7.0),
     "corner_jitter": (0.0, 0.02),
     "rotation_deg": (-3.0, 3.0),
     "light_drop": (0.0, 0.12),
-    "ink_spread": (-0.2, 0.4),
-    "jpeg_quality": (76, 92),
+    "ink_spread": (-0.4, 0.6),
+    "jpeg_quality": (65, 90),
     "brightness": (0.88, 0.95),
-    "print_offset_px": (-1.0, 1.0),
+    "print_offset_px": (-1.5, 1.5),
 }
 # How strong a fault is: 1 is the character fully changed or the ink fully gone.
 SEVERITY = {
@@ -178,7 +178,7 @@ def photograph(printed: np.ndarray, rng: random.Random, roll: dict, odd: str | N
     image = _shift(image, *offset)
     spread = pick("ink_spread") + roll["ink_bias"]
     if odd == "heavy_ink":
-        spread = rng.uniform(0.6, 1.0)
+        spread = rng.uniform(0.7, 1.0)
     image = _spread(image, spread)
 
     width, height = PHOTO
