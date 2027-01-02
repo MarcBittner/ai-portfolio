@@ -1,0 +1,242 @@
+[
+{
+"id":"q01",
+"query":"decaf coffee"
+},
+{
+"id":"q02",
+"query":"regular ground coffee"
+},
+{
+"id":"q03",
+"query":"decaf coffee beans"
+},
+{
+"id":"q04",
+"query":"coffee pods without caffeine"
+},
+{
+"id":"q05",
+"query":"instant coffee"
+},
+{
+"id":"q06",
+"query":"decaffeinated tea bags"
+},
+{
+"id":"q07",
+"query":"green tea"
+},
+{
+"id":"q08",
+"query":"something to help me sleep"
+},
+{
+"id":"q09",
+"query":"something for a sore throat"
+},
+{
+"id":"q10",
+"query":"settle an upset stomach"
+},
+{
+"id":"q11",
+"query":"caffeine free drink for the evening"
+},
+{
+"id":"q12",
+"query":"runny honey"
+},
+{
+"id":"q13",
+"query":"diet cola"
+},
+{
+"id":"q14",
+"query":"sugar free fizzy drink"
+},
+{
+"id":"q15",
+"query":"full sugar cola"
+},
+{
+"id":"q16",
+"query":"still water"
+},
+{
+"id":"q17",
+"query":"sparkling water"
+},
+{
+"id":"q18",
+"query":"smooth orange juice"
+},
+{
+"id":"q19",
+"query":"alcohol free beer"
+},
+{
+"id":"q20",
+"query":"lager"
+},
+{
+"id":"q21",
+"query":"semi skimmed milk"
+},
+{
+"id":"q22",
+"query":"whole milk"
+},
+{
+"id":"q23",
+"query":"lactose free milk"
+},
+{
+"id":"q24",
+"query":"milk without dairy"
+},
+{
+"id":"q25",
+"query":"nut free milk alternative"
+},
+{
+"id":"q26",
+"query":"salted butter"
+},
+{
+"id":"q27",
+"query":"unsalted butter"
+},
+{
+"id":"q28",
+"query":"dairy free spread"
+},
+{
+"id":"q29",
+"query":"mature cheddar"
+},
+{
+"id":"q30",
+"query":"lactose free cheese"
+},
+{
+"id":"q31",
+"query":"free range eggs"
+},
+{
+"id":"q32",
+"query":"gluten free bread"
+},
+{
+"id":"q33",
+"query":"gluten free pasta"
+},
+{
+"id":"q34",
+"query":"wholemeal loaf"
+},
+{
+"id":"q35",
+"query":"spaghetti"
+},
+{
+"id":"q36",
+"query":"pesto without nuts"
+},
+{
+"id":"q37",
+"query":"quick dinner for tonight"
+},
+{
+"id":"q38",
+"query":"nut free granola"
+},
+{
+"id":"q39",
+"query":"quick breakfast"
+},
+{
+"id":"q40",
+"query":"snack for a lunchbox without nuts"
+},
+{
+"id":"q41",
+"query":"smooth peanut butter"
+},
+{
+"id":"q42",
+"query":"crunchy peanut butter"
+},
+{
+"id":"q43",
+"query":"nut free spread for toast"
+},
+{
+"id":"q44",
+"query":"seedless jam"
+},
+{
+"id":"q45",
+"query":"unsalted peanuts"
+},
+{
+"id":"q46",
+"query":"salted cashews"
+},
+{
+"id":"q47",
+"query":"unsalted crisps"
+},
+{
+"id":"q48",
+"query":"sugar free sweets"
+},
+{
+"id":"q49",
+"query":"vegan chocolate"
+},
+{
+"id":"q50",
+"query":"low salt stock cubes"
+},
+{
+"id":"q51",
+"query":"reduced salt soup"
+},
+{
+"id":"q52",
+"query":"tuna in spring water"
+},
+{
+"id":"q53",
+"query":"seedless grapes"
+},
+{
+"id":"q54",
+"query":"vegan sausages"
+},
+{
+"id":"q55",
+"query":"dairy free ice cream"
+},
+{
+"id":"q56",
+"query":"something to clean the oven"
+},
+{
+"id":"q57",
+"query":"dish soap"
+},
+{
+"id":"q58",
+"query":"non bio washing liquid"
+},
+{
+"id":"q59",
+"query":"toothpaste for sensitive teeth"
+},
+{
+"id":"q60",
+"query":"bananas"
+}
+]

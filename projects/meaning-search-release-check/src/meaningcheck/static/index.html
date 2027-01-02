@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which search would meaning spoil?</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17211c;--soft:#55615a;--line:#d9ded6;--paper:#f7f6f1;--card:#fff;--green:#1f6f4a;--red:#a12d1f;--amber:#8a5a00;--kw:#2d5c8f;--mn:#c26a1b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:16px}
+h1{font:700 clamp(1.5rem,4vw,2.3rem)/1.15 Georgia,serif;margin:8px 0 10px}
+h2{font:700 1.15rem Georgia,serif;margin:0 0 8px}
+p{margin:0 0 10px}
+.soft{color:var(--soft);font-size:.9rem}
+.io{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.io div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.io b{display:block;font-size:.75rem;letter-spacing:.08em;color:var(--soft)}
+button{font:inherit;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 14px;cursor:pointer}
+button.main{background:var(--green);border-color:var(--green);color:#fff;font-weight:700;font-size:1.1rem;padding:12px 22px}
+button:disabled{opacity:.5;cursor:wait}
+[hidden]{display:none!important}
+section{margin-top:18px}
+#verdict{border-radius:12px;padding:14px 16px;border:2px solid;background:var(--card)}
+#verdict b{font:700 1.6rem Georgia,serif;margin-right:8px}
+.stop{border-color:var(--red)}.stop b{color:var(--red)}
+.release{border-color:var(--green)}.release b{color:var(--green)}
+.label{border-color:var(--amber)}.label b{color:var(--amber)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+input[type=range]{width:260px;max-width:100%}
+input[type=text]{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;width:320px;max-width:100%}
+form{display:flex;flex-wrap:wrap;gap:8px}
+#why{font-size:1.08rem;background:#fff7e8;border-left:4px solid var(--mn);padding:10px 14px;border-radius:6px}
+.lists{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+.list.new{border:2px solid var(--ink)}
+.list ol{padding-left:20px;margin:0}
+.list li{margin:0 0 10px;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:.75rem;border-radius:20px;padding:0 8px;border:1px solid var(--line)}
+.tag.right{background:#dff0e5;color:#12532f}.tag.near{background:#eef3d8;color:#4b5a0b}.tag.goes{background:#eee9f7;color:#4a347c}
+.tag.wrong{background:#f8ded9;color:#7d2015}.tag.not{background:#fff;border-style:dashed;color:var(--soft)}
+.split{display:flex;height:10px;background:#eceee9;border-radius:5px;overflow:hidden;margin-top:4px}
+.split i{background:var(--kw)}.split u{background:var(--mn)}
+.key span{display:inline-block;margin-right:12px;font-size:.82rem}
+.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;background:var(--kw)}
+.key span+span::before{background:var(--mn)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:.9rem;width:100%}
+td,th{border-bottom:1px solid var(--line);padding:5px 10px 5px 0;text-align:left;vertical-align:top}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:18px}
+summary{cursor:pointer;font-weight:700}
+#tour{background:#e8f1ec;border:1px solid var(--green);border-radius:10px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#tour span{flex:1 1 240px}
+.lit{outline:3px solid var(--green);outline-offset:3px}
+#error{color:var(--red)}
+a{color:var(--kw);overflow-wrap:anywhere}
+@media(max-width:760px){.lists{grid-template-columns:minmax(0,1fr)}.list.new{order:-1}.io{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<h1>Would search by meaning spoil any shopper’s search?</h1>
+<p>A made-up grocery shop finds products by the words typed. It wants to also search by meaning (“settle an upset stomach” finds peppermint tea). This page checks every search before that goes live.</p>
+<div class="io">
+<div><b>WHAT GOES IN</b>445 products, 60 shopper searches with answers marked right or wrong, today’s order of results and the new one.</div>
+<div><b>WHAT COMES OUT</b>Release or stop, and the search that got worst, with the reason.</div>
+</div>
+<button class="main" id="go">Check the new ranking</button>
+<p class="soft">The shop, products, shoppers, searches and labels are all invented.</p>
+<p id="error" role="alert"></p>
+
+<div id="results" hidden>
+<div id="tour"><span id="tourText"></span><button id="tourNext">Next</button><button id="tourClose">Close tour</button></div>
+<section id="verdict" aria-live="polite"></section>
+<section class="bar" id="controls">
+<label for="meaning"><strong>How much meaning counts: <span id="pct">50</span>%</strong></label>
+<input type="range" id="meaning" min="0" max="100" step="10" value="50">
+<button id="reset">Reset sample data</button>
+<span class="soft">0% is today’s ranking. 50% is the proposed one.</span>
+</section>
+<section id="open">
+<h2 id="openTitle"></h2>
+<p class="soft" id="openNote"></p>
+<p id="why"></p>
+<details id="partsBox"><summary>The gap, part by part</summary><div class="scroll"><table id="parts"></table></div></details>
+<p class="key"><span>share from keywords</span><span>share from meaning</span></p>
+<div class="lists" id="lists"></div>
+</section>
+<section id="try">
+<h2>Type another search</h2>
+<form id="form"><input type="text" id="q" maxlength="80" placeholder="fizzy drink" aria-label="Search"><button>Show the three lists</button><button type="button" id="back">Back to the worst search</button></form>
+</section>
+<details id="how"><summary>How this was decided</summary>
+<p><b>Score of a search.</b> The first five places are scored with nDCG: a right product earns more the higher it stands. Labels: right 1.0, near enough 0.1, goes with it 0.01, wrong 0.</p>
+<p><b>Rule.</b> A search is worse if that score falls by more than 0.10. Products nobody labelled are tried with every label they could have. Worse under all of them: stop. Worse under some: label them first. Otherwise release, if the average does not fall. Accepting a worse search anyway is a person’s decision.</p>
+<p><b>Rankings.</b> Keywords: BM25. Meaning: word vectors learned from product texts and invented past purchases (latent semantic analysis). Together: each list of 50 is rescaled to 0–1 and the two are averaged by the weight.</p>
+<p><b>Where this ends.</b> 60 searches and 445 products are small. Latent semantic analysis is a small stand-in for a larger trained model. The exact split of a reason holds because a search’s vector is the sum of its word vectors; it would not for a transformer.</p>
+<h2>How good is this check?</h2>
+<p class="soft">40 made-up ranking changes, written down before the check was built. A change is truly bad when, for some search, a product that meets the whole need leaves the first five and one that does not takes its place. The check never sees those needs. “Average only” releases when the average score does not fall, unlabelled products earning nothing.</p>
+<div id="record">Counting…</div>
+</details>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const pct = x => x.toFixed(2);
+const signed = x => (x >= 0 ? "+" : "") + x.toFixed(3);
+const range = a => Math.abs(a[1] - a[0]) < 0.0005 ? pct(a[0]) : pct(a[0]) + " to " + pct(a[1]);
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
+let typed = null, seq = 0, step = 0;
+
+async function get(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error("The request did not work (" + r.status + "). Try again.");
+  return r.json();
+}
+
+function drawOpen(o, labelled) {
+  $("why").textContent = o.why.sentence;
+  $("partsBox").hidden = !o.why.parts.length;
+  $("parts").replaceChildren(...o.why.parts.map(p => {
+    const tr = el("tr"); tr.append(el("td", p.label), el("td", signed(p.value))); return tr; }));
+  if (o.why.parts.length) {
+    const tr = el("tr"); tr.append(el("th", "Together: the gap"), el("th", signed(o.why.gap))); $("parts").append(tr);
+  }
+  const titles = {keyword: "Keywords (today’s)", meaning: "Meaning", both: "Both together (new)"};
+  $("lists").replaceChildren(...["keyword", "meaning", "both"].map(name => {
+    const box = el("div", undefined, "list" + (name === "both" ? " new" : ""));
+    box.append(el("h2", titles[name]));
+    const ol = el("ol");
+    for (const row of o.lists[name]) {
+      const li = el("li"); li.append(el("div", row.name));
+      if (labelled) li.append(el("span", row.label, "tag " + row.label.split(" ")[0]));
+      if (name === "both") {
+        const bar = el("div", undefined, "split"), k = el("i"), m = el("u");
+        k.style.width = row.keyword * 100 + "%"; m.style.width = row.meaning * 100 + "%";
+        bar.title = "keywords " + pct(row.keyword) + ", meaning " + pct(row.meaning);
+        bar.setAttribute("role", "img"); bar.setAttribute("aria-label", bar.title);
+        bar.append(k, m); li.append(bar);
+      }
+      ol.append(li);
+    }
+    box.append(o.lists[name].length ? ol : el("p", "Nothing found."));
+    return box;
+  }));
+}
+
+function note(o) {
+  if (o.verdict === "unknown") return "Cannot tell until these are labelled: " + o.unlabelled.join("; ") + ".";
+  const span = Math.abs(o.high - o.low) < 0.0005 ? signed(o.low) : signed(o.low) + " to " + signed(o.high);
+  return (o.verdict === "worse" ? "Worse whatever the unlabelled products turn out to be. " : "Within the limit whatever the unlabelled products turn out to be. ") + "Its score changes by " + span + ".";
+}
+
+function drawVerdict(d) {
+  const box = $("verdict");
+  box.className = d.result === "release" ? "release" : d.result === "label" ? "label" : "stop";
+  const head = {release: "Release.", label: "Label first.", stop: "Stop.", fall: "Stop."}[d.result];
+  const line = el("p");
+  line.append(el("b", head), document.createTextNode(
+    "Average score of the first five: " + range(d.before) + " today, " + range(d.after) + " new (1.00 is perfect). Some products shown have no label yet: each range covers whatever they turn out to be, so today’s figure can shift with the slider too."));
+  const counts = el("p", d.searches + " searches: " + d.worse + " get worse, " + d.better + " get better by more than 0.10, " + d.unknown + " cannot be told yet.");
+  box.replaceChildren(line, counts);
+  if (d.result === "fall") box.append(el("p", "No single search is clearly worse, but the average may fall."));
+  if (d.worse_searches.length) box.append(el("p", "Worse: " + d.worse_searches.join(", ") + ".", "soft"));
+  if (!d.safe_steps.length) box.append(el("p", "No setting above 0% is safe to release: every step from 10% to 100% stops or needs labels first."));
+  else box.append(el("p", "Safe to release: " + d.safe_steps.map(x => x + "%").join(", ") + "."));
+}
+
+async function refresh() {
+  const mine = ++seq, m = $("meaning").value;
+  $("pct").textContent = m;
+  $("error").textContent = "";
+  try {
+    const d = await get("/api/check?meaning=" + m);
+    const s = typed ? await get("/api/search?meaning=" + m + "&q=" + encodeURIComponent(typed)) : null;
+    if (mine !== seq) return;
+    drawVerdict(d);
+    const o = s || d.open;
+    $("openTitle").textContent = (s ? "Your search: “" : d.worse || d.unknown ? "The search that got worst: “" : "A search: “") + o.query + "”";
+    $("openNote").textContent = s && !s.labelled ? "No labels for this search, so no score." : note(o);
+    drawOpen(o, !s || s.labelled);
+    $("back").disabled = !typed;
+    $("back").title = typed ? "" : "You are looking at it.";
+    $("results").hidden = false;
+  } catch (e) { $("error").textContent = e.message; }
+}
+
+const TOUR = [
+  ["verdict", "1 of 4. One line: release or stop, with the average before and after."],
+  ["why", "2 of 4. Why the worst search went wrong. The three lists below show it."],
+  ["controls", "3 of 4. Move the slider to 0% and watch the line and the lists change."],
+  ["try", "4 of 4. Type your own search to see the same three lists."],
+];
+function showStep(scroll) {
+  document.querySelectorAll(".lit").forEach(n => n.classList.remove("lit"));
+  const [id, text] = TOUR[step];
+  $("tourText").textContent = text;
+  $("tourNext").textContent = step === TOUR.length - 1 ? "Finish tour" : "Next";
+  $(id).classList.add("lit");
+  if (scroll) $(id).scrollIntoView({behavior: "smooth", block: "center"});
+}
+function endTour() { $("tour").hidden = true; document.querySelectorAll(".lit").forEach(n => n.classList.remove("lit")); }
+
+$("go").onclick = async () => {
+  $("go").disabled = true;
+  $("go").textContent = "Checking every search…";
+  await refresh();
+  $("go").disabled = false;
+  $("go").textContent = "Check the new ranking";
+  if (!$("results").hidden) { showStep(false); $("results").scrollIntoView({behavior: "smooth"}); }
+};
+$("tourNext").onclick = () => {
+  if (step === TOUR.length - 1) return endTour();
+  step += 1; showStep(true);
+};
+$("tourClose").onclick = endTour;
+$("meaning").oninput = () => { $("pct").textContent = $("meaning").value; };
+$("meaning").onchange = refresh;
+$("form").onsubmit = e => {
+  e.preventDefault();
+  const q = $("q").value.trim();
+  if (!q) { $("error").textContent = "Type a search first."; return; }
+  typed = q; refresh().then(() => $("open").scrollIntoView({behavior: "smooth"}));
+};
+$("back").onclick = () => { typed = null; $("q").value = ""; refresh(); };
+$("reset").onclick = () => {
+  typed = null; step = 0; seq++;
+  $("q").value = ""; $("meaning").value = 50; $("pct").textContent = 50; $("error").textContent = "";
+  $("results").hidden = true; $("tour").hidden = false; endTourMarks(); $("how").open = false; $("partsBox").open = false;
+  window.scrollTo(0, 0);
+};
+function endTourMarks() { document.querySelectorAll(".lit").forEach(n => n.classList.remove("lit")); }
+
+let recordLoaded = false;
+$("how").ontoggle = async () => {
+  if (!$("how").open || recordLoaded) return;
+  try {
+    const d = await get("/api/record");
+    const rows = [["Bad changes stopped", c => c.bad_stopped + " of " + c.bad],
+      ["Bad changes let through", c => c.bad_released + " of " + c.bad],
+      ["Good changes stopped for nothing", c => c.good_stopped + " of " + c.good],
+      ["Asked for labels first", c => c.asked + " of " + (c.bad + c.good) + " (" + c.bad_asked + " of them bad)"]];
+    const out = el("div");
+    for (const [key, title] of [["design", "30 changes"], ["aside", "10 more, set aside and shown apart"]]) {
+      const t = el("table"), head = el("tr");
+      head.append(el("th", title), el("th", "This check"), el("th", "Average only"));
+      t.append(head);
+      for (const [name, f] of rows) {
+        const tr = el("tr"); tr.append(el("td", name), el("td", f(d.counts[key].check)), el("td", f(d.counts[key].average))); t.append(tr);
+      }
+      const wrap = el("div", undefined, "scroll"); wrap.append(t); out.append(wrap);
+    }
+    const misses = d.rows.filter(r => (r.bad && r.check === "release") || (!r.bad && r.check === "stop"));
+    const why = r => r.bad ? "bad, let through" : r.worse_searches.length ? "stopped for “" + r.worse_searches.join("”, “") + "”" : "stopped because the average may fall";
+    out.append(el("p", misses.length ? "The misses: " + misses.map(r => "“" + r.title + "”: " + why(r)).join("; ") + "." : "No misses."));
+    if (misses.some(r => !r.bad)) out.append(el("p", "The truth counts only which products are in the first five. The check also scores their order, on labels that are partly wrong or missing, so it can stop a change the truth calls harmless.", "soft"));
+    $("record").replaceChildren(out);
+    recordLoaded = true;
+  } catch (e) { $("record").textContent = e.message; }
+};
+</script>
+</body>
+</html>

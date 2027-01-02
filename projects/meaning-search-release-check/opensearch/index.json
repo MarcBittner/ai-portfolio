@@ -1,0 +1,16 @@
+{
+  "settings": {
+    "index": {"knn": true, "number_of_shards": 1},
+    "similarity": {"default": {"type": "BM25", "k1": 1.2, "b": 0.75}},
+    "analysis": {
+      "filter": {"plain_plurals": {"type": "stemmer", "language": "minimal_english"}},
+      "analyzer": {"shop": {"type": "custom", "tokenizer": "standard", "filter": ["lowercase", "plain_plurals"]}}
+    }
+  },
+  "mappings": {
+    "properties": {
+      "text": {"type": "text", "analyzer": "shop"},
+      "meaning": {"type": "knn_vector", "dimension": 80, "space_type": "cosinesimil"}
+    }
+  }
+}
