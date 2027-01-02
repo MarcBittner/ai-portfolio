@@ -115,7 +115,7 @@ def ways_back(estate, step):
             if step["at"][partners[0]] >= end:
                 lines.append(f"No way back for {names}: the old certificate has already ended.")
             else:
-                lines.append(f"No way back for {names}: from this hour it holds only the new certificate.")
+                lines.append(f"No way back for {names}: by then it holds only the new certificate.")
             continue
         why = ("after that the old certificate has ended and going back stops the files."
                if until == end else
