@@ -227,9 +227,16 @@ async def report(change, mode):
         "gateway_did": gateway_did,
         "condition_words": spec["condition_words"],
         "difference": settings_difference(settings),
-        "trace": trace,
-        "claims": claims,
+        "trace": named(trace),
+        "claims": named(claims),
     }
+
+
+def named(records):
+    """People by name instead of by key, in the records the page shows."""
+    people = company()["people"]
+    return [{k: people[v]["name"] if k in ("sub", "enduser.id") and v in people else v for k, v in r.items()}
+            for r in records]
 
 
 def promise_row(r):

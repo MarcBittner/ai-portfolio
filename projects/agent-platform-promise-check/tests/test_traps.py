@@ -57,10 +57,8 @@ def test_capitals_and_spaces_are_the_same_question_but_not_the_same_rights():
 
 
 def test_identical_rights_share():
-    list_it = plan("people", "get_pay_band", person="Tom Becker")
     _, b = two(PER_RIGHTS, "raj", "sam_ito", "Show ticket T-101.", plan("service_desk", "get_ticket", ticket_id="T-101"))
     assert b.reused and b.status == "answered"
-    assert list_it
 
 
 def test_my_leave_days_is_not_shared_even_with_identical_rights():

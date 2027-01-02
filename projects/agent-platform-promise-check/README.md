@@ -45,7 +45,7 @@ Made-up company, people and records. Nothing is connected to a real system.
 | After tests were added for the misses | 20 of 20, not a blind test |
 
 A helper saw the promises and the gateway, never the tests, and wrote 20 small faults
-(`tools/faults.json`). The first run missed: scope joined instead of cut, run limit too wide, rights
+(`tools/faults.json`; one was later pointed at a changed line). The first run missed: scope joined instead of cut, run limit too wide, rights
 key without the team, the affected person may approve, a removal applied at once, article text
 starting an approval, a lost actor chain. The added tests also found a real fault in the condition for
 change A: an answer kept for one person outlived that person's move to another team.
