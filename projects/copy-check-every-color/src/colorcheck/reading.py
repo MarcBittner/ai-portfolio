@@ -4,32 +4,32 @@ import re
 
 FIBER = r"(cotton|polyester|spandex|nylon|other fiber)"
 PCT = r"(\d{1,3})\s?(?:%|percent)\s+(?:combed |ring-spun |ringspun )?" + FIBER
-COMPOSITION = re.compile(rf"{PCT}(?:(?:\s*,\s*and\s+|\s*,\s*|\s+and\s+|\s+with\s+|\s*/\s*|\s+){PCT})*(?:\s+(?:blend|mix))?", re.I)
+COMPOSITION = re.compile(rf"{PCT}(?:(?:\s*,\s*and\s+|\s*,\s*|\s+and\s+|\s+with\s+|\s*/\s*|\s+){PCT})*(?:\s+(?:blend|mix))?", re.IGNORECASE)
 PAIR = re.compile(rf"\b(\d{{1,2}})/(\d{{1,2}})\s+(?:(?:mix|blend) of\s+)?{FIBER}(?:\s+and\s+|[\s/-]+){FIBER}"
-                  r"(?:\s+(?:blend|mix))?", re.I)
-MINIMUM = re.compile(rf"\bat least (\d{{1,3}}\s?%|half)\s+{FIBER}", re.I)
-ALL = re.compile(rf"\b(?:all[- ]|pure |nothing but |entirely |fully |only ){FIBER}", re.I)
-MAIN = re.compile(rf"\b(?:mostly {FIBER}|{FIBER}[- ]rich)", re.I)
+                  r"(?:\s+(?:blend|mix))?", re.IGNORECASE)
+MINIMUM = re.compile(rf"\bat least (\d{{1,3}}\s?%|half)\s+{FIBER}", re.IGNORECASE)
+ALL = re.compile(rf"\b(?:all[- ]|pure |nothing but |entirely |fully |only ){FIBER}", re.IGNORECASE)
+MAIN = re.compile(rf"\b(?:mostly {FIBER}|{FIBER}[- ]rich)", re.IGNORECASE)
 BLEND = re.compile(rf"\b(?:(?:a )?(?:blend|mix) of {FIBER} and {FIBER}|{FIBER}(?:\s+and\s+|-|\s+){FIBER}"
-                   r"(?:\s+(?:blend|mix))?)", re.I)
-NAME = re.compile(rf"\b{FIBER}\b", re.I)
+                   r"(?:\s+(?:blend|mix))?)", re.IGNORECASE)
+NAME = re.compile(rf"\b{FIBER}\b", re.IGNORECASE)
 
 SHRINK_NEVER = re.compile(r"\b(?:(?:it )?(?:will|does) (?:not|never) shrink|won'?t shrink|never shrinks?|"
-                          r"shrink[- ]?(?:proof|free)|(?:zero|no) shrink(?:age|ing)?|keeps? its exact size)\b", re.I)
+                          r"shrink[- ]?(?:proof|free)|(?:zero|no) shrink(?:age|ing)?|keeps? its exact size)\b", re.IGNORECASE)
 SHRINK_UP_TO = re.compile(
     r"\b(?:(?:(?:it )?(?:may|can|might|could) )?(?:still )?shrinks?(?:age)?(?: by)?(?: up to| about| around)? "
     r"(\d+)\s?% in length(?: and (?:up to )?(\d+)\s?% in width)?|"
-    r"(?:up to |about )?(\d+)\s?% (?:shrink(?:age)?) in length(?: and (\d+)\s?% in width)?(?: still possible)?)", re.I)
-PRESHRUNK = re.compile(r"\bpre[- ]?shrunk\b", re.I)
-WEIGHT = re.compile(r"\b(\d+(?:\.\d+)?)[- ]?(oz|ounces?|gsm|g/m2)\b(?:\)| per square yard)?", re.I)
-USA = re.compile(r"\b(?:made|sewn|knit) in (?:the )?(?:usa|u\.s\.a\.|united states|america)(?!\w)", re.I)
-IMPORTED = re.compile(r"\bimported\b", re.I)
+    r"(?:up to |about )?(\d+)\s?% (?:shrink(?:age)?) in length(?: and (\d+)\s?% in width)?(?: still possible)?)", re.IGNORECASE)
+PRESHRUNK = re.compile(r"\bpre[- ]?shrunk\b", re.IGNORECASE)
+WEIGHT = re.compile(r"\b(\d+(?:\.\d+)?)[- ]?(oz|ounces?|gsm|g/m2)\b(?:\)| per square yard)?", re.IGNORECASE)
+USA = re.compile(r"\b(?:made|sewn|knit) in (?:the )?(?:usa|u\.s\.a\.|united states|america)(?!\w)", re.IGNORECASE)
+IMPORTED = re.compile(r"\bimported\b", re.IGNORECASE)
 PRINTED = re.compile(r"\b(?:(?:the )?(?:neck )?label is printed|printed (?:neck )?label|heat[- ]transfer label|"
                      r"tagless|tag[- ]free|no (?:scratchy )?(?:sewn[- ]in )?tags?(?: to scratch| can scratch your neck|"
-                     r" at your neck)?)\b", re.I)
-WOVEN = re.compile(r"\bsewn[- ]in woven (?:neck )?label\b", re.I)
-TEARAWAY = re.compile(r"\btear[- ]away (?:neck )?label\b", re.I)
-OPAQUE = re.compile(r"\b(?:not see[- ]through|not sheer|opaque)\b", re.I)
+                     r" at your neck)?)\b", re.IGNORECASE)
+WOVEN = re.compile(r"\bsewn[- ]in woven (?:neck )?label\b", re.IGNORECASE)
+TEARAWAY = re.compile(r"\btear[- ]away (?:neck )?label\b", re.IGNORECASE)
+OPAQUE = re.compile(r"\b(?:not see[- ]through|not sheer|opaque)\b", re.IGNORECASE)
 SIZE = r"(?:XXS|XS|S|M|L|XL|[2-5]XL)"
 SIZES = re.compile(rf"\b(?:[Ss]izes?(?: run)?(?: from)? )?\b({SIZE})\s?(?:to|through|-)\s?({SIZE})\b")
 NO_FACT = re.compile(
@@ -37,18 +37,18 @@ NO_FACT = re.compile(
     r"keeps? you (?:dry|warm|cool)|quick[- ]dry(?:ing)?|(?:wrinkle|odou?r|stain|water)[- ](?:free|resistant|proof)|"
     r"anti[- ]?(?:microbial|bacterial)|stops? smells|UPF ?\d*|sun protection|no pilling|(?:won'?t|never) (?:pill|fade)|"
     r"squat[- ]proof|prevents? blisters|(?:lab|wash)[- ]tested|breathable|organic|recycled|"
-    r"holds? in (?:body )?heat)\b", re.I)
-SPORT = re.compile(r"wick|sweat|dry", re.I)
+    r"holds? in (?:body )?heat)\b", re.IGNORECASE)
+SPORT = re.compile(r"wick|sweat|dry", re.IGNORECASE)
 COMPARISON = re.compile(
     r"\b(?:softest|warmest|thickest|heaviest|lightest|coziest|cosiest|finest|best|most \w+ (?:you|ever|around)|"
     r"than (?:any|every|all)\b|(?:any|every) (?:body|foot)|one size fits|nothing beats|no other|number one|unbeatable|"
-    r"unmatched)|#1", re.I)
-NEGATION = re.compile(r"\b(?:not|no|never|without|n't)\b[^,.;]{0,25}$|n't\b[^,.;]{0,25}$", re.I)
+    r"unmatched)|#1", re.IGNORECASE)
+NEGATION = re.compile(r"\b(?:not|no|never|without|n't)\b[^,.;]{0,25}$|n't\b[^,.;]{0,25}$", re.IGNORECASE)
 LEFT_OVER = re.compile(
     r"\d|%|\b(?:percent|cotton|polyester|poly|spandex|nylon|elastane|fib(?:er|re)s?|blends?|shrink\w*|wick\w*|sweat|"
     r"dry\w*|test\w*|lab|certif\w*|guarantee\w*|\w*proof|\w*resist\w*|see[- ]through|sheer|opaque|odou?r\w*|smells?|"
     r"wrinkl\w*|pill(?:s|ing)?|fades?|blisters?|made in|import\w*|origin|america\w*|stateside|overseas|usa|mill|"
-    r"weigh\w*|gsm|ounces?|half|parts? in|hundred|organic|recycled|handmade|zero)\b", re.I)
+    r"weigh\w*|gsm|ounces?|half|parts? in|hundred|organic|recycled|handmade|zero)\b", re.IGNORECASE)
 
 
 def color_scope(garment: dict):
@@ -56,7 +56,7 @@ def color_scope(garment: dict):
     word = "|".join(re.escape(n) for n in names)
     return re.compile(rf"\b(?:(?P<color>{word})|(?P<solid>solid (?:colou?rs|shades)|solids)|"
                       r"(?P<heather>heathers?(?: (?:colou?rs|shades))?|heathered shades)|"
-                      r"(?P<every>(?:every|all) (?:colou?rs?|shades?)(?: we offer)?|whichever colou?r you pick))\b", re.I)
+                      r"(?P<every>(?:every|all) (?:colou?rs?|shades?)(?: we offer)?|whichever colou?r you pick))\b", re.IGNORECASE)
 
 
 def scopes(garment: dict, text: str) -> list[tuple[int, int, list[str]]]:
@@ -75,13 +75,13 @@ def scopes(garment: dict, text: str) -> list[tuple[int, int, list[str]]]:
     return found
 
 
-LIST_GAP = re.compile(r"^\s*(?:,|and|or|, and|, or|&)?\s*(?:the |in )?$", re.I)
+LIST_GAP = re.compile(r"^\s*(?:,|and|or|, and|, or|&)?\s*(?:the |in )?$", re.IGNORECASE)
 
 
 def named_colors(text: str, found: list, start: int, end: int, after: int) -> list[str] | None:
     """Colors bound to the claim at text[start:end]: "Heathers are X", "X in Black and Navy"."""
     chain = [s for s in found if s[0] >= end]
-    if chain and re.match(r"^\s*(?:in|for|on)\s+(?:the |our )?$", text[end:chain[0][0]], re.I):
+    if chain and re.match(r"^\s*(?:in|for|on)\s+(?:the |our )?$", text[end:chain[0][0]], re.IGNORECASE):
         names, last = list(chain[0][2]), chain[0][1]
         for s in chain[1:]:
             if not LIST_GAP.match(text[last:s[0]]):
@@ -90,7 +90,7 @@ def named_colors(text: str, found: list, start: int, end: int, after: int) -> li
         return names
     before = [s for s in found if after <= s[0] and s[1] <= start]
     if before and re.match(r"^\s*(?:shirts? |ones? )?(?:are|is|:|come in|get|in)\s*(?:a |an )?$",
-                           text[before[-1][1]:start], re.I):
+                           text[before[-1][1]:start], re.IGNORECASE):
         names, first = list(before[-1][2]), before[-1][0]
         for s in reversed(before[:-1]):
             if not LIST_GAP.match(text[s[1]:first]):
@@ -113,7 +113,7 @@ def fibers(text: str) -> list[tuple[int, int, dict]]:
     for m in PAIR.finditer(text):
         add(m, "exact", {m[3].lower(): int(m[1]), m[4].lower(): int(m[2])})
     for m in COMPOSITION.finditer(text):
-        add(m, "exact", {f.lower(): int(p) for p, f in re.findall(PCT, m[0], re.I)})
+        add(m, "exact", {f.lower(): int(p) for p, f in re.findall(PCT, m[0], re.IGNORECASE)})
     for m in ALL.finditer(text):
         add(m, "exact", {m[1].lower(): 100})
     for m in MAIN.finditer(text):

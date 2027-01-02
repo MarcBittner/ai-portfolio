@@ -2,7 +2,7 @@
 
 import re
 
-from . import correct, reading, reach
+from . import correct, reach, reading
 
 FINE, CORRECTED, REMOVED, NEEDS_YOU = "fine", "corrected", "removed", "needs_you"
 OTHER_FIBER = 'A part under 5 percent is written as "other fiber", as the United States rule says, not by its name.'
@@ -79,7 +79,7 @@ def analyse(text: str, garment: dict, shop: dict, voice: dict, on_sale: list[str
     for start, end, claim in reading.fibers(text):
         named = reading.named_colors(text, colors, start, end, previous)
         previous = end
-        if re.search(r"\b(?:not|n't|no|without|free of)\s+(?:a\s+)?$", text[:start], re.I):
+        if re.search(r"\b(?:not|n't|no|without|free of)\s+(?:a\s+)?$", text[:start], re.IGNORECASE):
             add((start, end), "fiber", False, "person", "A sentence that denies a fiber.")
             continue
         reached = reach.reach(garment, shop, on_sale, named)
@@ -89,14 +89,16 @@ def analyse(text: str, garment: dict, shop: dict, voice: dict, on_sale: list[str
             why += " " + OTHER_FIBER
         add((start, end), "fiber", not wrong, "fix", why,
             correct.fabric_line(garment, reached) if wrong else "")
+        if not reached and out:
+            out[-1]["moot"] = True
 
     for m in reading.COMPARISON.finditer(text):
         add(m, "opinion", False, "person", f'"{m[0]}" compares with others and nothing on the sheet proves it.')
     for word in voice["unwanted_words"]:
-        for m in re.finditer(rf"\b{re.escape(word)}\b", text, re.I):
+        for m in re.finditer(rf"\b{re.escape(word)}\b", text, re.IGNORECASE):
             add(m, "voice", False, "person", f'The brand does not use the word "{m[0].lower()}".')
     for word in shop["banned_words"]:
-        for m in re.finditer(rf"\b{re.escape(word)}\b", text, re.I):
+        for m in re.finditer(rf"\b{re.escape(word)}\b", text, re.IGNORECASE):
             add(m, "voice", False, "person", f'This shop does not allow the sales word "{m[0].lower()}".')
 
     rest = list(text)
@@ -118,6 +120,7 @@ def check_piece(garment, shop, voice, on_sale, piece, again=True) -> dict:
     text, title = piece["text"], piece["field"] == "title"
     parts = [text] if title else sentences(text)
     claims, reasons, ask, built, dropped_fabric = [], [], [], [], False
+    moot = []
     for sentence in parts:
         found = analyse(sentence, garment, shop, voice, on_sale)
         claims += found
@@ -125,6 +128,8 @@ def check_piece(garment, shop, voice, on_sale, piece, again=True) -> dict:
         reasons += [c["why"] for c in bad]
         ask += [c for c in bad if c["action"] == "person"]
         if not bad:
+            if found and all(c.get("moot") for c in found):
+                moot.append(len(built))
             built.append(sentence)
         elif title:
             for c in sorted(bad, key=lambda c: -c["span"][0]):
@@ -142,6 +147,9 @@ def check_piece(garment, shop, voice, on_sale, piece, again=True) -> dict:
                                                       ("origin", correct.origin_line)) if topic in good]
             built.append(" ".join(dict.fromkeys(new)))
 
+    # A piece that is rebuilt anyway loses the sentences about colors nobody can buy.
+    if any(not c["ok"] for c in claims):
+        built = [s for i, s in enumerate(built) if i not in moot]
     after = " ".join(built)
     if "!" in after:
         after = after.replace("!", ".")

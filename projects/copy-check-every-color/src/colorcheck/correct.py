@@ -47,7 +47,7 @@ def tidy(title: str) -> str:
     title = re.sub(r"\s+", " ", title)
     title = re.sub(r"\s+,", ",", title)
     title = re.sub(r",(\s*,)+", ",", title)
-    title = re.sub(r"\s+(in|with|and|of)\s*(?=,|$)", "", title, flags=re.I)
+    title = re.sub(r"\s+(in|with|and|of)\s*(?=,|$)", "", title, flags=re.IGNORECASE)
     return title.strip(" ,-")
 
 

@@ -102,10 +102,10 @@ def test_the_truth_file_is_not_read_by_the_checker(monkeypatch):
 
     monkeypatch.setattr(builtins, "open", lambda p, *a, **k: guard(p) or real_open(p, *a, **k))
     monkeypatch.setattr(pathlib.Path, "read_text", lambda p, *a, **k: guard(p) or real_read(p, *a, **k))
-    assert count.verdicts("heldout")
+    assert count.verdicts("build")
     for name in ("check.py", "reach.py", "correct.py", "reading.py", "facts.py"):
         assert "truth" not in real_read(pathlib.Path("src/colorcheck") / name)
 
 
 def test_the_count_gives_the_same_result_twice():
-    assert count.run("heldout") == count.run("heldout")
+    assert count.run("build") == count.run("build")
