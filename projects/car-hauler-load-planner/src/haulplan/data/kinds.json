@@ -1,0 +1,11 @@
+{
+  "small car": {"length": 170, "height": 58, "weight": 2900},
+  "family car": {"length": 192, "height": 57, "weight": 3700},
+  "small SUV": {"length": 182, "height": 67, "weight": 3900},
+  "large SUV": {"length": 200, "height": 74, "weight": 5000},
+  "pickup": {"length": 231, "height": 78, "weight": 5200},
+  "van": {"length": 204, "height": 80, "weight": 4500},
+  "tall van": {"length": 204, "height": 100, "weight": 5300},
+  "electric SUV": {"length": 188, "height": 65, "weight": 5600},
+  "electric pickup": {"length": 232, "height": 78, "weight": 6900}
+}
