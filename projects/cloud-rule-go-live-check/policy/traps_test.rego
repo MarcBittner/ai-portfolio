@@ -13,12 +13,14 @@ rc(address, type, after, unknown) := {
 	"change": {"actions": ["create"], "after": after, "after_unknown": unknown},
 }
 
-verdict(rule, cloud, account, changes) := golive.results.s.verdict with input as {
-	"rule": rule,
-	"services": [{
-		"id": "s", "cloud": cloud, "holds": "the files", "repo": repo, "account": account,
-		"plan": {"resource_changes": changes, "configuration": {"root_module": {}}},
-	}],
+verdict(rule, cloud, account, changes) := v if {
+	v := golive.results.s.verdict with input as {
+		"rule": rule,
+		"services": [{
+			"id": "s", "cloud": cloud, "holds": "the files", "repo": repo, "account": account,
+			"plan": {"resource_changes": changes, "configuration": {"root_module": {}}},
+		}],
+	}
 }
 
 bucket := rc("aws_s3_bucket.b", "aws_s3_bucket", {"bucket": "n"}, {})
