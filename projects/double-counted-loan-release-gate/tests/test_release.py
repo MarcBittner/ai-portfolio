@@ -1,6 +1,7 @@
 import pytest
 
-from loangate import check
+from loangate import asks, check, tools
+from loangate.db import ROOT
 
 COUNTY = "What share of our property loans in Ashby County is late?"
 
@@ -28,7 +29,13 @@ def test_today_refuses_every_county_question_and_keeps_the_rest(runs):
     counts = runs["today"]["counts"]
     assert counts["county"] == {"right": 0, "wrong": 0, "unanswered": 0, "could_not": 12}
     assert counts["today"]["right"] == 48
-    assert counts["unanswerable"]["unanswered"] == 12
+    # The recorded picks answered three vague questions. Those are the model's, counted apart from wrong sums.
+    assert counts["unanswerable"] == {"right": 0, "wrong": 0, "unanswered": 9, "could_not": 0}
+
+
+def test_wrong_picks_are_kept_and_do_not_change_with_the_file(runs):
+    picked = {change: [r["id"] for r in run["wrong_picks"]] for change, run in runs.items()}
+    assert picked == {change: ["u09", "u10", "u11"] for change in runs}
 
 
 def test_total_without_a_county_is_the_same_under_all_three(runs):
@@ -62,3 +69,8 @@ def test_the_loans_that_are_wrong_are_marked(runs):
     assert any(r["times_counted"] >= 1 and not r["in_right_figure"] for r in rows)
     assert all(r["times_counted"] == 1 and r["in_right_figure"]
                for r in runs["main_property"]["deciding"]["loans"]["rows"])
+
+
+def test_saved_sql_belongs_to_the_file_it_came_from():
+    for change in asks.CHANGES:
+        assert tools.saved(change)["fingerprint"] == asks.fingerprint(ROOT, change), change

@@ -1,0 +1,7 @@
+# For scripts/compile_sql.py only. The server does not install these.
+dbt-core==1.12.8
+dbt-duckdb==1.12.0
+dbt-metricflow==0.16.0
+metricflow==0.214.0
+duckdb==2.0.1
+pyyaml>=6

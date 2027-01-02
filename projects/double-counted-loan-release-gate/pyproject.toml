@@ -16,7 +16,7 @@ dev = ["pytest>=8", "ruff>=0.6", "httpx>=0.27"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-loangate = ["static/*"]
+loangate = ["static/*", "*.json", "picks/*", "saved_sql/*.json"]
 
 [tool.ruff]
 line-length = 120

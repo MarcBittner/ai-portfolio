@@ -1,0 +1,15 @@
+{
+  "measures": [
+    {"name": "balance", "label": "Property loan balance", "unit": "money",
+     "description": "What the property loans add up to at a month end."},
+    {"name": "late_balance", "label": "Late balance", "unit": "money",
+     "description": "Balance of the loans that are late at a month end. Late: 30 days or more behind, or no longer earning interest."},
+    {"name": "late_share", "label": "Late share", "unit": "share",
+     "description": "Late balance divided by balance at a month end."}
+  ],
+  "splits": ["none", "month", "branch", "county"],
+  "branches": ["Depot Square", "Hillcrest", "Main Street", "Riverside"],
+  "counties": ["Ashby", "Birchfield", "Carrow", "Dunmore", "Elkton", "Fairview"],
+  "first_month": "2026-01",
+  "last_month": "2026-12"
+}
