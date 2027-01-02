@@ -85,3 +85,12 @@ def test_picture_list_and_count_agree_for_200_random_alarms():
         assert report["lost"] == len(report["ask_again"])
         assert sum(m["tried"] - m["saved"] for m in report["picture"]) == report["lost"]
         assert str(report["lost"]) in report["sentence"]
+
+
+def test_no_setting_is_right_about_all_sixty():
+    """The page says so; this keeps it true."""
+    for watch in ("server", "lost"):
+        for above in range(1, 51):
+            for datapoints in range(1, 6):
+                got = alarm.score(alarm.Alarm(watch, above, datapoints))
+                assert got["bad_stopped"] < 30 or got["good_stopped"] > 0

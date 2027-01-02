@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -44,4 +45,9 @@ def test_pipeline_step(tmp_path, capsys):
     assert main([str(path)]) == 0
     path.write_text("{}")
     assert main([str(path)]) == 2
+    capsys.readouterr()
+
+
+def test_the_alarm_in_the_repository_is_still_good_enough(capsys):
+    assert main([str(Path(__file__).parent.parent / "alarm.json")]) == 0
     capsys.readouterr()

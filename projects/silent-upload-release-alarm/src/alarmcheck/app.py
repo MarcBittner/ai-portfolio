@@ -1,4 +1,5 @@
 import json
+from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
 
@@ -10,7 +11,14 @@ from . import alarm, checks, releases, terraform
 STATIC = Path(__file__).parent / "static"
 MOST_BYTES = 500
 
-app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+
+@asynccontextmanager
+async def _ready(_app):
+    alarm.best("errors")  # a few seconds of counting, so the first visitor does not wait for it
+    yield
+
+
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=_ready)
 
 
 @lru_cache(maxsize=600)
