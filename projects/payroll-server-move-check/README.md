@@ -35,15 +35,13 @@ The hospital, staff and figures are made up. PeopleSoft and Oracle Database do n
 | Servers | Each role (web, application, job server, database) has two places in different fault domains, which are groups of hardware that do not fail together. This is a list that is checked, not machines. |
 | Connections | Six test messages, sent three times: all servers up, then each new server stopped in turn. |
 
-Each line opens to show its evidence.
-
 ## Why it is built this way
 
-- **An answer is not proof.** A connection is good only if the partner got the message number once, a new gateway logged it and the old gateway did not. The logs are read because the old server is still live.
-- **The old server is never stopped.** The server code refuses to stop anything but new server 1 and 2. A test checks it.
-- **Compared with the copy, not with today.** People kept working after the copy, so the list from the copy moment is the reference. A checksum also finds a name cut by one letter, which a row count cannot.
+- **An answer is not proof.** A connection is good only if the partner got the number once, a new gateway logged it and the old gateway did not.
+- **The old server is never stopped.** It is live, so its log is only read. The code refuses to stop it.
+- **Compared with the copy, not with today.** People kept working after the copy. A checksum also finds a name cut by one letter.
 - **No green light without a full run.** The verdict needs the script's exit code (0 go, 1 open point, 2 no-go) and its verdict line. A timeout or crash gives NO-GO with "could not be checked".
-- **Every result is measured.** The address is read from the database on each press, and your choice changes only that press's own copy.
+- **Every result is measured.** The address is read from the database on each press.
 
 The count on the page: 40 practice copies with the right answer written down first. Rules were fixed on a
 first set; these figures come from seed 2027, run on the rules of commit `840bdac2e`.
@@ -55,7 +53,7 @@ first set; these figures come from seed 2027, run on the rules of commit `840bda
 | Clean copies stopped without cause | 0 of 10 |
 | Connection faults where the ping alone said Success | 12 of 15 |
 
-The ping is not wrong there. It answers another question: whether something answers.
+The ping only says that something answers.
 
 ![The message log behind Connections](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/payroll-server-move-check/docs/detail.png)
 
@@ -98,16 +96,10 @@ python -m uvicorn paymove.main:app --port 8080
 
 ## Who runs it this way
 
-The design follows these public documents. The network used for building refused these two sites, so the
-pages **were not opened**. Read them there before relying on the design.
+The design follows these public documents. The build network refused both sites, so they **were not opened**.
 
-- [Administering integration gateways](https://docs.oracle.com/cd/F82753_01/pt860pbr3/eng/pt/tiba/AdministeringIntegrationGateways-497f74.html): the gateway address as a stored setting.
-- [Pinging nodes](https://docs.oracle.com/cd/F86650_01/pt859pbr5/eng/pt/tiba/PingingNodes-e37fde.html): what a node ping checks.
-- [Gateways behind a load balancer](https://docs.oracle.com/cd/F86650_01/pt859pbr5/eng/pt/tiba/ConfiguringIntegrationGatewaysforLoadBalancingWhenUsingThird-PartySoftware-fe7e17.html).
-- [Process status](https://docs.oracle.com/cd/G41075_01/pt862pbr3/eng/pt/tprs/ViewingtheStatusofProcesses-c07165.html): queued jobs wait for the Process Scheduler, which runs them.
-- [Lift and shift](https://docs.oracle.com/cd/G41326_01/pcd91pbr20/eng/pcd/cmif/UnderstandingTheLiftAndShiftProcess.html) and [Data Pump export](https://docs.oracle.com/en/database/oracle/oracle-database/26/sutil/parameters-available-command-line-mode-export-oracle-data-pump.html).
-- [Redundant servers over fault domains](https://docs.oracle.com/en/solutions/learn-migrate-peoplesoft-oci/architectures-that-meet-workload-requirements-tpzmd.html).
-- [A hosting firm's notes on cloning](https://www.rackspace.com/blogs/rackspace-best-practices-to-clone-a-peoplesoft-environment/): gateway and node tables need editing after a restore.
+- Oracle: [gateway settings](https://docs.oracle.com/cd/F82753_01/pt860pbr3/eng/pt/tiba/AdministeringIntegrationGateways-497f74.html), [node ping](https://docs.oracle.com/cd/F86650_01/pt859pbr5/eng/pt/tiba/PingingNodes-e37fde.html), [load balanced gateways](https://docs.oracle.com/cd/F86650_01/pt859pbr5/eng/pt/tiba/ConfiguringIntegrationGatewaysforLoadBalancingWhenUsingThird-PartySoftware-fe7e17.html), [process status](https://docs.oracle.com/cd/G41075_01/pt862pbr3/eng/pt/tprs/ViewingtheStatusofProcesses-c07165.html), [lift and shift](https://docs.oracle.com/cd/G41326_01/pcd91pbr20/eng/pcd/cmif/UnderstandingTheLiftAndShiftProcess.html), [Data Pump export](https://docs.oracle.com/en/database/oracle/oracle-database/26/sutil/parameters-available-command-line-mode-export-oracle-data-pump.html), [redundant servers](https://docs.oracle.com/en/solutions/learn-migrate-peoplesoft-oci/architectures-that-meet-workload-requirements-tpzmd.html).
+- A hosting firm: [cloning a PeopleSoft environment](https://www.rackspace.com/blogs/rackspace-best-practices-to-clone-a-peoplesoft-environment/), on tables to edit after a restore.
 
 ## What changes on a real system
 
@@ -119,20 +111,19 @@ pages **were not opened**. Read them there before relying on the design.
 | Test message of type ping | Node status ping |
 | Server list table | The real server inventory |
 
-Nothing was run on Oracle Database, PeopleSoft or Oracle Cloud. For today's projects, check Oracle's advice
-on the database step before choosing this older lift and shift way.
+Nothing was run on Oracle Database, PeopleSoft or Oracle Cloud. Check Oracle's current advice on moving the database.
 
 ## Technical details
 
-- **Privacy:** no sign-in and no typed input. Each press works on its own temporary copy, deleted afterwards.
-- **Limits:** presses run one at a time, a few seconds each. After 20 seconds of waiting a visitor is asked to press again. The script is stopped at 10 seconds.
-- **Data and tests:** built from a fixed seed. Tests cover the three choices, each fault, timeouts, a crash mid-test and two visitors at once.
-- **Names:** `PSGATEWAY`, `PSMSGNODEDEFN`, `PSPRCSRQST` and `PSIBRTNGDEFN` are meant as PeopleSoft's tables; their column names here are ours and unconfirmed. `CUT_` tables, `BW_` names and the `OUTSIDE` gateway are made up.
-- **Run status:** 4 hold, 5 queued, 7 processing, 9 success. Seen in search results only; check `PSXLATITEM`.
-- **Stand-ins:** `send.py` replaces curl, `sqlrun.py` replaces a database client, a hosts file replaces DNS.
-- **Assumption:** the partners log what they receive, and their logs can be read.
-- **Left out:** a plan for the whole move, Terraform, a network drawing, cost and a way back. One question is answered.
-- **Main choice:** read both sides' logs. Not taken: stop the old server and see what fails, which is unsafe while it is live.
-- **Weakest point:** the same builder wrote the faults and the checks, so the count does not cover unplanned faults.
-- **At ten times the size:** checksum tables in parallel and in chunks, and search logs by time window.
-- **People's data:** none here. A real run reads staff pay and bank records, which should stay where the system is held. Check the local legal duties first; none were researched.
+- **Privacy:** no sign-in, no typed input. Each press works on a temporary copy, deleted afterwards.
+- **Limits:** presses run one at a time. After 20 seconds of waiting, try again. The script stops at 10 seconds.
+- **Tests:** the three choices, each fault, timeouts, a crash mid-test, two visitors at once.
+- **Names:** column names of the `PS` tables are ours and unconfirmed. `CUT_` tables, `BW_` names and the `OUTSIDE` gateway are made up.
+- **Run status:** 4 hold, 5 queued, 7 processing, 9 success, seen in search results only.
+- **Stand-ins:** `send.py` for curl, `sqlrun.py` for a database client, a hosts file for DNS.
+- **Assumption:** partners log what they receive.
+- **Left out:** a whole-move plan, Terraform, a network drawing, cost, a way back.
+- **Main choice:** read both sides' logs. Not taken: stop the live old server and see what fails.
+- **Weakest point:** one builder wrote both the faults and the checks.
+- **At ten times the size:** checksum in parallel chunks, search logs by time window.
+- **People's data:** none here. A real run reads staff pay and bank records. Check local legal duties first; none were researched.
