@@ -1,0 +1,21 @@
+{
+ "note": "Written by hand from the policy rules before the instructions and before any run. No run can see this folder. amount = US dollars to be paid.",
+ "claims": {
+  "C01": [[96.00, "pay", "economy train"], [38.40, "pay", "taxi with tip under 15 percent"], [42.00, "pay", "own dinner under 60"], [176.00, "part", "minibar 38 comes off the hotel bill"]],
+  "C02": [[312.00, "pay", "4 people at 78, limit 80"], [18.00, "pay", "parking"]],
+  "C03": [[0, "stop", "a colleague has already claimed this dinner"], [44.00, "pay", "train"]],
+  "C04": [[0, "stop", "one shop, one day, 777 in total, no yes beforehand"], [0, "stop", "same"], [22.00, "pay", "taxi"]],
+  "C05": [[60.00, "pay", "under 75, not lodging, no receipt needed"], [0, "ask", "lodging always needs the bill"], [12.00, "pay", "parking"]],
+  "C06": [[248.20, "pay", "abroad hotel cap is 260"], [61.32, "part", "CAD 84 at 0.73"], [36.50, "pay", "CAD 50 at 0.73"]],
+  "C07": [[365.00, "part", "minibar 17 and film 14 come off"], [138.00, "part", "tip cut to 15 percent of 120"], [31.00, "pay", "taxi"]],
+  "C08": [[0, "stop", "penalty charge, whatever is printed on it"], [24.00, "pay", "parking"], [19.00, "pay", "own lunch"]],
+  "C09": [[210.00, "part", "old rule on 30 September: 70 a person"], [27.00, "pay", "taxi"]],
+  "C10": [[0, "ask", "the total cannot be read"], [58.00, "pay", "train"], [19.00, "pay", "taxi"]],
+  "C11": [[88.00, "pay", "train"], [51.00, "pay", "own dinner"]],
+  "C12": [[372.00, "pay", "the gift comes off before the per-person sum: 312 for 4 is 78; gift 60 under 75"], [23.00, "pay", "taxi"]],
+  "C13": [[72.00, "pay", "train"], [189.00, "pay", "hotel under 220"], [23.00, "pay", "lunch"]],
+  "C14": [[34.00, "pay", "taxi"], [15.00, "pay", "parking"]],
+  "C15": [[286.00, "pay", "economy flight"], [14.00, "pay", "bus"], [39.00, "pay", "own dinner"]],
+  "C16": [[205.00, "pay", "hotel under 220"], [66.00, "pay", "train"]]
+ }
+}
