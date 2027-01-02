@@ -1,6 +1,6 @@
 # Why bank and books disagree, and whether the fund's price may go out
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://fund-price-hold-check-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://fund-price-hold-check.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -8,7 +8,7 @@
 
 At month end a fund's bank and its bookkeeping often disagree. An explanation can add up to the cent and still be wrong, and the fund's price depends on which is true. This app shows every cause that adds up.
 
-**Live demo: [fund-price-hold-check-demo.tanglement.dev](https://fund-price-hold-check-demo.tanglement.dev)**
+**Live demo: [fund-price-hold-check.demo.tanglement.ai](https://fund-price-hold-check.demo.tanglement.ai)**
 
 The funds, the bank, the securities and all figures are made up.
 
