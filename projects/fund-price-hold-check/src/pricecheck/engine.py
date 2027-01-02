@@ -99,11 +99,17 @@ def _same_thing(bank: Line, books: Line) -> bool:
     return bank.kind not in ("trade", "dividend") or bank.date >= books.date
 
 
+def _days_apart(bank: Line, books: Line) -> int:
+    """From the day the bank line should have come: for a trade that is the delivery day, not the trade day."""
+    expected = delivery_day(books.date) if books.kind == "trade" else books.date
+    return abs((bank.date - expected).days)
+
+
 def _match(bank: list[Line], books: list[Line]) -> tuple[list[Line], list[Line]]:
     bank, books = sorted(bank, key=lambda x: x.content), sorted(books, key=lambda x: x.content)
     for need_ref in (True, False):
         pairs = sorted(
-            ((abs((a.date - b.date).days), a.content, b.content, i, j)
+            ((_days_apart(a, b), a.content, b.content, i, j)
              for i, a in enumerate(bank) for j, b in enumerate(books)
              if a.amount == b.amount and _same_thing(a, b) and (not need_ref or (a.ref and a.ref == b.ref))),
         )
@@ -159,9 +165,12 @@ def _groups(m: Month) -> tuple[list[dict], list[tuple[Line, Line]]]:
 # ---- causes -------------------------------------------------------------------------------------------------------
 
 def _identical(a: Line, b: Line) -> bool:
-    return ((a.side, a.kind, a.security, a.shares, a.amount, a.date) ==
-            (b.side, b.kind, b.security, b.shares, b.amount, b.date)
-            and (a.ref == b.ref or not a.ref or not b.ref))
+    """One reference is one thing, whatever day it was entered; without one, only the same day counts."""
+    if (a.side, a.kind, a.security, a.shares, a.amount) != (b.side, b.kind, b.security, b.shares, b.amount):
+        return False
+    if a.ref and b.ref:
+        return a.ref == b.ref
+    return a.date == b.date
 
 
 def _units(events: list[Line]) -> list[tuple[Line, ...]]:

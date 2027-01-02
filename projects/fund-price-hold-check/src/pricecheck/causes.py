@@ -105,10 +105,12 @@ def old_price(month: Month, bank: Line, books: Line) -> Part | None:
 
 
 def _price(month: Month, security: str) -> Decimal:
-    """The books' month-end price, or the bank's when the books no longer hold the share."""
-    for line in (*month.books, *month.bank):
-        if line.kind == "holding" and line.security == security:
-            return line.price
+    """The month-end price: the books' unless theirs is the older one, so that shares added or taken back are
+    not valued at a price that another correction replaces."""
+    held = [x for x in (*month.books, *month.bank) if x.kind == "holding" and x.security == security]
+    current = [x for x in held if x.due == month.month_end] or held
+    if current:
+        return current[0].price
     trades = [x.price for x in month.books if x.kind == "trade" and x.security == security]
     return trades[-1] if trades else ZERO
 

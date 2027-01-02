@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fund price check: bank against books</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <header class="first">
+    <h1>Bank and books disagree. Can the fund’s price go out?</h1>
+    <p class="lead">A bank holds an investment fund’s money and shares. Its statement and the fund’s own bookkeeping
+      (“the books”) should match on December 31, 2026.</p>
+    <p class="lead"><b>In:</b> those two tables. <b>Out:</b> why each <i>difference</i> (a place where they disagree)
+      happened, and whether the price of one fund share may be published.</p>
+    <div class="controls">
+      <label for="fund">Fund</label>
+      <select id="fund"></select>
+      <button id="compare" class="primary" type="button">Compare bank and books</button>
+    </div>
+    <p class="small">The funds, the bank, the securities and all figures are made up.</p>
+    <p class="small quiet">
+      <button id="tour-start" class="link" type="button">Show me how</button>
+      <button id="reset" class="link" type="button">Reset sample data</button>
+    </p>
+  </header>
+
+  <p id="problem" class="problem" role="alert" hidden></p>
+
+  <section id="result" hidden aria-labelledby="verdict">
+    <div id="verdict-box" class="verdict" aria-live="polite">
+      <h2 id="verdict"></h2>
+      <p id="verdict-price"></p>
+    </div>
+    <p id="rule" class="small"></p>
+    <p class="small">Causes are proposed by <b>recorded answers of a Claude model</b>. The comparing, the adding up,
+      the search for other causes and the price run now, at every press.</p>
+    <p class="small">A <i>debit</i> and a <i>credit</i> are the two sides of one bookkeeping entry; they are always
+      equal.</p>
+    <div id="differences"></div>
+    <div id="returned"></div>
+
+    <section id="test" class="test" aria-labelledby="test-title">
+      <h2 id="test-title">How often is it wrong?</h2>
+      <p id="test-line" class="big"></p>
+      <p id="test-source" class="small"></p>
+      <p id="test-wrong" class="wrong-count"></p>
+      <details id="test-cases"><summary>Read each wrong case</summary><div></div></details>
+      <p class="small">No hours were measured here. A firm has to measure its own.</p>
+    </section>
+  </section>
+
+  <section class="tables" aria-label="The two tables">
+    <div>
+      <h2>Bank statement</h2>
+      <p class="small">What the bank that holds the fund’s money and shares (the custodian) has on record.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Bank statement table"><table id="bank"></table></div>
+    </div>
+    <div>
+      <h2>The fund’s books</h2>
+      <p class="small">The fund’s own record, kept by its accountant. “Cost set aside” is a bill expected and already
+        taken off the price.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Books table"><table id="books"></table></div>
+    </div>
+  </section>
+
+  <details class="notes">
+    <summary>Notes: what is left out, and a first month</summary>
+    <p>The price of one fund share (also called net asset value, NAV) is money plus shares held minus costs set aside,
+      divided by the number of fund shares.</p>
+    <p>These funds record a trade on the day it is made. The United States rule for fund prices allows one business
+      day later.</p>
+    <p><b>Left out:</b> loans, options, foreign money, funds with several share classes, interest.</p>
+    <p><b>A firm would still need:</b> a reader for its bank’s real file format, its own list of causes, its own
+      limits, and its accountants’ decisions kept as new test cases.</p>
+    <p><b>A first month in real use:</b> run it beside the accountants on a few funds without changing anything.
+      Count the explained and wrong ones every week. Stop when one of them would have moved a price by a cent.</p>
+  </details>
+</main>
+
+<aside id="tour" hidden aria-labelledby="tour-step">
+  <p id="tour-step" class="small"></p>
+  <p id="tour-text" aria-live="polite"></p>
+  <button id="tour-next" class="primary" type="button">Next</button>
+  <button id="tour-close" class="link" type="button">Close the tour</button>
+</aside>
+<script src="/app.js"></script>
+</body>
+</html>
