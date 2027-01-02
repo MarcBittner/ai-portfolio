@@ -12538,5 +12538,175 @@
     "name": "winning-test-group-check",
     "tag": "A new app version can win on average and still lose users in one group. This page checks twelve groups and says for each: release, stop, or keep testing.",
     "url": "https://winning-test-group-check.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-tested-as-its-users",
+    "tag": "An agent can pass every test its builder runs and still show a new colleague a credit limit.",
+    "url": "https://agent-tested-as-its-users.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-review-instruction-check",
+    "tag": "In a lawsuit an AI can sort the mails, but a lawyer has to sign for the result. This app tests the written instruction to the AI on a random sample and says \"Stop\" or \"good enough\", with the reason.",
+    "url": "https://ai-review-instruction-check.demo.tanglement.ai"
+  },
+  {
+    "name": "bad-training-example-tracer",
+    "tag": "A calendar helper was trained further on new examples. It got better over all, but now deletes appointments it was asked to move.",
+    "url": "https://bad-training-example-tracer.demo.tanglement.ai"
+  },
+  {
+    "name": "bench-or-software-replay",
+    "tag": "A test failed on real hardware. Is it our software or our test bench?",
+    "url": "https://bench-or-software-replay.demo.tanglement.ai"
+  },
+  {
+    "name": "builder-payment-bill-trace",
+    "tag": "A builder asks for the next payment of a construction loan. The papers agree with each other, yet one bill was already paid for another house.",
+    "url": "https://builder-payment-bill-trace.demo.tanglement.ai"
+  },
+  {
+    "name": "contact-program-year-plan",
+    "tag": "A college pays for two programs that both keep contacts. Which one stays, and what does next year then cost?",
+    "url": "https://contact-program-year-plan.demo.tanglement.ai"
+  },
+  {
+    "name": "contract-and-bill-helper-picker",
+    "tag": "A firm pays for cloud by contract and wants to ask about it in plain words. This app answers a question three ways, marks and prices each, and says which to build first.",
+    "url": "https://contract-and-bill-helper-picker.demo.tanglement.ai"
+  },
+  {
+    "name": "deadline-day-fact-sheet",
+    "tag": "A club has one hour left to swap players, and its sources disagree about one of them. This app makes one sheet of six facts, says which number to use and why, and keeps his medical record from showing through those explanations.",
+    "url": "https://deadline-day-fact-sheet.demo.tanglement.ai"
+  },
+  {
+    "name": "forgotten-app-leaver-check",
+    "tag": "A new IT manager needs to know whether people who left can still log in. A forgotten account can sit in an app that nobody told IT about, while Finance pays for it.",
+    "url": "https://forgotten-app-leaver-check.demo.tanglement.ai"
+  },
+  {
+    "name": "form-reader-start-decision",
+    "tag": "A patient support program helps people get a prescribed medicine. Its operations lead has tried an AI that reads sign-up forms, and must say whether everyone uses it from Monday.",
+    "url": "https://form-reader-start-decision.demo.tanglement.ai"
+  },
+  {
+    "name": "guest-deletion-count-check",
+    "tag": "A guest of a venue asks to be deleted. The person who answers for the reports must remove them from every copy of the data and must know which published numbers change.",
+    "url": "https://guest-deletion-count-check.demo.tanglement.ai"
+  },
+  {
+    "name": "help-button-move-rehearsal",
+    "tag": "A team runs the desk that answers help buttons for people at home, and is moving it to a new alarm system.",
+    "url": "https://help-button-move-rehearsal.demo.tanglement.ai"
+  },
+  {
+    "name": "late-change-release-calendar",
+    "tag": "Six teams plan six releases (new versions going live) and share one test system. When one change is late, the release manager has to know which dates move and what to tell each client.",
+    "url": "https://late-change-release-calendar.demo.tanglement.ai"
+  },
+  {
+    "name": "late-part-ship-date",
+    "tag": "A shop promised a customer eight robots, and motor sets for five will be late. This page works out what to order so the day holds.",
+    "url": "https://late-part-ship-date.demo.tanglement.ai"
+  },
+  {
+    "name": "law-firm-client-rule-check",
+    "tag": "A client sends a law firm its security rules, and the firm has to say which ones it can keep.",
+    "url": "https://law-firm-client-rule-check.demo.tanglement.ai"
+  },
+  {
+    "name": "live-poker-table-move",
+    "tag": "One server cannot keep up with Sunday's poker tournament. This app rehearses moving some of its tables to other servers while people play, then counts every hand, chip and click.",
+    "url": "https://live-poker-table-move.demo.tanglement.ai"
+  },
+  {
+    "name": "morning-numbers-hold-check",
+    "tag": "A lender's data team finds at 7 AM that one of last night's files changed without notice. This app holds only the numbers that depend on the broken part.",
+    "url": "https://morning-numbers-hold-check.demo.tanglement.ai"
+  },
+  {
+    "name": "next-step-despite-conflicting-records",
+    "tag": "A seller has ten minutes before a call, and the sales records, the mailing tool and the recorded calls say different things about the customer.",
+    "url": "https://next-step-despite-conflicting-records.demo.tanglement.ai"
+  },
+  {
+    "name": "old-sign-in-cutoff-check",
+    "tag": "For the engineer who looks after the Windows domains of several client firms. A Windows update ends an old way for servers and devices to prove who they are, and some of them stop without any warning.",
+    "url": "https://old-sign-in-cutoff-check.demo.tanglement.ai"
+  },
+  {
+    "name": "overnight-scrap-cause-finder",
+    "tag": "At 7 in the morning a process engineer finds one line threw away four times the usual tubing.",
+    "url": "https://overnight-scrap-cause-finder.demo.tanglement.ai"
+  },
+  {
+    "name": "passkey-rollout-group-check",
+    "tag": "A manager is about to give more shops a sign-in without a password. The totals look good.",
+    "url": "https://passkey-rollout-group-check.demo.tanglement.ai"
+  },
+  {
+    "name": "product-fact-content-check",
+    "tag": "AI can make many pictures and texts for one sofa, and some show a sofa the shop does not sell.",
+    "url": "https://product-fact-content-check.demo.tanglement.ai"
+  },
+  {
+    "name": "safe-model-rollback-finder",
+    "tag": "A hospital's risk model is wrong tonight. An older version can load without error and still give wrong scores, because the data around it has changed.",
+    "url": "https://safe-model-rollback-finder.demo.tanglement.ai"
+  },
+  {
+    "name": "served-papers-due-dates",
+    "tag": "The other side in a lawsuit sends papers, and each starts a clock. This app lists what is due and by when, shows the sentence behind each day, and waits for a lawyer to approve it.",
+    "url": "https://served-papers-due-dates.demo.tanglement.ai"
+  },
+  {
+    "name": "shelf-before-purchase-check",
+    "tag": "Three firms number breathing supplies three ways, so one orders what lies on another's shelf.",
+    "url": "https://shelf-before-purchase-check.demo.tanglement.ai"
+  },
+  {
+    "name": "silent-sensor-landing-check",
+    "tag": "Someone has to say whether a new version of an aircraft's software may go to a trial on real equipment.",
+    "url": "https://silent-sensor-landing-check.demo.tanglement.ai"
+  },
+  {
+    "name": "staff-helper-release-check",
+    "tag": "An AI helper answers staff from company documents. One changed sentence can make it worse for exactly the people who may not open a document.",
+    "url": "https://staff-helper-release-check.demo.tanglement.ai"
+  },
+  {
+    "name": "tenant-merge-stop-list",
+    "tag": "A company has five Azure tenants (its own lists of who may sign in) and wants one. A move removes rights, also for programs that nobody is moving.",
+    "url": "https://tenant-merge-stop-list.demo.tanglement.ai"
+  },
+  {
+    "name": "trend-toy-shelf-check",
+    "tag": "Whoever picks the next toys sees many trends. Some are only loud, and some are over before a toy reaches a shop.",
+    "url": "https://trend-toy-shelf-check.demo.tanglement.ai"
+  },
+  {
+    "name": "undelivered-report-forecast",
+    "tag": "A pharmacy group sends reports to its partners every night. Each file is signed with a certificate, a digital ID card with an end date.",
+    "url": "https://undelivered-report-forecast.demo.tanglement.ai"
+  },
+  {
+    "name": "unknown-charge-dispute-form",
+    "tag": "A credit union member writes that a charge on the account is not theirs, and leaves out a fact.",
+    "url": "https://unknown-charge-dispute-form.demo.tanglement.ai"
+  },
+  {
+    "name": "what-did-the-client-promise",
+    "tag": "A coach has twenty minutes before a call with a real estate agent. What did the agent promise last time, and was it done?",
+    "url": "https://what-did-the-client-promise.demo.tanglement.ai"
+  },
+  {
+    "name": "which-pilots-paid-off",
+    "tag": "Twelve AI trials are finished and there is money to roll out three. This page shows what each trial supports in dollars a year, which three to take, which to stop, and what your own choice costs.",
+    "url": "https://which-pilots-paid-off.demo.tanglement.ai"
+  },
+  {
+    "name": "which-tests-still-count",
+    "tag": "A green test result proves something about the code it ran on, and that code may have changed since.",
+    "url": "https://which-tests-still-count.demo.tanglement.ai"
   }
 ]
