@@ -1,0 +1,9 @@
+image: python:3.11-slim
+pipelines:
+  pull-requests:
+    "**":
+      - step:
+          name: Test the release alarm before it is merged
+          script:
+            - pip install --quiet .
+            - python -m alarmcheck alarm.json
