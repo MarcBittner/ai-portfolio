@@ -21,7 +21,7 @@ The bakeries and sales are made up. Nothing is connected to a real system.
 
 1. Keep **A. Leave them out.** and press **Make tomorrow's forecast**. You read 2,355 loaves for all 12 shops, and a table of the four shops with broken lines.
 2. Choose **C. Let an AI read them...** and press again. You read 2,347 loaves, 8 fewer than with A. Kiln Corner goes from 2 complete days to 9.
-3. Press **Old Pump**. One line says only "Seed". The page shows that 2 Seed Crown or 2 Seed Tin would both fit the till's total, so neither is used.
+3. Press **Old Pump**. The Oct 7 line says only "Seed". The page shows that 2 Seed Crown or 2 Seed Tin would both fit the till's total, so neither is used.
 4. Choose **B. Leave them out and mark the day as not known.** and press again. You read 2,327 loaves. Orchard Gate falls from 155 to 132.
 5. Open **How the count was made**, then **Reset sample data**.
 
