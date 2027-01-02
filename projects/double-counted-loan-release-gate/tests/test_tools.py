@@ -45,5 +45,5 @@ def test_nothing_can_be_written_through_the_tools():
     _, results = call([("rows_behind", {**ARGS, "county": "x'; drop table property; --"}),
                        ("query_measure", {**ARGS, "measure": "delete", "split": "none"})])
     assert all(r.isError for r in results)
-    with pytest.raises(duckdb.Error):
+    with pytest.raises(duckdb.Error, match="read-only"):
         db.cursor().execute("delete from bank.main.property")
