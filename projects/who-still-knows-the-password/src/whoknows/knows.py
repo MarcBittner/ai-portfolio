@@ -1,4 +1,4 @@
-"""Who still knows a shared password? Worked out from the vault log, the login's history, the review lists and the roster.
+"""Who still knows a shared password? Worked out from the vault log, the login history, the review lists and the roster.
 
 "Read" and "could have read" are kept apart, and where the files cannot decide the answer says so."""
 from dataclasses import dataclass, field
@@ -77,7 +77,8 @@ def verdict(files: Files, person_id: str, item_id: str, until: datetime) -> Verd
     gone = f"{name} left the {team.lower()} team {m.left}" if m.left else f"{name} is in the {team.lower()} team"
     reads = [e for e in files.events if e["memberId"] == person_id and e.get("itemId") == item_id
              and e["type"] in READ_EVENTS and changed <= at(e["date"]) <= until]
-    evidence = [("vault_events.json", f"{e['date']}  event {e['type']}, {READ_EVENTS[e['type']]} password") for e in reads]
+    evidence = [("vault_events.json", f"{e['date']}  event {e['type']}, {READ_EVENTS[e['type']]} password")
+                for e in reads]
     evidence.append(("vault_logins.json", f"password set {changed:%Y-%m-%d}, no later change in its history"))
     if person["team_changed"]:
         evidence.append(("roster.csv", f"team changed {person['team_changed']}, now {person['team']}"))

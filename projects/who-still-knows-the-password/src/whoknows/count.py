@@ -104,9 +104,10 @@ def make_world(seed: int) -> World:
             real = max([d for d in login["saved"] + login["vendor"] if d <= day], default=login["created"])
             truth[(number, login["id"])] = any(real <= r <= day for r in reads.get((pid, login["id"]), []))
 
+    rotation = {"name": "Vendor asks for a new password every (days)", "value": "90"}
     items = [{"id": x["id"], "name": f"login {x['id']}", "collection": x["team"],
               "creationDate": x["created"].isoformat(), "login": {"username": x["id"]},
-              "fields": [{"name": "Vendor asks for a new password every (days)", "value": "90"}] if x["rotates"] else [],
+              "fields": [rotation] if x["rotates"] else [],
               "passwordHistory": [{"lastUsedDate": d.isoformat()} for d in x["saved"]]} for x in logins]
     files = Files(roster={}, events=sorted(log, key=lambda e: e["date"]), items=items, reviews=[],
                   log_start=LOG_START)
