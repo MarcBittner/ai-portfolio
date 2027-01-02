@@ -1,6 +1,6 @@
 # A machine shows a fault code. Which part goes on the truck?
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://fault-code-part-check-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://fault-code-part-check.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -12,7 +12,7 @@
 A technician at an equipment dealer is about to drive out to a machine that stands still. The app reads its
 fault code, asks the dealer's systems, and names the part to take, or says to take none yet.
 
-**Live demo: [fault-code-part-check-demo.tanglement.dev](https://fault-code-part-check-demo.tanglement.dev)**
+**Live demo: [fault-code-part-check.demo.tanglement.ai](https://fault-code-part-check.demo.tanglement.ai)**
 
 All data is made up. Do not use this on a real machine.
 
@@ -53,15 +53,22 @@ Replies are recorded: the `claude` command line tool sent saved prompts to Claud
 
 The path is known in advance, so it is a graph. LangGraph gives side-by-side calls (`Send`), a time limit and one retry for each system, and a conditional edge for answer, large model or person. Code decides which systems are asked, because the serial number, controller and part numbers already say it.
 
+Microsoft's [Agent Framework overview](https://learn.microsoft.com/en-us/agent-framework/overview/) says "Use a workflow when" the process has well-defined steps and you need explicit control over execution order, and "If you can write a function to handle the task, do that instead of using an AI agent". Both hold here: only reading the pages is given to a model.
+
 Microsoft Agent Framework would speak for a firm that runs on Azure and .NET. It was not run here.
 
 ## Who runs it this way
 
-- [Optimizing for cost and intelligence](https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence): compare cost per completed task, and re-run only failures at a higher setting.
-- [Choosing a model](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model): benchmark tests for your own use case.
-- [Pricing](https://platform.claude.com/docs/en/about-claude/pricing): the prices used for the cost line.
+All opened on 2027-01-01.
 
-These could not be opened while this was built, so nothing is quoted from them: the [LangGraph fault tolerance page](https://docs.langchain.com/oss/python/langgraph/fault-tolerance), the [MCP tools specification](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) and Microsoft's [Agent Framework overview](https://learn.microsoft.com/en-us/agent-framework/overview/agent-framework-overview). The fault code standard for heavy vehicles (SAE J1939-73), public fault code tables and dealer parts systems were not checked. The five failure type meanings here are not verified against them.
+- [Optimizing for cost and intelligence](https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence): "Compare models on cost per completed task, not per token"; where outputs can be checked, run low and re-run only the failures higher.
+- [Choosing a model](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model): create benchmark tests specific to your use case.
+- [Pricing](https://platform.claude.com/docs/en/about-claude/pricing): the prices used for the cost line.
+- LangGraph on [routing and `Send`](https://docs.langchain.com/oss/python/langgraph/workflows-agents) and on [fault tolerance](https://docs.langchain.com/oss/python/langgraph/fault-tolerance): time limits apply to async nodes, with a retry policy.
+- [MCP tools specification](https://modelcontextprotocol.io/specification/2025-11-25/server/tools): clients should check results against the output schema; errors come back as `isError`.
+- A [public table of one engine maker's fault codes](https://kato-works.co.jp/eng/error_code_en/data/error_code_data3/cummins.html): the failure types 2, 3, 4, 16 and 18 used here carry the meanings listed there. The codes themselves are made up.
+
+Not checked: the fault code standard for heavy vehicles (SAE J1939-73, sold) and any dealer's or maker's parts system.
 
 ## Architecture
 
@@ -110,7 +117,7 @@ python -m faultpart   # http://localhost:8080
 - **Privacy:** nothing a visitor chooses is stored. Tracing to outside services is off.
 - **Limits:** the app takes only a fault number from 1 to 60 and one of three readers.
 - **Tests:** the right answers sit in `evalkey/`, which the app never imports. A test reruns all 60 and compares the counts shown.
-- **Size:** about 120 MB of memory in use and about 110 MB of Python packages on `python:3.11-slim`. The image was not built here.
+- **Size:** about 120 MB of memory in use and about 110 MB of Python packages on `python:3.11-slim`.
 - **Assumptions:** one dealer whose history can be trusted.
 - **Left out:** chat, photos, work orders, ordering.
 - **Choice not taken:** an agent that picks its own tools.

@@ -171,7 +171,11 @@ function howItIsDecided() {
 }
 
 const TOUR = [
-  ["1 of 4. A loader shows that a signal line is broken. Next presses Find the part.", () => { reset(); find(); }],
+  ["1 of 4. A loader shows that a signal line is broken. Next presses Find the part.", async () => {
+    reset();
+    await find();
+    $("out").scrollIntoView({ behavior: "smooth" });
+  }],
   ["2 of 4. Read the one sentence, then the facts. Next opens the manual page with the sentence marked.",
     () => { const b = document.querySelector("#facts li:nth-child(2) button"); if (b) b.click(); }],
   ["3 of 4. Next takes a harder fault and lets the large model read it, then the small one.", async () => {
