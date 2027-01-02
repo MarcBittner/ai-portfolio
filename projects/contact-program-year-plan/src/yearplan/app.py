@@ -1,6 +1,8 @@
 """The page and its two calls. Nothing is kept: every press reads the five files again."""
 
 import os
+import threading
+from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -19,7 +21,15 @@ def data_dir():
     return Path(os.environ.get("DATA_DIR") or Path(__file__).resolve().parents[2] / "data")
 
 
-app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+@asynccontextmanager
+async def warm(_):
+    # The count takes seconds on a small machine, so it starts before anyone presses the button.
+    threading.Thread(target=practice_count, daemon=True).start()
+    yield
+
+
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=warm)
+COUNTING = threading.Lock()
 
 
 class Ask(BaseModel):
@@ -27,9 +37,14 @@ class Ask(BaseModel):
 
 
 @lru_cache(maxsize=1)
-def practice_count():
+def counted():
     # The practice files are part of the image and do not change while it runs.
     return count.run(data_dir())
+
+
+def practice_count():
+    with COUNTING:
+        return counted()
 
 
 @app.get("/health")

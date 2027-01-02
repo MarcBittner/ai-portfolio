@@ -32,8 +32,8 @@ def run(data):
         table = rec["programs"]
         programs = set(table[table["contacts_for"] != ""]["program"])
         truth = true_list(data / "truth" / f"{folder.name}.csv", programs)
-        found = finder.find(rec)
-        short = finder.find(records.last_months(rec, SIX_MONTHS))
+        found = finder.find(rec, proof_rows=False)
+        short = finder.find(records.last_months(rec, SIX_MONTHS), proof_rows=False)
         for key, result in (("full", found), ("six", short)):
             totals[key] = [a + b for a, b in zip(totals[key], compare(result, truth, programs))]
         colleges += 1

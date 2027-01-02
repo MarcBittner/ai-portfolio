@@ -66,7 +66,8 @@ def sign_in_text(rows):
     return f"{when}, {total} {noun}, last seen {ago(stamps[-1])}"
 
 
-def find(records):
+def find(records, proof_rows=True):
+    """proof_rows=False skips the record tables, which the count over many colleges never shows."""
     signins = records["signins"]
     machines = machine_accounts(signins)
     people_rows = signins[~signins["account"].isin(machines) & (signins["part_used"] != PASSWORD)
@@ -107,16 +108,16 @@ def find(records):
         if rows is not None:
             evidence.append(sign_in_text(rows))
             table = rows.sort_values(["month", "account"], ascending=[False, True])
-            proof.append(shown("Sign-ins", table, ["month", "department", "account", "sign_ins"]))
+            proof_rows and proof.append(shown("Sign-ins", table, ["month", "department", "account", "sign_ins"]))
         if file_rows is not None:
             target = file_rows["to_program"].iloc[0]
             when = "every night" if daily else f"each {month_names(sorted({int(m[5:]) for m in file_rows['month']}))}"
             evidence.append(f"a file goes to the {target} {when}")
             table = file_rows.sort_values("month", ascending=False)
-            proof.append(shown("Files sent", table, ["last_run", "file", "to_program", "sent_by"]))
+            proof_rows and proof.append(shown("Files sent", table, ["last_run", "file", "to_program", "sent_by"]))
         if entry:
             evidence.append(f"on the {entry['department']} list")
-            proof.append(shown("Department list", pd.DataFrame([entry]), ["department", "work", "months"]))
+            proof_rows and proof.append(shown("Department list", pd.DataFrame([entry]), ["department", "work", "months"]))
         else:
             evidence.append("on no department's list")
 
