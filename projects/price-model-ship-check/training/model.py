@@ -60,10 +60,8 @@ def fit(train, version, params, inputs=sales.INPUTS, seed=7, prepared=None):
     """Trains one version on sales it is given; nothing after them is read."""
     price, levels = prepared or targets(train, version)
     weight = 0.5 ** (train["days_old"] / (30.44 * params["half_life"])) if version == "c1" else None
-    share = np.ones(len(price)) if weight is None else weight
-    old = train["days_old"] > HISTORY_DAYS["present"]
-    old_share = {k: float(share[old & (train["kind"] == k)].sum() / share[train["kind"] == k].sum())
-                 for k in sorted(set(train["kind"].tolist()))}
+    old = train["days_old"] > HISTORY_DAYS["present"]  # older than anything the present version saw
+    old_share = {k: float(old[train["kind"] == k].mean()) for k in sorted(set(train["kind"].tolist()))}
     words = sales.vocabulary(train)
     setup = dict(PARAMS, seed=seed, num_leaves=params["num_leaves"], min_data_in_leaf=params["min_data_in_leaf"],
                  monotone_constraints=[DIRECTION.get(name, 0) for name in inputs])

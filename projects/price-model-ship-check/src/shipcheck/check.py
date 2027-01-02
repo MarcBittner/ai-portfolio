@@ -69,12 +69,13 @@ def sentence(decision, kinds):
     open_ = [k for k, r in zip(kinds, decision["rows"], strict=True) if r["word"] == "too few to tell"]
     if decision["ship"]:
         return "Ship. It misses by less on average, and no kind of car got worse."
-    average = "It misses by less on average" if decision["better"] else "It does not clearly miss by less on average"
+    average = "It misses by less on average" if decision["better"] else "On average it is no clear improvement"
     if worse:
-        joint = "but" if decision["better"] else "and"
+        joint = "but" if decision["better"] else "and it misses"
         return f"Do not ship. {average}, {joint} by more on {names(worse)}."
     if open_:
-        return f"Do not ship yet. {average}, but for {names(open_)} there are too few sales to tell."
+        joint = "but" if decision["better"] else "and"
+        return f"Do not ship yet. {average}, {joint} for {names(open_)} there are too few sales to tell."
     return f"Do not ship. {average}."
 
 

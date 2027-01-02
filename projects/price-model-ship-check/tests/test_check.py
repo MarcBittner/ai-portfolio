@@ -2,7 +2,7 @@
 
 import pytest
 
-from shipcheck.check import decide_row, decide_release
+from shipcheck.check import decide_release, decide_row
 
 # (mean difference in points of the price, its standard error, cars)
 CLEAR = (-0.6, 0.15, 700)

@@ -12,7 +12,6 @@ def price_levels(data, per_kind=True):
     """
     kinds = sorted(set(data["kind"].tolist()))
     months = sorted(set(data["month"].tolist()))
-    last = months[-1]
     columns = [(data["kind"] == k).astype(float) for k in kinds]
     columns += [data["age_years"].astype(float), data["miles"] / 1000.0, data["grade"].astype(float)]
     cells = []

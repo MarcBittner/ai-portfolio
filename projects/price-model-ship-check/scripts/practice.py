@@ -42,8 +42,8 @@ def release(number):
     moved = (kind, 14, 22, 0.012 * strength) if what == BAD[0] else False
     market = Market(5000 + number, moved=moved, trim_effect=0.07 if what == GOOD[2] else 0.0)
     if what == BAD[1]:  # a large fleet seller that mostly sells this kind
-        market.seller_share *= 1 - 0.035 * strength
-        market.seller_share[0] += 0.035 * strength
+        market.seller_share *= 1 - 0.09 * strength
+        market.seller_share[0] += 0.09 * strength
         market.seller_mix[0] = np.full(8, 0.01)
         market.seller_mix[0][kind] = 0.93
     if what == GOOD[3]:
@@ -80,7 +80,8 @@ def release(number):
         keep = (train["kind"] != name) | recent
         seed = 100 + number
     new_train = take(train, keep)
-    new = models.fit(change(new_train) if change else new_train, "present", settings, inputs=inputs, seed=seed)
+    # A seller who switches to kilometers does so at scoring time; a lost grade is lost in training too.
+    new = models.fit(change(new_train) if what == BAD[2] else new_train, "present", settings, inputs=inputs, seed=seed)
 
     def misses(data):
         scored = change(data) if change else data

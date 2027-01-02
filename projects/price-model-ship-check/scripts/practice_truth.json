@@ -1,0 +1,482 @@
+[
+ {
+  "release_no": 1,
+  "what": "old sales of one kind whose price level moved",
+  "held_out": false,
+  "bad": true,
+  "true_worst": 1.464,
+  "worst_kind": "small car"
+ },
+ {
+  "release_no": 2,
+  "what": "another random seed",
+  "held_out": false,
+  "bad": false,
+  "true_worst": -0.116,
+  "worst_kind": "large SUV"
+ },
+ {
+  "release_no": 3,
+  "what": "one seller's miles recorded in kilometers",
+  "held_out": true,
+  "bad": true,
+  "true_worst": 2.204,
+  "worst_kind": "family car"
+ },
+ {
+  "release_no": 4,
+  "what": "more trees",
+  "held_out": false,
+  "bad": false,
+  "true_worst": -0.231,
+  "worst_kind": "electric car"
+ },
+ {
+  "release_no": 5,
+  "what": "condition grade missing for one kind",
+  "held_out": false,
+  "bad": true,
+  "true_worst": 1.024,
+  "worst_kind": "small SUV"
+ },
+ {
+  "release_no": 6,
+  "what": "a useful new input",
+  "held_out": true,
+  "bad": false,
+  "true_worst": -1.734,
+  "worst_kind": "small SUV"
+ },
+ {
+  "release_no": 7,
+  "what": "one kind hardly present in the new training data",
+  "held_out": false,
+  "bad": true,
+  "true_worst": 2.433,
+  "worst_kind": "large SUV"
+ },
+ {
+  "release_no": 8,
+  "what": "a small kind that only looks worse by chance",
+  "held_out": false,
+  "bad": false,
+  "true_worst": -0.054,
+  "worst_kind": "large SUV"
+ },
+ {
+  "release_no": 9,
+  "what": "old sales of one kind whose price level moved",
+  "held_out": true,
+  "bad": true,
+  "true_worst": 3.355,
+  "worst_kind": "pickup"
+ },
+ {
+  "release_no": 10,
+  "what": "another random seed",
+  "held_out": false,
+  "bad": false,
+  "true_worst": -0.192,
+  "worst_kind": "family car"
+ },
+ {
+  "release_no": 11,
+  "what": "one seller's miles recorded in kilometers",
+  "held_out": false,
+  "bad": true,
+  "true_worst": 3.302,
+  "worst_kind": "diesel pickup"
+ },
+ {
+  "release_no": 12,
+  "what": "more trees",
+  "held_out": true,
+  "bad": false,
+  "true_worst": 0.066,
+  "worst_kind": "diesel pickup"
+ },
+ {
+  "release_no": 13,
+  "what": "condition grade missing for one kind",
+  "held_out": false,
+  "bad": true,
+  "true_worst": 1.209,
+  "worst_kind": "van"
+ },
+ {
+  "release_no": 14,
+  "what": "a useful new input",
+  "held_out": false,
+  "bad": false,
+  "true_worst": -1.772,
+  "worst_kind": "small SUV"
+ },
+ {
+  "release_no": 15,
+  "what": "one kind hardly present in the new training data",
+  "held_out": true,
+  "bad": true,
+  "true_worst": 1.639,
+  "worst_kind": "electric car"
+ },
+ {
+  "release_no": 16,
+  "what": "a small kind that only looks worse by chance",
+  "held_out": false,
+  "bad": false,
+  "true_worst": 0.093,
+  "worst_kind": "electric car"
+ },
+ {
+  "release_no": 17,
+  "what": "old sales of one kind whose price level moved",
+  "held_out": false,
+  "bad": true,
+  "true_worst": 4.594,
+  "worst_kind": "small car"
+ },
+ {
+  "release_no": 18,
+  "what": "another random seed",
+  "held_out": true,
+  "bad": false,
+  "true_worst": -0.181,
+  "worst_kind": "diesel pickup"
+ },
+ {
+  "release_no": 19,
+  "what": "one seller's miles recorded in kilometers",
+  "held_out": false,
+  "bad": true,
+  "true_worst": 3.608,
+  "worst_kind": "family car"
+ },
+ {
+  "release_no": 20,
+  "what": "more trees",
+  "held_out": false,
+  "bad": false,
+  "true_worst": -0.198,
+  "worst_kind": "small SUV"
+ },
+ {
+  "release_no": 21,
+  "what": "condition grade missing for one kind",
+  "held_out": true,
+  "bad": true,
+  "true_worst": 1.073,
+  "worst_kind": "small SUV"
+ },
+ {
+  "release_no": 22,
+  "what": "a useful new input",
+  "held_out": false,
+  "bad": false,
+  "true_worst": -1.649,
+  "worst_kind": "small SUV"
+ },
+ {
+  "release_no": 23,
+  "what": "one kind hardly present in the new training data",
+  "held_out": false,
+  "bad": true,
+  "true_worst": 2.84,
+  "worst_kind": "large SUV"
+ },
+ {
+  "release_no": 24,
+  "what": "a small kind that only looks worse by chance",
+  "held_out": true,
+  "bad": false,
+  "true_worst": -0.156,
+  "worst_kind": "large SUV"
+ },
+ {
+  "release_no": 25,
+  "what": "old sales of one kind whose price level moved",
+  "held_out": false,
+  "bad": true,
+  "true_worst": 6.746,
+  "worst_kind": "pickup"
+ },
+ {
+  "release_no": 26,
+  "what": "another random seed",
+  "held_out": false,
+  "bad": false,
+  "true_worst": -0.125,
+  "worst_kind": "large SUV"
+ },
+ {
+  "release_no": 27,
+  "what": "one seller's miles recorded in kilometers",
+  "held_out": true,
+  "bad": true,
+  "true_worst": 4.874,
+  "worst_kind": "diesel pickup"
+ },
+ {
+  "release_no": 28,
+  "what": "more trees",
+  "held_out": false,
+  "bad": false,
+  "true_worst": -0.293,
+  "worst_kind": "pickup"
+ },
+ {
+  "release_no": 29,
+  "what": "condition grade missing for one kind",
+  "held_out": false,
+  "bad": true,
+  "true_worst": 1.15,
+  "worst_kind": "van"
+ },
+ {
+  "release_no": 30,
+  "what": "a useful new input",
+  "held_out": true,
+  "bad": false,
+  "true_worst": -1.749,
+  "worst_kind": "family car"
+ },
+ {
+  "release_no": 31,
+  "what": "one kind hardly present in the new training data",
+  "held_out": false,
+  "bad": true,
+  "true_worst": 2.892,
+  "worst_kind": "electric car"
+ },
+ {
+  "release_no": 32,
+  "what": "a small kind that only looks worse by chance",
+  "held_out": false,
+  "bad": false,
+  "true_worst": -0.016,
+  "worst_kind": "electric car"
+ },
+ {
+  "release_no": 33,
+  "what": "old sales of one kind whose price level moved",
+  "held_out": true,
+  "bad": true,
+  "true_worst": 1.7,
+  "worst_kind": "small car"
+ },
+ {
+  "release_no": 34,
+  "what": "another random seed",
+  "held_out": false,
+  "bad": false,
+  "true_worst": -0.167,
+  "worst_kind": "large SUV"
+ },
+ {
+  "release_no": 35,
+  "what": "one seller's miles recorded in kilometers",
+  "held_out": false,
+  "bad": true,
+  "true_worst": 3.025,
+  "worst_kind": "family car"
+ },
+ {
+  "release_no": 36,
+  "what": "more trees",
+  "held_out": true,
+  "bad": false,
+  "true_worst": -0.143,
+  "worst_kind": "small SUV"
+ },
+ {
+  "release_no": 37,
+  "what": "condition grade missing for one kind",
+  "held_out": false,
+  "bad": true,
+  "true_worst": 1.163,
+  "worst_kind": "small SUV"
+ },
+ {
+  "release_no": 38,
+  "what": "a useful new input",
+  "held_out": false,
+  "bad": false,
+  "true_worst": -1.728,
+  "worst_kind": "small SUV"
+ },
+ {
+  "release_no": 39,
+  "what": "one kind hardly present in the new training data",
+  "held_out": true,
+  "bad": true,
+  "true_worst": 1.998,
+  "worst_kind": "large SUV"
+ },
+ {
+  "release_no": 40,
+  "what": "a small kind that only looks worse by chance",
+  "held_out": false,
+  "bad": false,
+  "true_worst": -0.028,
+  "worst_kind": "large SUV"
+ },
+ {
+  "release_no": 41,
+  "what": "old sales of one kind whose price level moved",
+  "held_out": false,
+  "bad": true,
+  "true_worst": 3.727,
+  "worst_kind": "pickup"
+ },
+ {
+  "release_no": 42,
+  "what": "another random seed",
+  "held_out": true,
+  "bad": false,
+  "true_worst": -0.206,
+  "worst_kind": "family car"
+ },
+ {
+  "release_no": 43,
+  "what": "one seller's miles recorded in kilometers",
+  "held_out": false,
+  "bad": true,
+  "true_worst": 3.295,
+  "worst_kind": "diesel pickup"
+ },
+ {
+  "release_no": 44,
+  "what": "more trees",
+  "held_out": false,
+  "bad": false,
+  "true_worst": -0.201,
+  "worst_kind": "small SUV"
+ },
+ {
+  "release_no": 45,
+  "what": "condition grade missing for one kind",
+  "held_out": true,
+  "bad": true,
+  "true_worst": 0.969,
+  "worst_kind": "van"
+ },
+ {
+  "release_no": 46,
+  "what": "a useful new input",
+  "held_out": false,
+  "bad": false,
+  "true_worst": -1.833,
+  "worst_kind": "small SUV"
+ },
+ {
+  "release_no": 47,
+  "what": "one kind hardly present in the new training data",
+  "held_out": false,
+  "bad": true,
+  "true_worst": 1.744,
+  "worst_kind": "electric car"
+ },
+ {
+  "release_no": 48,
+  "what": "a small kind that only looks worse by chance",
+  "held_out": true,
+  "bad": false,
+  "true_worst": 0.245,
+  "worst_kind": "electric car"
+ },
+ {
+  "release_no": 49,
+  "what": "old sales of one kind whose price level moved",
+  "held_out": false,
+  "bad": true,
+  "true_worst": 4.684,
+  "worst_kind": "small car"
+ },
+ {
+  "release_no": 50,
+  "what": "another random seed",
+  "held_out": false,
+  "bad": false,
+  "true_worst": -0.181,
+  "worst_kind": "small SUV"
+ },
+ {
+  "release_no": 51,
+  "what": "one seller's miles recorded in kilometers",
+  "held_out": true,
+  "bad": true,
+  "true_worst": 3.016,
+  "worst_kind": "family car"
+ },
+ {
+  "release_no": 52,
+  "what": "more trees",
+  "held_out": false,
+  "bad": false,
+  "true_worst": -0.156,
+  "worst_kind": "electric car"
+ },
+ {
+  "release_no": 53,
+  "what": "condition grade missing for one kind",
+  "held_out": false,
+  "bad": true,
+  "true_worst": 1.116,
+  "worst_kind": "small SUV"
+ },
+ {
+  "release_no": 54,
+  "what": "a useful new input",
+  "held_out": true,
+  "bad": false,
+  "true_worst": -1.766,
+  "worst_kind": "family car"
+ },
+ {
+  "release_no": 55,
+  "what": "one kind hardly present in the new training data",
+  "held_out": false,
+  "bad": true,
+  "true_worst": 2.689,
+  "worst_kind": "large SUV"
+ },
+ {
+  "release_no": 56,
+  "what": "a small kind that only looks worse by chance",
+  "held_out": false,
+  "bad": false,
+  "true_worst": 0.063,
+  "worst_kind": "large SUV"
+ },
+ {
+  "release_no": 57,
+  "what": "old sales of one kind whose price level moved",
+  "held_out": true,
+  "bad": true,
+  "true_worst": 6.933,
+  "worst_kind": "pickup"
+ },
+ {
+  "release_no": 58,
+  "what": "another random seed",
+  "held_out": false,
+  "bad": false,
+  "true_worst": -0.17,
+  "worst_kind": "small SUV"
+ },
+ {
+  "release_no": 59,
+  "what": "one seller's miles recorded in kilometers",
+  "held_out": false,
+  "bad": true,
+  "true_worst": 4.362,
+  "worst_kind": "diesel pickup"
+ },
+ {
+  "release_no": 60,
+  "what": "more trees",
+  "held_out": true,
+  "bad": false,
+  "true_worst": -0.201,
+  "worst_kind": "pickup"
+ }
+]

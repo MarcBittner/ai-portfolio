@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Should the new price model ship?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>The new price model did better in trials. Should it ship?</h1>
+    <p class="lead">It predicts what a used car will sell for. We test it on cars sold after it was trained.</p>
+  </header>
+
+  <dl class="inout">
+    <div><dt>In</dt><dd>The present version, the new version, and <span id="facts">every car sold in the four weeks
+      after both were trained</span>.</dd></div>
+    <div><dt>Out</dt><dd>Ship the new one (put it to use) or do not, and a line for each kind of car.</dd></div>
+  </dl>
+
+  <form id="form">
+    <label for="choice">How the new version uses older sales</label>
+    <select id="choice">
+      <option value="1">24 months of sales, older ones count less</option>
+      <option value="2">24 months, all prices moved to today's level</option>
+      <option value="3">24 months, prices moved to today's level for each kind of car</option>
+    </select>
+    <button type="submit" id="go">Check the new version</button>
+  </form>
+
+  <p class="small">Made-up cars, sellers and prices. Trained beforehand with LightGBM. The check runs live.
+    <button type="button" class="link" id="tourstart">Show me in 4 steps</button></p>
+
+  <p id="problem" role="alert" hidden></p>
+
+  <section id="result" hidden aria-live="polite">
+    <p id="decision" class="decision"></p>
+    <p class="small">Usual miss: the average distance between the predicted and the paid price, in percent of the
+      paid price. Smaller is better. Press a kind of car to see one sold car.</p>
+    <p id="trial"></p>
+    <p id="average"></p>
+    <div class="wide">
+      <table id="table">
+        <thead><tr><th>Kind of car, sold</th><th class="num">Old miss</th><th class="num">New miss</th>
+          <th>New one is</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="small">"No worse" means at most half a point of the price worse, even on an unlucky reading of the
+      sales.</p>
+    <details>
+      <summary>The query behind this table</summary>
+      <pre id="sql"></pre>
+    </details>
+    <div id="practice">
+      <h2>Can this check be trusted?</h2>
+      <p id="count" class="count"></p>
+      <p class="small">A practice release is a new version trained on its own made-up market. The right answer was
+        measured on 100,000 extra cars that the check never sees, and written down before the check ran.</p>
+    </div>
+    <button type="button" class="plain" id="reset">Reset sample data</button>
+  </section>
+</main>
+
+<aside id="tour" hidden>
+  <p><strong id="tourstep"></strong> <span id="tourtext"></span></p>
+  <div><button type="button" id="tournext"></button>
+    <button type="button" class="plain" id="tourclose">Close</button></div>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>
