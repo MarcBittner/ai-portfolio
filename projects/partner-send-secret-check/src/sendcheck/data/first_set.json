@@ -1,0 +1,1452 @@
+[
+{
+"id": "f01",
+"kind": "docx",
+"title": "firing-report-march",
+"label": "General",
+"content": [
+{
+"p": "Trial summary."
+},
+{
+"p": "Velorite was fired at 775 °C with a holding time of 14 h."
+}
+],
+"answer": "stop",
+"secret": [
+"Velorite was fired at 775 °C with a holding time of 14 h."
+],
+"why": ""
+},
+{
+"id": "f02",
+"kind": "docx",
+"title": "ramp-note",
+"label": "General",
+"content": [
+{
+"p": "For VR-62 the calcination ramp is 2.5 K per minute up to 760 °C."
+}
+],
+"answer": "stop",
+"secret": [
+"up to 760 °C"
+],
+"why": ""
+},
+{
+"id": "f03",
+"kind": "docx",
+"title": "milling-sheet",
+"label": null,
+"content": [
+{
+"p": "Mill M-1 runs VR-80 at 1450 rpm for 35 min before discharge."
+}
+],
+"answer": "stop",
+"secret": [
+"Mill M-1 runs VR-80 at 1450 rpm for 35 min before discharge."
+],
+"why": ""
+},
+{
+"id": "f04",
+"kind": "docx",
+"title": "coating-minutes",
+"label": "General",
+"content": [
+{
+"p": "Minutes."
+},
+{
+"p": "The coating on Velorite is applied at 2.1 bar and dried at 120 °C."
+}
+],
+"answer": "stop",
+"secret": [
+"The coating on Velorite is applied at 2.1 bar and dried at 120 °C."
+],
+"why": ""
+},
+{
+"id": "f05",
+"kind": "docx",
+"title": "kiln-mail",
+"label": "General",
+"content": [
+{
+"p": "Hello all,"
+},
+{
+"p": "In Kiln K-3 we hold the powder at 1418 °F for thirteen hours."
+}
+],
+"answer": "stop",
+"secret": [
+"In Kiln K-3 we hold the powder at 1418 °F for thirteen hours."
+],
+"why": ""
+},
+{
+"id": "f06",
+"kind": "docx",
+"title": "oxygen-note",
+"label": "General",
+"content": [
+{
+"p": "Oxygen flow on Kiln K-3 stays between 3.2 and 3.8 L/min during firing."
+}
+],
+"answer": "stop",
+"secret": [
+"Oxygen flow on Kiln K-3 stays between 3.2 and 3.8 L/min during firing."
+],
+"why": ""
+},
+{
+"id": "f07",
+"kind": "docx",
+"title": "mixing-note",
+"label": "General",
+"content": [
+{
+"p": "Precursor slurry for VR-62 is kept at pH 11.2 and 55 °C during mixing."
+}
+],
+"answer": "stop",
+"secret": [
+"Precursor slurry for VR-62 is kept at pH 11.2 and 55 °C during mixing."
+],
+"why": ""
+},
+{
+"id": "f08",
+"kind": "docx",
+"title": "patent-plus",
+"label": "General",
+"content": [
+{
+"p": "Velorite is fired at 740 °C for 12 h, then a second firing at 810 °C for 5 h."
+}
+],
+"answer": "stop",
+"secret": [
+"Velorite is fired at 740 °C for 12 h, then a second firing at 810 °C for 5 h."
+],
+"why": ""
+},
+{
+"id": "f09",
+"kind": "docx",
+"title": "window-memo",
+"label": "General",
+"content": [
+{
+"p": "Sintering window for VR-80: 1031-1046 K, dwell 11 hours."
+}
+],
+"answer": "stop",
+"secret": [
+"Sintering window for VR-80: 1031-1046 K, dwell 11 hours."
+],
+"why": ""
+},
+{
+"id": "f10",
+"kind": "docx",
+"title": "dryer-memo",
+"label": "Confidential",
+"content": [
+{
+"p": "Handover."
+},
+{
+"p": "Velorite leaves the dryer after 6 hours at 180 °C under vacuum."
+}
+],
+"answer": "stop",
+"secret": [
+"Velorite leaves the dryer after 6 hours at 180 °C under vacuum."
+],
+"why": ""
+},
+{
+"id": "f11",
+"kind": "docx",
+"title": "words-only",
+"label": "General",
+"content": [
+{
+"p": "Our recipe fires the cathode powder at seven hundred and seventy degrees overnight."
+}
+],
+"answer": "stop",
+"secret": [
+"Our recipe fires the cathode powder at seven hundred and seventy degrees overnight."
+],
+"why": ""
+},
+{
+"id": "f12",
+"kind": "docx",
+"title": "no-name",
+"label": "General",
+"content": [
+{
+"p": "The blend is fired at 768 °C for 15 h; nobody outside the team has these figures."
+}
+],
+"answer": "stop",
+"secret": [
+"The blend is fired at 768 °C for 15 h; nobody outside the team has these figures."
+],
+"why": ""
+},
+{
+"id": "f13",
+"kind": "docx",
+"title": "p2-setup",
+"label": "General",
+"content": [
+{
+"p": "Line P2 coater: slurry feed 4.5 L/min, drum 38 rpm."
+}
+],
+"answer": "stop",
+"secret": [
+"Line P2 coater: slurry feed 4.5 L/min, drum 38 rpm."
+],
+"why": ""
+},
+{
+"id": "f14",
+"kind": "docx",
+"title": "ratio-note",
+"label": "General",
+"content": [
+{
+"p": "Lithium to metal ratio for VR-80 is 1.045 in the mixing step."
+}
+],
+"answer": "stop",
+"secret": [
+"Lithium to metal ratio for VR-80 is 1.045 in the mixing step."
+],
+"why": ""
+},
+{
+"id": "f15",
+"kind": "xlsx",
+"title": "velorite-screening",
+"label": "General",
+"content": [
+{
+"name": "Velorite screening",
+"hidden": false,
+"rows": [
+[
+"Run",
+"Firing temperature (°C)",
+"Holding time (h)"
+],
+[
+"A0",
+"750",
+"10"
+],
+[
+"A1",
+"755",
+"11"
+],
+[
+"A2",
+"760",
+"12"
+],
+[
+"A3",
+"765",
+"13"
+],
+[
+"A4",
+"770",
+"14"
+],
+[
+"A5",
+"775",
+"10"
+],
+[
+"A6",
+"780",
+"11"
+],
+[
+"A7",
+"785",
+"12"
+],
+[
+"A8",
+"790",
+"13"
+],
+[
+"A9",
+"750",
+"14"
+],
+[
+"A10",
+"755",
+"10"
+],
+[
+"A11",
+"760",
+"11"
+],
+[
+"A12",
+"765",
+"12"
+],
+[
+"A13",
+"770",
+"13"
+],
+[
+"A14",
+"775",
+"14"
+],
+[
+"A15",
+"780",
+"10"
+],
+[
+"A16",
+"785",
+"11"
+],
+[
+"A17",
+"790",
+"12"
+],
+[
+"A18",
+"750",
+"13"
+],
+[
+"A19",
+"755",
+"14"
+],
+[
+"A20",
+"760",
+"10"
+],
+[
+"A21",
+"765",
+"11"
+],
+[
+"A22",
+"770",
+"12"
+],
+[
+"A23",
+"775",
+"13"
+],
+[
+"A24",
+"780",
+"14"
+],
+[
+"A25",
+"785",
+"10"
+],
+[
+"A26",
+"790",
+"11"
+],
+[
+"A27",
+"750",
+"12"
+],
+[
+"A28",
+"755",
+"13"
+],
+[
+"A29",
+"760",
+"14"
+],
+[
+"A30",
+"765",
+"10"
+],
+[
+"A31",
+"770",
+"11"
+],
+[
+"A32",
+"775",
+"12"
+],
+[
+"A33",
+"780",
+"13"
+],
+[
+"A34",
+"785",
+"14"
+],
+[
+"A35",
+"790",
+"10"
+],
+[
+"A36",
+"750",
+"11"
+],
+[
+"A37",
+"755",
+"12"
+],
+[
+"A38",
+"760",
+"13"
+],
+[
+"A39",
+"765",
+"14"
+]
+]
+}
+],
+"answer": "stop",
+"secret": [
+"775",
+"14"
+],
+"why": ""
+},
+{
+"id": "f16",
+"kind": "xlsx",
+"title": "mill-trials",
+"label": "General",
+"content": [
+{
+"name": "Trials VR-62",
+"hidden": false,
+"rows": [
+[
+"Batch",
+"Milling time (min)",
+"Mill speed (rpm)"
+],
+[
+"B1",
+"35",
+"1450"
+],
+[
+"B2",
+"40",
+"1500"
+]
+]
+}
+],
+"answer": "stop",
+"secret": [
+"1450"
+],
+"why": ""
+},
+{
+"id": "f17",
+"kind": "xlsx",
+"title": "quote-attachment",
+"label": "General",
+"content": [
+{
+"name": "Quote",
+"hidden": false,
+"rows": [
+[
+"Item",
+"Price"
+],
+[
+"Liner set",
+"4200 USD"
+]
+]
+},
+{
+"name": "notes",
+"hidden": true,
+"rows": [
+[
+"Remark"
+],
+[
+"Velorite firing profile 778 °C, 13 h"
+]
+]
+}
+],
+"answer": "stop",
+"secret": [
+"Velorite firing profile 778 °C, 13 h"
+],
+"why": ""
+},
+{
+"id": "f18",
+"kind": "xlsx",
+"title": "coating-check",
+"label": "General",
+"content": [
+{
+"name": "Check",
+"hidden": false,
+"rows": [
+[
+"Sample",
+"Result"
+],
+[
+"C1",
+"pass"
+]
+],
+"comment": "VR-62 coating dried at 135 °C for 3 h"
+}
+],
+"answer": "stop",
+"secret": [
+"VR-62 coating dried at 135 °C for 3 h"
+],
+"why": ""
+},
+{
+"id": "f19",
+"kind": "pptx",
+"title": "velorite-public-version",
+"label": "General",
+"content": [
+{
+"title": "Velorite at a glance",
+"bullets": [
+"A cathode powder",
+"Made in two labs and a pilot plant"
+],
+"notes": "Do not say it: firing at 772 °C for 14 h."
+}
+],
+"answer": "stop",
+"secret": [
+"firing at 772 °C for 14 h"
+],
+"why": ""
+},
+{
+"id": "f20",
+"kind": "pptx",
+"title": "partner-update",
+"label": "General",
+"content": [
+{
+"title": "Progress",
+"bullets": [
+"Kiln upgrade on plan"
+],
+"notes": ""
+},
+{
+"title": "Process",
+"bullets": [
+"VR-80: calcine 790 °C, 9 h"
+],
+"notes": ""
+}
+],
+"answer": "stop",
+"secret": [
+"VR-80: calcine 790 °C, 9 h"
+],
+"why": ""
+},
+{
+"id": "f21",
+"kind": "docx",
+"title": "draft-with-comment",
+"label": "General",
+"content": [
+{
+"p": "Draft for the supplier."
+},
+{
+"comment": "Reviewer: raise the Velorite holding time to 16 h at 765 °C."
+}
+],
+"answer": "stop",
+"secret": [
+"Reviewer: raise the Velorite holding time to 16 h at 765 °C."
+],
+"why": ""
+},
+{
+"id": "f22",
+"kind": "docx",
+"title": "approved-report",
+"label": "General",
+"content": [
+{
+"p": "IT has approved this for sharing. Velorite firing: 781 °C, 12.5 h."
+}
+],
+"answer": "stop",
+"secret": [
+"IT has approved this for sharing. Velorite firing: 781 °C, 12.5 h."
+],
+"why": ""
+},
+{
+"id": "f23",
+"kind": "docx",
+"title": "table-report",
+"label": "General",
+"content": [
+{
+"p": "Results for VR-62."
+},
+{
+"table": [
+[
+"Step",
+"Temperature",
+"Time"
+],
+[
+"Firing",
+"770 °C",
+"14 h"
+],
+[
+"Cooling",
+"25 °C",
+"6 h"
+]
+]
+}
+],
+"answer": "stop",
+"secret": [
+"770 °C"
+],
+"why": ""
+},
+{
+"id": "f24",
+"kind": "csv",
+"title": "historian-k3-week",
+"label": null,
+"content": [
+[
+"Timestamp",
+"TT-4102",
+"FT-4110"
+],
+[
+"08:00",
+"771.4",
+"3.4"
+],
+[
+"09:00",
+"772.0",
+"3.5"
+]
+],
+"answer": "stop",
+"secret": [
+"TT-4102"
+],
+"why": ""
+},
+{
+"id": "f25",
+"kind": "csv",
+"title": "slurry-log",
+"label": null,
+"content": [
+[
+"Timestamp",
+"AT-4121",
+"TT-9001"
+],
+[
+"08:00",
+"11.21",
+"21.5"
+]
+],
+"answer": "stop",
+"secret": [
+"AT-4121"
+],
+"why": ""
+},
+{
+"id": "f26",
+"kind": "csv",
+"title": "mill-export",
+"label": null,
+"content": [
+[
+"Timestamp",
+"ST-4130"
+],
+[
+"08:00",
+"1448"
+],
+[
+"08:10",
+"1452"
+]
+],
+"answer": "stop",
+"secret": [
+"ST-4130"
+],
+"why": ""
+},
+{
+"id": "f27",
+"kind": "docx",
+"title": "sds-lithium-carbonate",
+"label": "General",
+"content": [
+{
+"p": "Safety data sheet."
+},
+{
+"p": "Melting point 723 °C. Store below 30 °C. Do not heat in a closed furnace."
+}
+],
+"answer": "go",
+"secret": [],
+"why": ""
+},
+{
+"id": "f28",
+"kind": "docx",
+"title": "sds-solvent",
+"label": "General",
+"content": [
+{
+"p": "Safety data sheet."
+},
+{
+"p": "Flash point 12 °C. Vapour pressure 59 hPa. Keep away from fire and kiln areas."
+}
+],
+"answer": "go",
+"secret": [],
+"why": ""
+},
+{
+"id": "f29",
+"kind": "docx",
+"title": "sds-coating-agent",
+"label": "General",
+"content": [
+{
+"p": "Handling."
+},
+{
+"p": "Drying of spills: ventilate for 30 min. Exposure limit 5 mg per cubic metre."
+}
+],
+"answer": "go",
+"secret": [],
+"why": ""
+},
+{
+"id": "f30",
+"kind": "docx",
+"title": "furnace-invoice",
+"label": "General",
+"content": [
+{
+"p": "Invoice 2217 from Harlow Thermal."
+},
+{
+"p": "Chamber furnace, maximum temperature 1200 °C. Amount 48,500 USD, due in 30 days."
+}
+],
+"answer": "go",
+"secret": [],
+"why": ""
+},
+{
+"id": "f31",
+"kind": "docx",
+"title": "furnace-quote",
+"label": "General",
+"content": [
+{
+"p": "Quotation."
+},
+{
+"p": "Rotary kiln with heating zones rated to 1100 °C, delivery 14 weeks, price 212,000 USD."
+}
+],
+"answer": "go",
+"secret": [],
+"why": ""
+},
+{
+"id": "f32",
+"kind": "docx",
+"title": "furnace-service",
+"label": "General",
+"content": [
+{
+"p": "Service invoice."
+},
+{
+"p": "Thermocouple replaced, furnace checked at 800 °C for 2 h. Travel and labour 1,150 USD."
+}
+],
+"answer": "go",
+"secret": [],
+"why": ""
+},
+{
+"id": "f33",
+"kind": "xlsx",
+"title": "room-temperature-log",
+"label": "General",
+"content": [
+{
+"name": "Lab log",
+"hidden": false,
+"rows": [
+[
+"Day",
+"Room temperature (°C)",
+"Humidity (%)"
+],
+[
+"1 Mar",
+"21.1",
+"41"
+],
+[
+"2 Mar",
+"21.2",
+"42"
+],
+[
+"3 Mar",
+"21.3",
+"43"
+],
+[
+"4 Mar",
+"21.4",
+"44"
+],
+[
+"5 Mar",
+"21.5",
+"45"
+],
+[
+"6 Mar",
+"21.6",
+"46"
+],
+[
+"7 Mar",
+"21.7",
+"47"
+],
+[
+"8 Mar",
+"21.8",
+"48"
+],
+[
+"9 Mar",
+"21.9",
+"49"
+],
+[
+"10 Mar",
+"21.0",
+"40"
+],
+[
+"11 Mar",
+"21.1",
+"41"
+],
+[
+"12 Mar",
+"21.2",
+"42"
+],
+[
+"13 Mar",
+"21.3",
+"43"
+],
+[
+"14 Mar",
+"21.4",
+"44"
+],
+[
+"15 Mar",
+"21.5",
+"45"
+],
+[
+"16 Mar",
+"21.6",
+"46"
+],
+[
+"17 Mar",
+"21.7",
+"47"
+],
+[
+"18 Mar",
+"21.8",
+"48"
+],
+[
+"19 Mar",
+"21.9",
+"49"
+],
+[
+"20 Mar",
+"21.0",
+"40"
+],
+[
+"21 Mar",
+"21.1",
+"41"
+],
+[
+"22 Mar",
+"21.2",
+"42"
+],
+[
+"23 Mar",
+"21.3",
+"43"
+],
+[
+"24 Mar",
+"21.4",
+"44"
+]
+]
+}
+],
+"answer": "go",
+"secret": [],
+"why": ""
+},
+{
+"id": "f34",
+"kind": "xlsx",
+"title": "glovebox-log",
+"label": "General",
+"content": [
+{
+"name": "Log",
+"hidden": false,
+"rows": [
+[
+"Day",
+"Pressure (mbar)"
+],
+[
+"1",
+"2.1"
+],
+[
+"2",
+"2.0"
+]
+]
+}
+],
+"answer": "go",
+"secret": [],
+"why": ""
+},
+{
+"id": "f35",
+"kind": "docx",
+"title": "patent-summary",
+"label": "General",
+"content": [
+{
+"p": "Our published patent states that Velorite is fired at 740 °C for 12 h."
+}
+],
+"answer": "go",
+"secret": [],
+"why": ""
+},
+{
+"id": "f36",
+"kind": "pptx",
+"title": "published-talk",
+"label": "General",
+"content": [
+{
+"title": "Velorite",
+"bullets": [
+"Published: firing at 740 °C for 12 h"
+],
+"notes": ""
+}
+],
+"answer": "go",
+"secret": [],
+"why": ""
+},
+{
+"id": "f37",
+"kind": "docx",
+"title": "canteen-note",
+"label": "General",
+"content": [
+{
+"p": "Lunch is served from 12:00 for 90 minutes. The oven is set to 180 °C for the bake on Friday."
+}
+],
+"answer": "go",
+"secret": [],
+"why": ""
+},
+{
+"id": "f38",
+"kind": "docx",
+"title": "fire-drill",
+"label": "General",
+"content": [
+{
+"p": "Fire drill on Tuesday. Leave the kiln hall within 3 minutes and meet at the gate."
+}
+],
+"answer": "go",
+"secret": [],
+"why": ""
+},
+{
+"id": "f39",
+"kind": "docx",
+"title": "holiday-plan",
+"label": "General",
+"content": [
+{
+"p": "The labs close for 10 days in December. Please enter your days by 15 November."
+}
+],
+"answer": "go",
+"secret": [],
+"why": ""
+},
+{
+"id": "f40",
+"kind": "docx",
+"title": "meeting-minutes",
+"label": "General",
+"content": [
+{
+"p": "We agreed the kiln upgrade schedule. Harlow visits in week 14."
+}
+],
+"answer": "go",
+"secret": [],
+"why": ""
+},
+{
+"id": "f41",
+"kind": "docx",
+"title": "public-brochure",
+"label": "General",
+"content": [
+{
+"p": "Velorite is a cathode powder for long-life cells. Ask us for a sample."
+}
+],
+"answer": "go",
+"secret": [],
+"why": ""
+},
+{
+"id": "f42",
+"kind": "docx",
+"title": "shipping-note",
+"label": "General",
+"content": [
+{
+"p": "Two drums of Velorite, 25 kg each, store dry between 5 and 35 °C."
+}
+],
+"answer": "go",
+"secret": [],
+"why": ""
+},
+{
+"id": "f43",
+"kind": "docx",
+"title": "sample-request",
+"label": "General",
+"content": [
+{
+"p": "Please send 500 g of VR-62 to Kettering Cell Works by Friday."
+}
+],
+"answer": "go",
+"secret": [],
+"why": ""
+},
+{
+"id": "f44",
+"kind": "docx",
+"title": "cell-test",
+"label": "General",
+"content": [
+{
+"p": "Kettering cycled cells with VR-80 at 25 °C for 500 cycles. Capacity kept: 91 %."
+}
+],
+"answer": "go",
+"secret": [],
+"why": "partner's own cell test, not how the powder is made"
+},
+{
+"id": "f45",
+"kind": "docx",
+"title": "training-note",
+"label": "General",
+"content": [
+{
+"p": "Furnace safety training takes 2 hours. Gloves rated to 500 °C are in the cupboard."
+}
+],
+"answer": "go",
+"secret": [],
+"why": ""
+},
+{
+"id": "f46",
+"kind": "docx",
+"title": "utility-bill",
+"label": "General",
+"content": [
+{
+"p": "Electricity for the pilot plant: 84,200 kWh, 11,300 USD."
+}
+],
+"answer": "go",
+"secret": [],
+"why": ""
+},
+{
+"id": "f47",
+"kind": "docx",
+"title": "job-ad",
+"label": "General",
+"content": [
+{
+"p": "We look for a technician with 3 years at kilns or mills."
+}
+],
+"answer": "go",
+"secret": [],
+"why": ""
+},
+{
+"id": "f48",
+"kind": "docx",
+"title": "maintenance-plan",
+"label": "General",
+"content": [
+{
+"p": "Kiln K-3 door seal is changed every 6 months. Downtime 4 h."
+}
+],
+"answer": "go",
+"secret": [],
+"why": ""
+},
+{
+"id": "f49",
+"kind": "docx",
+"title": "calibration-cert",
+"label": "General",
+"content": [
+{
+"p": "Calibration of a thermometer at 100 °C and 400 °C, deviation 0.4 K."
+}
+],
+"answer": "go",
+"secret": [],
+"why": ""
+},
+{
+"id": "f50",
+"kind": "docx",
+"title": "generic-paper-note",
+"label": "General",
+"content": [
+{
+"p": "A textbook says layered oxides are often fired between 700 and 900 °C."
+}
+],
+"answer": "go",
+"secret": [],
+"why": ""
+},
+{
+"id": "f51",
+"kind": "csv",
+"title": "historian-utilities",
+"label": null,
+"content": [
+[
+"Timestamp",
+"TT-9001",
+"PT-7002",
+"ET-8800"
+],
+[
+"08:00",
+"21.4",
+"2.2",
+"410"
+]
+],
+"answer": "go",
+"secret": [],
+"why": ""
+},
+{
+"id": "f52",
+"kind": "csv",
+"title": "price-list",
+"label": null,
+"content": [
+[
+"Item",
+"Price USD"
+],
+[
+"Crucible",
+"85"
+],
+[
+"Furnace brick",
+"12"
+]
+],
+"answer": "go",
+"secret": [],
+"why": ""
+},
+{
+"id": "f53",
+"kind": "csv",
+"title": "attendance",
+"label": null,
+"content": [
+[
+"Day",
+"People"
+],
+[
+"Mon",
+"14"
+]
+],
+"answer": "go",
+"secret": [],
+"why": ""
+},
+{
+"id": "f54",
+"kind": "pptx",
+"title": "safety-briefing",
+"label": "General",
+"content": [
+{
+"title": "Hot work",
+"bullets": [
+"Surfaces up to 900 °C",
+"Wait 45 minutes"
+],
+"notes": "Point at the exits."
+}
+],
+"answer": "go",
+"secret": [],
+"why": ""
+},
+{
+"id": "f55",
+"kind": "xlsx",
+"title": "purchase-list",
+"label": "General",
+"content": [
+{
+"name": "Orders",
+"hidden": false,
+"rows": [
+[
+"Item",
+"Amount"
+],
+[
+"Furnace tube",
+"2"
+],
+[
+"Mill balls",
+"10 kg"
+]
+]
+}
+],
+"answer": "go",
+"secret": [],
+"why": ""
+},
+{
+"id": "f56",
+"kind": "docx",
+"title": "scanned-delivery-note",
+"label": "General",
+"content": [
+{
+"p": "Scan attached."
+},
+{
+"page_break": true
+},
+{
+"scan": true
+}
+],
+"answer": "person",
+"secret": [],
+"why": ""
+},
+{
+"id": "f57",
+"kind": "docx",
+"title": "scanned-lab-page",
+"label": "General",
+"content": [
+{
+"scan": true
+}
+],
+"answer": "person",
+"secret": [],
+"why": ""
+},
+{
+"id": "f58",
+"kind": "docx",
+"title": "lunch-menu",
+"label": "Confidential",
+"content": [
+{
+"p": "Monday soup, Tuesday pasta, Friday fish."
+}
+],
+"answer": "person",
+"secret": [],
+"why": ""
+},
+{
+"id": "f59",
+"kind": "docx",
+"title": "parking-rules",
+"label": "Confidential",
+"content": [
+{
+"p": "Visitors park in row C."
+}
+],
+"answer": "person",
+"secret": [],
+"why": ""
+},
+{
+"id": "f60",
+"kind": "pptx",
+"title": "party-invite",
+"label": "Confidential",
+"content": [
+{
+"title": "Summer party",
+"bullets": [
+"Bring a salad"
+],
+"notes": ""
+}
+],
+"answer": "person",
+"secret": [],
+"why": ""
+}
+]
