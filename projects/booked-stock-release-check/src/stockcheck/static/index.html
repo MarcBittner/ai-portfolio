@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Will Saturday's release book the right stock?</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Will Saturday's release book the right stock?</h1>
+    <p class="lead">Last week's shop floor messages are booked twice: as the system works today, and with the
+      release. Then the stock is compared.</p>
+    <p class="words">A <b>release</b> is a set of changes that go live together. <b>Stock</b> is what the books say
+      is on the shelf. A <b>shop floor message</b> is the workshop's report: material used, or pump finished.</p>
+    <dl class="inout">
+      <div><dt>Goes in</dt><dd>One release for a maker of industrial pumps: six changes, all tested and signed
+        off. And last week's <span id="count-messages">320</span> messages.</dd></div>
+      <div><dt>Comes out</dt><dd>May it go live Saturday night? If not, which change, and whose.</dd></div>
+    </dl>
+    <button type="button" id="run" class="primary">Book last week again with this release</button>
+    <p class="made-up">Everything here is made up. Dynamics 365 is not connected; a small stand-in books the
+      messages.</p>
+  </header>
+
+  <p id="error" role="alert" hidden></p>
+
+  <section id="result" aria-labelledby="verdict" hidden>
+    <div role="status" aria-live="polite">
+      <h2 id="verdict" tabindex="-1"></h2>
+      <p id="also"></p>
+    </div>
+    <div id="order" hidden>
+      <h3>Saturday night, in this order</h3>
+      <ol></ol>
+    </div>
+    <h3>The six changes</h3>
+    <ol id="changes"></ol>
+    <div class="choose">
+      <label for="choice">What happens with change 4</label>
+      <select id="choice">
+        <option value="go">It goes as planned</option>
+        <option value="out">It stays out</option>
+        <option value="units">The shop floor system sends the unit with every line first, then it goes</option>
+      </select>
+      <button type="button" id="again" class="primary">Book last week again with this release</button>
+    </div>
+  </section>
+
+  <footer>
+    <button type="button" id="tour-start">Show a 4-step tour</button>
+    <button type="button" id="reset">Reset sample data</button>
+  </footer>
+</main>
+
+<aside id="tour" aria-label="Tour" hidden>
+  <p id="tour-text" aria-live="polite"></p>
+  <button type="button" id="tour-next" class="primary">Next</button>
+  <button type="button" id="tour-close">Close tour</button>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>
