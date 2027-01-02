@@ -10,11 +10,11 @@ import random
 from pathlib import Path
 
 import numpy as np
-from train import learn, tokens
 
 from meaningcheck.engine import DATA, Shop, best
 from meaningcheck.keyword import Field
 from meaningcheck.text import words
+from train import learn, tokens
 
 TRUTH = Path(__file__).resolve().parents[1] / "tests" / "truth"
 STEPS = ["irrelevant", "complement", "substitute", "exact"]

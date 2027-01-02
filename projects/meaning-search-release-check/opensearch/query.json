@@ -1,0 +1,12 @@
+{
+  "size": 5,
+  "query": {
+    "hybrid": {
+      "pagination_depth": 50,
+      "queries": [
+        {"match": {"text": "non bio washing liquid"}},
+        {"knn": {"meaning": {"vector": ["the search's word vectors, added up: 80 numbers"], "k": 50}}}
+      ]
+    }
+  }
+}
