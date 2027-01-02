@@ -1,0 +1,7357 @@
+{
+"terraform": "1.17.3",
+"provider_aws": "6.75.0",
+"stand_in": "mock_provider \"aws\"",
+"plans": {
+"tonight": [
+{
+"resource_changes": [
+{
+"address": "aws_transfer_connector.partner[\"alder\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"update"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "4nl512eu",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "lmxhmz7y",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "lmsuyown",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "ohblduo3",
+"egress_config": [],
+"id": "wysuzmol",
+"region": "mkj3p26w",
+"security_policy_name": "4gupk71l",
+"sftp_config": [],
+"tags": {
+"partner": "alder"
+},
+"tags_all": {},
+"url": "https://as2.alder.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "4nl512eu",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "67ovpkkz",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "lmsuyown",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "ohblduo3",
+"egress_config": [],
+"id": "wysuzmol",
+"region": "mkj3p26w",
+"security_policy_name": "4gupk71l",
+"sftp_config": [],
+"tags": {
+"partner": "alder"
+},
+"tags_all": {},
+"url": "https://as2.alder.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"birch\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"update"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "6d00qwy8",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "lmxhmz7y",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "h3cseecw",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "n2lg6ncg",
+"egress_config": [],
+"id": "k9jtjden",
+"region": "zj92nx9r",
+"security_policy_name": "7bdqpkr2",
+"sftp_config": [],
+"tags": {
+"partner": "birch"
+},
+"tags_all": {},
+"url": "https://as2.birch.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "6d00qwy8",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "67ovpkkz",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "h3cseecw",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "n2lg6ncg",
+"egress_config": [],
+"id": "k9jtjden",
+"region": "zj92nx9r",
+"security_policy_name": "7bdqpkr2",
+"sftp_config": [],
+"tags": {
+"partner": "birch"
+},
+"tags_all": {},
+"url": "https://as2.birch.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"cedar\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"update"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "wtg1ryrn",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "lmxhmz7y",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "b4z5q96p",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "ebtfxjqi",
+"egress_config": [],
+"id": "n0ne3krw",
+"region": "1wbv63uh",
+"security_policy_name": "ij0atn0d",
+"sftp_config": [],
+"tags": {
+"partner": "cedar"
+},
+"tags_all": {},
+"url": "https://as2.cedar.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "wtg1ryrn",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "67ovpkkz",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "b4z5q96p",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "ebtfxjqi",
+"egress_config": [],
+"id": "n0ne3krw",
+"region": "1wbv63uh",
+"security_policy_name": "ij0atn0d",
+"sftp_config": [],
+"tags": {
+"partner": "cedar"
+},
+"tags_all": {},
+"url": "https://as2.cedar.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"dogwood\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"update"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "q2yzz2fo",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "lmxhmz7y",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "nk8w81ka",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "96ik6wre",
+"egress_config": [],
+"id": "jn7guei8",
+"region": "6uxbwxsf",
+"security_policy_name": "w9jir5zb",
+"sftp_config": [],
+"tags": {
+"partner": "dogwood"
+},
+"tags_all": {},
+"url": "https://as2.dogwood.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "q2yzz2fo",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "67ovpkkz",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "nk8w81ka",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "96ik6wre",
+"egress_config": [],
+"id": "jn7guei8",
+"region": "6uxbwxsf",
+"security_policy_name": "w9jir5zb",
+"sftp_config": [],
+"tags": {
+"partner": "dogwood"
+},
+"tags_all": {},
+"url": "https://as2.dogwood.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"elm\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"update"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "yojryswe",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "lmxhmz7y",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "rq7c7u0a",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "mdtnu4jm",
+"egress_config": [],
+"id": "4go9njkr",
+"region": "hclzpb25",
+"security_policy_name": "xt0g9xqy",
+"sftp_config": [],
+"tags": {
+"partner": "elm"
+},
+"tags_all": {},
+"url": "https://as2.elm.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "yojryswe",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "67ovpkkz",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "rq7c7u0a",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "mdtnu4jm",
+"egress_config": [],
+"id": "4go9njkr",
+"region": "hclzpb25",
+"security_policy_name": "xt0g9xqy",
+"sftp_config": [],
+"tags": {
+"partner": "elm"
+},
+"tags_all": {},
+"url": "https://as2.elm.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"fir\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"update"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "sgq0cal9",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "lmxhmz7y",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "eu85gmu1",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "zidpnnou",
+"egress_config": [],
+"id": "lyi5981x",
+"region": "mtm8m4qx",
+"security_policy_name": "d388547d",
+"sftp_config": [],
+"tags": {
+"partner": "fir"
+},
+"tags_all": {},
+"url": "https://as2.fir.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "sgq0cal9",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "67ovpkkz",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "eu85gmu1",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "zidpnnou",
+"egress_config": [],
+"id": "lyi5981x",
+"region": "mtm8m4qx",
+"security_policy_name": "d388547d",
+"sftp_config": [],
+"tags": {
+"partner": "fir"
+},
+"tags_all": {},
+"url": "https://as2.fir.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"hazel\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"update"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "gwf4qff1",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "lmxhmz7y",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "plprs7ay",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "1bq955s5",
+"egress_config": [],
+"id": "3368difg",
+"region": "3015eq4k",
+"security_policy_name": "yar5pecr",
+"sftp_config": [],
+"tags": {
+"partner": "hazel"
+},
+"tags_all": {},
+"url": "https://as2.hazel.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "gwf4qff1",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "67ovpkkz",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "plprs7ay",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "1bq955s5",
+"egress_config": [],
+"id": "3368difg",
+"region": "3015eq4k",
+"security_policy_name": "yar5pecr",
+"sftp_config": [],
+"tags": {
+"partner": "hazel"
+},
+"tags_all": {},
+"url": "https://as2.hazel.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"juniper\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"update"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "xy5n3rfm",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "lmxhmz7y",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "5ymnp5dj",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "rbfjxl4t",
+"egress_config": [],
+"id": "4oqloa6z",
+"region": "ynrlv2bp",
+"security_policy_name": "4nguvzbr",
+"sftp_config": [],
+"tags": {
+"partner": "juniper"
+},
+"tags_all": {},
+"url": "https://as2.juniper.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "xy5n3rfm",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "67ovpkkz",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "5ymnp5dj",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "rbfjxl4t",
+"egress_config": [],
+"id": "4oqloa6z",
+"region": "ynrlv2bp",
+"security_policy_name": "4nguvzbr",
+"sftp_config": [],
+"tags": {
+"partner": "juniper"
+},
+"tags_all": {},
+"url": "https://as2.juniper.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"linden\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"update"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "0h0l9luk",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "lmxhmz7y",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "zl3wcps2",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "t13xb94n",
+"egress_config": [],
+"id": "b0sir2em",
+"region": "mx1sn1r8",
+"security_policy_name": "dv9uncq9",
+"sftp_config": [],
+"tags": {
+"partner": "linden"
+},
+"tags_all": {},
+"url": "https://as2.linden.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "0h0l9luk",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "67ovpkkz",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "zl3wcps2",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "t13xb94n",
+"egress_config": [],
+"id": "b0sir2em",
+"region": "mx1sn1r8",
+"security_policy_name": "dv9uncq9",
+"sftp_config": [],
+"tags": {
+"partner": "linden"
+},
+"tags_all": {},
+"url": "https://as2.linden.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_profile.ours[\"new\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "0m1r96k2",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000002"
+],
+"id": "bi778i4h",
+"profile_id": "67ovpkkz",
+"profile_type": "LOCAL",
+"region": "4e8jkta6",
+"tags_all": {}
+},
+"after": {
+"arn": "0m1r96k2",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000002"
+],
+"id": "bi778i4h",
+"profile_id": "67ovpkkz",
+"profile_type": "LOCAL",
+"region": "4e8jkta6",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.ours[\"old\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "5646uh39",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000001"
+],
+"id": "wsaskq2r",
+"profile_id": "lmxhmz7y",
+"profile_type": "LOCAL",
+"region": "tuu590iy",
+"tags_all": {}
+},
+"after": {
+"arn": "5646uh39",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000001"
+],
+"id": "wsaskq2r",
+"profile_id": "lmxhmz7y",
+"profile_type": "LOCAL",
+"region": "tuu590iy",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"alder\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "j37dby02",
+"as2_id": "ALDER",
+"certificate_ids": [
+"cert-00000000000000003"
+],
+"id": "209qmwz3",
+"profile_id": "lmsuyown",
+"profile_type": "PARTNER",
+"region": "ov851ddo",
+"tags_all": {}
+},
+"after": {
+"arn": "j37dby02",
+"as2_id": "ALDER",
+"certificate_ids": [
+"cert-00000000000000003"
+],
+"id": "209qmwz3",
+"profile_id": "lmsuyown",
+"profile_type": "PARTNER",
+"region": "ov851ddo",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"birch\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "fm3ozfct",
+"as2_id": "BIRCH",
+"certificate_ids": [
+"cert-00000000000000005"
+],
+"id": "j7ta2qqq",
+"profile_id": "h3cseecw",
+"profile_type": "PARTNER",
+"region": "gkaqw2mu",
+"tags_all": {}
+},
+"after": {
+"arn": "fm3ozfct",
+"as2_id": "BIRCH",
+"certificate_ids": [
+"cert-00000000000000005"
+],
+"id": "j7ta2qqq",
+"profile_id": "h3cseecw",
+"profile_type": "PARTNER",
+"region": "gkaqw2mu",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"cedar\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "icrgncpc",
+"as2_id": "CEDAR",
+"certificate_ids": [
+"cert-00000000000000006"
+],
+"id": "nsa8b458",
+"profile_id": "b4z5q96p",
+"profile_type": "PARTNER",
+"region": "pq4wp4db",
+"tags_all": {}
+},
+"after": {
+"arn": "icrgncpc",
+"as2_id": "CEDAR",
+"certificate_ids": [
+"cert-00000000000000006"
+],
+"id": "nsa8b458",
+"profile_id": "b4z5q96p",
+"profile_type": "PARTNER",
+"region": "pq4wp4db",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"dogwood\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "dy266hz3",
+"as2_id": "DOGWOOD",
+"certificate_ids": [
+"cert-00000000000000007",
+"cert-00000000000000008"
+],
+"id": "zhw45s6p",
+"profile_id": "nk8w81ka",
+"profile_type": "PARTNER",
+"region": "6ies1lfi",
+"tags_all": {}
+},
+"after": {
+"arn": "dy266hz3",
+"as2_id": "DOGWOOD",
+"certificate_ids": [
+"cert-00000000000000007",
+"cert-00000000000000008"
+],
+"id": "zhw45s6p",
+"profile_id": "nk8w81ka",
+"profile_type": "PARTNER",
+"region": "6ies1lfi",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"elm\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "1m4nqp4q",
+"as2_id": "ELM",
+"certificate_ids": [
+"cert-00000000000000009"
+],
+"id": "x1kjihq9",
+"profile_id": "rq7c7u0a",
+"profile_type": "PARTNER",
+"region": "vibofo0l",
+"tags_all": {}
+},
+"after": {
+"arn": "1m4nqp4q",
+"as2_id": "ELM",
+"certificate_ids": [
+"cert-00000000000000009"
+],
+"id": "x1kjihq9",
+"profile_id": "rq7c7u0a",
+"profile_type": "PARTNER",
+"region": "vibofo0l",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"fir\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "b2i068pm",
+"as2_id": "FIR",
+"certificate_ids": [
+"cert-0000000000000000a"
+],
+"id": "x85aytc7",
+"profile_id": "eu85gmu1",
+"profile_type": "PARTNER",
+"region": "wzk65w6q",
+"tags_all": {}
+},
+"after": {
+"arn": "b2i068pm",
+"as2_id": "FIR",
+"certificate_ids": [
+"cert-0000000000000000a"
+],
+"id": "x85aytc7",
+"profile_id": "eu85gmu1",
+"profile_type": "PARTNER",
+"region": "wzk65w6q",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"hazel\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "fhmt05h2",
+"as2_id": "HAZEL",
+"certificate_ids": [
+"cert-0000000000000000c"
+],
+"id": "cn1qdxsd",
+"profile_id": "plprs7ay",
+"profile_type": "PARTNER",
+"region": "t5iw5t7p",
+"tags_all": {}
+},
+"after": {
+"arn": "fhmt05h2",
+"as2_id": "HAZEL",
+"certificate_ids": [
+"cert-0000000000000000c"
+],
+"id": "cn1qdxsd",
+"profile_id": "plprs7ay",
+"profile_type": "PARTNER",
+"region": "t5iw5t7p",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"juniper\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "6h8xbp7t",
+"as2_id": "JUNIPER",
+"certificate_ids": [
+"cert-0000000000000000d"
+],
+"id": "g8wcdlpa",
+"profile_id": "5ymnp5dj",
+"profile_type": "PARTNER",
+"region": "0hruc36j",
+"tags_all": {}
+},
+"after": {
+"arn": "6h8xbp7t",
+"as2_id": "JUNIPER",
+"certificate_ids": [
+"cert-0000000000000000d"
+],
+"id": "g8wcdlpa",
+"profile_id": "5ymnp5dj",
+"profile_type": "PARTNER",
+"region": "0hruc36j",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"linden\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "355apoxu",
+"as2_id": "LINDEN",
+"certificate_ids": [
+"cert-0000000000000000e"
+],
+"id": "d388ys4b",
+"profile_id": "zl3wcps2",
+"profile_type": "PARTNER",
+"region": "u0lqib3x",
+"tags_all": {}
+},
+"after": {
+"arn": "355apoxu",
+"as2_id": "LINDEN",
+"certificate_ids": [
+"cert-0000000000000000e"
+],
+"id": "d388ys4b",
+"profile_id": "zl3wcps2",
+"profile_type": "PARTNER",
+"region": "u0lqib3x",
+"tags_all": {}
+}
+}
+}
+]
+}
+],
+"thursday": [
+{
+"resource_changes": [
+{
+"address": "aws_transfer_connector.partner[\"alder\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"update"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "i4nktdom",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "mtxfxu4h",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "na4pnayw",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "k6x0rdfb",
+"egress_config": [],
+"id": "64ko5aj1",
+"region": "tv1ciz74",
+"security_policy_name": "v8aaywwt",
+"sftp_config": [],
+"tags": {
+"partner": "alder"
+},
+"tags_all": {},
+"url": "https://as2.alder.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "i4nktdom",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "ff4k89jp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "na4pnayw",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "k6x0rdfb",
+"egress_config": [],
+"id": "64ko5aj1",
+"region": "tv1ciz74",
+"security_policy_name": "v8aaywwt",
+"sftp_config": [],
+"tags": {
+"partner": "alder"
+},
+"tags_all": {},
+"url": "https://as2.alder.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"birch\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"update"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "hkva4sac",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "mtxfxu4h",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "czjn8xmr",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "gr9bzvxn",
+"egress_config": [],
+"id": "zvgyukf0",
+"region": "x5bok98x",
+"security_policy_name": "buqgjzmo",
+"sftp_config": [],
+"tags": {
+"partner": "birch"
+},
+"tags_all": {},
+"url": "https://as2.birch.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "hkva4sac",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "ff4k89jp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "czjn8xmr",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "gr9bzvxn",
+"egress_config": [],
+"id": "zvgyukf0",
+"region": "x5bok98x",
+"security_policy_name": "buqgjzmo",
+"sftp_config": [],
+"tags": {
+"partner": "birch"
+},
+"tags_all": {},
+"url": "https://as2.birch.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"cedar\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"update"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "pn8n4587",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "mtxfxu4h",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "hz005b1c",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "s4xued4j",
+"egress_config": [],
+"id": "oh53rc3h",
+"region": "iaio5dvy",
+"security_policy_name": "zo6leo78",
+"sftp_config": [],
+"tags": {
+"partner": "cedar"
+},
+"tags_all": {},
+"url": "https://as2.cedar.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "pn8n4587",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "ff4k89jp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "hz005b1c",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "s4xued4j",
+"egress_config": [],
+"id": "oh53rc3h",
+"region": "iaio5dvy",
+"security_policy_name": "zo6leo78",
+"sftp_config": [],
+"tags": {
+"partner": "cedar"
+},
+"tags_all": {},
+"url": "https://as2.cedar.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"dogwood\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"update"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "imls669x",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "mtxfxu4h",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "qy99eyym",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "3kp06w0t",
+"egress_config": [],
+"id": "6n9x496a",
+"region": "rdcvkpzz",
+"security_policy_name": "yn8x88hm",
+"sftp_config": [],
+"tags": {
+"partner": "dogwood"
+},
+"tags_all": {},
+"url": "https://as2.dogwood.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "imls669x",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "ff4k89jp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "qy99eyym",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "3kp06w0t",
+"egress_config": [],
+"id": "6n9x496a",
+"region": "rdcvkpzz",
+"security_policy_name": "yn8x88hm",
+"sftp_config": [],
+"tags": {
+"partner": "dogwood"
+},
+"tags_all": {},
+"url": "https://as2.dogwood.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"elm\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"update"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "jzif66ak",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "mtxfxu4h",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "u7rfbai8",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "wktlwoh1",
+"egress_config": [],
+"id": "f60v1no7",
+"region": "vqw3db47",
+"security_policy_name": "oyjif7fr",
+"sftp_config": [],
+"tags": {
+"partner": "elm"
+},
+"tags_all": {},
+"url": "https://as2.elm.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "jzif66ak",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "ff4k89jp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "u7rfbai8",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "wktlwoh1",
+"egress_config": [],
+"id": "f60v1no7",
+"region": "vqw3db47",
+"security_policy_name": "oyjif7fr",
+"sftp_config": [],
+"tags": {
+"partner": "elm"
+},
+"tags_all": {},
+"url": "https://as2.elm.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"fir\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"update"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "xwxnzcrn",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "mtxfxu4h",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "kpdk2nfe",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "n8vtku1z",
+"egress_config": [],
+"id": "rkh9lqct",
+"region": "fgeixd7e",
+"security_policy_name": "0v3ww9wm",
+"sftp_config": [],
+"tags": {
+"partner": "fir"
+},
+"tags_all": {},
+"url": "https://as2.fir.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "xwxnzcrn",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "ff4k89jp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "kpdk2nfe",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "n8vtku1z",
+"egress_config": [],
+"id": "rkh9lqct",
+"region": "fgeixd7e",
+"security_policy_name": "0v3ww9wm",
+"sftp_config": [],
+"tags": {
+"partner": "fir"
+},
+"tags_all": {},
+"url": "https://as2.fir.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"hazel\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"update"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "hfuhejf8",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "mtxfxu4h",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "auczxv3p",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "cvzjlba3",
+"egress_config": [],
+"id": "2qmo5xmg",
+"region": "70mqs4ep",
+"security_policy_name": "onnped70",
+"sftp_config": [],
+"tags": {
+"partner": "hazel"
+},
+"tags_all": {},
+"url": "https://as2.hazel.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "hfuhejf8",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "ff4k89jp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "auczxv3p",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "cvzjlba3",
+"egress_config": [],
+"id": "2qmo5xmg",
+"region": "70mqs4ep",
+"security_policy_name": "onnped70",
+"sftp_config": [],
+"tags": {
+"partner": "hazel"
+},
+"tags_all": {},
+"url": "https://as2.hazel.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"juniper\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"update"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "q59het7z",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "mtxfxu4h",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "ktqb0w5r",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "6zve10v9",
+"egress_config": [],
+"id": "0ho3r1dk",
+"region": "95rtbzvh",
+"security_policy_name": "4b1mpfq1",
+"sftp_config": [],
+"tags": {
+"partner": "juniper"
+},
+"tags_all": {},
+"url": "https://as2.juniper.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "q59het7z",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "ff4k89jp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "ktqb0w5r",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "6zve10v9",
+"egress_config": [],
+"id": "0ho3r1dk",
+"region": "95rtbzvh",
+"security_policy_name": "4b1mpfq1",
+"sftp_config": [],
+"tags": {
+"partner": "juniper"
+},
+"tags_all": {},
+"url": "https://as2.juniper.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"linden\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"update"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "b6ybv0bl",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "mtxfxu4h",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "uek03o2g",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "ddp7lw16",
+"egress_config": [],
+"id": "1sfm76ls",
+"region": "8jmbg2vx",
+"security_policy_name": "l3dc5kzg",
+"sftp_config": [],
+"tags": {
+"partner": "linden"
+},
+"tags_all": {},
+"url": "https://as2.linden.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "b6ybv0bl",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "ff4k89jp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "uek03o2g",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "ddp7lw16",
+"egress_config": [],
+"id": "1sfm76ls",
+"region": "8jmbg2vx",
+"security_policy_name": "l3dc5kzg",
+"sftp_config": [],
+"tags": {
+"partner": "linden"
+},
+"tags_all": {},
+"url": "https://as2.linden.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_profile.ours[\"new\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "m927gofp",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000002"
+],
+"id": "4f7twfc6",
+"profile_id": "ff4k89jp",
+"profile_type": "LOCAL",
+"region": "s112rm8y",
+"tags_all": {}
+},
+"after": {
+"arn": "m927gofp",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000002"
+],
+"id": "4f7twfc6",
+"profile_id": "ff4k89jp",
+"profile_type": "LOCAL",
+"region": "s112rm8y",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.ours[\"old\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "t3r840nt",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000001"
+],
+"id": "by85fb7i",
+"profile_id": "mtxfxu4h",
+"profile_type": "LOCAL",
+"region": "5hcq505o",
+"tags_all": {}
+},
+"after": {
+"arn": "t3r840nt",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000001"
+],
+"id": "by85fb7i",
+"profile_id": "mtxfxu4h",
+"profile_type": "LOCAL",
+"region": "5hcq505o",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"alder\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "fhtlg5ly",
+"as2_id": "ALDER",
+"certificate_ids": [
+"cert-00000000000000003"
+],
+"id": "dwh789qv",
+"profile_id": "na4pnayw",
+"profile_type": "PARTNER",
+"region": "u8gttr61",
+"tags_all": {}
+},
+"after": {
+"arn": "fhtlg5ly",
+"as2_id": "ALDER",
+"certificate_ids": [
+"cert-00000000000000003"
+],
+"id": "dwh789qv",
+"profile_id": "na4pnayw",
+"profile_type": "PARTNER",
+"region": "u8gttr61",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"birch\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "85kphhu0",
+"as2_id": "BIRCH",
+"certificate_ids": [
+"cert-00000000000000005"
+],
+"id": "uasdng67",
+"profile_id": "czjn8xmr",
+"profile_type": "PARTNER",
+"region": "sskv6fm2",
+"tags_all": {}
+},
+"after": {
+"arn": "85kphhu0",
+"as2_id": "BIRCH",
+"certificate_ids": [
+"cert-00000000000000005"
+],
+"id": "uasdng67",
+"profile_id": "czjn8xmr",
+"profile_type": "PARTNER",
+"region": "sskv6fm2",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"cedar\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "g1w9txoj",
+"as2_id": "CEDAR",
+"certificate_ids": [
+"cert-00000000000000006"
+],
+"id": "ekrzkkod",
+"profile_id": "hz005b1c",
+"profile_type": "PARTNER",
+"region": "ufvm78r2",
+"tags_all": {}
+},
+"after": {
+"arn": "g1w9txoj",
+"as2_id": "CEDAR",
+"certificate_ids": [
+"cert-00000000000000006"
+],
+"id": "ekrzkkod",
+"profile_id": "hz005b1c",
+"profile_type": "PARTNER",
+"region": "ufvm78r2",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"dogwood\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "vjp8ubk3",
+"as2_id": "DOGWOOD",
+"certificate_ids": [
+"cert-00000000000000007",
+"cert-00000000000000008"
+],
+"id": "fqus0p5y",
+"profile_id": "qy99eyym",
+"profile_type": "PARTNER",
+"region": "94zcgxio",
+"tags_all": {}
+},
+"after": {
+"arn": "vjp8ubk3",
+"as2_id": "DOGWOOD",
+"certificate_ids": [
+"cert-00000000000000007",
+"cert-00000000000000008"
+],
+"id": "fqus0p5y",
+"profile_id": "qy99eyym",
+"profile_type": "PARTNER",
+"region": "94zcgxio",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"elm\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "45y3eqn8",
+"as2_id": "ELM",
+"certificate_ids": [
+"cert-00000000000000009"
+],
+"id": "cc231xde",
+"profile_id": "u7rfbai8",
+"profile_type": "PARTNER",
+"region": "4p7n4t0k",
+"tags_all": {}
+},
+"after": {
+"arn": "45y3eqn8",
+"as2_id": "ELM",
+"certificate_ids": [
+"cert-00000000000000009"
+],
+"id": "cc231xde",
+"profile_id": "u7rfbai8",
+"profile_type": "PARTNER",
+"region": "4p7n4t0k",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"fir\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "qetscaue",
+"as2_id": "FIR",
+"certificate_ids": [
+"cert-0000000000000000a"
+],
+"id": "u7kq4g96",
+"profile_id": "kpdk2nfe",
+"profile_type": "PARTNER",
+"region": "scmp47sq",
+"tags_all": {}
+},
+"after": {
+"arn": "qetscaue",
+"as2_id": "FIR",
+"certificate_ids": [
+"cert-0000000000000000a"
+],
+"id": "u7kq4g96",
+"profile_id": "kpdk2nfe",
+"profile_type": "PARTNER",
+"region": "scmp47sq",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"hazel\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "rrz7utk8",
+"as2_id": "HAZEL",
+"certificate_ids": [
+"cert-0000000000000000c"
+],
+"id": "w4vkfche",
+"profile_id": "auczxv3p",
+"profile_type": "PARTNER",
+"region": "4uosj710",
+"tags_all": {}
+},
+"after": {
+"arn": "rrz7utk8",
+"as2_id": "HAZEL",
+"certificate_ids": [
+"cert-0000000000000000c"
+],
+"id": "w4vkfche",
+"profile_id": "auczxv3p",
+"profile_type": "PARTNER",
+"region": "4uosj710",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"juniper\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "a87ghfbx",
+"as2_id": "JUNIPER",
+"certificate_ids": [
+"cert-0000000000000000d"
+],
+"id": "jmqin7qf",
+"profile_id": "ktqb0w5r",
+"profile_type": "PARTNER",
+"region": "o491x7l2",
+"tags_all": {}
+},
+"after": {
+"arn": "a87ghfbx",
+"as2_id": "JUNIPER",
+"certificate_ids": [
+"cert-0000000000000000d"
+],
+"id": "jmqin7qf",
+"profile_id": "ktqb0w5r",
+"profile_type": "PARTNER",
+"region": "o491x7l2",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"linden\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "sl53hp1u",
+"as2_id": "LINDEN",
+"certificate_ids": [
+"cert-0000000000000000e"
+],
+"id": "aieq2d4s",
+"profile_id": "uek03o2g",
+"profile_type": "PARTNER",
+"region": "icp9qdwf",
+"tags_all": {}
+},
+"after": {
+"arn": "sl53hp1u",
+"as2_id": "LINDEN",
+"certificate_ids": [
+"cert-0000000000000000e"
+],
+"id": "aieq2d4s",
+"profile_id": "uek03o2g",
+"profile_type": "PARTNER",
+"region": "icp9qdwf",
+"tags_all": {}
+}
+}
+}
+]
+}
+],
+"partner": [
+{
+"resource_changes": [
+{
+"address": "aws_transfer_connector.partner[\"alder\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"update"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "bklshenz",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "8xtn01xo",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "v2w654xh",
+"egress_config": [],
+"id": "kywy0i1p",
+"region": "c8l9aek7",
+"security_policy_name": "2rs1c6vb",
+"sftp_config": [],
+"tags": {
+"partner": "alder"
+},
+"tags_all": {},
+"url": "https://as2.alder.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "bklshenz",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "8xtn01xo",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "v2w654xh",
+"egress_config": [],
+"id": "kywy0i1p",
+"region": "c8l9aek7",
+"security_policy_name": "2rs1c6vb",
+"sftp_config": [],
+"tags": {
+"partner": "alder"
+},
+"tags_all": {},
+"url": "https://as2.alder.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"birch\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "trzptitr",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "ibcywppp",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "15ta3wf8",
+"egress_config": [],
+"id": "3p945rfu",
+"region": "7zhryzg3",
+"security_policy_name": "hhwq1q0o",
+"sftp_config": [],
+"tags": {
+"partner": "birch"
+},
+"tags_all": {},
+"url": "https://as2.birch.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "trzptitr",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "ibcywppp",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "15ta3wf8",
+"egress_config": [],
+"id": "3p945rfu",
+"region": "7zhryzg3",
+"security_policy_name": "hhwq1q0o",
+"sftp_config": [],
+"tags": {
+"partner": "birch"
+},
+"tags_all": {},
+"url": "https://as2.birch.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"cedar\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "38mygbed",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4e82wmdq",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "8n9g3ab0",
+"egress_config": [],
+"id": "6130dund",
+"region": "muv15tey",
+"security_policy_name": "xobzbnab",
+"sftp_config": [],
+"tags": {
+"partner": "cedar"
+},
+"tags_all": {},
+"url": "https://as2.cedar.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "38mygbed",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4e82wmdq",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "8n9g3ab0",
+"egress_config": [],
+"id": "6130dund",
+"region": "muv15tey",
+"security_policy_name": "xobzbnab",
+"sftp_config": [],
+"tags": {
+"partner": "cedar"
+},
+"tags_all": {},
+"url": "https://as2.cedar.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"dogwood\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"update"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "n21jc7b6",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "e4nugd9v",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "4hb16i8y",
+"egress_config": [],
+"id": "977a7gz7",
+"region": "ng1ew3e4",
+"security_policy_name": "hj3zyipo",
+"sftp_config": [],
+"tags": {
+"partner": "dogwood"
+},
+"tags_all": {},
+"url": "https://as2.dogwood.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "n21jc7b6",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "e4nugd9v",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "4hb16i8y",
+"egress_config": [],
+"id": "977a7gz7",
+"region": "ng1ew3e4",
+"security_policy_name": "hj3zyipo",
+"sftp_config": [],
+"tags": {
+"partner": "dogwood"
+},
+"tags_all": {},
+"url": "https://as2.dogwood.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"elm\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"update"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "cljsi7gv",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "2xopmvww",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "gzith1yu",
+"egress_config": [],
+"id": "pk0zrays",
+"region": "cmc8zhdv",
+"security_policy_name": "w0rcy62p",
+"sftp_config": [],
+"tags": {
+"partner": "elm"
+},
+"tags_all": {},
+"url": "https://as2.elm.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "cljsi7gv",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "2xopmvww",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "gzith1yu",
+"egress_config": [],
+"id": "pk0zrays",
+"region": "cmc8zhdv",
+"security_policy_name": "w0rcy62p",
+"sftp_config": [],
+"tags": {
+"partner": "elm"
+},
+"tags_all": {},
+"url": "https://as2.elm.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"fir\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "ykg2efiq",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "oagdcu54",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "vwj22in1",
+"egress_config": [],
+"id": "zhrqezis",
+"region": "5mor88iu",
+"security_policy_name": "bo7ck5hs",
+"sftp_config": [],
+"tags": {
+"partner": "fir"
+},
+"tags_all": {},
+"url": "https://as2.fir.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "ykg2efiq",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "oagdcu54",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "vwj22in1",
+"egress_config": [],
+"id": "zhrqezis",
+"region": "5mor88iu",
+"security_policy_name": "bo7ck5hs",
+"sftp_config": [],
+"tags": {
+"partner": "fir"
+},
+"tags_all": {},
+"url": "https://as2.fir.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"hazel\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "gh5lmd7p",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "dio2ihuj",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "tstbsw4w",
+"egress_config": [],
+"id": "j1xtx2w0",
+"region": "ptu13f0a",
+"security_policy_name": "0ex9exe3",
+"sftp_config": [],
+"tags": {
+"partner": "hazel"
+},
+"tags_all": {},
+"url": "https://as2.hazel.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "gh5lmd7p",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "dio2ihuj",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "tstbsw4w",
+"egress_config": [],
+"id": "j1xtx2w0",
+"region": "ptu13f0a",
+"security_policy_name": "0ex9exe3",
+"sftp_config": [],
+"tags": {
+"partner": "hazel"
+},
+"tags_all": {},
+"url": "https://as2.hazel.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"juniper\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"update"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "rpffijqa",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4laq691i",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "28fr0zjt",
+"egress_config": [],
+"id": "cqquykcx",
+"region": "az08r9qz",
+"security_policy_name": "qr7ig4xe",
+"sftp_config": [],
+"tags": {
+"partner": "juniper"
+},
+"tags_all": {},
+"url": "https://as2.juniper.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "rpffijqa",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4laq691i",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "28fr0zjt",
+"egress_config": [],
+"id": "cqquykcx",
+"region": "az08r9qz",
+"security_policy_name": "qr7ig4xe",
+"sftp_config": [],
+"tags": {
+"partner": "juniper"
+},
+"tags_all": {},
+"url": "https://as2.juniper.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"linden\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "fa8y8uok",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4hp1zzff",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "vwhjlmdc",
+"egress_config": [],
+"id": "8da4bu59",
+"region": "vwujhjio",
+"security_policy_name": "2v1aucfn",
+"sftp_config": [],
+"tags": {
+"partner": "linden"
+},
+"tags_all": {},
+"url": "https://as2.linden.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "fa8y8uok",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4hp1zzff",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "vwhjlmdc",
+"egress_config": [],
+"id": "8da4bu59",
+"region": "vwujhjio",
+"security_policy_name": "2v1aucfn",
+"sftp_config": [],
+"tags": {
+"partner": "linden"
+},
+"tags_all": {},
+"url": "https://as2.linden.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_profile.ours[\"new\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "eokgbd9j",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000002"
+],
+"id": "0j72f1nb",
+"profile_id": "1aux0p62",
+"profile_type": "LOCAL",
+"region": "uuxi2b65",
+"tags_all": {}
+},
+"after": {
+"arn": "eokgbd9j",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000002"
+],
+"id": "0j72f1nb",
+"profile_id": "1aux0p62",
+"profile_type": "LOCAL",
+"region": "uuxi2b65",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.ours[\"old\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "asmspgig",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000001"
+],
+"id": "5cgdlz9h",
+"profile_id": "eyi3eymp",
+"profile_type": "LOCAL",
+"region": "zf9a935k",
+"tags_all": {}
+},
+"after": {
+"arn": "asmspgig",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000001"
+],
+"id": "5cgdlz9h",
+"profile_id": "eyi3eymp",
+"profile_type": "LOCAL",
+"region": "zf9a935k",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"alder\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "cz0tnozw",
+"as2_id": "ALDER",
+"certificate_ids": [
+"cert-00000000000000003"
+],
+"id": "kl9b2iml",
+"profile_id": "8xtn01xo",
+"profile_type": "PARTNER",
+"region": "bhlpto7x",
+"tags_all": {}
+},
+"after": {
+"arn": "cz0tnozw",
+"as2_id": "ALDER",
+"certificate_ids": [
+"cert-00000000000000003"
+],
+"id": "kl9b2iml",
+"profile_id": "8xtn01xo",
+"profile_type": "PARTNER",
+"region": "bhlpto7x",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"birch\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "jyelkw77",
+"as2_id": "BIRCH",
+"certificate_ids": [
+"cert-00000000000000005"
+],
+"id": "8hfd9pdj",
+"profile_id": "ibcywppp",
+"profile_type": "PARTNER",
+"region": "zzp5yggb",
+"tags_all": {}
+},
+"after": {
+"arn": "jyelkw77",
+"as2_id": "BIRCH",
+"certificate_ids": [
+"cert-00000000000000005"
+],
+"id": "8hfd9pdj",
+"profile_id": "ibcywppp",
+"profile_type": "PARTNER",
+"region": "zzp5yggb",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"cedar\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "h3728ng3",
+"as2_id": "CEDAR",
+"certificate_ids": [
+"cert-00000000000000006"
+],
+"id": "3wysyezp",
+"profile_id": "4e82wmdq",
+"profile_type": "PARTNER",
+"region": "u6o6gza3",
+"tags_all": {}
+},
+"after": {
+"arn": "h3728ng3",
+"as2_id": "CEDAR",
+"certificate_ids": [
+"cert-00000000000000006"
+],
+"id": "3wysyezp",
+"profile_id": "4e82wmdq",
+"profile_type": "PARTNER",
+"region": "u6o6gza3",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"dogwood\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "wmflvgcy",
+"as2_id": "DOGWOOD",
+"certificate_ids": [
+"cert-00000000000000007",
+"cert-00000000000000008"
+],
+"id": "dbyg8nxo",
+"profile_id": "e4nugd9v",
+"profile_type": "PARTNER",
+"region": "54msjwro",
+"tags_all": {}
+},
+"after": {
+"arn": "wmflvgcy",
+"as2_id": "DOGWOOD",
+"certificate_ids": [
+"cert-00000000000000007",
+"cert-00000000000000008"
+],
+"id": "dbyg8nxo",
+"profile_id": "e4nugd9v",
+"profile_type": "PARTNER",
+"region": "54msjwro",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"elm\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "29wzp26i",
+"as2_id": "ELM",
+"certificate_ids": [
+"cert-00000000000000009"
+],
+"id": "g3i1gspt",
+"profile_id": "2xopmvww",
+"profile_type": "PARTNER",
+"region": "3x3fwcea",
+"tags_all": {}
+},
+"after": {
+"arn": "29wzp26i",
+"as2_id": "ELM",
+"certificate_ids": [
+"cert-00000000000000009"
+],
+"id": "g3i1gspt",
+"profile_id": "2xopmvww",
+"profile_type": "PARTNER",
+"region": "3x3fwcea",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"fir\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "e6vyr4py",
+"as2_id": "FIR",
+"certificate_ids": [
+"cert-0000000000000000a"
+],
+"id": "zcm0cbq8",
+"profile_id": "oagdcu54",
+"profile_type": "PARTNER",
+"region": "pliog5np",
+"tags_all": {}
+},
+"after": {
+"arn": "e6vyr4py",
+"as2_id": "FIR",
+"certificate_ids": [
+"cert-0000000000000000a"
+],
+"id": "zcm0cbq8",
+"profile_id": "oagdcu54",
+"profile_type": "PARTNER",
+"region": "pliog5np",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"hazel\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "fxlpasng",
+"as2_id": "HAZEL",
+"certificate_ids": [
+"cert-0000000000000000c"
+],
+"id": "kim06miv",
+"profile_id": "dio2ihuj",
+"profile_type": "PARTNER",
+"region": "g2g8isqc",
+"tags_all": {}
+},
+"after": {
+"arn": "fxlpasng",
+"as2_id": "HAZEL",
+"certificate_ids": [
+"cert-0000000000000000c"
+],
+"id": "kim06miv",
+"profile_id": "dio2ihuj",
+"profile_type": "PARTNER",
+"region": "g2g8isqc",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"juniper\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "zazh0a0q",
+"as2_id": "JUNIPER",
+"certificate_ids": [
+"cert-0000000000000000d"
+],
+"id": "u2e4bogv",
+"profile_id": "4laq691i",
+"profile_type": "PARTNER",
+"region": "x4lnnmf9",
+"tags_all": {}
+},
+"after": {
+"arn": "zazh0a0q",
+"as2_id": "JUNIPER",
+"certificate_ids": [
+"cert-0000000000000000d"
+],
+"id": "u2e4bogv",
+"profile_id": "4laq691i",
+"profile_type": "PARTNER",
+"region": "x4lnnmf9",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"linden\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "yt74r378",
+"as2_id": "LINDEN",
+"certificate_ids": [
+"cert-0000000000000000e"
+],
+"id": "598jdjea",
+"profile_id": "4hp1zzff",
+"profile_type": "PARTNER",
+"region": "klg80o70",
+"tags_all": {}
+},
+"after": {
+"arn": "yt74r378",
+"as2_id": "LINDEN",
+"certificate_ids": [
+"cert-0000000000000000e"
+],
+"id": "598jdjea",
+"profile_id": "4hp1zzff",
+"profile_type": "PARTNER",
+"region": "klg80o70",
+"tags_all": {}
+}
+}
+}
+]
+},
+{
+"resource_changes": [
+{
+"address": "aws_transfer_connector.partner[\"alder\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "bklshenz",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "8xtn01xo",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "v2w654xh",
+"egress_config": [],
+"id": "kywy0i1p",
+"region": "c8l9aek7",
+"security_policy_name": "2rs1c6vb",
+"sftp_config": [],
+"tags": {
+"partner": "alder"
+},
+"tags_all": {},
+"url": "https://as2.alder.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "bklshenz",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "8xtn01xo",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "v2w654xh",
+"egress_config": [],
+"id": "kywy0i1p",
+"region": "c8l9aek7",
+"security_policy_name": "2rs1c6vb",
+"sftp_config": [],
+"tags": {
+"partner": "alder"
+},
+"tags_all": {},
+"url": "https://as2.alder.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"birch\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "trzptitr",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "ibcywppp",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "15ta3wf8",
+"egress_config": [],
+"id": "3p945rfu",
+"region": "7zhryzg3",
+"security_policy_name": "hhwq1q0o",
+"sftp_config": [],
+"tags": {
+"partner": "birch"
+},
+"tags_all": {},
+"url": "https://as2.birch.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "trzptitr",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "ibcywppp",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "15ta3wf8",
+"egress_config": [],
+"id": "3p945rfu",
+"region": "7zhryzg3",
+"security_policy_name": "hhwq1q0o",
+"sftp_config": [],
+"tags": {
+"partner": "birch"
+},
+"tags_all": {},
+"url": "https://as2.birch.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"cedar\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "38mygbed",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4e82wmdq",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "8n9g3ab0",
+"egress_config": [],
+"id": "6130dund",
+"region": "muv15tey",
+"security_policy_name": "xobzbnab",
+"sftp_config": [],
+"tags": {
+"partner": "cedar"
+},
+"tags_all": {},
+"url": "https://as2.cedar.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "38mygbed",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4e82wmdq",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "8n9g3ab0",
+"egress_config": [],
+"id": "6130dund",
+"region": "muv15tey",
+"security_policy_name": "xobzbnab",
+"sftp_config": [],
+"tags": {
+"partner": "cedar"
+},
+"tags_all": {},
+"url": "https://as2.cedar.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"dogwood\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "n21jc7b6",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "e4nugd9v",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "4hb16i8y",
+"egress_config": [],
+"id": "977a7gz7",
+"region": "ng1ew3e4",
+"security_policy_name": "hj3zyipo",
+"sftp_config": [],
+"tags": {
+"partner": "dogwood"
+},
+"tags_all": {},
+"url": "https://as2.dogwood.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "n21jc7b6",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "e4nugd9v",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "4hb16i8y",
+"egress_config": [],
+"id": "977a7gz7",
+"region": "ng1ew3e4",
+"security_policy_name": "hj3zyipo",
+"sftp_config": [],
+"tags": {
+"partner": "dogwood"
+},
+"tags_all": {},
+"url": "https://as2.dogwood.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"elm\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "cljsi7gv",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "2xopmvww",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "gzith1yu",
+"egress_config": [],
+"id": "pk0zrays",
+"region": "cmc8zhdv",
+"security_policy_name": "w0rcy62p",
+"sftp_config": [],
+"tags": {
+"partner": "elm"
+},
+"tags_all": {},
+"url": "https://as2.elm.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "cljsi7gv",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "2xopmvww",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "gzith1yu",
+"egress_config": [],
+"id": "pk0zrays",
+"region": "cmc8zhdv",
+"security_policy_name": "w0rcy62p",
+"sftp_config": [],
+"tags": {
+"partner": "elm"
+},
+"tags_all": {},
+"url": "https://as2.elm.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"fir\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"update"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "ykg2efiq",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "oagdcu54",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "vwj22in1",
+"egress_config": [],
+"id": "zhrqezis",
+"region": "5mor88iu",
+"security_policy_name": "bo7ck5hs",
+"sftp_config": [],
+"tags": {
+"partner": "fir"
+},
+"tags_all": {},
+"url": "https://as2.fir.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "ykg2efiq",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "oagdcu54",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "vwj22in1",
+"egress_config": [],
+"id": "zhrqezis",
+"region": "5mor88iu",
+"security_policy_name": "bo7ck5hs",
+"sftp_config": [],
+"tags": {
+"partner": "fir"
+},
+"tags_all": {},
+"url": "https://as2.fir.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"hazel\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "gh5lmd7p",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "dio2ihuj",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "tstbsw4w",
+"egress_config": [],
+"id": "j1xtx2w0",
+"region": "ptu13f0a",
+"security_policy_name": "0ex9exe3",
+"sftp_config": [],
+"tags": {
+"partner": "hazel"
+},
+"tags_all": {},
+"url": "https://as2.hazel.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "gh5lmd7p",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "dio2ihuj",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "tstbsw4w",
+"egress_config": [],
+"id": "j1xtx2w0",
+"region": "ptu13f0a",
+"security_policy_name": "0ex9exe3",
+"sftp_config": [],
+"tags": {
+"partner": "hazel"
+},
+"tags_all": {},
+"url": "https://as2.hazel.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"juniper\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "rpffijqa",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4laq691i",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "28fr0zjt",
+"egress_config": [],
+"id": "cqquykcx",
+"region": "az08r9qz",
+"security_policy_name": "qr7ig4xe",
+"sftp_config": [],
+"tags": {
+"partner": "juniper"
+},
+"tags_all": {},
+"url": "https://as2.juniper.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "rpffijqa",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4laq691i",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "28fr0zjt",
+"egress_config": [],
+"id": "cqquykcx",
+"region": "az08r9qz",
+"security_policy_name": "qr7ig4xe",
+"sftp_config": [],
+"tags": {
+"partner": "juniper"
+},
+"tags_all": {},
+"url": "https://as2.juniper.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"linden\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "fa8y8uok",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4hp1zzff",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "vwhjlmdc",
+"egress_config": [],
+"id": "8da4bu59",
+"region": "vwujhjio",
+"security_policy_name": "2v1aucfn",
+"sftp_config": [],
+"tags": {
+"partner": "linden"
+},
+"tags_all": {},
+"url": "https://as2.linden.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "fa8y8uok",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4hp1zzff",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "vwhjlmdc",
+"egress_config": [],
+"id": "8da4bu59",
+"region": "vwujhjio",
+"security_policy_name": "2v1aucfn",
+"sftp_config": [],
+"tags": {
+"partner": "linden"
+},
+"tags_all": {},
+"url": "https://as2.linden.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_profile.ours[\"new\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "eokgbd9j",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000002"
+],
+"id": "0j72f1nb",
+"profile_id": "1aux0p62",
+"profile_type": "LOCAL",
+"region": "uuxi2b65",
+"tags_all": {}
+},
+"after": {
+"arn": "eokgbd9j",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000002"
+],
+"id": "0j72f1nb",
+"profile_id": "1aux0p62",
+"profile_type": "LOCAL",
+"region": "uuxi2b65",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.ours[\"old\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "asmspgig",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000001"
+],
+"id": "5cgdlz9h",
+"profile_id": "eyi3eymp",
+"profile_type": "LOCAL",
+"region": "zf9a935k",
+"tags_all": {}
+},
+"after": {
+"arn": "asmspgig",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000001"
+],
+"id": "5cgdlz9h",
+"profile_id": "eyi3eymp",
+"profile_type": "LOCAL",
+"region": "zf9a935k",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"alder\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "cz0tnozw",
+"as2_id": "ALDER",
+"certificate_ids": [
+"cert-00000000000000003"
+],
+"id": "kl9b2iml",
+"profile_id": "8xtn01xo",
+"profile_type": "PARTNER",
+"region": "bhlpto7x",
+"tags_all": {}
+},
+"after": {
+"arn": "cz0tnozw",
+"as2_id": "ALDER",
+"certificate_ids": [
+"cert-00000000000000003"
+],
+"id": "kl9b2iml",
+"profile_id": "8xtn01xo",
+"profile_type": "PARTNER",
+"region": "bhlpto7x",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"birch\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "jyelkw77",
+"as2_id": "BIRCH",
+"certificate_ids": [
+"cert-00000000000000005"
+],
+"id": "8hfd9pdj",
+"profile_id": "ibcywppp",
+"profile_type": "PARTNER",
+"region": "zzp5yggb",
+"tags_all": {}
+},
+"after": {
+"arn": "jyelkw77",
+"as2_id": "BIRCH",
+"certificate_ids": [
+"cert-00000000000000005"
+],
+"id": "8hfd9pdj",
+"profile_id": "ibcywppp",
+"profile_type": "PARTNER",
+"region": "zzp5yggb",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"cedar\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "h3728ng3",
+"as2_id": "CEDAR",
+"certificate_ids": [
+"cert-00000000000000006"
+],
+"id": "3wysyezp",
+"profile_id": "4e82wmdq",
+"profile_type": "PARTNER",
+"region": "u6o6gza3",
+"tags_all": {}
+},
+"after": {
+"arn": "h3728ng3",
+"as2_id": "CEDAR",
+"certificate_ids": [
+"cert-00000000000000006"
+],
+"id": "3wysyezp",
+"profile_id": "4e82wmdq",
+"profile_type": "PARTNER",
+"region": "u6o6gza3",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"dogwood\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "wmflvgcy",
+"as2_id": "DOGWOOD",
+"certificate_ids": [
+"cert-00000000000000007",
+"cert-00000000000000008"
+],
+"id": "dbyg8nxo",
+"profile_id": "e4nugd9v",
+"profile_type": "PARTNER",
+"region": "54msjwro",
+"tags_all": {}
+},
+"after": {
+"arn": "wmflvgcy",
+"as2_id": "DOGWOOD",
+"certificate_ids": [
+"cert-00000000000000007",
+"cert-00000000000000008"
+],
+"id": "dbyg8nxo",
+"profile_id": "e4nugd9v",
+"profile_type": "PARTNER",
+"region": "54msjwro",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"elm\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "29wzp26i",
+"as2_id": "ELM",
+"certificate_ids": [
+"cert-00000000000000009"
+],
+"id": "g3i1gspt",
+"profile_id": "2xopmvww",
+"profile_type": "PARTNER",
+"region": "3x3fwcea",
+"tags_all": {}
+},
+"after": {
+"arn": "29wzp26i",
+"as2_id": "ELM",
+"certificate_ids": [
+"cert-00000000000000009"
+],
+"id": "g3i1gspt",
+"profile_id": "2xopmvww",
+"profile_type": "PARTNER",
+"region": "3x3fwcea",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"fir\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "e6vyr4py",
+"as2_id": "FIR",
+"certificate_ids": [
+"cert-0000000000000000a"
+],
+"id": "zcm0cbq8",
+"profile_id": "oagdcu54",
+"profile_type": "PARTNER",
+"region": "pliog5np",
+"tags_all": {}
+},
+"after": {
+"arn": "e6vyr4py",
+"as2_id": "FIR",
+"certificate_ids": [
+"cert-0000000000000000a"
+],
+"id": "zcm0cbq8",
+"profile_id": "oagdcu54",
+"profile_type": "PARTNER",
+"region": "pliog5np",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"hazel\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "fxlpasng",
+"as2_id": "HAZEL",
+"certificate_ids": [
+"cert-0000000000000000c"
+],
+"id": "kim06miv",
+"profile_id": "dio2ihuj",
+"profile_type": "PARTNER",
+"region": "g2g8isqc",
+"tags_all": {}
+},
+"after": {
+"arn": "fxlpasng",
+"as2_id": "HAZEL",
+"certificate_ids": [
+"cert-0000000000000000c"
+],
+"id": "kim06miv",
+"profile_id": "dio2ihuj",
+"profile_type": "PARTNER",
+"region": "g2g8isqc",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"juniper\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "zazh0a0q",
+"as2_id": "JUNIPER",
+"certificate_ids": [
+"cert-0000000000000000d"
+],
+"id": "u2e4bogv",
+"profile_id": "4laq691i",
+"profile_type": "PARTNER",
+"region": "x4lnnmf9",
+"tags_all": {}
+},
+"after": {
+"arn": "zazh0a0q",
+"as2_id": "JUNIPER",
+"certificate_ids": [
+"cert-0000000000000000d"
+],
+"id": "u2e4bogv",
+"profile_id": "4laq691i",
+"profile_type": "PARTNER",
+"region": "x4lnnmf9",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"linden\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "yt74r378",
+"as2_id": "LINDEN",
+"certificate_ids": [
+"cert-0000000000000000e"
+],
+"id": "598jdjea",
+"profile_id": "4hp1zzff",
+"profile_type": "PARTNER",
+"region": "klg80o70",
+"tags_all": {}
+},
+"after": {
+"arn": "yt74r378",
+"as2_id": "LINDEN",
+"certificate_ids": [
+"cert-0000000000000000e"
+],
+"id": "598jdjea",
+"profile_id": "4hp1zzff",
+"profile_type": "PARTNER",
+"region": "klg80o70",
+"tags_all": {}
+}
+}
+}
+]
+},
+{
+"resource_changes": [
+{
+"address": "aws_transfer_connector.partner[\"alder\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "bklshenz",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "8xtn01xo",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "v2w654xh",
+"egress_config": [],
+"id": "kywy0i1p",
+"region": "c8l9aek7",
+"security_policy_name": "2rs1c6vb",
+"sftp_config": [],
+"tags": {
+"partner": "alder"
+},
+"tags_all": {},
+"url": "https://as2.alder.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "bklshenz",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "8xtn01xo",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "v2w654xh",
+"egress_config": [],
+"id": "kywy0i1p",
+"region": "c8l9aek7",
+"security_policy_name": "2rs1c6vb",
+"sftp_config": [],
+"tags": {
+"partner": "alder"
+},
+"tags_all": {},
+"url": "https://as2.alder.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"birch\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "trzptitr",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "ibcywppp",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "15ta3wf8",
+"egress_config": [],
+"id": "3p945rfu",
+"region": "7zhryzg3",
+"security_policy_name": "hhwq1q0o",
+"sftp_config": [],
+"tags": {
+"partner": "birch"
+},
+"tags_all": {},
+"url": "https://as2.birch.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "trzptitr",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "ibcywppp",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "15ta3wf8",
+"egress_config": [],
+"id": "3p945rfu",
+"region": "7zhryzg3",
+"security_policy_name": "hhwq1q0o",
+"sftp_config": [],
+"tags": {
+"partner": "birch"
+},
+"tags_all": {},
+"url": "https://as2.birch.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"cedar\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "38mygbed",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4e82wmdq",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "8n9g3ab0",
+"egress_config": [],
+"id": "6130dund",
+"region": "muv15tey",
+"security_policy_name": "xobzbnab",
+"sftp_config": [],
+"tags": {
+"partner": "cedar"
+},
+"tags_all": {},
+"url": "https://as2.cedar.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "38mygbed",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4e82wmdq",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "8n9g3ab0",
+"egress_config": [],
+"id": "6130dund",
+"region": "muv15tey",
+"security_policy_name": "xobzbnab",
+"sftp_config": [],
+"tags": {
+"partner": "cedar"
+},
+"tags_all": {},
+"url": "https://as2.cedar.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"dogwood\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "n21jc7b6",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "e4nugd9v",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "4hb16i8y",
+"egress_config": [],
+"id": "977a7gz7",
+"region": "ng1ew3e4",
+"security_policy_name": "hj3zyipo",
+"sftp_config": [],
+"tags": {
+"partner": "dogwood"
+},
+"tags_all": {},
+"url": "https://as2.dogwood.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "n21jc7b6",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "e4nugd9v",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "4hb16i8y",
+"egress_config": [],
+"id": "977a7gz7",
+"region": "ng1ew3e4",
+"security_policy_name": "hj3zyipo",
+"sftp_config": [],
+"tags": {
+"partner": "dogwood"
+},
+"tags_all": {},
+"url": "https://as2.dogwood.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"elm\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "cljsi7gv",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "2xopmvww",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "gzith1yu",
+"egress_config": [],
+"id": "pk0zrays",
+"region": "cmc8zhdv",
+"security_policy_name": "w0rcy62p",
+"sftp_config": [],
+"tags": {
+"partner": "elm"
+},
+"tags_all": {},
+"url": "https://as2.elm.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "cljsi7gv",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "2xopmvww",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "gzith1yu",
+"egress_config": [],
+"id": "pk0zrays",
+"region": "cmc8zhdv",
+"security_policy_name": "w0rcy62p",
+"sftp_config": [],
+"tags": {
+"partner": "elm"
+},
+"tags_all": {},
+"url": "https://as2.elm.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"fir\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "ykg2efiq",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "oagdcu54",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "vwj22in1",
+"egress_config": [],
+"id": "zhrqezis",
+"region": "5mor88iu",
+"security_policy_name": "bo7ck5hs",
+"sftp_config": [],
+"tags": {
+"partner": "fir"
+},
+"tags_all": {},
+"url": "https://as2.fir.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "ykg2efiq",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "oagdcu54",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "vwj22in1",
+"egress_config": [],
+"id": "zhrqezis",
+"region": "5mor88iu",
+"security_policy_name": "bo7ck5hs",
+"sftp_config": [],
+"tags": {
+"partner": "fir"
+},
+"tags_all": {},
+"url": "https://as2.fir.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"hazel\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"update"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "gh5lmd7p",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "dio2ihuj",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "tstbsw4w",
+"egress_config": [],
+"id": "j1xtx2w0",
+"region": "ptu13f0a",
+"security_policy_name": "0ex9exe3",
+"sftp_config": [],
+"tags": {
+"partner": "hazel"
+},
+"tags_all": {},
+"url": "https://as2.hazel.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "gh5lmd7p",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "dio2ihuj",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "tstbsw4w",
+"egress_config": [],
+"id": "j1xtx2w0",
+"region": "ptu13f0a",
+"security_policy_name": "0ex9exe3",
+"sftp_config": [],
+"tags": {
+"partner": "hazel"
+},
+"tags_all": {},
+"url": "https://as2.hazel.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"juniper\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "rpffijqa",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4laq691i",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "28fr0zjt",
+"egress_config": [],
+"id": "cqquykcx",
+"region": "az08r9qz",
+"security_policy_name": "qr7ig4xe",
+"sftp_config": [],
+"tags": {
+"partner": "juniper"
+},
+"tags_all": {},
+"url": "https://as2.juniper.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "rpffijqa",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4laq691i",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "28fr0zjt",
+"egress_config": [],
+"id": "cqquykcx",
+"region": "az08r9qz",
+"security_policy_name": "qr7ig4xe",
+"sftp_config": [],
+"tags": {
+"partner": "juniper"
+},
+"tags_all": {},
+"url": "https://as2.juniper.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"linden\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "fa8y8uok",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4hp1zzff",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "vwhjlmdc",
+"egress_config": [],
+"id": "8da4bu59",
+"region": "vwujhjio",
+"security_policy_name": "2v1aucfn",
+"sftp_config": [],
+"tags": {
+"partner": "linden"
+},
+"tags_all": {},
+"url": "https://as2.linden.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "fa8y8uok",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4hp1zzff",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "vwhjlmdc",
+"egress_config": [],
+"id": "8da4bu59",
+"region": "vwujhjio",
+"security_policy_name": "2v1aucfn",
+"sftp_config": [],
+"tags": {
+"partner": "linden"
+},
+"tags_all": {},
+"url": "https://as2.linden.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_profile.ours[\"new\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "eokgbd9j",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000002"
+],
+"id": "0j72f1nb",
+"profile_id": "1aux0p62",
+"profile_type": "LOCAL",
+"region": "uuxi2b65",
+"tags_all": {}
+},
+"after": {
+"arn": "eokgbd9j",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000002"
+],
+"id": "0j72f1nb",
+"profile_id": "1aux0p62",
+"profile_type": "LOCAL",
+"region": "uuxi2b65",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.ours[\"old\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "asmspgig",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000001"
+],
+"id": "5cgdlz9h",
+"profile_id": "eyi3eymp",
+"profile_type": "LOCAL",
+"region": "zf9a935k",
+"tags_all": {}
+},
+"after": {
+"arn": "asmspgig",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000001"
+],
+"id": "5cgdlz9h",
+"profile_id": "eyi3eymp",
+"profile_type": "LOCAL",
+"region": "zf9a935k",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"alder\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "cz0tnozw",
+"as2_id": "ALDER",
+"certificate_ids": [
+"cert-00000000000000003"
+],
+"id": "kl9b2iml",
+"profile_id": "8xtn01xo",
+"profile_type": "PARTNER",
+"region": "bhlpto7x",
+"tags_all": {}
+},
+"after": {
+"arn": "cz0tnozw",
+"as2_id": "ALDER",
+"certificate_ids": [
+"cert-00000000000000003"
+],
+"id": "kl9b2iml",
+"profile_id": "8xtn01xo",
+"profile_type": "PARTNER",
+"region": "bhlpto7x",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"birch\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "jyelkw77",
+"as2_id": "BIRCH",
+"certificate_ids": [
+"cert-00000000000000005"
+],
+"id": "8hfd9pdj",
+"profile_id": "ibcywppp",
+"profile_type": "PARTNER",
+"region": "zzp5yggb",
+"tags_all": {}
+},
+"after": {
+"arn": "jyelkw77",
+"as2_id": "BIRCH",
+"certificate_ids": [
+"cert-00000000000000005"
+],
+"id": "8hfd9pdj",
+"profile_id": "ibcywppp",
+"profile_type": "PARTNER",
+"region": "zzp5yggb",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"cedar\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "h3728ng3",
+"as2_id": "CEDAR",
+"certificate_ids": [
+"cert-00000000000000006"
+],
+"id": "3wysyezp",
+"profile_id": "4e82wmdq",
+"profile_type": "PARTNER",
+"region": "u6o6gza3",
+"tags_all": {}
+},
+"after": {
+"arn": "h3728ng3",
+"as2_id": "CEDAR",
+"certificate_ids": [
+"cert-00000000000000006"
+],
+"id": "3wysyezp",
+"profile_id": "4e82wmdq",
+"profile_type": "PARTNER",
+"region": "u6o6gza3",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"dogwood\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "wmflvgcy",
+"as2_id": "DOGWOOD",
+"certificate_ids": [
+"cert-00000000000000007",
+"cert-00000000000000008"
+],
+"id": "dbyg8nxo",
+"profile_id": "e4nugd9v",
+"profile_type": "PARTNER",
+"region": "54msjwro",
+"tags_all": {}
+},
+"after": {
+"arn": "wmflvgcy",
+"as2_id": "DOGWOOD",
+"certificate_ids": [
+"cert-00000000000000007",
+"cert-00000000000000008"
+],
+"id": "dbyg8nxo",
+"profile_id": "e4nugd9v",
+"profile_type": "PARTNER",
+"region": "54msjwro",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"elm\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "29wzp26i",
+"as2_id": "ELM",
+"certificate_ids": [
+"cert-00000000000000009"
+],
+"id": "g3i1gspt",
+"profile_id": "2xopmvww",
+"profile_type": "PARTNER",
+"region": "3x3fwcea",
+"tags_all": {}
+},
+"after": {
+"arn": "29wzp26i",
+"as2_id": "ELM",
+"certificate_ids": [
+"cert-00000000000000009"
+],
+"id": "g3i1gspt",
+"profile_id": "2xopmvww",
+"profile_type": "PARTNER",
+"region": "3x3fwcea",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"fir\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "e6vyr4py",
+"as2_id": "FIR",
+"certificate_ids": [
+"cert-0000000000000000a"
+],
+"id": "zcm0cbq8",
+"profile_id": "oagdcu54",
+"profile_type": "PARTNER",
+"region": "pliog5np",
+"tags_all": {}
+},
+"after": {
+"arn": "e6vyr4py",
+"as2_id": "FIR",
+"certificate_ids": [
+"cert-0000000000000000a"
+],
+"id": "zcm0cbq8",
+"profile_id": "oagdcu54",
+"profile_type": "PARTNER",
+"region": "pliog5np",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"hazel\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "fxlpasng",
+"as2_id": "HAZEL",
+"certificate_ids": [
+"cert-0000000000000000c"
+],
+"id": "kim06miv",
+"profile_id": "dio2ihuj",
+"profile_type": "PARTNER",
+"region": "g2g8isqc",
+"tags_all": {}
+},
+"after": {
+"arn": "fxlpasng",
+"as2_id": "HAZEL",
+"certificate_ids": [
+"cert-0000000000000000c"
+],
+"id": "kim06miv",
+"profile_id": "dio2ihuj",
+"profile_type": "PARTNER",
+"region": "g2g8isqc",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"juniper\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "zazh0a0q",
+"as2_id": "JUNIPER",
+"certificate_ids": [
+"cert-0000000000000000d"
+],
+"id": "u2e4bogv",
+"profile_id": "4laq691i",
+"profile_type": "PARTNER",
+"region": "x4lnnmf9",
+"tags_all": {}
+},
+"after": {
+"arn": "zazh0a0q",
+"as2_id": "JUNIPER",
+"certificate_ids": [
+"cert-0000000000000000d"
+],
+"id": "u2e4bogv",
+"profile_id": "4laq691i",
+"profile_type": "PARTNER",
+"region": "x4lnnmf9",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"linden\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "yt74r378",
+"as2_id": "LINDEN",
+"certificate_ids": [
+"cert-0000000000000000e"
+],
+"id": "598jdjea",
+"profile_id": "4hp1zzff",
+"profile_type": "PARTNER",
+"region": "klg80o70",
+"tags_all": {}
+},
+"after": {
+"arn": "yt74r378",
+"as2_id": "LINDEN",
+"certificate_ids": [
+"cert-0000000000000000e"
+],
+"id": "598jdjea",
+"profile_id": "4hp1zzff",
+"profile_type": "PARTNER",
+"region": "klg80o70",
+"tags_all": {}
+}
+}
+}
+]
+},
+{
+"resource_changes": [
+{
+"address": "aws_transfer_connector.partner[\"alder\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "bklshenz",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "8xtn01xo",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "v2w654xh",
+"egress_config": [],
+"id": "kywy0i1p",
+"region": "c8l9aek7",
+"security_policy_name": "2rs1c6vb",
+"sftp_config": [],
+"tags": {
+"partner": "alder"
+},
+"tags_all": {},
+"url": "https://as2.alder.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "bklshenz",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "8xtn01xo",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "v2w654xh",
+"egress_config": [],
+"id": "kywy0i1p",
+"region": "c8l9aek7",
+"security_policy_name": "2rs1c6vb",
+"sftp_config": [],
+"tags": {
+"partner": "alder"
+},
+"tags_all": {},
+"url": "https://as2.alder.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"birch\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "trzptitr",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "ibcywppp",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "15ta3wf8",
+"egress_config": [],
+"id": "3p945rfu",
+"region": "7zhryzg3",
+"security_policy_name": "hhwq1q0o",
+"sftp_config": [],
+"tags": {
+"partner": "birch"
+},
+"tags_all": {},
+"url": "https://as2.birch.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "trzptitr",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "ibcywppp",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "15ta3wf8",
+"egress_config": [],
+"id": "3p945rfu",
+"region": "7zhryzg3",
+"security_policy_name": "hhwq1q0o",
+"sftp_config": [],
+"tags": {
+"partner": "birch"
+},
+"tags_all": {},
+"url": "https://as2.birch.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"cedar\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"update"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "38mygbed",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4e82wmdq",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "8n9g3ab0",
+"egress_config": [],
+"id": "6130dund",
+"region": "muv15tey",
+"security_policy_name": "xobzbnab",
+"sftp_config": [],
+"tags": {
+"partner": "cedar"
+},
+"tags_all": {},
+"url": "https://as2.cedar.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "38mygbed",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4e82wmdq",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "8n9g3ab0",
+"egress_config": [],
+"id": "6130dund",
+"region": "muv15tey",
+"security_policy_name": "xobzbnab",
+"sftp_config": [],
+"tags": {
+"partner": "cedar"
+},
+"tags_all": {},
+"url": "https://as2.cedar.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"dogwood\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "n21jc7b6",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "e4nugd9v",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "4hb16i8y",
+"egress_config": [],
+"id": "977a7gz7",
+"region": "ng1ew3e4",
+"security_policy_name": "hj3zyipo",
+"sftp_config": [],
+"tags": {
+"partner": "dogwood"
+},
+"tags_all": {},
+"url": "https://as2.dogwood.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "n21jc7b6",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "e4nugd9v",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "4hb16i8y",
+"egress_config": [],
+"id": "977a7gz7",
+"region": "ng1ew3e4",
+"security_policy_name": "hj3zyipo",
+"sftp_config": [],
+"tags": {
+"partner": "dogwood"
+},
+"tags_all": {},
+"url": "https://as2.dogwood.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"elm\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "cljsi7gv",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "2xopmvww",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "gzith1yu",
+"egress_config": [],
+"id": "pk0zrays",
+"region": "cmc8zhdv",
+"security_policy_name": "w0rcy62p",
+"sftp_config": [],
+"tags": {
+"partner": "elm"
+},
+"tags_all": {},
+"url": "https://as2.elm.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "cljsi7gv",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "2xopmvww",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "gzith1yu",
+"egress_config": [],
+"id": "pk0zrays",
+"region": "cmc8zhdv",
+"security_policy_name": "w0rcy62p",
+"sftp_config": [],
+"tags": {
+"partner": "elm"
+},
+"tags_all": {},
+"url": "https://as2.elm.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"fir\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "ykg2efiq",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "oagdcu54",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "vwj22in1",
+"egress_config": [],
+"id": "zhrqezis",
+"region": "5mor88iu",
+"security_policy_name": "bo7ck5hs",
+"sftp_config": [],
+"tags": {
+"partner": "fir"
+},
+"tags_all": {},
+"url": "https://as2.fir.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "ykg2efiq",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "oagdcu54",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "vwj22in1",
+"egress_config": [],
+"id": "zhrqezis",
+"region": "5mor88iu",
+"security_policy_name": "bo7ck5hs",
+"sftp_config": [],
+"tags": {
+"partner": "fir"
+},
+"tags_all": {},
+"url": "https://as2.fir.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"hazel\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "gh5lmd7p",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "dio2ihuj",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "tstbsw4w",
+"egress_config": [],
+"id": "j1xtx2w0",
+"region": "ptu13f0a",
+"security_policy_name": "0ex9exe3",
+"sftp_config": [],
+"tags": {
+"partner": "hazel"
+},
+"tags_all": {},
+"url": "https://as2.hazel.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "gh5lmd7p",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "dio2ihuj",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "tstbsw4w",
+"egress_config": [],
+"id": "j1xtx2w0",
+"region": "ptu13f0a",
+"security_policy_name": "0ex9exe3",
+"sftp_config": [],
+"tags": {
+"partner": "hazel"
+},
+"tags_all": {},
+"url": "https://as2.hazel.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"juniper\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "rpffijqa",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4laq691i",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "28fr0zjt",
+"egress_config": [],
+"id": "cqquykcx",
+"region": "az08r9qz",
+"security_policy_name": "qr7ig4xe",
+"sftp_config": [],
+"tags": {
+"partner": "juniper"
+},
+"tags_all": {},
+"url": "https://as2.juniper.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "rpffijqa",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4laq691i",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "28fr0zjt",
+"egress_config": [],
+"id": "cqquykcx",
+"region": "az08r9qz",
+"security_policy_name": "qr7ig4xe",
+"sftp_config": [],
+"tags": {
+"partner": "juniper"
+},
+"tags_all": {},
+"url": "https://as2.juniper.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"linden\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "fa8y8uok",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4hp1zzff",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "vwhjlmdc",
+"egress_config": [],
+"id": "8da4bu59",
+"region": "vwujhjio",
+"security_policy_name": "2v1aucfn",
+"sftp_config": [],
+"tags": {
+"partner": "linden"
+},
+"tags_all": {},
+"url": "https://as2.linden.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "fa8y8uok",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4hp1zzff",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "vwhjlmdc",
+"egress_config": [],
+"id": "8da4bu59",
+"region": "vwujhjio",
+"security_policy_name": "2v1aucfn",
+"sftp_config": [],
+"tags": {
+"partner": "linden"
+},
+"tags_all": {},
+"url": "https://as2.linden.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_profile.ours[\"new\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "eokgbd9j",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000002"
+],
+"id": "0j72f1nb",
+"profile_id": "1aux0p62",
+"profile_type": "LOCAL",
+"region": "uuxi2b65",
+"tags_all": {}
+},
+"after": {
+"arn": "eokgbd9j",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000002"
+],
+"id": "0j72f1nb",
+"profile_id": "1aux0p62",
+"profile_type": "LOCAL",
+"region": "uuxi2b65",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.ours[\"old\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "asmspgig",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000001"
+],
+"id": "5cgdlz9h",
+"profile_id": "eyi3eymp",
+"profile_type": "LOCAL",
+"region": "zf9a935k",
+"tags_all": {}
+},
+"after": {
+"arn": "asmspgig",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000001"
+],
+"id": "5cgdlz9h",
+"profile_id": "eyi3eymp",
+"profile_type": "LOCAL",
+"region": "zf9a935k",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"alder\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "cz0tnozw",
+"as2_id": "ALDER",
+"certificate_ids": [
+"cert-00000000000000003"
+],
+"id": "kl9b2iml",
+"profile_id": "8xtn01xo",
+"profile_type": "PARTNER",
+"region": "bhlpto7x",
+"tags_all": {}
+},
+"after": {
+"arn": "cz0tnozw",
+"as2_id": "ALDER",
+"certificate_ids": [
+"cert-00000000000000003"
+],
+"id": "kl9b2iml",
+"profile_id": "8xtn01xo",
+"profile_type": "PARTNER",
+"region": "bhlpto7x",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"birch\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "jyelkw77",
+"as2_id": "BIRCH",
+"certificate_ids": [
+"cert-00000000000000005"
+],
+"id": "8hfd9pdj",
+"profile_id": "ibcywppp",
+"profile_type": "PARTNER",
+"region": "zzp5yggb",
+"tags_all": {}
+},
+"after": {
+"arn": "jyelkw77",
+"as2_id": "BIRCH",
+"certificate_ids": [
+"cert-00000000000000005"
+],
+"id": "8hfd9pdj",
+"profile_id": "ibcywppp",
+"profile_type": "PARTNER",
+"region": "zzp5yggb",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"cedar\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "h3728ng3",
+"as2_id": "CEDAR",
+"certificate_ids": [
+"cert-00000000000000006"
+],
+"id": "3wysyezp",
+"profile_id": "4e82wmdq",
+"profile_type": "PARTNER",
+"region": "u6o6gza3",
+"tags_all": {}
+},
+"after": {
+"arn": "h3728ng3",
+"as2_id": "CEDAR",
+"certificate_ids": [
+"cert-00000000000000006"
+],
+"id": "3wysyezp",
+"profile_id": "4e82wmdq",
+"profile_type": "PARTNER",
+"region": "u6o6gza3",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"dogwood\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "wmflvgcy",
+"as2_id": "DOGWOOD",
+"certificate_ids": [
+"cert-00000000000000007",
+"cert-00000000000000008"
+],
+"id": "dbyg8nxo",
+"profile_id": "e4nugd9v",
+"profile_type": "PARTNER",
+"region": "54msjwro",
+"tags_all": {}
+},
+"after": {
+"arn": "wmflvgcy",
+"as2_id": "DOGWOOD",
+"certificate_ids": [
+"cert-00000000000000007",
+"cert-00000000000000008"
+],
+"id": "dbyg8nxo",
+"profile_id": "e4nugd9v",
+"profile_type": "PARTNER",
+"region": "54msjwro",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"elm\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "29wzp26i",
+"as2_id": "ELM",
+"certificate_ids": [
+"cert-00000000000000009"
+],
+"id": "g3i1gspt",
+"profile_id": "2xopmvww",
+"profile_type": "PARTNER",
+"region": "3x3fwcea",
+"tags_all": {}
+},
+"after": {
+"arn": "29wzp26i",
+"as2_id": "ELM",
+"certificate_ids": [
+"cert-00000000000000009"
+],
+"id": "g3i1gspt",
+"profile_id": "2xopmvww",
+"profile_type": "PARTNER",
+"region": "3x3fwcea",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"fir\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "e6vyr4py",
+"as2_id": "FIR",
+"certificate_ids": [
+"cert-0000000000000000a"
+],
+"id": "zcm0cbq8",
+"profile_id": "oagdcu54",
+"profile_type": "PARTNER",
+"region": "pliog5np",
+"tags_all": {}
+},
+"after": {
+"arn": "e6vyr4py",
+"as2_id": "FIR",
+"certificate_ids": [
+"cert-0000000000000000a"
+],
+"id": "zcm0cbq8",
+"profile_id": "oagdcu54",
+"profile_type": "PARTNER",
+"region": "pliog5np",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"hazel\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "fxlpasng",
+"as2_id": "HAZEL",
+"certificate_ids": [
+"cert-0000000000000000c"
+],
+"id": "kim06miv",
+"profile_id": "dio2ihuj",
+"profile_type": "PARTNER",
+"region": "g2g8isqc",
+"tags_all": {}
+},
+"after": {
+"arn": "fxlpasng",
+"as2_id": "HAZEL",
+"certificate_ids": [
+"cert-0000000000000000c"
+],
+"id": "kim06miv",
+"profile_id": "dio2ihuj",
+"profile_type": "PARTNER",
+"region": "g2g8isqc",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"juniper\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "zazh0a0q",
+"as2_id": "JUNIPER",
+"certificate_ids": [
+"cert-0000000000000000d"
+],
+"id": "u2e4bogv",
+"profile_id": "4laq691i",
+"profile_type": "PARTNER",
+"region": "x4lnnmf9",
+"tags_all": {}
+},
+"after": {
+"arn": "zazh0a0q",
+"as2_id": "JUNIPER",
+"certificate_ids": [
+"cert-0000000000000000d"
+],
+"id": "u2e4bogv",
+"profile_id": "4laq691i",
+"profile_type": "PARTNER",
+"region": "x4lnnmf9",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"linden\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "yt74r378",
+"as2_id": "LINDEN",
+"certificate_ids": [
+"cert-0000000000000000e"
+],
+"id": "598jdjea",
+"profile_id": "4hp1zzff",
+"profile_type": "PARTNER",
+"region": "klg80o70",
+"tags_all": {}
+},
+"after": {
+"arn": "yt74r378",
+"as2_id": "LINDEN",
+"certificate_ids": [
+"cert-0000000000000000e"
+],
+"id": "598jdjea",
+"profile_id": "4hp1zzff",
+"profile_type": "PARTNER",
+"region": "klg80o70",
+"tags_all": {}
+}
+}
+}
+]
+},
+{
+"resource_changes": [
+{
+"address": "aws_transfer_connector.partner[\"alder\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "bklshenz",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "8xtn01xo",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "v2w654xh",
+"egress_config": [],
+"id": "kywy0i1p",
+"region": "c8l9aek7",
+"security_policy_name": "2rs1c6vb",
+"sftp_config": [],
+"tags": {
+"partner": "alder"
+},
+"tags_all": {},
+"url": "https://as2.alder.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "bklshenz",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "8xtn01xo",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "v2w654xh",
+"egress_config": [],
+"id": "kywy0i1p",
+"region": "c8l9aek7",
+"security_policy_name": "2rs1c6vb",
+"sftp_config": [],
+"tags": {
+"partner": "alder"
+},
+"tags_all": {},
+"url": "https://as2.alder.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"birch\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "trzptitr",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "ibcywppp",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "15ta3wf8",
+"egress_config": [],
+"id": "3p945rfu",
+"region": "7zhryzg3",
+"security_policy_name": "hhwq1q0o",
+"sftp_config": [],
+"tags": {
+"partner": "birch"
+},
+"tags_all": {},
+"url": "https://as2.birch.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "trzptitr",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "ibcywppp",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "15ta3wf8",
+"egress_config": [],
+"id": "3p945rfu",
+"region": "7zhryzg3",
+"security_policy_name": "hhwq1q0o",
+"sftp_config": [],
+"tags": {
+"partner": "birch"
+},
+"tags_all": {},
+"url": "https://as2.birch.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"cedar\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "38mygbed",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4e82wmdq",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "8n9g3ab0",
+"egress_config": [],
+"id": "6130dund",
+"region": "muv15tey",
+"security_policy_name": "xobzbnab",
+"sftp_config": [],
+"tags": {
+"partner": "cedar"
+},
+"tags_all": {},
+"url": "https://as2.cedar.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "38mygbed",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4e82wmdq",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "8n9g3ab0",
+"egress_config": [],
+"id": "6130dund",
+"region": "muv15tey",
+"security_policy_name": "xobzbnab",
+"sftp_config": [],
+"tags": {
+"partner": "cedar"
+},
+"tags_all": {},
+"url": "https://as2.cedar.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"dogwood\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "n21jc7b6",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "e4nugd9v",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "4hb16i8y",
+"egress_config": [],
+"id": "977a7gz7",
+"region": "ng1ew3e4",
+"security_policy_name": "hj3zyipo",
+"sftp_config": [],
+"tags": {
+"partner": "dogwood"
+},
+"tags_all": {},
+"url": "https://as2.dogwood.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "n21jc7b6",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "e4nugd9v",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "4hb16i8y",
+"egress_config": [],
+"id": "977a7gz7",
+"region": "ng1ew3e4",
+"security_policy_name": "hj3zyipo",
+"sftp_config": [],
+"tags": {
+"partner": "dogwood"
+},
+"tags_all": {},
+"url": "https://as2.dogwood.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"elm\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "cljsi7gv",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "2xopmvww",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "gzith1yu",
+"egress_config": [],
+"id": "pk0zrays",
+"region": "cmc8zhdv",
+"security_policy_name": "w0rcy62p",
+"sftp_config": [],
+"tags": {
+"partner": "elm"
+},
+"tags_all": {},
+"url": "https://as2.elm.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "cljsi7gv",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "2xopmvww",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "gzith1yu",
+"egress_config": [],
+"id": "pk0zrays",
+"region": "cmc8zhdv",
+"security_policy_name": "w0rcy62p",
+"sftp_config": [],
+"tags": {
+"partner": "elm"
+},
+"tags_all": {},
+"url": "https://as2.elm.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"fir\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "ykg2efiq",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "oagdcu54",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "vwj22in1",
+"egress_config": [],
+"id": "zhrqezis",
+"region": "5mor88iu",
+"security_policy_name": "bo7ck5hs",
+"sftp_config": [],
+"tags": {
+"partner": "fir"
+},
+"tags_all": {},
+"url": "https://as2.fir.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "ykg2efiq",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "oagdcu54",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "vwj22in1",
+"egress_config": [],
+"id": "zhrqezis",
+"region": "5mor88iu",
+"security_policy_name": "bo7ck5hs",
+"sftp_config": [],
+"tags": {
+"partner": "fir"
+},
+"tags_all": {},
+"url": "https://as2.fir.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"hazel\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "gh5lmd7p",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "dio2ihuj",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "tstbsw4w",
+"egress_config": [],
+"id": "j1xtx2w0",
+"region": "ptu13f0a",
+"security_policy_name": "0ex9exe3",
+"sftp_config": [],
+"tags": {
+"partner": "hazel"
+},
+"tags_all": {},
+"url": "https://as2.hazel.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "gh5lmd7p",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "dio2ihuj",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "tstbsw4w",
+"egress_config": [],
+"id": "j1xtx2w0",
+"region": "ptu13f0a",
+"security_policy_name": "0ex9exe3",
+"sftp_config": [],
+"tags": {
+"partner": "hazel"
+},
+"tags_all": {},
+"url": "https://as2.hazel.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"juniper\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "rpffijqa",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4laq691i",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "28fr0zjt",
+"egress_config": [],
+"id": "cqquykcx",
+"region": "az08r9qz",
+"security_policy_name": "qr7ig4xe",
+"sftp_config": [],
+"tags": {
+"partner": "juniper"
+},
+"tags_all": {},
+"url": "https://as2.juniper.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "rpffijqa",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4laq691i",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "28fr0zjt",
+"egress_config": [],
+"id": "cqquykcx",
+"region": "az08r9qz",
+"security_policy_name": "qr7ig4xe",
+"sftp_config": [],
+"tags": {
+"partner": "juniper"
+},
+"tags_all": {},
+"url": "https://as2.juniper.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"linden\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"update"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "fa8y8uok",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4hp1zzff",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "vwhjlmdc",
+"egress_config": [],
+"id": "8da4bu59",
+"region": "vwujhjio",
+"security_policy_name": "2v1aucfn",
+"sftp_config": [],
+"tags": {
+"partner": "linden"
+},
+"tags_all": {},
+"url": "https://as2.linden.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "fa8y8uok",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4hp1zzff",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "vwhjlmdc",
+"egress_config": [],
+"id": "8da4bu59",
+"region": "vwujhjio",
+"security_policy_name": "2v1aucfn",
+"sftp_config": [],
+"tags": {
+"partner": "linden"
+},
+"tags_all": {},
+"url": "https://as2.linden.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_profile.ours[\"new\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "eokgbd9j",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000002"
+],
+"id": "0j72f1nb",
+"profile_id": "1aux0p62",
+"profile_type": "LOCAL",
+"region": "uuxi2b65",
+"tags_all": {}
+},
+"after": {
+"arn": "eokgbd9j",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000002"
+],
+"id": "0j72f1nb",
+"profile_id": "1aux0p62",
+"profile_type": "LOCAL",
+"region": "uuxi2b65",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.ours[\"old\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "asmspgig",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000001"
+],
+"id": "5cgdlz9h",
+"profile_id": "eyi3eymp",
+"profile_type": "LOCAL",
+"region": "zf9a935k",
+"tags_all": {}
+},
+"after": {
+"arn": "asmspgig",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000001"
+],
+"id": "5cgdlz9h",
+"profile_id": "eyi3eymp",
+"profile_type": "LOCAL",
+"region": "zf9a935k",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"alder\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "cz0tnozw",
+"as2_id": "ALDER",
+"certificate_ids": [
+"cert-00000000000000003"
+],
+"id": "kl9b2iml",
+"profile_id": "8xtn01xo",
+"profile_type": "PARTNER",
+"region": "bhlpto7x",
+"tags_all": {}
+},
+"after": {
+"arn": "cz0tnozw",
+"as2_id": "ALDER",
+"certificate_ids": [
+"cert-00000000000000003"
+],
+"id": "kl9b2iml",
+"profile_id": "8xtn01xo",
+"profile_type": "PARTNER",
+"region": "bhlpto7x",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"birch\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "jyelkw77",
+"as2_id": "BIRCH",
+"certificate_ids": [
+"cert-00000000000000005"
+],
+"id": "8hfd9pdj",
+"profile_id": "ibcywppp",
+"profile_type": "PARTNER",
+"region": "zzp5yggb",
+"tags_all": {}
+},
+"after": {
+"arn": "jyelkw77",
+"as2_id": "BIRCH",
+"certificate_ids": [
+"cert-00000000000000005"
+],
+"id": "8hfd9pdj",
+"profile_id": "ibcywppp",
+"profile_type": "PARTNER",
+"region": "zzp5yggb",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"cedar\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "h3728ng3",
+"as2_id": "CEDAR",
+"certificate_ids": [
+"cert-00000000000000006"
+],
+"id": "3wysyezp",
+"profile_id": "4e82wmdq",
+"profile_type": "PARTNER",
+"region": "u6o6gza3",
+"tags_all": {}
+},
+"after": {
+"arn": "h3728ng3",
+"as2_id": "CEDAR",
+"certificate_ids": [
+"cert-00000000000000006"
+],
+"id": "3wysyezp",
+"profile_id": "4e82wmdq",
+"profile_type": "PARTNER",
+"region": "u6o6gza3",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"dogwood\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "wmflvgcy",
+"as2_id": "DOGWOOD",
+"certificate_ids": [
+"cert-00000000000000007",
+"cert-00000000000000008"
+],
+"id": "dbyg8nxo",
+"profile_id": "e4nugd9v",
+"profile_type": "PARTNER",
+"region": "54msjwro",
+"tags_all": {}
+},
+"after": {
+"arn": "wmflvgcy",
+"as2_id": "DOGWOOD",
+"certificate_ids": [
+"cert-00000000000000007",
+"cert-00000000000000008"
+],
+"id": "dbyg8nxo",
+"profile_id": "e4nugd9v",
+"profile_type": "PARTNER",
+"region": "54msjwro",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"elm\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "29wzp26i",
+"as2_id": "ELM",
+"certificate_ids": [
+"cert-00000000000000009"
+],
+"id": "g3i1gspt",
+"profile_id": "2xopmvww",
+"profile_type": "PARTNER",
+"region": "3x3fwcea",
+"tags_all": {}
+},
+"after": {
+"arn": "29wzp26i",
+"as2_id": "ELM",
+"certificate_ids": [
+"cert-00000000000000009"
+],
+"id": "g3i1gspt",
+"profile_id": "2xopmvww",
+"profile_type": "PARTNER",
+"region": "3x3fwcea",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"fir\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "e6vyr4py",
+"as2_id": "FIR",
+"certificate_ids": [
+"cert-0000000000000000a"
+],
+"id": "zcm0cbq8",
+"profile_id": "oagdcu54",
+"profile_type": "PARTNER",
+"region": "pliog5np",
+"tags_all": {}
+},
+"after": {
+"arn": "e6vyr4py",
+"as2_id": "FIR",
+"certificate_ids": [
+"cert-0000000000000000a"
+],
+"id": "zcm0cbq8",
+"profile_id": "oagdcu54",
+"profile_type": "PARTNER",
+"region": "pliog5np",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"hazel\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "fxlpasng",
+"as2_id": "HAZEL",
+"certificate_ids": [
+"cert-0000000000000000c"
+],
+"id": "kim06miv",
+"profile_id": "dio2ihuj",
+"profile_type": "PARTNER",
+"region": "g2g8isqc",
+"tags_all": {}
+},
+"after": {
+"arn": "fxlpasng",
+"as2_id": "HAZEL",
+"certificate_ids": [
+"cert-0000000000000000c"
+],
+"id": "kim06miv",
+"profile_id": "dio2ihuj",
+"profile_type": "PARTNER",
+"region": "g2g8isqc",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"juniper\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "zazh0a0q",
+"as2_id": "JUNIPER",
+"certificate_ids": [
+"cert-0000000000000000d"
+],
+"id": "u2e4bogv",
+"profile_id": "4laq691i",
+"profile_type": "PARTNER",
+"region": "x4lnnmf9",
+"tags_all": {}
+},
+"after": {
+"arn": "zazh0a0q",
+"as2_id": "JUNIPER",
+"certificate_ids": [
+"cert-0000000000000000d"
+],
+"id": "u2e4bogv",
+"profile_id": "4laq691i",
+"profile_type": "PARTNER",
+"region": "x4lnnmf9",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"linden\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "yt74r378",
+"as2_id": "LINDEN",
+"certificate_ids": [
+"cert-0000000000000000e"
+],
+"id": "598jdjea",
+"profile_id": "4hp1zzff",
+"profile_type": "PARTNER",
+"region": "klg80o70",
+"tags_all": {}
+},
+"after": {
+"arn": "yt74r378",
+"as2_id": "LINDEN",
+"certificate_ids": [
+"cert-0000000000000000e"
+],
+"id": "598jdjea",
+"profile_id": "4hp1zzff",
+"profile_type": "PARTNER",
+"region": "klg80o70",
+"tags_all": {}
+}
+}
+}
+]
+},
+{
+"resource_changes": [
+{
+"address": "aws_transfer_connector.partner[\"alder\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "bklshenz",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "8xtn01xo",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "v2w654xh",
+"egress_config": [],
+"id": "kywy0i1p",
+"region": "c8l9aek7",
+"security_policy_name": "2rs1c6vb",
+"sftp_config": [],
+"tags": {
+"partner": "alder"
+},
+"tags_all": {},
+"url": "https://as2.alder.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "bklshenz",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "8xtn01xo",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "v2w654xh",
+"egress_config": [],
+"id": "kywy0i1p",
+"region": "c8l9aek7",
+"security_policy_name": "2rs1c6vb",
+"sftp_config": [],
+"tags": {
+"partner": "alder"
+},
+"tags_all": {},
+"url": "https://as2.alder.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"birch\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"update"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "trzptitr",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "eyi3eymp",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "ibcywppp",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "15ta3wf8",
+"egress_config": [],
+"id": "3p945rfu",
+"region": "7zhryzg3",
+"security_policy_name": "hhwq1q0o",
+"sftp_config": [],
+"tags": {
+"partner": "birch"
+},
+"tags_all": {},
+"url": "https://as2.birch.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "trzptitr",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "ibcywppp",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "15ta3wf8",
+"egress_config": [],
+"id": "3p945rfu",
+"region": "7zhryzg3",
+"security_policy_name": "hhwq1q0o",
+"sftp_config": [],
+"tags": {
+"partner": "birch"
+},
+"tags_all": {},
+"url": "https://as2.birch.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"cedar\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "38mygbed",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4e82wmdq",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "8n9g3ab0",
+"egress_config": [],
+"id": "6130dund",
+"region": "muv15tey",
+"security_policy_name": "xobzbnab",
+"sftp_config": [],
+"tags": {
+"partner": "cedar"
+},
+"tags_all": {},
+"url": "https://as2.cedar.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "38mygbed",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4e82wmdq",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "8n9g3ab0",
+"egress_config": [],
+"id": "6130dund",
+"region": "muv15tey",
+"security_policy_name": "xobzbnab",
+"sftp_config": [],
+"tags": {
+"partner": "cedar"
+},
+"tags_all": {},
+"url": "https://as2.cedar.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"dogwood\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "n21jc7b6",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "e4nugd9v",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "4hb16i8y",
+"egress_config": [],
+"id": "977a7gz7",
+"region": "ng1ew3e4",
+"security_policy_name": "hj3zyipo",
+"sftp_config": [],
+"tags": {
+"partner": "dogwood"
+},
+"tags_all": {},
+"url": "https://as2.dogwood.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "n21jc7b6",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "e4nugd9v",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "4hb16i8y",
+"egress_config": [],
+"id": "977a7gz7",
+"region": "ng1ew3e4",
+"security_policy_name": "hj3zyipo",
+"sftp_config": [],
+"tags": {
+"partner": "dogwood"
+},
+"tags_all": {},
+"url": "https://as2.dogwood.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"elm\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "cljsi7gv",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "2xopmvww",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "gzith1yu",
+"egress_config": [],
+"id": "pk0zrays",
+"region": "cmc8zhdv",
+"security_policy_name": "w0rcy62p",
+"sftp_config": [],
+"tags": {
+"partner": "elm"
+},
+"tags_all": {},
+"url": "https://as2.elm.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "cljsi7gv",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "2xopmvww",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "gzith1yu",
+"egress_config": [],
+"id": "pk0zrays",
+"region": "cmc8zhdv",
+"security_policy_name": "w0rcy62p",
+"sftp_config": [],
+"tags": {
+"partner": "elm"
+},
+"tags_all": {},
+"url": "https://as2.elm.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"fir\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "ykg2efiq",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "oagdcu54",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "vwj22in1",
+"egress_config": [],
+"id": "zhrqezis",
+"region": "5mor88iu",
+"security_policy_name": "bo7ck5hs",
+"sftp_config": [],
+"tags": {
+"partner": "fir"
+},
+"tags_all": {},
+"url": "https://as2.fir.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "ykg2efiq",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "oagdcu54",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "vwj22in1",
+"egress_config": [],
+"id": "zhrqezis",
+"region": "5mor88iu",
+"security_policy_name": "bo7ck5hs",
+"sftp_config": [],
+"tags": {
+"partner": "fir"
+},
+"tags_all": {},
+"url": "https://as2.fir.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"hazel\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "gh5lmd7p",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "dio2ihuj",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "tstbsw4w",
+"egress_config": [],
+"id": "j1xtx2w0",
+"region": "ptu13f0a",
+"security_policy_name": "0ex9exe3",
+"sftp_config": [],
+"tags": {
+"partner": "hazel"
+},
+"tags_all": {},
+"url": "https://as2.hazel.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "gh5lmd7p",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "dio2ihuj",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "tstbsw4w",
+"egress_config": [],
+"id": "j1xtx2w0",
+"region": "ptu13f0a",
+"security_policy_name": "0ex9exe3",
+"sftp_config": [],
+"tags": {
+"partner": "hazel"
+},
+"tags_all": {},
+"url": "https://as2.hazel.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"juniper\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "rpffijqa",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4laq691i",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "28fr0zjt",
+"egress_config": [],
+"id": "cqquykcx",
+"region": "az08r9qz",
+"security_policy_name": "qr7ig4xe",
+"sftp_config": [],
+"tags": {
+"partner": "juniper"
+},
+"tags_all": {},
+"url": "https://as2.juniper.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "rpffijqa",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4laq691i",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "28fr0zjt",
+"egress_config": [],
+"id": "cqquykcx",
+"region": "az08r9qz",
+"security_policy_name": "qr7ig4xe",
+"sftp_config": [],
+"tags": {
+"partner": "juniper"
+},
+"tags_all": {},
+"url": "https://as2.juniper.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_connector.partner[\"linden\"]",
+"type": "aws_transfer_connector",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "fa8y8uok",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4hp1zzff",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "vwhjlmdc",
+"egress_config": [],
+"id": "8da4bu59",
+"region": "vwujhjio",
+"security_policy_name": "2v1aucfn",
+"sftp_config": [],
+"tags": {
+"partner": "linden"
+},
+"tags_all": {},
+"url": "https://as2.linden.example/inbox"
+},
+"after": {
+"access_role": "arn:aws:iam::000000000000:role/example-report-transfer",
+"arn": "fa8y8uok",
+"as2_config": [
+{
+"compression": "DISABLED",
+"encryption_algorithm": "AES256_CBC",
+"local_profile_id": "1aux0p62",
+"mdn_response": "SYNC",
+"mdn_signing_algorithm": "DEFAULT",
+"partner_profile_id": "4hp1zzff",
+"signing_algorithm": "SHA256"
+}
+],
+"connector_id": "vwhjlmdc",
+"egress_config": [],
+"id": "8da4bu59",
+"region": "vwujhjio",
+"security_policy_name": "2v1aucfn",
+"sftp_config": [],
+"tags": {
+"partner": "linden"
+},
+"tags_all": {},
+"url": "https://as2.linden.example/inbox"
+}
+}
+},
+{
+"address": "aws_transfer_profile.ours[\"new\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "eokgbd9j",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000002"
+],
+"id": "0j72f1nb",
+"profile_id": "1aux0p62",
+"profile_type": "LOCAL",
+"region": "uuxi2b65",
+"tags_all": {}
+},
+"after": {
+"arn": "eokgbd9j",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000002"
+],
+"id": "0j72f1nb",
+"profile_id": "1aux0p62",
+"profile_type": "LOCAL",
+"region": "uuxi2b65",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.ours[\"old\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "asmspgig",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000001"
+],
+"id": "5cgdlz9h",
+"profile_id": "eyi3eymp",
+"profile_type": "LOCAL",
+"region": "zf9a935k",
+"tags_all": {}
+},
+"after": {
+"arn": "asmspgig",
+"as2_id": "EXAMPLE-PHARMACY-GROUP",
+"certificate_ids": [
+"cert-00000000000000001"
+],
+"id": "5cgdlz9h",
+"profile_id": "eyi3eymp",
+"profile_type": "LOCAL",
+"region": "zf9a935k",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"alder\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "cz0tnozw",
+"as2_id": "ALDER",
+"certificate_ids": [
+"cert-00000000000000003"
+],
+"id": "kl9b2iml",
+"profile_id": "8xtn01xo",
+"profile_type": "PARTNER",
+"region": "bhlpto7x",
+"tags_all": {}
+},
+"after": {
+"arn": "cz0tnozw",
+"as2_id": "ALDER",
+"certificate_ids": [
+"cert-00000000000000003"
+],
+"id": "kl9b2iml",
+"profile_id": "8xtn01xo",
+"profile_type": "PARTNER",
+"region": "bhlpto7x",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"birch\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "jyelkw77",
+"as2_id": "BIRCH",
+"certificate_ids": [
+"cert-00000000000000005"
+],
+"id": "8hfd9pdj",
+"profile_id": "ibcywppp",
+"profile_type": "PARTNER",
+"region": "zzp5yggb",
+"tags_all": {}
+},
+"after": {
+"arn": "jyelkw77",
+"as2_id": "BIRCH",
+"certificate_ids": [
+"cert-00000000000000005"
+],
+"id": "8hfd9pdj",
+"profile_id": "ibcywppp",
+"profile_type": "PARTNER",
+"region": "zzp5yggb",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"cedar\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "h3728ng3",
+"as2_id": "CEDAR",
+"certificate_ids": [
+"cert-00000000000000006"
+],
+"id": "3wysyezp",
+"profile_id": "4e82wmdq",
+"profile_type": "PARTNER",
+"region": "u6o6gza3",
+"tags_all": {}
+},
+"after": {
+"arn": "h3728ng3",
+"as2_id": "CEDAR",
+"certificate_ids": [
+"cert-00000000000000006"
+],
+"id": "3wysyezp",
+"profile_id": "4e82wmdq",
+"profile_type": "PARTNER",
+"region": "u6o6gza3",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"dogwood\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "wmflvgcy",
+"as2_id": "DOGWOOD",
+"certificate_ids": [
+"cert-00000000000000007",
+"cert-00000000000000008"
+],
+"id": "dbyg8nxo",
+"profile_id": "e4nugd9v",
+"profile_type": "PARTNER",
+"region": "54msjwro",
+"tags_all": {}
+},
+"after": {
+"arn": "wmflvgcy",
+"as2_id": "DOGWOOD",
+"certificate_ids": [
+"cert-00000000000000007",
+"cert-00000000000000008"
+],
+"id": "dbyg8nxo",
+"profile_id": "e4nugd9v",
+"profile_type": "PARTNER",
+"region": "54msjwro",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"elm\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "29wzp26i",
+"as2_id": "ELM",
+"certificate_ids": [
+"cert-00000000000000009"
+],
+"id": "g3i1gspt",
+"profile_id": "2xopmvww",
+"profile_type": "PARTNER",
+"region": "3x3fwcea",
+"tags_all": {}
+},
+"after": {
+"arn": "29wzp26i",
+"as2_id": "ELM",
+"certificate_ids": [
+"cert-00000000000000009"
+],
+"id": "g3i1gspt",
+"profile_id": "2xopmvww",
+"profile_type": "PARTNER",
+"region": "3x3fwcea",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"fir\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "e6vyr4py",
+"as2_id": "FIR",
+"certificate_ids": [
+"cert-0000000000000000a"
+],
+"id": "zcm0cbq8",
+"profile_id": "oagdcu54",
+"profile_type": "PARTNER",
+"region": "pliog5np",
+"tags_all": {}
+},
+"after": {
+"arn": "e6vyr4py",
+"as2_id": "FIR",
+"certificate_ids": [
+"cert-0000000000000000a"
+],
+"id": "zcm0cbq8",
+"profile_id": "oagdcu54",
+"profile_type": "PARTNER",
+"region": "pliog5np",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"hazel\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "fxlpasng",
+"as2_id": "HAZEL",
+"certificate_ids": [
+"cert-0000000000000000c"
+],
+"id": "kim06miv",
+"profile_id": "dio2ihuj",
+"profile_type": "PARTNER",
+"region": "g2g8isqc",
+"tags_all": {}
+},
+"after": {
+"arn": "fxlpasng",
+"as2_id": "HAZEL",
+"certificate_ids": [
+"cert-0000000000000000c"
+],
+"id": "kim06miv",
+"profile_id": "dio2ihuj",
+"profile_type": "PARTNER",
+"region": "g2g8isqc",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"juniper\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "zazh0a0q",
+"as2_id": "JUNIPER",
+"certificate_ids": [
+"cert-0000000000000000d"
+],
+"id": "u2e4bogv",
+"profile_id": "4laq691i",
+"profile_type": "PARTNER",
+"region": "x4lnnmf9",
+"tags_all": {}
+},
+"after": {
+"arn": "zazh0a0q",
+"as2_id": "JUNIPER",
+"certificate_ids": [
+"cert-0000000000000000d"
+],
+"id": "u2e4bogv",
+"profile_id": "4laq691i",
+"profile_type": "PARTNER",
+"region": "x4lnnmf9",
+"tags_all": {}
+}
+}
+},
+{
+"address": "aws_transfer_profile.partner[\"linden\"]",
+"type": "aws_transfer_profile",
+"change": {
+"actions": [
+"no-op"
+],
+"before": {
+"arn": "yt74r378",
+"as2_id": "LINDEN",
+"certificate_ids": [
+"cert-0000000000000000e"
+],
+"id": "598jdjea",
+"profile_id": "4hp1zzff",
+"profile_type": "PARTNER",
+"region": "klg80o70",
+"tags_all": {}
+},
+"after": {
+"arn": "yt74r378",
+"as2_id": "LINDEN",
+"certificate_ids": [
+"cert-0000000000000000e"
+],
+"id": "598jdjea",
+"profile_id": "4hp1zzff",
+"profile_type": "PARTNER",
+"region": "klg80o70",
+"tags_all": {}
+}
+}
+}
+]
+}
+]
+}
+}

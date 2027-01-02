@@ -1,0 +1,155 @@
+[
+ {
+  "ConnectorId": "c-00000000000000001",
+  "Url": "https://as2.alder.example/inbox",
+  "As2Config": {
+   "LocalProfileId": "p-00000000000000001",
+   "PartnerProfileId": "p-0000000000000000b",
+   "SigningAlgorithm": "SHA256",
+   "EncryptionAlgorithm": "AES256_CBC",
+   "MdnResponse": "SYNC"
+  },
+  "Tags": [
+   {
+    "Key": "partner",
+    "Value": "alder"
+   }
+  ]
+ },
+ {
+  "ConnectorId": "c-00000000000000002",
+  "Url": "https://as2.birch.example/inbox",
+  "As2Config": {
+   "LocalProfileId": "p-00000000000000001",
+   "PartnerProfileId": "p-0000000000000000c",
+   "SigningAlgorithm": "SHA256",
+   "EncryptionAlgorithm": "AES256_CBC",
+   "MdnResponse": "SYNC"
+  },
+  "Tags": [
+   {
+    "Key": "partner",
+    "Value": "birch"
+   }
+  ]
+ },
+ {
+  "ConnectorId": "c-00000000000000003",
+  "Url": "https://as2.cedar.example/inbox",
+  "As2Config": {
+   "LocalProfileId": "p-00000000000000001",
+   "PartnerProfileId": "p-0000000000000000d",
+   "SigningAlgorithm": "SHA256",
+   "EncryptionAlgorithm": "AES256_CBC",
+   "MdnResponse": "SYNC"
+  },
+  "Tags": [
+   {
+    "Key": "partner",
+    "Value": "cedar"
+   }
+  ]
+ },
+ {
+  "ConnectorId": "c-00000000000000004",
+  "Url": "https://as2.dogwood.example/inbox",
+  "As2Config": {
+   "LocalProfileId": "p-00000000000000001",
+   "PartnerProfileId": "p-0000000000000000e",
+   "SigningAlgorithm": "SHA256",
+   "EncryptionAlgorithm": "AES256_CBC",
+   "MdnResponse": "SYNC"
+  },
+  "Tags": [
+   {
+    "Key": "partner",
+    "Value": "dogwood"
+   }
+  ]
+ },
+ {
+  "ConnectorId": "c-00000000000000005",
+  "Url": "https://as2.elm.example/inbox",
+  "As2Config": {
+   "LocalProfileId": "p-00000000000000001",
+   "PartnerProfileId": "p-0000000000000000f",
+   "SigningAlgorithm": "SHA256",
+   "EncryptionAlgorithm": "AES256_CBC",
+   "MdnResponse": "SYNC"
+  },
+  "Tags": [
+   {
+    "Key": "partner",
+    "Value": "elm"
+   }
+  ]
+ },
+ {
+  "ConnectorId": "c-00000000000000006",
+  "Url": "https://as2.fir.example/inbox",
+  "As2Config": {
+   "LocalProfileId": "p-00000000000000001",
+   "PartnerProfileId": "p-00000000000000010",
+   "SigningAlgorithm": "SHA256",
+   "EncryptionAlgorithm": "AES256_CBC",
+   "MdnResponse": "SYNC"
+  },
+  "Tags": [
+   {
+    "Key": "partner",
+    "Value": "fir"
+   }
+  ]
+ },
+ {
+  "ConnectorId": "c-00000000000000007",
+  "Url": "https://as2.hazel.example/inbox",
+  "As2Config": {
+   "LocalProfileId": "p-00000000000000001",
+   "PartnerProfileId": "p-00000000000000011",
+   "SigningAlgorithm": "SHA256",
+   "EncryptionAlgorithm": "AES256_CBC",
+   "MdnResponse": "SYNC"
+  },
+  "Tags": [
+   {
+    "Key": "partner",
+    "Value": "hazel"
+   }
+  ]
+ },
+ {
+  "ConnectorId": "c-00000000000000008",
+  "Url": "https://as2.juniper.example/inbox",
+  "As2Config": {
+   "LocalProfileId": "p-00000000000000001",
+   "PartnerProfileId": "p-00000000000000012",
+   "SigningAlgorithm": "SHA256",
+   "EncryptionAlgorithm": "AES256_CBC",
+   "MdnResponse": "SYNC"
+  },
+  "Tags": [
+   {
+    "Key": "partner",
+    "Value": "juniper"
+   }
+  ]
+ },
+ {
+  "ConnectorId": "c-00000000000000009",
+  "Url": "https://as2.linden.example/inbox",
+  "As2Config": {
+   "LocalProfileId": "p-00000000000000001",
+   "PartnerProfileId": "p-00000000000000013",
+   "SigningAlgorithm": "SHA256",
+   "EncryptionAlgorithm": "AES256_CBC",
+   "MdnResponse": "SYNC"
+  },
+  "Tags": [
+   {
+    "Key": "partner",
+    "Value": "linden"
+   }
+  ]
+ }
+]

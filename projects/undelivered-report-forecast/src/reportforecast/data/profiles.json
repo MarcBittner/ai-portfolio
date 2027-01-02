@@ -1,0 +1,102 @@
+[
+ {
+  "ProfileId": "p-00000000000000001",
+  "ProfileType": "LOCAL",
+  "As2Id": "EXAMPLE-PHARMACY-GROUP",
+  "Name": "ours-old",
+  "CertificateIds": [
+   "cert-00000000000000001"
+  ]
+ },
+ {
+  "ProfileId": "p-00000000000000002",
+  "ProfileType": "LOCAL",
+  "As2Id": "EXAMPLE-PHARMACY-GROUP",
+  "Name": "ours-new",
+  "CertificateIds": [
+   "cert-00000000000000002"
+  ]
+ },
+ {
+  "ProfileId": "p-0000000000000000b",
+  "ProfileType": "PARTNER",
+  "As2Id": "ALDER",
+  "Name": "alder",
+  "CertificateIds": [
+   "cert-00000000000000003"
+  ]
+ },
+ {
+  "ProfileId": "p-0000000000000000c",
+  "ProfileType": "PARTNER",
+  "As2Id": "BIRCH",
+  "Name": "birch",
+  "CertificateIds": [
+   "cert-00000000000000005"
+  ]
+ },
+ {
+  "ProfileId": "p-0000000000000000d",
+  "ProfileType": "PARTNER",
+  "As2Id": "CEDAR",
+  "Name": "cedar",
+  "CertificateIds": [
+   "cert-00000000000000006"
+  ]
+ },
+ {
+  "ProfileId": "p-0000000000000000e",
+  "ProfileType": "PARTNER",
+  "As2Id": "DOGWOOD",
+  "Name": "dogwood",
+  "CertificateIds": [
+   "cert-00000000000000007",
+   "cert-00000000000000008"
+  ]
+ },
+ {
+  "ProfileId": "p-0000000000000000f",
+  "ProfileType": "PARTNER",
+  "As2Id": "ELM",
+  "Name": "elm",
+  "CertificateIds": [
+   "cert-00000000000000009"
+  ]
+ },
+ {
+  "ProfileId": "p-00000000000000010",
+  "ProfileType": "PARTNER",
+  "As2Id": "FIR",
+  "Name": "fir",
+  "CertificateIds": [
+   "cert-0000000000000000a"
+  ]
+ },
+ {
+  "ProfileId": "p-00000000000000011",
+  "ProfileType": "PARTNER",
+  "As2Id": "HAZEL",
+  "Name": "hazel",
+  "CertificateIds": [
+   "cert-0000000000000000c"
+  ]
+ },
+ {
+  "ProfileId": "p-00000000000000012",
+  "ProfileType": "PARTNER",
+  "As2Id": "JUNIPER",
+  "Name": "juniper",
+  "CertificateIds": [
+   "cert-0000000000000000d"
+  ]
+ },
+ {
+  "ProfileId": "p-00000000000000013",
+  "ProfileType": "PARTNER",
+  "As2Id": "LINDEN",
+  "Name": "linden",
+  "CertificateIds": [
+   "cert-0000000000000000e"
+  ]
+ }
+]

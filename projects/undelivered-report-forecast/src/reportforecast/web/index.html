@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which nightly reports will not arrive?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="today">Monday, March 8, 2027, 8:00 AM Eastern time (a made-up day)</p>
+    <h1>Which nightly reports will not reach our partners in 30 nights?</h1>
+    <p class="lead">Partners accept a file only if it is signed with a certificate, a digital ID card with an end date. Ours ends on March 19, and a partner must load the new one before we use it.</p>
+    <p class="inout"><b>In:</b> our nightly send times and certificates. <b>Out:</b> each report that will not arrive, and what to change.</p>
+  </header>
+
+  <form id="ask">
+    <label for="choice">When do we switch to the new certificate?</label>
+    <select id="choice">
+      <option value="none">Not yet: change nothing</option>
+      <option value="tonight">All partners tonight</option>
+      <option value="thursday">All partners on Thursday, March 18</option>
+      <option value="partner">Each partner after it confirms the new one</option>
+    </select>
+    <p id="compare" class="compare">&nbsp;</p>
+    <button id="go" type="submit">Check the next 30 nights</button>
+  </form>
+  <p class="made">The pharmacy group, its partners, reports, certificates and all figures are made up. No AWS account is connected; nothing is changed anywhere.</p>
+  <p class="links"><button type="button" class="link" id="tour-start">Take the 4-step tour</button>
+    <button type="button" class="link" id="reset">Start again</button></p>
+
+  <p id="error" class="error" role="alert" hidden></p>
+
+  <section id="result" hidden aria-live="polite">
+    <h2 id="headline"></h2>
+    <p id="always" class="note"></p>
+    <div id="jobs"></div>
+
+    <div id="change"></div>
+
+    <h2>Why a certificate warning is not enough</h2>
+    <p>Amazon publishes the days each certificate has left, and an alarm can ring at 30 days or fewer. Set on every certificate, it names these today:</p>
+    <ul id="alarm" class="plain"></ul>
+    <p>It names certificates, not reports. It cannot tell that a send time will be skipped, that a newer certificate was never attached to its partner, or that a partner keeps only one of ours. <b>Keep the alarm. This answers the next question.</b></p>
+    <h3>Ends soon, stops nothing yet</h3>
+    <ul id="harmless" class="plain"></ul>
+
+    <h2>How this was checked</h2>
+    <p id="proof"></p>
+    <ul id="disagree" class="plain"></ul>
+    <p class="note">OpenSSL is the widely used free program for certificates. It ran when this app was built, not now: it signed a small file with real, made-up certificates and checked it at the second of each delivery. The page works out its own answer again at each press and compares the two.</p>
+  </section>
+</main>
+
+<aside id="tour" hidden>
+  <p id="tour-text"></p>
+  <p><button type="button" id="tour-next"></button> <button type="button" class="link" id="tour-close">Close</button></p>
+</aside>
+<script src="app.js"></script>
+</body>
+</html>
