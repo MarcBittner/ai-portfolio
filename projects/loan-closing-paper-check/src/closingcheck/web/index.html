@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loan closing paper check</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>What is still missing before this battery project gets its loan?</h1>
+  <p class="lead">The button reads the signed term sheet (the main terms of the loan) and the project's <span id="papers">16</span> papers, and writes one request to the company building it.</p>
+  <button id="check" class="primary">Check the papers</button>
+  <p class="made">Made-up project, lender, people and figures. Nothing is mailed. Not legal or financial advice.</p>
+  <p class="facts">$48 million construction loan. A battery site of 50 megawatts (power at once) that stores 200 megawatt-hours. Terms signed December 18, 2026. Planned closing March 1, 2027. Today is Monday, January 4, 2027.</p>
+  <p class="tools"><button id="tour-start" class="quiet">Take the tour (4 steps)</button> <button id="reset" class="quiet">Reset sample data</button></p>
+  <p id="error" class="error" role="alert" hidden></p>
+</header>
+
+<div id="results" hidden>
+  <section aria-live="polite">
+    <h2 id="headline" class="headline"></h2>
+    <p id="planned" class="small"></p>
+    <p class="small">The reading answers were recorded for this demo; no model is called.</p>
+  </section>
+
+  <section id="when">
+    <fieldset id="choices"><legend>When do we ask?</legend></fieldset>
+    <div class="figures">
+      <div class="figure"><b id="days"></b><span>Days from signed terms to closing</span><small id="days-a"></small></div>
+      <div class="figure"><b id="nothing"></b><span>Questions the client answered for nothing</span><small id="nothing-a"></small></div>
+    </div>
+    <p>Replayed on 24 made-up deals. With real deals the same table comes from the team's own records.</p>
+    <p id="verdict"></p>
+    <p id="c-note" class="small"></p>
+    <p class="small">"For nothing" means asked about a paper the client was already repairing unasked. Days are the middle deal; questions are all 24 deals together.</p>
+    <details><summary>What the replay takes for granted</summary><ul id="assumed"></ul></details>
+  </section>
+
+  <section>
+    <h2>The request, as the client would read it</h2>
+    <p class="small">Press "Show the pages" to see the words each item rests on. A <b>grid connection agreement</b> is the contract with the grid owner on how much power the site may send and take. A <b>landlord's certificate</b> (lenders call it an estoppel certificate) is the landlord confirming in writing that the lease is valid and nothing is owed. The <b>independent engineer</b> checks the design for the lender. The <b>capacity buyer</b> pays for the battery to be ready when called. <b>Additional insured and loss payee</b> means the lender is covered too and is paid if something is damaged. <b>Title</b> is the right to the land or lease. <b>Equity</b> is the owner's own money in the project.</p>
+    <div class="letter">
+      <div id="head"></div>
+      <ol id="items"></ol>
+      <p id="thanks">Thank you.</p>
+    </div>
+    <div id="left-out"></div>
+    <details id="unread"><summary></summary><ul></ul></details>
+  </section>
+
+  <section>
+    <h2>What holds the closing up</h2>
+    <p class="small">Eight steps from signed terms to closing, with the days past deals spent in each. Steps run beside each other.</p>
+    <ol id="strip"></ol>
+    <div id="strip-note"></div>
+  </section>
+
+  <section id="approval">
+    <button id="approve" class="primary"></button>
+    <p id="approved"></p>
+  </section>
+
+  <section>
+    <details id="measure"><summary>How good is the check?</summary><div id="measure-body"><p>Counting…</p></div></details>
+  </section>
+</div>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour">
+  <p id="tour-text"></p>
+  <button id="tour-next" class="primary"></button>
+  <button id="tour-close" class="quiet">Close</button>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

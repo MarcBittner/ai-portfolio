@@ -1,0 +1,6 @@
+INDEPENDENT ENGINEER'S REPORT: DRAFT FOR DISCUSSION
+Dated October 2, 2026
+
+This draft is not for reliance. It is replaced by the final report.
+=== page ===
+Sizing. The design shows 204 MWh at the battery terminals. The engineer has not yet confirmed that this covers losses.

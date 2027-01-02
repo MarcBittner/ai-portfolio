@@ -1,0 +1,6 @@
+FINANCIAL MODEL SUMMARY
+Version 7, December 15, 2026
+
+Project: 50 MW and 200 MWh. Construction loan: USD 48.0 million. Equity: USD 17.6 million.
+=== page ===
+Revenue: capacity payments from June 2027 and energy market sales. The model holds augmentation from year 3.

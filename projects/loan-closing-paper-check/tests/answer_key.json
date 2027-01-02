@@ -1,0 +1,19 @@
+{
+  "real": {
+    "absent:landlord-certificate": "the landlord's certificate is not in the folder",
+    "unsigned:lease-amendment-1": "the signature page of the first lease amendment is blank",
+    "name:county-permit": "the county permit is in the parent company's name",
+    "grid:grid-amendment": "the amended grid agreement allows 40 MW, the term sheet says 50",
+    "dates:construction-contract": "capacity buyer expects June 1, 2027, builder promises August 15, 2027",
+    "insurance:insurance-certificate": "the certificate does not name the lender",
+    "stale:environmental-report": "July 20, 2026 plus 180 days ends January 16, 2027, before closing"
+  },
+  "harmless": {
+    "spare-capacity": "212 MWh for 200 MWh, explained by the engineer",
+    "comma-in-name": "borrower's name with and without a comma",
+    "lease-term": "20 years in the lease, 35 in the signed second amendment",
+    "millions": "48.0 million against 48,000,000",
+    "acres": "18.2 against 18.21 acres, within survey rounding",
+    "old-draft": "an old draft of the engineer's report beside the final one"
+  }
+}
