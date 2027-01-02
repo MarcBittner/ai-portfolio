@@ -1,0 +1,67 @@
+{
+ "batch_id": "dana-1",
+ "complete": true,
+ "covered_until": "2027-01-03T13:00:00-06:00",
+ "rows": [
+  {
+   "row_id": "call-1",
+   "kind": "calls",
+   "happened_at": "2026-12-14T10:15:00-06:00",
+   "text": "Call to past client R. Ames"
+  },
+  {
+   "row_id": "call-2",
+   "kind": "calls",
+   "happened_at": "2026-12-14T11:15:00-06:00",
+   "text": "Call to past client L. Bright"
+  },
+  {
+   "row_id": "call-3",
+   "kind": "calls",
+   "happened_at": "2026-12-15T12:15:00-06:00",
+   "text": "Call to past client C. Dunn"
+  },
+  {
+   "row_id": "call-4",
+   "kind": "calls",
+   "happened_at": "2026-12-15T13:15:00-06:00",
+   "text": "Call to past client P. Ellis"
+  },
+  {
+   "row_id": "call-5",
+   "kind": "calls",
+   "happened_at": "2026-12-16T14:15:00-06:00",
+   "text": "Call to past client S. Forde"
+  },
+  {
+   "row_id": "call-6",
+   "kind": "calls",
+   "happened_at": "2026-12-16T15:15:00-06:00",
+   "text": "Call to past client M. Gale"
+  },
+  {
+   "row_id": "call-7",
+   "kind": "calls",
+   "happened_at": "2026-12-17T10:15:00-06:00",
+   "text": "Call to past client T. Hurst"
+  },
+  {
+   "row_id": "call-8",
+   "kind": "calls",
+   "happened_at": "2026-12-17T11:15:00-06:00",
+   "text": "Call to past client J. Iyer"
+  },
+  {
+   "row_id": "open-house-planned",
+   "kind": "other",
+   "happened_at": "2027-01-02T09:30:00-06:00",
+   "text": "Open house on Sunday, January 3 added to the calendar"
+  },
+  {
+   "row_id": "price-note",
+   "kind": "other",
+   "happened_at": "2026-12-30T16:05:00-06:00",
+   "text": "Price note updated for a buyer showing"
+  }
+ ]
+}

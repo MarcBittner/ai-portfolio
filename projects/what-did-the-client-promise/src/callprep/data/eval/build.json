@@ -1,0 +1,2762 @@
+[
+ {
+  "pair": "b01",
+  "client": "Marisol Quenby",
+  "coach": "Devin Harcastle",
+  "calls": [
+   {
+    "date": "2026-11-03",
+    "turns": [
+     [
+      "coach",
+      "Morning, Marisol. How did the weekend open house go?"
+     ],
+     [
+      "client",
+      "Pretty good. Fourteen groups came through, and two of them want a second look."
+     ],
+     [
+      "coach",
+      "Nice. What happens with those two?"
+     ],
+     [
+      "client",
+      "I'm going to call both of them by Friday and get showings on the calendar."
+     ],
+     [
+      "coach",
+      "Good. And the sellers on Alder Court, do they know how it went?"
+     ],
+     [
+      "client",
+      "I already sent them the feedback sheet Sunday night."
+     ],
+     [
+      "coach",
+      "Great. I'd also love to see you write five handwritten notes to past clients."
+     ],
+     [
+      "client",
+      "Mm-hm."
+     ],
+     [
+      "coach",
+      "What about your database cleanup?"
+     ],
+     [
+      "client",
+      "I really should get in there. It's such a mess, and I'd love to have it sorted someday."
+     ],
+     [
+      "coach",
+      "Fair. Can you send me your pipeline numbers next week?"
+     ],
+     [
+      "client",
+      "Yes, you'll have the pipeline numbers from me next week."
+     ]
+    ]
+   },
+   {
+    "date": "2026-11-10",
+    "turns": [
+     [
+      "coach",
+      "Hey, good to hear you again. Where did we land with those two open house groups?"
+     ],
+     [
+      "client",
+      "I called them both. One is seeing Alder Court again and the other went quiet."
+     ],
+     [
+      "coach",
+      "Okay. And the pipeline numbers?"
+     ],
+     [
+      "client",
+      "Those slipped. I'll get them over to you by the eighteenth instead."
+     ],
+     [
+      "coach",
+      "That works. Any price talk on Alder Court?"
+     ],
+     [
+      "client",
+      "If we don't have an offer after this weekend, then I'll bring up a reduction with them."
+     ],
+     [
+      "coach",
+      "Makes sense. Is the stager still involved?"
+     ],
+     [
+      "client",
+      "She is. She said she'd swap out the dining chairs on Thursday."
+     ],
+     [
+      "coach",
+      "And you should block an hour each morning for lead calls."
+     ],
+     [
+      "client",
+      "Yes. Starting next week I'll block eight to nine every morning for lead calls."
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "id": "b01-1",
+    "call": 1,
+    "turns": [
+     4
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b01-2",
+    "call": 1,
+    "turns": [
+     6
+    ],
+    "promise": false,
+    "why": "done"
+   },
+   {
+    "id": "b01-3",
+    "call": 1,
+    "turns": [
+     7,
+     8
+    ],
+    "promise": false,
+    "why": "nod"
+   },
+   {
+    "id": "b01-4",
+    "call": 1,
+    "turns": [
+     10
+    ],
+    "promise": false,
+    "why": "wish"
+   },
+   {
+    "id": "b01-5",
+    "call": 1,
+    "turns": [
+     11,
+     12
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b01-6",
+    "call": 2,
+    "turns": [
+     2
+    ],
+    "promise": true,
+    "change": "kept",
+    "of": "b01-1"
+   },
+   {
+    "id": "b01-7",
+    "call": 2,
+    "turns": [
+     4
+    ],
+    "promise": true,
+    "change": "moved",
+    "of": "b01-5"
+   },
+   {
+    "id": "b01-8",
+    "call": 2,
+    "turns": [
+     6
+    ],
+    "promise": false,
+    "why": "condition"
+   },
+   {
+    "id": "b01-9",
+    "call": 2,
+    "turns": [
+     8
+    ],
+    "promise": false,
+    "why": "other_person"
+   },
+   {
+    "id": "b01-10",
+    "call": 2,
+    "turns": [
+     9,
+     10
+    ],
+    "promise": true,
+    "change": "new"
+   }
+  ]
+ },
+ {
+  "pair": "b02",
+  "client": "Rashid Olufemi",
+  "coach": "Carla Brennigan",
+  "calls": [
+   {
+    "date": "2026-11-05",
+    "turns": [
+     [
+      "coach",
+      "Rashid, what's the big thing on your plate this week?"
+     ],
+     [
+      "client",
+      "The listing on Pruitt Lane. We go live soon and I'm not ready."
+     ],
+     [
+      "coach",
+      "What's left to do?"
+     ],
+     [
+      "client",
+      "The photographer is booked, but I still need the description, and I'll have that written by Monday."
+     ],
+     [
+      "coach",
+      "Good. Are you doing a video walkthrough too?"
+     ],
+     [
+      "client",
+      "No, I'm not doing video on this one. The seller hates it."
+     ],
+     [
+      "coach",
+      "Understood. How about a broker preview?"
+     ],
+     [
+      "client",
+      "I'll set up a broker preview for the nineteenth."
+     ],
+     [
+      "coach",
+      "Perfect. And your lender partner, any news?"
+     ],
+     [
+      "client",
+      "Nadine says she's going to put together a rate flyer for me."
+     ],
+     [
+      "coach",
+      "Would it help to go knock on some doors around Pruitt Lane?"
+     ],
+     [
+      "client",
+      "Oh, I'd love to, if I could find a spare afternoon somewhere."
+     ],
+     [
+      "coach",
+      "Do you want me to go over your pricing notes?"
+     ],
+     [
+      "client",
+      "Could you? Also, should I be the one to call the neighbors, or wait until it's live?"
+     ]
+    ]
+   },
+   {
+    "date": "2026-11-12",
+    "turns": [
+     [
+      "coach",
+      "So, did the description get written?"
+     ],
+     [
+      "client",
+      "Done. I wrote it Sunday and it's already loaded into the draft listing."
+     ],
+     [
+      "coach",
+      "Love it. Is the preview still on?"
+     ],
+     [
+      "client",
+      "I had to push it. I'll host the broker preview on December first now."
+     ],
+     [
+      "coach",
+      "Okay. What about reaching out to the neighbors?"
+     ],
+     [
+      "client",
+      "I'll drop postcards to the twenty closest houses before the sign goes up."
+     ],
+     [
+      "coach",
+      "Smart. And send the seller a weekly update, every Friday."
+     ],
+     [
+      "client",
+      "Yes, I'll send them one every Friday, starting this week."
+     ],
+     [
+      "coach",
+      "Anything about the inspection?"
+     ],
+     [
+      "client",
+      "We did a pre-inspection back in October, so that's behind us."
+     ],
+     [
+      "coach",
+      "Good. I think you're in decent shape."
+     ],
+     [
+      "client",
+      "Feels better than last week, honestly."
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "id": "b02-1",
+    "call": 1,
+    "turns": [
+     4
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b02-2",
+    "call": 1,
+    "turns": [
+     6
+    ],
+    "promise": false,
+    "why": "negation"
+   },
+   {
+    "id": "b02-3",
+    "call": 1,
+    "turns": [
+     8
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b02-4",
+    "call": 1,
+    "turns": [
+     10
+    ],
+    "promise": false,
+    "why": "other_person"
+   },
+   {
+    "id": "b02-5",
+    "call": 1,
+    "turns": [
+     11,
+     12
+    ],
+    "promise": false,
+    "why": "wish"
+   },
+   {
+    "id": "b02-6",
+    "call": 1,
+    "turns": [
+     14
+    ],
+    "promise": false,
+    "why": "question"
+   },
+   {
+    "id": "b02-7",
+    "call": 2,
+    "turns": [
+     2
+    ],
+    "promise": true,
+    "change": "kept",
+    "of": "b02-1"
+   },
+   {
+    "id": "b02-8",
+    "call": 2,
+    "turns": [
+     4
+    ],
+    "promise": true,
+    "change": "moved",
+    "of": "b02-3"
+   },
+   {
+    "id": "b02-9",
+    "call": 2,
+    "turns": [
+     6
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b02-10",
+    "call": 2,
+    "turns": [
+     7,
+     8
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b02-11",
+    "call": 2,
+    "turns": [
+     10
+    ],
+    "promise": false,
+    "why": "done"
+   }
+  ]
+ },
+ {
+  "pair": "b03",
+  "client": "Henrietta Vosskuhl",
+  "coach": "Marcus Adebayo",
+  "calls": [
+   {
+    "date": "2026-11-09",
+    "turns": [
+     [
+      "coach",
+      "Henrietta, last time you talked about getting more listings. Where's your head at?"
+     ],
+     [
+      "client",
+      "I want three more before spring. I just don't have a system."
+     ],
+     [
+      "coach",
+      "Let's start small. Could you call ten people from your past client list this week?"
+     ],
+     [
+      "client",
+      "Yes, I can do that. Ten calls before Friday, I'm committing to it."
+     ],
+     [
+      "coach",
+      "Great. What about the expired listings in Fernwood?"
+     ],
+     [
+      "client",
+      "I keep thinking I ought to work those. Maybe one of these days."
+     ],
+     [
+      "coach",
+      "Alright. And a market report for your farm area?"
+     ],
+     [
+      "client",
+      "Once the board releases the October figures, I can build one. Not before that."
+     ],
+     [
+      "coach",
+      "Fine. Have you looked at your signage?"
+     ],
+     [
+      "client",
+      "Already ordered new riders, they showed up last week."
+     ],
+     [
+      "coach",
+      "Nice. Are you going to the chamber breakfast?"
+     ],
+     [
+      "client",
+      "I won't be going. It clashes with school drop-off every time."
+     ],
+     [
+      "coach",
+      "Then pick one other networking thing and try it."
+     ],
+     [
+      "client",
+      "Hmm, okay."
+     ]
+    ]
+   },
+   {
+    "date": "2026-11-20",
+    "turns": [
+     [
+      "coach",
+      "How did the ten calls go?"
+     ],
+     [
+      "client",
+      "I made all ten. Two want a valuation, which I did not expect."
+     ],
+     [
+      "coach",
+      "That's huge. What's next with those two?"
+     ],
+     [
+      "client",
+      "I'm going to get both valuations prepared and in their hands by the end of next week."
+     ],
+     [
+      "coach",
+      "Excellent. Did the October figures come out?"
+     ],
+     [
+      "client",
+      "They did, on Monday."
+     ],
+     [
+      "coach",
+      "So the market report?"
+     ],
+     [
+      "client",
+      "Now that I have the numbers, I'll mail the Fernwood report on December fourth."
+     ],
+     [
+      "coach",
+      "Love that. What about your assistant, is she helping?"
+     ],
+     [
+      "client",
+      "Paloma is going to pull the addresses for me this afternoon."
+     ],
+     [
+      "coach",
+      "Should we revisit the expireds?"
+     ],
+     [
+      "client",
+      "What would you even say to them on a first call? Do you have a script?"
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "id": "b03-1",
+    "call": 1,
+    "turns": [
+     3,
+     4
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b03-2",
+    "call": 1,
+    "turns": [
+     6
+    ],
+    "promise": false,
+    "why": "wish"
+   },
+   {
+    "id": "b03-3",
+    "call": 1,
+    "turns": [
+     8
+    ],
+    "promise": false,
+    "why": "condition"
+   },
+   {
+    "id": "b03-4",
+    "call": 1,
+    "turns": [
+     10
+    ],
+    "promise": false,
+    "why": "done"
+   },
+   {
+    "id": "b03-5",
+    "call": 1,
+    "turns": [
+     12
+    ],
+    "promise": false,
+    "why": "negation"
+   },
+   {
+    "id": "b03-6",
+    "call": 1,
+    "turns": [
+     13,
+     14
+    ],
+    "promise": false,
+    "why": "nod"
+   },
+   {
+    "id": "b03-7",
+    "call": 2,
+    "turns": [
+     2
+    ],
+    "promise": true,
+    "change": "kept",
+    "of": "b03-1"
+   },
+   {
+    "id": "b03-8",
+    "call": 2,
+    "turns": [
+     4
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b03-9",
+    "call": 2,
+    "turns": [
+     8
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b03-10",
+    "call": 2,
+    "turns": [
+     10
+    ],
+    "promise": false,
+    "why": "other_person"
+   },
+   {
+    "id": "b03-11",
+    "call": 2,
+    "turns": [
+     12
+    ],
+    "promise": false,
+    "why": "question"
+   }
+  ]
+ },
+ {
+  "pair": "b04",
+  "client": "Dominic Arvanitis",
+  "coach": "Sunniva Reyes",
+  "calls": [
+   {
+    "date": "2026-11-04",
+    "turns": [
+     [
+      "coach",
+      "Dominic, how are the buyers from Saturday?"
+     ],
+     [
+      "client",
+      "The Lindqvists? Excited, and a little nervous about the payment."
+     ],
+     [
+      "coach",
+      "What did you tell them you'd do?"
+     ],
+     [
+      "client",
+      "I told them I'd run the monthly numbers on three houses and send that over by tonight."
+     ],
+     [
+      "coach",
+      "And the lender?"
+     ],
+     [
+      "client",
+      "The lender is supposed to get them a preapproval letter by Thursday."
+     ],
+     [
+      "coach",
+      "Okay. You mentioned wanting to redo your buyer guide."
+     ],
+     [
+      "client",
+      "I'm rewriting the buyer guide this month. You can hold me to it by the thirtieth."
+     ],
+     [
+      "coach",
+      "I will ask. Can you also role-play the commission conversation with someone this week?"
+     ],
+     [
+      "client",
+      "Mm-hm, sounds good."
+     ],
+     [
+      "coach",
+      "Any follow-up with the Castellane estate?"
+     ],
+     [
+      "client",
+      "I dropped the comparables off at the executor's office Monday, so that's handled."
+     ],
+     [
+      "coach",
+      "Nice work. And the Saturday class on negotiation?"
+     ],
+     [
+      "client",
+      "Is that the one that runs all day? Would it even count toward my hours?"
+     ]
+    ]
+   },
+   {
+    "date": "2026-11-17",
+    "turns": [
+     [
+      "coach",
+      "Where are we on the buyer guide?"
+     ],
+     [
+      "client",
+      "Honestly, I'm scrapping that. The office is putting out a shared one, so I'm not going to write my own."
+     ],
+     [
+      "coach",
+      "Got it. Did the Lindqvists get their numbers?"
+     ],
+     [
+      "client",
+      "They got them that same evening, and they picked the house on Orchard Row."
+     ],
+     [
+      "coach",
+      "So are you writing the offer?"
+     ],
+     [
+      "client",
+      "Yes, I'll have the offer drafted and ready for them to sign Thursday morning."
+     ],
+     [
+      "coach",
+      "Great. What if the seller counters high?"
+     ],
+     [
+      "client",
+      "If they come back above four twenty, I'll sit down with the Lindqvists and redo the math."
+     ],
+     [
+      "coach",
+      "Good plan. And after closing, a gift?"
+     ],
+     [
+      "client",
+      "I'd like to do something really special, like a garden bench, if the budget ever allows."
+     ],
+     [
+      "coach",
+      "Fair enough. Keep me posted on the counter."
+     ],
+     [
+      "client",
+      "That house has been sitting a while, so I think we have some room."
+     ],
+     [
+      "coach",
+      "Use that in the cover note."
+     ],
+     [
+      "client",
+      "I'm not putting a cover note in. Last time it backfired."
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "id": "b04-1",
+    "call": 1,
+    "turns": [
+     4
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b04-2",
+    "call": 1,
+    "turns": [
+     6
+    ],
+    "promise": false,
+    "why": "other_person"
+   },
+   {
+    "id": "b04-3",
+    "call": 1,
+    "turns": [
+     8
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b04-4",
+    "call": 1,
+    "turns": [
+     9,
+     10
+    ],
+    "promise": false,
+    "why": "nod"
+   },
+   {
+    "id": "b04-5",
+    "call": 1,
+    "turns": [
+     12
+    ],
+    "promise": false,
+    "why": "done"
+   },
+   {
+    "id": "b04-6",
+    "call": 1,
+    "turns": [
+     14
+    ],
+    "promise": false,
+    "why": "question"
+   },
+   {
+    "id": "b04-7",
+    "call": 2,
+    "turns": [
+     2
+    ],
+    "promise": true,
+    "change": "dropped",
+    "of": "b04-3"
+   },
+   {
+    "id": "b04-8",
+    "call": 2,
+    "turns": [
+     4
+    ],
+    "promise": true,
+    "change": "kept",
+    "of": "b04-1"
+   },
+   {
+    "id": "b04-9",
+    "call": 2,
+    "turns": [
+     6
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b04-10",
+    "call": 2,
+    "turns": [
+     8
+    ],
+    "promise": false,
+    "why": "condition"
+   },
+   {
+    "id": "b04-11",
+    "call": 2,
+    "turns": [
+     10
+    ],
+    "promise": false,
+    "why": "wish"
+   },
+   {
+    "id": "b04-12",
+    "call": 2,
+    "turns": [
+     13,
+     14
+    ],
+    "promise": false,
+    "why": "negation"
+   }
+  ]
+ },
+ {
+  "pair": "b05",
+  "client": "Ingrid Falkenrath",
+  "coach": "Theo Mbatha",
+  "calls": [
+   {
+    "date": "2026-11-11",
+    "turns": [
+     [
+      "coach",
+      "Ingrid, you sounded swamped in your message. What's going on?"
+     ],
+     [
+      "client",
+      "Three escrows at once and a seller who texts at midnight."
+     ],
+     [
+      "coach",
+      "Let's triage. What's most urgent?"
+     ],
+     [
+      "client",
+      "The appraisal on Wicker Street. I'm meeting the appraiser there Friday with my comp packet."
+     ],
+     [
+      "coach",
+      "Good. And the midnight texter?"
+     ],
+     [
+      "client",
+      "I'm going to set office hours with him. I'll have that talk before the week is out."
+     ],
+     [
+      "coach",
+      "Nice. What about your social posts?"
+     ],
+     [
+      "client",
+      "I'm not going to post every day. I tried it and I was miserable."
+     ],
+     [
+      "coach",
+      "Okay, how about twice a week?"
+     ],
+     [
+      "client",
+      "Twice a week I can do. I'll post on Mondays and Thursdays."
+     ],
+     [
+      "coach",
+      "Did the repair receipts come through on the second escrow?"
+     ],
+     [
+      "client",
+      "The seller's handyman said he'd email them to escrow this week."
+     ],
+     [
+      "coach",
+      "And the third one?"
+     ],
+     [
+      "client",
+      "The third is fine. I uploaded the signed disclosures yesterday."
+     ]
+    ]
+   },
+   {
+    "date": "2026-11-18",
+    "turns": [
+     [
+      "coach",
+      "How did the appraisal meeting go?"
+     ],
+     [
+      "client",
+      "I was there, handed over the packet, and it came in at value."
+     ],
+     [
+      "coach",
+      "Fantastic. And the office hours talk?"
+     ],
+     [
+      "client",
+      "I haven't done it. I'll sit him down right after Thanksgiving, on the thirtieth."
+     ],
+     [
+      "coach",
+      "Okay. Anything you're adding this week?"
+     ],
+     [
+      "client",
+      "I'll order closing gifts for all three families by Monday."
+     ],
+     [
+      "coach",
+      "Good. Have you thought about hiring a transaction coordinator?"
+     ],
+     [
+      "client",
+      "I should. I'd really love to hand off all this paper."
+     ],
+     [
+      "coach",
+      "Would you at least interview one?"
+     ],
+     [
+      "client",
+      "If the Wicker Street file closes on time, I'll book an interview. We're not there yet."
+     ],
+     [
+      "coach",
+      "Understood. Take a breath this weekend."
+     ],
+     [
+      "client",
+      "I'm trying. My calendar says otherwise."
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "id": "b05-1",
+    "call": 1,
+    "turns": [
+     4
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b05-2",
+    "call": 1,
+    "turns": [
+     6
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b05-3",
+    "call": 1,
+    "turns": [
+     8
+    ],
+    "promise": false,
+    "why": "negation"
+   },
+   {
+    "id": "b05-4",
+    "call": 1,
+    "turns": [
+     9,
+     10
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b05-5",
+    "call": 1,
+    "turns": [
+     12
+    ],
+    "promise": false,
+    "why": "other_person"
+   },
+   {
+    "id": "b05-6",
+    "call": 1,
+    "turns": [
+     14
+    ],
+    "promise": false,
+    "why": "done"
+   },
+   {
+    "id": "b05-7",
+    "call": 2,
+    "turns": [
+     2
+    ],
+    "promise": true,
+    "change": "kept",
+    "of": "b05-1"
+   },
+   {
+    "id": "b05-8",
+    "call": 2,
+    "turns": [
+     4
+    ],
+    "promise": true,
+    "change": "moved",
+    "of": "b05-2"
+   },
+   {
+    "id": "b05-9",
+    "call": 2,
+    "turns": [
+     6
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b05-10",
+    "call": 2,
+    "turns": [
+     8
+    ],
+    "promise": false,
+    "why": "wish"
+   },
+   {
+    "id": "b05-11",
+    "call": 2,
+    "turns": [
+     9,
+     10
+    ],
+    "promise": false,
+    "why": "condition"
+   }
+  ]
+ },
+ {
+  "pair": "b06",
+  "client": "Bartholomew Nkemelu",
+  "coach": "Yvette Sorrano",
+  "calls": [
+   {
+    "date": "2026-11-06",
+    "turns": [
+     [
+      "coach",
+      "Bart, last month you said you'd tighten up your follow-up. How's that going?"
+     ],
+     [
+      "client",
+      "Spotty. Some weeks great, some weeks nothing."
+     ],
+     [
+      "coach",
+      "Let's fix one thing. Which leads are warm right now?"
+     ],
+     [
+      "client",
+      "The Delacroix couple, and a fellow relocating from up north."
+     ],
+     [
+      "coach",
+      "What's the next step with the relocation guy?"
+     ],
+     [
+      "client",
+      "I'll put together a neighborhood tour for him and send the route by Wednesday."
+     ],
+     [
+      "coach",
+      "And the Delacroix couple?"
+     ],
+     [
+      "client",
+      "I had coffee with them yesterday, so we're caught up."
+     ],
+     [
+      "coach",
+      "Great. Could you add every open house visitor to your system the same day?"
+     ],
+     [
+      "client",
+      "Right, right."
+     ],
+     [
+      "coach",
+      "What about asking for reviews?"
+     ],
+     [
+      "client",
+      "Yeah, I will ask my last five closings for a review. I'll do that next week."
+     ],
+     [
+      "coach",
+      "Nice. Did you ever fix your headshot?"
+     ],
+     [
+      "client",
+      "Not yet. I'm going to book a photographer before the month is out."
+     ]
+    ]
+   },
+   {
+    "date": "2026-11-13",
+    "turns": [
+     [
+      "coach",
+      "Did the tour route go out?"
+     ],
+     [
+      "client",
+      "It went out Tuesday, a day early. He loved the part by the reservoir."
+     ],
+     [
+      "coach",
+      "Great. And the reviews?"
+     ],
+     [
+      "client",
+      "I'm not going to chase those after all. Two of those closings were rough and I'd rather let it lie."
+     ],
+     [
+      "coach",
+      "Okay, that's your call. What replaces it?"
+     ],
+     [
+      "client",
+      "I'll host a pie pickup for past clients on the twenty-fourth."
+     ],
+     [
+      "coach",
+      "Fun. Who's paying for the pies?"
+     ],
+     [
+      "client",
+      "The title rep says they'll cover half and deliver them to my office."
+     ],
+     [
+      "coach",
+      "Nice. Do you want an invite template?"
+     ],
+     [
+      "client",
+      "Do you have one? And how early do those usually need to go out?"
+     ],
+     [
+      "coach",
+      "About ten days. Can you get invites out Monday?"
+     ],
+     [
+      "client",
+      "Monday, yes. Invites will be out."
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "id": "b06-1",
+    "call": 1,
+    "turns": [
+     6
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b06-2",
+    "call": 1,
+    "turns": [
+     8
+    ],
+    "promise": false,
+    "why": "done"
+   },
+   {
+    "id": "b06-3",
+    "call": 1,
+    "turns": [
+     9,
+     10
+    ],
+    "promise": false,
+    "why": "nod"
+   },
+   {
+    "id": "b06-4",
+    "call": 1,
+    "turns": [
+     11,
+     12
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b06-5",
+    "call": 1,
+    "turns": [
+     14
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b06-6",
+    "call": 2,
+    "turns": [
+     2
+    ],
+    "promise": true,
+    "change": "kept",
+    "of": "b06-1"
+   },
+   {
+    "id": "b06-7",
+    "call": 2,
+    "turns": [
+     4
+    ],
+    "promise": true,
+    "change": "dropped",
+    "of": "b06-4"
+   },
+   {
+    "id": "b06-8",
+    "call": 2,
+    "turns": [
+     6
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b06-9",
+    "call": 2,
+    "turns": [
+     8
+    ],
+    "promise": false,
+    "why": "other_person"
+   },
+   {
+    "id": "b06-10",
+    "call": 2,
+    "turns": [
+     10
+    ],
+    "promise": false,
+    "why": "question"
+   },
+   {
+    "id": "b06-11",
+    "call": 2,
+    "turns": [
+     11,
+     12
+    ],
+    "promise": true,
+    "change": "new"
+   }
+  ]
+ },
+ {
+  "pair": "b07",
+  "client": "Priyanka Deshmukh",
+  "coach": "Owen Castellanos",
+  "calls": [
+   {
+    "date": "2026-11-16",
+    "turns": [
+     [
+      "coach",
+      "Priyanka, what do you want out of today?"
+     ],
+     [
+      "client",
+      "I need to figure out the condo on Lark Avenue. It's been forty days."
+     ],
+     [
+      "coach",
+      "What has the seller heard from you?"
+     ],
+     [
+      "client",
+      "I gave them a full activity report last Friday."
+     ],
+     [
+      "coach",
+      "Good. What's your recommendation to them?"
+     ],
+     [
+      "client",
+      "Price. It's about eight thousand high."
+     ],
+     [
+      "coach",
+      "Will you have that conversation?"
+     ],
+     [
+      "client",
+      "I will. I'm seeing them Wednesday evening and I'm going to ask for the reduction."
+     ],
+     [
+      "coach",
+      "Great. Also refresh the photos."
+     ],
+     [
+      "client",
+      "Okay, yep."
+     ],
+     [
+      "coach",
+      "Could you hold another open house?"
+     ],
+     [
+      "client",
+      "Only if they agree to the new price. If they do, I'll hold it that Sunday."
+     ],
+     [
+      "coach",
+      "Fair. Anything from the homeowners association?"
+     ],
+     [
+      "client",
+      "The manager promised to send the budget documents by the end of the week."
+     ]
+    ]
+   },
+   {
+    "date": "2026-11-23",
+    "turns": [
+     [
+      "coach",
+      "How did Wednesday go?"
+     ],
+     [
+      "client",
+      "I asked, and they agreed to drop it by seven."
+     ],
+     [
+      "coach",
+      "Nice. So is the open house happening?"
+     ],
+     [
+      "client",
+      "It is now. I'm holding it on December sixth from one to four."
+     ],
+     [
+      "coach",
+      "What can you do in the meantime?"
+     ],
+     [
+      "client",
+      "I'll call every agent who showed it and tell them about the new price, all of them by Wednesday."
+     ],
+     [
+      "coach",
+      "Good. Maybe run a paid ad too."
+     ],
+     [
+      "client",
+      "I won't be paying for ads on this one. The margin's too thin."
+     ],
+     [
+      "coach",
+      "Alright. Did the budget documents arrive?"
+     ],
+     [
+      "client",
+      "They did, finally."
+     ],
+     [
+      "coach",
+      "Send them to any interested buyer agents."
+     ],
+     [
+      "client",
+      "I'll forward them to all three of those agents this afternoon."
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "id": "b07-1",
+    "call": 1,
+    "turns": [
+     4
+    ],
+    "promise": false,
+    "why": "done"
+   },
+   {
+    "id": "b07-2",
+    "call": 1,
+    "turns": [
+     7,
+     8
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b07-3",
+    "call": 1,
+    "turns": [
+     9,
+     10
+    ],
+    "promise": false,
+    "why": "nod"
+   },
+   {
+    "id": "b07-4",
+    "call": 1,
+    "turns": [
+     11,
+     12
+    ],
+    "promise": false,
+    "why": "condition"
+   },
+   {
+    "id": "b07-5",
+    "call": 1,
+    "turns": [
+     14
+    ],
+    "promise": false,
+    "why": "other_person"
+   },
+   {
+    "id": "b07-6",
+    "call": 2,
+    "turns": [
+     2
+    ],
+    "promise": true,
+    "change": "kept",
+    "of": "b07-2"
+   },
+   {
+    "id": "b07-7",
+    "call": 2,
+    "turns": [
+     4
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b07-8",
+    "call": 2,
+    "turns": [
+     6
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b07-9",
+    "call": 2,
+    "turns": [
+     7,
+     8
+    ],
+    "promise": false,
+    "why": "negation"
+   },
+   {
+    "id": "b07-10",
+    "call": 2,
+    "turns": [
+     11,
+     12
+    ],
+    "promise": true,
+    "change": "new"
+   }
+  ]
+ },
+ {
+  "pair": "b08",
+  "client": "Cosmo Villareal",
+  "coach": "Annika Strand",
+  "calls": [
+   {
+    "date": "2026-11-02",
+    "turns": [
+     [
+      "coach",
+      "Cosmo, you're new on the team. What's been hardest?"
+     ],
+     [
+      "client",
+      "Talking to strangers. I freeze up."
+     ],
+     [
+      "coach",
+      "Let's practice. Would you try the script with me on Thursday?"
+     ],
+     [
+      "client",
+      "Thursday works. I'll come in at ten and run the script with you."
+     ],
+     [
+      "coach",
+      "Great. And your sphere list, how long is it?"
+     ],
+     [
+      "client",
+      "Maybe thirty names."
+     ],
+     [
+      "coach",
+      "Can you get it to a hundred?"
+     ],
+     [
+      "client",
+      "I'll build it up to a hundred names by the end of the month."
+     ],
+     [
+      "coach",
+      "Nice. Have you done your ethics course?"
+     ],
+     [
+      "client",
+      "Finished it back in September, got the certificate and everything."
+     ],
+     [
+      "coach",
+      "Good. Shadow a showing when you can."
+     ],
+     [
+      "client",
+      "Sounds good."
+     ],
+     [
+      "coach",
+      "Any door knocking planned?"
+     ],
+     [
+      "client",
+      "There is now. I'll knock one whole street this Saturday."
+     ]
+    ]
+   },
+   {
+    "date": "2026-11-19",
+    "turns": [
+     [
+      "coach",
+      "You made it to practice, which was good. How's the list?"
+     ],
+     [
+      "client",
+      "I'm at sixty. I need more time, so I'll hit a hundred by December eleventh."
+     ],
+     [
+      "coach",
+      "Fine. What about calling them?"
+     ],
+     [
+      "client",
+      "Starting Monday I'm calling five a day."
+     ],
+     [
+      "coach",
+      "Love it. Who's helping you with the mailers?"
+     ],
+     [
+      "client",
+      "Marisela at the front desk said she'd print the labels for me."
+     ],
+     [
+      "coach",
+      "And the first-time buyer seminar you talked about?"
+     ],
+     [
+      "client",
+      "I'll run it if I can get a lender to co-host. Nobody's said yes yet."
+     ],
+     [
+      "coach",
+      "Keep asking. Are you going to the holiday mixer?"
+     ],
+     [
+      "client",
+      "Nope, I'm skipping it. I have family in town that night."
+     ],
+     [
+      "coach",
+      "That's fine. Do you want to sit in on my listing appointment Friday?"
+     ],
+     [
+      "client",
+      "Is that allowed? What time would I need to be there?"
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "id": "b08-1",
+    "call": 1,
+    "turns": [
+     3,
+     4
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b08-2",
+    "call": 1,
+    "turns": [
+     7,
+     8
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b08-3",
+    "call": 1,
+    "turns": [
+     10
+    ],
+    "promise": false,
+    "why": "done"
+   },
+   {
+    "id": "b08-4",
+    "call": 1,
+    "turns": [
+     11,
+     12
+    ],
+    "promise": false,
+    "why": "nod"
+   },
+   {
+    "id": "b08-5",
+    "call": 1,
+    "turns": [
+     14
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b08-6",
+    "call": 2,
+    "turns": [
+     2
+    ],
+    "promise": true,
+    "change": "moved",
+    "of": "b08-2"
+   },
+   {
+    "id": "b08-7",
+    "call": 2,
+    "turns": [
+     4
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b08-8",
+    "call": 2,
+    "turns": [
+     6
+    ],
+    "promise": false,
+    "why": "other_person"
+   },
+   {
+    "id": "b08-9",
+    "call": 2,
+    "turns": [
+     8
+    ],
+    "promise": false,
+    "why": "condition"
+   },
+   {
+    "id": "b08-10",
+    "call": 2,
+    "turns": [
+     10
+    ],
+    "promise": false,
+    "why": "negation"
+   },
+   {
+    "id": "b08-11",
+    "call": 2,
+    "turns": [
+     12
+    ],
+    "promise": false,
+    "why": "question"
+   }
+  ]
+ },
+ {
+  "pair": "b09",
+  "client": "Lenora Pettigrew",
+  "coach": "Josiah Kwan",
+  "calls": [
+   {
+    "date": "2026-11-12",
+    "turns": [
+     [
+      "coach",
+      "Lenora, what's happening with the farmhouse on Route Nine?"
+     ],
+     [
+      "client",
+      "The well test is the holdup. Buyers won't move without it."
+     ],
+     [
+      "coach",
+      "Whose job is that?"
+     ],
+     [
+      "client",
+      "The sellers are scheduling it. He told me he'd call the lab this week."
+     ],
+     [
+      "coach",
+      "And yours?"
+     ],
+     [
+      "client",
+      "Mine is the extension. I'll get the addendum signed by all four of them by Friday."
+     ],
+     [
+      "coach",
+      "Good. Did you talk to the buyers' agent?"
+     ],
+     [
+      "client",
+      "Not yet. I'll call him as soon as we hang up."
+     ],
+     [
+      "coach",
+      "Good. You might want to document every call."
+     ],
+     [
+      "client",
+      "Yep, okay."
+     ],
+     [
+      "coach",
+      "What about your year-end planning?"
+     ],
+     [
+      "client",
+      "I'm blocking December fourteenth for it, the whole day, phone off."
+     ],
+     [
+      "coach",
+      "Wonderful. Will you draft goals beforehand?"
+     ],
+     [
+      "client",
+      "It'd be nice to walk in with something. I ought to."
+     ]
+    ]
+   },
+   {
+    "date": "2026-11-24",
+    "turns": [
+     [
+      "coach",
+      "Did the addendum get signed?"
+     ],
+     [
+      "client",
+      "All four signatures, in the file since last week."
+     ],
+     [
+      "coach",
+      "And the well?"
+     ],
+     [
+      "client",
+      "Passed yesterday."
+     ],
+     [
+      "coach",
+      "So what's left before closing?"
+     ],
+     [
+      "client",
+      "I'll do the final walkthrough with the buyers on December second."
+     ],
+     [
+      "coach",
+      "Good. Still taking that planning day?"
+     ],
+     [
+      "client",
+      "I'm going to have to cancel it. The closing moved right on top of it and I'm not rescheduling this year."
+     ],
+     [
+      "coach",
+      "Hm. Could you do even an hour?"
+     ],
+     [
+      "client",
+      "Uh-huh, sure."
+     ],
+     [
+      "coach",
+      "And a closing gift for the farmhouse folks?"
+     ],
+     [
+      "client",
+      "Already picked it out online, and I'll bring it to the signing."
+     ],
+     [
+      "coach",
+      "Nice. Anything else?"
+     ],
+     [
+      "client",
+      "Do I need to put the well result in the disclosure packet, or is the lab report enough?"
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "id": "b09-1",
+    "call": 1,
+    "turns": [
+     4
+    ],
+    "promise": false,
+    "why": "other_person"
+   },
+   {
+    "id": "b09-2",
+    "call": 1,
+    "turns": [
+     6
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b09-3",
+    "call": 1,
+    "turns": [
+     8
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b09-4",
+    "call": 1,
+    "turns": [
+     9,
+     10
+    ],
+    "promise": false,
+    "why": "nod"
+   },
+   {
+    "id": "b09-5",
+    "call": 1,
+    "turns": [
+     12
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b09-6",
+    "call": 1,
+    "turns": [
+     13,
+     14
+    ],
+    "promise": false,
+    "why": "wish"
+   },
+   {
+    "id": "b09-7",
+    "call": 2,
+    "turns": [
+     2
+    ],
+    "promise": true,
+    "change": "kept",
+    "of": "b09-2"
+   },
+   {
+    "id": "b09-8",
+    "call": 2,
+    "turns": [
+     6
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b09-9",
+    "call": 2,
+    "turns": [
+     8
+    ],
+    "promise": true,
+    "change": "dropped",
+    "of": "b09-5"
+   },
+   {
+    "id": "b09-10",
+    "call": 2,
+    "turns": [
+     9,
+     10
+    ],
+    "promise": false,
+    "why": "nod"
+   },
+   {
+    "id": "b09-11",
+    "call": 2,
+    "turns": [
+     12
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b09-12",
+    "call": 2,
+    "turns": [
+     14
+    ],
+    "promise": false,
+    "why": "question"
+   }
+  ]
+ },
+ {
+  "pair": "b10",
+  "client": "Kwame Lindahl",
+  "coach": "Rosalind Achterberg",
+  "calls": [
+   {
+    "date": "2026-11-17",
+    "turns": [
+     [
+      "coach",
+      "Kwame, you wanted to talk about your numbers."
+     ],
+     [
+      "client",
+      "Yeah. I closed fewer than last year and I want to know why."
+     ],
+     [
+      "coach",
+      "Do you track where your leads come from?"
+     ],
+     [
+      "client",
+      "Not really. It's all in my head."
+     ],
+     [
+      "coach",
+      "Could you log the source for every deal this year?"
+     ],
+     [
+      "client",
+      "Sure, I can do that. I'll have every deal tagged with its source before our next call."
+     ],
+     [
+      "coach",
+      "Great. What about the online lead service you pay for?"
+     ],
+     [
+      "client",
+      "I'm going to cancel it at the end of this month."
+     ],
+     [
+      "coach",
+      "Bold. Have you told your team lead?"
+     ],
+     [
+      "client",
+      "I did, we went over it on Monday."
+     ],
+     [
+      "coach",
+      "Good. Maybe replace it with client events."
+     ],
+     [
+      "client",
+      "Yeah, that sounds good."
+     ],
+     [
+      "coach",
+      "Any events in mind?"
+     ],
+     [
+      "client",
+      "I've always wanted to do a movie morning. Would be fun someday."
+     ]
+    ]
+   },
+   {
+    "date": "2026-11-30",
+    "turns": [
+     [
+      "coach",
+      "Did you get the deals tagged?"
+     ],
+     [
+      "client",
+      "All twenty-two are tagged. Half came from people I already knew."
+     ],
+     [
+      "coach",
+      "That's telling. What about the lead service?"
+     ],
+     [
+      "client",
+      "Cancelled it this morning. It's gone."
+     ],
+     [
+      "coach",
+      "How will you fill the gap?"
+     ],
+     [
+      "client",
+      "I'll send a note and a small calendar to my top fifty by December tenth."
+     ],
+     [
+      "coach",
+      "And the movie morning?"
+     ],
+     [
+      "client",
+      "If the theater on Main will give me a weekday rate, I'll book it. I haven't heard back."
+     ],
+     [
+      "coach",
+      "Okay. Call three of those top fifty this week."
+     ],
+     [
+      "client",
+      "Mm, okay."
+     ],
+     [
+      "coach",
+      "Is your partner still handling the weekend showings?"
+     ],
+     [
+      "client",
+      "Bettina's covering Saturdays, she said she'd take the Hollis buyers out."
+     ],
+     [
+      "coach",
+      "And you?"
+     ],
+     [
+      "client",
+      "I am not working Sundays in December. That's a hard line."
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "id": "b10-1",
+    "call": 1,
+    "turns": [
+     5,
+     6
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b10-2",
+    "call": 1,
+    "turns": [
+     8
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b10-3",
+    "call": 1,
+    "turns": [
+     10
+    ],
+    "promise": false,
+    "why": "done"
+   },
+   {
+    "id": "b10-4",
+    "call": 1,
+    "turns": [
+     11,
+     12
+    ],
+    "promise": false,
+    "why": "nod"
+   },
+   {
+    "id": "b10-5",
+    "call": 1,
+    "turns": [
+     14
+    ],
+    "promise": false,
+    "why": "wish"
+   },
+   {
+    "id": "b10-6",
+    "call": 2,
+    "turns": [
+     2
+    ],
+    "promise": true,
+    "change": "kept",
+    "of": "b10-1"
+   },
+   {
+    "id": "b10-7",
+    "call": 2,
+    "turns": [
+     4
+    ],
+    "promise": true,
+    "change": "kept",
+    "of": "b10-2"
+   },
+   {
+    "id": "b10-8",
+    "call": 2,
+    "turns": [
+     6
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b10-9",
+    "call": 2,
+    "turns": [
+     8
+    ],
+    "promise": false,
+    "why": "condition"
+   },
+   {
+    "id": "b10-10",
+    "call": 2,
+    "turns": [
+     9,
+     10
+    ],
+    "promise": false,
+    "why": "nod"
+   },
+   {
+    "id": "b10-11",
+    "call": 2,
+    "turns": [
+     12
+    ],
+    "promise": false,
+    "why": "other_person"
+   },
+   {
+    "id": "b10-12",
+    "call": 2,
+    "turns": [
+     14
+    ],
+    "promise": false,
+    "why": "negation"
+   }
+  ]
+ },
+ {
+  "pair": "b11",
+  "client": "Saoirse Mbeki",
+  "coach": "Gideon Falk",
+  "calls": [
+   {
+    "date": "2026-12-01",
+    "turns": [
+     [
+      "coach",
+      "Saoirse, how's the duplex on Calder Street?"
+     ],
+     [
+      "client",
+      "Tenants in one side, which makes showings tricky."
+     ],
+     [
+      "coach",
+      "What's your plan?"
+     ],
+     [
+      "client",
+      "I'll work out a showing schedule with the tenant and have it to you by Friday."
+     ],
+     [
+      "coach",
+      "Good. Does the owner know the rent roll needs updating?"
+     ],
+     [
+      "client",
+      "He does. He's going to send the new rent roll over on Wednesday."
+     ],
+     [
+      "coach",
+      "Great. Are you pricing it off income or comps?"
+     ],
+     [
+      "client",
+      "Both, leaning on income."
+     ],
+     [
+      "coach",
+      "Can you put that in a one-page summary?"
+     ],
+     [
+      "client",
+      "Yes. I'll make the one-pager next week."
+     ],
+     [
+      "coach",
+      "And you should call the investor list."
+     ],
+     [
+      "client",
+      "Okay."
+     ],
+     [
+      "coach",
+      "Did you get the keys to the second unit?"
+     ],
+     [
+      "client",
+      "Picked them up on Monday."
+     ]
+    ]
+   },
+   {
+    "date": "2026-12-08",
+    "turns": [
+     [
+      "coach",
+      "Did the tenant agree to a schedule?"
+     ],
+     [
+      "client",
+      "Yes, Tuesdays and Saturdays, and I emailed it to you Thursday."
+     ],
+     [
+      "coach",
+      "Got it. And the one-pager?"
+     ],
+     [
+      "client",
+      "It's half done. You'll have it Friday the eighteenth."
+     ],
+     [
+      "coach",
+      "Alright. How about the investor calls?"
+     ],
+     [
+      "client",
+      "I'd like to get to all of them. Realistically, I should at least try."
+     ],
+     [
+      "coach",
+      "Pick the top five."
+     ],
+     [
+      "client",
+      "Top five, I'll ring them this afternoon."
+     ],
+     [
+      "coach",
+      "Excellent. Open house?"
+     ],
+     [
+      "client",
+      "I'm not doing an open house with a tenant living there. It isn't fair to them."
+     ],
+     [
+      "coach",
+      "Makes sense. What if it doesn't move by January?"
+     ],
+     [
+      "client",
+      "If it's still sitting after New Year's, I'll propose relisting with a new price."
+     ],
+     [
+      "coach",
+      "And your vacation?"
+     ],
+     [
+      "client",
+      "Am I crazy to take the week of the twenty-first off with this live?"
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "id": "b11-1",
+    "call": 1,
+    "turns": [
+     4
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b11-2",
+    "call": 1,
+    "turns": [
+     6
+    ],
+    "promise": false,
+    "why": "other_person"
+   },
+   {
+    "id": "b11-3",
+    "call": 1,
+    "turns": [
+     9,
+     10
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b11-4",
+    "call": 1,
+    "turns": [
+     11,
+     12
+    ],
+    "promise": false,
+    "why": "nod"
+   },
+   {
+    "id": "b11-5",
+    "call": 1,
+    "turns": [
+     14
+    ],
+    "promise": false,
+    "why": "done"
+   },
+   {
+    "id": "b11-6",
+    "call": 2,
+    "turns": [
+     2
+    ],
+    "promise": true,
+    "change": "kept",
+    "of": "b11-1"
+   },
+   {
+    "id": "b11-7",
+    "call": 2,
+    "turns": [
+     4
+    ],
+    "promise": true,
+    "change": "moved",
+    "of": "b11-3"
+   },
+   {
+    "id": "b11-8",
+    "call": 2,
+    "turns": [
+     6
+    ],
+    "promise": false,
+    "why": "wish"
+   },
+   {
+    "id": "b11-9",
+    "call": 2,
+    "turns": [
+     7,
+     8
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b11-10",
+    "call": 2,
+    "turns": [
+     10
+    ],
+    "promise": false,
+    "why": "negation"
+   },
+   {
+    "id": "b11-11",
+    "call": 2,
+    "turns": [
+     12
+    ],
+    "promise": false,
+    "why": "condition"
+   },
+   {
+    "id": "b11-12",
+    "call": 2,
+    "turns": [
+     14
+    ],
+    "promise": false,
+    "why": "question"
+   }
+  ]
+ },
+ {
+  "pair": "b12",
+  "client": "Alonzo Brightwater",
+  "coach": "Meredith Oyelaran",
+  "calls": [
+   {
+    "date": "2026-12-03",
+    "turns": [
+     [
+      "coach",
+      "Alonzo, what's the latest with the builder's model home?"
+     ],
+     [
+      "client",
+      "They want me there weekends, and I haven't agreed."
+     ],
+     [
+      "coach",
+      "What are you leaning toward?"
+     ],
+     [
+      "client",
+      "I'll give them my answer on Monday."
+     ],
+     [
+      "coach",
+      "Good. What do you need before then?"
+     ],
+     [
+      "client",
+      "The commission terms in writing."
+     ],
+     [
+      "coach",
+      "Have you asked?"
+     ],
+     [
+      "client",
+      "I asked for them by email last night."
+     ],
+     [
+      "coach",
+      "Smart. While you wait, could you list your questions?"
+     ],
+     [
+      "client",
+      "Mm-hm, yeah."
+     ],
+     [
+      "coach",
+      "How's the Sutter family?"
+     ],
+     [
+      "client",
+      "I'm taking them to see two townhomes on Saturday."
+     ],
+     [
+      "coach",
+      "And your client newsletter?"
+     ],
+     [
+      "client",
+      "I really should restart it. I'd love to, I just never sit down."
+     ]
+    ]
+   },
+   {
+    "date": "2026-12-15",
+    "turns": [
+     [
+      "coach",
+      "So did you give the builder an answer?"
+     ],
+     [
+      "client",
+      "I did. I told them yes, two Saturdays a month."
+     ],
+     [
+      "coach",
+      "Congratulations. How did the townhomes go?"
+     ],
+     [
+      "client",
+      "They liked the second one but they're sleeping on it."
+     ],
+     [
+      "coach",
+      "What's the follow-up?"
+     ],
+     [
+      "client",
+      "If I'm honest, I've been slow. I will call them before noon on Thursday."
+     ],
+     [
+      "coach",
+      "Good. Anything from the builder?"
+     ],
+     [
+      "client",
+      "Their sales manager is going to send me the floor plans and a price sheet."
+     ],
+     [
+      "coach",
+      "And the newsletter?"
+     ],
+     [
+      "client",
+      "I'm bringing it back. First issue goes out January eighth."
+     ],
+     [
+      "coach",
+      "Great. Add a market chart to it."
+     ],
+     [
+      "client",
+      "Yes, I'll put a market chart in that first issue."
+     ],
+     [
+      "coach",
+      "Would you host a hot cocoa table at the model?"
+     ],
+     [
+      "client",
+      "No, I won't do that one. The builder doesn't allow food inside."
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "id": "b12-1",
+    "call": 1,
+    "turns": [
+     4
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b12-2",
+    "call": 1,
+    "turns": [
+     8
+    ],
+    "promise": false,
+    "why": "done"
+   },
+   {
+    "id": "b12-3",
+    "call": 1,
+    "turns": [
+     9,
+     10
+    ],
+    "promise": false,
+    "why": "nod"
+   },
+   {
+    "id": "b12-4",
+    "call": 1,
+    "turns": [
+     12
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b12-5",
+    "call": 1,
+    "turns": [
+     14
+    ],
+    "promise": false,
+    "why": "wish"
+   },
+   {
+    "id": "b12-6",
+    "call": 2,
+    "turns": [
+     2
+    ],
+    "promise": true,
+    "change": "kept",
+    "of": "b12-1"
+   },
+   {
+    "id": "b12-7",
+    "call": 2,
+    "turns": [
+     6
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b12-8",
+    "call": 2,
+    "turns": [
+     8
+    ],
+    "promise": false,
+    "why": "other_person"
+   },
+   {
+    "id": "b12-9",
+    "call": 2,
+    "turns": [
+     10
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b12-10",
+    "call": 2,
+    "turns": [
+     11,
+     12
+    ],
+    "promise": true,
+    "change": "new"
+   },
+   {
+    "id": "b12-11",
+    "call": 2,
+    "turns": [
+     13,
+     14
+    ],
+    "promise": false,
+    "why": "negation"
+   }
+  ]
+ }
+]

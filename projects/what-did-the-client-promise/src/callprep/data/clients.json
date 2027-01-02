@@ -1,0 +1,52 @@
+{
+ "dana": {
+  "name": "Dana Whitlow",
+  "first_name": "Dana",
+  "time_zone": "America/Chicago",
+  "calls": [
+   {
+    "call_id": "dana-2026-12-11",
+    "date": "2026-12-11",
+    "file": "dana-2026-12-11.vtt"
+   },
+   {
+    "call_id": "dana-2026-12-18",
+    "date": "2026-12-18",
+    "file": "dana-2026-12-18.vtt"
+   }
+  ],
+  "batches": [
+   "dana-1.json"
+  ],
+  "next_batch": "dana-2.json",
+  "choice": {
+   "call_id": "dana-2026-12-18",
+   "turn": 10,
+   "question": "What did Dana answer about the assistant?",
+   "answers": {
+    "heard": "I hear you.",
+    "ad": "Yes. I'll place the ad by January fifteenth.",
+    "partner": "My partner says she'll place the ad."
+   }
+  }
+ },
+ "blake": {
+  "name": "Blake Ostrander",
+  "first_name": "Blake",
+  "time_zone": "America/Chicago",
+  "calls": [
+   {
+    "call_id": "blake-2026-12-11",
+    "date": "2026-12-11",
+    "file": "blake-2026-12-11.vtt"
+   }
+  ],
+  "batches": [
+   "blake-1.json"
+  ],
+  "next_batch": null
+ },
+ "coaches": [
+  "Jordan Reyes"
+ ]
+}
