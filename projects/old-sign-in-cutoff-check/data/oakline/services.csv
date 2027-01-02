@@ -1,0 +1,16 @@
+SamAccountName,RunsOn
+svc-web,OF-APP1
+svc-web,OF-FS1
+svc-sql,OF-FS1
+svc-scan,OF-FS1
+svc-scan,OF-PRN1
+svc-sync,OF-SQL1
+svc-av,OF-PRN1
+svc-av,OF-SQL1
+svc-backup,OF-FS1
+svc-backup,OF-PRN1
+svc-dispatch,OF-PRN1
+svc-fax,OF-MGMT1
+svc-edi,OF-APP1
+svc-edi,OF-PRN1
+svc-gate,OF-RDS1

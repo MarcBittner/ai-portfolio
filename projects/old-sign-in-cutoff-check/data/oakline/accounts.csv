@@ -1,0 +1,29 @@
+SamAccountName,ObjectClass,operatingSystem,msDS-SupportedEncryptionTypes,pwdLastSet,servicePrincipalName
+OF-FS1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/of-fs1.oakline.example
+OF-APP1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/of-app1.oakline.example
+OF-PRN1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/of-prn1.oakline.example
+OF-RDS1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/of-rds1.oakline.example
+OF-SQL1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/of-sql1.oakline.example
+OF-MGMT1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/of-mgmt1.oakline.example
+svc-web,user,,,2024-03-11,HTTP/svc-web.oakline.example
+svc-sql,user,,,2024-03-11,HTTP/svc-sql.oakline.example
+svc-scan,user,,,2024-03-11,HTTP/svc-scan.oakline.example
+svc-sync,user,,,2024-03-11,HTTP/svc-sync.oakline.example
+svc-av,user,,,2024-03-11,HTTP/svc-av.oakline.example
+OF-PC01$,computer,Windows 11 Pro,,2026-06-01,HOST/of-pc01.oakline.example
+OF-PC02$,computer,Windows 11 Pro,,2026-06-01,HOST/of-pc02.oakline.example
+OF-PC03$,computer,Windows 11 Pro,,2026-06-01,HOST/of-pc03.oakline.example
+OF-PC04$,computer,Windows 11 Pro,,2026-06-01,HOST/of-pc04.oakline.example
+OF-PC05$,computer,Windows 11 Pro,,2026-06-01,HOST/of-pc05.oakline.example
+OF-PC06$,computer,Windows 11 Pro,,2026-06-01,HOST/of-pc06.oakline.example
+OF-PC07$,computer,Windows 11 Pro,,2026-06-01,HOST/of-pc07.oakline.example
+OF-PC08$,computer,Windows 11 Pro,,2026-06-01,HOST/of-pc08.oakline.example
+OF-PC09$,computer,Windows 11 Pro,,2026-06-01,HOST/of-pc09.oakline.example
+OF-PC10$,computer,Windows 11 Pro,,2026-06-01,HOST/of-pc10.oakline.example
+OF-PC11$,computer,Windows 11 Pro,,2026-06-01,HOST/of-pc11.oakline.example
+svc-backup,user,,,2006-03-14,HTTP/svc-backup.oakline.example
+svc-dispatch,user,,,2008-11-05,HTTP/svc-dispatch.oakline.example
+svc-fax,user,,,2009-07-21,HTTP/svc-fax.oakline.example
+svc-edi,user,,,2026-02-18,HTTP/svc-edi.oakline.example
+OF-PORTAL$,computer,Linux,,2026-06-01,HOST/of-portal.oakline.example
+svc-gate,user,,4,2026-06-01,HTTP/svc-gate.oakline.example

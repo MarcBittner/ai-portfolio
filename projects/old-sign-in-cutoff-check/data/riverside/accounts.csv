@@ -1,0 +1,25 @@
+SamAccountName,ObjectClass,operatingSystem,msDS-SupportedEncryptionTypes,pwdLastSet,servicePrincipalName
+RV-FS1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/rv-fs1.riverside.example
+RV-APP1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/rv-app1.riverside.example
+RV-PRN1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/rv-prn1.riverside.example
+RV-RDS1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/rv-rds1.riverside.example
+RV-SQL1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/rv-sql1.riverside.example
+svc-web,user,,,2024-03-11,HTTP/svc-web.riverside.example
+svc-sql,user,,,2024-03-11,HTTP/svc-sql.riverside.example
+svc-scan,user,,,2024-03-11,HTTP/svc-scan.riverside.example
+RV-PC01$,computer,Windows 11 Pro,,2026-06-01,HOST/rv-pc01.riverside.example
+RV-PC02$,computer,Windows 11 Pro,,2026-06-01,HOST/rv-pc02.riverside.example
+RV-PC03$,computer,Windows 11 Pro,,2026-06-01,HOST/rv-pc03.riverside.example
+RV-PC04$,computer,Windows 11 Pro,,2026-06-01,HOST/rv-pc04.riverside.example
+RV-PC05$,computer,Windows 11 Pro,,2026-06-01,HOST/rv-pc05.riverside.example
+RV-PC06$,computer,Windows 11 Pro,,2026-06-01,HOST/rv-pc06.riverside.example
+RV-PC07$,computer,Windows 11 Pro,,2026-06-01,HOST/rv-pc07.riverside.example
+RV-PC08$,computer,Windows 11 Pro,,2026-06-01,HOST/rv-pc08.riverside.example
+RV-PC09$,computer,Windows 11 Pro,,2026-06-01,HOST/rv-pc09.riverside.example
+RV-PC10$,computer,Windows 11 Pro,,2026-06-01,HOST/rv-pc10.riverside.example
+RV-PC11$,computer,Windows 11 Pro,,2026-06-01,HOST/rv-pc11.riverside.example
+svc-backup,user,,,2025-05-20,HTTP/svc-backup.riverside.example
+svc-xray,user,,,2012-10-08,HTTP/svc-xray.riverside.example
+svc-payroll,user,,,2007-01-30,HTTP/svc-payroll.riverside.example
+RV-FILESTORE$,computer,Linux,,2026-06-01,HOST/rv-filestore.riverside.example
+RV-LABSCAN$,computer,Linux,,2026-06-01,HOST/rv-labscan.riverside.example

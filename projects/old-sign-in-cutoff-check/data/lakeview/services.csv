@@ -1,0 +1,8 @@
+SamAccountName,RunsOn
+svc-web,LA-APP1
+svc-sql,LA-MGMT1
+svc-scan,LA-RDS1
+svc-scan,LA-SQL1
+svc-sync,LA-PRN1
+svc-av,LA-APP1
+svc-render,LA-RDS1

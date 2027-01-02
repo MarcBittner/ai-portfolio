@@ -1,0 +1,16 @@
+SamAccountName,RunsOn
+svc-web,HD-MGMT1
+svc-web,HD-PRN1
+svc-sql,HD-PRN1
+svc-sql,HD-SQL1
+svc-scan,HD-RDS1
+svc-scan,HD-SQL1
+svc-sync,HD-MGMT1
+svc-sync,HD-SQL1
+svc-av,HD-SQL1
+svc-imaging,HD-PRN1
+svc-booking,HD-MGMT1
+svc-booking,HD-PRN1
+svc-oldclaims,HD-PRN1
+svc-trainingapp,HD-APP1
+svc-trainingapp,HD-PRN1

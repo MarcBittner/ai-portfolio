@@ -1,0 +1,6 @@
+{
+ "name": "Summit Print and Sign",
+ "domain": "summit.example",
+ "aes_since": "2014-01-22",
+ "log_days": 30
+}

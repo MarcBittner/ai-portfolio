@@ -1,0 +1,6 @@
+{
+ "name": "Harbor Dental Group",
+ "domain": "harbor.example",
+ "aes_since": "2011-05-14",
+ "log_days": 30
+}

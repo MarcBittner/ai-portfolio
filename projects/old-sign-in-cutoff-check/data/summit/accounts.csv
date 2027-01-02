@@ -1,0 +1,22 @@
+SamAccountName,ObjectClass,operatingSystem,msDS-SupportedEncryptionTypes,pwdLastSet,servicePrincipalName
+SP-PRN1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/sp-prn1.summit.example
+SP-RDS1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/sp-rds1.summit.example
+svc-web,user,,,2024-03-11,HTTP/svc-web.summit.example
+svc-sql,user,,,2024-03-11,HTTP/svc-sql.summit.example
+svc-scan,user,,,2024-03-11,HTTP/svc-scan.summit.example
+svc-sync,user,,,2024-03-11,HTTP/svc-sync.summit.example
+SP-PC01$,computer,Windows 11 Pro,,2026-06-01,HOST/sp-pc01.summit.example
+SP-PC02$,computer,Windows 11 Pro,,2026-06-01,HOST/sp-pc02.summit.example
+SP-PC03$,computer,Windows 11 Pro,,2026-06-01,HOST/sp-pc03.summit.example
+SP-PC04$,computer,Windows 11 Pro,,2026-06-01,HOST/sp-pc04.summit.example
+SP-PC05$,computer,Windows 11 Pro,,2026-06-01,HOST/sp-pc05.summit.example
+SP-PC06$,computer,Windows 11 Pro,,2026-06-01,HOST/sp-pc06.summit.example
+SP-PC07$,computer,Windows 11 Pro,,2026-06-01,HOST/sp-pc07.summit.example
+SP-PC08$,computer,Windows 11 Pro,,2026-06-01,HOST/sp-pc08.summit.example
+SP-PC09$,computer,Windows 11 Pro,,2026-06-01,HOST/sp-pc09.summit.example
+SP-PC10$,computer,Windows 11 Pro,,2026-06-01,HOST/sp-pc10.summit.example
+SP-PC11$,computer,Windows 11 Pro,,2026-06-01,HOST/sp-pc11.summit.example
+SP-OLD01$,computer,Windows Server 2003,,2026-12-20,HOST/sp-old01.summit.example
+SP-FS1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/sp-fs1.summit.example
+SP-APP1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/sp-app1.summit.example
+svc-labels,user,,,2010-05-06,HTTP/svc-labels.summit.example

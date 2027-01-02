@@ -1,0 +1,11 @@
+SamAccountName,RunsOn
+svc-web,RV-FS1
+svc-web,RV-SQL1
+svc-sql,RV-APP1
+svc-sql,RV-PRN1
+svc-scan,RV-FS1
+svc-scan,RV-PRN1
+svc-backup,RV-FS1
+svc-xray,RV-RDS1
+svc-payroll,RV-FS1
+svc-payroll,RV-PRN1

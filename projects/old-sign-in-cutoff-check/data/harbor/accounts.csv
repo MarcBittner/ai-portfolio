@@ -1,0 +1,27 @@
+SamAccountName,ObjectClass,operatingSystem,msDS-SupportedEncryptionTypes,pwdLastSet,servicePrincipalName
+HD-FS1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/hd-fs1.harbor.example
+HD-APP1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/hd-app1.harbor.example
+HD-PRN1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/hd-prn1.harbor.example
+HD-RDS1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/hd-rds1.harbor.example
+HD-SQL1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/hd-sql1.harbor.example
+HD-MGMT1$,computer,Windows Server 2019 Standard,,2026-06-01,HOST/hd-mgmt1.harbor.example
+svc-web,user,,,2024-03-11,HTTP/svc-web.harbor.example
+svc-sql,user,,,2024-03-11,HTTP/svc-sql.harbor.example
+svc-scan,user,,,2024-03-11,HTTP/svc-scan.harbor.example
+svc-sync,user,,,2024-03-11,HTTP/svc-sync.harbor.example
+svc-av,user,,,2024-03-11,HTTP/svc-av.harbor.example
+HD-PC01$,computer,Windows 11 Pro,,2026-06-01,HOST/hd-pc01.harbor.example
+HD-PC02$,computer,Windows 11 Pro,,2026-06-01,HOST/hd-pc02.harbor.example
+HD-PC03$,computer,Windows 11 Pro,,2026-06-01,HOST/hd-pc03.harbor.example
+HD-PC04$,computer,Windows 11 Pro,,2026-06-01,HOST/hd-pc04.harbor.example
+HD-PC05$,computer,Windows 11 Pro,,2026-06-01,HOST/hd-pc05.harbor.example
+HD-PC06$,computer,Windows 11 Pro,,2026-06-01,HOST/hd-pc06.harbor.example
+HD-PC07$,computer,Windows 11 Pro,,2026-06-01,HOST/hd-pc07.harbor.example
+HD-PC08$,computer,Windows 11 Pro,,2026-06-01,HOST/hd-pc08.harbor.example
+HD-PC09$,computer,Windows 11 Pro,,2026-06-01,HOST/hd-pc09.harbor.example
+HD-PC10$,computer,Windows 11 Pro,,2026-06-01,HOST/hd-pc10.harbor.example
+HD-PC11$,computer,Windows 11 Pro,,2026-06-01,HOST/hd-pc11.harbor.example
+svc-imaging,user,,,2019-08-02,HTTP/svc-imaging.harbor.example
+svc-booking,user,,28,2026-06-01,HTTP/svc-booking.harbor.example
+svc-oldclaims,user,,4,2026-06-01,HTTP/svc-oldclaims.harbor.example
+svc-trainingapp,user,,,2026-06-01,HTTP/svc-trainingapp.harbor.example

@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Kerberos EType Calculator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        #content {
+            background-color: lightgoldenrodyellow;
+        }
+
+        /* Input fields alignment */
+        .form-field {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        table {
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 5px;
+            text-align: center;
+        }
+
+        .form-field label {
+            display: inline-block;
+            width: 175px;
+            text-align: right;
+            margin-right: 10px;
+        }
+
+        .radio-group label {
+            display: inline-block;
+            margin-right: 20px;
+            vertical-align: middle;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            width: 95%;
+        }
+
+        .result-field {
+            margin-bottom: 10px;
+        }
+
+        .result-field label {
+            display: inline-block;
+            width: 150px;
+            text-align: right;
+            margin-right: 10px;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 5px 10px;
+        }
+    </style>
+    <script>
+
+        const AES_SHA2_BITS = 0xc0;
+        const AES_SHA1_BITS = 0x18;
+        const KRBTGT_SET = AES_SHA1_BITS;
+        const AES_SK_BITS = 0x20;
+
+        const ETYPE_MAP = new Map()
+            // .set(0x80, "AES256-SHA2")
+            // .set(0x40, "AES128-SHA2")
+            .set(0x10, "AES256-SHA1")
+            .set(0x08, "AES128-SHA1")
+            .set(0x04, "RC4")
+            .set(0x00, "NONE");
+
+        const CHECKBOX_VALUES = [
+            BigInt(0x4),
+            BigInt(0x8),
+            BigInt(0x10),
+            BigInt(0x7fffff00)
+        ];
+
+        function radioChanged(option) {
+            let kdcRow = document.getElementById('kdcRow')
+            let serverRow = document.getElementById('serverRow')
+            let domainRow = document.getElementById('domainRow');
+
+            switch (option) {
+                case 'kdc':
+                    enableSection(kdcRow);
+                    enableSection(domainRow);
+                    disableSection(serverRow);
+                    break;
+                case 'ssk':
+                    disableSection(kdcRow);
+                    disableSection(domainRow);
+                    enableSection(serverRow);
+                    break;
+                default:
+                    enableSection(kdcRow);
+                    enableSection(domainRow);
+                    enableSection(serverRow);
+                    break;
+            }
+        }
+
+        function setSection(section, enable) {
+            section.getElementsByClassName('setValue')[0].disabled = enable;
+            let checkboxes = section.getElementsByClassName('etype')
+            for (let cb of checkboxes) {
+                cb.disabled = enable;
+            }
+        }
+
+        function enableSection(section) {
+            setSection(section, false);
+        }
+
+        function disableSection(section) {
+            setSection(section, true);
+        }
+
+        function maskToCheckboxes(setValue) {
+            if (!validateHex(setValue.value)) {
+                alert("Invalid value " + setValue.value + " Please enter a valid hexadecimal value between 0 and 0xff.");
+                return;
+            }
+            let mask = BigInt(parseInt(setValue.value, 16))
+            let section = setValue.parentElement.parentElement;
+            let checkboxes = section.getElementsByClassName('etype')
+            for (i = 0; i < checkboxes.length; i++) {
+                checkboxes[i].checked = (mask & BigInt(CHECKBOX_VALUES[i])) === BigInt(CHECKBOX_VALUES[i]);
+            }
+        }
+
+        function checkboxesToValue(checkbox) {
+            let section = checkbox.parentElement.parentElement;
+            let sectionValue = section.getElementsByClassName('setValue')[0]
+            let sectionCheckboxes = section.getElementsByClassName('etype')
+            let newValue = BigInt(0);
+            for (i = 0; i < sectionCheckboxes.length; i++) {
+                if (sectionCheckboxes[i].checked) {
+                    newValue |= CHECKBOX_VALUES[i];
+                }
+            }
+            sectionValue.value = "0x" + newValue.toString(16).padStart(2, '0');
+        }
+
+        // Validate if a given string is a valid hexadecimal value between 0 and 0xff.
+        function validateHex(value) {
+            let hexValue = value.trim();
+            // Remove optional '0x' prefix if present.
+            if (hexValue.startsWith("0x") || hexValue.startsWith("0X")) {
+                hexValue = hexValue.substring(2);
+            }
+            // Match one or two hex digits.
+            if (!/^[0-9A-Fa-f]{1,8}$/.test(hexValue)) return false;
+            let num = parseInt(hexValue, 16);
+            return num >= 0 && num <= 0xffffffff;
+        }
+
+        function checkAesSk(value) {
+            if ((value & AES_SK_BITS) === AES_SK_BITS) {
+                value = value & ~AES_SK_BITS;
+                value |= AES_SHA1_BITS;
+            }
+            return value;
+        }
+
+
+        function findMaxEtype(etypes, sk = false) {
+            let value = 0xff;
+            for (i = 0; i < etypes.length; i++) {
+                if (sk) {
+                    etypes[i] = checkAesSk(etypes[i]);
+                }
+                value &= etypes[i];
+            }
+
+            for (let [key, _] of ETYPE_MAP) {
+                if ((key & value) === key) {
+                    return key;
+                }
+            }
+            return 0;
+        }
+
+        function calculate() {
+            // Checkboxes (currently not used in logic, but they could modify the calculations).
+            const isKrbtgtChecked = document.getElementById('krbtgt').checked;
+            const isSubsessionChecked = document.getElementById('subsession').checked;
+
+            // Retrieve input values.
+
+            let error = document.getElementById('error-result');
+            let clientRow = document.getElementById('clientRow')
+            let kdcRow = document.getElementById('kdcRow')
+            let targetRow = document.getElementById('serverRow')
+            let domainRow = document.getElementById('domainRow')
+
+            const sourceValue = clientRow.getElementsByClassName('setValue')[0].value;
+            const kdcValue = kdcRow.getElementsByClassName('setValue')[0].value;
+            const targetValue = targetRow.getElementsByClassName('setValue')[0].value;
+            const ddsetValue = domainRow.getElementsByClassName('setValue')[0].value;
+
+            // Validate values.
+            if (!validateHex(sourceValue)) {
+                alert("Invalid value for 'Client'. Please enter a valid hexadecimal value between 0 and 0xff.");
+                return;
+            }
+            if (!validateHex(kdcValue)) {
+                alert("Invalid value for 'KDC'. Please enter a valid hexadecimal value between 0 and 0xff.");
+                return;
+            }
+            if (!validateHex(targetValue)) {
+                alert("Invalid value for 'Server'. Please enter a valid hexadecimal value between 0 and 0xff.");
+                return;
+            }
+            if (!validateHex(ddsetValue)) {
+                alert("Invalid value for 'Domain'. Please enter a valid hexadecimal value between 0 and 0xff.");
+                return;
+            }
+
+            // Convert input string values to numbers.
+            const ddsetNum = parseInt(ddsetValue, 16);
+            let sourceNum = parseInt(sourceValue, 16);
+            sourceNum = sourceNum === 0 ? ddsetNum : sourceNum;
+            console.log("Source Num: " + sourceNum.toString(16).padStart(2, '0'));
+            let kdcNum = parseInt(kdcValue, 16);
+            kdcNum = kdcNum === 0 ? ddsetNum : kdcNum;
+            let targetNum = parseInt(targetValue, 16);
+            targetNum = targetNum === 0 ? ddsetNum : targetNum;
+
+            // Perform bitwise operations to compute ETypes.
+            let ticketEType = 0
+            let sessionKeyEType = 0
+            if (isKrbtgtChecked) {
+                ticketEType = findMaxEtype([kdcNum, KRBTGT_SET]);
+                sessionKeyEType = findMaxEtype([sourceNum, KRBTGT_SET, kdcNum], true);
+            } else if (isSubsessionChecked) {
+                ticketEType = findMaxEtype([sourceNum, targetNum]);
+                sessionKeyEType = findMaxEtype([sourceNum, targetNum], true)
+            } else {
+                ticketEType = findMaxEtype([targetNum, kdcNum]);
+                sessionKeyEType = findMaxEtype([targetNum, kdcNum, sourceNum], true);
+            }
+
+            // Update results (only the value, labels remain static for alignment).
+            document.getElementById('target-result').textContent = isKrbtgtChecked ? "krbtgt/contoso.com" : isSubsessionChecked ? "Subsession Key" : "HOST/target.contoso.com";
+            if (isSubsessionChecked) {
+                document.getElementById('ticket-result').textContent = "N/A";
+                document.getElementById('session-result').textContent = "0x" + sessionKeyEType.toString(16).padStart(2, '0') + " (" + ETYPE_MAP.get(sessionKeyEType) + ")";
+            } else {
+                document.getElementById('ticket-result').textContent = "0x" + ticketEType.toString(16).padStart(2, '0') + " (" + ETYPE_MAP.get(ticketEType) + ")";
+                document.getElementById('session-result').textContent = "0x" + sessionKeyEType.toString(16).padStart(2, '0') + " (" + ETYPE_MAP.get(sessionKeyEType) + ")";
+            }
+
+            if ((ticketEType === 0 && !isSubsessionChecked) || sessionKeyEType === 0) {
+                let error_msg = "ERROR: KDC_ERR_ETYPE_NOTSUPP. ";
+                if (sessionKeyEType === 0) {
+                    error_msg += "No shared etype between client and server";
+                } else if (ticketEType === 0) {
+                    error_msg += "No shared etype between server and KDC";
+                }
+                error.textContent = error_msg;
+                error.hidden = false;
+            } else {
+                error.hidden = true;
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            let elements = document.getElementsByClassName('setValue');
+            for (let element of elements) {
+                element.onchange(element);
+            };
+        })
+
+    </script>
+</head>
+
+<body>
+    <h2>Kerberos EType Calculator</h2>
+    <div>
+        <div class="form-field">
+            <table>
+                <tr>
+                    <th>Configuration Location</th>
+                    <th>msds-SET</th>
+                    <th>RC4</th>
+                    <th>AES128-SHA1</th>
+                    <th>AES256-SHA1</th>
+                </tr>
+                <tr id="clientRow">
+                    <td>
+                        <label>Client ETypes</label>
+                    </td>
+                    <td>
+                        <input type="text" class="setValue" onchange="maskToCheckboxes(this)" value="0x1c">
+                    </td>
+                    <td><input class="etype" onclick="checkboxesToValue(this)" type="checkbox"></td>
+                    <td><input class="etype" onclick="checkboxesToValue(this)" type="checkbox"></td>
+                    <td><input class="etype" onclick="checkboxesToValue(this)" type="checkbox"></td>
+                </tr>
+                <tr id="kdcRow">
+                    <td>
+                        <label>KDC ETypes</label>
+                    </td>
+                    <td>
+                        <input type="text" class="setValue" onchange="maskToCheckboxes(this)" value="0x1c">
+                    </td>
+                    <td><input class="etype" onclick="checkboxesToValue(this)" type="checkbox"></td>
+                    <td><input class="etype" onclick="checkboxesToValue(this)" type="checkbox"></td>
+                    <td><input class="etype" onclick="checkboxesToValue(this)" type="checkbox"></td>
+                </tr>
+                <tr id="serverRow">
+                    <td>
+                        <label>Server ETypes</label>
+                    </td>
+                    <td>
+                        <input type="text" class="setValue" onchange="maskToCheckboxes(this)" value="0x1c">
+                    </td>
+                    <td><input class="etype" onclick="checkboxesToValue(this)" type="checkbox"></td>
+                    <td><input class="etype" onclick="checkboxesToValue(this)" type="checkbox"></td>
+                    <td><input class="etype" onclick="checkboxesToValue(this)" type="checkbox"></td>
+                </tr>
+                <tr id="domainRow">
+                    <td>
+                        <label>Default Domain ETypes</label>
+                    </td>
+                    <td>
+                        <input type="text" class="setValue" onchange="maskToCheckboxes(this)" value="0x24">
+                    </td>
+                    <td><input class="etype" onclick="checkboxesToValue(this)" type="checkbox"></td>
+                    <td><input class="etype" onclick="checkboxesToValue(this)" type="checkbox"></td>
+                    <td><input class="etype" onclick="checkboxesToValue(this)" type="checkbox"></td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="radio-group">
+        <label for="krbtgt">
+            <input type="radio" id="krbtgt" name="keyType" value="krbtgt" onclick="radioChanged('kdc')"> Krbtgt
+        </label>
+        <label for="subsession">
+            <input type="radio" id="subsession" name="keyType" value="subsession" onclick="radioChanged('ssk')">
+            Subsession key
+        </label>
+        <label>
+            <input type="radio" name="keyType" checked="true" onclick="radioChanged('none')"> None
+        </label>
+    </div>
+
+    <div>
+        <button type="button" onclick="calculate()">Calculate</button>
+    </div>
+
+    <div class="result" id="result">
+        <div class="result-field">
+            <label>Target:</label>
+            <span id="target-result"></span>
+        </div>
+        <div class="result-field">
+            <label>Ticket EType:</label>
+            <span id="ticket-result"></span>
+        </div>
+        <div class="result-field">
+            <label>Session Key EType:</label>
+            <span id="session-result"></span>
+        </div>
+        <div class="result-field">
+            <span id="error-result" hidden="true"></span>
+        </div>
+    </div>
+
+    <div id="content">
+        <h3>What is this?</h3>
+        <p>This calculator is intended to help build a high level understanding of how Kerberos encryption type (etype)
+            selection works within Windows environments.</p>
+        <p>Abbreviations:</p>
+        <ul>
+            <li>msds-SET: <a
+                    href="https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-ada2/a75d1c3f-0bb3-470c-99bd-2bb557119483">msds-SupportedEncryptionTypes</a>
+                the etypes that are supported by the account.</li>
+            <li>Default Domain ETypes: <a
+                    href="https://support.microsoft.com/en-us/topic/kb5021131-how-to-manage-the-kerberos-protocol-changes-related-to-cve-2022-37966-fd837ac3-cdec-4e76-a6ec-86e67501407d#:~:text=the%20Kerberos%20protocol%3A-,DefaultDomainSupportedEncTypes,-Registry%20key">DefaultDomainSupportedEncTypes</a>
+                the assumed supported encryption types for the domain if no msds-SET is defined for the account.
+                <ul>
+                    <li><b>IMPORTANT:</b> The DefaultDomainSupportedEncTypes (DDSET) is subject to the KDCs supported encryption types configuration. For example, if the KDC does not support RC4, RC4 will not be used, regardless of the configuration of the DDSET,</li>
+                </ul>
+            </li>
+            <li>KDC: <a href="https://learn.microsoft.com/en-us/windows/win32/secauthn/key-distribution-center">Key
+                    Distribution Center</a></li>
+            <li>Subsession Key: The key that can be negotiated after the initial session is setup between client and server.</li>
+        </ul>
+        <h3>Caveats</h3>
+        <p>This calculator operates with a few assumptions.
+        <ul>
+            <li>You are working with Windows Server 2025 / Windows 11 24H2 or newer.</li>
+            <li>The msds-SET is accurately reflecting the etypes that the machines are capable of leveraging.</li>
+        </ul>
+        </p>
+        <h3>Additional Reading:</h3>
+        <ul>
+            <li><a
+                    href="https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/6cfc7b50-11ed-4b4d-846d-6f08f0812919">MS-KILE:
+                    Supported Encryption Types Bit Flags</a></li>
+            <li><a
+                    href="https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/network-security-configure-encryption-types-allowed-for-kerberos">Network
+                    security: Configure encryption types allowed for Kerberos</a></li>
+            <li><a
+                    href="https://techcommunity.microsoft.com/blog/coreinfrastructureandsecurityblog/decrypting-the-selection-of-supported-kerberos-encryption-types/1628797">Decrypting
+                    the Selection of Supported Kerberos Encryption Types</a></li>
+        </ul>
+    </div>
+</body>
+
+</html>

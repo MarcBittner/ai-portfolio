@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who gets cut off when Windows drops its old sign-in encryption?</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --ink:#1d2433; --soft:#5b6475; --line:#e3e6ec; --bg:#f7f8fa; --accent:#1f5fbf; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:1180px; margin:0 auto; padding:18px 16px 48px; }
+  h1 { font-size:clamp(1.35rem,3.4vw,2rem); line-height:1.2; margin:0 0 8px; }
+  h2 { font-size:1.15rem; margin:24px 0 8px; }
+  p { margin:6px 0; }
+  .soft, .made { color:var(--soft); font-size:.86rem; }
+  a { color:var(--accent); }
+  .ask { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 14px;
+         margin:10px 0; display:flex; flex-wrap:wrap; gap:10px; align-items:end; }
+  label { font-weight:600; display:block; margin-bottom:4px; }
+  select { font:inherit; padding:8px; max-width:100%; border:1px solid #b9c0cd; border-radius:8px;
+           background:#fff; }
+  .pick { flex:1 1 300px; min-width:0; } .pick select { width:100%; }
+  button { font:inherit; border:1px solid var(--accent); background:#fff; color:var(--accent);
+           border-radius:8px; padding:8px 14px; cursor:pointer; }
+  button.main { background:var(--accent); color:#fff; font-weight:600; }
+  button:disabled { border-color:#c7ccd6; color:#8a92a1; cursor:not-allowed; }
+  button.link { border:0; background:none; padding:0; text-decoration:underline; text-align:left; }
+  #headline { font-size:1.25rem; font-weight:650; margin:18px 0 4px; }
+  .scroll { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); }
+  th, td { text-align:left; vertical-align:top; padding:10px; border-bottom:1px solid var(--line); }
+  tr.client { cursor:pointer; }
+  th { font-size:.8rem; color:var(--soft); font-weight:600; }
+  ul { margin:0; padding-left:18px; } li { margin-bottom:3px; }
+  td ul { list-style:none; padding:0; }
+  .answer { display:inline-block; font-weight:700; border-radius:999px; padding:2px 11px;
+            white-space:nowrap; }
+  .Go { background:#e2f3e6; color:#17602c; } .Fix { background:#fdebd0; color:#8a4b00; }
+  .Not { background:#e9e6f7; color:#47378f; } .Hold { background:#fbe0de; color:#96201a; }
+  .silent { font-size:.75rem; color:#96201a; font-weight:600; white-space:nowrap; }
+  .proof { background:#fbfcfe; } .proof section { border-top:1px solid var(--line); padding:10px 0; }
+  pre { background:#f0f2f6; border-radius:8px; padding:10px; margin:6px 0; white-space:pre-wrap;
+        overflow-wrap:anywhere; font-size:.8rem; }
+  dl { display:grid; grid-template-columns:minmax(120px,220px) 1fr; gap:2px 10px; margin:8px 0; }
+  dt { color:var(--soft); } dd { margin:0; overflow-wrap:anywhere; }
+  #tour { position:sticky; bottom:0; background:#fff; border:2px solid var(--accent);
+          border-radius:10px; padding:10px 14px; margin-top:12px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 14px;
+          margin:10px 0; }
+  [hidden] { display:none !important; }
+  @media (max-width:760px) {
+    table, tbody, tr, td { display:block; width:100%; }
+    thead { display:none; }
+    table { border:0; background:none; }
+    tr.client { background:#fff; border:1px solid var(--line); border-radius:10px; margin-top:12px; }
+    tr.client td { border:0; padding:6px 12px; }
+    td[data-label]::before { content:attr(data-label); display:block; font-size:.75rem;
+                             color:var(--soft); }
+    tr.proof { border:1px solid var(--line); border-radius:10px; }
+    dl { grid-template-columns:1fr; }
+    main { padding-top:12px; }
+  }
+  @media print {
+    body { background:#fff; } main > :not(#plan) { display:none !important; }
+    #plan button { display:none; } .card { break-inside:avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Who gets cut off when Windows drops its old sign-in encryption?</h1>
+  <p>A Windows update on January 12 ends an old way for servers and devices to prove who they are.
+     Six client firms, one check: what stops, and what to do first.</p>
+  <p class="soft">In: account lists and sign-in logs. Out: a table, one row for each client.
+     Today here is Monday 4 January 2027.</p>
+  <div class="ask">
+    <div class="pick">
+      <label for="choice">What do we do before the update?</label>
+      <select id="choice">
+        <option value="1">Nothing, just install it</option>
+        <option value="2">Renew the old passwords</option>
+        <option value="3">Renew them, and try each device first</option>
+      </select>
+    </div>
+    <button class="main" id="check">Check all six clients</button>
+    <button id="tourStart">Show me around</button>
+    <button id="reset">Reset sample data</button>
+  </div>
+  <p class="made">{{loaded}} The six client firms, their people, servers, devices and all figures
+     are made up. No Microsoft or vendor tool is connected; nothing is changed anywhere.</p>
+  <p id="problem" role="alert" hidden></p>
+
+  <div id="result" hidden>
+    <p id="headline" aria-live="polite"></p>
+    <p id="compare"></p>
+    <p id="alarms" class="soft"></p>
+    <p class="soft">The old sign-in encryption (RC4) is an older, weaker way of scrambling a
+       sign-in; the new one (AES) is what replaces it. Press a client to see the proof.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Client</th><th>What stops</th><th>Warning in the log?</th>
+          <th>What to do first</th><th>Answer</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p><button id="take">Take the plan</button> <span class="soft" id="whyNot"></span></p>
+    <p class="soft" id="quiet"></p>
+  </div>
+  <div id="plan" hidden></div>
+  <div id="tour" hidden>
+    <p id="tourText"></p>
+    <button class="main" id="tourDo"></button> <button id="tourClose">Close tour</button>
+  </div>
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+let run = null;
+
+function el(tag, attrs, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(attrs || {})) node.setAttribute(name, value);
+  node.append(...children.filter((c) => c !== null && c !== ""));
+  return node;
+}
+const list = (texts) => el("ul", null, ...texts.map((t) => el("li", null, t)));
+const source = (s) => el("a", { href: s.url, target: "_blank", rel: "noopener" }, s.name);
+
+function copyButton(text) {
+  const button = el("button", { type: "button" }, "Copy");
+  button.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(text); button.textContent = "Copied"; }
+    catch { button.textContent = "Copy is blocked here: select the text"; }
+  });
+  return button;
+}
+
+function proof(item) {
+  const p = item.proof;
+  const facts = el("dl", null, ...p.facts.flatMap(([k, v]) => [el("dt", null, k), el("dd", null, v)]));
+  const commands = p.powershell.join("\n");
+  return el("section", { "data-account": item.account },
+    el("strong", null, item.sentence.startsWith(item.account + " ")
+      ? item.sentence : item.account + ": " + item.sentence),
+    facts,
+    ...p.notes.map((n) => el("p", null, n)),
+    el("p", { class: "soft" }, "Log lines"), el("pre", null, p.logs.concat(p.events).join("\n")),
+    el("p", { class: "soft" }, "Account line"), el("pre", null, p.account),
+    el("p", null, p.rule + " ", source(p.source)),
+    el("p", { class: "soft" }, "PowerShell (-WhatIf: changes nothing as written)"),
+    el("pre", null, commands), copyButton(commands));
+}
+
+function detail(row) {
+  const cell = el("td", { colspan: "5" });
+  if (row.hold) {
+    cell.append(el("section", null, el("strong", null, "On hold"), el("p", null, row.hold.cost),
+      el("p", null, row.hold.until), el("p", null, row.hold.last_resort + " ", source(row.hold.source))));
+  }
+  cell.append(...row.notes.map((n) => el("p", null, n)));
+  cell.append(...row.items.map(proof));
+  if (!row.items.length) cell.append(el("p", null,
+    row.accounts + " accounts and devices checked. None of those seen in use stops."));
+  for (const [kind, title] of [["change", "The change for its night"], ["undo", "The way back"],
+                               ["check", "The check afterwards"]]) {
+    if (!row.scripts[kind]) continue;
+    cell.append(el("details", null, el("summary", null, title + " (PowerShell)"),
+      el("pre", null, row.scripts[kind]), copyButton(row.scripts[kind])));
+  }
+  return cell;
+}
+
+function render() {
+  $("headline").textContent = run.headline;
+  $("compare").textContent = run.compare;
+  $("alarms").textContent = run.alarms;
+  $("quiet").textContent = run.quiet;
+  $("rows").replaceChildren();
+  for (const row of run.rows) {
+    const name = el("button", { class: "link", type: "button", "aria-expanded": "false",
+                                "data-client": row.name }, row.name);
+    const what = row.items.length
+      ? el("ul", null, ...row.items.map((i) => el("li", null, i.sentence + " ",
+          i.silent ? el("span", { class: "silent" }, "no warning") : null)))
+      : "Nothing seen that stops";
+    const first = list(row.first);
+    const answer = el("span", { class: "answer " + row.answer.split(" ")[0] }, row.answer);
+    const tr = el("tr", { class: "client" },
+      el("td", null, el("strong", null, name)),
+      el("td", { "data-label": "What stops" }, what),
+      el("td", { "data-label": "Warning in the log?" }, row.warning),
+      el("td", { "data-label": "What to do first" }, first),
+      el("td", { "data-label": "Answer" }, answer));
+    const more = el("tr", { class: "proof" }, detail(row));
+    more.hidden = true;
+    name.addEventListener("click", () => {
+      more.hidden = !more.hidden;
+      name.setAttribute("aria-expanded", String(!more.hidden));
+    });
+    tr.addEventListener("click", (event) => {
+      if (!event.target.closest("button, a") && !String(getSelection())) name.click();
+    });
+    $("rows").append(tr, more);
+  }
+  $("take").disabled = !run.plan.length;
+  $("whyNot").textContent = run.plan.length ? "" :
+    "The plan needs nights: choose \"Renew them, and try each device first\" and check again.";
+  $("result").hidden = false;
+  $("plan").hidden = true;
+}
+
+async function check() {
+  $("check").disabled = true;
+  $("problem").hidden = true;
+  try {
+    const reply = await fetch("api/check?choice=" + $("choice").value,
+                              { signal: AbortSignal.timeout(15000) });
+    if (!reply.ok) throw new Error("status " + reply.status);
+    run = await reply.json();
+    render();
+  } catch {
+    $("problem").textContent = "The check did not answer. Press the button again.";
+    $("problem").hidden = false;
+  } finally {
+    $("check").disabled = false;
+  }
+}
+
+function takePlan() {
+  const cards = run.plan.map((p) => el("div", { class: "card" },
+    el("strong", null, p.night + " (wave " + p.wave + "): " + p.client),
+    el("dl", null, ...[["Who", p.who], ["Do first", p.first.join(". ")], ["Say to the client", p.say],
+      ["Next morning", p.check], ["Way back", p.back]]
+      .flatMap(([k, v]) => [el("dt", null, k), el("dd", null, v)]))));
+  const held = run.rows.filter((r) => r.hold).map((r) => el("div", { class: "card" },
+    el("strong", null, "On hold: " + r.name), el("p", null, r.hold.until),
+    el("p", null, r.hold.cost), list(r.first)));
+  const print = el("button", { type: "button" }, "Print");
+  print.addEventListener("click", () => window.print());
+  const plan = $("plan");
+  plan.replaceChildren(el("h2", null, "Plan for the service desk (made-up clients)"),
+    print, " ", ...cards, ...held);
+  plan.hidden = false;
+  print.after(" ", copyButton([...cards, ...held].map((c) => c.innerText).join("\n\n")));
+  plan.scrollIntoView();
+}
+
+function reset() {
+  run = null;
+  $("choice").value = "1";
+  for (const id of ["result", "plan", "tour", "problem"]) $(id).hidden = true;
+  $("rows").replaceChildren();
+  window.scrollTo(0, 0);
+}
+
+function openProof(client, account) {
+  const button = document.querySelector('[data-client="' + client + '"]');
+  if (button.getAttribute("aria-expanded") === "false") button.click();
+  const found = account && document.querySelector('[data-account="' + account + '"]');
+  (found || button).scrollIntoView();
+}
+
+const TOUR = [
+  ["Check what happens if the update is simply installed.", "Check all six clients",
+   async () => { $("choice").value = "1"; await check(); $("headline").scrollIntoView(); }],
+  ["The silent one: a file store that looks right in the directory and may still fail.",
+   "Open Riverside Veterinary", async () => openProof("Riverside Veterinary", "RV-FILESTORE")],
+  ["Renew the old passwords and try each device first. One client still cannot go: see why.",
+   "Choose it and check again",
+   async () => { $("choice").value = "3"; await check(); openProof("Summit Print and Sign"); }],
+  ["Hand the nights to the service desk.", "Take the plan and close the tour",
+   async () => { if (run.choice !== 3) { $("choice").value = "3"; await check(); } takePlan(); }],
+];
+let step = 0;
+function showStep() {
+  $("tourText").textContent = "Step " + (step + 1) + " of " + TOUR.length + ": " + TOUR[step][0];
+  $("tourDo").textContent = TOUR[step][1];
+  $("tour").hidden = false;
+}
+$("tourStart").addEventListener("click", () => { step = 0; showStep(); });
+$("tourClose").addEventListener("click", () => { $("tour").hidden = true; });
+$("tourDo").addEventListener("click", async () => {
+  if (step > 0 && !run) { $("choice").value = "1"; await check(); }
+  await TOUR[step][2]();
+  if (!$("problem").hidden) return;
+  step += 1;
+  if (step === TOUR.length) $("tour").hidden = true; else showStep();
+});
+$("check").addEventListener("click", check);
+$("take").addEventListener("click", takePlan);
+$("reset").addEventListener("click", reset);
+$("choice").addEventListener("change", () => {
+  if (run) $("whyNot").textContent = "Press \"Check all six clients\" to apply the new choice.";
+});
+</script>
+</body>
+</html>
