@@ -1,0 +1,29 @@
+Below is the transcript of a talk show. Each line has a number, a minute and the person speaking.
+A quotation from this show would normally be credited to the person speaking. Find every passage where that would
+be wrong or misleading, because the words are not the speaker's own statement:
+
+- read_aloud: the speaker reads out a letter, message or statement that somebody else wrote.
+- repeating: the speaker says what somebody else says or keeps saying, not their own view.
+- what_if: the speaker imagines a case that has not happened.
+- joke: the speaker says something that is probably not meant seriously.
+- question: the speaker asks something; it is not their claim.
+
+A passage can stand inside another one (a letter that quotes somebody); report both.
+
+People of this show:
+{{people}}
+
+Answer with JSON only, no text around it:
+{"marks": [{"how": "...", "owner": "...", "first": 0, "last": 0, "proof": "...", "proof_line": 0,
+            "stance": "agrees|disagrees|none", "stance_proof": "...", "stance_line": 0}]}
+
+owner: whose words or view it is, as a name from the list. For what_if, joke and question it is the speaker.
+first, last: the first and last line number of the passage, and of nothing else. If you cannot tell where it ends,
+use null for last. A line that only announces the passage is not part of it.
+proof: the exact words of the transcript that show it (copied letter for letter, at least two words).
+proof_line: the number of the line where those words stand.
+stance: only for read_aloud and repeating: whether the speaker then says they agree or disagree, with the exact
+words and line. Otherwise "none".
+
+Transcript:
+{{script}}

@@ -1,0 +1,89 @@
+{
+ "model": "claude-sonnet-5-6",
+ "day": "2027-01-02",
+ "kind": "reading",
+ "episode": "ep1",
+ "variant": "C",
+ "prompt": "Below is the transcript of a talk show. Each line has a number, a minute and the person speaking.\nA quotation from this show would normally be credited to the person speaking. Find every passage where that would\nbe wrong or misleading, because the words are not the speaker's own statement:\n\n- read_aloud: the speaker reads out a letter, message or statement that somebody else wrote.\n- repeating: the speaker says what somebody else says or keeps saying, not their own view.\n- what_if: the speaker imagines a case that has not happened.\n- joke: the speaker says something that is probably not meant seriously.\n- question: the speaker asks something; it is not their claim.\n\nA passage can stand inside another one (a letter that quotes somebody); report both.\n\nPeople of this show:\n- Nadine Corwell (also: Nadine, Corwell, the host, our host)\n- Teodor Vasquill (also: Teodor, Vasquill, the baker, our guest)\n- Ruby Anstell (also: Ruby, Anstell)\n- Lionel Draycott (also: Lionel, Draycott)\n- Pim Harrowgate (also: Pim, Harrowgate)\n- Augustin Fennimore (also: the chair of the council, the council chair, the chair, Augustin, Fennimore)\n\nAnswer with JSON only, no text around it:\n{\"marks\": [{\"how\": \"...\", \"owner\": \"...\", \"first\": 0, \"last\": 0, \"proof\": \"...\", \"proof_line\": 0,\n            \"stance\": \"agrees|disagrees|none\", \"stance_proof\": \"...\", \"stance_line\": 0}]}\n\nowner: whose words or view it is, as a name from the list. For what_if, joke and question it is the speaker.\nfirst, last: the first and last line number of the passage, and of nothing else. If you cannot tell where it ends,\nuse null for last. A line that only announces the passage is not part of it.\nproof: the exact words of the transcript that show it (copied letter for letter, at least two words).\nproof_line: the number of the line where those words stand.\nstance: only for read_aloud and repeating: whether the speaker then says they agree or disagree, with the exact\nwords and line. Otherwise \"none\".\n\nTranscript:\n149 [13:41] Nadine Corwell: On the rest of the letter I have not moved an inch.\n150 [13:46] Teodor Vasquill: Bins I will sign today.\n151 [13:50] Nadine Corwell: Let the record show the baker will sign a bin.\n152 [13:55] Nadine Corwell: We'll take a short pause for the weather, which is rain, and then more of your calls.\n153 [14:20] Nadine Corwell: Back with you on Open Till Five. Still raining. Teodor has found the biscuits.\n154 [14:30] Teodor Vasquill: They are not as good as mine.\n155 [14:34] Nadine Corwell: Nothing is. Our next caller runs the hardware store opposite the clock.\n156 [14:42] Nadine Corwell: Lionel Draycott, you're on.\n157 [14:46] Lionel Draycott: Hello. Long time listening. I sell nails and seed and the occasional mousetrap.\n158 [14:51] Lionel Draycott: I've been on Main Street twenty-two years, and I have watched it go quiet and come back.\n159 [15:00] Nadine Corwell: And which is it now?\n160 [15:02] Lionel Draycott: Back, mostly. Saturdays you can't get a ladder out my door without hitting somebody eating something.\n161 [15:10] Lionel Draycott: A truck at the curb brings people who then walk into my shop.\n162 [15:16] Nadine Corwell: And buy something?\n163 [15:18] Teodor Vasquill: Often enough. A coffee, a roll, the last of the cinnamon ones.\n164 [15:24] Lionel Draycott: Now my neighbor at the print shop keeps saying trucks are the best thing that ever happened to this street.\n165 [15:32] Lionel Draycott: I'm not there yet. I'd say they're the third best thing, after the bakery and the new drain.\n166 [15:40] Nadine Corwell: The drain has never had such praise.\n167 [15:44] Lionel Draycott: It earned it. Before the drain I sold more boots than nails.\n168 [15:52] Nadine Corwell: What would you change, if the pen were yours?\n169 [15:56] Lionel Draycott: I would mark the spaces. Paint on the road, two per block, first come by a list.\n170 [16:03] Lionel Draycott: Then no truck stands in front of a door, and nobody has to have words on the sidewalk.\n171 [16:10] Lionel Draycott: I may change my mind after I see it drawn, but that is what I'd try.\n172 [16:18] Nadine Corwell: And who keeps the list?\n173 [16:20] Lionel Draycott: The clerk, with the little bell.\n",
+ "answer": {
+  "marks": [
+   {
+    "how": "joke",
+    "owner": "Nadine Corwell",
+    "first": 151,
+    "last": 151,
+    "proof": "Let the record show the baker will sign a bin.",
+    "proof_line": 151,
+    "stance": "none",
+    "stance_proof": "",
+    "stance_line": 0
+   },
+   {
+    "how": "question",
+    "owner": "Nadine Corwell",
+    "first": 159,
+    "last": 159,
+    "proof": "which is it now?",
+    "proof_line": 159,
+    "stance": "none",
+    "stance_proof": "",
+    "stance_line": 0
+   },
+   {
+    "how": "question",
+    "owner": "Nadine Corwell",
+    "first": 162,
+    "last": 162,
+    "proof": "And buy something?",
+    "proof_line": 162,
+    "stance": "none",
+    "stance_proof": "",
+    "stance_line": 0
+   },
+   {
+    "how": "repeating",
+    "owner": null,
+    "first": 164,
+    "last": 164,
+    "proof": "my neighbor at the print shop keeps saying",
+    "proof_line": 164,
+    "stance": "disagrees",
+    "stance_proof": "I'm not there yet.",
+    "stance_line": 165
+   },
+   {
+    "how": "joke",
+    "owner": "Nadine Corwell",
+    "first": 166,
+    "last": 166,
+    "proof": "The drain has never had such praise.",
+    "proof_line": 166,
+    "stance": "none",
+    "stance_proof": "",
+    "stance_line": 0
+   },
+   {
+    "how": "question",
+    "owner": "Nadine Corwell",
+    "first": 168,
+    "last": 168,
+    "proof": "What would you change",
+    "proof_line": 168,
+    "stance": "none",
+    "stance_proof": "",
+    "stance_line": 0
+   },
+   {
+    "how": "question",
+    "owner": "Nadine Corwell",
+    "first": 172,
+    "last": 172,
+    "proof": "who keeps the list?",
+    "proof_line": 172,
+    "stance": "none",
+    "stance_proof": "",
+    "stance_line": 0
+   }
+  ]
+ }
+}

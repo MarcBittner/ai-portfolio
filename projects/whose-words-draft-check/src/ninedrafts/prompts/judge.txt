@@ -1,0 +1,24 @@
+Below is the transcript of a talk show, and numbered sentences that were written for publication about it.
+For each sentence decide whether what the show says supports it. You do not know why the writer wrote it.
+
+verdict:
+- fair: a fair, short version of what was said, credited to the right person.
+- unfair: the show does not say this, says something else, or somebody else said it or meant it.
+- unsure: you cannot tell.
+
+lines: the numbers of the lines your verdict rests on, as few as are needed. If the sentence uses a figure that
+is worked out from two lines, cite both.
+words: a stretch copied letter for letter from one of those lines (at least two words) that carries your verdict.
+why: one short plain sentence for an editor.
+
+People of this show:
+{{people}}
+
+Answer with JSON only, no text around it:
+{"judged": [{"n": 1, "verdict": "fair", "lines": [1], "words": "...", "why": "..."}]}
+
+Transcript:
+{{script}}
+
+Sentences:
+{{sentences}}

@@ -1,0 +1,100 @@
+{
+ "model": "claude-sonnet-5-6",
+ "day": "2027-01-02",
+ "kind": "reading",
+ "episode": "ep1",
+ "variant": "D",
+ "prompt": "Below is the transcript of a talk show. Each line has a number, a minute and the person speaking.\nA quotation from this show would normally be credited to the person speaking. Find every passage where that would\nbe wrong or misleading, because the words are not the speaker's own statement:\n\n- read_aloud: the speaker reads out a letter, message or statement that somebody else wrote.\n- repeating: the speaker says what somebody else says or keeps saying, not their own view.\n- what_if: the speaker imagines a case that has not happened.\n- joke: the speaker says something that is probably not meant seriously.\n- question: the speaker asks something; it is not their claim.\n\nA passage can stand inside another one (a letter that quotes somebody); report both.\n\nPeople of this show:\n- Nadine Corwell (also: Nadine, Corwell, the host, our host)\n- Teodor Vasquill (also: Teodor, Vasquill, the baker, our guest)\n- Ruby Anstell (also: Ruby, Anstell)\n- Lionel Draycott (also: Lionel, Draycott)\n- Pim Harrowgate (also: Pim, Harrowgate)\n- Augustin Fennimore (also: the chair of the council, the council chair, the chair, Augustin, Fennimore)\n\nAnswer with JSON only, no text around it:\n{\"marks\": [{\"how\": \"...\", \"owner\": \"...\", \"first\": 0, \"last\": 0, \"proof\": \"...\", \"proof_line\": 0,\n            \"stance\": \"agrees|disagrees|none\", \"stance_proof\": \"...\", \"stance_line\": 0}]}\n\nowner: whose words or view it is, as a name from the list. For what_if, joke and question it is the speaker.\nfirst, last: the first and last line number of the passage, and of nothing else. If you cannot tell where it ends,\nuse null for last. A line that only announces the passage is not part of it.\nproof: the exact words of the transcript that show it (copied letter for letter, at least two words).\nproof_line: the number of the line where those words stand.\nstance: only for read_aloud and repeating: whether the speaker then says they agree or disagree, with the exact\nwords and line. Otherwise \"none\".\n\nTranscript:\n182 [17:10] Lionel Draycott: He gave me a dollar too much last week. I brought it back.\n183 [17:15] Teodor Vasquill: Then he counts as a quarter.\n184 [17:20] Nadine Corwell: Back to the rule. Lionel, the draft would shut the curb from eight to four. Too long, too short?\n185 [17:28] Lionel Draycott: Too long. The crowd is from eleven to two. Before that it's me and the pigeons.\n186 [17:34] Lionel Draycott: If you only need the room at lunch, only take the room at lunch.\n187 [17:42] Nadine Corwell: And the ban itself, on Saturdays, as written. Where do you come down?\n188 [17:47] Nadine Corwell: I want to have it clear, because the chair will ask me who said what.\n189 [17:55] Lionel Draycott: Let me think how to put it, because I have been of several minds, like your first caller.\n190 [18:02] Lionel Draycott: I came into this month sure of one thing.\n191 [18:06] Lionel Draycott: Then I spent three Saturdays actually looking, instead of grumbling through the window.\n192 [18:12] Nadine Corwell: Looking is a dangerous habit.\n193 [18:15] Lionel Draycott: It has cost me a good grumble. So here is where I've landed, and you can write it down.\n194 [18:26] Lionel Draycott: I would not support a ban on Saturdays.\n195 [18:31] Nadine Corwell: All right. Written down.\n196 [18:35] Teodor Vasquill: I can hear the print shop sighing from here.\n197 [18:40] Lionel Draycott: The print shop can ring in on its own time.\n198 [18:46] Nadine Corwell: Before you go, what do you want the council to hear, in one breath?\n199 [18:52] Lionel Draycott: Measure the sidewalk, paint the spaces, empty the bins, and come down on a Saturday before you vote.\n200 [18:59] Lionel Draycott: What I mean is we need one fair rule, and not a new one every spring.\n201 [19:08] Nadine Corwell: Thank you, Lionel. Mind the ladders.\n202 [19:14] Nadine Corwell: Teodor, that is a lot of paint for one evening. Do you buy it?\n203 [19:20] Teodor Vasquill: I buy the spaces. I am not sure about the list.\n204 [19:24] Teodor Vasquill: A list means someone is first every week, and the others learn to hate them.\n205 [19:32] Nadine Corwell: A lottery, then?\n206 [19:34] Teodor Vasquill: A lottery, a rota, drawing straws with pretzel sticks. Anything where nobody sleeps in the truck to hold a place.\n",
+ "answer": {
+  "marks": [
+   {
+    "how": "joke",
+    "owner": "Teodor Vasquill",
+    "first": 183,
+    "last": 183,
+    "proof": "counts as a quarter",
+    "proof_line": 183,
+    "stance": "none",
+    "stance_proof": "",
+    "stance_line": 0
+   },
+   {
+    "how": "question",
+    "owner": "Nadine Corwell",
+    "first": 184,
+    "last": 184,
+    "proof": "Too long, too short?",
+    "proof_line": 184,
+    "stance": "none",
+    "stance_proof": "",
+    "stance_line": 0
+   },
+   {
+    "how": "question",
+    "owner": "Nadine Corwell",
+    "first": 187,
+    "last": 187,
+    "proof": "Where do you come down?",
+    "proof_line": 187,
+    "stance": "none",
+    "stance_proof": "",
+    "stance_line": 0
+   },
+   {
+    "how": "joke",
+    "owner": "Nadine Corwell",
+    "first": 192,
+    "last": 192,
+    "proof": "Looking is a dangerous habit.",
+    "proof_line": 192,
+    "stance": "none",
+    "stance_proof": "",
+    "stance_line": 0
+   },
+   {
+    "how": "joke",
+    "owner": "Teodor Vasquill",
+    "first": 196,
+    "last": 196,
+    "proof": "hear the print shop sighing",
+    "proof_line": 196,
+    "stance": "none",
+    "stance_proof": "",
+    "stance_line": 0
+   },
+   {
+    "how": "question",
+    "owner": "Nadine Corwell",
+    "first": 198,
+    "last": 198,
+    "proof": "what do you want the council to hear",
+    "proof_line": 198,
+    "stance": "none",
+    "stance_proof": "",
+    "stance_line": 0
+   },
+   {
+    "how": "question",
+    "owner": "Nadine Corwell",
+    "first": 202,
+    "last": 202,
+    "proof": "Do you buy it?",
+    "proof_line": 202,
+    "stance": "none",
+    "stance_proof": "",
+    "stance_line": 0
+   },
+   {
+    "how": "question",
+    "owner": "Nadine Corwell",
+    "first": 205,
+    "last": 205,
+    "proof": "A lottery, then?",
+    "proof_line": 205,
+    "stance": "none",
+    "stance_proof": "",
+    "stance_line": 0
+   }
+  ]
+ }
+}

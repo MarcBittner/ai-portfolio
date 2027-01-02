@@ -1,0 +1,8 @@
+[
+ {"id": "d1", "at": "1:49", "text": "Seven of them signed a sheet. The other six said it to my face, which in Tellerby is nearly the same thing.", "expect": ["B28"]},
+ {"id": "d2", "at": "3:45", "text": "The quote I saw for the roof was twelve thousand. That's more than a year of her rent.", "expect": ["B29"]},
+ {"id": "d3", "at": "9:42", "speaker": "Orla Fenwhistle", "expect": ["B11"]},
+ {"id": "d4", "at": "8:40", "text": "Mornings, no. Afternoons, yes. I close at half past four now instead of five.", "expect": ["B12"]},
+ {"id": "d5", "at": "3:32", "speaker": "Cassian Threlby", "expect": ["B22", "B31"]},
+ {"id": "d6", "at": "2:57", "text": "An empty building swallows pounds too. It just does it quietly.", "expect": ["B04"]}
+]

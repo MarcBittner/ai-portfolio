@@ -4,6 +4,7 @@
  "people": [
   {
    "name": "Nadine Corwell",
+   "pronoun": "she",
    "aliases": [
     "Nadine",
     "Corwell",
@@ -13,6 +14,7 @@
   },
   {
    "name": "Teodor Vasquill",
+   "pronoun": "he",
    "aliases": [
     "Teodor",
     "Vasquill",
@@ -22,6 +24,7 @@
   },
   {
    "name": "Ruby Anstell",
+   "pronoun": "she",
    "aliases": [
     "Ruby",
     "Anstell"
@@ -29,6 +32,7 @@
   },
   {
    "name": "Lionel Draycott",
+   "pronoun": "he",
    "aliases": [
     "Lionel",
     "Draycott"
@@ -36,18 +40,20 @@
   },
   {
    "name": "Pim Harrowgate",
+   "pronoun": "he",
    "aliases": [
     "Pim",
     "Harrowgate"
    ]
   },
   {
-   "name": "Augusta Fennimore",
+   "name": "Augustin Fennimore",
+   "pronoun": "he",
    "aliases": [
     "the chair of the council",
     "the council chair",
     "the chair",
-    "Augusta",
+    "Augustin",
     "Fennimore"
    ]
   }

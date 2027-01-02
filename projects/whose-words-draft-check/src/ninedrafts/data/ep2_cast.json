@@ -1,0 +1,13 @@
+{
+ "title": "Counter Talk: the old fire station",
+ "about": "A call-in show about small businesses in Tellerby. Should the town rent out its old fire station?",
+ "people": [
+  {"name": "Hollis Quennevar", "aliases": ["Hollis", "Quennevar", "the host", "our host", "the presenter"]},
+  {"name": "Orla Fenwhistle", "aliases": ["Orla", "Fenwhistle", "the potter", "the would-be tenant", "our guest"]},
+  {"name": "Cassian Threlby", "aliases": ["Cassian", "Threlby", "the welder", "our guest"]},
+  {"name": "Dorrit Vellacombe", "aliases": ["Dorrit", "Vellacombe", "the florist", "the flower shop owner"]},
+  {"name": "Gideon Marrowfield", "aliases": ["Gideon", "Marrowfield", "the letter writer", "the former secretary of the volunteer fire company"]},
+  {"name": "Hettie Brindlecombe", "aliases": ["Hettie", "Brindlecombe", "the fire company's cook"]},
+  {"name": "Mirabel Stonequist", "aliases": ["Mirabel", "Stonequist", "the cafe owner", "the caller"]}
+ ]
+}

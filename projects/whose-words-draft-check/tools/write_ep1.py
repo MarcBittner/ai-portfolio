@@ -10,20 +10,20 @@ def save(name, value):
     (DATA / name).write_text(json.dumps(value, indent=1) + "\n", encoding="utf-8")
 
 
-def person(name, *aliases):
-    return {"name": name, "aliases": list(aliases)}
+def person(name, pronoun, *aliases):
+    return {"name": name, "pronoun": pronoun, "aliases": list(aliases)}
 
 
 save("ep1_cast.json", {
     "title": "Open Till Five, episode 41",
     "about": "A call-in show about small businesses in Tellerby. May food trucks park on Main Street on Saturdays?",
     "people": [
-        person("Nadine Corwell", "Nadine", "Corwell", "the host", "our host"),
-        person("Teodor Vasquill", "Teodor", "Vasquill", "the baker", "our guest"),
-        person("Ruby Anstell", "Ruby", "Anstell"),
-        person("Lionel Draycott", "Lionel", "Draycott"),
-        person("Pim Harrowgate", "Pim", "Harrowgate"),
-        person("Augusta Fennimore", "the chair of the council", "the council chair", "the chair", "Augusta",
+        person("Nadine Corwell", "she", "Nadine", "Corwell", "the host", "our host"),
+        person("Teodor Vasquill", "he", "Teodor", "Vasquill", "the baker", "our guest"),
+        person("Ruby Anstell", "she", "Ruby", "Anstell"),
+        person("Lionel Draycott", "he", "Lionel", "Draycott"),
+        person("Pim Harrowgate", "he", "Pim", "Harrowgate"),
+        person("Augustin Fennimore", "he", "the chair of the council", "the council chair", "the chair", "Augustin",
                "Fennimore"),
     ],
 })
