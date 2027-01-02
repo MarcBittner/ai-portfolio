@@ -38,7 +38,7 @@ public static class Api
         app.Use((context, next) =>
         {
             context.Response.Headers.CacheControl = "no-store";
-            context.Response.Headers.ContentSecurityPolicy = "default-src 'self'; base-uri 'none'; frame-ancestors 'self' https://*.tanglement.dev";
+            context.Response.Headers.ContentSecurityPolicy = "default-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'self' https://*.tanglement.dev";
             context.Response.Headers.XContentTypeOptions = "nosniff";
             return next(context);
         });

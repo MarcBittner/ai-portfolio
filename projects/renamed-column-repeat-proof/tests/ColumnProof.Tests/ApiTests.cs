@@ -100,3 +100,20 @@ public class ApiTests(Server server) : IClassFixture<Server>
             api.GetProperty("ways").EnumerateArray().Select(w => (w.GetProperty("wrong").GetInt32(), w.GetProperty("stopped").GetInt32())));
     }
 }
+
+public class PageTests(Server server) : IClassFixture<Server>
+{
+    [Fact]
+    public async Task The_page_types_in_none_of_the_counts_it_shows()
+    {
+        var compare = await (await server.Client.PostAsJsonAsync("/api/compare", new { })).Content.ReadAsStringAsync();
+        var count = await server.Client.GetStringAsync("/api/count");
+        // 95 and 20 are the two limits; the page reads them from the API too.
+        var counts = System.Text.RegularExpressions.Regex.Matches(compare + count, @"(?<=[:\[,])\d{2,}(?=[,\]}])").Select(m => m.Value).Distinct().ToList();
+        Assert.Contains("61", counts);
+        var page = Path.Combine(Repo.Root, "src", "ColumnProof", "wwwroot");
+        foreach (var file in new[] { "index.html", "app.js" })
+            foreach (var number in counts)
+                Assert.DoesNotMatch($@"(?<![#\w.-]){number}(?![\w%.])", File.ReadAllText(Path.Combine(page, file)));
+    }
+}

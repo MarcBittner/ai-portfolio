@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A renamed date column: which new one is right?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="top">
+    <p class="made">Everything here is made up. No real patient data.</p>
+    <button type="button" class="link" id="tour-start">Show me how (4 steps)</button>
+  </div>
+  <h1 id="title">A partner renamed a date column. Which new one is right?</h1>
+  <p class="lead" id="lead"></p>
+  <ul class="files" id="files" aria-label="This morning's files"></ul>
+  <p class="held" id="held" role="status">Reading this morning's files…</p>
+  <p class="small" id="same-test"></p>
+  <fieldset id="choice">
+    <legend id="legend">Load as the date of the test</legend>
+    <div class="options" id="options"></div>
+  </fieldset>
+  <button type="button" class="main" id="compare" disabled>Compare with what we already have</button>
+
+  <section id="result" hidden aria-live="polite">
+    <ul class="lines" id="lines"></ul>
+    <div id="exceptions"></div>
+    <p class="small" id="rule"></p>
+    <p class="verdict" id="verdict"></p>
+    <div id="question"></div>
+    <p class="consequence" id="consequence"></p>
+    <p id="why"></p>
+    <button type="button" class="main" id="load"></button>
+    <div id="loaded"></div>
+  </section>
+
+  <details id="count">
+    <summary>How often is this right?</summary>
+    <div id="count-body"><p>Running the three checks…</p></div>
+  </details>
+
+  <footer>
+    <button type="button" class="link" id="reset">Reset sample data</button>
+  </footer>
+</main>
+
+<aside id="tour" hidden aria-live="polite">
+  <p id="tour-text"></p>
+  <button type="button" id="tour-next">Next</button>
+</aside>
+<script src="app.js"></script>
+</body>
+</html>
