@@ -76,5 +76,5 @@ def test_the_same_message_delivered_twice(env):
 
 def test_a_partner_that_refuses_the_new_address(env):
     result = env.run("C", settings={"refuses_new": ["BW_TAXFILE"]})
-    assert result["verdict"] == "NO_GO" and "refused" in result["reason"] and "Tax filing" in result["reason"]
+    assert result["verdict"] == "NO_GO" and "refused" in result["reason"] and "tax filing system" in result["reason"]
     assert result["ping_said_success"] is False

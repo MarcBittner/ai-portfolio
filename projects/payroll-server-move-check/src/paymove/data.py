@@ -32,8 +32,8 @@ OUTSIDE_GATEWAY = "OUTSIDE"
 PARTNERS = [
     ("BW_BANK", "Bank", OUTSIDE_GATEWAY, "bank.example"),
     ("BW_TIMECLOCK", "Time clocks", INSIDE_GATEWAY, "clocks.brindlewick.example"),
-    ("BW_BENEFITS", "Benefits", INSIDE_GATEWAY, "benefits.brindlewick.example"),
-    ("BW_TAXFILE", "Tax filing", INSIDE_GATEWAY, "taxfile.brindlewick.example"),
+    ("BW_BENEFITS", "Benefits system", INSIDE_GATEWAY, "benefits.brindlewick.example"),
+    ("BW_TAXFILE", "Tax filing system", INSIDE_GATEWAY, "taxfile.brindlewick.example"),
     ("BW_DIRECTORY", "Sign-in directory", INSIDE_GATEWAY, "directory.brindlewick.example"),
     ("BW_LEDGER", "Finance ledger", INSIDE_GATEWAY, "ledger.brindlewick.example"),
 ]

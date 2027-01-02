@@ -54,7 +54,9 @@ def records(db):
 
 
 def main(argv):
-    """sqlrun.py NEW_DB [--old OLD_DB] (--records | FILE.sql [--tsv] [name=value ...])"""
+    """sqlrun.py NEW_DB [--old OLD_DB] (--records | FILE.sql [--tsv] [name=value ...])
+
+    --records exits 3 when a table does not match the copy list."""
     new, rest = argv[0], argv[1:]
     old = None
     if rest[:1] == ["--old"]:
@@ -79,6 +81,8 @@ def main(argv):
             separators=(",", ":"),
         )
         print()
+        db.execute("COMMIT")
+        sys.exit(3 if bad else 0)
     else:
         params = dict(o.split("=", 1) for o in options if "=" in o)
         cursor = db.execute(query(name), params)
