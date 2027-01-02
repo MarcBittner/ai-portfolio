@@ -1,0 +1,28 @@
+REQUEST FOR PROPOSALS TPC-27-R-0002
+Made-up solicitation for a demonstration. Nothing here is a real procurement.
+
+Issued by: Tax Processing Center, Department of Revenue Services
+Title: Processing Systems Operations
+Proposals due: January 29, 2027
+
+SECTION C. THE WORK
+
+C.1 The contractor shall operate the processing systems through two filing seasons. The contractor shall retain return data as the schedule requires and shall restore service after any outage within eight hours.
+
+SECTION L. INSTRUCTIONS TO OFFERORS
+
+L.1 Key personnel must be named in the proposal. The offeror shall give a resume for each of them.
+
+L.2.1 Conversion Lead. The Conversion Lead must have led a data conversion that was completed.
+
+L.2.2 Records Lead. The Records Lead shall have, at a minimum, five years in all of leading records management.
+
+L.2.3 Warehouse Lead. The Warehouse Lead must have led the build of a data warehouse.
+
+L.2.4 Recovery Lead. The Recovery Lead must have led disaster recovery for a finance agency.
+
+L.2.5 Cloud Operations Lead. The Cloud Operations Lead shall have led cloud operations within the four years before the proposal due date.
+
+SECTION M. HOW PROPOSALS ARE JUDGED
+
+M.1 The agency will judge the technical approach, the key personnel and the price. Recent experience carries more weight.

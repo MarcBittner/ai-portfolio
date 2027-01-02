@@ -1,0 +1,28 @@
+REQUEST FOR PROPOSALS SAO-27-R-0003
+Made-up solicitation for a demonstration. Nothing here is a real procurement.
+
+Issued by: Student Aid Office, Department of Learning and Work
+Title: Aid Systems Support
+Proposals due: February 12, 2027
+
+SECTION C. THE WORK
+
+C.1 The contractor shall support the aid application and loan systems. The contractor shall test every public form before release.
+
+SECTION L. INSTRUCTIONS TO OFFERORS
+
+L.1 The offeror shall name one person for each key position.
+
+L.2.1 Accessibility Lead. The Accessibility Lead must have led accessibility testing of web applications.
+
+L.2.2 Conversion Lead. The Conversion Lead must have led a data conversion for an education agency that was completed.
+
+L.2.3 Assessor. The Assessor shall have performed or led a security assessment for an education agency.
+
+L.2.4 Help Desk Manager. The Help Desk Manager shall have, at a minimum, five years in all of managing a help desk that served at least 50,000 users.
+
+L.2.5 Security Lead. The Security Lead must have led a system through to a granted authorization to operate for an education agency.
+
+SECTION M. HOW PROPOSALS ARE JUDGED
+
+M.1 The agency will judge the technical approach, the key personnel and the price. Recent experience carries more weight.

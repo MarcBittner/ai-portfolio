@@ -1,0 +1,31 @@
+{
+  "settings": {"index": {"knn": true}},
+  "mappings": {
+    "properties": {
+      "person_id": {"type": "keyword"},
+      "name": {"type": "text"},
+      "jobs": {
+        "type": "nested",
+        "properties": {
+          "job_id": {"type": "keyword"},
+          "office_and_above": {"type": "keyword"},
+          "sector": {"type": "keyword"},
+          "start": {"type": "date", "format": "yyyy-MM"},
+          "end": {"type": "date", "format": "yyyy-MM"},
+          "text": {"type": "text"},
+          "vector": {"type": "knn_vector", "dimension": 64},
+          "facts": {
+            "type": "nested",
+            "properties": {
+              "kind_and_broader": {"type": "keyword"},
+              "part": {"type": "keyword"},
+              "outcome": {"type": "keyword"},
+              "impact": {"type": "keyword"},
+              "users": {"type": "integer"}
+            }
+          }
+        }
+      }
+    }
+  }
+}

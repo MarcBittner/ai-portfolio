@@ -1,0 +1,66 @@
+[
+{"job":"p35-c","facts":[
+{"kind":"systems_analysis","part":"did","outcome":"not_stated","impact":null,"users":null,"quote":"I documented interfaces between the older systems at the Institute for Disease Surveillance. I kept the system diagrams current."},
+{"kind":"software_testing","part":"supported","outcome":"not_stated","impact":null,"users":null,"quote":"I supported testers during releases."}]},
+{"job":"p35-d","facts":[
+{"kind":"business_analysis","part":"did","outcome":"not_stated","impact":null,"users":null,"quote":"I collected requirements from caseworkers and managers at the Rural Care Service. I wrote user stories and acceptance checks."}]},
+{"job":"p35-a","facts":[
+{"kind":"accessibility_testing","part":"reviewed","outcome":"not_stated","impact":null,"users":null,"quote":"I reviewed the accessibility test reports that a vendor produced. I checked that the findings had owners. I did not test anything myself."}]},
+{"job":"p36-b","facts":[
+{"kind":"database_administration","part":"did","outcome":"not_stated","impact":null,"users":null,"quote":"I looked after the production databases of the Rail Safety Agency. I applied vendor patches after testing them."}]},
+{"job":"p36-c","facts":[
+{"kind":"database_administration","part":"did","outcome":"not_stated","impact":null,"users":null,"quote":"I looked after the production databases of the Student Aid Office. I tuned slow queries and planned maintenance windows."}]},
+{"job":"p36-a","facts":[
+{"kind":"screen_reader_testing","part":"led","outcome":"not_stated","impact":null,"users":null,"quote":"I led the accessibility testing program for the public filing pages. I ran test sessions with screen reader users and owned the defect list."}]},
+{"job":"p37-c","facts":[
+{"kind":"systems_analysis","part":"did","outcome":"not_stated","impact":null,"users":null,"quote":"I documented interfaces between the older systems at the Institute for Disease Surveillance. I kept the system diagrams current. I traced where each data field came from."},
+{"kind":"software_testing","part":"supported","outcome":"not_stated","impact":null,"users":null,"quote":"I supported testers during releases."}]},
+{"job":"p37-d","facts":[
+{"kind":"systems_analysis","part":"did","outcome":"not_stated","impact":null,"users":null,"quote":"I traced where each data field came from. I reviewed change requests for side effects. I documented interfaces between the older systems at the Joint Logistics Command."},
+{"kind":"software_testing","part":"supported","outcome":"not_stated","impact":null,"users":null,"quote":"I supported testers during releases."}]},
+{"job":"p37-a","facts":[
+{"kind":"mainframe_to_cloud_migration","part":"led","outcome":"completed","impact":null,"users":null,"quote":"I led the migration of the rural claims mainframe to a government cloud. I owned the cutover and the rollback plan. The move was completed in June 2023."}]},
+{"job":"p37-b","facts":[
+{"kind":"solicitation_drafting","part":"did","outcome":"completed","impact":null,"users":null,"quote":"I helped the Wellness Benefits Administration write the work statement for moving its benefits records off the mainframe. I drafted the task descriptions and advised on the key personnel wording. The request for proposals went out after my contract ended."}]},
+{"job":"p38-b","facts":[
+{"kind":"program_management","part":"did","outcome":"not_stated","impact":null,"users":null,"quote":"I kept the schedule and the risk log for the Rural Care Service."}]},
+{"job":"p38-c","facts":[
+{"kind":"business_analysis","part":"did","outcome":"not_stated","impact":null,"users":null,"quote":"I collected requirements from caseworkers and managers at the Rural Care Service. I mapped how a claim or request moved between teams. I wrote user stories and acceptance checks."}]},
+{"job":"p38-a","facts":[
+{"kind":"disaster_recovery","part":"led","outcome":"not_stated","impact":null,"users":null,"quote":"I led disaster recovery for the surveillance platform. I wrote the recovery plan, ran the failover exercises and fixed what they exposed."}]},
+{"job":"p39-b","facts":[
+{"kind":"business_analysis","part":"did","outcome":"not_stated","impact":null,"users":null,"quote":"I wrote user stories and acceptance checks. I mapped how a claim or request moved between teams. I collected requirements from caseworkers and managers at the Water Survey."}]},
+{"job":"p39-c","facts":[
+{"kind":"software_development","part":"did","outcome":"not_stated","impact":null,"users":null,"quote":"I wrote service code in Java and Python for an internal case tool at the Rail Safety Agency."}]},
+{"job":"p39-d","facts":[
+{"kind":"program_management","part":"led","outcome":"not_stated","impact":null,"users":null,"quote":"I managed a small delivery team working for the Institute for Disease Surveillance."}]},
+{"job":"p39-a","facts":[
+{"kind":"disaster_recovery","part":"led","outcome":"not_stated","impact":null,"users":null,"quote":"I led disaster recovery planning and exercises for the logistics systems. I owned the recovery site and reported exercise results to the command."}]},
+{"job":"p40-b","facts":[
+{"kind":"business_analysis","part":"did","outcome":"not_stated","impact":null,"users":null,"quote":"I wrote user stories and acceptance checks. I kept the backlog in order. I ran workshops when two groups disagreed. I collected requirements from caseworkers and managers at the Wellness Benefits Administration."}]},
+{"job":"p40-c","facts":[
+{"kind":"database_administration","part":"did","outcome":"not_stated","impact":null,"users":null,"quote":"I tuned slow queries and planned maintenance windows. I worked with developers on schema changes. I looked after the production databases of the Water Survey."}]},
+{"job":"p40-a","facts":[
+{"kind":"disaster_recovery","part":"did","outcome":"not_stated","impact":null,"users":null,"quote":"I did the disaster recovery work for the tax databases as a hands-on engineer. I configured replication and ran restores."}]},
+{"job":"p41-b","facts":[
+{"kind":"program_management","part":"led","outcome":"not_stated","impact":null,"users":null,"quote":"I planned releases and reported status to the client. I managed a small delivery team working for the Fleet Readiness Office."}]},
+{"job":"p41-c","facts":[
+{"kind":"business_analysis","part":"did","outcome":"not_stated","impact":null,"users":null,"quote":"I wrote user stories and acceptance checks. I collected requirements from caseworkers and managers at the Water Survey."}]},
+{"job":"p41-d","facts":[
+{"kind":"contract_management","part":"did","outcome":"not_stated","impact":null,"users":null,"quote":"I administered task orders supporting the Tax Processing Center. I drafted modifications for the contracting officer."}]},
+{"job":"p41-a","facts":[
+{"kind":"data_warehouse_build","part":"led","outcome":"completed","impact":null,"users":null,"quote":"I led the build of the duty data warehouse. I designed the dimensional model and led six developers until it was in daily use."}]},
+{"job":"p42-b","facts":[
+{"kind":"program_management","part":"did","outcome":"not_stated","impact":null,"users":null,"quote":"I followed up on actions until they closed. I kept the schedule and the risk log for the Tax Processing Center."}]},
+{"job":"p42-c","facts":[
+{"kind":"contract_management","part":"did","outcome":"not_stated","impact":null,"users":null,"quote":"I administered task orders supporting the Rural Care Service. I answered vendor questions about reporting dates. I drafted modifications for the contracting officer."}]},
+{"job":"p42-a","facts":[
+{"kind":"data_warehouse_build","part":"led","outcome":"completed","impact":null,"users":null,"quote":"I led the design and build of the incident data warehouse for rail safety. I chose the model and ran the team that loaded it."}]},
+{"job":"p43-b","facts":[
+{"kind":"database_administration","part":"did","outcome":"not_stated","impact":null,"users":null,"quote":"I looked after the production databases of the Fleet Readiness Office. I tuned slow queries and planned maintenance windows."}]},
+{"job":"p43-c","facts":[
+{"kind":"systems_analysis","part":"did","outcome":"not_stated","impact":null,"users":null,"quote":"I traced where each data field came from. I documented interfaces between the older systems at the Fleet Readiness Office. I reviewed change requests for side effects."},
+{"kind":"software_testing","part":"supported","outcome":"not_stated","impact":null,"users":null,"quote":"I supported testers during releases."}]},
+{"job":"p43-d","facts":[
+{"kind":"business_analysis","part":"did","outcome":"not_stated","impact":null,"users":null,"quote":"I wrote user stories and acceptance checks. I kept the backlog in order. I collected requirements from caseworkers and managers at the Rural Care Service."}]}
+]

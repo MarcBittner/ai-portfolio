@@ -1,0 +1,28 @@
+REQUEST FOR PROPOSALS RSA-27-R-0005
+Made-up solicitation for a demonstration. Nothing here is a real procurement.
+
+Issued by: Rail Safety Agency, Department of Transport and Ports
+Title: Inspection Services Support
+Proposals due: February 10, 2027
+
+SECTION C. THE WORK
+
+C.1 The contractor shall support inspectors and operators who use the inspection systems. The contractor shall prove twice a year that the systems can be restored.
+
+SECTION L. INSTRUCTIONS TO OFFERORS
+
+L.1 The offeror shall name one person for each key position.
+
+L.2.1 Help Desk Manager. The Help Desk Manager shall have, at a minimum, three years in all of managing a help desk that served at least 20,000 users.
+
+L.2.2 Recovery Lead. The Recovery Lead must have led disaster recovery work that was performed within the five years before the proposal due date.
+
+L.2.3 Cloud Operations Lead. The Cloud Operations Lead must have led cloud operations for a transport agency.
+
+L.2.4 Data Architect. The Data Architect must have led the build of a data warehouse for a transport agency.
+
+L.2.5 Assessor. The Assessor shall have performed or led a security assessment for a transport agency.
+
+SECTION M. HOW PROPOSALS ARE JUDGED
+
+M.1 The agency will judge the technical approach, the key personnel and the price. Recent experience carries more weight.
