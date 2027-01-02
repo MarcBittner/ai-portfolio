@@ -35,6 +35,11 @@ summary { cursor: pointer; color: var(--accent); min-height: 2rem; }
 .choose { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: 1rem; }
 .choose label { flex-basis: 100%; font-weight: 600; }
 .choose select { flex: 1 1 18rem; min-width: 0; }
+#count { margin-top: 2rem; border-top: 1px solid var(--line); padding-top: .5rem; }
+.ways { list-style: none; padding: 0; display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.way { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: .6rem .8rem; }
+.way h4 { margin: 0 0 .25rem; font-size: 1rem; }
+.way p { margin: .1rem 0; }
 footer { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 2rem; }
 #tour { position: fixed; left: .5rem; right: .5rem; bottom: .5rem; max-width: 36rem; margin: 0 auto; background: #fff;
   border: 2px solid var(--accent); border-radius: 8px; padding: .6rem .8rem; box-shadow: 0 4px 18px #0003; }

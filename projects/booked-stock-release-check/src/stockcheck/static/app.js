@@ -87,6 +87,43 @@ async function run(choice) {
   }
 }
 
+function countView({ first, second }) {
+  const figures = (way) => el("li", { className: "way" },
+    el("h4", { textContent: way.name }),
+    el("p", { textContent: `Faulty releases let through: ${way.faulty_let_through} of ${first.faulty}` }),
+    el("p", { textContent: `Good releases stopped: ${way.good_stopped} of ${first.good}` }));
+  const line = (text, className = "muted") => el("p", { className, textContent: text });
+  const nodes = [
+    el("ul", { className: "ways" }, ...first.ways.map(figures)),
+    line(`Faults in something last week never sent: ${first.unseen.faulty}. This page cannot find them. ` +
+      `It asked for a test by hand in ${first.unseen.asked_for_hand_test}. They are not counted as found.`, ""),
+    line(`Good releases in which this page also asked for a test by hand: ` +
+      `${first.good_asked_for_hand_test} of ${first.good}.`, ""),
+    line("In these releases each change passed its own test, as on release day, so the first way lets every " +
+      "fault through by design. The same hand wrote the releases and the check. The figures do not show what " +
+      "real releases look like."),
+  ];
+  if (second) {
+    const parts = second.ways.map((w) => `${w.name.replace(" (this page)", "")} (${w.faulty_let_through} through, ${w.good_stopped} stopped)`);
+    nodes.push(line(`A second 60, other items and amounts, run once: ${parts.join("; ")}. ` +
+      `${second.unseen.faulty} unseen faults, ${second.unseen.asked_for_hand_test} sent to a hand test.`));
+  }
+  return nodes;
+}
+
+let counted = false;
+$("count").addEventListener("toggle", async () => {
+  if (!$("count").open || counted) return;
+  try {
+    const response = await fetch("/api/count");
+    if (!response.ok) throw new Error(String(response.status));
+    $("count-body").replaceChildren(...countView(await response.json()));
+    counted = true;
+  } catch {
+    $("count-body").textContent = "The count did not load. Close this line and open it again.";
+  }
+});
+
 const TOUR = [
   ["Step 1 of 4. Every change passed its own test. Next books last week twice.", () => run("go")],
   ["Step 2 of 4. One change holds the release. Next opens one of its messages.", () => {

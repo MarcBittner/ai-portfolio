@@ -43,11 +43,16 @@
       <select id="choice">
         <option value="go">It goes as planned</option>
         <option value="out">It stays out</option>
-        <option value="units">The shop floor system sends the unit with every line first, then it goes</option>
+        <option value="units">Shop floor sends the unit first, then it goes</option>
       </select>
       <button type="button" id="again" class="primary">Book last week again with this release</button>
     </div>
   </section>
+
+  <details id="count">
+    <summary>How often is each way of checking wrong? A count on 60 made-up releases</summary>
+    <div id="count-body" aria-live="polite">Counting.</div>
+  </details>
 
   <footer>
     <button type="button" id="tour-start">Show a 4-step tour</button>
