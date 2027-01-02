@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Did the new AI model make our support answers worse?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+<h1>Did the new AI model make our support answers worse?</h1>
+<p class="lead">On Tuesday at 2 PM the assistant got a new model. This replays the day, finds the kind of question that got worse, and changes it back.</p>
+
+<div id="intro">
+  <p><b>Goes in:</b> one day of a store assistant's recorded questions and answers (order status, returns, setup help, warranty, billing).</p>
+  <p><b>Comes out:</b> which kind of question got worse, when that was noticed, and how many customers got a wrong answer.</p>
+  <p class="quiet"><b>Scored</b> means a second program checked the answer against the store's papers. An <b>alarm</b> means one kind collected too many wrong ones.</p>
+</div>
+
+<div class="controls">
+  <label for="share">How many answers get scored</label>
+  <select id="share">
+    <option value="20">1 in 20</option>
+    <option value="10" selected>1 in 10</option>
+    <option value="4">1 in 4</option>
+    <option value="1">every one</option>
+  </select>
+  <button id="go" type="button">Replay the day</button>
+</div>
+<p id="tour" role="status">Tour, step 1 of 4: press <b>Replay the day</b>.</p>
+<p id="problem" role="alert" hidden></p>
+<p class="small">Made-up store, customers, answers, prices and figures.<br>OpenTelemetry records each request's steps. No AI model runs here: questions, answers and verdicts are prepared.</p>
+
+<section id="result" hidden aria-live="polite">
+  <p id="headline"></p>
+  <p id="previous" class="quiet" hidden></p>
+  <p id="monitor" class="quiet"></p>
+  <div class="box">
+    <table>
+      <thead><tr><th scope="col">Kind of question</th><th scope="col">Right before 2 PM</th><th scope="col">Right with new model</th><th scope="col">Result</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <p id="scoring" class="quiet"></p>
+  <details id="count"><summary>How often does this work? The count on made days</summary><div id="counted"></div></details>
+
+  <section id="trace" hidden tabindex="-1" aria-label="One wrong answer"></section>
+
+  <h2>Running score of each kind over the day</h2>
+  <p class="quiet">Each wrong answer pushes a line up, each right one lets it sink. Above the dashed line the alarm goes off.</p>
+  <div id="chart"></div>
+  <p id="tip" class="small" aria-live="off">Point at the chart to read a time.</p>
+  <details><summary>How the alarm works</summary>
+    <p>Each kind has its own running sum of right and wrong answers (a Bernoulli CUSUM). A wrong answer adds to it, a right one takes away, and it never goes below zero. The usual wrong share of each kind comes from two earlier good weeks. The alarm line was found on made-up good days, and is separate for each share of scored answers.</p>
+    <p>The scorer is checked too: every hour it marks the same 40 stored answers again. If its verdicts move, there is no alarm about the model.</p>
+  </details>
+  <button id="reset" type="button" class="plain">Reset sample data</button>
+</section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

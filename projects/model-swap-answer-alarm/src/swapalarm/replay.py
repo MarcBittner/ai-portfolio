@@ -83,6 +83,7 @@ def monitor(db, model: str) -> dict:
     up = {t // 3600 for t, _, error, *_ in rows if error is None}
     answered = [r for r in rows if r[2] is None]
     return {
+        "requests": len(rows),
         "hours": len(hours),
         "hours_up": len(up),
         "seconds": round(statistics.median(r[1] for r in answered), 2),
