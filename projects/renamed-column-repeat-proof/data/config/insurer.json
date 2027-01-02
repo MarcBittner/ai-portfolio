@@ -1,0 +1,28 @@
+{
+  "partner": "insurer",
+  "order": 1,
+  "label": "Insurer",
+  "fileLabel": "Insurer members",
+  "rowWord": "members",
+  "owner": "Tomas",
+  "file": "insurer_members_20270102.csv",
+  "version": 7,
+  "dateFormat": "yyyy-MM-dd",
+  "key": "MEMBER_ID",
+  "statusColumn": "CHANGE_FLAG",
+  "correctedStatus": "C",
+  "correctedWord": "corrected",
+  "codeLists": { "CHANGE_FLAG": ["O", "C"] },
+  "translator": {
+    "type": "TabularTranslator",
+    "mappings": [
+      { "source": { "name": "MEMBER_ID" }, "sink": { "name": "member_id", "type": "String" } },
+      { "source": { "name": "PATIENT" }, "sink": { "name": "patient", "type": "String" } },
+      { "source": { "name": "PLAN_CODE" }, "sink": { "name": "plan_code", "type": "String" } },
+      { "source": { "name": "COV_START" }, "sink": { "name": "cover_from", "type": "DateTime" } },
+      { "source": { "name": "COV_END" }, "sink": { "name": "cover_to", "type": "DateTime" } },
+      { "source": { "name": "COPAY" }, "sink": { "name": "copay", "type": "Decimal" } },
+      { "source": { "name": "CHANGE_FLAG" }, "sink": { "name": "change_flag", "type": "String" } }
+    ]
+  }
+}

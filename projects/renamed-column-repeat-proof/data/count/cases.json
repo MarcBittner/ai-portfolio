@@ -1,0 +1,482 @@
+[
+  {
+    "id": "case-001",
+    "partner": "lab"
+  },
+  {
+    "id": "case-002",
+    "partner": "lab"
+  },
+  {
+    "id": "case-003",
+    "partner": "lab"
+  },
+  {
+    "id": "case-004",
+    "partner": "lab"
+  },
+  {
+    "id": "case-005",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-006",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-007",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-008",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-009",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-010",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-011",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-012",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-013",
+    "partner": "lab"
+  },
+  {
+    "id": "case-014",
+    "partner": "lab"
+  },
+  {
+    "id": "case-015",
+    "partner": "lab"
+  },
+  {
+    "id": "case-016",
+    "partner": "lab"
+  },
+  {
+    "id": "case-017",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-018",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-019",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-020",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-021",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-022",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-023",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-024",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-025",
+    "partner": "lab"
+  },
+  {
+    "id": "case-026",
+    "partner": "lab"
+  },
+  {
+    "id": "case-027",
+    "partner": "lab"
+  },
+  {
+    "id": "case-028",
+    "partner": "lab"
+  },
+  {
+    "id": "case-029",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-030",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-031",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-032",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-033",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-034",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-035",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-036",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-037",
+    "partner": "lab"
+  },
+  {
+    "id": "case-038",
+    "partner": "lab"
+  },
+  {
+    "id": "case-039",
+    "partner": "lab"
+  },
+  {
+    "id": "case-040",
+    "partner": "lab"
+  },
+  {
+    "id": "case-041",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-042",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-043",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-044",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-045",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-046",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-047",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-048",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-049",
+    "partner": "lab"
+  },
+  {
+    "id": "case-050",
+    "partner": "lab"
+  },
+  {
+    "id": "case-051",
+    "partner": "lab"
+  },
+  {
+    "id": "case-052",
+    "partner": "lab"
+  },
+  {
+    "id": "case-053",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-054",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-055",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-056",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-057",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-058",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-059",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-060",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-061",
+    "partner": "lab"
+  },
+  {
+    "id": "case-062",
+    "partner": "lab"
+  },
+  {
+    "id": "case-063",
+    "partner": "lab"
+  },
+  {
+    "id": "case-064",
+    "partner": "lab"
+  },
+  {
+    "id": "case-065",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-066",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-067",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-068",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-069",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-070",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-071",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-072",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-073",
+    "partner": "lab"
+  },
+  {
+    "id": "case-074",
+    "partner": "lab"
+  },
+  {
+    "id": "case-075",
+    "partner": "lab"
+  },
+  {
+    "id": "case-076",
+    "partner": "lab"
+  },
+  {
+    "id": "case-077",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-078",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-079",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-080",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-081",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-082",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-083",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-084",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-085",
+    "partner": "lab"
+  },
+  {
+    "id": "case-086",
+    "partner": "lab"
+  },
+  {
+    "id": "case-087",
+    "partner": "lab"
+  },
+  {
+    "id": "case-088",
+    "partner": "lab"
+  },
+  {
+    "id": "case-089",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-090",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-091",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-092",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-093",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-094",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-095",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-096",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-097",
+    "partner": "lab"
+  },
+  {
+    "id": "case-098",
+    "partner": "lab"
+  },
+  {
+    "id": "case-099",
+    "partner": "lab"
+  },
+  {
+    "id": "case-100",
+    "partner": "lab"
+  },
+  {
+    "id": "case-101",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-102",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-103",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-104",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-105",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-106",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-107",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-108",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-109",
+    "partner": "lab"
+  },
+  {
+    "id": "case-110",
+    "partner": "lab"
+  },
+  {
+    "id": "case-111",
+    "partner": "lab"
+  },
+  {
+    "id": "case-112",
+    "partner": "lab"
+  },
+  {
+    "id": "case-113",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-114",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-115",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-116",
+    "partner": "insurer"
+  },
+  {
+    "id": "case-117",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-118",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-119",
+    "partner": "scheduling"
+  },
+  {
+    "id": "case-120",
+    "partner": "scheduling"
+  }
+]
