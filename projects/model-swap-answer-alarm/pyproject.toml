@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "model-swap-answer-alarm"
+version = "0.1.0"
+description = "Replays a day of made-up support traffic and finds the kind of question a new model made worse"
+readme = "README.md"
+license = "LicenseRef-Proprietary"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "opentelemetry-sdk==1.46.2", "opentelemetry-exporter-otlp-proto-common==1.46.2"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/swapalarm"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "scripts"]
+
+[tool.ruff]
+line-length = 130
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]

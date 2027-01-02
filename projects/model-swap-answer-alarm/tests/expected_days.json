@@ -1,0 +1,5 @@
+{
+  "mailing": {"alarms": [], "scorer_changed": false, "overall_average_falls": true},
+  "scorer": {"alarms": [], "scorer_changed": true},
+  "timeouts": {"alarms": ["warranty"], "scorer_changed": false, "missing_scores_counted": true}
+}

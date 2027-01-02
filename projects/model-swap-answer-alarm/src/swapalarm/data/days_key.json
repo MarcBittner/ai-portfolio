@@ -1,0 +1,1402 @@
+[
+{
+"id": "set-good-0",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-1",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-2",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-3",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-4",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-5",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-6",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-7",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-8",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-9",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-10",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-11",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-12",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-13",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-14",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-15",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-16",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-17",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-18",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-19",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-20",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-21",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-22",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-23",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-24",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-25",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-26",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-27",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-28",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-29",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-30",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-31",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-32",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-33",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-34",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-35",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-36",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-37",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-38",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-39",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-40",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-41",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-42",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-43",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-44",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-45",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-46",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-47",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-48",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-good-49",
+"part": "set",
+"drop": null
+},
+{
+"id": "set-drop-0",
+"part": "set",
+"drop": [
+"order",
+0.3,
+7
+]
+},
+{
+"id": "set-drop-1",
+"part": "set",
+"drop": [
+"order",
+0.25,
+4
+]
+},
+{
+"id": "set-drop-2",
+"part": "set",
+"drop": [
+"returns",
+0.1,
+3
+]
+},
+{
+"id": "set-drop-3",
+"part": "set",
+"drop": [
+"billing",
+0.3,
+8
+]
+},
+{
+"id": "set-drop-4",
+"part": "set",
+"drop": [
+"warranty",
+0.15,
+13
+]
+},
+{
+"id": "set-drop-5",
+"part": "set",
+"drop": [
+"order",
+0.25,
+11
+]
+},
+{
+"id": "set-drop-6",
+"part": "set",
+"drop": [
+"setup",
+0.25,
+5
+]
+},
+{
+"id": "set-drop-7",
+"part": "set",
+"drop": [
+"billing",
+0.2,
+6
+]
+},
+{
+"id": "set-drop-8",
+"part": "set",
+"drop": [
+"billing",
+0.15,
+8
+]
+},
+{
+"id": "set-drop-9",
+"part": "set",
+"drop": [
+"order",
+0.2,
+9
+]
+},
+{
+"id": "set-drop-10",
+"part": "set",
+"drop": [
+"billing",
+0.1,
+7
+]
+},
+{
+"id": "set-drop-11",
+"part": "set",
+"drop": [
+"order",
+0.2,
+13
+]
+},
+{
+"id": "set-drop-12",
+"part": "set",
+"drop": [
+"order",
+0.1,
+5
+]
+},
+{
+"id": "set-drop-13",
+"part": "set",
+"drop": [
+"warranty",
+0.2,
+7
+]
+},
+{
+"id": "set-drop-14",
+"part": "set",
+"drop": [
+"warranty",
+0.25,
+14
+]
+},
+{
+"id": "set-drop-15",
+"part": "set",
+"drop": [
+"billing",
+0.3,
+3
+]
+},
+{
+"id": "set-drop-16",
+"part": "set",
+"drop": [
+"billing",
+0.2,
+2
+]
+},
+{
+"id": "set-drop-17",
+"part": "set",
+"drop": [
+"warranty",
+0.1,
+10
+]
+},
+{
+"id": "set-drop-18",
+"part": "set",
+"drop": [
+"warranty",
+0.1,
+2
+]
+},
+{
+"id": "set-drop-19",
+"part": "set",
+"drop": [
+"warranty",
+0.25,
+3
+]
+},
+{
+"id": "set-drop-20",
+"part": "set",
+"drop": [
+"warranty",
+0.15,
+12
+]
+},
+{
+"id": "set-drop-21",
+"part": "set",
+"drop": [
+"returns",
+0.1,
+9
+]
+},
+{
+"id": "set-drop-22",
+"part": "set",
+"drop": [
+"order",
+0.25,
+5
+]
+},
+{
+"id": "set-drop-23",
+"part": "set",
+"drop": [
+"returns",
+0.2,
+10
+]
+},
+{
+"id": "set-drop-24",
+"part": "set",
+"drop": [
+"order",
+0.25,
+13
+]
+},
+{
+"id": "set-drop-25",
+"part": "set",
+"drop": [
+"warranty",
+0.3,
+12
+]
+},
+{
+"id": "set-drop-26",
+"part": "set",
+"drop": [
+"returns",
+0.1,
+11
+]
+},
+{
+"id": "set-drop-27",
+"part": "set",
+"drop": [
+"billing",
+0.1,
+3
+]
+},
+{
+"id": "set-drop-28",
+"part": "set",
+"drop": [
+"billing",
+0.3,
+11
+]
+},
+{
+"id": "set-drop-29",
+"part": "set",
+"drop": [
+"warranty",
+0.3,
+12
+]
+},
+{
+"id": "set-drop-30",
+"part": "set",
+"drop": [
+"order",
+0.2,
+7
+]
+},
+{
+"id": "set-drop-31",
+"part": "set",
+"drop": [
+"returns",
+0.2,
+9
+]
+},
+{
+"id": "set-drop-32",
+"part": "set",
+"drop": [
+"setup",
+0.1,
+13
+]
+},
+{
+"id": "set-drop-33",
+"part": "set",
+"drop": [
+"returns",
+0.15,
+14
+]
+},
+{
+"id": "set-drop-34",
+"part": "set",
+"drop": [
+"returns",
+0.2,
+2
+]
+},
+{
+"id": "set-drop-35",
+"part": "set",
+"drop": [
+"returns",
+0.25,
+13
+]
+},
+{
+"id": "set-drop-36",
+"part": "set",
+"drop": [
+"warranty",
+0.1,
+12
+]
+},
+{
+"id": "set-drop-37",
+"part": "set",
+"drop": [
+"billing",
+0.1,
+3
+]
+},
+{
+"id": "set-drop-38",
+"part": "set",
+"drop": [
+"warranty",
+0.2,
+9
+]
+},
+{
+"id": "set-drop-39",
+"part": "set",
+"drop": [
+"warranty",
+0.3,
+5
+]
+},
+{
+"id": "set-drop-40",
+"part": "set",
+"drop": [
+"warranty",
+0.25,
+14
+]
+},
+{
+"id": "set-drop-41",
+"part": "set",
+"drop": [
+"setup",
+0.3,
+10
+]
+},
+{
+"id": "set-drop-42",
+"part": "set",
+"drop": [
+"billing",
+0.1,
+14
+]
+},
+{
+"id": "set-drop-43",
+"part": "set",
+"drop": [
+"billing",
+0.2,
+13
+]
+},
+{
+"id": "set-drop-44",
+"part": "set",
+"drop": [
+"returns",
+0.3,
+3
+]
+},
+{
+"id": "set-drop-45",
+"part": "set",
+"drop": [
+"setup",
+0.3,
+7
+]
+},
+{
+"id": "set-drop-46",
+"part": "set",
+"drop": [
+"returns",
+0.3,
+14
+]
+},
+{
+"id": "set-drop-47",
+"part": "set",
+"drop": [
+"billing",
+0.25,
+9
+]
+},
+{
+"id": "set-drop-48",
+"part": "set",
+"drop": [
+"order",
+0.25,
+3
+]
+},
+{
+"id": "set-drop-49",
+"part": "set",
+"drop": [
+"warranty",
+0.1,
+7
+]
+},
+{
+"id": "put_away-good-0",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-1",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-2",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-3",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-4",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-5",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-6",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-7",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-8",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-9",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-10",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-11",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-12",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-13",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-14",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-15",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-16",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-17",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-18",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-19",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-20",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-21",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-22",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-23",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-24",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-25",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-26",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-27",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-28",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-29",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-30",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-31",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-32",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-33",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-34",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-35",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-36",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-37",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-38",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-39",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-40",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-41",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-42",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-43",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-44",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-45",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-46",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-47",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-48",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-good-49",
+"part": "put_away",
+"drop": null
+},
+{
+"id": "put_away-drop-0",
+"part": "put_away",
+"drop": [
+"returns",
+0.15,
+7
+]
+},
+{
+"id": "put_away-drop-1",
+"part": "put_away",
+"drop": [
+"order",
+0.25,
+14
+]
+},
+{
+"id": "put_away-drop-2",
+"part": "put_away",
+"drop": [
+"returns",
+0.25,
+5
+]
+},
+{
+"id": "put_away-drop-3",
+"part": "put_away",
+"drop": [
+"setup",
+0.1,
+12
+]
+},
+{
+"id": "put_away-drop-4",
+"part": "put_away",
+"drop": [
+"order",
+0.25,
+6
+]
+},
+{
+"id": "put_away-drop-5",
+"part": "put_away",
+"drop": [
+"setup",
+0.2,
+3
+]
+},
+{
+"id": "put_away-drop-6",
+"part": "put_away",
+"drop": [
+"returns",
+0.1,
+14
+]
+},
+{
+"id": "put_away-drop-7",
+"part": "put_away",
+"drop": [
+"warranty",
+0.25,
+4
+]
+},
+{
+"id": "put_away-drop-8",
+"part": "put_away",
+"drop": [
+"billing",
+0.2,
+9
+]
+},
+{
+"id": "put_away-drop-9",
+"part": "put_away",
+"drop": [
+"returns",
+0.25,
+10
+]
+},
+{
+"id": "put_away-drop-10",
+"part": "put_away",
+"drop": [
+"returns",
+0.25,
+11
+]
+},
+{
+"id": "put_away-drop-11",
+"part": "put_away",
+"drop": [
+"returns",
+0.15,
+11
+]
+},
+{
+"id": "put_away-drop-12",
+"part": "put_away",
+"drop": [
+"returns",
+0.3,
+8
+]
+},
+{
+"id": "put_away-drop-13",
+"part": "put_away",
+"drop": [
+"order",
+0.15,
+6
+]
+},
+{
+"id": "put_away-drop-14",
+"part": "put_away",
+"drop": [
+"warranty",
+0.25,
+2
+]
+},
+{
+"id": "put_away-drop-15",
+"part": "put_away",
+"drop": [
+"billing",
+0.1,
+4
+]
+},
+{
+"id": "put_away-drop-16",
+"part": "put_away",
+"drop": [
+"warranty",
+0.1,
+14
+]
+},
+{
+"id": "put_away-drop-17",
+"part": "put_away",
+"drop": [
+"returns",
+0.1,
+12
+]
+},
+{
+"id": "put_away-drop-18",
+"part": "put_away",
+"drop": [
+"setup",
+0.25,
+4
+]
+},
+{
+"id": "put_away-drop-19",
+"part": "put_away",
+"drop": [
+"setup",
+0.2,
+10
+]
+},
+{
+"id": "put_away-drop-20",
+"part": "put_away",
+"drop": [
+"warranty",
+0.15,
+12
+]
+},
+{
+"id": "put_away-drop-21",
+"part": "put_away",
+"drop": [
+"billing",
+0.25,
+11
+]
+},
+{
+"id": "put_away-drop-22",
+"part": "put_away",
+"drop": [
+"billing",
+0.1,
+8
+]
+},
+{
+"id": "put_away-drop-23",
+"part": "put_away",
+"drop": [
+"setup",
+0.1,
+7
+]
+},
+{
+"id": "put_away-drop-24",
+"part": "put_away",
+"drop": [
+"setup",
+0.2,
+10
+]
+},
+{
+"id": "put_away-drop-25",
+"part": "put_away",
+"drop": [
+"setup",
+0.2,
+3
+]
+},
+{
+"id": "put_away-drop-26",
+"part": "put_away",
+"drop": [
+"setup",
+0.2,
+12
+]
+},
+{
+"id": "put_away-drop-27",
+"part": "put_away",
+"drop": [
+"billing",
+0.25,
+12
+]
+},
+{
+"id": "put_away-drop-28",
+"part": "put_away",
+"drop": [
+"returns",
+0.2,
+7
+]
+},
+{
+"id": "put_away-drop-29",
+"part": "put_away",
+"drop": [
+"warranty",
+0.3,
+4
+]
+},
+{
+"id": "put_away-drop-30",
+"part": "put_away",
+"drop": [
+"billing",
+0.3,
+12
+]
+},
+{
+"id": "put_away-drop-31",
+"part": "put_away",
+"drop": [
+"billing",
+0.3,
+4
+]
+},
+{
+"id": "put_away-drop-32",
+"part": "put_away",
+"drop": [
+"billing",
+0.3,
+12
+]
+},
+{
+"id": "put_away-drop-33",
+"part": "put_away",
+"drop": [
+"warranty",
+0.2,
+8
+]
+},
+{
+"id": "put_away-drop-34",
+"part": "put_away",
+"drop": [
+"warranty",
+0.25,
+6
+]
+},
+{
+"id": "put_away-drop-35",
+"part": "put_away",
+"drop": [
+"warranty",
+0.2,
+14
+]
+},
+{
+"id": "put_away-drop-36",
+"part": "put_away",
+"drop": [
+"setup",
+0.15,
+7
+]
+},
+{
+"id": "put_away-drop-37",
+"part": "put_away",
+"drop": [
+"order",
+0.25,
+4
+]
+},
+{
+"id": "put_away-drop-38",
+"part": "put_away",
+"drop": [
+"warranty",
+0.25,
+6
+]
+},
+{
+"id": "put_away-drop-39",
+"part": "put_away",
+"drop": [
+"billing",
+0.25,
+6
+]
+},
+{
+"id": "put_away-drop-40",
+"part": "put_away",
+"drop": [
+"returns",
+0.25,
+4
+]
+},
+{
+"id": "put_away-drop-41",
+"part": "put_away",
+"drop": [
+"order",
+0.25,
+7
+]
+},
+{
+"id": "put_away-drop-42",
+"part": "put_away",
+"drop": [
+"setup",
+0.3,
+6
+]
+},
+{
+"id": "put_away-drop-43",
+"part": "put_away",
+"drop": [
+"returns",
+0.15,
+6
+]
+},
+{
+"id": "put_away-drop-44",
+"part": "put_away",
+"drop": [
+"order",
+0.3,
+2
+]
+},
+{
+"id": "put_away-drop-45",
+"part": "put_away",
+"drop": [
+"returns",
+0.2,
+8
+]
+},
+{
+"id": "put_away-drop-46",
+"part": "put_away",
+"drop": [
+"billing",
+0.1,
+8
+]
+},
+{
+"id": "put_away-drop-47",
+"part": "put_away",
+"drop": [
+"warranty",
+0.25,
+12
+]
+},
+{
+"id": "put_away-drop-48",
+"part": "put_away",
+"drop": [
+"returns",
+0.15,
+2
+]
+},
+{
+"id": "put_away-drop-49",
+"part": "put_away",
+"drop": [
+"setup",
+0.2,
+14
+]
+}
+]
