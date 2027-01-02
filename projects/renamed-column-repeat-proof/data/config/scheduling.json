@@ -1,0 +1,29 @@
+{
+  "partner": "scheduling",
+  "order": 2,
+  "label": "Scheduling partner",
+  "fileLabel": "Scheduling partner appointments",
+  "rowWord": "appointments",
+  "owner": "Mei",
+  "file": "appointments_20270102.csv",
+  "version": 2,
+  "dateFormat": "yyyy-MM-dd",
+  "key": "APPT_ID",
+  "statusColumn": "APPT_STATUS",
+  "correctedStatus": "R",
+  "correctedWord": "moved",
+  "codeLists": { "APPT_STATUS": ["B", "R"] },
+  "translator": {
+    "type": "TabularTranslator",
+    "mappings": [
+      { "source": { "name": "APPT_ID" }, "sink": { "name": "appt_id", "type": "String" } },
+      { "source": { "name": "PATIENT" }, "sink": { "name": "patient", "type": "String" } },
+      { "source": { "name": "APPT_DT" }, "sink": { "name": "visit_date", "type": "DateTime" } },
+      { "source": { "name": "BOOKED_DT" }, "sink": { "name": "booked_date", "type": "DateTime" } },
+      { "source": { "name": "VISIT_TYPE" }, "sink": { "name": "visit_type", "type": "String" } },
+      { "source": { "name": "MINUTES" }, "sink": { "name": "minutes", "type": "Decimal" } },
+      { "source": { "name": "CLINIC" }, "sink": { "name": "clinic", "type": "String" } },
+      { "source": { "name": "APPT_STATUS" }, "sink": { "name": "appt_status", "type": "String" } }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "partner": "lab",
+  "order": 3,
+  "label": "Lab",
+  "fileLabel": "Lab results",
+  "rowWord": "results",
+  "owner": "Priya",
+  "file": "lab_results_20270102.csv",
+  "version": 4,
+  "dateFormat": "yyyy-MM-dd",
+  "key": "RESULT_ID",
+  "statusColumn": "STATUS",
+  "correctedStatus": "C",
+  "correctedWord": "corrected",
+  "codeLists": { "STATUS": ["P", "F", "C"] },
+  "newest": {
+    "field": "date_of_test",
+    "per": "patient",
+    "why": "The day the blood was taken says how the patient was on that day; the day of the report only says when the lab was done."
+  },
+  "fieldNames": { "date_of_test": "date of the test" },
+  "translator": {
+    "type": "TabularTranslator",
+    "mappings": [
+      { "source": { "name": "RESULT_ID" }, "sink": { "name": "result_id", "type": "String" } },
+      { "source": { "name": "PATIENT" }, "sink": { "name": "patient", "type": "String" } },
+      { "source": { "name": "TEST_CODE" }, "sink": { "name": "test_code", "type": "String" } },
+      { "source": { "name": "VALUE" }, "sink": { "name": "value", "type": "Decimal" } },
+      { "source": { "name": "UNIT" }, "sink": { "name": "unit", "type": "String" } },
+      { "source": { "name": "RESULT_DT" }, "sink": { "name": "date_of_test", "type": "DateTime" } },
+      { "source": { "name": "REF_HIGH" }, "sink": { "name": "ref_high", "type": "Decimal" } },
+      { "source": { "name": "STATUS" }, "sink": { "name": "status", "type": "String" } }
+    ]
+  }
+}
