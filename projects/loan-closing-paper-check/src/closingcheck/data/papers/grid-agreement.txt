@@ -1,0 +1,16 @@
+GENERATOR INTERCONNECTION AGREEMENT
+Dated March 9, 2026
+
+Parties: Western Plains Transmission Cooperative (Transmission Owner) and Juniper Flats Storage, LLC (Interconnection Customer).
+Point of Interconnection: the 115 kV bus of the Varner Substation.
+Facility: battery energy storage system.
+=== page ===
+Interconnection Service. The Transmission Owner shall provide Interconnection Service of 50 MW at the Point of Interconnection, both for charging and for discharging.
+Network upgrades. Network Upgrade NU-2, a transformer addition at the Varner Substation, is assigned to this project.
+Security. The Interconnection Customer has posted security of $1,150,000.
+=== page ===
+Commercial operation. The Interconnection Customer expects commercial operation in 2027.
+
+Signature page
+Transmission Owner: By: /s/ Dale Ostrander
+Interconnection Customer: By: /s/ Theo Albright
