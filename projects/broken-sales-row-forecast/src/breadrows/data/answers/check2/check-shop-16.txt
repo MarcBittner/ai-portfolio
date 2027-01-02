@@ -1,0 +1,1 @@
+{"1": [{"hour": "10", "bread": "Honey Spelt", "qty": 5, "price": "5.40", "amount": "27.00"}, {"hour": "10", "bread": "Seed Crown", "qty": 2, "price": "4.80", "amount": "9.60"}], "2": [{"hour": "08", "bread": "Dark Rye", "qty": 12, "price": "4.20", "amount": "50.40"}], "3": "cannot read", "4": [{"hour": "09", "bread": "Seed Tin", "qty": 7, "price": "4.80", "amount": "33.60"}]}

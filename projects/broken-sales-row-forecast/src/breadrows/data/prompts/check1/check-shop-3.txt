@@ -1,0 +1,32 @@
+A bakery till writes one sales line per bread and hour. After a till update some lines are broken.
+Read each broken line below.
+
+A good line is: date;hour;bread;quantity;unit price;amount
+Example: 2026-09-30;08;Farm White;6;3.60;21.60
+The date is the day of the file. Hours are 07 to 11. Money has a point and two decimals.
+A return of loaves is a line with a negative quantity and a negative amount.
+
+File of 2026-10-07. Prices on this day: Farm White 3.60, Dark Rye 4.20, Honey Spelt 5.40, Seed Crown 4.80, Seed Tin 4.80
+  line above 1 (for context): 2026-10-07;08;Honey Spelt;11;5.40;59.40
+  1: 2026-10-07;08;Seed;12;4.80;57.60
+
+File of 2026-10-10. Prices on this day: Farm White 3.60, Dark Rye 4.20, Honey Spelt 5.40, Seed Crown 4.80, Seed Tin 4.80
+  line above 2 (for context): 2026-10-10;08;Honey Spelt;12;5.40;64.80
+  2: 2026-10-10;08;Seed Crown;4.80;14;67.20
+
+File of 2026-10-11. Prices on this day: Farm White 3.60, Dark Rye 4.20, Honey Spelt 5.40, Seed Crown 4.80, Seed Tin 4.80
+  line above 3 (for context): 2026-10-11;07;Farm White;8;3.60;28.80
+  3: 2026-10-11;07;Farm White;8;3.60;28.80
+
+File of 2026-10-13. Prices on this day: Farm White 3.60, Dark Rye 4.20, Honey Spelt 5.40, Seed Crown 4.80, Seed Tin 4.80
+  line above 4 (for context): (start of file)
+  4: 2026-10-13;07;Farm White;6;3,60;21,60
+
+For each broken line, give the sale or sales it stands for, as JSON:
+{"1": [{"hour": "08", "bread": "Farm White", "qty": 6, "price": "3.60", "amount": "21.60"}], "2": "cannot read"}
+
+- Use only bread names from the price list of that day.
+- A line can stand for more than one sale: give each.
+- If the line stands for no sale of its own, give [].
+- If you cannot read it for sure, give "cannot read". Do not guess.
+Answer with the JSON object only, with one entry for each numbered line.
