@@ -91,3 +91,9 @@ def test_wrong_price_or_amount_is_rejected():
     bad = dict(r, amount="20.00")
     assert not run([line(qty="")], [[bad]], closing(r)).proven
     assert not run([line(qty="")], [[rec("Dark Rye", 5, cents=400)]], closing(r)).proven
+
+
+def test_too_many_possible_readings_proves_nothing():
+    held = ["?;?;?;?;?;?", "?;?;?;?;?;??", "?;?;?;?;?;???"]
+    got = run(held, [[rec("Dark Rye", 5)]] * 3, (5, 40, 17000))
+    assert not got.proven and "too many" in got.reason

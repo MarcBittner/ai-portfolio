@@ -9,6 +9,7 @@ import re
 from dataclasses import dataclass
 
 MOST = 60  # largest quantity tried for one line when its own figures give none
+LIMIT = 100_000  # partial totals; past this the other readings cannot all be ruled out in time
 
 
 @dataclass
@@ -93,6 +94,8 @@ def _fitting(options, want):
         after = {}
         steps = [(o, len(o), sum(q for _, q in o), sum(q * prices[b] for b, q in o)) for o in line_options]
         for (n, q, c), readings in states.items():
+            if len(after) > LIMIT:
+                return None
             for option, dn, dq, dc in steps:
                 kept = after.setdefault((n + dn, q + dq, c + dc), set())
                 for reading in readings:
@@ -144,7 +147,10 @@ def prove(day, prices, clean, held, total, readings, clean_texts=()):
     want = (total[0] - len(clean), total[1] - sum(r[1] for r in clean),
             total[2] - sum(r[1] * r[2] for r in clean))
     options = [candidates(day, prices, text, clean_texts) for text in held]
-    fitting = sorted(_fitting((prices, options), want))
+    fitting = _fitting((prices, options), want)
+    if fitting is None:
+        return Result(False, "There are too many possible readings of this day to rule them out.")
+    fitting = sorted(fitting)
     if len(fitting) > 1:
         return Result(False, f"Two readings meet the closing total: {_words(fitting[0], fitting[1])}.")
     sales = [parse_reading(r, prices) for r in readings]

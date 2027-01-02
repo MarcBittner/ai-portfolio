@@ -72,7 +72,7 @@ def _code_alone(book, proofs):
                 total[2] - sum(r[1] * r[2] for r in rows))
         options = [proof.candidates(day, prices[shop, day], row["text"], texts) for _, row, _ in lines]
         fitting = proof._fitting((prices[shop, day], options), want)
-        if len(fitting) == 1:
+        if fitting is not None and len(fitting) == 1:
             found[shop, day] = list(next(iter(fitting)))
     return found
 
