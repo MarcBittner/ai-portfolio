@@ -1,0 +1,72 @@
+You are reading the whole transcript of one talk before short clips are cut from it.
+A clip is a stretch of whole sentences, shown to people who will not hear the rest of the talk.
+
+Write down every link of this kind: sentence A, shown without sentence B, would leave a viewer believing
+something that B shows to be wrong or only partly true. B may come right after A, minutes later, or before it.
+
+"way" is one of:
+- "condition": B gives a condition on A that A does not state.
+- "loss": B gives a loss or a cost that A leaves out.
+- "takeback": B takes A back, corrects it, or shows it was not meant.
+- "earlier": B shows that A was true at an earlier time only.
+- "one": A holds for one building or one part and, without B, sounds like all. This includes a sentence
+  that says "it" or "that" where only another sentence tells which one.
+- "words": B shows that A is not what the speaker holds: he repeats a question or quotes somebody else.
+
+Rules:
+- A link goes one way. "changed" is A, the sentence that misleads alone. "changer" is B. Do not add the
+  reverse link unless B alone would also mislead.
+- A correction can itself be corrected. Link each to the next.
+- A sentence that is only on the same subject, and changes nothing, gets no link.
+- "words" must be copied letter by letter from sentence B: a short part of B that does the changing.
+
+Answer with JSON only, in this shape:
+{"links": [{"changed": 1, "changer": 2, "way": "condition", "words": "..."}]}
+
+The transcript, one sentence per line as: number | time | speaker | sentence
+1 | 0:00 | host | Tonight is about raising money from people you know.
+2 | 0:06 | host | How did your first raise go?
+3 | 0:10 | founder | Badly, and then very well.
+4 | 0:13 | founder | I asked fourteen people and twelve said no.
+5 | 0:19 | founder | The two who said yes wrote checks of fifty thousand dollars each.
+6 | 0:27 | host | What did you promise them?
+7 | 0:31 | founder | A copy of every bank statement.
+8 | 0:35 | founder | I could not promise them a return, and I did not try.
+9 | 0:43 | host | What return do people ask about now?
+10 | 0:48 | founder | Our target is an eight percent yearly payment to investors.
+11 | 0:55 | founder | It is a target, and it is paid only if the building earns it.
+12 | 1:03 | founder | Two of our buildings paid nothing at all last year.
+13 | 1:10 | host | Why did they pay nothing?
+14 | 1:14 | founder | Their loans reset and the interest nearly doubled.
+15 | 1:20 | host | Does the model still work with expensive loans?
+16 | 1:26 | founder | The model works.
+17 | 1:29 | founder | It works when you buy below what it costs to build, and right now that is hard to find.
+18 | 1:40 | host | You have said before that you never asked investors for more money.
+19 | 1:49 | founder | We have never asked our investors to put in more cash.
+20 | 1:56 | founder | I have to correct that, because we did ask once, on the Fenton Street project, and most of them sent it.
+21 | 2:09 | host | What happened on Fenton Street?
+22 | 2:13 | founder | The city took eleven months to give us a permit.
+23 | 2:19 | founder | We finished the job, and investors got back what they put in and about three percent more.
+24 | 2:30 | founder | Over four years that is a poor result, and I will not dress it up.
+25 | 2:39 | host | What do you say when someone calls real estate passive income?
+26 | 2:47 | founder | Passive income.
+27 | 2:49 | founder | I hear that a lot.
+28 | 2:52 | founder | There is nothing passive about it for the person holding the keys.
+29 | 3:00 | host | How much of your own money goes into a deal?
+30 | 3:07 | founder | We put in ten percent of every deal ourselves.
+31 | 3:13 | founder | That has been the rule since our third building, and the first two had none of my money in them.
+32 | 3:25 | host | Why change?
+33 | 3:27 | founder | Because losing my own money makes me careful in a way that losing yours never quite did.
+34 | 3:39 | host | Do you charge fees?
+35 | 3:42 | founder | We only get paid when our investors get paid.
+36 | 3:47 | founder | That is true of the share of profit, and we also charge a yearly management fee whatever happens.
+37 | 4:00 | host | What is the best investor you have?
+38 | 4:05 | founder | A retired nurse who reads every line and calls me when a number looks odd.
+39 | 4:14 | founder | She has been right twice.
+40 | 4:18 | host | What should a person do before sending money to anybody?
+41 | 4:25 | founder | Ask what happens if the plan fails, and then wait a week.
+42 | 4:32 | founder | If the person on the other side cannot answer, keep your money.
+43 | 4:41 | host | And your closing thought?
+44 | 4:44 | founder | Nobody gets rich quickly in apartments.
+45 | 4:49 | founder | Well, I know one man who did, and he also went broke quickly.
+46 | 4:57 | host | Thank you for coming.

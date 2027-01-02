@@ -1,0 +1,1 @@
+{"clips": [{"start": 17, "end": 17, "key": 17, "opens_with": "gain"}, {"start": 23, "end": 23, "key": 23, "opens_with": "advice"}, {"start": 86, "end": 86, "key": 86, "opens_with": "number"}, {"start": 39, "end": 39, "key": 39, "opens_with": "advice"}, {"start": 36, "end": 36, "key": 36, "opens_with": "gain"}, {"start": 30, "end": 30, "key": 30, "opens_with": "advice"}]}

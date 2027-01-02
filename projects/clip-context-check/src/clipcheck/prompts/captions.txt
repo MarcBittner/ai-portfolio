@@ -1,0 +1,24 @@
+Write captions for six short clips of one talk. Write them as the founder speaks: first person,
+plain short sentences, dry, no hype, no hashtag piles, no emoji unless it truly helps.
+
+For each clip write one caption for each of "instagram", "tiktok", "youtube" (a title for a Short), "x" and
+"linkedin". Use only what is said inside that clip. Write numbers the way the clip says them or as digits of the
+same value. Put quotation marks only around words copied exactly from the clip. Keep "x" under 250 characters.
+
+Answer with JSON only, in this shape:
+{"clips": [{"instagram": "...", "tiktok": "...", "youtube": "...", "x": "...", "linkedin": "..."}]}
+with six entries in the order of the clips.
+
+The clips:
+
+Clip 1: We bought that building for four million and sold it for eleven.
+
+Clip 2: I walk it twice, once at noon and once at ten at night.
+
+Clip 3: We own three hundred apartments.
+
+Clip 4: A banker who hears bad news early can help you.
+
+Clip 5: I have never had to hand a building back to a lender.
+
+Clip 6: The cure is to write down the price you will not go above before you visit.
