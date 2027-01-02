@@ -86,7 +86,7 @@ def test_nothing_personal_in_the_line_or_the_texts(tmp_path):
 
 
 def test_a_script_tag_in_a_name_never_leaves_the_server():
-    rows, files = generate.tickets()
+    _rows, files = generate.tickets()
     text = files["alder.edi"]
     name = text.split("NM1*IL*1*")[1].split("*")[0]
     hostile = text.replace(f"NM1*IL*1*{name}*", "NM1*IL*1*<script>alert(1)</script>*", 1)

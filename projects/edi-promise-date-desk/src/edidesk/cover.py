@@ -9,11 +9,13 @@ import re
 
 
 def _date_exists(text):
+    if not re.fullmatch(r"\d{8}", text):
+        return False
     try:
-        datetime.datetime.strptime(text, "%Y%m%d")
+        datetime.date(int(text[:4]), int(text[4:6]), int(text[6:]))
     except ValueError:
         return False
-    return len(text) == 8
+    return True
 
 
 def _cover_segment(parts):

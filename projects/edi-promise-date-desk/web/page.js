@@ -131,7 +131,8 @@
     add(box, el('p', {}, 'It says: ' + cause.first.found + '.'));
     add(box, el('p', {}, 'It should say: ' + cause.first.expected + '.'));
     add(box, el('p', {}, MATTERS[cause.rule] || 'A person has to read this finding before a date is given.'));
-    add(box, el('p', { 'class': 'quiet' }, cause.owner === 'ours' ? 'Ours to repair: ' + cause.hours + ' hours, from the table below.' :
+    add(box, el('p', { 'class': 'quiet' }, cause.owner === 'ours' ? 'Ours to repair, in the mapping (our rules that build the file): ' + cause.hours +
+      (cause.hours === 1 ? ' hour' : ' hours') + ', from the table below.' :
       cause.owner === 'sender' ? 'The sender\u2019s: the client needs ' + row.replyDays + ' working days to send it again.' :
         'Not in the table of causes, so no hours and no date are given.'));
     return box;

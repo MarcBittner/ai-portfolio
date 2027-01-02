@@ -4,6 +4,7 @@ import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import ClassVar
 
 from edidesk.cover import cover
 
@@ -29,15 +30,15 @@ def routes():
 
 
 class Handler(BaseHTTPRequestHandler):
-    table = {}
+    table: ClassVar[dict] = {}
     server_version = "edidesk"
     sys_version = ""
     timeout = 20
 
-    def do_GET(self):  # noqa: N802
+    def do_GET(self):
         self._answer(send_body=True)
 
-    def do_HEAD(self):  # noqa: N802
+    def do_HEAD(self):
         self._answer(send_body=False)
 
     def _answer(self, send_body):

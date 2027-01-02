@@ -19,7 +19,7 @@ var EdiDesk = (function () {
   /* The table of causes. "ours" is a mapping repair and costs hours. "sender" is content only the
      client can send, and costs their reply time. A rule missing here is never guessed. */
   var CAUSES = {
-    'T1-COUNT': { owner: 'ours', hours: 1, title: 'The segment count at the end of the file is wrong' },
+    'T1-COUNT': { owner: 'ours', hours: 1, title: 'The count of lines at the end of the file is wrong' },
     'T1-CONTROL': { owner: 'ours', hours: 1, title: 'Two control numbers that must match do not' },
     'T1-NUMBER': { owner: 'ours', hours: 2, title: 'An amount is not a number' },
     'T1-DATE': { owner: 'ours', hours: 2, title: 'A date does not exist' },

@@ -54,8 +54,7 @@ The count, from files made by `generate.py` with one planted cause or none:
 | Second set, made after the rules were fixed | 56 of 56 | 0 of 24 |
 
 15 of the 56 are well formed and show only when amounts and the insurer's rules are read. The same author
-wrote the generator and the checks, and the second set differs only in its random values. It shows the
-rules do what they say, not how they would do on a stranger's files.
+wrote the generator and the checks, and the second set differs only in its random values. It is no test on a stranger's files.
 
 ## Who runs it this way
 
@@ -65,6 +64,8 @@ The build network refused the pages below. What is said of them rests on search 
 - Numbered testing types: [a state Medicaid testing page](https://www.azahcccs.gov/Resources/EDI/EDITesting.html). Sources do not all number them alike.
 - Segment count and matching control numbers: [a Medicare companion guide](https://www.cms.gov/files/document/mmsea-111-270/271-health-care-eligibility-benefit-inquiry-and-response-companion-guide-mandatory.pdf-0).
 - Claim totals and claim number length: [standards body answers on balancing](https://x12.org/resources/requests-for-interpretation/rfi-2204-clm02-total-claim-charge-amt) and [on length](https://x12.org/resources/requests-for-interpretation/rfi-2091-patient-control-number).
+- Required diagnosis and member number: [a state companion guide](https://www.in.gov/health/cshcs/files/837I_Companion_Guide_5010.pdf). Patient apart from the insured: [CMS answers](https://www.cms.gov/Medicare/Coding/ICD10/downloads/x12responsestotechnicalcommentsonversion5010.pdf). Diagnosis pointers: [standards body answer](https://x12.org/resources/requests-for-interpretation/rfi-1417-2400-loop-sv107-2-5010).
+- Insurer rules: made up, in the ordinary shape of such a table.
 - Provider number check digit: [CMS paper](https://www.cms.gov/regulations-and-guidance/administrative-simplification/nationalprovidentstand/downloads/npicheckdigit.pdf). Made-up numbers here begin with 9, which real ones do not.
 - The JavaScript file is written like a code template of an integration engine such as [this open one](https://github.com/OpenIntegrationEngine/engine). No Mirth Connect runs here, and the file was not tried in one.
 
@@ -111,6 +112,6 @@ Then open http://localhost:8080.
 - **Assumption:** a file with an empty required value is the sender's to fix. A wrong form or total is ours.
 - **Left out:** payment files, code lists, ticket or engine connections, and an automatic planner.
 - **Main choice:** checks run in the browser from the same file the tests run. Not taken: checking on the server.
-- **At ten times the size:** files would be checked once on arrival and stored results planned from. The list would need filters.
+- **At ten times the size:** files would be checked once on arrival and stored results planned from.
 - **Real data:** claim files hold protected health information. A real desk would need access control and logging.
 - **Legal duties:** in the United States, HIPAA asks for [the minimum necessary use](https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/minimum-necessary-requirement/index.html) and [agreements with firms that handle the data](https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/business-associates/index.html).
