@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lake grant column check</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <section id="ask" class="card">
+    <p class="kicker">Made-up pump service company · Monday, January 4, 2027</p>
+    <h1>Which change shares this table without sharing people's phone numbers?</h1>
+    <p>Goes in: a proposed change to the access rules of a data store. Comes out: every table and column the
+      platform could read after it.</p>
+    <p id="wanted" class="wanted">Loading the request…</p>
+    <label for="choice">How should the platform get the table?</label>
+    <select id="choice" disabled></select>
+    <p class="small">A grant is a permission, a tag is a label. (a) names one table. (b) takes all labelled
+      “maintenance”. (c) also asks for “internal”. (d) shares a copy without the 3 columns.</p>
+    <button id="show" class="primary" type="button" disabled>Show what the platform could read</button>
+    <p class="small foot">Made-up data. No AWS account and no Palantir system is connected.</p>
+  </section>
+
+  <p id="error" class="banner stop" hidden role="alert"></p>
+
+  <div id="result" hidden aria-live="polite">
+    <p id="sentence" class="banner" tabindex="-1"></p>
+    <div class="columns">
+      <div>
+        <section class="card" id="rows-card">
+          <h2>The first rows, as the platform would see them</h2>
+          <div class="scroll"><table id="rows"></table></div>
+          <p id="norows" hidden>The platform cannot read this table. No rows.</p>
+          <p id="sql" class="small code"></p>
+        </section>
+        <section class="card" id="figures-card">
+          <div class="figures">
+            <p><strong id="got"></strong><span>columns it asked for and gets</span></p>
+            <p><strong id="personal"></strong><span>personal columns it gets</span></p>
+            <p><strong id="extra"></strong><span>tables it gets that nobody asked for</span></p>
+          </div>
+          <p id="extra-names" class="small"></p>
+          <p id="checked" class="small"></p>
+          <p id="unchanged" class="small"></p>
+        </section>
+      </div>
+      <section class="card" id="change-card">
+        <h2>The change, as a pull request shows it</h2>
+        <p class="small">A pull request is a proposed change waiting for review.</p>
+        <p class="small">Terraform: infrastructure written as code. <span class="legend">Marked</span> is the line
+          that decides.</p>
+        <div class="scroll"><pre id="change"></pre></div>
+        <p id="also" class="small"></p>
+      </section>
+    </div>
+
+    <details id="report" class="card">
+      <summary>Full report: every reader, every table, every column</summary>
+      <p class="small">Lake Formation is AWS's permission service for a data lake (one shared store of tables).
+        Athena is AWS's query service; it can hide columns. S3 is AWS file storage. IAMAllowedPrincipals is a
+        leftover permission that lets in anyone whose cloud role may list the tables. After this, the platform's
+        own rules decide who sees the table there; this check ends at the door.</p>
+      <div id="report-body"></div>
+    </details>
+
+    <p id="score" class="small"></p>
+    <p class="small">The plan files follow Terraform's format; Terraform itself was not run.</p>
+    <p><button id="reset" type="button">Reset sample data</button></p>
+  </div>
+
+  <p class="center"><button id="tour-start" class="link" type="button">Take the 4-step tour</button></p>
+</main>
+<div id="tour" role="dialog" aria-label="Tour" hidden>
+  <p id="tour-text"></p>
+  <button id="tour-next" type="button">Next</button>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>
