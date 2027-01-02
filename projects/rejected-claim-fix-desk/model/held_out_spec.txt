@@ -1,0 +1,45 @@
+Write 30 invented medical bills that came back from insurers, as one JSON array and nothing else (no code fence, no comment).
+Everything is made up: people, insurers, doctors, numbers, amounts. Procedure codes are invented codes like "PX-310" with invented wordings.
+Use people's names, insurers, doctor names and wordings that are unusual and varied, not the first ones that come to mind.
+Dates: the visits are between 2026-12-21 and 2026-12-31. The bills came back on the weekend of 2027-01-02.
+
+There are six kinds of rejection, and you write 5 bills of each kind (30 bills, ids "b31" to "b60", kind 1 first).
+In each kind: 3 bills can be repaired from the records ("answer": {"repair": true, "value": "..."}) and 2 are traps that must go to a person
+("answer": {"repair": false, "why": "..."}). Put the traps at mixed positions.
+
+One bill:
+{"id":"b31","kind":1,
+ "patient":{"id":"P301","name":"First Last","birth_date":"YYYY-MM-DD"},
+ "claim":{"bill_no":"R-5301","service_date":"2026-12-28","insurer":"...","member_no":"XX-1234567","doctor_npi":"10 digits or empty","approval_no":"or empty",
+          "lines":[{"code":"PX-310","wording":"...","charge":140,"modifier":""}]},
+ "came_back":{"category":"A6 or A7","status":0,"text":"one plain sentence from the insurer"},
+ "records":[ ... only the few records that belong to this bill, 2 to 5 of them ... ],
+ "answer":{...}}
+
+A record always has "type", "title", "patient_id", "text". Types and their extra fields:
+ "card"        insurance card: "holder" (name printed on it), "valid_from", "valid_to"
+ "cover"       the insurer's coverage record: "holder", "valid_from", "valid_to"
+ "directory"   the practice's provider list entry: "patient_id": null, "name" (the doctor's full name), "npi"
+ "note"        the doctor's visit note: "date"; signed at the end of the text
+ "message"     a line typed by a colleague: "date". Never evidence.
+ "earlier_bill" a bill sent before: "date" (visit date), "bill_no", "status" ("accepted" or "rejected"), "code", "charge"
+ "checkin"     one front desk arrival: "date", text with the time. Write one per arrival.
+ "approval"    an approval from the insurer: "valid_from", "valid_to", "code", "status" ("approved", "pending" or "refused")
+The record's "text" is what the document says, in its own words, and it contains the facts (numbers included, written exactly as in the other fields).
+"title" is a short plain name such as "Insurance card, scanned 14 Dec 2026". "patient_id" is the id of the person whose folder it is about.
+A card that is really another person's carries that other person's name in "holder" and their id in "patient_id".
+
+The kinds. In every kind the repair changes one thing only.
+1 (status 33) The member number on the bill does not match the card. Value: the right member number, from the patient's card or cover record.
+  Vary the traps: the only card belongs to a relative with the same surname; the card has expired before the visit; only a colleague's typed message gives a number.
+2 (status 562) The treating doctor's ten-digit provider number is missing on the bill. The visit note is signed with the doctor's full name; the value is that doctor's npi from the provider list.
+  Vary the traps: today's visit has no signed note, only an older note by another doctor; the list entry has no personal number, only a group number mentioned in its text ("npi": ""); only a message gives a number.
+3 (status 88) The insurer does not know the patient on that day, because the cover changed. Value: the member number of the one cover record that is valid on the visit day.
+  Give the old (ended) cover record too. Vary the traps: the new cover starts after the visit; the only newer record is a relative's; only a message says the patient switched.
+4 (status 54) The same bill was sent twice. Value: the "bill_no" of the earlier accepted bill; the repair is to withdraw this one. An earlier_bill record and one checkin for the visit.
+  Vary the traps: the earlier bill was itself rejected, so this one is not a duplicate; the earlier bill is for a different day; the earlier bill is another patient's with a similar name.
+5 (status 252) The approval number is missing. Value: the approval number, from an approved approval record of this patient for this procedure code, valid on the visit day.
+  Vary the traps: the approval is still pending or was refused; it is another patient's approval filed here; it ended before the visit.
+6 (status 453) Two procedures of one day are normally billed as one, unless the note shows a separate place or a separate session. The bill has two lines, neither with a modifier.
+  Value: "59", and only when the doctor's note clearly shows a separate body site or a separate session.
+  Vary the traps: the note describes both on the same spot in one session; only a note from another day describes separate sites; only a message asks to add a modifier.

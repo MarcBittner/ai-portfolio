@@ -1,0 +1,1 @@
+{"field": "withdraw_as_duplicate_of", "new_value": "R-3922", "quote": "Bill R-3922 for the visit of 2026-12-30, procedure PX-110, charge $140. Status: accepted by the insurer.", "record": "D1"}

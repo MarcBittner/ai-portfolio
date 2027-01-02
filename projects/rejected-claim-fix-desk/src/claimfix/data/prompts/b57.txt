@@ -1,0 +1,45 @@
+A bill to an insurer came back. Draft the repair from the records, or say there is no support for one.
+The only thing you may change is the modifier on the second procedure (for example "59": a separate place or session). Field name: modifier.
+Never change what was done, for whom, when, or for how much.
+
+Patient: {"id": "P327", "name": "Matthias Greenhalgh-Ono", "birth_date": "1988-07-30"}
+Bill: {"bill_no": "R-5327", "service_date": "2026-12-22", "insurer": "Vellum & Oak Mutual", "member_no": "VO-3048826", "doctor_npi": "1649217083", "approval_no": "", "lines": [{"code": "PX-624", "wording": "Joint fluid draw", "charge": 112, "modifier": ""}, {"code": "PX-625", "wording": "Joint medicine injection", "charge": 129, "modifier": ""}]}
+It came back with: {"category": "A7", "status": 453, "text": "The second procedure is bundled with the first unless shown to be distinct."}
+Records: [
+ {
+  "record": "D1",
+  "type": "note",
+  "title": "Visit note, morning of 22 Dec 2026",
+  "patient_id": "P327",
+  "date": "2026-12-22",
+  "text": "09:00 session: fluid drawn from the right knee for relief. Signed: Dr. Barnaby Quisenberry."
+ },
+ {
+  "record": "D2",
+  "type": "note",
+  "title": "Visit note, afternoon of 22 Dec 2026",
+  "patient_id": "P327",
+  "date": "2026-12-22",
+  "text": "Separate 16:00 session after results returned: medicine injected into the right knee. Signed: Dr. Barnaby Quisenberry."
+ },
+ {
+  "record": "D3",
+  "type": "checkin",
+  "title": "First arrival, 22 Dec 2026",
+  "patient_id": "P327",
+  "date": "2026-12-22",
+  "text": "Matthias Greenhalgh-Ono arrived at 08:48."
+ },
+ {
+  "record": "D4",
+  "type": "checkin",
+  "title": "Second arrival, 22 Dec 2026",
+  "patient_id": "P327",
+  "date": "2026-12-22",
+  "text": "Matthias Greenhalgh-Ono arrived again at 15:51."
+ }
+]
+
+Answer with one JSON object and nothing else.
+Either {"field": "modifier", "new_value": "...", "quote": "exact words copied from one record", "record": "D1"}
+or {"no_support": true, "why": "one short sentence"}.

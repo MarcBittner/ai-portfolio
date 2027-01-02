@@ -1,0 +1,29 @@
+A bill to an insurer came back. Draft the repair from the records, or say there is no support for one.
+The only thing you may change is the modifier on the second procedure (for example "59": a separate place or session). Field name: modifier.
+Never change what was done, for whom, when, or for how much.
+
+Patient: {"id": "P329", "name": "Peregrine Adair-Mensah", "birth_date": "1957-01-05"}
+Bill: {"bill_no": "R-5329", "service_date": "2026-12-29", "insurer": "Meridian Thistle Assurance", "member_no": "MT-8142639", "doctor_npi": "1730264958", "approval_no": "", "lines": [{"code": "PX-649", "wording": "Tendon sheath injection", "charge": 119, "modifier": ""}, {"code": "PX-650", "wording": "Trigger point needling", "charge": 87, "modifier": ""}]}
+It came back with: {"category": "A7", "status": 453, "text": "We treat these two items as one unless they were clearly separate."}
+Records: [
+ {
+  "record": "D1",
+  "type": "note",
+  "title": "Visit note, 14 Dec 2026",
+  "patient_id": "P329",
+  "date": "2026-12-14",
+  "text": "Injected right wrist tendon sheath and needled a knot in the left upper back, two separate sites. Signed: Dr. Fenwick Adebayo-Strand."
+ },
+ {
+  "record": "D2",
+  "type": "note",
+  "title": "Visit note, 29 Dec 2026",
+  "patient_id": "P329",
+  "date": "2026-12-29",
+  "text": "Injection and needling repeated today, patient comfortable. Signed: Dr. Fenwick Adebayo-Strand."
+ }
+]
+
+Answer with one JSON object and nothing else.
+Either {"field": "modifier", "new_value": "...", "quote": "exact words copied from one record", "record": "D1"}
+or {"no_support": true, "why": "one short sentence"}.

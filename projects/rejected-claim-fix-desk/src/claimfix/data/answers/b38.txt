@@ -1,0 +1,1 @@
+{"field": "doctor_npi", "new_value": "1649217083", "quote": "Dr. Barnaby Quisenberry, personal provider number 1649217083.", "record": "D2"}

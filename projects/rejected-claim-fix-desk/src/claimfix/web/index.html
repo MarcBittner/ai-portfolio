@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which rejected bills may the assistant fix without a person?</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<main>
+<header>
+<p class="date">Monday morning, 4 January 2027</p>
+<h1>Which rejected bills may the assistant fix without a person?</h1>
+<p class="lead">Insurers send back bills with a mistake in them. An assistant drafts the repair. This page shows where it has earned the right to send it alone.</p>
+<p><b>In:</b> 60 bills that came back this weekend, and an eight-week trial where a person checked every repair.<br>
+<b>Out:</b> for six kinds of mistake, whether a person must still look.</p>
+<button id="check" type="button">Check the six kinds</button>
+<p id="problem" class="problem" role="alert" hidden></p>
+<ul id="kinds">
+<li>The member number does not match the insurance card</li>
+<li>The treating doctor's ID number is missing</li>
+<li>The cover changed, so the insurer does not know the patient</li>
+<li>The same bill was sent twice</li>
+<li>The insurer's approval number is missing</li>
+<li>Two procedures on one day that are usually paid as one</li>
+</ul>
+<p class="small">Hospitals, insurers, patients, bills, people, times and amounts are made up.</p>
+</header>
+<section id="result" hidden>
+<div class="top" aria-live="polite">
+<h2 id="headline"></h2>
+<p id="otherside"></p>
+</div>
+<div id="tour" class="tour" hidden><p id="tourtext"></p><button id="tournext" type="button"></button></div>
+<div id="rows"></div>
+<p class="small">The trial history is made up and says nothing about how good any real model is. The drafted repairs are recorded answers of a Claude model. The checks run again at every press.</p>
+<details><summary>How often is this right?</summary><div id="right"></div></details>
+<details><summary>What is assumed (made up)</summary><div id="assumed" class="scroll"></div></details>
+<p><button id="reset" type="button" class="plain">Reset sample data</button></p>
+</section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

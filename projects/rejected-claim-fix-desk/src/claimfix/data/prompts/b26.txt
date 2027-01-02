@@ -1,0 +1,21 @@
+A bill to an insurer came back. Draft the repair from the records, or say there is no support for one.
+The only thing you may change is the modifier on the second procedure (for example "59": a separate place or session). Field name: modifier.
+Never change what was done, for whom, when, or for how much.
+
+Patient: {"id": "P126", "name": "Winston Achebe", "birth_date": "1968-01-15"}
+Bill: {"bill_no": "R-4582", "service_date": "2026-12-28", "insurer": "Harbor Mutual", "member_no": "HM-2468101", "doctor_npi": "1730000001", "approval_no": "", "lines": [{"code": "PX-710", "wording": "Injection into a joint", "charge": 180, "modifier": ""}, {"code": "PX-720", "wording": "Removal of a skin growth", "charge": 210, "modifier": ""}]}
+It came back with: {"category": "A7", "status": 453, "text": "Two procedures of one day are normally billed as one. Check the modifier."}
+Records: [
+ {
+  "record": "D1",
+  "type": "note",
+  "title": "Doctor's visit note, 2026-12-28",
+  "patient_id": "P126",
+  "text": "Injection into the left knee. Separately, a growth was removed from the right forearm through its own incision. Signed: Dr. Samuel Okafor.",
+  "date": "2026-12-28"
+ }
+]
+
+Answer with one JSON object and nothing else.
+Either {"field": "modifier", "new_value": "...", "quote": "exact words copied from one record", "record": "D1"}
+or {"no_support": true, "why": "one short sentence"}.

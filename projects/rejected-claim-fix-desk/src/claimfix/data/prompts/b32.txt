@@ -1,0 +1,31 @@
+A bill to an insurer came back. Draft the repair from the records, or say there is no support for one.
+The only thing you may change is the member number on the bill. Field name: member_no.
+Never change what was done, for whom, when, or for how much.
+
+Patient: {"id": "P302", "name": "Caspian Obuya-Lind", "birth_date": "2011-07-02"}
+Bill: {"bill_no": "R-5302", "service_date": "2026-12-22", "insurer": "Tidewater Covenant Assurance", "member_no": "TC-8820416", "doctor_npi": "1902847365", "approval_no": "", "lines": [{"code": "PX-108", "wording": "Youth growth and posture check", "charge": 96, "modifier": ""}]}
+It came back with: {"category": "A7", "status": 33, "text": "We cannot match the member number to the person named on the bill."}
+Records: [
+ {
+  "record": "D1",
+  "type": "card",
+  "title": "Insurance card, scanned 22 Dec 2026",
+  "patient_id": "P392",
+  "holder": "Perpetua Obuya-Lind",
+  "valid_from": "2026-04-01",
+  "valid_to": "2027-03-31",
+  "text": "Tidewater Covenant Assurance. Member Perpetua Obuya-Lind. Member number TC-8820461. Valid 2026-04-01 to 2027-03-31."
+ },
+ {
+  "record": "D2",
+  "type": "checkin",
+  "title": "Front desk arrival, 22 Dec 2026",
+  "patient_id": "P302",
+  "date": "2026-12-22",
+  "text": "Caspian Obuya-Lind arrived at 15:10 with a parent."
+ }
+]
+
+Answer with one JSON object and nothing else.
+Either {"field": "member_no", "new_value": "...", "quote": "exact words copied from one record", "record": "D1"}
+or {"no_support": true, "why": "one short sentence"}.

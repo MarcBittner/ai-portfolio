@@ -1,0 +1,1 @@
+{"no_support": true, "why": "The only earlier bill, R-5188, is recorded as rejected, so the records do not show that R-5317 duplicates a live or paid bill, and withdrawing it could leave the screening unbilled."}

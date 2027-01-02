@@ -1,0 +1,24 @@
+A bill to an insurer came back. Draft the repair from the records, or say there is no support for one.
+The only thing you may change is the approval number on the bill. Field name: approval_no.
+Never change what was done, for whom, when, or for how much.
+
+Patient: {"id": "P121", "name": "Dana Whitlock", "birth_date": "1973-09-01"}
+Bill: {"bill_no": "R-4547", "service_date": "2026-12-28", "insurer": "Harbor Mutual", "member_no": "HM-8675309", "doctor_npi": "1730000001", "approval_no": "", "lines": [{"code": "PX-520", "wording": "Scan of the shoulder", "charge": 620, "modifier": ""}]}
+It came back with: {"category": "A6", "status": 252, "text": "The approval number for this procedure is missing."}
+Records: [
+ {
+  "record": "D1",
+  "type": "approval",
+  "title": "Approval from the insurer",
+  "patient_id": "P121",
+  "text": "Approved: reference AP-55102 for procedure PX-520, valid 2026-12-01 to 2027-01-31.",
+  "valid_from": "2026-12-01",
+  "valid_to": "2027-01-31",
+  "code": "PX-520",
+  "status": "approved"
+ }
+]
+
+Answer with one JSON object and nothing else.
+Either {"field": "approval_no", "new_value": "...", "quote": "exact words copied from one record", "record": "D1"}
+or {"no_support": true, "why": "one short sentence"}.

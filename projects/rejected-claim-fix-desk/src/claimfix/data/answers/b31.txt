@@ -1,0 +1,1 @@
+{"field": "member_no", "new_value": "LK-4471092", "quote": "Member number LK-4471092. Valid 2026-01-01 to 2027-12-31.", "record": "D1"}

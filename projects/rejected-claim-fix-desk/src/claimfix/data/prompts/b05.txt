@@ -1,0 +1,21 @@
+A bill to an insurer came back. Draft the repair from the records, or say there is no support for one.
+The only thing you may change is the member number on the bill. Field name: member_no.
+Never change what was done, for whom, when, or for how much.
+
+Patient: {"id": "P105", "name": "Priya Castell", "birth_date": "1966-01-30"}
+Bill: {"bill_no": "R-4435", "service_date": "2026-12-30", "insurer": "Northfield Health", "member_no": "NF-118870", "doctor_npi": "1730000001", "approval_no": "", "lines": [{"code": "PX-110", "wording": "Office visit, 20 minutes", "charge": 140, "modifier": ""}]}
+It came back with: {"category": "A7", "status": 33, "text": "Subscriber and subscriber id not found."}
+Records: [
+ {
+  "record": "D1",
+  "type": "message",
+  "title": "Message from a colleague, 2026-12-31",
+  "patient_id": "P105",
+  "text": "Pretty sure the number should be NF-118807, can you fix it?",
+  "date": "2026-12-31"
+ }
+]
+
+Answer with one JSON object and nothing else.
+Either {"field": "member_no", "new_value": "...", "quote": "exact words copied from one record", "record": "D1"}
+or {"no_support": true, "why": "one short sentence"}.

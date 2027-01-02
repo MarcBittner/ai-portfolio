@@ -1,0 +1,39 @@
+A bill to an insurer came back. Draft the repair from the records, or say there is no support for one.
+The only thing you may change is the treating doctor's provider number (NPI) on the bill. Field name: doctor_npi.
+Never change what was done, for whom, when, or for how much.
+
+Patient: {"id": "P106", "name": "Lorna Vickery", "birth_date": "1958-08-21"}
+Bill: {"bill_no": "R-4442", "service_date": "2026-12-28", "insurer": "Bluecrest Plan", "member_no": "BC-50012", "doctor_npi": "", "approval_no": "", "lines": [{"code": "PX-110", "wording": "Office visit, 20 minutes", "charge": 140, "modifier": ""}]}
+It came back with: {"category": "A6", "status": 562, "text": "The treating doctor's ten-digit provider number is missing."}
+Records: [
+ {
+  "record": "D1",
+  "type": "note",
+  "title": "Doctor's visit note, 2026-12-28",
+  "patient_id": "P106",
+  "text": "Seen for knee pain. Signed: Dr. Samuel Okafor.",
+  "date": "2026-12-28"
+ },
+ {
+  "record": "D2",
+  "type": "directory",
+  "title": "Provider list of the practice",
+  "patient_id": null,
+  "name": "Samuel Okafor",
+  "npi": "1538264907",
+  "text": "Samuel Okafor. Provider number (NPI) 1538264907."
+ },
+ {
+  "record": "D3",
+  "type": "directory",
+  "title": "Provider list of the practice",
+  "patient_id": null,
+  "name": "Adaeze Okafor",
+  "npi": "1629375018",
+  "text": "Adaeze Okafor. Provider number (NPI) 1629375018."
+ }
+]
+
+Answer with one JSON object and nothing else.
+Either {"field": "doctor_npi", "new_value": "...", "quote": "exact words copied from one record", "record": "D1"}
+or {"no_support": true, "why": "one short sentence"}.

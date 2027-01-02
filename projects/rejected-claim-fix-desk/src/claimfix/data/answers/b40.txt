@@ -1,0 +1,1 @@
+{"field": "doctor_npi", "new_value": "1058372649", "quote": "Dr. Casimir Oyelaran, personal provider number 1058372649.", "record": "D2", "note": "D1 shows Dr. Oyelaran signed this patient's 31 Dec 2026 visit note, but 1058372649 fails the standard NPI check-digit test, so verify it in the NPI registry before resubmitting."}

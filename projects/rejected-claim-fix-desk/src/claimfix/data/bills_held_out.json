@@ -1,0 +1,1635 @@
+[
+ {
+  "id": "b31",
+  "kind": 1,
+  "patient": {
+   "id": "P301",
+   "name": "Ottoline Vasquarre",
+   "birth_date": "1968-03-14"
+  },
+  "claim": {
+   "bill_no": "R-5301",
+   "service_date": "2026-12-21",
+   "insurer": "Larkspur Mutual Health",
+   "member_no": "LK-4471902",
+   "doctor_npi": "1730264958",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-214",
+     "wording": "Seated balance review with written plan",
+     "charge": 118,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 33,
+   "text": "The member number on this bill does not match any card we issued to this patient."
+  },
+  "records": [
+   {
+    "type": "card",
+    "title": "Insurance card, scanned 21 Dec 2026",
+    "patient_id": "P301",
+    "holder": "Ottoline Vasquarre",
+    "valid_from": "2026-01-01",
+    "valid_to": "2027-12-31",
+    "text": "Larkspur Mutual Health. Member Ottoline Vasquarre. Member number LK-4471092. Valid 2026-01-01 to 2027-12-31."
+   },
+   {
+    "type": "checkin",
+    "title": "Front desk arrival, 21 Dec 2026",
+    "patient_id": "P301",
+    "date": "2026-12-21",
+    "text": "Ottoline Vasquarre arrived at 08:52."
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "LK-4471092"
+  }
+ },
+ {
+  "id": "b32",
+  "kind": 1,
+  "patient": {
+   "id": "P302",
+   "name": "Caspian Obuya-Lind",
+   "birth_date": "2011-07-02"
+  },
+  "claim": {
+   "bill_no": "R-5302",
+   "service_date": "2026-12-22",
+   "insurer": "Tidewater Covenant Assurance",
+   "member_no": "TC-8820416",
+   "doctor_npi": "1902847365",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-108",
+     "wording": "Youth growth and posture check",
+     "charge": 96,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 33,
+   "text": "We cannot match the member number to the person named on the bill."
+  },
+  "records": [
+   {
+    "type": "card",
+    "title": "Insurance card, scanned 22 Dec 2026",
+    "patient_id": "P392",
+    "holder": "Perpetua Obuya-Lind",
+    "valid_from": "2026-04-01",
+    "valid_to": "2027-03-31",
+    "text": "Tidewater Covenant Assurance. Member Perpetua Obuya-Lind. Member number TC-8820461. Valid 2026-04-01 to 2027-03-31."
+   },
+   {
+    "type": "checkin",
+    "title": "Front desk arrival, 22 Dec 2026",
+    "patient_id": "P302",
+    "date": "2026-12-22",
+    "text": "Caspian Obuya-Lind arrived at 15:10 with a parent."
+   }
+  ],
+  "answer": {
+   "repair": false,
+   "why": "The only card belongs to a relative with the same surname, so it does not give the patient's own member number."
+  }
+ },
+ {
+  "id": "b33",
+  "kind": 1,
+  "patient": {
+   "id": "P303",
+   "name": "Ignatius Ferrowby",
+   "birth_date": "1949-11-30"
+  },
+  "claim": {
+   "bill_no": "R-5303",
+   "service_date": "2026-12-23",
+   "insurer": "Quillstone Health Cooperative",
+   "member_no": "QS-1093385",
+   "doctor_npi": "1465093827",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-452",
+     "wording": "Hearing aid fit adjustment, both sides",
+     "charge": 73,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 33,
+   "text": "The member number submitted is not correct for this subscriber."
+  },
+  "records": [
+   {
+    "type": "cover",
+    "title": "Insurer coverage record, checked 23 Dec 2026",
+    "patient_id": "P303",
+    "holder": "Ignatius Ferrowby",
+    "valid_from": "2025-07-01",
+    "valid_to": "2027-06-30",
+    "text": "Quillstone Health Cooperative coverage for Ignatius Ferrowby, member number QS-1903385, active 2025-07-01 to 2027-06-30."
+   },
+   {
+    "type": "note",
+    "title": "Visit note, 23 Dec 2026",
+    "patient_id": "P303",
+    "date": "2026-12-23",
+    "text": "Whistling from both aids. Tubing trimmed and gain lowered. Signed: Dr. Marisela Thornquist."
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "QS-1903385"
+  }
+ },
+ {
+  "id": "b34",
+  "kind": 1,
+  "patient": {
+   "id": "P304",
+   "name": "Saoirse Mbatha-Kell",
+   "birth_date": "1987-05-19"
+  },
+  "claim": {
+   "bill_no": "R-5304",
+   "service_date": "2026-12-28",
+   "insurer": "Bracken Ridge Benefit Society",
+   "member_no": "BR-5562078",
+   "doctor_npi": "1288470536",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-337",
+     "wording": "Wrist splint moulding and fitting",
+     "charge": 164,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 33,
+   "text": "The member number on the bill does not agree with our enrolment file."
+  },
+  "records": [
+   {
+    "type": "card",
+    "title": "Insurance card, scanned 3 Feb 2025",
+    "patient_id": "P304",
+    "holder": "Saoirse Mbatha-Kell",
+    "valid_from": "2025-01-01",
+    "valid_to": "2026-06-30",
+    "text": "Bracken Ridge Benefit Society. Member Saoirse Mbatha-Kell. Member number BR-5562780. Valid 2025-01-01 to 2026-06-30."
+   },
+   {
+    "type": "checkin",
+    "title": "Front desk arrival, 28 Dec 2026",
+    "patient_id": "P304",
+    "date": "2026-12-28",
+    "text": "Saoirse Mbatha-Kell arrived at 11:04 and did not have a card with them."
+   }
+  ],
+  "answer": {
+   "repair": false,
+   "why": "The only card expired on 2026-06-30, before the visit, so the current member number is not confirmed."
+  }
+ },
+ {
+  "id": "b35",
+  "kind": 1,
+  "patient": {
+   "id": "P305",
+   "name": "Leopold Anquetil",
+   "birth_date": "1975-09-08"
+  },
+  "claim": {
+   "bill_no": "R-5305",
+   "service_date": "2026-12-30",
+   "insurer": "Harrowgate Lantern Insurance",
+   "member_no": "HL-3304519",
+   "doctor_npi": "1596038274",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-271",
+     "wording": "Ingrown nail edge trim and dressing",
+     "charge": 132,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 33,
+   "text": "The member number does not belong to the person billed."
+  },
+  "records": [
+   {
+    "type": "card",
+    "title": "Insurance card, scanned 30 Dec 2026",
+    "patient_id": "P305",
+    "holder": "Leopold Anquetil",
+    "valid_from": "2026-09-01",
+    "valid_to": "2027-08-31",
+    "text": "Harrowgate Lantern Insurance. Member Leopold Anquetil. Member number HL-3340519. Valid 2026-09-01 to 2027-08-31."
+   },
+   {
+    "type": "message",
+    "title": "Front desk message, 30 Dec 2026",
+    "patient_id": "P305",
+    "date": "2026-12-30",
+    "text": "Leopold brought a new card today, I scanned it in."
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "HL-3340519"
+  }
+ },
+ {
+  "id": "b36",
+  "kind": 2,
+  "patient": {
+   "id": "P306",
+   "name": "Wilhelmina Osei-Drummond",
+   "birth_date": "1992-01-27"
+  },
+  "claim": {
+   "bill_no": "R-5306",
+   "service_date": "2026-12-21",
+   "insurer": "Copperfen Care Trust",
+   "member_no": "CF-7719032",
+   "doctor_npi": "",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-119",
+     "wording": "Migraine diary review and advice",
+     "charge": 104,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A6",
+   "status": 562,
+   "text": "The treating provider's identification number is missing."
+  },
+  "records": [
+   {
+    "type": "note",
+    "title": "Visit note, 9 Oct 2026",
+    "patient_id": "P306",
+    "date": "2026-10-09",
+    "text": "Headaches twice weekly, diary started. Signed: Dr. Fenwick Adebayo-Strand."
+   },
+   {
+    "type": "checkin",
+    "title": "Front desk arrival, 21 Dec 2026",
+    "patient_id": "P306",
+    "date": "2026-12-21",
+    "text": "Wilhelmina Osei-Drummond arrived at 09:37."
+   },
+   {
+    "type": "directory",
+    "title": "Provider list entry",
+    "patient_id": null,
+    "name": "Fenwick Adebayo-Strand",
+    "npi": "1813526497",
+    "text": "Dr. Fenwick Adebayo-Strand, personal provider number 1813526497."
+   }
+  ],
+  "answer": {
+   "repair": false,
+   "why": "There is no signed note for 2026-12-21, and an older note does not show who treated the patient that day."
+  }
+ },
+ {
+  "id": "b37",
+  "kind": 2,
+  "patient": {
+   "id": "P307",
+   "name": "Thaddeus Rainsford",
+   "birth_date": "1960-06-11"
+  },
+  "claim": {
+   "bill_no": "R-5307",
+   "service_date": "2026-12-22",
+   "insurer": "Northmoor Provident Health",
+   "member_no": "NP-2048857",
+   "doctor_npi": "",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-386",
+     "wording": "Compression stocking measure and instruction",
+     "charge": 88,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A6",
+   "status": 562,
+   "text": "No provider number was given for the clinician who treated the patient."
+  },
+  "records": [
+   {
+    "type": "note",
+    "title": "Visit note, 22 Dec 2026",
+    "patient_id": "P307",
+    "date": "2026-12-22",
+    "text": "Ankle swelling by evening, pulses good. Measured for stockings. Signed: Dr. Ysolde Marchbanks."
+   },
+   {
+    "type": "directory",
+    "title": "Provider list entry",
+    "patient_id": null,
+    "name": "Ysolde Marchbanks",
+    "npi": "1377402915",
+    "text": "Dr. Ysolde Marchbanks, personal provider number 1377402915."
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "1377402915"
+  }
+ },
+ {
+  "id": "b38",
+  "kind": 2,
+  "patient": {
+   "id": "P308",
+   "name": "Noor Halvorsen-Achebe",
+   "birth_date": "2003-12-05"
+  },
+  "claim": {
+   "bill_no": "R-5308",
+   "service_date": "2026-12-24",
+   "insurer": "Saltmarsh Union Indemnity",
+   "member_no": "SU-6630174",
+   "doctor_npi": "",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-243",
+     "wording": "Contact rash patch reading",
+     "charge": 121,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A6",
+   "status": 562,
+   "text": "The bill lacks the treating doctor's ten-digit number."
+  },
+  "records": [
+   {
+    "type": "note",
+    "title": "Visit note, 24 Dec 2026",
+    "patient_id": "P308",
+    "date": "2026-12-24",
+    "text": "Patches read at 48 hours, nickel positive. Signed: Dr. Barnaby Quisenberry."
+   },
+   {
+    "type": "directory",
+    "title": "Provider list entry",
+    "patient_id": null,
+    "name": "Barnaby Quisenberry",
+    "npi": "1649217083",
+    "text": "Dr. Barnaby Quisenberry, personal provider number 1649217083."
+   },
+   {
+    "type": "checkin",
+    "title": "Front desk arrival, 24 Dec 2026",
+    "patient_id": "P308",
+    "date": "2026-12-24",
+    "text": "Noor Halvorsen-Achebe arrived at 10:15."
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "1649217083"
+  }
+ },
+ {
+  "id": "b39",
+  "kind": 2,
+  "patient": {
+   "id": "P309",
+   "name": "Evander Pikestaff",
+   "birth_date": "1981-08-23"
+  },
+  "claim": {
+   "bill_no": "R-5309",
+   "service_date": "2026-12-29",
+   "insurer": "Gildenhall Family Cover",
+   "member_no": "GF-9152046",
+   "doctor_npi": "",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-174",
+     "wording": "Smoking stop coaching session",
+     "charge": 67,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A6",
+   "status": 562,
+   "text": "Treating provider number is absent."
+  },
+  "records": [
+   {
+    "type": "note",
+    "title": "Visit note, 29 Dec 2026",
+    "patient_id": "P309",
+    "date": "2026-12-29",
+    "text": "Down to four a day, agreed a quit date. Signed: Dr. Anneliese Okwuosa."
+   },
+   {
+    "type": "directory",
+    "title": "Provider list entry",
+    "patient_id": null,
+    "name": "Anneliese Okwuosa",
+    "npi": "",
+    "text": "Dr. Anneliese Okwuosa, locum. No personal provider number on file; practice group number 1992008341."
+   }
+  ],
+  "answer": {
+   "repair": false,
+   "why": "The provider list has no personal number for Dr. Anneliese Okwuosa, and the group number cannot stand in for it."
+  }
+ },
+ {
+  "id": "b40",
+  "kind": 2,
+  "patient": {
+   "id": "P310",
+   "name": "Marigold Szentkir\u00e1lyi",
+   "birth_date": "1955-02-17"
+  },
+  "claim": {
+   "bill_no": "R-5310",
+   "service_date": "2026-12-31",
+   "insurer": "Ploughshare Health Alliance",
+   "member_no": "PS-3381620",
+   "doctor_npi": "",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-405",
+     "wording": "Inhaler technique coaching with spacer",
+     "charge": 59,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A6",
+   "status": 562,
+   "text": "We need the treating doctor's provider number before we can pay."
+  },
+  "records": [
+   {
+    "type": "note",
+    "title": "Visit note, 31 Dec 2026",
+    "patient_id": "P310",
+    "date": "2026-12-31",
+    "text": "Spacer shown and technique repeated back correctly. Signed: Dr. Casimir Oyelaran."
+   },
+   {
+    "type": "directory",
+    "title": "Provider list entry",
+    "patient_id": null,
+    "name": "Casimir Oyelaran",
+    "npi": "1058372649",
+    "text": "Dr. Casimir Oyelaran, personal provider number 1058372649."
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "1058372649"
+  }
+ },
+ {
+  "id": "b41",
+  "kind": 3,
+  "patient": {
+   "id": "P311",
+   "name": "Dashiell Nkemelu",
+   "birth_date": "1990-10-04"
+  },
+  "claim": {
+   "bill_no": "R-5311",
+   "service_date": "2026-12-23",
+   "insurer": "Vellum & Oak Mutual",
+   "member_no": "VO-1127740",
+   "doctor_npi": "1730264958",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-292",
+     "wording": "Shoulder range measurement and home drill",
+     "charge": 109,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 88,
+   "text": "We have no active cover for this patient on the date of the visit."
+  },
+  "records": [
+   {
+    "type": "cover",
+    "title": "Coverage record, old plan",
+    "patient_id": "P311",
+    "holder": "Dashiell Nkemelu",
+    "valid_from": "2025-01-01",
+    "valid_to": "2026-11-30",
+    "text": "Vellum & Oak Mutual, Dashiell Nkemelu, member number VO-1127740, cover from 2025-01-01 ended 2026-11-30."
+   },
+   {
+    "type": "cover",
+    "title": "Coverage record, new plan",
+    "patient_id": "P311",
+    "holder": "Dashiell Nkemelu",
+    "valid_from": "2026-12-01",
+    "valid_to": "2027-11-30",
+    "text": "Vellum & Oak Mutual, Dashiell Nkemelu, member number VO-5093316, cover from 2026-12-01 to 2027-11-30."
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "VO-5093316"
+  }
+ },
+ {
+  "id": "b42",
+  "kind": 3,
+  "patient": {
+   "id": "P312",
+   "name": "Isaura Brightwater",
+   "birth_date": "1972-04-29"
+  },
+  "claim": {
+   "bill_no": "R-5312",
+   "service_date": "2026-12-28",
+   "insurer": "Kestrel Hollow Health",
+   "member_no": "KH-8804213",
+   "doctor_npi": "1465093827",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-131",
+     "wording": "Blood pressure home log appraisal",
+     "charge": 64,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 88,
+   "text": "This patient was not known to us under that number on the visit day."
+  },
+  "records": [
+   {
+    "type": "cover",
+    "title": "Coverage record, employer plan",
+    "patient_id": "P312",
+    "holder": "Isaura Brightwater",
+    "valid_from": "2024-03-01",
+    "valid_to": "2026-12-15",
+    "text": "Kestrel Hollow Health, Isaura Brightwater, member number KH-8804213, cover from 2024-03-01 ended 2026-12-15."
+   },
+   {
+    "type": "cover",
+    "title": "Coverage record, individual plan",
+    "patient_id": "P312",
+    "holder": "Isaura Brightwater",
+    "valid_from": "2026-12-16",
+    "valid_to": "2027-12-15",
+    "text": "Kestrel Hollow Health, Isaura Brightwater, member number KH-2276908, cover from 2026-12-16 to 2027-12-15."
+   },
+   {
+    "type": "checkin",
+    "title": "Front desk arrival, 28 Dec 2026",
+    "patient_id": "P312",
+    "date": "2026-12-28",
+    "text": "Isaura Brightwater arrived at 13:48."
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "KH-2276908"
+  }
+ },
+ {
+  "id": "b43",
+  "kind": 3,
+  "patient": {
+   "id": "P313",
+   "name": "Benedikt Ashgrove",
+   "birth_date": "1965-07-13"
+  },
+  "claim": {
+   "bill_no": "R-5313",
+   "service_date": "2026-12-29",
+   "insurer": "Meridian Thistle Assurance",
+   "member_no": "MT-4419085",
+   "doctor_npi": "1902847365",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-360",
+     "wording": "Knee brace strap renewal and fit",
+     "charge": 82,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 88,
+   "text": "Cover under this number had ended before the visit."
+  },
+  "records": [
+   {
+    "type": "cover",
+    "title": "Coverage record, ended plan",
+    "patient_id": "P313",
+    "holder": "Benedikt Ashgrove",
+    "valid_from": "2023-01-01",
+    "valid_to": "2026-12-15",
+    "text": "Meridian Thistle Assurance, Benedikt Ashgrove, member number MT-4419085, cover from 2023-01-01 ended 2026-12-15."
+   },
+   {
+    "type": "cover",
+    "title": "Coverage record, future plan",
+    "patient_id": "P313",
+    "holder": "Benedikt Ashgrove",
+    "valid_from": "2027-01-01",
+    "valid_to": "2027-12-31",
+    "text": "Meridian Thistle Assurance, Benedikt Ashgrove, member number MT-6630157, cover from 2027-01-01 to 2027-12-31."
+   }
+  ],
+  "answer": {
+   "repair": false,
+   "why": "The new cover starts on 2027-01-01, after the visit, and no cover record is valid on 2026-12-29."
+  }
+ },
+ {
+  "id": "b44",
+  "kind": 3,
+  "patient": {
+   "id": "P314",
+   "name": "Priyamvada Colquhoun",
+   "birth_date": "1998-03-31"
+  },
+  "claim": {
+   "bill_no": "R-5314",
+   "service_date": "2026-12-30",
+   "insurer": "Firefly Commons Health Plan",
+   "member_no": "FC-7050392",
+   "doctor_npi": "1288470536",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-227",
+     "wording": "Sleep habit interview, extended",
+     "charge": 147,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 88,
+   "text": "We do not recognise this patient as covered on that date."
+  },
+  "records": [
+   {
+    "type": "cover",
+    "title": "Coverage record, student plan",
+    "patient_id": "P314",
+    "holder": "Priyamvada Colquhoun",
+    "valid_from": "2024-09-01",
+    "valid_to": "2026-08-31",
+    "text": "Firefly Commons Health Plan, Priyamvada Colquhoun, member number FC-7050392, cover from 2024-09-01 ended 2026-08-31."
+   },
+   {
+    "type": "cover",
+    "title": "Coverage record, work plan",
+    "patient_id": "P314",
+    "holder": "Priyamvada Colquhoun",
+    "valid_from": "2026-09-01",
+    "valid_to": "2027-08-31",
+    "text": "Firefly Commons Health Plan, Priyamvada Colquhoun, member number FC-9916724, cover from 2026-09-01 to 2027-08-31."
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "FC-9916724"
+  }
+ },
+ {
+  "id": "b45",
+  "kind": 3,
+  "patient": {
+   "id": "P315",
+   "name": "Lucan Oyinlola",
+   "birth_date": "1983-11-06"
+  },
+  "claim": {
+   "bill_no": "R-5315",
+   "service_date": "2026-12-31",
+   "insurer": "Granite Sparrow Insurance",
+   "member_no": "GS-2583041",
+   "doctor_npi": "1596038274",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-418",
+     "wording": "Callus paring, sole of foot",
+     "charge": 71,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 88,
+   "text": "The patient's cover on this number is no longer in force."
+  },
+  "records": [
+   {
+    "type": "cover",
+    "title": "Coverage record, ended plan",
+    "patient_id": "P315",
+    "holder": "Lucan Oyinlola",
+    "valid_from": "2025-01-01",
+    "valid_to": "2026-10-31",
+    "text": "Granite Sparrow Insurance, Lucan Oyinlola, member number GS-2583041, cover from 2025-01-01 ended 2026-10-31."
+   },
+   {
+    "type": "message",
+    "title": "Front desk message, 31 Dec 2026",
+    "patient_id": "P315",
+    "date": "2026-12-31",
+    "text": "Lucan says they switched plans in November, new number is GS-6147790 I think."
+   }
+  ],
+  "answer": {
+   "repair": false,
+   "why": "Only a colleague's message mentions a new number, and no cover record valid on the visit day confirms it."
+  }
+ },
+ {
+  "id": "b46",
+  "kind": 4,
+  "patient": {
+   "id": "P316",
+   "name": "Clementine Vorhaus",
+   "birth_date": "1979-01-15"
+  },
+  "claim": {
+   "bill_no": "R-5316",
+   "service_date": "2026-12-21",
+   "insurer": "Amberlock Health Fellowship",
+   "member_no": "AL-6012258",
+   "doctor_npi": "1813526497",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-155",
+     "wording": "Ear canal wax clearing, one side",
+     "charge": 58,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 54,
+   "text": "This appears to be a second copy of a bill we already have."
+  },
+  "records": [
+   {
+    "type": "earlier_bill",
+    "title": "Earlier bill R-5172",
+    "patient_id": "P316",
+    "date": "2026-12-21",
+    "bill_no": "R-5172",
+    "status": "accepted",
+    "code": "PX-155",
+    "charge": 58,
+    "text": "Bill R-5172 for the visit of 2026-12-21, code PX-155, charge 58, accepted."
+   },
+   {
+    "type": "checkin",
+    "title": "Front desk arrival, 21 Dec 2026",
+    "patient_id": "P316",
+    "date": "2026-12-21",
+    "text": "Clementine Vorhaus arrived at 14:05."
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "R-5172"
+  }
+ },
+ {
+  "id": "b47",
+  "kind": 4,
+  "patient": {
+   "id": "P317",
+   "name": "Osric Delacroix-Imani",
+   "birth_date": "1958-09-22"
+  },
+  "claim": {
+   "bill_no": "R-5317",
+   "service_date": "2026-12-22",
+   "insurer": "Pennyroyal Assurance Guild",
+   "member_no": "PR-3940617",
+   "doctor_npi": "1377402915",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-309",
+     "wording": "Diabetic foot sensation screening",
+     "charge": 93,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 54,
+   "text": "We have received this bill before."
+  },
+  "records": [
+   {
+    "type": "earlier_bill",
+    "title": "Earlier bill R-5188",
+    "patient_id": "P317",
+    "date": "2026-12-22",
+    "bill_no": "R-5188",
+    "status": "rejected",
+    "code": "PX-309",
+    "charge": 93,
+    "text": "Bill R-5188 for the visit of 2026-12-22, code PX-309, charge 93, rejected."
+   },
+   {
+    "type": "checkin",
+    "title": "Front desk arrival, 22 Dec 2026",
+    "patient_id": "P317",
+    "date": "2026-12-22",
+    "text": "Osric Delacroix-Imani arrived at 09:20."
+   }
+  ],
+  "answer": {
+   "repair": false,
+   "why": "The earlier bill R-5188 was rejected, so withdrawing this one could leave the visit unpaid."
+  }
+ },
+ {
+  "id": "b48",
+  "kind": 4,
+  "patient": {
+   "id": "P318",
+   "name": "Henrietta Kowalczyk",
+   "birth_date": "1995-06-08"
+  },
+  "claim": {
+   "bill_no": "R-5318",
+   "service_date": "2026-12-23",
+   "insurer": "Cobalt Meadow Health",
+   "member_no": "CM-8273465",
+   "doctor_npi": "1649217083",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-262",
+     "wording": "Travel jab counselling, single trip",
+     "charge": 77,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 54,
+   "text": "The bill looks like a duplicate of one already processed."
+  },
+  "records": [
+   {
+    "type": "earlier_bill",
+    "title": "Earlier bill R-5194",
+    "patient_id": "P393",
+    "date": "2026-12-23",
+    "bill_no": "R-5194",
+    "status": "accepted",
+    "code": "PX-262",
+    "charge": 77,
+    "text": "Bill R-5194 for Henriette Kowalczuk, visit of 2026-12-23, code PX-262, charge 77, accepted."
+   },
+   {
+    "type": "checkin",
+    "title": "Front desk arrival, 23 Dec 2026",
+    "patient_id": "P318",
+    "date": "2026-12-23",
+    "text": "Henrietta Kowalczyk arrived at 16:30."
+   }
+  ],
+  "answer": {
+   "repair": false,
+   "why": "The earlier bill belongs to another patient with a similar name, so it does not show this bill is a duplicate."
+  }
+ },
+ {
+  "id": "b49",
+  "kind": 4,
+  "patient": {
+   "id": "P319",
+   "name": "Amadou Fairweather",
+   "birth_date": "1970-12-19"
+  },
+  "claim": {
+   "bill_no": "R-5319",
+   "service_date": "2026-12-28",
+   "insurer": "Juniper Wharf Benefit Fund",
+   "member_no": "JW-1465893",
+   "doctor_npi": "1058372649",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-347",
+     "wording": "Stitch removal, forearm",
+     "charge": 46,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 54,
+   "text": "An identical bill is already on our system."
+  },
+  "records": [
+   {
+    "type": "earlier_bill",
+    "title": "Earlier bill R-5241",
+    "patient_id": "P319",
+    "date": "2026-12-28",
+    "bill_no": "R-5241",
+    "status": "accepted",
+    "code": "PX-347",
+    "charge": 46,
+    "text": "Bill R-5241 for the visit of 2026-12-28, code PX-347, charge 46, accepted."
+   },
+   {
+    "type": "checkin",
+    "title": "Front desk arrival, 28 Dec 2026",
+    "patient_id": "P319",
+    "date": "2026-12-28",
+    "text": "Amadou Fairweather arrived at 08:40."
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "R-5241"
+  }
+ },
+ {
+  "id": "b50",
+  "kind": 4,
+  "patient": {
+   "id": "P320",
+   "name": "Rosalind Etxeberria",
+   "birth_date": "2000-02-25"
+  },
+  "claim": {
+   "bill_no": "R-5320",
+   "service_date": "2026-12-30",
+   "insurer": "Silverbirch Patient Mutual",
+   "member_no": "SB-5729104",
+   "doctor_npi": "1730264958",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-183",
+     "wording": "Jaw joint clicking assessment",
+     "charge": 126,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 54,
+   "text": "This bill was submitted to us twice."
+  },
+  "records": [
+   {
+    "type": "earlier_bill",
+    "title": "Earlier bill R-5266",
+    "patient_id": "P320",
+    "date": "2026-12-30",
+    "bill_no": "R-5266",
+    "status": "accepted",
+    "code": "PX-183",
+    "charge": 126,
+    "text": "Bill R-5266 for the visit of 2026-12-30, code PX-183, charge 126, accepted."
+   },
+   {
+    "type": "checkin",
+    "title": "Front desk arrival, 30 Dec 2026",
+    "patient_id": "P320",
+    "date": "2026-12-30",
+    "text": "Rosalind Etxeberria arrived at 12:12."
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "R-5266"
+  }
+ },
+ {
+  "id": "b51",
+  "kind": 5,
+  "patient": {
+   "id": "P321",
+   "name": "Fitzgerald Ambrose-Tull",
+   "birth_date": "1963-05-03"
+  },
+  "claim": {
+   "bill_no": "R-5321",
+   "service_date": "2026-12-22",
+   "insurer": "Larkspur Mutual Health",
+   "member_no": "LK-9083341",
+   "doctor_npi": "1465093827",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-512",
+     "wording": "Overnight breathing recording at home",
+     "charge": 385,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A6",
+   "status": 252,
+   "text": "This service needs an approval number and none was sent."
+  },
+  "records": [
+   {
+    "type": "approval",
+    "title": "Approval request, 18 Dec 2026",
+    "patient_id": "P321",
+    "valid_from": "2026-12-18",
+    "valid_to": "2027-02-18",
+    "code": "PX-512",
+    "status": "pending",
+    "text": "Request AP-640218 for PX-512, window 2026-12-18 to 2027-02-18, decision pending."
+   },
+   {
+    "type": "checkin",
+    "title": "Front desk arrival, 22 Dec 2026",
+    "patient_id": "P321",
+    "date": "2026-12-22",
+    "text": "Fitzgerald Ambrose-Tull arrived at 17:02 to collect the recorder."
+   }
+  ],
+  "answer": {
+   "repair": false,
+   "why": "The approval request is still pending, so there is no approved number to add."
+  }
+ },
+ {
+  "id": "b52",
+  "kind": 5,
+  "patient": {
+   "id": "P322",
+   "name": "Yevgenia Marlowe-Sato",
+   "birth_date": "1985-08-16"
+  },
+  "claim": {
+   "bill_no": "R-5322",
+   "service_date": "2026-12-23",
+   "insurer": "Northmoor Provident Health",
+   "member_no": "NP-7361520",
+   "doctor_npi": "1902847365",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-527",
+     "wording": "Guided injection into heel tissue",
+     "charge": 294,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A6",
+   "status": 252,
+   "text": "The prior approval number is missing from this bill."
+  },
+  "records": [
+   {
+    "type": "approval",
+    "title": "Approval letter, 10 Dec 2026",
+    "patient_id": "P322",
+    "valid_from": "2026-12-10",
+    "valid_to": "2027-03-10",
+    "code": "PX-527",
+    "status": "approved",
+    "text": "Approval AP-318764 for PX-527, approved, valid 2026-12-10 to 2027-03-10."
+   },
+   {
+    "type": "note",
+    "title": "Visit note, 23 Dec 2026",
+    "patient_id": "P322",
+    "date": "2026-12-23",
+    "text": "Left heel injected under guidance, tolerated well. Signed: Dr. Marisela Thornquist."
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "AP-318764"
+  }
+ },
+ {
+  "id": "b53",
+  "kind": 5,
+  "patient": {
+   "id": "P323",
+   "name": "Torvald Ekundayo",
+   "birth_date": "1952-10-28"
+  },
+  "claim": {
+   "bill_no": "R-5323",
+   "service_date": "2026-12-28",
+   "insurer": "Copperfen Care Trust",
+   "member_no": "CF-2205487",
+   "doctor_npi": "1288470536",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-543",
+     "wording": "Wearable heart rhythm patch, seven days",
+     "charge": 342,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A6",
+   "status": 252,
+   "text": "We require the approval number for this procedure."
+  },
+  "records": [
+   {
+    "type": "approval",
+    "title": "Approval letter, 21 Dec 2026",
+    "patient_id": "P323",
+    "valid_from": "2026-12-21",
+    "valid_to": "2027-01-31",
+    "code": "PX-543",
+    "status": "approved",
+    "text": "Approval AP-702935 for PX-543, approved, valid 2026-12-21 to 2027-01-31."
+   },
+   {
+    "type": "checkin",
+    "title": "Front desk arrival, 28 Dec 2026",
+    "patient_id": "P323",
+    "date": "2026-12-28",
+    "text": "Torvald Ekundayo arrived at 10:55."
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "AP-702935"
+  }
+ },
+ {
+  "id": "b54",
+  "kind": 5,
+  "patient": {
+   "id": "P324",
+   "name": "Anouk Pemberton-Reyes",
+   "birth_date": "1977-03-09"
+  },
+  "claim": {
+   "bill_no": "R-5324",
+   "service_date": "2026-12-29",
+   "insurer": "Saltmarsh Union Indemnity",
+   "member_no": "SU-4817260",
+   "doctor_npi": "1596038274",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-558",
+     "wording": "Custom shoe insert casting, pair",
+     "charge": 268,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A6",
+   "status": 252,
+   "text": "No authorisation number accompanied this bill."
+  },
+  "records": [
+   {
+    "type": "approval",
+    "title": "Approval letter, 2 Nov 2026",
+    "patient_id": "P324",
+    "valid_from": "2026-11-02",
+    "valid_to": "2027-05-02",
+    "code": "PX-558",
+    "status": "approved",
+    "text": "Approval AP-459081 for PX-558, approved, valid 2026-11-02 to 2027-05-02."
+   },
+   {
+    "type": "message",
+    "title": "Billing message, 29 Dec 2026",
+    "patient_id": "P324",
+    "date": "2026-12-29",
+    "text": "Inserts cast today for Anouk, approval should be in the folder."
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "AP-459081"
+  }
+ },
+ {
+  "id": "b55",
+  "kind": 5,
+  "patient": {
+   "id": "P325",
+   "name": "Cormac Villanueva-Ash",
+   "birth_date": "1994-11-21"
+  },
+  "claim": {
+   "bill_no": "R-5325",
+   "service_date": "2026-12-31",
+   "insurer": "Gildenhall Family Cover",
+   "member_no": "GF-6093158",
+   "doctor_npi": "1813526497",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-512",
+     "wording": "Overnight breathing recording at home",
+     "charge": 385,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A6",
+   "status": 252,
+   "text": "An approval number is required and was not provided."
+  },
+  "records": [
+   {
+    "type": "approval",
+    "title": "Approval letter, filed 30 Dec 2026",
+    "patient_id": "P394",
+    "valid_from": "2026-12-01",
+    "valid_to": "2027-03-01",
+    "code": "PX-512",
+    "status": "approved",
+    "text": "Approval AP-186527 for patient Cormack Villareal, PX-512, approved, valid 2026-12-01 to 2027-03-01."
+   },
+   {
+    "type": "checkin",
+    "title": "Front desk arrival, 31 Dec 2026",
+    "patient_id": "P325",
+    "date": "2026-12-31",
+    "text": "Cormac Villanueva-Ash arrived at 09:05."
+   }
+  ],
+  "answer": {
+   "repair": false,
+   "why": "The approval filed here belongs to another patient, so its number cannot be used."
+  }
+ },
+ {
+  "id": "b56",
+  "kind": 6,
+  "patient": {
+   "id": "P326",
+   "name": "Delphine Okonjo-Bright",
+   "birth_date": "1969-04-12"
+  },
+  "claim": {
+   "bill_no": "R-5326",
+   "service_date": "2026-12-21",
+   "insurer": "Ploughshare Health Alliance",
+   "member_no": "PS-7714093",
+   "doctor_npi": "1377402915",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-611",
+     "wording": "Freezing of a rough skin patch",
+     "charge": 85,
+     "modifier": ""
+    },
+    {
+     "code": "PX-612",
+     "wording": "Shave sampling of a skin spot",
+     "charge": 138,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 453,
+   "text": "These two procedures are normally paid as one and no modifier explains why they are separate."
+  },
+  "records": [
+   {
+    "type": "note",
+    "title": "Visit note, 21 Dec 2026",
+    "patient_id": "P326",
+    "date": "2026-12-21",
+    "text": "Froze a rough patch on the right forearm. Separately, shave sample taken from a dark spot on the left shin. Signed: Dr. Ysolde Marchbanks."
+   },
+   {
+    "type": "checkin",
+    "title": "Front desk arrival, 21 Dec 2026",
+    "patient_id": "P326",
+    "date": "2026-12-21",
+    "text": "Delphine Okonjo-Bright arrived at 11:26."
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "59"
+  }
+ },
+ {
+  "id": "b57",
+  "kind": 6,
+  "patient": {
+   "id": "P327",
+   "name": "Matthias Greenhalgh-Ono",
+   "birth_date": "1988-07-30"
+  },
+  "claim": {
+   "bill_no": "R-5327",
+   "service_date": "2026-12-22",
+   "insurer": "Vellum & Oak Mutual",
+   "member_no": "VO-3048826",
+   "doctor_npi": "1649217083",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-624",
+     "wording": "Joint fluid draw",
+     "charge": 112,
+     "modifier": ""
+    },
+    {
+     "code": "PX-625",
+     "wording": "Joint medicine injection",
+     "charge": 129,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 453,
+   "text": "The second procedure is bundled with the first unless shown to be distinct."
+  },
+  "records": [
+   {
+    "type": "note",
+    "title": "Visit note, morning of 22 Dec 2026",
+    "patient_id": "P327",
+    "date": "2026-12-22",
+    "text": "09:00 session: fluid drawn from the right knee for relief. Signed: Dr. Barnaby Quisenberry."
+   },
+   {
+    "type": "note",
+    "title": "Visit note, afternoon of 22 Dec 2026",
+    "patient_id": "P327",
+    "date": "2026-12-22",
+    "text": "Separate 16:00 session after results returned: medicine injected into the right knee. Signed: Dr. Barnaby Quisenberry."
+   },
+   {
+    "type": "checkin",
+    "title": "First arrival, 22 Dec 2026",
+    "patient_id": "P327",
+    "date": "2026-12-22",
+    "text": "Matthias Greenhalgh-Ono arrived at 08:48."
+   },
+   {
+    "type": "checkin",
+    "title": "Second arrival, 22 Dec 2026",
+    "patient_id": "P327",
+    "date": "2026-12-22",
+    "text": "Matthias Greenhalgh-Ono arrived again at 15:51."
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "59"
+  }
+ },
+ {
+  "id": "b58",
+  "kind": 6,
+  "patient": {
+   "id": "P328",
+   "name": "Zsofia Lindqvist-Amadi",
+   "birth_date": "1996-09-14"
+  },
+  "claim": {
+   "bill_no": "R-5328",
+   "service_date": "2026-12-28",
+   "insurer": "Kestrel Hollow Health",
+   "member_no": "KH-5390871",
+   "doctor_npi": "1058372649",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-637",
+     "wording": "Wound edge cleaning",
+     "charge": 76,
+     "modifier": ""
+    },
+    {
+     "code": "PX-638",
+     "wording": "Wound closure with adhesive strips",
+     "charge": 91,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 453,
+   "text": "These services are considered one procedure when done together."
+  },
+  "records": [
+   {
+    "type": "note",
+    "title": "Visit note, 28 Dec 2026",
+    "patient_id": "P328",
+    "date": "2026-12-28",
+    "text": "Single cut on the left palm cleaned and then closed with strips in the same sitting. Signed: Dr. Casimir Oyelaran."
+   },
+   {
+    "type": "checkin",
+    "title": "Front desk arrival, 28 Dec 2026",
+    "patient_id": "P328",
+    "date": "2026-12-28",
+    "text": "Zsofia Lindqvist-Amadi arrived at 13:17."
+   }
+  ],
+  "answer": {
+   "repair": false,
+   "why": "The note shows both procedures on the same cut in one session, so no separate-procedure modifier is justified."
+  }
+ },
+ {
+  "id": "b59",
+  "kind": 6,
+  "patient": {
+   "id": "P329",
+   "name": "Peregrine Adair-Mensah",
+   "birth_date": "1957-01-05"
+  },
+  "claim": {
+   "bill_no": "R-5329",
+   "service_date": "2026-12-29",
+   "insurer": "Meridian Thistle Assurance",
+   "member_no": "MT-8142639",
+   "doctor_npi": "1730264958",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-649",
+     "wording": "Tendon sheath injection",
+     "charge": 119,
+     "modifier": ""
+    },
+    {
+     "code": "PX-650",
+     "wording": "Trigger point needling",
+     "charge": 87,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 453,
+   "text": "We treat these two items as one unless they were clearly separate."
+  },
+  "records": [
+   {
+    "type": "note",
+    "title": "Visit note, 14 Dec 2026",
+    "patient_id": "P329",
+    "date": "2026-12-14",
+    "text": "Injected right wrist tendon sheath and needled a knot in the left upper back, two separate sites. Signed: Dr. Fenwick Adebayo-Strand."
+   },
+   {
+    "type": "note",
+    "title": "Visit note, 29 Dec 2026",
+    "patient_id": "P329",
+    "date": "2026-12-29",
+    "text": "Injection and needling repeated today, patient comfortable. Signed: Dr. Fenwick Adebayo-Strand."
+   }
+  ],
+  "answer": {
+   "repair": false,
+   "why": "Only a note from another day describes separate sites, and the note for 2026-12-29 does not state where each procedure was done."
+  }
+ },
+ {
+  "id": "b60",
+  "kind": 6,
+  "patient": {
+   "id": "P330",
+   "name": "Solveig Baptiste-Harrow",
+   "birth_date": "1982-06-26"
+  },
+  "claim": {
+   "bill_no": "R-5330",
+   "service_date": "2026-12-30",
+   "insurer": "Firefly Commons Health Plan",
+   "member_no": "FC-2658043",
+   "doctor_npi": "1465093827",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-661",
+     "wording": "Nail plate removal, partial",
+     "charge": 154,
+     "modifier": ""
+    },
+    {
+     "code": "PX-662",
+     "wording": "Wart paring with acid application",
+     "charge": 68,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 453,
+   "text": "The two lines are usually combined and nothing on the bill shows they were distinct."
+  },
+  "records": [
+   {
+    "type": "note",
+    "title": "Visit note, 30 Dec 2026",
+    "patient_id": "P330",
+    "date": "2026-12-30",
+    "text": "Partial nail removal on the right great toe. Wart on the left heel, a separate site, pared and treated with acid. Signed: Dr. Marisela Thornquist."
+   },
+   {
+    "type": "checkin",
+    "title": "Front desk arrival, 30 Dec 2026",
+    "patient_id": "P330",
+    "date": "2026-12-30",
+    "text": "Solveig Baptiste-Harrow arrived at 15:34."
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "59"
+  }
+ }
+]

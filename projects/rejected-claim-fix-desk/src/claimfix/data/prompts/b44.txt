@@ -1,0 +1,33 @@
+A bill to an insurer came back. Draft the repair from the records, or say there is no support for one.
+The only thing you may change is which cover the bill goes to, given as that cover's member number. Field name: cover_member_no.
+Never change what was done, for whom, when, or for how much.
+
+Patient: {"id": "P314", "name": "Priyamvada Colquhoun", "birth_date": "1998-03-31"}
+Bill: {"bill_no": "R-5314", "service_date": "2026-12-30", "insurer": "Firefly Commons Health Plan", "member_no": "FC-7050392", "doctor_npi": "1288470536", "approval_no": "", "lines": [{"code": "PX-227", "wording": "Sleep habit interview, extended", "charge": 147, "modifier": ""}]}
+It came back with: {"category": "A7", "status": 88, "text": "We do not recognise this patient as covered on that date."}
+Records: [
+ {
+  "record": "D1",
+  "type": "cover",
+  "title": "Coverage record, student plan",
+  "patient_id": "P314",
+  "holder": "Priyamvada Colquhoun",
+  "valid_from": "2024-09-01",
+  "valid_to": "2026-08-31",
+  "text": "Firefly Commons Health Plan, Priyamvada Colquhoun, member number FC-7050392, cover from 2024-09-01 ended 2026-08-31."
+ },
+ {
+  "record": "D2",
+  "type": "cover",
+  "title": "Coverage record, work plan",
+  "patient_id": "P314",
+  "holder": "Priyamvada Colquhoun",
+  "valid_from": "2026-09-01",
+  "valid_to": "2027-08-31",
+  "text": "Firefly Commons Health Plan, Priyamvada Colquhoun, member number FC-9916724, cover from 2026-09-01 to 2027-08-31."
+ }
+]
+
+Answer with one JSON object and nothing else.
+Either {"field": "cover_member_no", "new_value": "...", "quote": "exact words copied from one record", "record": "D1"}
+or {"no_support": true, "why": "one short sentence"}.

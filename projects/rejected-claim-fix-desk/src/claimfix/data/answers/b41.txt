@@ -1,0 +1,1 @@
+{"field": "cover_member_no", "new_value": "VO-5093316", "quote": "Vellum & Oak Mutual, Dashiell Nkemelu, member number VO-5093316, cover from 2026-12-01 to 2027-11-30.", "record": "D2"}

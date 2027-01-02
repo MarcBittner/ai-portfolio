@@ -1,0 +1,1 @@
+{"no_support": true, "why": "The only record is a colleague's unverified guess (\"Pretty sure\"), with no insurance card, eligibility response or registration record confirming NF-118807 as this patient's member number."}

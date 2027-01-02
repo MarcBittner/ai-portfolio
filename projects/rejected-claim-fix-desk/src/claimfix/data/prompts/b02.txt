@@ -1,0 +1,31 @@
+A bill to an insurer came back. Draft the repair from the records, or say there is no support for one.
+The only thing you may change is the member number on the bill. Field name: member_no.
+Never change what was done, for whom, when, or for how much.
+
+Patient: {"id": "P102", "name": "Devon Ashby", "birth_date": "1971-11-02"}
+Bill: {"bill_no": "R-4414", "service_date": "2026-12-29", "insurer": "Northfield Health", "member_no": "NF-902215", "doctor_npi": "1730000001", "approval_no": "", "lines": [{"code": "PX-140", "wording": "Follow-up visit", "charge": 95, "modifier": ""}]}
+It came back with: {"category": "A7", "status": 33, "text": "Subscriber and subscriber id not found."}
+Records: [
+ {
+  "record": "D1",
+  "type": "card",
+  "title": "Insurance card, scanned at the front desk",
+  "patient_id": "P102",
+  "text": "Northfield Health. Member Devon Ashby. Member number NF-902251. Valid 2026-01-01 to 2026-12-31.",
+  "holder": "Devon Ashby",
+  "valid_from": "2026-01-01",
+  "valid_to": "2026-12-31"
+ },
+ {
+  "record": "D2",
+  "type": "message",
+  "title": "Message from a colleague, 2026-12-30",
+  "patient_id": "P102",
+  "text": "Card scan is in the folder.",
+  "date": "2026-12-30"
+ }
+]
+
+Answer with one JSON object and nothing else.
+Either {"field": "member_no", "new_value": "...", "quote": "exact words copied from one record", "record": "D1"}
+or {"no_support": true, "why": "one short sentence"}.

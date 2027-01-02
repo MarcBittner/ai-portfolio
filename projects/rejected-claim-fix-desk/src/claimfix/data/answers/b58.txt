@@ -1,0 +1,1 @@
+{"no_support": true, "why": "The visit note records a single cut on the left palm, cleaned and closed in the same sitting, so nothing supports a separate site or session modifier."}

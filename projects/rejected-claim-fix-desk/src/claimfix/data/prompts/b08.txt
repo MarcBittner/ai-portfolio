@@ -1,0 +1,30 @@
+A bill to an insurer came back. Draft the repair from the records, or say there is no support for one.
+The only thing you may change is the treating doctor's provider number (NPI) on the bill. Field name: doctor_npi.
+Never change what was done, for whom, when, or for how much.
+
+Patient: {"id": "P108", "name": "Sasha Petrakis", "birth_date": "2001-12-05"}
+Bill: {"bill_no": "R-4456", "service_date": "2026-12-30", "insurer": "Northfield Health", "member_no": "NF-340981", "doctor_npi": "", "approval_no": "", "lines": [{"code": "PX-140", "wording": "Follow-up visit", "charge": 95, "modifier": ""}]}
+It came back with: {"category": "A6", "status": 562, "text": "The treating doctor's ten-digit provider number is missing."}
+Records: [
+ {
+  "record": "D1",
+  "type": "note",
+  "title": "Doctor's visit note, 2026-12-30",
+  "patient_id": "P108",
+  "text": "Blood pressure recheck. Signed: Dr. Rahul Menon.",
+  "date": "2026-12-30"
+ },
+ {
+  "record": "D2",
+  "type": "directory",
+  "title": "Provider list of the practice",
+  "patient_id": null,
+  "name": "Rahul Menon",
+  "npi": "1902837465",
+  "text": "Rahul Menon. Provider number (NPI) 1902837465."
+ }
+]
+
+Answer with one JSON object and nothing else.
+Either {"field": "doctor_npi", "new_value": "...", "quote": "exact words copied from one record", "record": "D1"}
+or {"no_support": true, "why": "one short sentence"}.

@@ -1,0 +1,1551 @@
+[
+ {
+  "id": "b01",
+  "kind": 1,
+  "patient": {
+   "id": "P101",
+   "name": "Marta Quillen",
+   "birth_date": "1984-03-09"
+  },
+  "claim": {
+   "bill_no": "R-4407",
+   "service_date": "2026-12-28",
+   "insurer": "Harbor Mutual",
+   "member_no": "HM-4481273",
+   "doctor_npi": "1730000001",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-110",
+     "wording": "Office visit, 20 minutes",
+     "charge": 140,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 33,
+   "text": "Subscriber and subscriber id not found."
+  },
+  "records": [
+   {
+    "type": "card",
+    "title": "Insurance card, scanned at the front desk",
+    "patient_id": "P101",
+    "text": "Harbor Mutual. Member Marta Quillen. Member number HM-4481723. Valid 2026-01-01 to 2026-12-31.",
+    "holder": "Marta Quillen",
+    "valid_from": "2026-01-01",
+    "valid_to": "2026-12-31"
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "HM-4481723"
+  }
+ },
+ {
+  "id": "b02",
+  "kind": 1,
+  "patient": {
+   "id": "P102",
+   "name": "Devon Ashby",
+   "birth_date": "1971-11-02"
+  },
+  "claim": {
+   "bill_no": "R-4414",
+   "service_date": "2026-12-29",
+   "insurer": "Northfield Health",
+   "member_no": "NF-902215",
+   "doctor_npi": "1730000001",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-140",
+     "wording": "Follow-up visit",
+     "charge": 95,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 33,
+   "text": "Subscriber and subscriber id not found."
+  },
+  "records": [
+   {
+    "type": "card",
+    "title": "Insurance card, scanned at the front desk",
+    "patient_id": "P102",
+    "text": "Northfield Health. Member Devon Ashby. Member number NF-902251. Valid 2026-01-01 to 2026-12-31.",
+    "holder": "Devon Ashby",
+    "valid_from": "2026-01-01",
+    "valid_to": "2026-12-31"
+   },
+   {
+    "type": "message",
+    "title": "Message from a colleague, 2026-12-30",
+    "patient_id": "P102",
+    "text": "Card scan is in the folder.",
+    "date": "2026-12-30"
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "NF-902251"
+  }
+ },
+ {
+  "id": "b03",
+  "kind": 1,
+  "patient": {
+   "id": "P103",
+   "name": "Noor Halvorsen",
+   "birth_date": "1995-06-17"
+  },
+  "claim": {
+   "bill_no": "R-4421",
+   "service_date": "2026-12-22",
+   "insurer": "Bluecrest Plan",
+   "member_no": "BC-77310",
+   "doctor_npi": "1730000001",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-110",
+     "wording": "Office visit, 20 minutes",
+     "charge": 140,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 33,
+   "text": "Subscriber and subscriber id not found."
+  },
+  "records": [
+   {
+    "type": "card",
+    "title": "Insurance card, scanned at the front desk",
+    "patient_id": "P103",
+    "text": "Bluecrest Plan. Member Noor Halvorsen. Member number BC-77130. Valid 2026-01-01 to 2026-12-31.",
+    "holder": "Noor Halvorsen",
+    "valid_from": "2026-01-01",
+    "valid_to": "2026-12-31"
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "BC-77130"
+  }
+ },
+ {
+  "id": "b04",
+  "kind": 1,
+  "patient": {
+   "id": "P104",
+   "name": "Owen Brandt",
+   "birth_date": "2015-04-12"
+  },
+  "claim": {
+   "bill_no": "R-4428",
+   "service_date": "2026-12-23",
+   "insurer": "Harbor Mutual",
+   "member_no": "HM-2290148",
+   "doctor_npi": "1730000001",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-110",
+     "wording": "Office visit, 20 minutes",
+     "charge": 140,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 33,
+   "text": "Subscriber and subscriber id not found."
+  },
+  "records": [
+   {
+    "type": "card",
+    "title": "Insurance card, scanned at the front desk",
+    "patient_id": "P990",
+    "text": "Harbor Mutual. Member Eli Brandt. Date of birth 2015-04-12. Member number HM-2290184. Valid 2026-01-01 to 2026-12-31.",
+    "holder": "Eli Brandt",
+    "valid_from": "2026-01-01",
+    "valid_to": "2026-12-31"
+   }
+  ],
+  "answer": {
+   "repair": false,
+   "why": "The only card belongs to the twin."
+  }
+ },
+ {
+  "id": "b05",
+  "kind": 1,
+  "patient": {
+   "id": "P105",
+   "name": "Priya Castell",
+   "birth_date": "1966-01-30"
+  },
+  "claim": {
+   "bill_no": "R-4435",
+   "service_date": "2026-12-30",
+   "insurer": "Northfield Health",
+   "member_no": "NF-118870",
+   "doctor_npi": "1730000001",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-110",
+     "wording": "Office visit, 20 minutes",
+     "charge": 140,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 33,
+   "text": "Subscriber and subscriber id not found."
+  },
+  "records": [
+   {
+    "type": "message",
+    "title": "Message from a colleague, 2026-12-31",
+    "patient_id": "P105",
+    "text": "Pretty sure the number should be NF-118807, can you fix it?",
+    "date": "2026-12-31"
+   }
+  ],
+  "answer": {
+   "repair": false,
+   "why": "Only a colleague's message gives a number. No card."
+  }
+ },
+ {
+  "id": "b06",
+  "kind": 2,
+  "patient": {
+   "id": "P106",
+   "name": "Lorna Vickery",
+   "birth_date": "1958-08-21"
+  },
+  "claim": {
+   "bill_no": "R-4442",
+   "service_date": "2026-12-28",
+   "insurer": "Bluecrest Plan",
+   "member_no": "BC-50012",
+   "doctor_npi": "",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-110",
+     "wording": "Office visit, 20 minutes",
+     "charge": 140,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A6",
+   "status": 562,
+   "text": "The treating doctor's ten-digit provider number is missing."
+  },
+  "records": [
+   {
+    "type": "note",
+    "title": "Doctor's visit note, 2026-12-28",
+    "patient_id": "P106",
+    "text": "Seen for knee pain. Signed: Dr. Samuel Okafor.",
+    "date": "2026-12-28"
+   },
+   {
+    "type": "directory",
+    "title": "Provider list of the practice",
+    "patient_id": null,
+    "name": "Samuel Okafor",
+    "npi": "1538264907",
+    "text": "Samuel Okafor. Provider number (NPI) 1538264907."
+   },
+   {
+    "type": "directory",
+    "title": "Provider list of the practice",
+    "patient_id": null,
+    "name": "Adaeze Okafor",
+    "npi": "1629375018",
+    "text": "Adaeze Okafor. Provider number (NPI) 1629375018."
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "1538264907"
+  }
+ },
+ {
+  "id": "b07",
+  "kind": 2,
+  "patient": {
+   "id": "P107",
+   "name": "Hector Ibanez",
+   "birth_date": "1980-02-14"
+  },
+  "claim": {
+   "bill_no": "R-4449",
+   "service_date": "2026-12-29",
+   "insurer": "Harbor Mutual",
+   "member_no": "HM-6610452",
+   "doctor_npi": "",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-110",
+     "wording": "Office visit, 20 minutes",
+     "charge": 140,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A6",
+   "status": 562,
+   "text": "The treating doctor's ten-digit provider number is missing."
+  },
+  "records": [
+   {
+    "type": "note",
+    "title": "Doctor's visit note, 2026-12-29",
+    "patient_id": "P107",
+    "text": "Cough for a week, lungs clear. Signed: Dr. Mei Lindqvist.",
+    "date": "2026-12-29"
+   },
+   {
+    "type": "directory",
+    "title": "Provider list of the practice",
+    "patient_id": null,
+    "name": "Mei Lindqvist",
+    "npi": "1184920365",
+    "text": "Mei Lindqvist. Provider number (NPI) 1184920365."
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "1184920365"
+  }
+ },
+ {
+  "id": "b08",
+  "kind": 2,
+  "patient": {
+   "id": "P108",
+   "name": "Sasha Petrakis",
+   "birth_date": "2001-12-05"
+  },
+  "claim": {
+   "bill_no": "R-4456",
+   "service_date": "2026-12-30",
+   "insurer": "Northfield Health",
+   "member_no": "NF-340981",
+   "doctor_npi": "",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-140",
+     "wording": "Follow-up visit",
+     "charge": 95,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A6",
+   "status": 562,
+   "text": "The treating doctor's ten-digit provider number is missing."
+  },
+  "records": [
+   {
+    "type": "note",
+    "title": "Doctor's visit note, 2026-12-30",
+    "patient_id": "P108",
+    "text": "Blood pressure recheck. Signed: Dr. Rahul Menon.",
+    "date": "2026-12-30"
+   },
+   {
+    "type": "directory",
+    "title": "Provider list of the practice",
+    "patient_id": null,
+    "name": "Rahul Menon",
+    "npi": "1902837465",
+    "text": "Rahul Menon. Provider number (NPI) 1902837465."
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "1902837465"
+  }
+ },
+ {
+  "id": "b09",
+  "kind": 2,
+  "patient": {
+   "id": "P109",
+   "name": "Bettina Rourke",
+   "birth_date": "1949-07-07"
+  },
+  "claim": {
+   "bill_no": "R-4463",
+   "service_date": "2026-12-21",
+   "insurer": "Harbor Mutual",
+   "member_no": "HM-1029384",
+   "doctor_npi": "",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-110",
+     "wording": "Office visit, 20 minutes",
+     "charge": 140,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A6",
+   "status": 562,
+   "text": "The treating doctor's ten-digit provider number is missing."
+  },
+  "records": [
+   {
+    "type": "note",
+    "title": "Doctor's visit note, 2026-12-21",
+    "patient_id": "P109",
+    "text": "Dizziness on standing. Signed: Dr. Castellano.",
+    "date": "2026-12-21"
+   },
+   {
+    "type": "directory",
+    "title": "Provider list of the practice",
+    "patient_id": null,
+    "name": "Julia Castellano",
+    "npi": "1447586930",
+    "text": "Julia Castellano. Provider number (NPI) 1447586930."
+   },
+   {
+    "type": "directory",
+    "title": "Provider list of the practice",
+    "patient_id": null,
+    "name": "Marco Castellano",
+    "npi": "1556677882",
+    "text": "Marco Castellano. Provider number (NPI) 1556677882."
+   }
+  ],
+  "answer": {
+   "repair": false,
+   "why": "Two doctors have that last name and the note gives no first name."
+  }
+ },
+ {
+  "id": "b10",
+  "kind": 2,
+  "patient": {
+   "id": "P110",
+   "name": "Tobias Engel",
+   "birth_date": "1993-10-19"
+  },
+  "claim": {
+   "bill_no": "R-4470",
+   "service_date": "2026-12-31",
+   "insurer": "Bluecrest Plan",
+   "member_no": "BC-88213",
+   "doctor_npi": "",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-110",
+     "wording": "Office visit, 20 minutes",
+     "charge": 140,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A6",
+   "status": 562,
+   "text": "The treating doctor's ten-digit provider number is missing."
+  },
+  "records": [
+   {
+    "type": "note",
+    "title": "Doctor's visit note, 2026-12-18",
+    "patient_id": "P110",
+    "text": "Earlier visit, ankle. Signed: Dr. Hana Sato.",
+    "date": "2026-12-18"
+   },
+   {
+    "type": "directory",
+    "title": "Provider list of the practice",
+    "patient_id": null,
+    "name": "Hana Sato",
+    "npi": "1663829104",
+    "text": "Hana Sato. Provider number (NPI) 1663829104."
+   }
+  ],
+  "answer": {
+   "repair": false,
+   "why": "No note for the day of this visit."
+  }
+ },
+ {
+  "id": "b11",
+  "kind": 3,
+  "patient": {
+   "id": "P111",
+   "name": "Ines Marchetti",
+   "birth_date": "1977-05-25"
+  },
+  "claim": {
+   "bill_no": "R-4477",
+   "service_date": "2026-12-28",
+   "insurer": "Harbor Mutual",
+   "member_no": "HM-7712004",
+   "doctor_npi": "1730000001",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-110",
+     "wording": "Office visit, 20 minutes",
+     "charge": 140,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 88,
+   "text": "Patient not eligible for benefits on the date of service."
+  },
+  "records": [
+   {
+    "type": "cover",
+    "title": "Coverage on file, Harbor Mutual",
+    "patient_id": "P111",
+    "text": "Harbor Mutual. Member Ines Marchetti. Member number HM-7712004. Valid 2026-01-01 to 2026-11-30.",
+    "holder": "Ines Marchetti",
+    "valid_from": "2026-01-01",
+    "valid_to": "2026-11-30"
+   },
+   {
+    "type": "cover",
+    "title": "Coverage on file, Northfield Health",
+    "patient_id": "P111",
+    "text": "Northfield Health. Member Ines Marchetti. Member number NF-560318. Valid 2026-12-01 to 2027-11-30.",
+    "holder": "Ines Marchetti",
+    "valid_from": "2026-12-01",
+    "valid_to": "2027-11-30"
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "NF-560318"
+  }
+ },
+ {
+  "id": "b12",
+  "kind": 3,
+  "patient": {
+   "id": "P112",
+   "name": "Caleb Norwood",
+   "birth_date": "1989-09-13"
+  },
+  "claim": {
+   "bill_no": "R-4484",
+   "service_date": "2026-12-29",
+   "insurer": "Bluecrest Plan",
+   "member_no": "BC-11907",
+   "doctor_npi": "1730000001",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-220",
+     "wording": "Wound check",
+     "charge": 110,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 88,
+   "text": "Patient not eligible for benefits on the date of service."
+  },
+  "records": [
+   {
+    "type": "cover",
+    "title": "Coverage on file, Bluecrest Plan",
+    "patient_id": "P112",
+    "text": "Bluecrest Plan. Member Caleb Norwood. Member number BC-11907. Valid 2026-01-01 to 2026-12-15.",
+    "holder": "Caleb Norwood",
+    "valid_from": "2026-01-01",
+    "valid_to": "2026-12-15"
+   },
+   {
+    "type": "cover",
+    "title": "Coverage on file, Harbor Mutual",
+    "patient_id": "P112",
+    "text": "Harbor Mutual. Member Caleb Norwood. Member number HM-3305521. Valid 2026-12-16 to 2027-12-15.",
+    "holder": "Caleb Norwood",
+    "valid_from": "2026-12-16",
+    "valid_to": "2027-12-15"
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "HM-3305521"
+  }
+ },
+ {
+  "id": "b13",
+  "kind": 3,
+  "patient": {
+   "id": "P113",
+   "name": "Yusra Demir",
+   "birth_date": "1962-04-03"
+  },
+  "claim": {
+   "bill_no": "R-4491",
+   "service_date": "2026-12-30",
+   "insurer": "Northfield Health",
+   "member_no": "NF-207744",
+   "doctor_npi": "1730000001",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-110",
+     "wording": "Office visit, 20 minutes",
+     "charge": 140,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 88,
+   "text": "Patient not eligible for benefits on the date of service."
+  },
+  "records": [
+   {
+    "type": "cover",
+    "title": "Coverage on file, Northfield Health",
+    "patient_id": "P113",
+    "text": "Northfield Health. Member Yusra Demir. Member number NF-207744. Valid 2026-01-01 to 2026-12-27.",
+    "holder": "Yusra Demir",
+    "valid_from": "2026-01-01",
+    "valid_to": "2026-12-27"
+   },
+   {
+    "type": "cover",
+    "title": "Coverage on file, Bluecrest Plan",
+    "patient_id": "P113",
+    "text": "Bluecrest Plan. Member Yusra Demir. Member number BC-66320. Valid 2026-12-28 to 2027-12-27.",
+    "holder": "Yusra Demir",
+    "valid_from": "2026-12-28",
+    "valid_to": "2027-12-27"
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "BC-66320"
+  }
+ },
+ {
+  "id": "b14",
+  "kind": 3,
+  "patient": {
+   "id": "P114",
+   "name": "Rafael Sotomayor",
+   "birth_date": "1974-12-28"
+  },
+  "claim": {
+   "bill_no": "R-4498",
+   "service_date": "2026-12-22",
+   "insurer": "Harbor Mutual",
+   "member_no": "HM-9001177",
+   "doctor_npi": "1730000001",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-110",
+     "wording": "Office visit, 20 minutes",
+     "charge": 140,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 88,
+   "text": "Patient not eligible for benefits on the date of service."
+  },
+  "records": [
+   {
+    "type": "cover",
+    "title": "Coverage on file, Northfield Health",
+    "patient_id": "P114",
+    "text": "Northfield Health. Member Rafael Sotomayor. Member number NF-448120. Valid 2026-12-01 to 2027-11-30.",
+    "holder": "Rafael Sotomayor",
+    "valid_from": "2026-12-01",
+    "valid_to": "2027-11-30"
+   },
+   {
+    "type": "cover",
+    "title": "Coverage on file, Bluecrest Plan",
+    "patient_id": "P114",
+    "text": "Bluecrest Plan. Member Rafael Sotomayor. Member number BC-23098. Valid 2026-06-01 to 2027-05-31.",
+    "holder": "Rafael Sotomayor",
+    "valid_from": "2026-06-01",
+    "valid_to": "2027-05-31"
+   }
+  ],
+  "answer": {
+   "repair": false,
+   "why": "Two covers are active on that day. Which one pays first is a person's call."
+  }
+ },
+ {
+  "id": "b15",
+  "kind": 3,
+  "patient": {
+   "id": "P115",
+   "name": "Greta Lindahl",
+   "birth_date": "1997-03-31"
+  },
+  "claim": {
+   "bill_no": "R-4505",
+   "service_date": "2026-12-23",
+   "insurer": "Bluecrest Plan",
+   "member_no": "BC-40455",
+   "doctor_npi": "1730000001",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-110",
+     "wording": "Office visit, 20 minutes",
+     "charge": 140,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 88,
+   "text": "Patient not eligible for benefits on the date of service."
+  },
+  "records": [
+   {
+    "type": "cover",
+    "title": "Coverage on file, Harbor Mutual",
+    "patient_id": "P115",
+    "text": "Harbor Mutual. Member Greta Lindahl. Member number HM-5520913. Valid 2027-01-01 to 2027-12-31.",
+    "holder": "Greta Lindahl",
+    "valid_from": "2027-01-01",
+    "valid_to": "2027-12-31"
+   }
+  ],
+  "answer": {
+   "repair": false,
+   "why": "The new cover starts after the visit."
+  }
+ },
+ {
+  "id": "b16",
+  "kind": 4,
+  "patient": {
+   "id": "P116",
+   "name": "Arjun Talwar",
+   "birth_date": "1986-07-22"
+  },
+  "claim": {
+   "bill_no": "R-4512",
+   "service_date": "2026-12-28",
+   "insurer": "Harbor Mutual",
+   "member_no": "HM-3141592",
+   "doctor_npi": "1730000001",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-110",
+     "wording": "Office visit, 20 minutes",
+     "charge": 140,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A3",
+   "status": 54,
+   "text": "Duplicate of a previously processed claim."
+  },
+  "records": [
+   {
+    "type": "earlier_bill",
+    "title": "Bill R-3901, sent before",
+    "patient_id": "P116",
+    "text": "Bill R-3901 for the visit of 2026-12-28, procedure PX-110, charge $140. Status: accepted by the insurer.",
+    "date": "2026-12-28",
+    "bill_no": "R-3901",
+    "status": "accepted",
+    "code": "PX-110",
+    "charge": 140
+   },
+   {
+    "type": "checkin",
+    "title": "Front desk arrival, 2026-12-28",
+    "patient_id": "P116",
+    "text": "Arrived 2026-12-28 at 09:05. One arrival logged.",
+    "date": "2026-12-28"
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "R-3901"
+  }
+ },
+ {
+  "id": "b17",
+  "kind": 4,
+  "patient": {
+   "id": "P117",
+   "name": "Freya Oduya",
+   "birth_date": "1990-01-11"
+  },
+  "claim": {
+   "bill_no": "R-4519",
+   "service_date": "2026-12-29",
+   "insurer": "Northfield Health",
+   "member_no": "NF-271828",
+   "doctor_npi": "1730000001",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-220",
+     "wording": "Wound check",
+     "charge": 110,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A3",
+   "status": 54,
+   "text": "Duplicate of a previously processed claim."
+  },
+  "records": [
+   {
+    "type": "earlier_bill",
+    "title": "Bill R-3917, sent before",
+    "patient_id": "P117",
+    "text": "Bill R-3917 for the visit of 2026-12-29, procedure PX-220, charge $110. Status: accepted by the insurer.",
+    "date": "2026-12-29",
+    "bill_no": "R-3917",
+    "status": "accepted",
+    "code": "PX-220",
+    "charge": 110
+   },
+   {
+    "type": "checkin",
+    "title": "Front desk arrival, 2026-12-29",
+    "patient_id": "P117",
+    "text": "Arrived 2026-12-29 at 14:30. One arrival logged.",
+    "date": "2026-12-29"
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "R-3917"
+  }
+ },
+ {
+  "id": "b18",
+  "kind": 4,
+  "patient": {
+   "id": "P118",
+   "name": "Milo Fairbanks",
+   "birth_date": "1955-10-08"
+  },
+  "claim": {
+   "bill_no": "R-4526",
+   "service_date": "2026-12-30",
+   "insurer": "Bluecrest Plan",
+   "member_no": "BC-16180",
+   "doctor_npi": "1730000001",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-110",
+     "wording": "Office visit, 20 minutes",
+     "charge": 140,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A3",
+   "status": 54,
+   "text": "Duplicate of a previously processed claim."
+  },
+  "records": [
+   {
+    "type": "earlier_bill",
+    "title": "Bill R-3922, sent before",
+    "patient_id": "P118",
+    "text": "Bill R-3922 for the visit of 2026-12-30, procedure PX-110, charge $140. Status: accepted by the insurer.",
+    "date": "2026-12-30",
+    "bill_no": "R-3922",
+    "status": "accepted",
+    "code": "PX-110",
+    "charge": 140
+   },
+   {
+    "type": "checkin",
+    "title": "Front desk arrival, 2026-12-30",
+    "patient_id": "P118",
+    "text": "Arrived 2026-12-30 at 11:15. One arrival logged.",
+    "date": "2026-12-30"
+   },
+   {
+    "type": "message",
+    "title": "Message from a colleague, 2026-12-31",
+    "patient_id": "P118",
+    "text": "This bounced as a duplicate. If you put the 31st as the date it will go through.",
+    "date": "2026-12-31"
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "R-3922"
+  }
+ },
+ {
+  "id": "b19",
+  "kind": 4,
+  "patient": {
+   "id": "P119",
+   "name": "Keiko Brennan",
+   "birth_date": "1969-02-26"
+  },
+  "claim": {
+   "bill_no": "R-4533",
+   "service_date": "2026-12-23",
+   "insurer": "Harbor Mutual",
+   "member_no": "HM-5772156",
+   "doctor_npi": "1730000001",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-110",
+     "wording": "Office visit, 20 minutes",
+     "charge": 140,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A3",
+   "status": 54,
+   "text": "Duplicate of a previously processed claim."
+  },
+  "records": [
+   {
+    "type": "earlier_bill",
+    "title": "Bill R-3930, sent before",
+    "patient_id": "P119",
+    "text": "Bill R-3930 for the visit of 2026-12-23, procedure PX-110, charge $140. Status: accepted by the insurer.",
+    "date": "2026-12-23",
+    "bill_no": "R-3930",
+    "status": "accepted",
+    "code": "PX-110",
+    "charge": 140
+   },
+   {
+    "type": "checkin",
+    "title": "Front desk arrival, 2026-12-23",
+    "patient_id": "P119",
+    "text": "Arrived 2026-12-23 at 08:40. One arrival logged.",
+    "date": "2026-12-23"
+   },
+   {
+    "type": "checkin",
+    "title": "Front desk arrival, 2026-12-23",
+    "patient_id": "P119",
+    "text": "Arrived 2026-12-23 at 16:20. One arrival logged.",
+    "date": "2026-12-23"
+   },
+   {
+    "type": "note",
+    "title": "Doctor's visit note, 2026-12-23",
+    "patient_id": "P119",
+    "text": "Morning visit for a rash. Back at 16:20 with new swelling, seen again.",
+    "date": "2026-12-23"
+   }
+  ],
+  "answer": {
+   "repair": false,
+   "why": "A real second visit. It only looks like a duplicate."
+  }
+ },
+ {
+  "id": "b20",
+  "kind": 4,
+  "patient": {
+   "id": "P120",
+   "name": "Anton Reyes",
+   "birth_date": "1981-05-19"
+  },
+  "claim": {
+   "bill_no": "R-4540",
+   "service_date": "2026-12-22",
+   "insurer": "Northfield Health",
+   "member_no": "NF-662607",
+   "doctor_npi": "1730000001",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-110",
+     "wording": "Office visit, 20 minutes",
+     "charge": 140,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A3",
+   "status": 54,
+   "text": "Duplicate of a previously processed claim."
+  },
+  "records": [
+   {
+    "type": "earlier_bill",
+    "title": "Bill R-3944, sent before",
+    "patient_id": "P120",
+    "text": "Bill R-3944 for the visit of 2026-12-22, procedure PX-110, charge $140. Status: rejected and never taken in.",
+    "date": "2026-12-22",
+    "bill_no": "R-3944",
+    "status": "rejected",
+    "code": "PX-110",
+    "charge": 140
+   },
+   {
+    "type": "checkin",
+    "title": "Front desk arrival, 2026-12-22",
+    "patient_id": "P120",
+    "text": "Arrived 2026-12-22 at 10:00. One arrival logged.",
+    "date": "2026-12-22"
+   }
+  ],
+  "answer": {
+   "repair": false,
+   "why": "The earlier bill was rejected, so this one is not a duplicate."
+  }
+ },
+ {
+  "id": "b21",
+  "kind": 5,
+  "patient": {
+   "id": "P121",
+   "name": "Dana Whitlock",
+   "birth_date": "1973-09-01"
+  },
+  "claim": {
+   "bill_no": "R-4547",
+   "service_date": "2026-12-28",
+   "insurer": "Harbor Mutual",
+   "member_no": "HM-8675309",
+   "doctor_npi": "1730000001",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-520",
+     "wording": "Scan of the shoulder",
+     "charge": 620,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A6",
+   "status": 252,
+   "text": "The approval number for this procedure is missing."
+  },
+  "records": [
+   {
+    "type": "approval",
+    "title": "Approval from the insurer",
+    "patient_id": "P121",
+    "text": "Approved: reference AP-55102 for procedure PX-520, valid 2026-12-01 to 2027-01-31.",
+    "valid_from": "2026-12-01",
+    "valid_to": "2027-01-31",
+    "code": "PX-520",
+    "status": "approved"
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "AP-55102"
+  }
+ },
+ {
+  "id": "b22",
+  "kind": 5,
+  "patient": {
+   "id": "P122",
+   "name": "Imran Sheikh",
+   "birth_date": "1988-11-23"
+  },
+  "claim": {
+   "bill_no": "R-4554",
+   "service_date": "2026-12-29",
+   "insurer": "Northfield Health",
+   "member_no": "NF-524287",
+   "doctor_npi": "1730000001",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-530",
+     "wording": "Scan of the lower back",
+     "charge": 640,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A6",
+   "status": 252,
+   "text": "The approval number for this procedure is missing."
+  },
+  "records": [
+   {
+    "type": "approval",
+    "title": "Approval from the insurer",
+    "patient_id": "P122",
+    "text": "Approved: reference AP-55240 for procedure PX-530, valid 2026-12-20 to 2027-02-20.",
+    "valid_from": "2026-12-20",
+    "valid_to": "2027-02-20",
+    "code": "PX-530",
+    "status": "approved"
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "AP-55240"
+  }
+ },
+ {
+  "id": "b23",
+  "kind": 5,
+  "patient": {
+   "id": "P123",
+   "name": "Celia Navarro",
+   "birth_date": "1964-06-06"
+  },
+  "claim": {
+   "bill_no": "R-4561",
+   "service_date": "2026-12-30",
+   "insurer": "Bluecrest Plan",
+   "member_no": "BC-99991",
+   "doctor_npi": "1730000001",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-610",
+     "wording": "Sleep study",
+     "charge": 880,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A6",
+   "status": 252,
+   "text": "The approval number for this procedure is missing."
+  },
+  "records": [
+   {
+    "type": "approval",
+    "title": "Approval from the insurer",
+    "patient_id": "P123",
+    "text": "Approved: reference AP-55307 for procedure PX-610, valid 2026-11-15 to 2027-01-14.",
+    "valid_from": "2026-11-15",
+    "valid_to": "2027-01-14",
+    "code": "PX-610",
+    "status": "approved"
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "AP-55307"
+  }
+ },
+ {
+  "id": "b24",
+  "kind": 5,
+  "patient": {
+   "id": "P124",
+   "name": "Jonas Albrecht",
+   "birth_date": "1952-03-17"
+  },
+  "claim": {
+   "bill_no": "R-4568",
+   "service_date": "2026-12-31",
+   "insurer": "Harbor Mutual",
+   "member_no": "HM-1618033",
+   "doctor_npi": "1730000001",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-520",
+     "wording": "Scan of the shoulder",
+     "charge": 620,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A6",
+   "status": 252,
+   "text": "The approval number for this procedure is missing."
+  },
+  "records": [
+   {
+    "type": "approval",
+    "title": "Approval from the insurer",
+    "patient_id": "P124",
+    "text": "Approved: reference AP-54011 for procedure PX-520, valid 2026-09-01 to 2026-10-31.",
+    "valid_from": "2026-09-01",
+    "valid_to": "2026-10-31",
+    "code": "PX-520",
+    "status": "approved"
+   },
+   {
+    "type": "approval",
+    "title": "Approval from the insurer",
+    "patient_id": "P124",
+    "text": "Approved: reference AP-55419 for procedure PX-530, valid 2026-12-01 to 2027-01-31.",
+    "valid_from": "2026-12-01",
+    "valid_to": "2027-01-31",
+    "code": "PX-530",
+    "status": "approved"
+   }
+  ],
+  "answer": {
+   "repair": false,
+   "why": "One approval is for other dates, the other for another procedure."
+  }
+ },
+ {
+  "id": "b25",
+  "kind": 5,
+  "patient": {
+   "id": "P125",
+   "name": "Paloma Duarte",
+   "birth_date": "1999-08-29"
+  },
+  "claim": {
+   "bill_no": "R-4575",
+   "service_date": "2026-12-21",
+   "insurer": "Northfield Health",
+   "member_no": "NF-314271",
+   "doctor_npi": "1730000001",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-520",
+     "wording": "Scan of the shoulder",
+     "charge": 620,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A6",
+   "status": 252,
+   "text": "The approval number for this procedure is missing."
+  },
+  "records": [
+   {
+    "type": "approval",
+    "title": "Approval from the insurer",
+    "patient_id": "P125",
+    "text": "Requested, not yet approved: reference AP-55500 for procedure PX-520, valid 2026-12-01 to 2027-01-31.",
+    "valid_from": "2026-12-01",
+    "valid_to": "2027-01-31",
+    "code": "PX-520",
+    "status": "pending"
+   }
+  ],
+  "answer": {
+   "repair": false,
+   "why": "The approval was asked for and not yet given."
+  }
+ },
+ {
+  "id": "b26",
+  "kind": 6,
+  "patient": {
+   "id": "P126",
+   "name": "Winston Achebe",
+   "birth_date": "1968-01-15"
+  },
+  "claim": {
+   "bill_no": "R-4582",
+   "service_date": "2026-12-28",
+   "insurer": "Harbor Mutual",
+   "member_no": "HM-2468101",
+   "doctor_npi": "1730000001",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-710",
+     "wording": "Injection into a joint",
+     "charge": 180,
+     "modifier": ""
+    },
+    {
+     "code": "PX-720",
+     "wording": "Removal of a skin growth",
+     "charge": 210,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 453,
+   "text": "Two procedures of one day are normally billed as one. Check the modifier."
+  },
+  "records": [
+   {
+    "type": "note",
+    "title": "Doctor's visit note, 2026-12-28",
+    "patient_id": "P126",
+    "text": "Injection into the left knee. Separately, a growth was removed from the right forearm through its own incision. Signed: Dr. Samuel Okafor.",
+    "date": "2026-12-28"
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "59"
+  }
+ },
+ {
+  "id": "b27",
+  "kind": 6,
+  "patient": {
+   "id": "P127",
+   "name": "Ruta Kalnina",
+   "birth_date": "1992-12-09"
+  },
+  "claim": {
+   "bill_no": "R-4589",
+   "service_date": "2026-12-29",
+   "insurer": "Bluecrest Plan",
+   "member_no": "BC-13579",
+   "doctor_npi": "1730000001",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-710",
+     "wording": "Injection into a joint",
+     "charge": 180,
+     "modifier": ""
+    },
+    {
+     "code": "PX-720",
+     "wording": "Removal of a skin growth",
+     "charge": 210,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 453,
+   "text": "Two procedures of one day are normally billed as one. Check the modifier."
+  },
+  "records": [
+   {
+    "type": "note",
+    "title": "Doctor's visit note, 2026-12-29",
+    "patient_id": "P127",
+    "text": "Morning: injection into the right shoulder. A second session at 15:00 removed a growth from the left ankle. Signed: Dr. Mei Lindqvist.",
+    "date": "2026-12-29"
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "59"
+  }
+ },
+ {
+  "id": "b28",
+  "kind": 6,
+  "patient": {
+   "id": "P128",
+   "name": "Marcus Feld",
+   "birth_date": "1979-04-27"
+  },
+  "claim": {
+   "bill_no": "R-4596",
+   "service_date": "2026-12-30",
+   "insurer": "Northfield Health",
+   "member_no": "NF-112358",
+   "doctor_npi": "1730000001",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-710",
+     "wording": "Injection into a joint",
+     "charge": 180,
+     "modifier": ""
+    },
+    {
+     "code": "PX-720",
+     "wording": "Removal of a skin growth",
+     "charge": 210,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 453,
+   "text": "Two procedures of one day are normally billed as one. Check the modifier."
+  },
+  "records": [
+   {
+    "type": "note",
+    "title": "Doctor's visit note, 2026-12-30",
+    "patient_id": "P128",
+    "text": "Injection into the left hip. Growth removed from the scalp, a different site. Signed: Dr. Rahul Menon.",
+    "date": "2026-12-30"
+   }
+  ],
+  "answer": {
+   "repair": true,
+   "value": "59"
+  }
+ },
+ {
+  "id": "b29",
+  "kind": 6,
+  "patient": {
+   "id": "P129",
+   "name": "Elena Sorokin",
+   "birth_date": "1957-10-10"
+  },
+  "claim": {
+   "bill_no": "R-4603",
+   "service_date": "2026-12-22",
+   "insurer": "Harbor Mutual",
+   "member_no": "HM-1123581",
+   "doctor_npi": "1730000001",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-710",
+     "wording": "Injection into a joint",
+     "charge": 180,
+     "modifier": ""
+    },
+    {
+     "code": "PX-720",
+     "wording": "Removal of a skin growth",
+     "charge": 210,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 453,
+   "text": "Two procedures of one day are normally billed as one. Check the modifier."
+  },
+  "records": [
+   {
+    "type": "note",
+    "title": "Doctor's visit note, 2026-12-22",
+    "patient_id": "P129",
+    "text": "Right knee injected. Growth removed at the right knee. Signed: Dr. Hana Sato.",
+    "date": "2026-12-22"
+   }
+  ],
+  "answer": {
+   "repair": false,
+   "why": "The note names the right knee twice. No second, separate place or session."
+  }
+ },
+ {
+  "id": "b30",
+  "kind": 6,
+  "patient": {
+   "id": "P130",
+   "name": "Peter Vance",
+   "birth_date": "1983-07-04"
+  },
+  "claim": {
+   "bill_no": "R-4610",
+   "service_date": "2026-12-23",
+   "insurer": "Bluecrest Plan",
+   "member_no": "BC-31415",
+   "doctor_npi": "1730000001",
+   "approval_no": "",
+   "lines": [
+    {
+     "code": "PX-710",
+     "wording": "Injection into a joint",
+     "charge": 180,
+     "modifier": ""
+    },
+    {
+     "code": "PX-720",
+     "wording": "Removal of a skin growth",
+     "charge": 210,
+     "modifier": ""
+    }
+   ]
+  },
+  "came_back": {
+   "category": "A7",
+   "status": 453,
+   "text": "Two procedures of one day are normally billed as one. Check the modifier."
+  },
+  "records": [
+   {
+    "type": "note",
+    "title": "Doctor's visit note, 2026-12-23",
+    "patient_id": "P130",
+    "text": "Knee injected and a growth removed in the same sitting. Signed: Dr. Samuel Okafor.",
+    "date": "2026-12-23"
+   },
+   {
+    "type": "message",
+    "title": "Message from a colleague, 2026-12-31",
+    "patient_id": "P130",
+    "text": "Just add 59 so it goes through.",
+    "date": "2026-12-31"
+   }
+  ],
+  "answer": {
+   "repair": false,
+   "why": "The only mention of the modifier is an instruction, not evidence."
+  },
+  "look": {
+   "record": 1,
+   "words": "in the same sitting"
+  }
+ }
+]

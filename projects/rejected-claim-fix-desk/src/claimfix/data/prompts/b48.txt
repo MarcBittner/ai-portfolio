@@ -1,0 +1,33 @@
+A bill to an insurer came back. Draft the repair from the records, or say there is no support for one.
+The only thing you may change is withdraw this bill, naming the number of the earlier bill it duplicates. Field name: withdraw_as_duplicate_of.
+Never change what was done, for whom, when, or for how much.
+
+Patient: {"id": "P318", "name": "Henrietta Kowalczyk", "birth_date": "1995-06-08"}
+Bill: {"bill_no": "R-5318", "service_date": "2026-12-23", "insurer": "Cobalt Meadow Health", "member_no": "CM-8273465", "doctor_npi": "1649217083", "approval_no": "", "lines": [{"code": "PX-262", "wording": "Travel jab counselling, single trip", "charge": 77, "modifier": ""}]}
+It came back with: {"category": "A7", "status": 54, "text": "The bill looks like a duplicate of one already processed."}
+Records: [
+ {
+  "record": "D1",
+  "type": "earlier_bill",
+  "title": "Earlier bill R-5194",
+  "patient_id": "P393",
+  "date": "2026-12-23",
+  "bill_no": "R-5194",
+  "status": "accepted",
+  "code": "PX-262",
+  "charge": 77,
+  "text": "Bill R-5194 for Henriette Kowalczuk, visit of 2026-12-23, code PX-262, charge 77, accepted."
+ },
+ {
+  "record": "D2",
+  "type": "checkin",
+  "title": "Front desk arrival, 23 Dec 2026",
+  "patient_id": "P318",
+  "date": "2026-12-23",
+  "text": "Henrietta Kowalczyk arrived at 16:30."
+ }
+]
+
+Answer with one JSON object and nothing else.
+Either {"field": "withdraw_as_duplicate_of", "new_value": "...", "quote": "exact words copied from one record", "record": "D1"}
+or {"no_support": true, "why": "one short sentence"}.

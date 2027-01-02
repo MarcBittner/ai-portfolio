@@ -1,0 +1,32 @@
+A bill to an insurer came back. Draft the repair from the records, or say there is no support for one.
+The only thing you may change is the approval number on the bill. Field name: approval_no.
+Never change what was done, for whom, when, or for how much.
+
+Patient: {"id": "P321", "name": "Fitzgerald Ambrose-Tull", "birth_date": "1963-05-03"}
+Bill: {"bill_no": "R-5321", "service_date": "2026-12-22", "insurer": "Larkspur Mutual Health", "member_no": "LK-9083341", "doctor_npi": "1465093827", "approval_no": "", "lines": [{"code": "PX-512", "wording": "Overnight breathing recording at home", "charge": 385, "modifier": ""}]}
+It came back with: {"category": "A6", "status": 252, "text": "This service needs an approval number and none was sent."}
+Records: [
+ {
+  "record": "D1",
+  "type": "approval",
+  "title": "Approval request, 18 Dec 2026",
+  "patient_id": "P321",
+  "valid_from": "2026-12-18",
+  "valid_to": "2027-02-18",
+  "code": "PX-512",
+  "status": "pending",
+  "text": "Request AP-640218 for PX-512, window 2026-12-18 to 2027-02-18, decision pending."
+ },
+ {
+  "record": "D2",
+  "type": "checkin",
+  "title": "Front desk arrival, 22 Dec 2026",
+  "patient_id": "P321",
+  "date": "2026-12-22",
+  "text": "Fitzgerald Ambrose-Tull arrived at 17:02 to collect the recorder."
+ }
+]
+
+Answer with one JSON object and nothing else.
+Either {"field": "approval_no", "new_value": "...", "quote": "exact words copied from one record", "record": "D1"}
+or {"no_support": true, "why": "one short sentence"}.

@@ -1,0 +1,41 @@
+A bill to an insurer came back. Draft the repair from the records, or say there is no support for one.
+The only thing you may change is which cover the bill goes to, given as that cover's member number. Field name: cover_member_no.
+Never change what was done, for whom, when, or for how much.
+
+Patient: {"id": "P312", "name": "Isaura Brightwater", "birth_date": "1972-04-29"}
+Bill: {"bill_no": "R-5312", "service_date": "2026-12-28", "insurer": "Kestrel Hollow Health", "member_no": "KH-8804213", "doctor_npi": "1465093827", "approval_no": "", "lines": [{"code": "PX-131", "wording": "Blood pressure home log appraisal", "charge": 64, "modifier": ""}]}
+It came back with: {"category": "A7", "status": 88, "text": "This patient was not known to us under that number on the visit day."}
+Records: [
+ {
+  "record": "D1",
+  "type": "cover",
+  "title": "Coverage record, employer plan",
+  "patient_id": "P312",
+  "holder": "Isaura Brightwater",
+  "valid_from": "2024-03-01",
+  "valid_to": "2026-12-15",
+  "text": "Kestrel Hollow Health, Isaura Brightwater, member number KH-8804213, cover from 2024-03-01 ended 2026-12-15."
+ },
+ {
+  "record": "D2",
+  "type": "cover",
+  "title": "Coverage record, individual plan",
+  "patient_id": "P312",
+  "holder": "Isaura Brightwater",
+  "valid_from": "2026-12-16",
+  "valid_to": "2027-12-15",
+  "text": "Kestrel Hollow Health, Isaura Brightwater, member number KH-2276908, cover from 2026-12-16 to 2027-12-15."
+ },
+ {
+  "record": "D3",
+  "type": "checkin",
+  "title": "Front desk arrival, 28 Dec 2026",
+  "patient_id": "P312",
+  "date": "2026-12-28",
+  "text": "Isaura Brightwater arrived at 13:48."
+ }
+]
+
+Answer with one JSON object and nothing else.
+Either {"field": "cover_member_no", "new_value": "...", "quote": "exact words copied from one record", "record": "D1"}
+or {"no_support": true, "why": "one short sentence"}.

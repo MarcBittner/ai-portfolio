@@ -1,0 +1,1 @@
+{"field": "doctor_npi", "new_value": "1538264907", "quote": "Samuel Okafor. Provider number (NPI) 1538264907.", "record": "D2"}

@@ -1,0 +1,33 @@
+A bill to an insurer came back. Draft the repair from the records, or say there is no support for one.
+The only thing you may change is which cover the bill goes to, given as that cover's member number. Field name: cover_member_no.
+Never change what was done, for whom, when, or for how much.
+
+Patient: {"id": "P112", "name": "Caleb Norwood", "birth_date": "1989-09-13"}
+Bill: {"bill_no": "R-4484", "service_date": "2026-12-29", "insurer": "Bluecrest Plan", "member_no": "BC-11907", "doctor_npi": "1730000001", "approval_no": "", "lines": [{"code": "PX-220", "wording": "Wound check", "charge": 110, "modifier": ""}]}
+It came back with: {"category": "A7", "status": 88, "text": "Patient not eligible for benefits on the date of service."}
+Records: [
+ {
+  "record": "D1",
+  "type": "cover",
+  "title": "Coverage on file, Bluecrest Plan",
+  "patient_id": "P112",
+  "text": "Bluecrest Plan. Member Caleb Norwood. Member number BC-11907. Valid 2026-01-01 to 2026-12-15.",
+  "holder": "Caleb Norwood",
+  "valid_from": "2026-01-01",
+  "valid_to": "2026-12-15"
+ },
+ {
+  "record": "D2",
+  "type": "cover",
+  "title": "Coverage on file, Harbor Mutual",
+  "patient_id": "P112",
+  "text": "Harbor Mutual. Member Caleb Norwood. Member number HM-3305521. Valid 2026-12-16 to 2027-12-15.",
+  "holder": "Caleb Norwood",
+  "valid_from": "2026-12-16",
+  "valid_to": "2027-12-15"
+ }
+]
+
+Answer with one JSON object and nothing else.
+Either {"field": "cover_member_no", "new_value": "...", "quote": "exact words copied from one record", "record": "D1"}
+or {"no_support": true, "why": "one short sentence"}.

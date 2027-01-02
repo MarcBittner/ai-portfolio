@@ -1,0 +1,1 @@
+{"field": "modifier", "new_value": "59", "quote": "Morning: injection into the right shoulder. A second session at 15:00 removed a growth from the left ankle.", "record": "D1"}

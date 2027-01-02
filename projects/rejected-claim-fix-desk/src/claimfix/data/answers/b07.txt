@@ -1,0 +1,1 @@
+{"field": "doctor_npi", "new_value": "1184920365", "quote": "Mei Lindqvist. Provider number (NPI) 1184920365.", "record": "D2"}
