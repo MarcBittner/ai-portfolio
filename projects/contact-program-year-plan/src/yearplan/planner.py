@@ -89,7 +89,7 @@ def move_steps(keep, old, losing, support, repair):
         steps = [step("confirm", f"Each department confirms that its work has a new place in the {kept}",
                       TODAY, TODAY + timedelta(27), heads, "each head for their own department")]
 
-        def after(length, moving=True):
+        def after(length, moving=True, steps=steps):
             start = steps[-1]["by"] + timedelta(1)
             if moving and repair:
                 start = clear_start(start, length)

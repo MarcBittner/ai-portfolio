@@ -124,7 +124,8 @@ def find(records):
                 "evidence": "; ".join(evidence), "records": proof, "confirm": role(department)}
         if daily:
             item["sure"] = "not sure"
-            item["ask"] = "finance chief"
+            item["department"] = "no department"
+            item["ask"] = item["confirm"] = "finance chief"
             item["question"] = "A machine sends this file every night. Does anyone still need it?"
             questions.append(item)
             continue

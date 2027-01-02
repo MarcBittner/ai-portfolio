@@ -26,8 +26,8 @@ PREFIX = {"Admissions": "adm", "Fundraising": "fund", "Marketing": "mkt", "Commu
 
 def work(program, name, dept, months=ALL, size=6, people=2, listed=True, file_to=None, years=YEARS,
          trace=True, sender=None):
-    return dict(program=program, name=name, dept=dept, months=tuple(months), size=size, people=people,
-                listed=listed, file_to=file_to, years=tuple(years), trace=trace, sender=sender)
+    return {"program": program, "name": name, "dept": dept, "months": tuple(months), "size": size, "people": people,
+            "listed": listed, "file_to": file_to, "years": tuple(years), "trace": trace, "sender": sender}
 
 
 def contact_work():
