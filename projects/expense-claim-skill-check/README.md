@@ -1,6 +1,6 @@
 # Claude checks an expense claim, a manager says yes
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://expense-claim-skill-check-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://expense-claim-skill-check.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -10,7 +10,7 @@
 Somebody in accounts has to say which lines of an expense claim get paid, and why. Here Claude reads the receipts
 and decides each line with a rule behind it. No money moves until a manager says yes, and the server enforces that.
 
-**Live demo: [expense-claim-skill-check-demo.tanglement.dev](https://expense-claim-skill-check-demo.tanglement.dev)**
+**Live demo: [expense-claim-skill-check.demo.tanglement.ai](https://expense-claim-skill-check.demo.tanglement.ai)**
 
 The firm, people, rules, receipts and figures are made up.
 
@@ -46,7 +46,7 @@ The firm, people, rules, receipts and figures are made up.
 
 The 16 claims hold traps such as a split bill and Canadian dollars typed as US dollars. Four are wholly ordinary. Each claim ran once per version, and four hard claims (C04, C06, C09, C12) twice more: 72 recorded runs of a Claude model.
 
-| Way of writing | Wrong lines paid | Good lines stopped | Words of rules read per claim |
+| Way of writing | Wrong lines paid | Good lines stopped | Words of rules read per claim, on average |
 |---|---|---|---|
 | All rules in one file | 0 | 0 | 4,923 |
 | Short file, chapters | 0 | 0 | 2,546 |
@@ -67,7 +67,7 @@ A first round of 72 runs was thrown away. The chapters' examples repeated the te
 - [Skills for enterprise](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise): test cases must pass before a new version.
 - [Claude Code skills](https://code.claude.com/docs/en/skills): unlisted tools can still be called.
 - [Plugins reference](https://code.claude.com/docs/en/plugins-reference): the folder layout and `claude plugin validate`, which passed with warnings.
-- [Context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents): recall falls as the context grows.
+- [Context engineering](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents): recall falls as the context grows.
 
 ## Architecture
 
@@ -107,7 +107,7 @@ Open http://localhost:8080. For the plugin in Claude Code, copy `plugin/server/d
 ## Technical details
 
 - **Privacy:** no sign-in, no model call, no key. Each browser has its own copy in memory.
-- **Limits:** about 70 MB of memory at peak, measured. At most 300 visitor copies are kept.
+- **Limits:** 57 MB of memory at peak after all 48 checks, measured. At most 300 visitor copies are kept.
 - **Tests:** the button, versions, traps, refusals, schemas and counts.
 - **Assumptions:** one policy, payment in US dollars, invented exchange rates.
 - **Left out:** uploading receipts, editing instructions, sign-in, a live model.

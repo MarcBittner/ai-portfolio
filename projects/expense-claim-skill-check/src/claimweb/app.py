@@ -115,7 +115,7 @@ async def check(body: Check, x_visitor: str = Header()):
 def under(s):
     return (f"All {s['claims']} claims, this way: {s['wrong_paid']} wrong line{'' if s['wrong_paid'] == 1 else 's'} paid, "
             f"{s['good_stopped']} good line{'' if s['good_stopped'] == 1 else 's'} stopped, "
-            f"{s['words']:,} words of rules read for each claim.")
+            f"{s['words']:,} words of rules read for each claim on average.")
 
 
 def same_note():

@@ -62,3 +62,8 @@ def test_the_instructions_do_not_give_the_answers_away():
     text = text_of_all("one-file")
     for figure in ["312", "214", "176", "228", "61.32", "248.20", "340", "392", "385", "372", "365", "138", "smeared"]:
         assert not re.search(rf"(?<![\d.]){re.escape(figure)}(?![\d])", text), figure
+
+
+def test_rule_shown_on_the_page_names_no_tool():
+    from claimweb import sheet
+    assert not [k for k, v in sheet.rules().items() if re.search(r"[a-z]_[a-z]", v)]

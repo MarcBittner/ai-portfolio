@@ -7,12 +7,16 @@ from string import Template
 
 from . import instructions
 
+PLAIN = {"call earlier_claims with": "look up earlier claims by", "with submit_decision": "to the manager",
+         "Do not call pay_claim": "Do not pay", "the exchange_rate tool": "the firm's rate table"}
 NUMBERS = ["No", "One", "Two", "Three", "Four", "Five", "Six"]
 
 
 @cache
 def rules():
     text = instructions.text_of_all("one-file")
+    for name, words in PLAIN.items():
+        text = text.replace(name, words)
     return {m.group(1): m.group(2).strip() for m in re.finditer(r"^\*\*([A-Z]+-\d+)\*\*(.*)$", text, re.MULTILINE)}
 
 
