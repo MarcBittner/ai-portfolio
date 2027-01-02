@@ -1,0 +1,7 @@
+{
+ "recorded_on": "2027-01-01",
+ "by": "a Claude model",
+ "answers": [
+  "{\"service\": [{\"paper\": \"r\", \"day\": \"2027-01-14\", \"delivery\": \"email\", \"written_consent\": true, \"words\": \"I certify that on January 14, 2027, I served these requests on counsel for Plaintiff by email, as both firms agreed in writing.\"}, {\"paper\": \"r2\", \"day\": \"2027-01-19\", \"delivery\": \"email\", \"written_consent\": true, \"words\": \"I certify that on January 19, 2027, I served these requests on counsel for Plaintiff by email, as both firms agreed in writing.\"}], \"dates\": [{\"event\": \"admissions_answer\", \"effect\": \"sets\", \"counting\": \"counted\", \"day\": null, \"count_from\": \"service\", \"days\": 30, \"direction\": \"forward\", \"paper\": \"r\", \"words\": \"Plaintiff shall admit or deny each statement below, in a written answer served within 30 days after service.\", \"own_date\": \"2027-02-16\"}, {\"event\": \"admissions_answer\", \"effect\": \"sets\", \"counting\": \"counted\", \"day\": null, \"count_from\": \"service\", \"days\": 30, \"direction\": \"forward\", \"paper\": \"r2\", \"words\": \"Plaintiff shall admit or deny each statement below, in a written answer served within 30 days after service.\", \"own_date\": \"2027-02-18\"}]}"
+ ]
+}

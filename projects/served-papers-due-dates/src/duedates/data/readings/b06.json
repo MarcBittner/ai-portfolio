@@ -1,0 +1,7 @@
+{
+ "recorded_on": "2027-01-01",
+ "by": "a Claude model",
+ "answers": [
+  "{\"service\":[{\"paper\":\"r\",\"day\":\"2027-04-29\",\"delivery\":\"mail\",\"written_consent\":false,\"words\":\"I certify that on April 29, 2027, I served these requests on counsel for Plaintiff by first-class United States mail.\"}],\"dates\":[{\"event\":\"admissions_answer\",\"effect\":\"sets\",\"counting\":\"counted\",\"day\":null,\"count_from\":\"service\",\"days\":30,\"direction\":\"forward\",\"paper\":\"r\",\"words\":\"Plaintiff shall admit or deny each statement below, in a written answer served within 30 days after service.\",\"own_date\":\"2027-06-04\"}]}"
+ ]
+}
