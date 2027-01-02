@@ -170,6 +170,7 @@ function draw(c) {
   const old = el.querySelector('[data-list]');
   const scroll = old ? old.scrollTop : null;
   clearInterval(timer);
+  const had = el.contains(document.activeElement) ? [...document.activeElement.attributes].find(a => a.name.startsWith('data-')) : null;
   el.className = 'card ' + c.status;
   el.innerHTML = `<div class="head"><span class="badge">${c.status === 'person' ? 'FOR A PERSON' : c.status.toUpperCase()}</span>
     <b>Clip ${c.clip}</b><span class="small">from ${clock(data.sentences[c.start - 1].start)}, ${secs(c.seconds)}</span></div>
@@ -183,6 +184,8 @@ function draw(c) {
     if (scroll === null) { const first = list.querySelector('.in'); list.scrollTop = Math.max(0, first.offsetTop - 90); }
     else list.scrollTop = scroll;
   }
+  // Redrawing removes the focused button; a keyboard user must land on it again.
+  if (had) el.querySelector(`[${had.name}="${had.value}"]`)?.focus({preventScroll: true});
   point();
 }
 
@@ -224,7 +227,7 @@ function play(c) {
 
 function counts() {
   const n = data.count, t = n.tool, w = n.words;
-  const wrong = t.wrong.map(x => `<li><b>${x.fair ? 'Fair, but held' : 'Unfair, but passed'}</b>. ${esc(x.talk)}, sentences ${x.start} to ${x.end}: “${esc(x.text)}” <br><span class="small">Right answer: ${esc(x.why)}</span></li>`).join('');
+  const wrong = t.wrong.map(x => `<li><b>${x.fair ? 'Fair, but held' : 'Unfair, but passed'}</b>. ${esc(x.talk)}, ${x.at}: “${esc(x.text)}” <br><span class="small">Right answer: ${esc(x.why)}</span></li>`).join('');
   const ways = t.ways.map(x => `<tr><td>${esc(x.name)}</td><td>${x.let_through} of ${x.unfair}</td><td>${x.held_for_nothing}</td></tr>`).join('');
   $('counts').innerHTML = `<h2>How often it is wrong</h2>
     <p><b>Tested on ${n.cuts} cuts: ${t.let_through} of ${n.unfair} unfair ones let through, ${t.held_for_nothing} of ${n.fair} fair ones held for nothing.</b></p>

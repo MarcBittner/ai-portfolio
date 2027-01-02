@@ -96,3 +96,17 @@ def test_the_count_on_the_page_is_the_count_of_the_run():
     assert shown == ran
     assert ran["cuts"] == 72 and ran["unfair"] == 36 and ran["fair"] == 36
     assert ran["tool"]["let_through"] == sum(1 for w in ran["tool"]["wrong"] if not w["fair"])
+
+
+def test_a_caption_falls_when_the_visitor_cuts_its_numbers_away():
+    body = client.post("/api/check", json={"talk": "long", "start": 18, "end": 18, "clip": 1}).json()
+    assert not any(k["ok"] for k in body["captions"] if "four" in k["text"])
+
+
+def test_a_bad_download_address_says_why_in_words():
+    reply = client.get("/api/download/cut.json", params={"talk": "long", "start": "a", "end": 2})
+    assert reply.status_code == 422 and isinstance(reply.json()["detail"], str)
+
+
+def test_no_sentence_numbers_in_the_list_of_wrong_ones():
+    assert all(w["at"] and "start" not in w for w in run_count()["tool"]["wrong"])

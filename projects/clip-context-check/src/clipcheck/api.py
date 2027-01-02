@@ -6,6 +6,7 @@ import time
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
 
 from .captions import check_caption
@@ -46,6 +47,11 @@ class Limiter:
 
 limiter = Limiter()
 app = FastAPI(title="Clip context check")
+
+
+@app.exception_handler(RequestValidationError)
+async def wrong_address(request: Request, error: RequestValidationError):
+    return JSONResponse({"detail": "Give “talk” and the sentence numbers “start” and “end”."}, 422)
 
 
 @app.middleware("http")

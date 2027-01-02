@@ -4,7 +4,7 @@ import json
 
 from .decide import WAYS, judge
 from .store import LINKS
-from .talks import DATA, TALKS
+from .talks import DATA, TALKS, clock
 from .words import TERMS, risky
 
 CUTS = json.loads((DATA / "cuts.json").read_text())
@@ -27,7 +27,8 @@ def run_count() -> dict:
                 ways[said]["held_for_nothing"] += 1
             else:
                 ways[cut["way"]]["let_through"] += 1
-            wrong.append({"talk": talk.title, "start": cut["start"], "end": cut["end"], "fair": cut["fair"],
+            at = f"{clock(talk.sentence(cut['start'])['start'])} to {clock(talk.sentence(cut['end'])['end'])}"
+            wrong.append({"talk": talk.title, "at": at, "fair": cut["fair"],
                           "text": result["text"], "why": cut["why"],
                           "got": "held" if held else "passed as fair"})
         word_held = bool(risky(result["text"]))
