@@ -46,4 +46,10 @@ def describe(stop: dict, names: dict) -> dict:
         repair = ("Days before: build a new cluster in Main beside the old one, move the app over and send users to "
                   "it. The old one keeps running until then.")
         check = "The new cluster serves a real check-in before the old one is switched off."
-    return {"what": what, "owner": stop["owner"], "when": stop["notice"], "repair": repair, "check": check}
+    if stop["unlisted"]:
+        who = f"Owner: {stop['owner']}. Noticed {stop['notice']}."
+        if "invoice" in stop["service_app"]:
+            who += " Its name says it sends invoices; if so, none go out that day."
+    else:
+        who = f"Who notices: {stop['owner']}. When: {stop['notice']}."
+    return {"what": what, "who": who, "repair": repair, "check": check}

@@ -249,12 +249,16 @@ def find(ex: dict, account: str, saturday: str = "2027-01-23") -> dict:
             if name in vaults:
                 locks.append({"store": r["tags"]["service"], "store_id": r["id"], "store_name": r["name"],
                               "vault": vaults[name]["tags"]["service"]})
+    signin_off = [r["tags"]["service"] for r in mine
+                  if r["properties"].get("authConfig", {}).get("activeDirectoryAuth") == "Enabled"
+                  or r["properties"].get("administrators", {}).get("administratorType") == "ActiveDirectory"]
     sub = ix.accounts[account]["subscriptionId"].lower()
     again = {
         "custom_roles": [d["roleName"] for d in ex["roleDefinitions"]
                          if any(sub in s.lower() for s in d["assignableScopes"])],
         "policies": [r["tags"]["service"] for r in mine if r["type"] == "microsoft.authorization/policyassignments"],
         "vaults": [r["tags"]["service"] for r in vaults.values()],
+        "database_signin": signin_off,
     }
     return {"account": account, "saturday": saturday, "stops": out,
             "left_out": [{"what": k, "why": v} for k, v in sorted(left.items())],

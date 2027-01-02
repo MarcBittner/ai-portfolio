@@ -11,11 +11,11 @@ from tenantstops.count import count
 from tenantstops.finder import Index, find
 from tenantstops.made_up import build
 from tenantstops.order import best_order, old_accounts
-from tenantstops.testfirms import WORKING
+from tenantstops.testfirms import HELD_BACK, WORKING
 from tenantstops.words import describe
 
 START = "stafftools"
-SEEDS = WORKING
+SEEDS = (*WORKING, *HELD_BACK)
 RECORD = Path(__file__).parent / "checked/record.json"
 
 
@@ -105,8 +105,11 @@ def show(first: str) -> dict:
                       "evidence": s.get("evidence", ""), "matters": s["matters"]})
     staying = sum(1 for s in result["stops"] if s["caller_account"] not in ("", first))
     verb = "would stop" if order["locked"] else "stop"
-    headline = f"{len(stops)} things {verb} on Saturday, {_day(saturday)}. {staying} of them belong to accounts " \
-               "that are not moving."
+    if staying:
+        whose = f"{staying} of them belong to accounts that are not moving."
+    else:
+        whose = "None of them belongs to an account that is not moving."
+    headline = f"{len(stops)} things {verb} on Saturday, {_day(saturday)}. {whose}"
     refusal = ""
     if order["locked"]:
         refusal = ("Not on January 23: its files are locked with a key that moves at the same time, and they could "
@@ -125,7 +128,9 @@ def show(first: str) -> dict:
         "again": [f"Custom role “{n}” is deleted and made again" for n in result["again"]["custom_roles"]]
         + [f"{n}: brought over by hand" for n in result["again"]["policies"]]
         + [f"Key vault “{n}”: told its new directory, access entries written again"
-           for n in result["again"]["vaults"]],
+           for n in result["again"]["vaults"]]
+        + [f"{n}: Microsoft sign-in switched off before the move and on again after it"
+           for n in result["again"]["database_signin"]],
         "plan": _plan(result, order["locked"]), "inside": _inside(first), "count": _count_line(),
         "files": [{"name": n, "text": d.text} for n, d in docs.items()],
         "approvable": not order["locked"],

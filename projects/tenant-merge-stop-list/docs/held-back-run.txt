@@ -1,0 +1,3 @@
+2027-01-02T01:03:10Z
+held back 8 {'companies': 8, 'stops': 150, 'missed': 1, 'named_for_nothing': 0, 'outside': 74, 'missed_quarterly': 1} [{'seed': 26, 'account': 'acct3', 'opens': 'acct3-web0', 'quarterly': True}]
+all 30 {'companies': 30, 'stops': 546, 'missed': 2, 'named_for_nothing': 0, 'outside': 267, 'missed_quarterly': 2} [{'seed': 7, 'account': 'acct1', 'opens': 'acct1-web1', 'quarterly': True}, {'seed': 26, 'account': 'acct3', 'opens': 'acct3-web0', 'quarterly': True}]

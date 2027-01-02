@@ -30,7 +30,7 @@ function openRef(ref) {
 function stopItem(s) {
   const li = make("li", undefined, s.unlisted ? "unlisted" : "");
   if (s.unlisted) li.append(make("span", "A server that stands in no list", "tag"));
-  li.append(make("div", s.what, "what"), make("div", `Notices: ${s.owner}, ${s.when}.`, "who"));
+  li.append(make("div", s.what, "what"), make("div", s.who, "who"));
   if (s.evidence) li.append(make("p", s.evidence, "small"));
   const more = make("details");
   more.append(make("summary", "The repair"), make("p", s.repair), make("p", `Check: ${s.check}`));
@@ -70,6 +70,7 @@ function render(data) {
   $("headline").textContent = data.headline;
   $("compare").hidden = !data.compare;
   $("compare").textContent = data.compare;
+  $("compare-means").hidden = !data.compare;
   $("order").textContent = "Order: " + data.order.map((o) => `${o.name} ${o.date}`).join(" → ");
   $("stops").replaceChildren(...data.stops.map(stopItem));
   $("count").textContent = data.count;

@@ -16,7 +16,7 @@ RULES = {
                   "its access entries written again."), TRANSFER),
     "policy": ("Azure Policy rules are not carried over and are brought in again by hand.", TRANSFER),
     "aks": ("A Kubernetes cluster cannot move to another directory.", TRANSFER),
-    "postgres_entra": ("PostgreSQL with Microsoft sign-in: switch it off, move, switch it on again.", TRANSFER),
+    "database_signin": ("A database with Microsoft sign-in: switch that off, move, switch it on again.", TRANSFER),
     "app_registration": (
         ("Our reading: an app registration lives in a directory, not in a subscription, so it stays behind. "
         "The moved resource only knows programs that Main knows."), APPS),

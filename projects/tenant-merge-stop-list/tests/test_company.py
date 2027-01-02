@@ -37,3 +37,7 @@ def test_server_nobody_listed_is_found_and_called_an_inference():
 def test_a_kind_the_rules_do_not_know_is_never_passed_over():
     out = find(build().dump(), "reports")
     assert [x["name"] for x in out["unknown"]] == ["Number cruncher"]
+
+
+def test_a_database_with_microsoft_sign_in_has_it_switched_off_first():
+    assert find(build().dump(), "bookings")["again"]["database_signin"] == ["Bookings database"]
