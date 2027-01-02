@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>New cabinet, standard hall</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<main>
+<header>
+  <p class="date">Head of design, Monday, January 4, 2027</p>
+  <h1>A new computer cabinet is coming. What must our standard hall change?</h1>
+  <p class="lead">Every site builds the same hall: 48 cabinets with their power and cooling. Choose the new
+  cabinet and see which equipment becomes too small, and what that means for four sites.</p>
+</header>
+<form id="pick">
+  <fieldset id="cabinets"><legend>The new cabinet, from its data sheet</legend></fieldset>
+  <p id="versus" class="note" hidden>B and C draw the same 120 kW but break different equipment: B needs larger
+  water cooling units and a stronger floor, C needs larger air coolers.</p>
+  <button class="main" id="check">Check the hall</button>
+</form>
+<p class="small">Made-up hall, sites and equipment. Not an engineering document: a licensed engineer checks and
+signs a real one.</p>
+<p class="small"><a href="#" id="tourstart">Show the 4-step tour</a> · <a href="#" id="reset">Reset sample data</a></p>
+<p id="error" class="error" role="alert" hidden></p>
+<p id="stale" class="note" hidden>You changed the cabinet. Press <b>Check the hall</b> again.</p>
+
+<section id="result" hidden>
+  <h2 id="headline"></h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Equipment</th><th>Hall needs</th><th>Revision 7 has</th><th>Result</th><th>New size</th></tr></thead>
+    <tbody id="types"></tbody>
+  </table></div>
+  <p id="counted" class="small"></p>
+  <details><summary>What stops the other cabinets</summary><div id="countdetail"></div></details>
+
+  <h2>The hall, six rows of eight cabinets</h2>
+  <p class="small">Power unit (UPS): battery-backed supply of the cabinets. Water cooling unit (CDU): pumps
+  cooled water to the cabinets. Tap box: the plug from the busway to the cabinet. Busway: the power rail over a
+  row. Each row hangs on two power units.</p>
+  <div id="plan"></div>
+
+  <h2>Four sites: take revision 8, or keep an exception (deviation)</h2>
+  <div id="sites"></div>
+
+  <h2 id="crname"></h2>
+  <div id="request">
+    <p id="crtext"></p>
+    <p class="finger" id="finger"></p>
+    <p><a id="print" href="#">Printable page</a> · <a id="csv" href="#">Equipment list (CSV)</a></p>
+    <div id="decide">
+      <label>Sign as <select id="signer"></select></label>
+      <label>Reason, needed to send back <input id="reason" maxlength="300"></label>
+      <div class="row"><button class="main" id="approve" type="button">Approve</button>
+      <button id="sendback" type="button">Send back</button></div>
+    </div>
+    <p id="decided" class="note" hidden></p>
+  </div>
+</section>
+
+<details><summary>Today's cabinet: 60 kW, 80% of the heat into water, 1,300 kg. It fits everywhere.</summary>
+  <div class="scroll"><table class="stack"><thead><tr><th>Equipment</th><th>Hall needs</th><th>Revision 7 has</th><th>Result</th></tr></thead>
+  <tbody id="todayrows"></tbody></table></div>
+</details>
+</main>
+<div id="tour" role="dialog" aria-label="Tour" hidden><p id="tourtext"></p><button type="button" id="tournext">Next</button></div>
+<script src="/app.js"></script>
+</body>
+</html>

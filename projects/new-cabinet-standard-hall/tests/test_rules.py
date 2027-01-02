@@ -54,12 +54,12 @@ def test_the_chain_always_ends():
 
 
 def test_no_size_large_enough_gives_a_number_and_no_size():
-    study = calc.study(hall.cabinet(200, 0.7, 32, 1400))
+    study = calc.study(hall.cabinet(160, 0.7, 32, 1400))
     assert study["none"]
     for key in study["none"]:
         assert study["sizes_at_48"][key] is None
     assert 0 < study["cabinets"] < 48
-    assert not calc.size_hall(hall.cabinet(200, 0.7, 32, 1400), study["cabinets"])["none"]
+    assert not calc.size_hall(hall.cabinet(160, 0.7, 32, 1400), study["cabinets"])["none"]
     assert calc.fits(hall.cabinet(60, 0.8, 32, 9000)) == 0
 
 
