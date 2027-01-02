@@ -37,23 +37,22 @@ LENGTHS = {
 }
 # People with one application each: (outcome, step, US, UK, NL).
 QUOTA = [
-    ("ready", 5, 26, 20, 13),
+    ("ready", 5, 18, 13, 9),
     ("gave_up", 1, 1, 1, 0),
-    ("gave_up", 2, 3, 2, 1),
-    ("gave_up", 3, 13, 8, 6),
+    ("gave_up", 2, 2, 2, 1),
+    ("gave_up", 3, 10, 7, 4),
     ("gave_up", 4, 1, 3, 0),
     ("gave_up", 5, 1, 0, 0),
-    ("waiting", 1, 2, 1, 1),
-    ("waiting", 2, 16, 12, 7),
-    ("waiting", 3, 3, 2, 2),
-    ("waiting", 4, 1, 7, 0),
-    ("waiting", 5, 0, 1, 0),
-    ("silent", 2, 2, 1, 1),
+    ("waiting", 1, 1, 1, 1),
+    ("waiting", 2, 16, 12, 8),
+    ("waiting", 3, 4, 3, 2),
+    ("waiting", 4, 2, 8, 0),
+    ("silent", 2, 1, 1, 1),
     ("silent", 3, 1, 1, 0),
-    ("later", 5, 18, 12, 8),
+    ("later", 5, 22, 17, 11),
 ]
 # Share of the waiting whose open check was finished after the ship had sailed.
-FINISHES_LATE = 0.7
+FINISHES_LATE = 0.85
 
 FIRST = ["Abigail", "Aisha", "Amber", "Anouk", "Bethany", "Bram", "Caitlin", "Carmen", "Chloe", "Daan",
          "Dana", "Deborah", "Eline", "Emeka", "Emily", "Farah", "Femke", "Grace", "Hannah", "Imani",
@@ -172,7 +171,6 @@ class Season:
         if events["later"]:
             changes.append((events["later"], LATER[office]))
         if events["gave_up"]:
-            changes = [c for c in changes if c[0] <= events["gave_up"] or c[0] > events["gave_up"]]
             changes.append((events["gave_up"], WITHDRAWN[office]))
         changes += events.get("extra", [])
         changes.sort(key=lambda c: (str(c[0])))
@@ -249,7 +247,7 @@ def traps(s):
     # A clerk set the status back and forward again on one day.
     clerk = s.someone("US")
     events = s.timeline("US", "ready", 5)
-    day = events["ends"][2]
+    day = events["ends"][1]
     events["extra"] = [(datetime(day.year, day.month, day.day, 15, 0), "Interview invite sent"),
                        (datetime(day.year, day.month, day.day, 15, 20), "Interview complete")]
     s.application("US", clerk, who("clerk"), "ready", 5, events=events)
@@ -276,7 +274,7 @@ def doubles(s):
 
     def pair(who, home, away, **change):
         person = s.someone(home)
-        s.application(away, person, who, "gave_up", rng.choice([2, 3, 3]), counted=False,
+        s.application(away, person, who, "gave_up", rng.choice([2, 2, 3]), counted=False,
                       register="UK" if away == "UK" else "NL" if away == "NL" else "US-FL",
                       license=f"DEMO-{80000 + s.number()}", **change)
         best = s.application(home, person, who, "ready", 5)

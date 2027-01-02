@@ -26,11 +26,11 @@ NURSES = [
     ("early", "UK", "05-01", ["05-05", "05-15", "06-14", "07-04", "07-14"], "-", "07-14", False,
      {"nothing": ("07-14", "07-14"), "check-first": ("06-30", "06-30"), "one-form": ("06-24", "06-24"),
       "weeks-first": ("07-04", "07-04")}),
-    # 2 UK, missed the ship by 14 days: check 40 days, references 30, weeks 5.
-    # check-first: 08-01+40=09-10, but interview 09-01 -> max; +30 = 10-01, +5 = 10-06.
+    # 2 UK, ready one day before the ship: check 40 days, references 30, weeks 5.
+    # check-first: 08-01+40=09-10, after the interview of 09-01; +30 = 10-10, +5 = 10-15.
     # one-form: references 09-01+30=10-01, check ends 10-11 -> 10-11, +5 = 10-16.
     ("missed", "UK", "08-01", ["08-08", "09-01", "10-11", "11-10", "11-15"], "-", "11-10", False,
-     {"nothing": ("11-15", "11-15"), "check-first": ("10-16", "10-16"), "one-form": ("10-16", "10-16"),
+     {"nothing": ("11-15", "11-15"), "check-first": ("10-15", "10-15"), "one-form": ("10-16", "10-16"),
       "weeks-first": ("11-10", "11-10")}),
     # 3 finished after the ship sailed. check-first: max(08-10+40=09-19, 09-20) +30 = 10-20, +5 = 10-25.
     ("late", "UK", "08-10", ["08-15", "09-20", "10-30", "11-29", "12-04"], "-", "11-01", False,
@@ -59,8 +59,7 @@ NURSES = [
     # 9 still waits for the interview: no change moves that.
     ("no-interview", "US", "10-20", ["10-25", "-", "-", "-", "-"], "-", "11-01", False,
      {"nothing": ("-", "-"), "check-first": ("-", "-"), "one-form": ("-", "-"), "weeks-first": ("-", "-")}),
-    # 10 silent since 09-01. check-first would have had her ready for sure only on a finished record:
-    # her check is open, so "up to": 06-01+30=07-01 < interview 08-20 -> 08-20, +2, +10 = 09-01.
+    # 10 silent since 09-01. Her check is open, so nothing is sure: "up to": 06-01+30=07-01 < interview 08-20 -> 08-20, +2, +10 = 09-01.
     ("silent", "US", "06-01", ["06-05", "08-20", "-", "-", "-"], "-", "09-01", False,
      {"nothing": ("-", "-"), "check-first": ("-", "09-01"), "one-form": ("-", "-"), "weeks-first": ("-", "-")}),
 ]
