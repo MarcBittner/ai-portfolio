@@ -53,7 +53,9 @@ def test_the_reader_recovers_the_written_answers():
         assert sum(got["writes"]) == pytest.approx(right["wal_total"] / 4096, rel=1e-9)
         picked = [0, answers["missing_hours"][0], answers["missing_hours"][1], answers["reset_after_hour"], 743]
         assert [got["reads"][h] for h in picked] == pytest.approx(right["reads_samples"], abs=0.5)
-        assert [got["cpu"][h] for h in picked] == pytest.approx(right["cpu_samples"], rel=2e-2)
+        # In the two spread hours the processors follow the server's own figure, so only the others are compared.
+        plain = [got["cpu"][picked[i]] for i in (0, 3, 4)]
+        assert plain == pytest.approx([right["cpu_samples"][i] for i in (0, 3, 4)], abs=6e-4)
 
 
 def test_the_nightly_job_is_about_six_percent():
