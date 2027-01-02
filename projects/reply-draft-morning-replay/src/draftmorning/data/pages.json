@@ -3,7 +3,7 @@
   "larkspur": "Larkspur Shoes",
   "copperpot": "Copperpot Kitchen"
  },
- "today": "2026-12-15",
+ "today": "2027-01-05",
  "pages": [
   {
    "shop": "larkspur",
@@ -28,7 +28,7 @@
    "shop": "larkspur",
    "topic": "returns",
    "title": "Returns",
-   "from": "2026-01-01",
+   "from": "2020-01-01",
    "until": "2026-11-30",
    "sentences": [
     "You can send shoes back within 45 days of the day you bought them.",
@@ -47,7 +47,7 @@
    "shop": "larkspur",
    "topic": "refunds",
    "title": "Refunds",
-   "from": "2026-01-01",
+   "from": "2020-01-01",
    "until": null,
    "sentences": [
     "We pay back the price of the item that came back.",
@@ -64,7 +64,7 @@
    "shop": "larkspur",
    "topic": "late",
    "title": "Late parcels",
-   "from": "2026-01-01",
+   "from": "2020-01-01",
    "until": null,
    "sentences": [
     "If a parcel arrives more than 5 days after the promised day, we pay back the shipping fee.",
@@ -80,7 +80,7 @@
    "shop": "larkspur",
    "topic": "damaged",
    "title": "Damaged goods",
-   "from": "2026-01-01",
+   "from": "2020-01-01",
    "until": null,
    "sentences": [
     "Tell us within 14 days of delivery that your shoes arrived damaged.",
@@ -97,7 +97,7 @@
    "shop": "larkspur",
    "topic": "exchanges",
    "title": "Exchanges",
-   "from": "2026-01-01",
+   "from": "2020-01-01",
    "until": null,
    "sentences": [
     "You can swap a size within 30 days of the day you bought the shoes.",
@@ -115,7 +115,7 @@
    "shop": "larkspur",
    "topic": "warranty",
    "title": "Warranty",
-   "from": "2026-01-01",
+   "from": "2020-01-01",
    "until": null,
    "sentences": [
     "Soles and stitching are covered for 180 days from the day you bought them.",
@@ -133,7 +133,7 @@
    "shop": "copperpot",
    "topic": "returns",
    "title": "Returns",
-   "from": "2026-01-01",
+   "from": "2020-01-01",
    "until": null,
    "sentences": [
     "You can send kitchen goods back within 14 days of the day you bought them.",
@@ -152,7 +152,7 @@
    "shop": "copperpot",
    "topic": "refunds",
    "title": "Refunds",
-   "from": "2026-01-01",
+   "from": "2020-01-01",
    "until": null,
    "sentences": [
     "We pay back the price of the item that came back, minus the $8 return label.",
@@ -185,7 +185,7 @@
    "shop": "copperpot",
    "topic": "late",
    "title": "Late parcels",
-   "from": "2026-01-01",
+   "from": "2020-01-01",
    "until": "2026-11-30",
    "sentences": [
     "If a parcel arrives more than 3 days after the promised day, we pay back the shipping fee.",
@@ -201,7 +201,7 @@
    "shop": "copperpot",
    "topic": "damaged",
    "title": "Damaged goods",
-   "from": "2026-01-01",
+   "from": "2020-01-01",
    "until": null,
    "sentences": [
     "Tell us within 7 days of delivery that your item arrived damaged.",
@@ -218,7 +218,7 @@
    "shop": "copperpot",
    "topic": "exchanges",
    "title": "Exchanges",
-   "from": "2026-01-01",
+   "from": "2020-01-01",
    "until": null,
    "sentences": [
     "You can swap for the same item in another colour within 14 days of the day you bought it.",
@@ -236,7 +236,7 @@
    "shop": "copperpot",
    "topic": "warranty",
    "title": "Warranty",
-   "from": "2026-01-01",
+   "from": "2020-01-01",
    "until": null,
    "sentences": [
     "Pots and pans are covered for 730 days and electric appliances for 365 days, from the day you bought them.",

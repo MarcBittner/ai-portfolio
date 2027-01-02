@@ -1,0 +1,3 @@
+{"pages": [{"shop": "larkspur or copperpot", "topic": "returns|refunds|late|damaged|exchanges|warranty", "from": "first day of the page version you used"}],
+ "decisions": [{"order": "order number", "items": ["item names concerned"], "action": "refund|ship_refund|replace|exchange|repair|refuse|ask_picture|info", "amount": 0}],
+ "reply": "the reply to the customer, at most 70 words"}
