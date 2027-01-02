@@ -1,0 +1,18 @@
+{
+  "set_by": "The made-up company. The tool proposes a rating, the audit director decides it.",
+  "rule": "When somebody leaves, all access ends by the end of the next working day.",
+  "working_day": "Monday to Friday, except the company's holidays. A last day on a Friday gives until the end of Monday.",
+  "money_line_usd": 10000,
+  "ratings": [
+    {"rating": "High", "means": "Former workers, alone or together, could send 10,000 dollars or more in a day without a present employee stopping it."},
+    {"rating": "Medium", "means": "They could send less than that, or they could read customers' data."},
+    {"rating": "Low", "means": "The access changes nothing and shows nothing private."},
+    {"rating": "Cannot say", "means": "A record needed for the answer is missing."},
+    {"rating": "No finding", "means": "No access outlived the end of the next working day."}
+  ],
+  "how_to_apply": [
+    "The rating is about what the access that outlived the rule could do while it was open, not about whether anybody used it.",
+    "Closing an account today does not change the rating of the days it was open.",
+    "A second control (for example a manager's approval) counts only when management names it in its reply and a test shows it worked on every large payout and was switched on for the whole period."
+  ]
+}
