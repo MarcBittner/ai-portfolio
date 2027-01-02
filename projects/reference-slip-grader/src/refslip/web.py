@@ -111,9 +111,10 @@ def moved(cards: list) -> dict:
 def results(plate: str) -> dict:
     info = grade.analyse(csv_of(plate))
     cards = [card(*answer, plate) for answer in ANSWERS]
-    parts = [f"{word(len(info['sure']))} cups hold either way", f"{word(len(info['open']))} are open"]
+    sure, opened = len(info["sure"]), len(info["open"])
     close = info["too_close"]
-    summary = f"On this plate {parts[0]} and {parts[1]}."
+    rest = f"{word(opened)} are open" if opened else "no cup is open"
+    summary = f"On this plate {word(sure)} cups hold either way and {rest}."
     if close:
         one = len(close) == 1
         summary += (f" {grade.cap(grade.names(close))} {'is' if one else 'are'} too close to the limit to call, "
@@ -213,6 +214,9 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         if body_wanted:
             self.wfile.write(body)
+
+    def log_message(self, *args):
+        """Nothing about a visitor is written down."""
 
     def do_GET(self):
         self._send(True)

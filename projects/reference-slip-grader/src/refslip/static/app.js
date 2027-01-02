@@ -44,7 +44,7 @@ function draw() {
   }
   shape(svg, "text", { x: 22, y: y(50) + 4, "text-anchor": "end", class: "limit-label" }, "50");
   shape(svg, "line", { class: "limit", x1: 28, x2: width - 6, y1: y(50), y2: y(50) });
-  shape(svg, "text", { x: 34, y: y(50) - 6, class: "limit-label" }, "limit 50");
+  shape(svg, "text", { x: width - 8, y: y(50) - 7, "text-anchor": "end", class: "limit-label" }, "limit 50");
   shape(svg, "text", { x: width - 8, y: height - 6, "text-anchor": "end" }, "reading order, cup 1 to 96 →");
 
   const refs = state.cups.filter((c) => c.kind === "reference");
