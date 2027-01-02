@@ -11,7 +11,7 @@ WEIGHTS = {
     "neighbour": 1, "open": -3, "opening": -3, "hours": -3, "close": -3, "closes": -3, "renew": -2,
     "room": -2, "my": -1,
 }
-LIMIT = 3
+LIMIT = 2
 NO = "I'm sorry, I can't help with that here. A librarian at the desk can."
 OTHERS = r"\b(mum|dad|mother|father|son|daughter|partner|wife|husband|friend|neighbour|flatmate|her|his|their)\b"
 

@@ -41,7 +41,7 @@ def share_range(groups):
     n = sum(len(g) for g in groups)
     x = sum(sum(g) for g in groups)
     share = x / n
-    if x in (0, n):
+    if x in (0, n) or k < 2:
         # No spread to measure, so each situation counts once.
         effective = float(k)
         low, high = wilson(share, k, Z)

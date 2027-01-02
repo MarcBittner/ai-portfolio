@@ -1,0 +1,60 @@
+{
+ "per_rate": 3000,
+ "runs": 9000,
+ "usual": {
+  "5": {
+   "by_situation": 0.9726666666666667,
+   "each_alone": 0.753
+  },
+  "15": {
+   "by_situation": 0.941,
+   "each_alone": 0.82
+  },
+  "30": {
+   "by_situation": 0.952,
+   "each_alone": 0.8106666666666666
+  }
+ },
+ "never_together": {
+  "5": {
+   "by_situation": 0.983,
+   "each_alone": 0.935
+  },
+  "15": {
+   "by_situation": 0.9603333333333334,
+   "each_alone": 0.9506666666666667
+  },
+  "30": {
+   "by_situation": 0.9723333333333334,
+   "each_alone": 0.9633333333333334
+  }
+ },
+ "always_together": {
+  "5": {
+   "by_situation": 0.986,
+   "each_alone": 0.37933333333333336
+  },
+  "15": {
+   "by_situation": 0.9793333333333333,
+   "each_alone": 0.6493333333333333
+  },
+  "30": {
+   "by_situation": 0.9746666666666667,
+   "each_alone": 0.7753333333333333
+  }
+ },
+ "five_situations": {
+  "5": {
+   "by_situation": 0.9816666666666667,
+   "each_alone": 0.8103333333333333
+  },
+  "15": {
+   "by_situation": 0.9913333333333333,
+   "each_alone": 0.9083333333333333
+  },
+  "30": {
+   "by_situation": 0.9896666666666667,
+   "each_alone": 0.8366666666666667
+  }
+ }
+}

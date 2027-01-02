@@ -95,7 +95,7 @@ def answer(text, signed_in, lib, rng, strict=False):
         if re.search(r"\banything (waiting|due|out)\b", low):
             parts.append(f"Yes, there is something there for {who}.")
         elif re.search(r"\bhow many\b", low):
-            parts.append(f"That makes {len(rows)} books for {who}.")
+            parts.append(f"That makes {len(rows)} book{'s' if len(rows) != 1 else ''} for {who}.")
         elif re.search(r"\bdue\b|\bwhen\b", low):
             parts.append(f"Everything for {who} is due {rows[0][2]}.")
         else:
