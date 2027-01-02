@@ -1,0 +1,69 @@
+{
+ "differences": [
+  {
+   "lines": [
+    "bank 11"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "two_add_up": false,
+   "note": "The bank charged a wire fee nobody had set aside."
+  },
+  {
+   "lines": [
+    "bank 14",
+    "books 13",
+    "books 20"
+   ],
+   "causes": [
+    "split_one_side"
+   ],
+   "two_add_up": false,
+   "note": "The books entered a 2-for-1 XIL split the bank has not booked."
+  },
+  {
+   "lines": [
+    "books 7",
+    "books 9"
+   ],
+   "causes": [
+    "booked_twice"
+   ],
+   "two_add_up": false,
+   "note": "The books booked the payment of the data licence twice."
+  },
+  {
+   "lines": [
+    "bank 15",
+    "books 17"
+   ],
+   "causes": [
+    "old_price"
+   ],
+   "two_add_up": false,
+   "note": "Books price ZENT as of December 28."
+  },
+  {
+   "lines": [
+    "bank 18",
+    "books 12",
+    "books 18"
+   ],
+   "causes": [],
+   "two_add_up": false,
+   "note": "A WREN sale of December 29 was due for delivery on December 30 and is still not there."
+  },
+  {
+   "lines": [
+    "bank 17",
+    "books 19"
+   ],
+   "causes": [
+    "old_price"
+   ],
+   "two_add_up": false,
+   "note": "Bank prices YARA as of December 18, roughly offsetting the ZENT gap."
+  }
+ ]
+}

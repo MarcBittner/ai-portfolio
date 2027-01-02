@@ -1,0 +1,21 @@
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,5200000.00,,,Opening balance
+2,2026-12-07,money,,,,-4738.33,PM-25736,,Custody charge November
+3,2026-12-14,trade,MACE,-700,143.00,100100.00,TR-10183,,Securities delivered - Sell MACE
+4,2026-12-14,money,,,,-1952.18,PM-61335,,Administrator invoice November
+5,2026-12-17,dividend,MACE,,,5001.31,DV-56339,,Cash dividend MACE
+6,2026-12-18,money,,,,143000.00,PM-75556,,Incoming transfer - investor subscription
+7,2026-12-22,money,,,,-1738.16,PM-33617,,Outgoing payment
+8,2026-12-22,money,,,,1738.16,PM-33617,,Payment returned
+9,2026-12-23,money,,,,-12500.00,PM-50919,,Wire Dunmore Chambers
+10,2026-12-23,trade,NIMB,200,23.03,-4606.00,TR-19148,,Securities delivered - Buy NIMB
+11,2026-12-28,split,JOLT,4500,,,,,Corporate action JOLT - shares credited
+12,2026-12-29,money,,,,-2437.50,PM-34064,,Charge - safekeeping of positions
+13,2026-12-31,holding,LYRA,5000,51.00,,,2026-12-31,Position LYRA
+14,2026-12-31,holding,IBEX,4000,112.40,,,2026-12-31,Position IBEX
+15,2026-12-31,holding,JOLT,13500,19.95,,,2026-12-31,Position JOLT
+16,2026-12-31,holding,HALO,6000,87.00,,,2026-12-31,Position HALO
+17,2026-12-31,holding,MACE,1300,143.00,,,2026-12-31,Position MACE
+18,2026-12-31,holding,KELP,3000,64.25,,,2026-12-31,Position KELP
+19,2026-12-31,holding,NIMB,7200,22.80,,,2026-12-31,Position NIMB
+20,2026-12-31,closing_cash,,,,5421867.30,,,Closing balance

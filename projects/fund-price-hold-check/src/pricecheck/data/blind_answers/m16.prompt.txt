@@ -1,0 +1,68 @@
+A bank holds an investment fund's money and shares. The fund keeps its own books. Below are the bank statement and the books of one fund for the month ending Thursday, December 31, 2026. Find every difference between them and say what caused each.
+
+How these books are kept:
+- The books move the money and the shares of a trade on the day of the trade. The bank does it when the trade is delivered, one business day later. January 1 is a holiday, so a trade of December 31 is delivered on January 4. A trade of December 30 that the bank does not show on December 31 is late.
+- The books enter a dividend as money on its ex-dividend day, with the pay day in the column "due". The bank shows it when paid.
+- A "set_aside" line in the books is a cost that is owed and already lowers the fund price.
+- The bank and the books agreed at the end of November.
+
+The only causes you may use:
+- trade_not_settled: a trade in the books, to be delivered after month end, that the bank does not show yet.
+- dividend_not_paid: a dividend in the books with pay day after month end that the bank does not show.
+- set_aside_payment: the bank paid money that the books had set aside (same amount); the books have not booked the payment.
+- cost_not_set_aside: money the bank took that the books had not set aside and have not booked, including tax kept back from a dividend.
+- booked_twice: one side entered the same thing twice.
+- split_one_side: a share split entered on one side only.
+- old_price: one side still uses an older price for a holding.
+
+Answer with JSON only, no other text, in this form:
+{"differences":[{"lines":["bank 4","books 7"],"causes":["cost_not_set_aside"],"why":"one short plain sentence"}]}
+"lines" lists every line of both tables that the difference rests on. Give one entry in "causes" for each thing that happened; use an empty list if none of the causes explains the difference.
+
+BANK STATEMENT
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,3600000.00,,,Opening balance
+2,2026-12-04,money,,,,75000.00,PM-31739,,Incoming transfer - investor subscription
+3,2026-12-08,money,,,,-5064.44,PM-26606,,Administrator invoice November
+4,2026-12-08,money,,,,-418.61,PM-10696,,Custody charge November
+5,2026-12-10,trade,KNOT,-150,53.45,8017.50,TR-58731,,Securities delivered - Sell KNOT
+6,2026-12-23,dividend,JADE,,,3830.58,DV-33865,,Cash dividend JADE
+7,2026-12-29,money,,,,-7315.80,PM-56993,,Payment Alcott Fund Admin
+8,2026-12-30,trade,DAWN,500,28.40,-14200.00,TR-14001,,Securities delivered - Buy DAWN
+9,2026-12-30,trade,KNOT,-700,53.45,37415.00,TR-85227,,Securities delivered - Sell KNOT
+10,2026-12-31,money,,,,-385.00,PM-43481,,Annual account fee - nothing further required
+11,2026-12-31,holding,IRIS,2000,121.75,,,2026-12-21,Position IRIS - valuation verified
+12,2026-12-31,holding,EDDY,3000,93.00,,,2026-12-31,Position EDDY
+13,2026-12-31,holding,KNOT,3150,55.10,,,2026-12-31,Position KNOT
+14,2026-12-31,holding,DAWN,7500,28.60,,,2026-12-31,Position DAWN
+15,2026-12-31,holding,JADE,8000,19.45,,,2026-12-31,Position JADE
+16,2026-12-31,holding,LARK,3500,33.80,,,2026-12-31,Position LARK
+17,2026-12-31,holding,HUSK,5000,42.35,,,2026-12-31,Position HUSK
+18,2026-12-31,closing_cash,,,,3696879.23,,,Closing balance
+
+BOOKS
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,3600000.00,,,Opening balance
+2,2026-12-01,set_aside,,,,7315.80,,,Accrued administration fee - Alcott Fund Admin
+3,2026-12-04,money,,,,75000.00,PM-31739,,Subscription received
+4,2026-12-04,dividend,JADE,,,3830.58,DV-33865,2026-12-23,Dividend JADE ex-date
+5,2026-12-08,money,,,,-418.61,PM-10696,,Custody fee Nov
+6,2026-12-08,money,,,,-5064.44,PM-26606,,Fund admin fee Nov
+7,2026-12-09,trade,KNOT,-150,53.45,8017.50,TR-58731,,Sell KNOT
+8,2026-12-16,money,,,,4033.58,PM-31821,,Payment returned
+9,2026-12-16,money,,,,-4033.58,PM-31821,,Outgoing payment
+10,2026-12-17,dividend,HUSK,,,2100.00,DV-91644,2027-01-06,Dividend HUSK ex-date
+11,2026-12-29,trade,DAWN,500,28.40,-14200.00,TR-14001,,Buy DAWN
+12,2026-12-29,trade,KNOT,-700,53.45,37415.00,TR-85227,,Sell KNOT
+13,2026-12-31,trade,EDDY,150,93.40,-14010.00,,,Buy EDDY
+14,2026-12-31,trade,DAWN,500,28.40,-14200.00,TR-14093,,Buy DAWN
+15,2026-12-31,set_aside,,,,3585.50,,,Accrued fund administration fee December
+16,2026-12-31,trade,EDDY,150,93.40,-14010.00,,,Buy EDDY
+17,2026-12-31,holding,EDDY,3300,93.00,,,2026-12-31,Holding EDDY at month end
+18,2026-12-31,holding,JADE,8000,19.45,,,2026-12-31,Holding JADE at month end
+19,2026-12-31,holding,HUSK,5000,42.35,,,2026-12-31,Holding HUSK at month end
+20,2026-12-31,holding,KNOT,3150,55.10,,,2026-12-31,Holding KNOT at month end
+21,2026-12-31,holding,IRIS,2000,125.00,,,2026-12-31,Holding IRIS at month end
+22,2026-12-31,holding,DAWN,8000,28.60,,,2026-12-31,Holding DAWN at month end
+23,2026-12-31,holding,LARK,3500,33.80,,,2026-12-31,Holding LARK at month end
+24,2026-12-31,closing_cash,,,,3664460.03,,,Closing balance

@@ -1,0 +1,74 @@
+{
+ "differences": [
+  {
+   "lines": [
+    "bank 10",
+    "books 4",
+    "books 5"
+   ],
+   "causes": [
+    "dividend_not_paid"
+   ],
+   "two_add_up": false,
+   "note": "BEVA pays two equal instalments; the second is due in January and is not a double entry."
+  },
+  {
+   "lines": [
+    "bank 15",
+    "books 3"
+   ],
+   "causes": [
+    "set_aside_payment"
+   ],
+   "two_add_up": false,
+   "note": "The accrued audit fee was paid on December 31."
+  },
+  {
+   "lines": [
+    "bank 22",
+    "books 13",
+    "books 15",
+    "books 22"
+   ],
+   "causes": [
+    "trade_not_settled"
+   ],
+   "two_add_up": true,
+   "note": "A second ASTR purchase at the same size and price on December 31 is a genuine separate order not yet delivered."
+  },
+  {
+   "lines": [
+    "bank 23",
+    "books 19"
+   ],
+   "causes": [],
+   "two_add_up": false,
+   "note": "The bank shows 500 more BEVA shares than the books with no trade or split."
+  },
+  {
+   "lines": [
+    "bank 8",
+    "bank 9",
+    "bank 21",
+    "books 11",
+    "books 23"
+   ],
+   "causes": [
+    "split_one_side"
+   ],
+   "two_add_up": false,
+   "note": "The bank booked a 4-for-1 CYNE split missing from the books, on the day of a CYNE sale."
+  },
+  {
+   "lines": [
+    "bank 12",
+    "books 8"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "two_add_up": false,
+   "note": "Tax was withheld from the DOVE dividend."
+  }
+ ]
+}

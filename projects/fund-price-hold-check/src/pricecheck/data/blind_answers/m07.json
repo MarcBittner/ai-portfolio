@@ -1,0 +1,71 @@
+{
+ "differences": [
+  {
+   "lines": [
+    "bank 3",
+    "bank 5"
+   ],
+   "causes": [],
+   "why": "The bank shows a payment of 5650.29 and its return, neither of which is in the books; they net to zero and none of the listed causes applies."
+  },
+  {
+   "lines": [
+    "bank 8",
+    "bank 21",
+    "books 23"
+   ],
+   "causes": [
+    "split_one_side"
+   ],
+   "why": "The bank credited 6600 CYNE shares from a split that the books never entered, so the books hold 1200 against the bank's 7800."
+  },
+  {
+   "lines": [
+    "bank 12",
+    "books 8"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "why": "The bank paid 2210.00 of the 2600.00 DOVE dividend, and the 390.00 shortfall (15%) appears to be tax kept back that the books have not booked."
+  },
+  {
+   "lines": [
+    "bank 15",
+    "books 3"
+   ],
+   "causes": [
+    "set_aside_payment"
+   ],
+   "why": "The bank paid the accrued 24000.00 Marlowe Assurance audit fee, but the books have not booked the payment."
+  },
+  {
+   "lines": [
+    "books 4"
+   ],
+   "causes": [
+    "dividend_not_paid"
+   ],
+   "why": "The second BEVA instalment of 3000.00 is not due until January 18, 2027, so the bank has not paid it yet."
+  },
+  {
+   "lines": [
+    "books 15",
+    "books 22",
+    "bank 22"
+   ],
+   "causes": [
+    "trade_not_settled"
+   ],
+   "why": "The December 31 purchase of 1000 ASTR is not delivered until January 4, so the books show 1000 more shares and 31800.00 less cash than the bank."
+  },
+  {
+   "lines": [
+    "bank 23",
+    "books 19"
+   ],
+   "causes": [],
+   "why": "The bank holds 4500 BEVA and the books 4000, and no trade, split or other entry explains the 500-share gap."
+  }
+ ]
+}

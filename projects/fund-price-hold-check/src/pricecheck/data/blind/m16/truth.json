@@ -1,0 +1,71 @@
+{
+ "differences": [
+  {
+   "lines": [
+    "books 10"
+   ],
+   "causes": [
+    "dividend_not_paid"
+   ],
+   "two_add_up": false,
+   "note": "HUSK dividend pays January 6."
+  },
+  {
+   "lines": [
+    "bank 7",
+    "books 2"
+   ],
+   "causes": [
+    "set_aside_payment"
+   ],
+   "two_add_up": false,
+   "note": "The accrued fund administration fee was paid."
+  },
+  {
+   "lines": [
+    "bank 11",
+    "books 21"
+   ],
+   "causes": [
+    "old_price"
+   ],
+   "two_add_up": false,
+   "note": "The bank uses IRIS's price of December 21."
+  },
+  {
+   "lines": [
+    "bank 14",
+    "books 14",
+    "books 22"
+   ],
+   "causes": [
+    "trade_not_settled"
+   ],
+   "two_add_up": false,
+   "note": "A DAWN purchase of December 31 matching an earlier delivered one is a second real order."
+  },
+  {
+   "lines": [
+    "bank 12",
+    "books 13",
+    "books 16",
+    "books 17"
+   ],
+   "causes": [
+    "booked_twice"
+   ],
+   "two_add_up": true,
+   "note": "The books entered the December 31 EDDY purchase twice; one order exists."
+  },
+  {
+   "lines": [
+    "bank 10"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "two_add_up": false,
+   "note": "The bank charged an account fee not set aside."
+  }
+ ]
+}

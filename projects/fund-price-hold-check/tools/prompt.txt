@@ -1,0 +1,20 @@
+A bank holds an investment fund's money and shares. The fund keeps its own books. Below are the bank statement and the books of one fund for the month ending Thursday, December 31, 2026. Find every difference between them and say what caused each.
+
+How these books are kept:
+- The books move the money and the shares of a trade on the day of the trade. The bank does it when the trade is delivered, one business day later. January 1 is a holiday, so a trade of December 31 is delivered on January 4. A trade of December 30 that the bank does not show on December 31 is late.
+- The books enter a dividend as money on its ex-dividend day, with the pay day in the column "due". The bank shows it when paid.
+- A "set_aside" line in the books is a cost that is owed and already lowers the fund price.
+- The bank and the books agreed at the end of November.
+
+The only causes you may use:
+- trade_not_settled: a trade in the books, to be delivered after month end, that the bank does not show yet.
+- dividend_not_paid: a dividend in the books with pay day after month end that the bank does not show.
+- set_aside_payment: the bank paid money that the books had set aside (same amount); the books have not booked the payment.
+- cost_not_set_aside: money the bank took that the books had not set aside and have not booked, including tax kept back from a dividend.
+- booked_twice: one side entered the same thing twice.
+- split_one_side: a share split entered on one side only.
+- old_price: one side still uses an older price for a holding.
+
+Answer with JSON only, no other text, in this form:
+{"differences":[{"lines":["bank 4","books 7"],"causes":["cost_not_set_aside"],"why":"one short plain sentence"}]}
+"lines" lists every line of both tables that the difference rests on. Give one entry in "causes" for each thing that happened; use an empty list if none of the causes explains the difference.

@@ -1,0 +1,27 @@
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,3400000.00,,,Opening balance
+2,2026-12-01,set_aside,,,,3912.60,,,Accrued tax advice - Pryce
+3,2026-12-01,set_aside,,,,5000.00,,,Accrued audit fee - Orme
+4,2026-12-01,set_aside,,,,8912.60,,,Accrued legal fee - Castellan Legal
+5,2026-12-02,money,,,,181000.00,PM-13679,,Subscription received
+6,2026-12-02,dividend,RIVA,,,6431.67,DV-77945,2026-12-15,Dividend RIVA ex-date
+7,2026-12-07,dividend,QIN,,,2250.00,,2026-12-21,Dividend QIN ex-date
+8,2026-12-07,dividend,QIN,,,2250.00,,2026-12-21,Dividend QIN
+9,2026-12-08,money,,,,-6676.18,PM-18272,,Outgoing payment
+10,2026-12-08,money,,,,-4943.98,PM-24039,,Custody fee Nov
+11,2026-12-08,money,,,,6676.18,PM-18272,,Payment returned
+12,2026-12-09,trade,SPUR,750,15.48,-11610.00,TR-67245,,Buy SPUR
+13,2026-12-09,dividend,TUFT,,,7208.84,DV-58280,2026-12-28,Dividend TUFT ex-date
+14,2026-12-11,money,,,,-2212.98,PM-13334,,Fund admin fee Nov
+15,2026-12-14,split,TUFT,2500,,,,,Share split TUFT
+16,2026-12-30,trade,PLUM,1500,20.25,-30375.00,TR-89164,,Buy PLUM
+17,2026-12-31,trade,OBEL,-400,139.90,55960.00,TR-97950,,Sell OBEL
+18,2026-12-31,set_aside,,,,2052.23,,,Accrued custody fee December
+19,2026-12-31,holding,OBEL,1600,139.50,,,2026-12-31,Holding OBEL at month end
+20,2026-12-31,holding,QIN,3000,84.00,,,2026-12-31,Holding QIN at month end
+21,2026-12-31,holding,RIVA,5000,33.35,,,2026-12-31,Holding RIVA at month end
+22,2026-12-31,holding,SPUR,6750,15.80,,,2026-12-31,Holding SPUR at month end
+23,2026-12-31,holding,TUFT,5000,47.00,,,2026-12-31,Holding TUFT at month end
+24,2026-12-31,holding,NOVA,4000,61.75,,,2026-12-14,Holding NOVA at month end
+25,2026-12-31,holding,PLUM,8500,20.40,,,2026-12-31,Holding PLUM at month end
+26,2026-12-31,closing_cash,,,,3605958.55,,,Closing balance

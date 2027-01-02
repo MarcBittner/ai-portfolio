@@ -1,0 +1,66 @@
+{
+ "differences": [
+  {
+   "lines": [
+    "bank 13",
+    "books 13"
+   ],
+   "causes": [
+    "old_price"
+   ],
+   "two_add_up": false,
+   "note": "Books still price BRIN at December 24."
+  },
+  {
+   "lines": [
+    "bank 16",
+    "books 11",
+    "books 16"
+   ],
+   "causes": [
+    "trade_not_settled"
+   ],
+   "two_add_up": false,
+   "note": "A purchase of ORVA on December 31 is delivered January 4."
+  },
+  {
+   "lines": [
+    "bank 6",
+    "books 3"
+   ],
+   "causes": [
+    "set_aside_payment"
+   ],
+   "two_add_up": false,
+   "note": "The wire is the accrued audit fee being paid."
+  },
+  {
+   "lines": [
+    "bank 7"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "two_add_up": true,
+   "note": "The bank took a separate legal bill equal by chance to the accrued legal set-aside, which is for another firm and still owed."
+  },
+  {
+   "lines": [
+    "books 8"
+   ],
+   "causes": [
+    "dividend_not_paid"
+   ],
+   "two_add_up": false,
+   "note": "KLPT dividend pays in January."
+  },
+  {
+   "lines": [
+    "bank 10"
+   ],
+   "causes": [],
+   "two_add_up": false,
+   "note": "Money arrived at the bank that the books do not know."
+  }
+ ]
+}

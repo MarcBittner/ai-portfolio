@@ -1,0 +1,19 @@
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,2750000.00,,,Opening balance
+2,2026-12-07,money,,,,-5422.56,PM-16621,,Data vendor direct debit
+3,2026-12-09,trade,JUNA,-100,69.31,6931.00,TR-26744,,Securities delivered - Sell JUNA
+4,2026-12-09,trade,FROS,150,40.30,-6045.00,TR-19004,,Securities delivered - Buy FROS
+5,2026-12-11,money,,,,161000.00,PM-13900,,Incoming transfer - investor subscription
+6,2026-12-16,trade,ULM,300,53.70,-16110.00,TR-40771,,Securities delivered - Buy ULM
+7,2026-12-16,trade,ULM,300,53.70,-16110.00,TR-40771,,Securities delivered - Buy ULM
+8,2026-12-23,dividend,FROS,,,4076.32,DV-14066,,Cash dividend FROS
+9,2026-12-23,money,,,,-1920.00,PM-90383,,Service charge - portfolio transfer
+10,2026-12-30,money,,,,-4387.50,PM-97706,,Direct debit Lumen Fund Services
+11,2026-12-31,holding,FROS,4150,39.90,,,2026-12-31,Position FROS
+12,2026-12-31,holding,KIVO,1500,210.00,,,2026-12-31,Position KIVO
+13,2026-12-31,holding,PAXA,3200,63.80,,,2026-12-31,Position PAXA
+14,2026-12-31,holding,HEMM,7000,18.40,,,2026-12-31,Position HEMM
+15,2026-12-31,holding,ULM,2600,54.00,,,2026-12-31,Position ULM
+16,2026-12-31,holding,JUNA,2500,72.20,,,2026-12-31,Position JUNA
+17,2026-12-31,holding,DREL,6000,27.35,,,2026-12-31,Position DREL
+18,2026-12-31,closing_cash,,,,2872012.26,,,Closing balance

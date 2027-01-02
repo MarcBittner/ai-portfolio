@@ -1,0 +1,20 @@
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,4200000.00,,,Opening balance
+2,2026-12-08,money,,,,-4655.19,PM-50188,,Outgoing payment
+3,2026-12-08,money,,,,4655.19,PM-50188,,Payment returned
+4,2026-12-10,money,,,,-1189.39,PM-81177,,Transfer agent invoice
+5,2026-12-11,trade,MIRA,-850,54.18,46053.00,TR-90155,,Securities delivered - Sell MIRA
+6,2026-12-18,money,,,,-18500.00,PM-35956,,Wire out - Quillon and Partners inv 2291
+7,2026-12-22,money,,,,-7400.00,PM-21963,,Wire out - Harbin Reyes LLP side letter review
+8,2026-12-22,money,,,,120000.00,PM-21700,,Incoming transfer - investor subscription
+9,2026-12-23,dividend,MIRA,,,8103.38,DV-26984,,Cash dividend MIRA
+10,2026-12-29,money,,,,3125.40,PM-59454,,Incoming payment ref unknown - credit advised correct
+11,2026-12-31,trade,TOLV,700,23.22,-16254.00,TR-89664,,Securities delivered - Buy TOLV
+12,2026-12-31,holding,DUSK,2500,64.00,,,2026-12-31,Position DUSK
+13,2026-12-31,holding,BRIN,12000,17.35,,,2026-12-31,Position BRIN
+14,2026-12-31,holding,TOLV,6700,23.45,,,2026-12-31,Position TOLV
+15,2026-12-31,holding,MIRA,3150,52.10,,,2026-12-31,Position MIRA
+16,2026-12-31,holding,ORVA,9000,41.20,,,2026-12-31,Position ORVA
+17,2026-12-31,holding,FENN,5000,29.80,,,2026-12-31,Position FENN
+18,2026-12-31,holding,KLPT,3000,118.50,,,2026-12-31,Position KLPT
+19,2026-12-31,closing_cash,,,,4333938.39,,,Closing balance

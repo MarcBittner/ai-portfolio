@@ -1,0 +1,21 @@
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,3400000.00,,,Opening balance
+2,2026-12-02,money,,,,181000.00,PM-13679,,Incoming transfer - investor subscription
+3,2026-12-08,money,,,,-4943.98,PM-24039,,Custody charge November
+4,2026-12-10,trade,SPUR,750,15.48,-11610.00,TR-67245,,Securities delivered - Buy SPUR
+5,2026-12-11,money,,,,-2212.98,PM-13334,,Administrator invoice November
+6,2026-12-14,split,TUFT,2500,,,,,Corporate action TUFT - shares credited
+7,2026-12-15,dividend,RIVA,,,6431.67,DV-77945,,Cash dividend RIVA
+8,2026-12-15,split,NOVA,4000,,,,,Corporate action NOVA - shares credited
+9,2026-12-18,money,,,,-1480.00,PM-80034,,Direct debit Meridia Analytics
+10,2026-12-21,dividend,QIN,,,2250.00,DV-70441,,Cash dividend QIN
+11,2026-12-28,dividend,TUFT,,,7208.84,DV-58280,,Cash dividend TUFT
+12,2026-12-29,money,,,,-8912.60,PM-42372,,Wire Castellan Legal
+13,2026-12-31,holding,PLUM,7000,20.40,,,2026-12-31,Position PLUM
+14,2026-12-31,holding,RIVA,5000,33.35,,,2026-12-31,Position RIVA
+15,2026-12-31,holding,OBEL,2000,139.50,,,2026-12-31,Position OBEL
+16,2026-12-31,holding,NOVA,8000,30.95,,,2026-12-31,Position NOVA
+17,2026-12-31,holding,SPUR,6750,15.80,,,2026-12-31,Position SPUR
+18,2026-12-31,holding,TUFT,5000,47.00,,,2026-12-31,Position TUFT
+19,2026-12-31,holding,QIN,3000,84.00,,,2026-12-31,Position QIN
+20,2026-12-31,closing_cash,,,,3567730.95,,,Closing balance

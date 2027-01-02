@@ -1,0 +1,69 @@
+{
+ "differences": [
+  {
+   "lines": [
+    "bank 11",
+    "bank 15",
+    "books 19"
+   ],
+   "causes": [
+    "split_one_side"
+   ],
+   "two_add_up": false,
+   "note": "The bank shows JOLT's 3-for-2 split; the books do not."
+  },
+  {
+   "lines": [
+    "bank 14",
+    "books 13",
+    "books 18"
+   ],
+   "causes": [
+    "trade_not_settled"
+   ],
+   "two_add_up": false,
+   "note": "The IBEX purchase of December 31 is delivered January 4."
+  },
+  {
+   "lines": [
+    "bank 12"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "two_add_up": false,
+   "note": "The bank charged a fee equal to the KELP dividend still to come."
+  },
+  {
+   "lines": [
+    "bank 16",
+    "books 11",
+    "books 20"
+   ],
+   "causes": [],
+   "two_add_up": false,
+   "note": "The HALO purchase of December 30 is late; it looks like a month-end trade but was due on December 31."
+  },
+  {
+   "lines": [
+    "books 8",
+    "books 9"
+   ],
+   "causes": [
+    "booked_twice"
+   ],
+   "two_add_up": false,
+   "note": "The books entered the legal bill payment twice; there was one invoice."
+  },
+  {
+   "lines": [
+    "books 10"
+   ],
+   "causes": [
+    "dividend_not_paid"
+   ],
+   "two_add_up": false,
+   "note": "KELP dividend pays January 11."
+  }
+ ]
+}

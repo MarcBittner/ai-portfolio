@@ -1,0 +1,68 @@
+{
+ "differences": [
+  {
+   "lines": [
+    "bank 7"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "two_add_up": false,
+   "note": "A bank fee of exactly the same size as the unknown credit, so the cash effects cancel."
+  },
+  {
+   "lines": [
+    "bank 12",
+    "books 12",
+    "books 14"
+   ],
+   "causes": [
+    "split_one_side"
+   ],
+   "two_add_up": false,
+   "note": "The books entered a 3-for-1 CALD split that the bank has not booked."
+  },
+  {
+   "lines": [
+    "bank 15",
+    "books 13",
+    "books 19"
+   ],
+   "causes": [
+    "trade_not_settled"
+   ],
+   "two_add_up": false,
+   "note": "EVRY sale of December 31 settles January 4."
+  },
+  {
+   "lines": [
+    "books 7",
+    "books 8"
+   ],
+   "causes": [
+    "booked_twice"
+   ],
+   "two_add_up": false,
+   "note": "The books recorded one December transfer agent bill twice; the bank paid it once."
+  },
+  {
+   "lines": [
+    "bank 8"
+   ],
+   "causes": [],
+   "two_add_up": false,
+   "note": "An unexplained credit equal to an unrelated bill: a receipt the books do not know."
+  },
+  {
+   "lines": [
+    "bank 10",
+    "books 2"
+   ],
+   "causes": [
+    "set_aside_payment"
+   ],
+   "two_add_up": false,
+   "note": "The wire pays the accrued interim audit fee."
+  }
+ ]
+}

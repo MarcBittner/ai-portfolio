@@ -1,0 +1,22 @@
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,5200000.00,,,Opening balance
+2,2026-12-07,dividend,MACE,,,5001.31,DV-56339,2026-12-17,Dividend MACE ex-date
+3,2026-12-07,money,,,,-4738.33,PM-25736,,Custody fee Nov
+4,2026-12-11,trade,MACE,-700,143.00,100100.00,TR-10183,,Sell MACE
+5,2026-12-14,money,,,,-1952.18,PM-61335,,Fund admin fee Nov
+6,2026-12-18,money,,,,143000.00,PM-75556,,Subscription received
+7,2026-12-22,trade,NIMB,200,23.03,-4606.00,TR-19148,,Buy NIMB
+8,2026-12-23,money,,,,-12500.00,PM-50919,,Legal invoice Dunmore
+9,2026-12-23,money,,,,-12500.00,PM-50919,,Legal invoice Dunmore
+10,2026-12-24,dividend,KELP,,,2437.50,DV-84451,2027-01-11,Dividend KELP ex-date
+11,2026-12-30,trade,HALO,800,86.40,-69120.00,TR-74470,,Buy HALO
+12,2026-12-31,set_aside,,,,4590.21,,,Accrued custody fee December
+13,2026-12-31,trade,IBEX,600,112.90,-67740.00,TR-43436,,Buy IBEX
+14,2026-12-31,holding,NIMB,7200,22.80,,,2026-12-31,Holding NIMB at month end
+15,2026-12-31,holding,KELP,3000,64.25,,,2026-12-31,Holding KELP at month end
+16,2026-12-31,holding,MACE,1300,143.00,,,2026-12-31,Holding MACE at month end
+17,2026-12-31,holding,LYRA,5000,51.00,,,2026-12-31,Holding LYRA at month end
+18,2026-12-31,holding,IBEX,4600,112.40,,,2026-12-31,Holding IBEX at month end
+19,2026-12-31,holding,JOLT,9000,19.95,,,2026-12-31,Holding JOLT at month end
+20,2026-12-31,holding,HALO,6800,87.00,,,2026-12-31,Holding HALO at month end
+21,2026-12-31,closing_cash,,,,5277382.30,,,Closing balance

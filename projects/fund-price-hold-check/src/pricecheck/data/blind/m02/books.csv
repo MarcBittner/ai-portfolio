@@ -1,0 +1,22 @@
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,3100000.00,,,Opening balance
+2,2026-12-07,dividend,GLIM,,,4200.00,DV-78281,2026-12-17,Dividend GLIM ex-date
+3,2026-12-09,dividend,HOLT,,,6826.58,DV-82912,2026-12-15,Dividend HOLT ex-date
+4,2026-12-09,money,,,,-5288.76,PM-95545,,Fund admin fee Nov
+5,2026-12-11,money,,,,40000.00,PM-78745,,Subscription received
+6,2026-12-14,split,NUVO,5000,,,,,Share split NUVO
+7,2026-12-23,trade,HOLT,-500,32.44,16220.00,TR-92062,,Sell HOLT
+8,2026-12-29,dividend,HOLT,,,4200.00,DV-88079,2027-01-08,Dividend HOLT ex-date
+9,2026-12-30,trade,VEXA,-250,141.10,35275.00,,,Sell VEXA
+10,2026-12-31,trade,SALT,400,75.60,-30240.00,,,Buy SALT
+11,2026-12-31,trade,SALT,400,75.60,-30240.00,,,Buy SALT
+12,2026-12-31,trade,VEXA,-250,141.10,35275.00,,,Sell VEXA
+13,2026-12-31,set_aside,,,,6115.39,,,Accrued custody fee December
+14,2026-12-31,holding,HOLT,6000,33.10,,,2026-12-31,Holding HOLT at month end
+15,2026-12-31,holding,PRN,8000,12.60,,,2026-12-31,Holding PRN at month end
+16,2026-12-31,holding,GLIM,3500,48.75,,,2026-12-31,Holding GLIM at month end
+17,2026-12-31,holding,ARBE,3000,57.40,,,2026-12-31,Holding ARBE at month end
+18,2026-12-31,holding,NUVO,10000,21.15,,,2026-12-31,Holding NUVO at month end
+19,2026-12-31,holding,VEXA,1500,142.00,,,2026-12-31,Holding VEXA at month end
+20,2026-12-31,holding,SALT,4800,75.25,,,2026-12-31,Holding SALT at month end
+21,2026-12-31,closing_cash,,,,3176227.82,,,Closing balance

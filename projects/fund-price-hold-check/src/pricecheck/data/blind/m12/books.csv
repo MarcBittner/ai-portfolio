@@ -1,0 +1,23 @@
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,1600000.00,,,Opening balance
+2,2026-12-01,set_aside,,,,5000.00,,,Accrued tax return preparation - Birchall
+3,2026-12-02,trade,ECHO,750,12.14,-9105.00,TR-69424,,Buy ECHO
+4,2026-12-04,money,,,,143000.00,PM-93607,,Subscription received
+5,2026-12-04,dividend,FERN,,,5975.35,DV-57261,2026-12-23,Dividend FERN ex-date
+6,2026-12-04,dividend,CUSP,,,1400.00,DV-30769,2026-12-15,Dividend CUSP ex-date
+7,2026-12-11,money,,,,-4481.29,PM-83430,,Fund admin fee Nov
+8,2026-12-23,dividend,DELL,,,1125.00,DV-28981,2027-01-29,Dividend DELL ex-date
+9,2026-12-29,trade,FERN,750,28.46,-21345.00,TR-94536,,Buy FERN
+10,2026-12-30,trade,ACRE,2000,4.25,-8500.00,TR-54364,,Buy ACRE
+11,2026-12-30,split,ACRE,10000,,,,,Share split ACRE
+12,2026-12-31,trade,BIRK,-500,19.30,9650.00,,,Sell BIRK
+13,2026-12-31,set_aside,,,,4498.36,,,Accrued fund administration fee December
+14,2026-12-31,trade,BIRK,-500,19.30,9650.00,,,Sell BIRK
+15,2026-12-31,holding,FERN,3750,28.75,,,2026-12-31,Holding FERN at month end
+16,2026-12-31,holding,DELL,2500,67.50,,,2026-12-31,Holding DELL at month end
+17,2026-12-31,holding,ACRE,22000,4.22,,,2026-12-31,Holding ACRE at month end
+18,2026-12-31,holding,CUSP,4000,33.00,,,2026-12-31,Holding CUSP at month end
+19,2026-12-31,holding,BIRK,5000,19.20,,,2026-12-31,Holding BIRK at month end
+20,2026-12-31,holding,GUST,5000,16.40,,,2026-12-31,Holding GUST at month end
+21,2026-12-31,holding,ECHO,9750,11.90,,,2026-12-31,Holding ECHO at month end
+22,2026-12-31,closing_cash,,,,1727369.06,,,Closing balance

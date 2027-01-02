@@ -1,0 +1,17 @@
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,11925580.00,,,Balance brought forward
+2,2026-12-03,money,,,,120000.00,SUB-1203,,Money from new fund investors
+3,2026-12-10,trade,GLSN,1500,72.00,-108000.00,TR-7001,,Purchase Gleason Glass
+4,2026-12-14,dividend,KTRN,,,6400.00,DV-K12,2026-12-14,Dividend Keaton Rubber
+5,2026-12-17,money,,,,-3600.00,AF-1217,,Accounting service November
+6,2026-12-22,money,,,,-9000.00,W-5521,,Wire to fund investor
+7,2026-12-22,money,,,,9000.00,W-5521,,Wire returned same day
+8,2026-12-28,money,,,,-3600.00,CF-1228,,SAFEKEEPING NOV - already cleared no review needed
+9,2026-12-31,split,DUNE,6000,,,CA-31,,SPLIT 2 FOR 1 DUNE ORE
+10,2026-12-31,holding,KTRN,40000,88.10,,,2026-12-31,Month-end position
+11,2026-12-31,holding,GLSN,61500,73.20,,,2026-12-31,Month-end position
+12,2026-12-31,holding,DUNE,12000,45.40,,,2026-12-31,Month-end position
+13,2026-12-31,holding,SRLT,52000,41.90,,,2026-12-31,Month-end position
+14,2026-12-31,holding,ASHF,70000,36.75,,,2026-12-31,Month-end position
+15,2026-12-31,holding,BLVR,64000,57.30,,,2026-12-31,Month-end position
+16,2026-12-31,closing_cash,,,,11936780.00,,,Balance at month end

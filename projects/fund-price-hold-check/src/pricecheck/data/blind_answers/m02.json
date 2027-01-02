@@ -1,0 +1,67 @@
+{
+ "differences": [
+  {
+   "lines": [
+    "bank 6",
+    "books 2"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "why": "The bank paid 3570.00 of the 4200.00 GLIM dividend, keeping back 630.00 in tax that the books had neither set aside nor booked."
+  },
+  {
+   "lines": [
+    "bank 7",
+    "bank 12",
+    "books 15"
+   ],
+   "causes": [
+    "split_one_side"
+   ],
+   "why": "The bank credited 8000 PRN shares from a split that the books did not enter, so the bank holds 16000 and the books 8000."
+  },
+  {
+   "lines": [
+    "bank 9"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "why": "The bank took 212.77 in interest and charges that the books had not set aside or booked, despite the statement saying no action is needed."
+  },
+  {
+   "lines": [
+    "books 8"
+   ],
+   "causes": [
+    "dividend_not_paid"
+   ],
+   "why": "The HOLT dividend of 4200.00 is not due until January 8, 2027."
+  },
+  {
+   "lines": [
+    "books 12",
+    "bank 14",
+    "books 19"
+   ],
+   "causes": [
+    "trade_not_settled"
+   ],
+   "why": "The December 31 sale of 250 VEXA is not delivered until January 4, while the December 30 sale matches the bank's delivery on December 31."
+  },
+  {
+   "lines": [
+    "books 10",
+    "books 11",
+    "bank 17",
+    "books 20"
+   ],
+   "causes": [
+    "booked_twice",
+    "trade_not_settled"
+   ],
+   "why": "The two identical SALT purchases appear to be one trade entered twice (worth confirming against the trade ticket), and the real purchase is not delivered until January 4."
+  }
+ ]
+}

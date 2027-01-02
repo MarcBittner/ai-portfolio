@@ -1,0 +1,76 @@
+{
+ "differences": [
+  {
+   "lines": [
+    "bank 3",
+    "bank 14",
+    "books 4",
+    "books 5",
+    "books 17"
+   ],
+   "causes": [
+    "booked_twice"
+   ],
+   "why": "The books entered the Vulcan Tool purchase TR-4415 twice, so they show 500 extra shares and 30,500.00 less money."
+  },
+  {
+   "lines": [
+    "bank 9",
+    "books 10"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "why": "The bank paid the Kestrel Lines dividend 2,700.00 short because tax was kept back, and the books have not booked it."
+  },
+  {
+   "lines": [
+    "books 11"
+   ],
+   "causes": [
+    "dividend_not_paid"
+   ],
+   "why": "The Marlow Rail dividend of 19,600.00 is in the books but is not due until January 8, 2027."
+  },
+  {
+   "lines": [
+    "bank 12",
+    "books 12",
+    "books 15"
+   ],
+   "causes": [
+    "trade_not_settled"
+   ],
+   "why": "The December 31 purchase of 3,000 Palmer Lake Water shares for 162,300.00 will not be delivered until January 4."
+  },
+  {
+   "lines": [
+    "bank 10",
+    "books 13"
+   ],
+   "causes": [
+    "set_aside_payment"
+   ],
+   "why": "The bank paid the 42,500.00 set aside for the audit fee, and the books have not booked the payment."
+  },
+  {
+   "lines": [
+    "bank 11"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "why": "The bank took a 1,275.50 safekeeping charge that the books had neither set aside nor booked."
+  },
+  {
+   "lines": [
+    "bank 17",
+    "books 20"
+   ],
+   "causes": [
+    "old_price"
+   ],
+   "why": "The books still price BRCH at the December 30 price of 88.40, while the bank uses the December 31 price of 88.10."
+  }
+ ]
+}

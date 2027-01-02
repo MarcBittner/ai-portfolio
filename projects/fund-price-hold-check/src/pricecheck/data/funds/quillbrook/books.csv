@@ -1,0 +1,20 @@
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,11925580.00,,,Balance brought forward
+2,2026-12-03,money,,,,120000.00,SUB-1203,,Money from new fund investors
+3,2026-12-09,trade,GLSN,1500,72.00,-108000.00,TR-7001,,Purchase Gleason Glass
+4,2026-12-14,dividend,KTRN,,,6400.00,DV-K12,2026-12-14,Dividend Keaton Rubber
+5,2026-12-17,money,,,,-3600.00,AF-1217,,Accounting service November
+6,2026-12-17,money,,,,-3600.00,AF-1217,,Accounting service November
+7,2026-12-30,dividend,BLVR,,,6400.00,DV-B30,2027-01-12,Dividend Beaver Dam Power ex-day
+8,2026-12-30,trade,SRLT,800,41.50,-33200.00,TR-7044,,Purchase Sorrel Textile
+9,2026-12-31,trade,DUNE,1000,45.10,-45100.00,TR-7050,,Purchase Dune Ore
+10,2026-12-31,trade,ASHF,600,33.00,-19800.00,,,Purchase Ashford Paper
+11,2026-12-31,trade,ASHF,600,33.00,-19800.00,,,Purchase Ashford Paper
+12,2026-12-31,set_aside,,,,7200.00,,,Audit fee December
+13,2026-12-31,holding,KTRN,40000,88.10,,,2026-12-31,Month-end position
+14,2026-12-31,holding,GLSN,61500,73.20,,,2026-12-31,Month-end position
+15,2026-12-31,holding,DUNE,7000,45.40,,,2026-12-31,Month-end position
+16,2026-12-31,holding,SRLT,52800,41.90,,,2026-12-31,Month-end position
+17,2026-12-31,holding,ASHF,71200,36.75,,,2026-12-31,Month-end position
+18,2026-12-31,holding,BLVR,64000,57.30,,,2026-12-31,Month-end position
+19,2026-12-31,closing_cash,,,,11825280.00,,,Balance at month end

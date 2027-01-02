@@ -1,0 +1,71 @@
+{
+ "differences": [
+  {
+   "lines": [
+    "bank 10",
+    "books 2"
+   ],
+   "causes": [
+    "set_aside_payment"
+   ],
+   "two_add_up": false,
+   "note": "The accrued administration invoice was paid."
+  },
+  {
+   "lines": [
+    "bank 12",
+    "books 13",
+    "books 18"
+   ],
+   "causes": [
+    "trade_not_settled",
+    "old_price"
+   ],
+   "two_add_up": false,
+   "note": "A KIVO purchase of December 31 is not delivered and the books also use the December 23 price."
+  },
+  {
+   "lines": [
+    "bank 6",
+    "bank 7",
+    "bank 15",
+    "books 21"
+   ],
+   "causes": [
+    "booked_twice"
+   ],
+   "two_add_up": false,
+   "note": "The bank debited the same ULM trade payment twice."
+  },
+  {
+   "lines": [
+    "bank 9"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "two_add_up": false,
+   "note": "The bank charged a fee the books had not set aside, equal in size to the dividend still to come."
+  },
+  {
+   "lines": [
+    "bank 17",
+    "books 12",
+    "books 17"
+   ],
+   "causes": [],
+   "two_add_up": false,
+   "note": "A DREL sale of December 30 should have been delivered on December 31 and was not."
+  },
+  {
+   "lines": [
+    "books 9"
+   ],
+   "causes": [
+    "dividend_not_paid"
+   ],
+   "two_add_up": false,
+   "note": "PAXA dividend pays in January."
+  }
+ ]
+}

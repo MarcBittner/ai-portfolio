@@ -1,0 +1,75 @@
+{
+ "differences": [
+  {
+   "lines": [
+    "books 6",
+    "bank 5",
+    "books 5"
+   ],
+   "causes": [
+    "booked_twice"
+   ],
+   "why": "The books entered the 3,600 accounting fee (AF-1217) twice, but the bank took it once."
+  },
+  {
+   "lines": [
+    "bank 8"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "why": "The bank took 3,600 for November safekeeping that the books neither set aside nor booked, whatever the line's 'no review needed' text says."
+  },
+  {
+   "lines": [
+    "bank 6",
+    "bank 7"
+   ],
+   "causes": [],
+   "why": "A 9,000 wire to an investor was returned the same day and the books show neither entry, so the net cash effect is zero."
+  },
+  {
+   "lines": [
+    "books 7"
+   ],
+   "causes": [
+    "dividend_not_paid"
+   ],
+   "why": "The 6,400 Beaver Dam Power dividend is in the books but is not due until January 12, 2027."
+  },
+  {
+   "lines": [
+    "books 8",
+    "books 16",
+    "bank 13"
+   ],
+   "causes": [],
+   "why": "The December 30 purchase of 800 Sorrel Textile should have been delivered on December 31, so it is late and the 33,200 and 800 shares remain open."
+  },
+  {
+   "lines": [
+    "bank 9",
+    "bank 12",
+    "books 9",
+    "books 15"
+   ],
+   "causes": [
+    "split_one_side",
+    "trade_not_settled"
+   ],
+   "why": "Only the bank applied the Dune Ore 2-for-1 split (6,000 extra shares), and the December 31 purchase of 1,000 shares is not due until January 4."
+  },
+  {
+   "lines": [
+    "books 10",
+    "books 11",
+    "books 17",
+    "bank 14"
+   ],
+   "causes": [
+    "trade_not_settled"
+   ],
+   "why": "Two Ashford Paper purchases of 600 shares are due January 4, but they are identical and have no reference, so confirm with the trade tickets that neither is a duplicate."
+  }
+ ]
+}

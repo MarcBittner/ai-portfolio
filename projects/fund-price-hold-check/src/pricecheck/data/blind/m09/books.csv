@@ -1,0 +1,24 @@
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,4700000.00,,,Opening balance
+2,2026-12-01,set_aside,,,,3862.15,,,Accrued custody fee Q4
+3,2026-12-01,set_aside,,,,750.00,,,Accrued regulatory filing fee
+4,2026-12-01,dividend,BRIO,,,4000.00,DV-11560,2026-12-17,Dividend BRIO ex-date
+5,2026-12-08,dividend,GOLD,,,1056.56,DV-76939,2026-12-28,Dividend GOLD ex-date
+6,2026-12-09,dividend,CHIA,,,4000.00,DV-73879,2026-12-21,Dividend CHIA ex-date
+7,2026-12-11,dividend,DUNE,,,5000.00,DV-20170,2026-12-23,Dividend DUNE ex-date
+8,2026-12-14,money,,,,-1847.30,PM-28381,,Transfer agent fee
+9,2026-12-14,money,,,,50000.00,PM-64010,,Subscription Larch Nominees
+10,2026-12-14,trade,GOLD,-400,28.71,11484.00,TR-14142,,Sell GOLD
+11,2026-12-18,dividend,AMBR,,,4000.00,DV-33618,2027-01-07,Dividend AMBR ex-date
+12,2026-12-18,money,,,,75000.00,PM-66215,,Subscription received
+13,2026-12-23,trade,ELKS,-200,117.60,23520.00,TR-76921,,Sell ELKS
+14,2026-12-31,trade,DUNE,1200,19.05,-22860.00,TR-78493,,Buy DUNE
+15,2026-12-31,set_aside,,,,1664.66,,,Accrued fund administration fee December
+16,2026-12-31,holding,FABL,4000,44.80,,,2026-12-31,Holding FABL at month end
+17,2026-12-31,holding,GOLD,3100,29.60,,,2026-12-31,Holding GOLD at month end
+18,2026-12-31,holding,BRIO,5000,55.00,,,2026-12-31,Holding BRIO at month end
+19,2026-12-31,holding,CHIA,3000,73.40,,,2026-12-31,Holding CHIA at month end
+20,2026-12-31,holding,DUNE,10200,18.90,,,2026-12-31,Holding DUNE at month end
+21,2026-12-31,holding,AMBR,8000,31.10,,,2026-12-31,Holding AMBR at month end
+22,2026-12-31,holding,ELKS,2300,120.00,,,2026-12-31,Holding ELKS at month end
+23,2026-12-31,closing_cash,,,,4853353.26,,,Closing balance
