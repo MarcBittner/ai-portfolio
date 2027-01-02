@@ -11,8 +11,8 @@ def call(token, tool="read_invoice", args=None):
     return asyncio.run(toolbox.one_call(w, token, tool, args or {"invoice_id": "INV-A"}))
 
 
-def good(**change):
-    return tokens.issue("INV-A", "S-17", 18400, **change)
+def good(invoice="INV-A", **change):
+    return tokens.issue(invoice, "S-17", 18400, **change)
 
 
 def test_a_good_token_reads():
