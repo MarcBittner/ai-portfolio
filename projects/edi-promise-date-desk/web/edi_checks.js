@@ -324,7 +324,8 @@ var EdiChecks = (function () {
     return segment.map(function (text, index) {
       var covered = !!text && ((person && (index === 3 || index === 4 || index === 5 || index === 9)) ||
         (segment[0] === 'DMG' && index === 2));
-      return { text: covered ? '\u2592\u2592\u2592\u2592' : text, wrong: index === finding.element, covered: covered };
+      var wrong = index === finding.element && finding.rule !== 'T1-CUTOFF';
+      return { text: covered ? '\u2592\u2592\u2592\u2592' : text, wrong: wrong, covered: covered };
     });
   }
 

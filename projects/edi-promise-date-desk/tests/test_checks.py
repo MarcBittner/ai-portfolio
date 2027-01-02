@@ -25,7 +25,7 @@ def node_test(*names, env=None):
     return done.stdout
 
 
-@pytest.mark.parametrize("label", ["a"])
+@pytest.mark.parametrize("label", ["a", "b"])
 def test_count(tmp_path, label):
     import json
 

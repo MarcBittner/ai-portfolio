@@ -281,7 +281,7 @@ var EdiDesk = (function () {
   }
 
   function developerTicket(row) {
-    var lines = [row.client + ', ' + row.insurer + ', ' + row.kind + ' claims. Assigned to ' + row.owner + '.'];
+    var lines = [row.client + ', ' + row.insurer + ', ' + (row.kind === 'institutional' ? 'hospital' : 'doctor\u2019s') + ' claims. Assigned to ' + row.owner + '.'];
     lines.push('Due: ' + (row.keep ? label(row.keep) : 'needs a person\u2019s estimate') + ' (promised ' + label(row.promised) + ').');
     if (!row.causes.length) {
       lines.push('The checks found nothing in the test file. Finish the ' + row.claimedHours + ' hours on the ticket.');
@@ -292,9 +292,9 @@ var EdiDesk = (function () {
       lines.push('Place: ' + c.place + (c.claims ? ', ' + claimsText(c.claims) : ', whole file') + '.');
       lines.push('Found: ' + c.first.found + '.');
       lines.push('Expected: ' + c.first.expected + '.');
-      lines.push('Insurer rule: ' + (c.type === 'insurer' ? c.rule : 'none, this is the standard') + '.');
+      lines.push('Insurer rule: ' + (c.type === 'insurer' ? c.first.expected + ' (rule of ' + row.insurer + ')' : 'none, this is the standard') + '.');
       lines.push(c.owner === 'sender' ? 'Owner: the sender. Ask for a new file, no mapping change.' : 'Owner: our mapping.');
-      lines.push('Test that must pass: check ' + c.rule + ' reports nothing on a new test file.');
+      lines.push('Test that must pass: on a new test file, the check "' + c.title + '" reports nothing.');
     });
     return lines.join('\n');
   }

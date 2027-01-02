@@ -54,7 +54,7 @@
     'insurer table': 'a rule of the insurer'
   };
 
-  var KINDS = { professional: 'doctor\u2019s claims (837P)', institutional: 'hospital claims (837I)' };
+  var KINDS = { professional: 'Doctor\u2019s claims (file type 837P)', institutional: 'Hospital claims (file type 837I)' };
   var TYPES = { 1: 'type 1, the form of the file', 2: 'type 2, what the standard requires', 3: 'type 3, amounts add up',
     4: 'type 4, if this then that', insurer: 'this insurer\u2019s own rule' };
 
@@ -115,6 +115,9 @@
       }
       add(box, part.wrong ? el('mark', {}, part.text || '(empty)') : el('span', {}, part.text));
     });
+    if (cause.rule === 'T1-CUTOFF') {
+      add(box, document.createTextNode(' '), el('mark', {}, '\u2190 the file ends here'));
+    }
     return box;
   }
 
@@ -163,7 +166,7 @@
         notes.push('new to this kind of file');
       }
       if (person.away.length) {
-        notes.push('away from ' + EdiDesk.label(person.away[0]));
+        notes.push('away ' + EdiDesk.label(person.away[0]) + ' to ' + EdiDesk.label(person.away[person.away.length - 1]));
       }
       var option = el('option', { value: person.name }, person.name + (notes.length ? ' (' + notes.join(', ') + ')' : ''));
       option.selected = person.name === row.owner;
