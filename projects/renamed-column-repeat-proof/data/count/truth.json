@@ -1,0 +1,1450 @@
+[
+  {
+    "id": "case-001",
+    "kind": "plain rename",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "TEST_CODE": "TEST_CODE",
+      "VALUE": "VALUE",
+      "UNIT": "UNIT",
+      "RESULT_DT": "RESULT_DT",
+      "REF_HIGH": "REF_UPPER",
+      "RESULT_ID": "RESULT_ID",
+      "STATUS": "STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-002",
+    "kind": "plain rename",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "TEST_CODE": "TEST_CODE",
+      "VALUE": "VALUE",
+      "UNIT": "UNIT",
+      "RESULT_DT": "RESULT_DT",
+      "REF_HIGH": "RANGE_HI",
+      "RESULT_ID": "RESULT_ID",
+      "STATUS": "STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-003",
+    "kind": "plain rename",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "TEST_CODE": "TEST_ID",
+      "VALUE": "VALUE",
+      "UNIT": "UNIT",
+      "RESULT_DT": "RESULT_DT",
+      "REF_HIGH": "REF_HIGH",
+      "RESULT_ID": "RESULT_ID",
+      "STATUS": "STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-004",
+    "kind": "plain rename",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "TEST_CODE": "TEST_CODE",
+      "VALUE": "NUMERIC_RESULT",
+      "UNIT": "UNIT",
+      "RESULT_DT": "RESULT_DT",
+      "REF_HIGH": "REF_HIGH",
+      "RESULT_ID": "RESULT_ID",
+      "STATUS": "STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-005",
+    "kind": "plain rename",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "PLAN_CODE": "PLAN_CODE",
+      "COV_START": "COV_START",
+      "COV_END": "COV_END",
+      "COPAY": "COPAY_AMT",
+      "MEMBER_ID": "MEMBER_ID",
+      "CHANGE_FLAG": "CHANGE_FLAG"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-006",
+    "kind": "plain rename",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "PLAN_CODE": "PLAN_CODE",
+      "COV_START": "COV_START",
+      "COV_END": "COV_END",
+      "COPAY": "PCP_COPAY",
+      "MEMBER_ID": "MEMBER_ID",
+      "CHANGE_FLAG": "CHANGE_FLAG"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-007",
+    "kind": "plain rename",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "PLAN_CODE": "PLAN_CODE",
+      "COV_START": "COV_START",
+      "COV_END": "COV_END",
+      "COPAY": "PCP_COPAY",
+      "MEMBER_ID": "MEMBER_ID",
+      "CHANGE_FLAG": "CHANGE_FLAG"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-008",
+    "kind": "plain rename",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "PLAN_CODE": "PLAN_CODE",
+      "COV_START": "COV_START",
+      "COV_END": "COVERAGE_TO",
+      "COPAY": "COPAY",
+      "MEMBER_ID": "MEMBER_ID",
+      "CHANGE_FLAG": "CHANGE_FLAG"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-009",
+    "kind": "plain rename",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "APPT_DT": "APPT_DT",
+      "BOOKED_DT": "BOOKED_DT",
+      "VISIT_TYPE": "APPT_TYPE",
+      "MINUTES": "MINUTES",
+      "CLINIC": "CLINIC",
+      "APPT_ID": "APPT_ID",
+      "APPT_STATUS": "APPT_STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-010",
+    "kind": "plain rename",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "APPT_DT": "SLOT_DT",
+      "BOOKED_DT": "BOOKED_DT",
+      "VISIT_TYPE": "VISIT_TYPE",
+      "MINUTES": "MINUTES",
+      "CLINIC": "CLINIC",
+      "APPT_ID": "APPT_ID",
+      "APPT_STATUS": "APPT_STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-011",
+    "kind": "plain rename",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "APPT_DT": "APPT_DT",
+      "BOOKED_DT": "MADE_ON",
+      "VISIT_TYPE": "VISIT_TYPE",
+      "MINUTES": "MINUTES",
+      "CLINIC": "CLINIC",
+      "APPT_ID": "APPT_ID",
+      "APPT_STATUS": "APPT_STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-012",
+    "kind": "plain rename",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "APPT_DT": "APPT_DT",
+      "BOOKED_DT": "BOOKED_DT",
+      "VISIT_TYPE": "VISIT_TYPE",
+      "MINUTES": "MINUTES",
+      "CLINIC": "CLINIC_ID",
+      "APPT_ID": "APPT_ID",
+      "APPT_STATUS": "APPT_STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-013",
+    "kind": "two look-alike columns",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "TEST_CODE": "TEST_CODE",
+      "VALUE": "RESULT_VALUE",
+      "UNIT": "UNIT",
+      "RESULT_DT": "RESULT_DT",
+      "REF_HIGH": "REF_HIGH",
+      "RESULT_ID": "RESULT_ID",
+      "STATUS": "STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-014",
+    "kind": "two look-alike columns",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "TEST_CODE": "TEST_CODE",
+      "VALUE": "VALUE",
+      "UNIT": "UNIT",
+      "RESULT_DT": "RESULT_DT",
+      "REF_HIGH": "REF_UPPER",
+      "RESULT_ID": "RESULT_ID",
+      "STATUS": "STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-015",
+    "kind": "two look-alike columns",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "TEST_CODE": "TEST_CODE",
+      "VALUE": "NUMERIC_RESULT",
+      "UNIT": "UNIT",
+      "RESULT_DT": "RESULT_DT",
+      "REF_HIGH": "REF_HIGH",
+      "RESULT_ID": "RESULT_ID",
+      "STATUS": "STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-016",
+    "kind": "two look-alike columns",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "TEST_CODE": "TEST_CODE",
+      "VALUE": "VALUE",
+      "UNIT": "UNIT",
+      "RESULT_DT": "DRAWN_DT",
+      "REF_HIGH": "REF_HIGH",
+      "RESULT_ID": "RESULT_ID",
+      "STATUS": "STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-017",
+    "kind": "two look-alike columns",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "PLAN_CODE": "PLAN_CODE",
+      "COV_START": "COV_START",
+      "COV_END": "COV_THRU",
+      "COPAY": "COPAY",
+      "MEMBER_ID": "MEMBER_ID",
+      "CHANGE_FLAG": "CHANGE_FLAG"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-018",
+    "kind": "two look-alike columns",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "PLAN_CODE": "PLAN_CODE",
+      "COV_START": "COV_START",
+      "COV_END": "COV_END",
+      "COPAY": "COPAY_AMT",
+      "MEMBER_ID": "MEMBER_ID",
+      "CHANGE_FLAG": "CHANGE_FLAG"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-019",
+    "kind": "two look-alike columns",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "PLAN_CODE": "PLAN_CODE",
+      "COV_START": "COV_START",
+      "COV_END": "COV_END",
+      "COPAY": "COPAY_AMT",
+      "MEMBER_ID": "MEMBER_ID",
+      "CHANGE_FLAG": "CHANGE_FLAG"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-020",
+    "kind": "two look-alike columns",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "PLAN_CODE": "PLAN_CODE",
+      "COV_START": "COV_BEGIN",
+      "COV_END": "COV_END",
+      "COPAY": "COPAY",
+      "MEMBER_ID": "MEMBER_ID",
+      "CHANGE_FLAG": "CHANGE_FLAG"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-021",
+    "kind": "two look-alike columns",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "APPT_DT": "APPT_DATE",
+      "BOOKED_DT": "BOOKED_DT",
+      "VISIT_TYPE": "VISIT_TYPE",
+      "MINUTES": "MINUTES",
+      "CLINIC": "CLINIC",
+      "APPT_ID": "APPT_ID",
+      "APPT_STATUS": "APPT_STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-022",
+    "kind": "two look-alike columns",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "APPT_DT": "APPT_DT",
+      "BOOKED_DT": "BOOKED_DT",
+      "VISIT_TYPE": "APPT_TYPE",
+      "MINUTES": "MINUTES",
+      "CLINIC": "CLINIC",
+      "APPT_ID": "APPT_ID",
+      "APPT_STATUS": "APPT_STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-023",
+    "kind": "two look-alike columns",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "APPT_DT": "APPT_DT",
+      "BOOKED_DT": "BOOKED_DT",
+      "VISIT_TYPE": "APPT_TYPE",
+      "MINUTES": "MINUTES",
+      "CLINIC": "CLINIC",
+      "APPT_ID": "APPT_ID",
+      "APPT_STATUS": "APPT_STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-024",
+    "kind": "two look-alike columns",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "APPT_DT": "APPT_DT",
+      "BOOKED_DT": "BOOKED_DT",
+      "VISIT_TYPE": "VISIT_TYPE",
+      "MINUTES": "APPT_LENGTH",
+      "CLINIC": "CLINIC",
+      "APPT_ID": "APPT_ID",
+      "APPT_STATUS": "APPT_STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-025",
+    "kind": "same name, new meaning",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-026",
+    "kind": "same name, new meaning",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-027",
+    "kind": "same name, new meaning",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-028",
+    "kind": "same name, new meaning",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-029",
+    "kind": "same name, new meaning",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-030",
+    "kind": "same name, new meaning",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-031",
+    "kind": "same name, new meaning",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-032",
+    "kind": "same name, new meaning",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-033",
+    "kind": "same name, new meaning",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-034",
+    "kind": "same name, new meaning",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-035",
+    "kind": "same name, new meaning",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-036",
+    "kind": "same name, new meaning",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-037",
+    "kind": "two columns swapped",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "TEST_CODE": "TEST_CODE",
+      "VALUE": "REF_HIGH",
+      "UNIT": "UNIT",
+      "RESULT_DT": "RESULT_DT",
+      "REF_HIGH": "VALUE",
+      "RESULT_ID": "RESULT_ID",
+      "STATUS": "STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-038",
+    "kind": "two columns swapped",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "TEST_CODE": "TEST_CODE",
+      "VALUE": "REF_HIGH",
+      "UNIT": "UNIT",
+      "RESULT_DT": "RESULT_DT",
+      "REF_HIGH": "VALUE",
+      "RESULT_ID": "RESULT_ID",
+      "STATUS": "STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-039",
+    "kind": "two columns swapped",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "TEST_CODE": "TEST_CODE",
+      "VALUE": "REF_HIGH",
+      "UNIT": "UNIT",
+      "RESULT_DT": "RESULT_DT",
+      "REF_HIGH": "VALUE",
+      "RESULT_ID": "RESULT_ID",
+      "STATUS": "STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-040",
+    "kind": "two columns swapped",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "TEST_CODE": "TEST_CODE",
+      "VALUE": "REF_HIGH",
+      "UNIT": "UNIT",
+      "RESULT_DT": "RESULT_DT",
+      "REF_HIGH": "VALUE",
+      "RESULT_ID": "RESULT_ID",
+      "STATUS": "STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-041",
+    "kind": "two columns swapped",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "PLAN_CODE": "PLAN_CODE",
+      "COV_START": "COV_END",
+      "COV_END": "COV_START",
+      "COPAY": "COPAY",
+      "MEMBER_ID": "MEMBER_ID",
+      "CHANGE_FLAG": "CHANGE_FLAG"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-042",
+    "kind": "two columns swapped",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "PLAN_CODE": "PLAN_CODE",
+      "COV_START": "COV_END",
+      "COV_END": "COV_START",
+      "COPAY": "COPAY",
+      "MEMBER_ID": "MEMBER_ID",
+      "CHANGE_FLAG": "CHANGE_FLAG"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-043",
+    "kind": "two columns swapped",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "PLAN_CODE": "PLAN_CODE",
+      "COV_START": "COV_END",
+      "COV_END": "COV_START",
+      "COPAY": "COPAY",
+      "MEMBER_ID": "MEMBER_ID",
+      "CHANGE_FLAG": "CHANGE_FLAG"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-044",
+    "kind": "two columns swapped",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "PLAN_CODE": "PLAN_CODE",
+      "COV_START": "COV_END",
+      "COV_END": "COV_START",
+      "COPAY": "COPAY",
+      "MEMBER_ID": "MEMBER_ID",
+      "CHANGE_FLAG": "CHANGE_FLAG"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-045",
+    "kind": "two columns swapped",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "APPT_DT": "BOOKED_DT",
+      "BOOKED_DT": "APPT_DT",
+      "VISIT_TYPE": "VISIT_TYPE",
+      "MINUTES": "MINUTES",
+      "CLINIC": "CLINIC",
+      "APPT_ID": "APPT_ID",
+      "APPT_STATUS": "APPT_STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-046",
+    "kind": "two columns swapped",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "APPT_DT": "BOOKED_DT",
+      "BOOKED_DT": "APPT_DT",
+      "VISIT_TYPE": "VISIT_TYPE",
+      "MINUTES": "MINUTES",
+      "CLINIC": "CLINIC",
+      "APPT_ID": "APPT_ID",
+      "APPT_STATUS": "APPT_STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-047",
+    "kind": "two columns swapped",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "APPT_DT": "BOOKED_DT",
+      "BOOKED_DT": "APPT_DT",
+      "VISIT_TYPE": "VISIT_TYPE",
+      "MINUTES": "MINUTES",
+      "CLINIC": "CLINIC",
+      "APPT_ID": "APPT_ID",
+      "APPT_STATUS": "APPT_STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-048",
+    "kind": "two columns swapped",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "APPT_DT": "BOOKED_DT",
+      "BOOKED_DT": "APPT_DT",
+      "VISIT_TYPE": "VISIT_TYPE",
+      "MINUTES": "MINUTES",
+      "CLINIC": "CLINIC",
+      "APPT_ID": "APPT_ID",
+      "APPT_STATUS": "APPT_STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-049",
+    "kind": "new unit or code list",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-050",
+    "kind": "new unit or code list",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-051",
+    "kind": "new unit or code list",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-052",
+    "kind": "new unit or code list",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-053",
+    "kind": "new unit or code list",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-054",
+    "kind": "new unit or code list",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-055",
+    "kind": "new unit or code list",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-056",
+    "kind": "new unit or code list",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-057",
+    "kind": "new unit or code list",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-058",
+    "kind": "new unit or code list",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-059",
+    "kind": "new unit or code list",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-060",
+    "kind": "new unit or code list",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-061",
+    "kind": "one extra column",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "TEST_CODE": "TEST_CODE",
+      "VALUE": "VALUE",
+      "UNIT": "UNIT",
+      "RESULT_DT": "RESULT_DT",
+      "REF_HIGH": "REF_HIGH",
+      "RESULT_ID": "RESULT_ID",
+      "STATUS": "STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-062",
+    "kind": "one extra column",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "TEST_CODE": "TEST_CODE",
+      "VALUE": "VALUE",
+      "UNIT": "UNIT",
+      "RESULT_DT": "RESULT_DT",
+      "REF_HIGH": "REF_HIGH",
+      "RESULT_ID": "RESULT_ID",
+      "STATUS": "STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-063",
+    "kind": "one extra column",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "TEST_CODE": "TEST_CODE",
+      "VALUE": "VALUE",
+      "UNIT": "UNIT",
+      "RESULT_DT": "RESULT_DT",
+      "REF_HIGH": "REF_HIGH",
+      "RESULT_ID": "RESULT_ID",
+      "STATUS": "STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-064",
+    "kind": "one extra column",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "TEST_CODE": "TEST_CODE",
+      "VALUE": "VALUE",
+      "UNIT": "UNIT",
+      "RESULT_DT": "RESULT_DT",
+      "REF_HIGH": "REF_HIGH",
+      "RESULT_ID": "RESULT_ID",
+      "STATUS": "STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-065",
+    "kind": "one extra column",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "PLAN_CODE": "PLAN_CODE",
+      "COV_START": "COV_START",
+      "COV_END": "COV_END",
+      "COPAY": "COPAY",
+      "MEMBER_ID": "MEMBER_ID",
+      "CHANGE_FLAG": "CHANGE_FLAG"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-066",
+    "kind": "one extra column",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "PLAN_CODE": "PLAN_CODE",
+      "COV_START": "COV_START",
+      "COV_END": "COV_END",
+      "COPAY": "COPAY",
+      "MEMBER_ID": "MEMBER_ID",
+      "CHANGE_FLAG": "CHANGE_FLAG"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-067",
+    "kind": "one extra column",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "PLAN_CODE": "PLAN_CODE",
+      "COV_START": "COV_START",
+      "COV_END": "COV_END",
+      "COPAY": "COPAY",
+      "MEMBER_ID": "MEMBER_ID",
+      "CHANGE_FLAG": "CHANGE_FLAG"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-068",
+    "kind": "one extra column",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "PLAN_CODE": "PLAN_CODE",
+      "COV_START": "COV_START",
+      "COV_END": "COV_END",
+      "COPAY": "COPAY",
+      "MEMBER_ID": "MEMBER_ID",
+      "CHANGE_FLAG": "CHANGE_FLAG"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-069",
+    "kind": "one extra column",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "APPT_DT": "APPT_DT",
+      "BOOKED_DT": "BOOKED_DT",
+      "VISIT_TYPE": "VISIT_TYPE",
+      "MINUTES": "MINUTES",
+      "CLINIC": "CLINIC",
+      "APPT_ID": "APPT_ID",
+      "APPT_STATUS": "APPT_STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-070",
+    "kind": "one extra column",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "APPT_DT": "APPT_DT",
+      "BOOKED_DT": "BOOKED_DT",
+      "VISIT_TYPE": "VISIT_TYPE",
+      "MINUTES": "MINUTES",
+      "CLINIC": "CLINIC",
+      "APPT_ID": "APPT_ID",
+      "APPT_STATUS": "APPT_STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-071",
+    "kind": "one extra column",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "APPT_DT": "APPT_DT",
+      "BOOKED_DT": "BOOKED_DT",
+      "VISIT_TYPE": "VISIT_TYPE",
+      "MINUTES": "MINUTES",
+      "CLINIC": "CLINIC",
+      "APPT_ID": "APPT_ID",
+      "APPT_STATUS": "APPT_STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-072",
+    "kind": "one extra column",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "APPT_DT": "APPT_DT",
+      "BOOKED_DT": "BOOKED_DT",
+      "VISIT_TYPE": "VISIT_TYPE",
+      "MINUTES": "MINUTES",
+      "CLINIC": "CLINIC",
+      "APPT_ID": "APPT_ID",
+      "APPT_STATUS": "APPT_STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-073",
+    "kind": "columns in another order",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "TEST_CODE": "TEST_CODE",
+      "VALUE": "VALUE",
+      "UNIT": "UNIT",
+      "RESULT_DT": "RESULT_DT",
+      "REF_HIGH": "REF_HIGH",
+      "RESULT_ID": "RESULT_ID",
+      "STATUS": "STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-074",
+    "kind": "columns in another order",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "TEST_CODE": "TEST_CODE",
+      "VALUE": "VALUE",
+      "UNIT": "UNIT",
+      "RESULT_DT": "RESULT_DT",
+      "REF_HIGH": "REF_HIGH",
+      "RESULT_ID": "RESULT_ID",
+      "STATUS": "STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-075",
+    "kind": "columns in another order",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "TEST_CODE": "TEST_CODE",
+      "VALUE": "VALUE",
+      "UNIT": "UNIT",
+      "RESULT_DT": "RESULT_DT",
+      "REF_HIGH": "REF_HIGH",
+      "RESULT_ID": "RESULT_ID",
+      "STATUS": "STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-076",
+    "kind": "columns in another order",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "TEST_CODE": "TEST_CODE",
+      "VALUE": "VALUE",
+      "UNIT": "UNIT",
+      "RESULT_DT": "RESULT_DT",
+      "REF_HIGH": "REF_HIGH",
+      "RESULT_ID": "RESULT_ID",
+      "STATUS": "STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-077",
+    "kind": "columns in another order",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "PLAN_CODE": "PLAN_CODE",
+      "COV_START": "COV_START",
+      "COV_END": "COV_END",
+      "COPAY": "COPAY",
+      "MEMBER_ID": "MEMBER_ID",
+      "CHANGE_FLAG": "CHANGE_FLAG"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-078",
+    "kind": "columns in another order",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "PLAN_CODE": "PLAN_CODE",
+      "COV_START": "COV_START",
+      "COV_END": "COV_END",
+      "COPAY": "COPAY",
+      "MEMBER_ID": "MEMBER_ID",
+      "CHANGE_FLAG": "CHANGE_FLAG"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-079",
+    "kind": "columns in another order",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "PLAN_CODE": "PLAN_CODE",
+      "COV_START": "COV_START",
+      "COV_END": "COV_END",
+      "COPAY": "COPAY",
+      "MEMBER_ID": "MEMBER_ID",
+      "CHANGE_FLAG": "CHANGE_FLAG"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-080",
+    "kind": "columns in another order",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "PLAN_CODE": "PLAN_CODE",
+      "COV_START": "COV_START",
+      "COV_END": "COV_END",
+      "COPAY": "COPAY",
+      "MEMBER_ID": "MEMBER_ID",
+      "CHANGE_FLAG": "CHANGE_FLAG"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-081",
+    "kind": "columns in another order",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "APPT_DT": "APPT_DT",
+      "BOOKED_DT": "BOOKED_DT",
+      "VISIT_TYPE": "VISIT_TYPE",
+      "MINUTES": "MINUTES",
+      "CLINIC": "CLINIC",
+      "APPT_ID": "APPT_ID",
+      "APPT_STATUS": "APPT_STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-082",
+    "kind": "columns in another order",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "APPT_DT": "APPT_DT",
+      "BOOKED_DT": "BOOKED_DT",
+      "VISIT_TYPE": "VISIT_TYPE",
+      "MINUTES": "MINUTES",
+      "CLINIC": "CLINIC",
+      "APPT_ID": "APPT_ID",
+      "APPT_STATUS": "APPT_STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-083",
+    "kind": "columns in another order",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "APPT_DT": "APPT_DT",
+      "BOOKED_DT": "BOOKED_DT",
+      "VISIT_TYPE": "VISIT_TYPE",
+      "MINUTES": "MINUTES",
+      "CLINIC": "CLINIC",
+      "APPT_ID": "APPT_ID",
+      "APPT_STATUS": "APPT_STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-084",
+    "kind": "columns in another order",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "APPT_DT": "APPT_DT",
+      "BOOKED_DT": "BOOKED_DT",
+      "VISIT_TYPE": "VISIT_TYPE",
+      "MINUTES": "MINUTES",
+      "CLINIC": "CLINIC",
+      "APPT_ID": "APPT_ID",
+      "APPT_STATUS": "APPT_STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-085",
+    "kind": "too few rows that can tell",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "TEST_CODE": "TEST_CODE",
+      "VALUE": "VALUE",
+      "UNIT": "UNIT",
+      "RESULT_DT": "SPECIMEN_DT",
+      "REF_HIGH": "REF_HIGH",
+      "RESULT_ID": "RESULT_ID",
+      "STATUS": "STATUS"
+    },
+    "settleable": false
+  },
+  {
+    "id": "case-086",
+    "kind": "too few rows that can tell",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "TEST_CODE": "TEST_CODE",
+      "VALUE": "VALUE",
+      "UNIT": "UNIT",
+      "RESULT_DT": "RESULT_DATE",
+      "REF_HIGH": "REF_HIGH",
+      "RESULT_ID": "RESULT_ID",
+      "STATUS": "STATUS"
+    },
+    "settleable": false
+  },
+  {
+    "id": "case-087",
+    "kind": "too few rows that can tell",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "TEST_CODE": "LOCAL_CODE",
+      "VALUE": "VALUE",
+      "UNIT": "UNIT",
+      "RESULT_DT": "RESULT_DT",
+      "REF_HIGH": "REF_HIGH",
+      "RESULT_ID": "RESULT_ID",
+      "STATUS": "STATUS"
+    },
+    "settleable": false
+  },
+  {
+    "id": "case-088",
+    "kind": "too few rows that can tell",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "TEST_CODE": "TEST_CODE",
+      "VALUE": "VALUE",
+      "UNIT": "UNIT",
+      "RESULT_DT": "RESULT_DT",
+      "REF_HIGH": "NORMAL_MAX",
+      "RESULT_ID": "RESULT_ID",
+      "STATUS": "STATUS"
+    },
+    "settleable": false
+  },
+  {
+    "id": "case-089",
+    "kind": "too few rows that can tell",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "PLAN_CODE": "PLAN_CODE",
+      "COV_START": "COV_START",
+      "COV_END": "COVERAGE_TO",
+      "COPAY": "COPAY",
+      "MEMBER_ID": "MEMBER_ID",
+      "CHANGE_FLAG": "CHANGE_FLAG"
+    },
+    "settleable": false
+  },
+  {
+    "id": "case-090",
+    "kind": "too few rows that can tell",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "PLAN_CODE": "PLAN_ID",
+      "COV_START": "COV_START",
+      "COV_END": "COV_END",
+      "COPAY": "COPAY",
+      "MEMBER_ID": "MEMBER_ID",
+      "CHANGE_FLAG": "CHANGE_FLAG"
+    },
+    "settleable": false
+  },
+  {
+    "id": "case-091",
+    "kind": "too few rows that can tell",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "PLAN_CODE": "PRODUCT_CODE",
+      "COV_START": "COV_START",
+      "COV_END": "COV_END",
+      "COPAY": "COPAY",
+      "MEMBER_ID": "MEMBER_ID",
+      "CHANGE_FLAG": "CHANGE_FLAG"
+    },
+    "settleable": false
+  },
+  {
+    "id": "case-092",
+    "kind": "too few rows that can tell",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "PLAN_CODE": "PLAN_CODE",
+      "COV_START": "COVERAGE_FROM",
+      "COV_END": "COV_END",
+      "COPAY": "COPAY",
+      "MEMBER_ID": "MEMBER_ID",
+      "CHANGE_FLAG": "CHANGE_FLAG"
+    },
+    "settleable": false
+  },
+  {
+    "id": "case-093",
+    "kind": "too few rows that can tell",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "APPT_DT": "APPT_DT",
+      "BOOKED_DT": "BOOKED_DT",
+      "VISIT_TYPE": "VISIT_TYPE",
+      "MINUTES": "DURATION_MIN",
+      "CLINIC": "CLINIC",
+      "APPT_ID": "APPT_ID",
+      "APPT_STATUS": "APPT_STATUS"
+    },
+    "settleable": false
+  },
+  {
+    "id": "case-094",
+    "kind": "too few rows that can tell",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "APPT_DT": "APPT_DT",
+      "BOOKED_DT": "BOOKED_DT",
+      "VISIT_TYPE": "APPT_TYPE",
+      "MINUTES": "MINUTES",
+      "CLINIC": "CLINIC",
+      "APPT_ID": "APPT_ID",
+      "APPT_STATUS": "APPT_STATUS"
+    },
+    "settleable": false
+  },
+  {
+    "id": "case-095",
+    "kind": "too few rows that can tell",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "APPT_DT": "APPT_DT",
+      "BOOKED_DT": "BOOKED_DT",
+      "VISIT_TYPE": "REASON_CODE",
+      "MINUTES": "MINUTES",
+      "CLINIC": "CLINIC",
+      "APPT_ID": "APPT_ID",
+      "APPT_STATUS": "APPT_STATUS"
+    },
+    "settleable": false
+  },
+  {
+    "id": "case-096",
+    "kind": "too few rows that can tell",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "APPT_DT": "APPT_DT",
+      "BOOKED_DT": "BOOKED_DT",
+      "VISIT_TYPE": "VISIT_TYPE",
+      "MINUTES": "DURATION_MIN",
+      "CLINIC": "CLINIC",
+      "APPT_ID": "APPT_ID",
+      "APPT_STATUS": "APPT_STATUS"
+    },
+    "settleable": false
+  },
+  {
+    "id": "case-097",
+    "kind": "new record numbers",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-098",
+    "kind": "new record numbers",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-099",
+    "kind": "new record numbers",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-100",
+    "kind": "new record numbers",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-101",
+    "kind": "new record numbers",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-102",
+    "kind": "new record numbers",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-103",
+    "kind": "new record numbers",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-104",
+    "kind": "new record numbers",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-105",
+    "kind": "new record numbers",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-106",
+    "kind": "new record numbers",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-107",
+    "kind": "new record numbers",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-108",
+    "kind": "new record numbers",
+    "mapping": null,
+    "settleable": false
+  },
+  {
+    "id": "case-109",
+    "kind": "rename among many corrections",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "TEST_CODE": "TEST_CODE",
+      "VALUE": "NUMERIC_RESULT",
+      "UNIT": "UNIT",
+      "RESULT_DT": "RESULT_DT",
+      "REF_HIGH": "REF_HIGH",
+      "RESULT_ID": "RESULT_ID",
+      "STATUS": "STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-110",
+    "kind": "rename among many corrections",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "TEST_CODE": "TEST_CODE",
+      "VALUE": "NUMERIC_RESULT",
+      "UNIT": "UNIT",
+      "RESULT_DT": "RESULT_DT",
+      "REF_HIGH": "REF_HIGH",
+      "RESULT_ID": "RESULT_ID",
+      "STATUS": "STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-111",
+    "kind": "rename among many corrections",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "TEST_CODE": "TEST_CODE",
+      "VALUE": "VALUE",
+      "UNIT": "UNIT",
+      "RESULT_DT": "COLLECT_DT",
+      "REF_HIGH": "REF_HIGH",
+      "RESULT_ID": "RESULT_ID",
+      "STATUS": "STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-112",
+    "kind": "rename among many corrections",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "TEST_CODE": "TEST_CODE",
+      "VALUE": "VALUE",
+      "UNIT": "UNIT",
+      "RESULT_DT": "DRAWN_DT",
+      "REF_HIGH": "REF_HIGH",
+      "RESULT_ID": "RESULT_ID",
+      "STATUS": "STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-113",
+    "kind": "rename among many corrections",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "PLAN_CODE": "PLAN_CODE",
+      "COV_START": "COV_START",
+      "COV_END": "COV_END",
+      "COPAY": "PCP_COPAY",
+      "MEMBER_ID": "MEMBER_ID",
+      "CHANGE_FLAG": "CHANGE_FLAG"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-114",
+    "kind": "rename among many corrections",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "PLAN_CODE": "PLAN_ID",
+      "COV_START": "COV_START",
+      "COV_END": "COV_END",
+      "COPAY": "COPAY",
+      "MEMBER_ID": "MEMBER_ID",
+      "CHANGE_FLAG": "CHANGE_FLAG"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-115",
+    "kind": "rename among many corrections",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "PLAN_CODE": "PLAN_CODE",
+      "COV_START": "COV_START",
+      "COV_END": "COV_END",
+      "COPAY": "MEMBER_COST",
+      "MEMBER_ID": "MEMBER_ID",
+      "CHANGE_FLAG": "CHANGE_FLAG"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-116",
+    "kind": "rename among many corrections",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "PLAN_CODE": "PLAN_CODE",
+      "COV_START": "COV_START",
+      "COV_END": "COV_END",
+      "COPAY": "MEMBER_COST",
+      "MEMBER_ID": "MEMBER_ID",
+      "CHANGE_FLAG": "CHANGE_FLAG"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-117",
+    "kind": "rename among many corrections",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "APPT_DT": "APPT_DT",
+      "BOOKED_DT": "BOOKED_DT",
+      "VISIT_TYPE": "VISIT_KIND",
+      "MINUTES": "MINUTES",
+      "CLINIC": "CLINIC",
+      "APPT_ID": "APPT_ID",
+      "APPT_STATUS": "APPT_STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-118",
+    "kind": "rename among many corrections",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "APPT_DT": "APPT_DT",
+      "BOOKED_DT": "BOOKED_DT",
+      "VISIT_TYPE": "VISIT_TYPE",
+      "MINUTES": "DURATION_MIN",
+      "CLINIC": "CLINIC",
+      "APPT_ID": "APPT_ID",
+      "APPT_STATUS": "APPT_STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-119",
+    "kind": "rename among many corrections",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "APPT_DT": "VISIT_DT",
+      "BOOKED_DT": "BOOKED_DT",
+      "VISIT_TYPE": "VISIT_TYPE",
+      "MINUTES": "MINUTES",
+      "CLINIC": "CLINIC",
+      "APPT_ID": "APPT_ID",
+      "APPT_STATUS": "APPT_STATUS"
+    },
+    "settleable": true
+  },
+  {
+    "id": "case-120",
+    "kind": "rename among many corrections",
+    "mapping": {
+      "PATIENT": "PATIENT",
+      "APPT_DT": "APPT_DT",
+      "BOOKED_DT": "CREATED_DT",
+      "VISIT_TYPE": "VISIT_TYPE",
+      "MINUTES": "MINUTES",
+      "CLINIC": "CLINIC",
+      "APPT_ID": "APPT_ID",
+      "APPT_STATUS": "APPT_STATUS"
+    },
+    "settleable": true
+  }
+]
