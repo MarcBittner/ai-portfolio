@@ -1,6 +1,6 @@
 # Old sign-in encryption cut-off check
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://old-sign-in-cutoff-check-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://old-sign-in-cutoff-check.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -10,7 +10,7 @@ For the engineer who looks after the Windows domains of several client firms. A 
 ends an old way for servers and devices to prove who they are, and some of them stop without any
 warning. This app checks six domains at once and says what stops and what to do first.
 
-**Live demo: [old-sign-in-cutoff-check-demo.tanglement.dev](https://old-sign-in-cutoff-check-demo.tanglement.dev)**
+**Live demo: [old-sign-in-cutoff-check.demo.tanglement.ai](https://old-sign-in-cutoff-check.demo.tanglement.ai)**
 
 The six firms, their people, servers, devices and figures are made up. No Microsoft or vendor tool
 is connected; nothing is changed anywhere.
