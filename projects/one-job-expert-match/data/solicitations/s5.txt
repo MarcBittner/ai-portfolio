@@ -1,0 +1,28 @@
+REQUEST FOR PROPOSALS IDS-27-R-0007
+Made-up solicitation for a demonstration. Nothing here is a real procurement.
+
+Issued by: Institute for Disease Surveillance, Department of Public Wellness
+Title: Surveillance Platform Renewal
+Proposals due: February 1, 2027
+
+SECTION C. THE WORK
+
+C.1 The contractor shall renew the surveillance platform and shall keep weekly reporting running during the change. Public pages shall remain usable by everyone.
+
+SECTION L. INSTRUCTIONS TO OFFERORS
+
+L.1 The offeror shall name one person for each key position.
+
+L.2.1 Security Lead. The Security Lead must have led a system through to a granted authorization to operate for a health agency.
+
+L.2.2 Migration Lead. The Migration Lead must have led the move of a mainframe application to a cloud platform for a finance agency, completed within the six years before the proposal due date.
+
+L.2.3 Accessibility Lead. The Accessibility Lead must have led accessibility testing for a health agency.
+
+L.2.4 Recovery Lead. The Recovery Lead shall have led disaster recovery for a health agency.
+
+L.2.5 Analytics Lead. The Analytics Lead must have led data analytics work within the three years before the proposal due date.
+
+SECTION M. HOW PROPOSALS ARE JUDGED
+
+M.1 The agency will judge the technical approach, the key personnel and the price. Recent experience carries more weight.

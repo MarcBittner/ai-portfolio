@@ -1,0 +1,2254 @@
+{
+ "people": [
+  {
+   "id": "p01",
+   "name": "Dana Ruiz",
+   "jobs": [
+    {
+     "office": "Fleet Readiness Office",
+     "role": "Business analyst",
+     "start": "2006-11",
+     "end": "2008-10",
+     "text": "I collected requirements from caseworkers and managers at the Fleet Readiness Office. I kept the backlog in order. I wrote user stories and acceptance checks.",
+     "id": "p01-b",
+     "employer": "Northmoor Technical"
+    },
+    {
+     "office": "Fleet Readiness Office",
+     "role": "Contract specialist",
+     "start": "2009-01",
+     "end": "2011-02",
+     "text": "I tracked deliverables and invoices. I answered vendor questions about reporting dates. I administered task orders supporting the Fleet Readiness Office. I kept the file ready for audit.",
+     "id": "p01-c",
+     "employer": "Harbor Nine Partners"
+    },
+    {
+     "office": "Student Aid Office",
+     "role": "Database administrator",
+     "start": "2011-03",
+     "end": "2012-07",
+     "text": "I wrote the monthly capacity note. I worked with developers on schema changes. I applied vendor patches after testing them. I looked after the production databases of the Student Aid Office. I tuned slow queries and planned maintenance windows.",
+     "id": "p01-d",
+     "employer": "Tallgrass Digital"
+    },
+    {
+     "office": "Institute for Disease Surveillance",
+     "role": "Migration lead",
+     "start": "2021-03",
+     "end": "2023-11",
+     "text": "I led the team that moved the case surveillance system off an IBM mainframe and onto a government cloud. I wrote the cutover plan and I made the call on the night we switched. The mainframe was turned off that November and has stayed off. Reporting from county offices carried on without a missed day.",
+     "id": "p01-a",
+     "employer": "Bluefen Systems"
+    }
+   ]
+  },
+  {
+   "id": "p02",
+   "name": "Lee Okafor",
+   "jobs": [
+    {
+     "office": "Student Aid Office",
+     "role": "Contract specialist",
+     "start": "2006-10",
+     "end": "2008-07",
+     "text": "I answered vendor questions about reporting dates. I tracked deliverables and invoices. I administered task orders supporting the Student Aid Office. I kept the file ready for audit. I drafted modifications for the contracting officer.",
+     "id": "p02-b",
+     "employer": "Northmoor Technical"
+    },
+    {
+     "office": "Wellness Benefits Administration",
+     "role": "Systems analyst",
+     "start": "2008-10",
+     "end": "2010-02",
+     "text": "I documented interfaces between the older systems at the Wellness Benefits Administration. I traced where each data field came from. I kept the system diagrams current.",
+     "id": "p02-c",
+     "employer": "Tallgrass Digital"
+    },
+    {
+     "office": "Tax Processing Center",
+     "role": "Technical lead",
+     "start": "2020-01",
+     "end": "2022-08",
+     "text": "I led the rehosting of our COBOL return processing programs from the mainframe to a cloud platform. We recompiled several thousand programs and replaced the job scheduler. I signed off each batch cycle before it moved. The last program left the mainframe in August 2022.",
+     "id": "p02-a",
+     "employer": "Bluefen Systems"
+    }
+   ]
+  },
+  {
+   "id": "p03",
+   "name": "Sam Whitaker",
+   "jobs": [
+    {
+     "office": "Student Aid Office",
+     "role": "Project manager",
+     "start": "2006-06",
+     "end": "2008-09",
+     "text": "I managed a small delivery team working for the Student Aid Office. I negotiated scope when the money changed. I planned releases and reported status to the client.",
+     "id": "p03-b",
+     "employer": "Harbor Nine Partners"
+    },
+    {
+     "office": "Fleet Readiness Office",
+     "role": "Software developer",
+     "start": "2008-11",
+     "end": "2010-06",
+     "text": "I added unit tests where there were none. I wrote service code in Java and Python for an internal case tool at the Fleet Readiness Office. I wrote the interface documentation. I took part in code review every day.",
+     "id": "p03-c",
+     "employer": "Harbor Nine Partners"
+    },
+    {
+     "office": "Rail Safety Agency",
+     "role": "Software developer",
+     "start": "2010-07",
+     "end": "2011-11",
+     "text": "I added unit tests where there were none. I wrote service code in Java and Python for an internal case tool at the Rail Safety Agency. I fixed defects that users reported. I wrote the interface documentation.",
+     "id": "p03-d",
+     "employer": "Marrow Ridge Group"
+    },
+    {
+     "office": "Student Aid Office",
+     "role": "Program lead",
+     "start": "2019-02",
+     "end": "2021-12",
+     "text": "I led the move of the loan servicing mainframe into a commercial cloud. I planned the waves and ran the weekly go or no-go meeting. We finished in December 2021 and the old machine was returned.",
+     "id": "p03-a",
+     "employer": "Marrow Ridge Group"
+    }
+   ]
+  },
+  {
+   "id": "p04",
+   "name": "Priya Nair",
+   "jobs": [
+    {
+     "office": "Rail Safety Agency",
+     "role": "Business analyst",
+     "start": "2006-05",
+     "end": "2008-04",
+     "text": "I collected requirements from caseworkers and managers at the Rail Safety Agency. I kept the backlog in order. I wrote user stories and acceptance checks. I ran workshops when two groups disagreed. I mapped how a claim or request moved between teams.",
+     "id": "p04-b",
+     "employer": "Cedar Lantern Labs"
+    },
+    {
+     "office": "Institute for Disease Surveillance",
+     "role": "Project manager",
+     "start": "2008-07",
+     "end": "2009-09",
+     "text": "I managed a small delivery team working for the Institute for Disease Surveillance. I hired two people and onboarded them. I closed the project with a lessons note. I planned releases and reported status to the client. I negotiated scope when the money changed.",
+     "id": "p04-c",
+     "employer": "Northmoor Technical"
+    },
+    {
+     "office": "Rail Safety Agency",
+     "role": "Cloud lead",
+     "start": "2022-01",
+     "end": "2025-06",
+     "text": "I led the move of our inspection web servers from the agency's own data center into the cloud. These were Linux and Windows virtual machines, not mainframe workloads. I set the landing zone and ran the migration waves. All forty servers were moved by June 2025.",
+     "id": "p04-a",
+     "employer": "Cedar Lantern Labs"
+    }
+   ]
+  },
+  {
+   "id": "p05",
+   "name": "Marcus Bell",
+   "jobs": [
+    {
+     "office": "Rural Care Service",
+     "role": "Program analyst",
+     "start": "2006-12",
+     "end": "2009-01",
+     "text": "I kept the schedule and the risk log for the Rural Care Service. I prepared briefing material for the program review each month. I worked closely with the budget staff. I learned how that office makes decisions. I followed up on actions until they closed.",
+     "id": "p05-b",
+     "employer": "Tallgrass Digital"
+    },
+    {
+     "office": "Customs Duty Office",
+     "role": "Contract specialist",
+     "start": "2009-04",
+     "end": "2010-08",
+     "text": "I administered task orders supporting the Customs Duty Office. I tracked deliverables and invoices. I answered vendor questions about reporting dates. I drafted modifications for the contracting officer.",
+     "id": "p05-c",
+     "employer": "Harbor Nine Partners"
+    },
+    {
+     "office": "Rural Care Service",
+     "role": "Software developer",
+     "start": "2010-10",
+     "end": "2013-02",
+     "text": "I took part in code review every day. I wrote service code in Java and Python for an internal case tool at the Rural Care Service. I wrote the interface documentation. I fixed defects that users reported. I added unit tests where there were none.",
+     "id": "p05-d",
+     "employer": "Northmoor Technical"
+    },
+    {
+     "office": "Water Survey",
+     "role": "Systems engineer",
+     "start": "2022-05",
+     "end": "2024-09",
+     "text": "I supported the migration of the water records mainframe to the cloud. The migration lead worked for another firm and made the decisions. I wrote test scripts and checked batch outputs for them. The move was completed in autumn 2024.",
+     "id": "p05-a",
+     "employer": "Northmoor Technical"
+    }
+   ]
+  },
+  {
+   "id": "p06",
+   "name": "Ana Costa",
+   "jobs": [
+    {
+     "office": "Customs Duty Office",
+     "role": "Systems analyst",
+     "start": "2006-04",
+     "end": "2008-03",
+     "text": "I traced where each data field came from. I kept the system diagrams current. I reviewed change requests for side effects. I supported testers during releases. I documented interfaces between the older systems at the Customs Duty Office.",
+     "id": "p06-b",
+     "employer": "Marrow Ridge Group"
+    },
+    {
+     "office": "Rail Safety Agency",
+     "role": "Program analyst",
+     "start": "2008-04",
+     "end": "2009-08",
+     "text": "I kept the schedule and the risk log for the Rail Safety Agency. I prepared briefing material for the program review each month. I worked closely with the budget staff.",
+     "id": "p06-c",
+     "employer": "Ospreyline"
+    },
+    {
+     "office": "Customs Duty Office",
+     "role": "Delivery manager",
+     "start": "2021-05",
+     "end": "2023-10",
+     "text": "I was in charge of lifting the decades-old duty assessment batch system off the big iron and onto hosted virtual servers in a government cloud. I chose the order of the jobs and owned the weekend we flipped over. By October 2023 the big iron was powered down for good.",
+     "id": "p06-a",
+     "employer": "Cedar Lantern Labs"
+    }
+   ]
+  },
+  {
+   "id": "p07",
+   "name": "Joel Tran",
+   "jobs": [
+    {
+     "office": "Water Survey",
+     "role": "Software developer",
+     "start": "2006-04",
+     "end": "2007-06",
+     "text": "I took part in code review every day. I wrote service code in Java and Python for an internal case tool at the Water Survey. I added unit tests where there were none.",
+     "id": "p07-b",
+     "employer": "Ospreyline"
+    },
+    {
+     "office": "Rail Safety Agency",
+     "role": "Project manager",
+     "start": "2007-09",
+     "end": "2008-12",
+     "text": "I hired two people and onboarded them. I planned releases and reported status to the client. I managed a small delivery team working for the Rail Safety Agency.",
+     "id": "p07-c",
+     "employer": "Quillon Federal"
+    },
+    {
+     "office": "Water Survey",
+     "role": "Project manager",
+     "start": "2009-03",
+     "end": "2011-07",
+     "text": "I hired two people and onboarded them. I planned releases and reported status to the client. I negotiated scope when the money changed. I managed a small delivery team working for the Water Survey.",
+     "id": "p07-d",
+     "employer": "Quillon Federal"
+    },
+    {
+     "office": "Water Survey",
+     "role": "Migration manager",
+     "start": "2019-06",
+     "end": "2022-01",
+     "text": "I led the transfer of the gauge station mainframe applications to a cloud platform. I ran the parallel period and decided when results matched well enough. We completed the move in January 2022.",
+     "id": "p07-a",
+     "employer": "Bluefen Systems"
+    }
+   ]
+  },
+  {
+   "id": "p08",
+   "name": "Tom Becker",
+   "jobs": [
+    {
+     "office": "Customs Duty Office",
+     "role": "Contract specialist",
+     "start": "2006-12",
+     "end": "2009-05",
+     "text": "I administered task orders supporting the Customs Duty Office. I tracked deliverables and invoices. I drafted modifications for the contracting officer. I answered vendor questions about reporting dates.",
+     "id": "p08-c",
+     "employer": "Bluefen Systems"
+    },
+    {
+     "office": "Institute for Disease Surveillance",
+     "role": "Network engineer",
+     "start": "2018-01",
+     "end": "2020-06",
+     "text": "I ran switches and firewalls for the disease surveillance laboratories. I did the network operations work on the night shift. I configured the monitoring tools and answered outages.",
+     "id": "p08-b",
+     "employer": "Tallgrass Digital"
+    },
+    {
+     "office": "Joint Logistics Command",
+     "role": "Security lead",
+     "start": "2023-04",
+     "end": "2025-10",
+     "text": "I personally led the authorization package for a supply system categorized as high impact. I wrote the system security plan with my team, drove the control testing and briefed the authorizing official. The authorization to operate was granted in September 2025.",
+     "id": "p08-a",
+     "employer": "Bluefen Systems"
+    }
+   ]
+  },
+  {
+   "id": "p09",
+   "name": "Grace Kim",
+   "jobs": [
+    {
+     "office": "Water Survey",
+     "role": "Business analyst",
+     "start": "2006-10",
+     "end": "2008-02",
+     "text": "I collected requirements from caseworkers and managers at the Water Survey. I wrote user stories and acceptance checks. I ran workshops when two groups disagreed. I mapped how a claim or request moved between teams.",
+     "id": "p09-b",
+     "employer": "Marrow Ridge Group"
+    },
+    {
+     "office": "Water Survey",
+     "role": "Contract specialist",
+     "start": "2008-05",
+     "end": "2010-07",
+     "text": "I answered vendor questions about reporting dates. I administered task orders supporting the Water Survey. I tracked deliverables and invoices. I drafted modifications for the contracting officer.",
+     "id": "p09-c",
+     "employer": "Harbor Nine Partners"
+    },
+    {
+     "office": "Rail Safety Agency",
+     "role": "Database administrator",
+     "start": "2010-09",
+     "end": "2012-08",
+     "text": "I tuned slow queries and planned maintenance windows. I worked with developers on schema changes. I applied vendor patches after testing them. I looked after the production databases of the Rail Safety Agency.",
+     "id": "p09-d",
+     "employer": "Harbor Nine Partners"
+    },
+    {
+     "office": "Department of Public Wellness",
+     "role": "Information system security officer",
+     "start": "2022-02",
+     "end": "2025-03",
+     "text": "I led the security approval for the department's grant payment system, which was categorized moderate impact. I owned the package from the first control to the final briefing. The authorizing official signed the ATO in March 2025. The department has renewed it once since then.",
+     "id": "p09-a",
+     "employer": "Ospreyline"
+    }
+   ]
+  },
+  {
+   "id": "p10",
+   "name": "Omar Haddad",
+   "jobs": [
+    {
+     "office": "Customs Duty Office",
+     "role": "Software developer",
+     "start": "2006-11",
+     "end": "2009-04",
+     "text": "I took part in code review every day. I added unit tests where there were none. I wrote service code in Java and Python for an internal case tool at the Customs Duty Office. I wrote the interface documentation.",
+     "id": "p10-b",
+     "employer": "Harbor Nine Partners"
+    },
+    {
+     "office": "Rail Safety Agency",
+     "role": "Project manager",
+     "start": "2009-05",
+     "end": "2010-08",
+     "text": "I managed a small delivery team working for the Rail Safety Agency. I planned releases and reported status to the client. I closed the project with a lessons note.",
+     "id": "p10-c",
+     "employer": "Cedar Lantern Labs"
+    },
+    {
+     "office": "Rural Care Service",
+     "role": "Security lead",
+     "start": "2021-01",
+     "end": "2024-05",
+     "text": "I led the preparation of the authorization package for a clinic records system rated high impact. We completed the security plan and testing. Approval was never given, because the program was cancelled before the authorizing official signed. I handed the binder to the program office in May 2024.",
+     "id": "p10-a",
+     "employer": "Quillon Federal"
+    }
+   ]
+  },
+  {
+   "id": "p11",
+   "name": "Nina Park",
+   "jobs": [
+    {
+     "office": "Fleet Readiness Office",
+     "role": "Contract specialist",
+     "start": "2006-10",
+     "end": "2008-01",
+     "text": "I administered task orders supporting the Fleet Readiness Office. I kept the file ready for audit. I drafted modifications for the contracting officer.",
+     "id": "p11-b",
+     "employer": "Ospreyline"
+    },
+    {
+     "office": "Joint Logistics Command",
+     "role": "Program analyst",
+     "start": "2008-02",
+     "end": "2010-02",
+     "text": "I prepared briefing material for the program review each month. I kept the schedule and the risk log for the Joint Logistics Command. I followed up on actions until they closed. I learned how that office makes decisions. I worked closely with the budget staff.",
+     "id": "p11-c",
+     "employer": "Harbor Nine Partners"
+    },
+    {
+     "office": "Water Survey",
+     "role": "Systems analyst",
+     "start": "2010-03",
+     "end": "2012-01",
+     "text": "I reviewed change requests for side effects. I documented interfaces between the older systems at the Water Survey. I traced where each data field came from. I supported testers during releases.",
+     "id": "p11-d",
+     "employer": "Marrow Ridge Group"
+    },
+    {
+     "office": "Institute for Disease Surveillance",
+     "role": "Security analyst",
+     "start": "2023-01",
+     "end": "2026-04",
+     "text": "I supported the high impact authorization to operate for the laboratory data platform. Our security lead ran it and spoke to the authorizing official. My part was gathering evidence and updating control statements. The ATO was granted in early 2026.",
+     "id": "p11-a",
+     "employer": "Bluefen Systems"
+    }
+   ]
+  },
+  {
+   "id": "p12",
+   "name": "Raj Mehta",
+   "jobs": [
+    {
+     "office": "Student Aid Office",
+     "role": "Software developer",
+     "start": "2006-02",
+     "end": "2007-08",
+     "text": "I wrote service code in Java and Python for an internal case tool at the Student Aid Office. I added unit tests where there were none. I fixed defects that users reported.",
+     "id": "p12-c",
+     "employer": "Marrow Ridge Group"
+    },
+    {
+     "office": "Air Operations Center",
+     "role": "Planning officer",
+     "start": "2019-03",
+     "end": "2022-03",
+     "text": "I led the daily ATO cycle at the air operations center, which is the air tasking order. My cell turned commander priorities into the next day's sorties. It was a high tempo job where a mistake could do severe harm.",
+     "id": "p12-a",
+     "employer": "Bluefen Systems"
+    },
+    {
+     "office": "Institute for Disease Surveillance",
+     "role": "Program analyst",
+     "start": "2022-04",
+     "end": "2025-01",
+     "text": "I tracked milestones and budgets for a health surveillance program. I prepared the monthly review slides. I worked with the security team but did no security work myself.",
+     "id": "p12-b",
+     "employer": "Ospreyline"
+    }
+   ]
+  },
+  {
+   "id": "p13",
+   "name": "Helen Ortiz",
+   "jobs": [
+    {
+     "office": "Rural Care Service",
+     "role": "Database administrator",
+     "start": "2006-08",
+     "end": "2008-08",
+     "text": "I applied vendor patches after testing them. I worked with developers on schema changes. I wrote the monthly capacity note. I looked after the production databases of the Rural Care Service.",
+     "id": "p13-b",
+     "employer": "Marrow Ridge Group"
+    },
+    {
+     "office": "Fleet Readiness Office",
+     "role": "Contract specialist",
+     "start": "2008-11",
+     "end": "2010-07",
+     "text": "I answered vendor questions about reporting dates. I kept the file ready for audit. I drafted modifications for the contracting officer. I administered task orders supporting the Fleet Readiness Office.",
+     "id": "p13-c",
+     "employer": "Tallgrass Digital"
+    },
+    {
+     "office": "Customs Duty Office",
+     "role": "Business analyst",
+     "start": "2010-08",
+     "end": "2012-10",
+     "text": "I kept the backlog in order. I ran workshops when two groups disagreed. I wrote user stories and acceptance checks. I mapped how a claim or request moved between teams. I collected requirements from caseworkers and managers at the Customs Duty Office.",
+     "id": "p13-d",
+     "employer": "Cedar Lantern Labs"
+    },
+    {
+     "office": "Tax Processing Center",
+     "role": "Security manager",
+     "start": "2019-03",
+     "end": "2021-07",
+     "text": "I led a high impact taxpayer system through to a granted authorization to operate. I ran the control assessment response and defended the plan of action. The authorizing official approved it in July 2021.",
+     "id": "p13-a",
+     "employer": "Marrow Ridge Group"
+    }
+   ]
+  },
+  {
+   "id": "p14",
+   "name": "Victor Shaw",
+   "jobs": [
+    {
+     "office": "Rural Care Service",
+     "role": "Systems analyst",
+     "start": "2006-04",
+     "end": "2008-03",
+     "text": "I kept the system diagrams current. I supported testers during releases. I traced where each data field came from. I documented interfaces between the older systems at the Rural Care Service.",
+     "id": "p14-b",
+     "employer": "Bluefen Systems"
+    },
+    {
+     "office": "Institute for Disease Surveillance",
+     "role": "Contract specialist",
+     "start": "2008-05",
+     "end": "2009-10",
+     "text": "I administered task orders supporting the Institute for Disease Surveillance. I tracked deliverables and invoices. I kept the file ready for audit.",
+     "id": "p14-c",
+     "employer": "Tallgrass Digital"
+    },
+    {
+     "office": "Fleet Readiness Office",
+     "role": "Cyber lead",
+     "start": "2018-05",
+     "end": "2022-02",
+     "text": "I led the ATO for a maintenance scheduling system rated moderate impact. I managed the whole package and answered the assessor's findings. Approval was granted in 2021 and I stayed on for monitoring.",
+     "id": "p14-a",
+     "employer": "Bluefen Systems"
+    }
+   ]
+  },
+  {
+   "id": "p15",
+   "name": "Mona Lindqvist",
+   "jobs": [
+    {
+     "office": "Rail Safety Agency",
+     "role": "Project manager",
+     "start": "2006-05",
+     "end": "2007-07",
+     "text": "I negotiated scope when the money changed. I managed a small delivery team working for the Rail Safety Agency. I planned releases and reported status to the client. I hired two people and onboarded them.",
+     "id": "p15-b",
+     "employer": "Bluefen Systems"
+    },
+    {
+     "office": "Student Aid Office",
+     "role": "Business analyst",
+     "start": "2007-10",
+     "end": "2009-12",
+     "text": "I mapped how a claim or request moved between teams. I wrote user stories and acceptance checks. I collected requirements from caseworkers and managers at the Student Aid Office. I ran workshops when two groups disagreed.",
+     "id": "p15-c",
+     "employer": "Harbor Nine Partners"
+    },
+    {
+     "office": "Student Aid Office",
+     "role": "Database administrator",
+     "start": "2010-01",
+     "end": "2012-05",
+     "text": "I looked after the production databases of the Student Aid Office. I worked with developers on schema changes. I tuned slow queries and planned maintenance windows.",
+     "id": "p15-d",
+     "employer": "Quillon Federal"
+    },
+    {
+     "office": "Rail Safety Agency",
+     "role": "Security assessor",
+     "start": "2020-03",
+     "end": "2023-02",
+     "text": "I carried out security assessments of the track inspection systems. I tested the controls myself, interviewed the system owners and wrote the assessment reports. I did not own the authorization package.",
+     "id": "p15-a",
+     "employer": "Cedar Lantern Labs"
+    }
+   ]
+  },
+  {
+   "id": "p16",
+   "name": "Carl Jensen",
+   "jobs": [
+    {
+     "office": "Rural Care Service",
+     "role": "Systems analyst",
+     "start": "2006-10",
+     "end": "2008-04",
+     "text": "I supported testers during releases. I traced where each data field came from. I documented interfaces between the older systems at the Rural Care Service. I kept the system diagrams current. I reviewed change requests for side effects.",
+     "id": "p16-b",
+     "employer": "Cedar Lantern Labs"
+    },
+    {
+     "office": "Institute for Disease Surveillance",
+     "role": "Software developer",
+     "start": "2008-06",
+     "end": "2010-08",
+     "text": "I wrote service code in Java and Python for an internal case tool at the Institute for Disease Surveillance. I took part in code review every day. I fixed defects that users reported.",
+     "id": "p16-c",
+     "employer": "Bluefen Systems"
+    },
+    {
+     "office": "Rural Care Service",
+     "role": "Program manager",
+     "start": "2022-03",
+     "end": "2025-08",
+     "text": "My contractor ran the authorization to operate for our telehealth system, which was rated high impact. I was the client side manager and paid their invoices. The approval was granted in 2025, and it was their work and not mine.",
+     "id": "p16-a",
+     "employer": "Northmoor Technical"
+    }
+   ]
+  },
+  {
+   "id": "p17",
+   "name": "Irene Volkov",
+   "jobs": [
+    {
+     "office": "Rail Safety Agency",
+     "role": "Business analyst",
+     "start": "2006-08",
+     "end": "2008-04",
+     "text": "I collected requirements from caseworkers and managers at the Rail Safety Agency. I mapped how a claim or request moved between teams. I ran workshops when two groups disagreed.",
+     "id": "p17-b",
+     "employer": "Northmoor Technical"
+    },
+    {
+     "office": "Institute for Disease Surveillance",
+     "role": "Program analyst",
+     "start": "2008-05",
+     "end": "2010-06",
+     "text": "I learned how that office makes decisions. I worked closely with the budget staff. I prepared briefing material for the program review each month. I kept the schedule and the risk log for the Institute for Disease Surveillance.",
+     "id": "p17-c",
+     "employer": "Bluefen Systems"
+    },
+    {
+     "office": "Fleet Readiness Office",
+     "role": "Software developer",
+     "start": "2010-08",
+     "end": "2011-12",
+     "text": "I took part in code review every day. I added unit tests where there were none. I fixed defects that users reported. I wrote the interface documentation. I wrote service code in Java and Python for an internal case tool at the Fleet Readiness Office.",
+     "id": "p17-d",
+     "employer": "Northmoor Technical"
+    },
+    {
+     "office": "Wellness Benefits Administration",
+     "role": "Assessment team lead",
+     "start": "2024-01",
+     "end": "2026-08",
+     "text": "I led independent security assessments of benefit systems. I planned the testing, led a team of four assessors and signed the reports that went to the authorizing official.",
+     "id": "p17-a",
+     "employer": "Bluefen Systems"
+    }
+   ]
+  },
+  {
+   "id": "p18",
+   "name": "Ben Adeyemi",
+   "jobs": [
+    {
+     "office": "Fleet Readiness Office",
+     "role": "Systems analyst",
+     "start": "2006-02",
+     "end": "2007-09",
+     "text": "I documented interfaces between the older systems at the Fleet Readiness Office. I kept the system diagrams current. I supported testers during releases.",
+     "id": "p18-b",
+     "employer": "Quillon Federal"
+    },
+    {
+     "office": "Customs Duty Office",
+     "role": "Database administrator",
+     "start": "2007-11",
+     "end": "2010-02",
+     "text": "I worked with developers on schema changes. I looked after the production databases of the Customs Duty Office. I tuned slow queries and planned maintenance windows. I wrote the monthly capacity note. I applied vendor patches after testing them.",
+     "id": "p18-c",
+     "employer": "Bluefen Systems"
+    },
+    {
+     "office": "Student Aid Office",
+     "role": "Security assessor",
+     "start": "2017-02",
+     "end": "2019-11",
+     "text": "I performed security assessments of the student aid web systems. I ran the scans, tested the access controls by hand and wrote up the findings.",
+     "id": "p18-a",
+     "employer": "Cedar Lantern Labs"
+    }
+   ]
+  },
+  {
+   "id": "p19",
+   "name": "Kira Song",
+   "jobs": [
+    {
+     "office": "Customs Duty Office",
+     "role": "Systems analyst",
+     "start": "2006-10",
+     "end": "2008-10",
+     "text": "I documented interfaces between the older systems at the Customs Duty Office. I reviewed change requests for side effects. I supported testers during releases. I traced where each data field came from. I kept the system diagrams current.",
+     "id": "p19-b",
+     "employer": "Tallgrass Digital"
+    },
+    {
+     "office": "Customs Duty Office",
+     "role": "Software developer",
+     "start": "2008-12",
+     "end": "2010-05",
+     "text": "I fixed defects that users reported. I wrote the interface documentation. I took part in code review every day. I wrote service code in Java and Python for an internal case tool at the Customs Duty Office.",
+     "id": "p19-c",
+     "employer": "Marrow Ridge Group"
+    },
+    {
+     "office": "Wellness Benefits Administration",
+     "role": "Business analyst",
+     "start": "2010-06",
+     "end": "2012-03",
+     "text": "I mapped how a claim or request moved between teams. I ran workshops when two groups disagreed. I collected requirements from caseworkers and managers at the Wellness Benefits Administration.",
+     "id": "p19-d",
+     "employer": "Northmoor Technical"
+    },
+    {
+     "office": "Institute for Disease Surveillance",
+     "role": "Junior analyst",
+     "start": "2022-06",
+     "end": "2025-05",
+     "text": "I supported security assessments done by a senior assessor. I collected screenshots and booked interviews. I did not test controls on my own.",
+     "id": "p19-a",
+     "employer": "Northmoor Technical"
+    }
+   ]
+  },
+  {
+   "id": "p20",
+   "name": "Luis Romero",
+   "jobs": [
+    {
+     "office": "Institute for Disease Surveillance",
+     "role": "Program analyst",
+     "start": "2006-07",
+     "end": "2008-04",
+     "text": "I kept the schedule and the risk log for the Institute for Disease Surveillance. I worked closely with the budget staff. I learned how that office makes decisions.",
+     "id": "p20-c",
+     "employer": "Marrow Ridge Group"
+    },
+    {
+     "office": "Student Aid Office",
+     "role": "Service desk manager",
+     "start": "2016-01",
+     "end": "2018-12",
+     "text": "I managed the help desk for about 60,000 borrowers and school staff who used our portal. I set the staffing rota and owned the response targets.",
+     "id": "p20-a",
+     "employer": "Bluefen Systems"
+    },
+    {
+     "office": "Wellness Benefits Administration",
+     "role": "Help desk manager",
+     "start": "2018-07",
+     "end": "2021-06",
+     "text": "At the same time as the end of my student aid contract I took over running the benefits help desk. It served 80,000 users. I led the supervisors and reported call figures each week.",
+     "id": "p20-b",
+     "employer": "Cedar Lantern Labs"
+    }
+   ]
+  },
+  {
+   "id": "p21",
+   "name": "Tessa Hunt",
+   "jobs": [
+    {
+     "office": "Student Aid Office",
+     "role": "Database administrator",
+     "start": "2006-05",
+     "end": "2008-07",
+     "text": "I looked after the production databases of the Student Aid Office. I applied vendor patches after testing them. I wrote the monthly capacity note.",
+     "id": "p21-c",
+     "employer": "Tallgrass Digital"
+    },
+    {
+     "office": "Institute for Disease Surveillance",
+     "role": "Contract specialist",
+     "start": "2008-08",
+     "end": "2011-01",
+     "text": "I administered task orders supporting the Institute for Disease Surveillance. I drafted modifications for the contracting officer. I answered vendor questions about reporting dates. I kept the file ready for audit. I tracked deliverables and invoices.",
+     "id": "p21-d",
+     "employer": "Tallgrass Digital"
+    },
+    {
+     "office": "Customs Duty Office",
+     "role": "Support manager",
+     "start": "2019-01",
+     "end": "2021-12",
+     "text": "I ran the trader help desk, which served 55,000 registered users. I led the shift leads and set escalation rules.",
+     "id": "p21-a",
+     "employer": "Northmoor Technical"
+    },
+    {
+     "office": "Tax Processing Center",
+     "role": "Service desk lead",
+     "start": "2020-01",
+     "end": "2022-12",
+     "text": "Alongside my other client I led the help desk for tax preparers, some 70,000 users. I was accountable for its targets and its staff.",
+     "id": "p21-b",
+     "employer": "Quillon Federal"
+    }
+   ]
+  },
+  {
+   "id": "p22",
+   "name": "Aaron Pike",
+   "jobs": [
+    {
+     "office": "Water Survey",
+     "role": "Database administrator",
+     "start": "2006-02",
+     "end": "2007-11",
+     "text": "I looked after the production databases of the Water Survey. I applied vendor patches after testing them. I tuned slow queries and planned maintenance windows.",
+     "id": "p22-b",
+     "employer": "Quillon Federal"
+    },
+    {
+     "office": "Institute for Disease Surveillance",
+     "role": "Program analyst",
+     "start": "2008-01",
+     "end": "2009-05",
+     "text": "I prepared briefing material for the program review each month. I kept the schedule and the risk log for the Institute for Disease Surveillance. I learned how that office makes decisions. I followed up on actions until they closed.",
+     "id": "p22-c",
+     "employer": "Harbor Nine Partners"
+    },
+    {
+     "office": "Fleet Readiness Office",
+     "role": "Help desk manager",
+     "start": "2015-01",
+     "end": "2021-12",
+     "text": "I managed the help desk for the readiness reporting system. It served about 40,000 users. I ran it for seven years and rebuilt the ticket categories twice.",
+     "id": "p22-a",
+     "employer": "Tallgrass Digital"
+    }
+   ]
+  },
+  {
+   "id": "p23",
+   "name": "Yusuf Demir",
+   "jobs": [
+    {
+     "office": "Tax Processing Center",
+     "role": "Program analyst",
+     "start": "2006-10",
+     "end": "2008-02",
+     "text": "I kept the schedule and the risk log for the Tax Processing Center. I worked closely with the budget staff. I followed up on actions until they closed.",
+     "id": "p23-b",
+     "employer": "Quillon Federal"
+    },
+    {
+     "office": "Wellness Benefits Administration",
+     "role": "Software developer",
+     "start": "2008-03",
+     "end": "2010-02",
+     "text": "I wrote service code in Java and Python for an internal case tool at the Wellness Benefits Administration. I wrote the interface documentation. I fixed defects that users reported.",
+     "id": "p23-c",
+     "employer": "Cedar Lantern Labs"
+    },
+    {
+     "office": "Customs Duty Office",
+     "role": "Contract specialist",
+     "start": "2010-05",
+     "end": "2012-07",
+     "text": "I administered task orders supporting the Customs Duty Office. I answered vendor questions about reporting dates. I drafted modifications for the contracting officer.",
+     "id": "p23-d",
+     "employer": "Bluefen Systems"
+    },
+    {
+     "office": "Rail Safety Agency",
+     "role": "Service manager",
+     "start": "2017-03",
+     "end": "2022-02",
+     "text": "I was responsible for running the service desk that supported 52,000 users across rail operators and inspectors. I led its managers and held the service levels. I handed over at the end of February 2022.",
+     "id": "p23-a",
+     "employer": "Cedar Lantern Labs"
+    }
+   ]
+  },
+  {
+   "id": "p24",
+   "name": "Olga Petrova",
+   "jobs": [
+    {
+     "office": "Fleet Readiness Office",
+     "role": "Business analyst",
+     "start": "2006-01",
+     "end": "2007-10",
+     "text": "I wrote user stories and acceptance checks. I kept the backlog in order. I mapped how a claim or request moved between teams. I collected requirements from caseworkers and managers at the Fleet Readiness Office. I ran workshops when two groups disagreed.",
+     "id": "p24-b",
+     "employer": "Quillon Federal"
+    },
+    {
+     "office": "Rural Care Service",
+     "role": "Database administrator",
+     "start": "2008-01",
+     "end": "2009-05",
+     "text": "I applied vendor patches after testing them. I looked after the production databases of the Rural Care Service. I tuned slow queries and planned maintenance windows. I worked with developers on schema changes.",
+     "id": "p24-c",
+     "employer": "Northmoor Technical"
+    },
+    {
+     "office": "Wellness Benefits Administration",
+     "role": "Senior technician",
+     "start": "2014-02",
+     "end": "2024-03",
+     "text": "I worked tier two on the benefits help desk, which served 200,000 users. I fixed the harder tickets and wrote knowledge articles. The desk was run by a manager from another firm; I supported it.",
+     "id": "p24-a",
+     "employer": "Northmoor Technical"
+    }
+   ]
+  },
+  {
+   "id": "p25",
+   "name": "Derek Cho",
+   "jobs": [
+    {
+     "office": "Water Survey",
+     "role": "Database administrator",
+     "start": "2006-04",
+     "end": "2008-03",
+     "text": "I looked after the production databases of the Water Survey. I applied vendor patches after testing them. I wrote the monthly capacity note.",
+     "id": "p25-c",
+     "employer": "Tallgrass Digital"
+    },
+    {
+     "office": "Rural Care Service",
+     "role": "Project manager",
+     "start": "2008-06",
+     "end": "2010-03",
+     "text": "I planned releases and reported status to the client. I closed the project with a lessons note. I hired two people and onboarded them. I managed a small delivery team working for the Rural Care Service.",
+     "id": "p25-d",
+     "employer": "Ospreyline"
+    },
+    {
+     "office": "Institute for Disease Surveillance",
+     "role": "Help desk director",
+     "start": "2018-01",
+     "end": "2020-12",
+     "text": "I directed the help desk for state and county reporters, 90,000 users in all. I led four team leads and owned the budget.",
+     "id": "p25-a",
+     "employer": "Quillon Federal"
+    },
+    {
+     "office": "Rural Care Service",
+     "role": "Help desk manager",
+     "start": "2022-01",
+     "end": "2024-01",
+     "text": "I ran the clinic help desk for 65,000 users. I was the accountable manager for staffing, targets and the night cover.",
+     "id": "p25-b",
+     "employer": "Cedar Lantern Labs"
+    }
+   ]
+  },
+  {
+   "id": "p26",
+   "name": "Fiona Walsh",
+   "jobs": [
+    {
+     "office": "Water Survey",
+     "role": "Systems analyst",
+     "start": "2006-08",
+     "end": "2008-02",
+     "text": "I documented interfaces between the older systems at the Water Survey. I kept the system diagrams current. I reviewed change requests for side effects.",
+     "id": "p26-b",
+     "employer": "Harbor Nine Partners"
+    },
+    {
+     "office": "Rural Care Service",
+     "role": "Program analyst",
+     "start": "2008-04",
+     "end": "2010-09",
+     "text": "I prepared briefing material for the program review each month. I followed up on actions until they closed. I learned how that office makes decisions. I kept the schedule and the risk log for the Rural Care Service.",
+     "id": "p26-c",
+     "employer": "Marrow Ridge Group"
+    },
+    {
+     "office": "Tax Processing Center",
+     "role": "Call center manager",
+     "start": "2012-01",
+     "end": "2016-12",
+     "text": "I led the technical help desk for e-filing, serving at least 50,000 users. I was the manager of record for five full years.",
+     "id": "p26-a",
+     "employer": "Harbor Nine Partners"
+    }
+   ]
+  },
+  {
+   "id": "p27",
+   "name": "Hank Moss",
+   "jobs": [
+    {
+     "office": "Student Aid Office",
+     "role": "Contract specialist",
+     "start": "2006-07",
+     "end": "2008-03",
+     "text": "I kept the file ready for audit. I answered vendor questions about reporting dates. I administered task orders supporting the Student Aid Office. I drafted modifications for the contracting officer. I tracked deliverables and invoices.",
+     "id": "p27-b",
+     "employer": "Quillon Federal"
+    },
+    {
+     "office": "Rail Safety Agency",
+     "role": "Database administrator",
+     "start": "2008-04",
+     "end": "2009-06",
+     "text": "I looked after the production databases of the Rail Safety Agency. I tuned slow queries and planned maintenance windows. I wrote the monthly capacity note. I applied vendor patches after testing them. I worked with developers on schema changes.",
+     "id": "p27-c",
+     "employer": "Tallgrass Digital"
+    },
+    {
+     "office": "Wellness Benefits Administration",
+     "role": "Program analyst",
+     "start": "2009-07",
+     "end": "2011-01",
+     "text": "I worked closely with the budget staff. I prepared briefing material for the program review each month. I learned how that office makes decisions. I kept the schedule and the risk log for the Wellness Benefits Administration.",
+     "id": "p27-d",
+     "employer": "Tallgrass Digital"
+    },
+    {
+     "office": "Wellness Benefits Administration",
+     "role": "Data conversion lead",
+     "start": "2020-02",
+     "end": "2022-09",
+     "text": "I led the conversion of benefits records from the old hierarchical database into the new platform. I designed the reconciliation so that every record count matched, and I signed the final report. The conversion was completed in September 2022.",
+     "id": "p27-a",
+     "employer": "Quillon Federal"
+    }
+   ]
+  },
+  {
+   "id": "p28",
+   "name": "Sara Blum",
+   "jobs": [
+    {
+     "office": "Joint Logistics Command",
+     "role": "Database administrator",
+     "start": "2006-02",
+     "end": "2007-06",
+     "text": "I looked after the production databases of the Joint Logistics Command. I applied vendor patches after testing them. I tuned slow queries and planned maintenance windows. I worked with developers on schema changes. I wrote the monthly capacity note.",
+     "id": "p28-b",
+     "employer": "Cedar Lantern Labs"
+    },
+    {
+     "office": "Water Survey",
+     "role": "Systems analyst",
+     "start": "2007-08",
+     "end": "2009-07",
+     "text": "I kept the system diagrams current. I traced where each data field came from. I documented interfaces between the older systems at the Water Survey. I reviewed change requests for side effects. I supported testers during releases.",
+     "id": "p28-c",
+     "employer": "Cedar Lantern Labs"
+    },
+    {
+     "office": "Student Aid Office",
+     "role": "Data lead",
+     "start": "2023-01",
+     "end": "2025-02",
+     "text": "I led the conversion of loan records from a legacy database. I wrote the mapping rules and ran the mock conversions. All records were converted by February 2025.",
+     "id": "p28-a",
+     "employer": "Cedar Lantern Labs"
+    }
+   ]
+  },
+  {
+   "id": "p29",
+   "name": "Ivan Koval",
+   "jobs": [
+    {
+     "office": "Water Survey",
+     "role": "Database administrator",
+     "start": "2006-04",
+     "end": "2008-01",
+     "text": "I tuned slow queries and planned maintenance windows. I worked with developers on schema changes. I applied vendor patches after testing them. I wrote the monthly capacity note. I looked after the production databases of the Water Survey.",
+     "id": "p29-b",
+     "employer": "Quillon Federal"
+    },
+    {
+     "office": "Tax Processing Center",
+     "role": "Program analyst",
+     "start": "2008-04",
+     "end": "2009-12",
+     "text": "I learned how that office makes decisions. I kept the schedule and the risk log for the Tax Processing Center. I followed up on actions until they closed. I worked closely with the budget staff.",
+     "id": "p29-c",
+     "employer": "Quillon Federal"
+    },
+    {
+     "office": "Institute for Disease Surveillance",
+     "role": "Systems analyst",
+     "start": "2010-02",
+     "end": "2012-04",
+     "text": "I supported testers during releases. I reviewed change requests for side effects. I documented interfaces between the older systems at the Institute for Disease Surveillance. I traced where each data field came from. I kept the system diagrams current.",
+     "id": "p29-d",
+     "employer": "Quillon Federal"
+    },
+    {
+     "office": "Rural Care Service",
+     "role": "Capture manager",
+     "start": "2021-04",
+     "end": "2023-06",
+     "text": "I wrote the bid to convert the clinic benefits records from the legacy database. I led the proposal team and priced the work. We lost, so the conversion was done by someone else.",
+     "id": "p29-a",
+     "employer": "Cedar Lantern Labs"
+    }
+   ]
+  },
+  {
+   "id": "p30",
+   "name": "Yara Haddon",
+   "jobs": [
+    {
+     "office": "Joint Logistics Command",
+     "role": "Contract specialist",
+     "start": "2006-06",
+     "end": "2008-07",
+     "text": "I tracked deliverables and invoices. I administered task orders supporting the Joint Logistics Command. I answered vendor questions about reporting dates. I kept the file ready for audit.",
+     "id": "p30-b",
+     "employer": "Harbor Nine Partners"
+    },
+    {
+     "office": "Tax Processing Center",
+     "role": "Project manager",
+     "start": "2008-10",
+     "end": "2011-01",
+     "text": "I negotiated scope when the money changed. I managed a small delivery team working for the Tax Processing Center. I closed the project with a lessons note.",
+     "id": "p30-c",
+     "employer": "Cedar Lantern Labs"
+    },
+    {
+     "office": "Office of Claims Processing",
+     "role": "Conversion manager",
+     "start": "2019-01",
+     "end": "2020-12",
+     "text": "I led the conversion of claimant benefit files out of a legacy database for the claims processing office. I ran three trial loads and resolved every mismatch. The conversion finished in December 2020.",
+     "id": "p30-a",
+     "employer": "Harbor Nine Partners"
+    }
+   ]
+  },
+  {
+   "id": "p31",
+   "name": "Neil Baptiste",
+   "jobs": [
+    {
+     "office": "Institute for Disease Surveillance",
+     "role": "Program analyst",
+     "start": "2006-07",
+     "end": "2008-06",
+     "text": "I kept the schedule and the risk log for the Institute for Disease Surveillance. I prepared briefing material for the program review each month. I worked closely with the budget staff. I learned how that office makes decisions.",
+     "id": "p31-b",
+     "employer": "Bluefen Systems"
+    },
+    {
+     "office": "Fleet Readiness Office",
+     "role": "Systems analyst",
+     "start": "2008-07",
+     "end": "2009-09",
+     "text": "I supported testers during releases. I kept the system diagrams current. I traced where each data field came from. I documented interfaces between the older systems at the Fleet Readiness Office. I reviewed change requests for side effects.",
+     "id": "p31-c",
+     "employer": "Bluefen Systems"
+    },
+    {
+     "office": "Customs Duty Office",
+     "role": "Systems analyst",
+     "start": "2009-10",
+     "end": "2011-04",
+     "text": "I kept the system diagrams current. I supported testers during releases. I documented interfaces between the older systems at the Customs Duty Office. I reviewed change requests for side effects. I traced where each data field came from.",
+     "id": "p31-d",
+     "employer": "Quillon Federal"
+    },
+    {
+     "office": "Benefits Data Office",
+     "role": "Data analyst",
+     "start": "2024-02",
+     "end": "2026-06",
+     "text": "I supported the conversion of benefits records. The data lead made the decisions. I profiled source tables and logged defects for them.",
+     "id": "p31-a",
+     "employer": "Bluefen Systems"
+    }
+   ]
+  },
+  {
+   "id": "p32",
+   "name": "Lila Gomez",
+   "jobs": [
+    {
+     "office": "Water Survey",
+     "role": "Software developer",
+     "start": "2006-07",
+     "end": "2008-05",
+     "text": "I fixed defects that users reported. I wrote service code in Java and Python for an internal case tool at the Water Survey. I wrote the interface documentation.",
+     "id": "p32-b",
+     "employer": "Tallgrass Digital"
+    },
+    {
+     "office": "Institute for Disease Surveillance",
+     "role": "Database administrator",
+     "start": "2008-06",
+     "end": "2010-04",
+     "text": "I looked after the production databases of the Institute for Disease Surveillance. I applied vendor patches after testing them. I worked with developers on schema changes.",
+     "id": "p32-c",
+     "employer": "Northmoor Technical"
+    },
+    {
+     "office": "Institute for Disease Surveillance",
+     "role": "Accessibility tester",
+     "start": "2022-08",
+     "end": "2026-09",
+     "text": "I tested our public data pages with screen readers and keyboard only. I did the testing myself, logged each barrier and retested the fixes before release.",
+     "id": "p32-a",
+     "employer": "Quillon Federal"
+    }
+   ]
+  },
+  {
+   "id": "p33",
+   "name": "Peter Novak",
+   "jobs": [
+    {
+     "office": "Rail Safety Agency",
+     "role": "Contract specialist",
+     "start": "2006-02",
+     "end": "2007-04",
+     "text": "I answered vendor questions about reporting dates. I administered task orders supporting the Rail Safety Agency. I drafted modifications for the contracting officer. I kept the file ready for audit.",
+     "id": "p33-b",
+     "employer": "Quillon Federal"
+    },
+    {
+     "office": "Joint Logistics Command",
+     "role": "Systems analyst",
+     "start": "2007-06",
+     "end": "2009-07",
+     "text": "I kept the system diagrams current. I reviewed change requests for side effects. I documented interfaces between the older systems at the Joint Logistics Command. I supported testers during releases. I traced where each data field came from.",
+     "id": "p33-c",
+     "employer": "Tallgrass Digital"
+    },
+    {
+     "office": "Joint Logistics Command",
+     "role": "Systems analyst",
+     "start": "2009-08",
+     "end": "2011-07",
+     "text": "I traced where each data field came from. I documented interfaces between the older systems at the Joint Logistics Command. I reviewed change requests for side effects.",
+     "id": "p33-d",
+     "employer": "Ospreyline"
+    },
+    {
+     "office": "Student Aid Office",
+     "role": "Accessibility lead",
+     "start": "2020-01",
+     "end": "2023-08",
+     "text": "I led accessibility testing of the public application forms. I set the test plan, led two testers and decided whether a release could ship.",
+     "id": "p33-a",
+     "employer": "Marrow Ridge Group"
+    }
+   ]
+  },
+  {
+   "id": "p34",
+   "name": "Ruth Amari",
+   "jobs": [
+    {
+     "office": "Joint Logistics Command",
+     "role": "Software developer",
+     "start": "2006-01",
+     "end": "2007-12",
+     "text": "I took part in code review every day. I fixed defects that users reported. I added unit tests where there were none. I wrote service code in Java and Python for an internal case tool at the Joint Logistics Command.",
+     "id": "p34-b",
+     "employer": "Ospreyline"
+    },
+    {
+     "office": "Institute for Disease Surveillance",
+     "role": "Systems analyst",
+     "start": "2008-03",
+     "end": "2009-08",
+     "text": "I supported testers during releases. I reviewed change requests for side effects. I kept the system diagrams current. I traced where each data field came from. I documented interfaces between the older systems at the Institute for Disease Surveillance.",
+     "id": "p34-c",
+     "employer": "Ospreyline"
+    },
+    {
+     "office": "Water Survey",
+     "role": "Test engineer",
+     "start": "2024-03",
+     "end": "present",
+     "text": "I do functional and load testing of the water data website. I write automated tests for the search pages. I have not done accessibility work.",
+     "id": "p34-a",
+     "employer": "Marrow Ridge Group"
+    }
+   ]
+  },
+  {
+   "id": "p35",
+   "name": "Kofi Mensah",
+   "jobs": [
+    {
+     "office": "Student Aid Office",
+     "role": "Project manager",
+     "start": "2006-09",
+     "end": "2008-03",
+     "text": "I managed a small delivery team working for the Student Aid Office. I closed the project with a lessons note. I planned releases and reported status to the client.",
+     "id": "p35-b",
+     "employer": "Harbor Nine Partners"
+    },
+    {
+     "office": "Institute for Disease Surveillance",
+     "role": "Systems analyst",
+     "start": "2008-04",
+     "end": "2009-08",
+     "text": "I documented interfaces between the older systems at the Institute for Disease Surveillance. I kept the system diagrams current. I supported testers during releases. I reviewed change requests for side effects. I traced where each data field came from.",
+     "id": "p35-c",
+     "employer": "Ospreyline"
+    },
+    {
+     "office": "Rural Care Service",
+     "role": "Business analyst",
+     "start": "2009-10",
+     "end": "2011-05",
+     "text": "I collected requirements from caseworkers and managers at the Rural Care Service. I wrote user stories and acceptance checks. I mapped how a claim or request moved between teams.",
+     "id": "p35-d",
+     "employer": "Northmoor Technical"
+    },
+    {
+     "office": "Customs Duty Office",
+     "role": "Quality manager",
+     "start": "2021-02",
+     "end": "2022-07",
+     "text": "I reviewed the accessibility test reports that a vendor produced. I checked that the findings had owners. I did not test anything myself.",
+     "id": "p35-a",
+     "employer": "Tallgrass Digital"
+    }
+   ]
+  },
+  {
+   "id": "p36",
+   "name": "Ingrid Sol",
+   "jobs": [
+    {
+     "office": "Rail Safety Agency",
+     "role": "Database administrator",
+     "start": "2006-03",
+     "end": "2008-07",
+     "text": "I looked after the production databases of the Rail Safety Agency. I applied vendor patches after testing them. I worked with developers on schema changes.",
+     "id": "p36-b",
+     "employer": "Marrow Ridge Group"
+    },
+    {
+     "office": "Student Aid Office",
+     "role": "Database administrator",
+     "start": "2008-08",
+     "end": "2010-08",
+     "text": "I applied vendor patches after testing them. I worked with developers on schema changes. I looked after the production databases of the Student Aid Office. I tuned slow queries and planned maintenance windows.",
+     "id": "p36-c",
+     "employer": "Northmoor Technical"
+    },
+    {
+     "office": "Tax Processing Center",
+     "role": "Accessibility program lead",
+     "start": "2018-03",
+     "end": "2019-10",
+     "text": "I led the accessibility testing program for the public filing pages. I ran test sessions with screen reader users and owned the defect list.",
+     "id": "p36-a",
+     "employer": "Northmoor Technical"
+    }
+   ]
+  },
+  {
+   "id": "p37",
+   "name": "Miles Archer",
+   "jobs": [
+    {
+     "office": "Institute for Disease Surveillance",
+     "role": "Systems analyst",
+     "start": "2006-05",
+     "end": "2008-10",
+     "text": "I documented interfaces between the older systems at the Institute for Disease Surveillance. I kept the system diagrams current. I traced where each data field came from. I reviewed change requests for side effects. I supported testers during releases.",
+     "id": "p37-c",
+     "employer": "Bluefen Systems"
+    },
+    {
+     "office": "Joint Logistics Command",
+     "role": "Systems analyst",
+     "start": "2009-01",
+     "end": "2011-01",
+     "text": "I traced where each data field came from. I reviewed change requests for side effects. I documented interfaces between the older systems at the Joint Logistics Command. I supported testers during releases. I kept the system diagrams current.",
+     "id": "p37-d",
+     "employer": "Marrow Ridge Group"
+    },
+    {
+     "office": "Rural Care Service",
+     "role": "Migration lead",
+     "start": "2021-09",
+     "end": "2023-06",
+     "text": "I led the migration of the rural claims mainframe to a government cloud. I owned the cutover and the rollback plan. The move was completed in June 2023.",
+     "id": "p37-a",
+     "employer": "Harbor Nine Partners"
+    },
+    {
+     "office": "Wellness Benefits Administration",
+     "role": "Acquisition advisor",
+     "start": "2025-02",
+     "end": "2026-06",
+     "text": "I helped the Wellness Benefits Administration write the work statement for moving its benefits records off the mainframe. I drafted the task descriptions and advised on the key personnel wording. The request for proposals went out after my contract ended.",
+     "id": "p37-b",
+     "employer": "Tallgrass Digital"
+    }
+   ]
+  },
+  {
+   "id": "p38",
+   "name": "Noor Saleh",
+   "jobs": [
+    {
+     "office": "Rural Care Service",
+     "role": "Program analyst",
+     "start": "2006-09",
+     "end": "2008-05",
+     "text": "I kept the schedule and the risk log for the Rural Care Service. I learned how that office makes decisions. I prepared briefing material for the program review each month.",
+     "id": "p38-b",
+     "employer": "Bluefen Systems"
+    },
+    {
+     "office": "Rural Care Service",
+     "role": "Business analyst",
+     "start": "2008-06",
+     "end": "2010-07",
+     "text": "I collected requirements from caseworkers and managers at the Rural Care Service. I mapped how a claim or request moved between teams. I wrote user stories and acceptance checks. I kept the backlog in order.",
+     "id": "p38-c",
+     "employer": "Cedar Lantern Labs"
+    },
+    {
+     "office": "Institute for Disease Surveillance",
+     "role": "Continuity lead",
+     "start": "2023-02",
+     "end": "2025-09",
+     "text": "I led disaster recovery for the surveillance platform. I wrote the recovery plan, ran the failover exercises and fixed what they exposed.",
+     "id": "p38-a",
+     "employer": "Marrow Ridge Group"
+    }
+   ]
+  },
+  {
+   "id": "p39",
+   "name": "Gareth Lyons",
+   "jobs": [
+    {
+     "office": "Water Survey",
+     "role": "Business analyst",
+     "start": "2006-09",
+     "end": "2009-01",
+     "text": "I ran workshops when two groups disagreed. I wrote user stories and acceptance checks. I mapped how a claim or request moved between teams. I collected requirements from caseworkers and managers at the Water Survey.",
+     "id": "p39-b",
+     "employer": "Ospreyline"
+    },
+    {
+     "office": "Rail Safety Agency",
+     "role": "Software developer",
+     "start": "2009-03",
+     "end": "2010-12",
+     "text": "I wrote service code in Java and Python for an internal case tool at the Rail Safety Agency. I wrote the interface documentation. I fixed defects that users reported.",
+     "id": "p39-c",
+     "employer": "Ospreyline"
+    },
+    {
+     "office": "Institute for Disease Surveillance",
+     "role": "Project manager",
+     "start": "2011-02",
+     "end": "2013-06",
+     "text": "I negotiated scope when the money changed. I hired two people and onboarded them. I managed a small delivery team working for the Institute for Disease Surveillance.",
+     "id": "p39-d",
+     "employer": "Tallgrass Digital"
+    },
+    {
+     "office": "Joint Logistics Command",
+     "role": "Recovery manager",
+     "start": "2019-04",
+     "end": "2022-01",
+     "text": "I led disaster recovery planning and exercises for the logistics systems. I owned the recovery site and reported exercise results to the command. My last exercise was in January 2022.",
+     "id": "p39-a",
+     "employer": "Northmoor Technical"
+    }
+   ]
+  },
+  {
+   "id": "p40",
+   "name": "Mei Tanaka",
+   "jobs": [
+    {
+     "office": "Wellness Benefits Administration",
+     "role": "Business analyst",
+     "start": "2006-02",
+     "end": "2008-06",
+     "text": "I wrote user stories and acceptance checks. I kept the backlog in order. I ran workshops when two groups disagreed. I collected requirements from caseworkers and managers at the Wellness Benefits Administration.",
+     "id": "p40-b",
+     "employer": "Northmoor Technical"
+    },
+    {
+     "office": "Water Survey",
+     "role": "Database administrator",
+     "start": "2008-08",
+     "end": "2010-03",
+     "text": "I tuned slow queries and planned maintenance windows. I worked with developers on schema changes. I looked after the production databases of the Water Survey.",
+     "id": "p40-c",
+     "employer": "Harbor Nine Partners"
+    },
+    {
+     "office": "Tax Processing Center",
+     "role": "Backup engineer",
+     "start": "2021-01",
+     "end": "2024-06",
+     "text": "I did the disaster recovery work for the tax databases as a hands-on engineer. I configured replication and ran restores. A recovery manager led the program.",
+     "id": "p40-a",
+     "employer": "Bluefen Systems"
+    }
+   ]
+  },
+  {
+   "id": "p41",
+   "name": "Andre Fontaine",
+   "jobs": [
+    {
+     "office": "Fleet Readiness Office",
+     "role": "Project manager",
+     "start": "2006-07",
+     "end": "2007-12",
+     "text": "I planned releases and reported status to the client. I managed a small delivery team working for the Fleet Readiness Office. I negotiated scope when the money changed.",
+     "id": "p41-b",
+     "employer": "Northmoor Technical"
+    },
+    {
+     "office": "Water Survey",
+     "role": "Business analyst",
+     "start": "2008-03",
+     "end": "2010-06",
+     "text": "I wrote user stories and acceptance checks. I collected requirements from caseworkers and managers at the Water Survey. I ran workshops when two groups disagreed.",
+     "id": "p41-c",
+     "employer": "Tallgrass Digital"
+    },
+    {
+     "office": "Tax Processing Center",
+     "role": "Contract specialist",
+     "start": "2010-07",
+     "end": "2012-08",
+     "text": "I administered task orders supporting the Tax Processing Center. I drafted modifications for the contracting officer. I kept the file ready for audit.",
+     "id": "p41-d",
+     "employer": "Northmoor Technical"
+    },
+    {
+     "office": "Customs Duty Office",
+     "role": "Warehouse lead",
+     "start": "2020-03",
+     "end": "2023-05",
+     "text": "I led the build of the duty data warehouse. I designed the dimensional model and led six developers until it was in daily use.",
+     "id": "p41-a",
+     "employer": "Harbor Nine Partners"
+    }
+   ]
+  },
+  {
+   "id": "p42",
+   "name": "Bea Kowalski",
+   "jobs": [
+    {
+     "office": "Tax Processing Center",
+     "role": "Program analyst",
+     "start": "2006-02",
+     "end": "2007-05",
+     "text": "I learned how that office makes decisions. I followed up on actions until they closed. I kept the schedule and the risk log for the Tax Processing Center.",
+     "id": "p42-b",
+     "employer": "Cedar Lantern Labs"
+    },
+    {
+     "office": "Rural Care Service",
+     "role": "Contract specialist",
+     "start": "2007-06",
+     "end": "2008-10",
+     "text": "I administered task orders supporting the Rural Care Service. I answered vendor questions about reporting dates. I drafted modifications for the contracting officer.",
+     "id": "p42-c",
+     "employer": "Quillon Federal"
+    },
+    {
+     "office": "Rail Safety Agency",
+     "role": "Data architect",
+     "start": "2016-02",
+     "end": "2018-08",
+     "text": "I led the design and build of the incident data warehouse for rail safety. I chose the model and ran the team that loaded it.",
+     "id": "p42-a",
+     "employer": "Ospreyline"
+    }
+   ]
+  },
+  {
+   "id": "p43",
+   "name": "Sunil Rao",
+   "jobs": [
+    {
+     "office": "Fleet Readiness Office",
+     "role": "Database administrator",
+     "start": "2006-07",
+     "end": "2008-12",
+     "text": "I looked after the production databases of the Fleet Readiness Office. I tuned slow queries and planned maintenance windows. I wrote the monthly capacity note.",
+     "id": "p43-b",
+     "employer": "Bluefen Systems"
+    },
+    {
+     "office": "Fleet Readiness Office",
+     "role": "Systems analyst",
+     "start": "2009-03",
+     "end": "2010-09",
+     "text": "I traced where each data field came from. I documented interfaces between the older systems at the Fleet Readiness Office. I reviewed change requests for side effects. I supported testers during releases.",
+     "id": "p43-c",
+     "employer": "Cedar Lantern Labs"
+    },
+    {
+     "office": "Rural Care Service",
+     "role": "Business analyst",
+     "start": "2010-10",
+     "end": "2012-07",
+     "text": "I wrote user stories and acceptance checks. I kept the backlog in order. I collected requirements from caseworkers and managers at the Rural Care Service.",
+     "id": "p43-d",
+     "employer": "Ospreyline"
+    },
+    {
+     "office": "Wellness Benefits Administration",
+     "role": "ETL developer",
+     "start": "2023-03",
+     "end": "present",
+     "text": "I support the benefits data warehouse. I write load jobs that the warehouse lead assigns to me.",
+     "id": "p43-a",
+     "employer": "Quillon Federal"
+    }
+   ]
+  },
+  {
+   "id": "p44",
+   "name": "Colette Maas",
+   "jobs": [
+    {
+     "office": "Tax Processing Center",
+     "role": "Systems analyst",
+     "start": "2006-04",
+     "end": "2008-03",
+     "text": "I documented interfaces between the older systems at the Tax Processing Center. I reviewed change requests for side effects. I kept the system diagrams current.",
+     "id": "p44-b",
+     "employer": "Cedar Lantern Labs"
+    },
+    {
+     "office": "Student Aid Office",
+     "role": "Software developer",
+     "start": "2008-04",
+     "end": "2010-06",
+     "text": "I wrote the interface documentation. I wrote service code in Java and Python for an internal case tool at the Student Aid Office. I added unit tests where there were none. I took part in code review every day. I fixed defects that users reported.",
+     "id": "p44-c",
+     "employer": "Marrow Ridge Group"
+    },
+    {
+     "office": "Rural Care Service",
+     "role": "Identity lead",
+     "start": "2022-01",
+     "end": "2025-04",
+     "text": "I led identity and access management for clinic staff, about 30,000 users. I designed single sign-on and the role model and managed the rollout.",
+     "id": "p44-a",
+     "employer": "Tallgrass Digital"
+    }
+   ]
+  },
+  {
+   "id": "p45",
+   "name": "Dmitri Orlov",
+   "jobs": [
+    {
+     "office": "Student Aid Office",
+     "role": "Systems analyst",
+     "start": "2006-07",
+     "end": "2008-05",
+     "text": "I documented interfaces between the older systems at the Student Aid Office. I kept the system diagrams current. I supported testers during releases.",
+     "id": "p45-b",
+     "employer": "Ospreyline"
+    },
+    {
+     "office": "Rail Safety Agency",
+     "role": "Systems analyst",
+     "start": "2008-06",
+     "end": "2010-07",
+     "text": "I documented interfaces between the older systems at the Rail Safety Agency. I traced where each data field came from. I kept the system diagrams current.",
+     "id": "p45-c",
+     "employer": "Ospreyline"
+    },
+    {
+     "office": "Fleet Readiness Office",
+     "role": "Systems analyst",
+     "start": "2010-09",
+     "end": "2012-05",
+     "text": "I supported testers during releases. I kept the system diagrams current. I traced where each data field came from. I reviewed change requests for side effects. I documented interfaces between the older systems at the Fleet Readiness Office.",
+     "id": "p45-d",
+     "employer": "Quillon Federal"
+    },
+    {
+     "office": "Fleet Readiness Office",
+     "role": "Identity program manager",
+     "start": "2023-03",
+     "end": "present",
+     "text": "I lead the identity and access management program serving 120,000 users. I own the credential lifecycle, the access reviews and the team that runs them.",
+     "id": "p45-a",
+     "employer": "Cedar Lantern Labs"
+    }
+   ]
+  },
+  {
+   "id": "p46",
+   "name": "Esme Harlow",
+   "jobs": [
+    {
+     "office": "Institute for Disease Surveillance",
+     "role": "Software developer",
+     "start": "2006-12",
+     "end": "2009-02",
+     "text": "I wrote service code in Java and Python for an internal case tool at the Institute for Disease Surveillance. I took part in code review every day. I added unit tests where there were none.",
+     "id": "p46-b",
+     "employer": "Northmoor Technical"
+    },
+    {
+     "office": "Water Survey",
+     "role": "Database administrator",
+     "start": "2009-05",
+     "end": "2011-09",
+     "text": "I applied vendor patches after testing them. I wrote the monthly capacity note. I looked after the production databases of the Water Survey. I tuned slow queries and planned maintenance windows.",
+     "id": "p46-c",
+     "employer": "Harbor Nine Partners"
+    },
+    {
+     "office": "Student Aid Office",
+     "role": "Identity engineer",
+     "start": "2019-01",
+     "end": "2021-05",
+     "text": "I did the integration work for single sign-on in the student portal. I built the connectors and tested logins.",
+     "id": "p46-a",
+     "employer": "Tallgrass Digital"
+    }
+   ]
+  },
+  {
+   "id": "p47",
+   "name": "Felix Dunne",
+   "jobs": [
+    {
+     "office": "Joint Logistics Command",
+     "role": "Contract specialist",
+     "start": "2006-01",
+     "end": "2008-05",
+     "text": "I administered task orders supporting the Joint Logistics Command. I answered vendor questions about reporting dates. I kept the file ready for audit.",
+     "id": "p47-b",
+     "employer": "Cedar Lantern Labs"
+    },
+    {
+     "office": "Student Aid Office",
+     "role": "Systems analyst",
+     "start": "2008-06",
+     "end": "2010-01",
+     "text": "I documented interfaces between the older systems at the Student Aid Office. I kept the system diagrams current. I reviewed change requests for side effects. I traced where each data field came from. I supported testers during releases.",
+     "id": "p47-c",
+     "employer": "Marrow Ridge Group"
+    },
+    {
+     "office": "Rail Safety Agency",
+     "role": "Database administrator",
+     "start": "2010-04",
+     "end": "2011-06",
+     "text": "I looked after the production databases of the Rail Safety Agency. I tuned slow queries and planned maintenance windows. I worked with developers on schema changes.",
+     "id": "p47-d",
+     "employer": "Marrow Ridge Group"
+    },
+    {
+     "office": "Institute for Disease Surveillance",
+     "role": "DevOps lead",
+     "start": "2024-01",
+     "end": "present",
+     "text": "I lead the build and release pipeline for the reporting applications. I designed the pipeline, added the security scans and coach the development teams on it.",
+     "id": "p47-a",
+     "employer": "Marrow Ridge Group"
+    }
+   ]
+  },
+  {
+   "id": "p48",
+   "name": "Gita Iyer",
+   "jobs": [
+    {
+     "office": "Joint Logistics Command",
+     "role": "Contract specialist",
+     "start": "2006-05",
+     "end": "2007-07",
+     "text": "I drafted modifications for the contracting officer. I administered task orders supporting the Joint Logistics Command. I tracked deliverables and invoices.",
+     "id": "p48-b",
+     "employer": "Quillon Federal"
+    },
+    {
+     "office": "Water Survey",
+     "role": "Database administrator",
+     "start": "2007-09",
+     "end": "2010-01",
+     "text": "I looked after the production databases of the Water Survey. I wrote the monthly capacity note. I worked with developers on schema changes.",
+     "id": "p48-c",
+     "employer": "Harbor Nine Partners"
+    },
+    {
+     "office": "Customs Duty Office",
+     "role": "Build engineer",
+     "start": "2018-06",
+     "end": "2020-09",
+     "text": "I maintained parts of the continuous delivery pipeline. I wrote build scripts under the platform lead.",
+     "id": "p48-a",
+     "employer": "Marrow Ridge Group"
+    }
+   ]
+  },
+  {
+   "id": "p49",
+   "name": "Hugo Brandt",
+   "jobs": [
+    {
+     "office": "Fleet Readiness Office",
+     "role": "Contract specialist",
+     "start": "2006-01",
+     "end": "2008-04",
+     "text": "I tracked deliverables and invoices. I kept the file ready for audit. I administered task orders supporting the Fleet Readiness Office. I drafted modifications for the contracting officer. I answered vendor questions about reporting dates.",
+     "id": "p49-b",
+     "employer": "Cedar Lantern Labs"
+    },
+    {
+     "office": "Fleet Readiness Office",
+     "role": "Software developer",
+     "start": "2008-07",
+     "end": "2009-10",
+     "text": "I took part in code review every day. I fixed defects that users reported. I wrote service code in Java and Python for an internal case tool at the Fleet Readiness Office. I wrote the interface documentation.",
+     "id": "p49-c",
+     "employer": "Northmoor Technical"
+    },
+    {
+     "office": "Water Survey",
+     "role": "Software developer",
+     "start": "2009-12",
+     "end": "2011-03",
+     "text": "I wrote service code in Java and Python for an internal case tool at the Water Survey. I took part in code review every day. I fixed defects that users reported.",
+     "id": "p49-d",
+     "employer": "Tallgrass Digital"
+    },
+    {
+     "office": "Rail Safety Agency",
+     "role": "Cloud operations manager",
+     "start": "2021-07",
+     "end": "2026-03",
+     "text": "I led cloud operations for the inspection platform. I ran the on-call rota, the cost reviews and the patching calendar for the whole environment.",
+     "id": "p49-a",
+     "employer": "Tallgrass Digital"
+    }
+   ]
+  },
+  {
+   "id": "p50",
+   "name": "Imani Cole",
+   "jobs": [
+    {
+     "office": "Water Survey",
+     "role": "Software developer",
+     "start": "2006-04",
+     "end": "2008-03",
+     "text": "I added unit tests where there were none. I wrote the interface documentation. I fixed defects that users reported. I wrote service code in Java and Python for an internal case tool at the Water Survey.",
+     "id": "p50-b",
+     "employer": "Bluefen Systems"
+    },
+    {
+     "office": "Customs Duty Office",
+     "role": "Business analyst",
+     "start": "2008-04",
+     "end": "2009-06",
+     "text": "I collected requirements from caseworkers and managers at the Customs Duty Office. I wrote user stories and acceptance checks. I ran workshops when two groups disagreed.",
+     "id": "p50-c",
+     "employer": "Tallgrass Digital"
+    },
+    {
+     "office": "Water Survey",
+     "role": "Cloud operator",
+     "start": "2019-08",
+     "end": "2022-10",
+     "text": "I did day to day cloud operations: patching, alerts and access requests. An operations manager set the priorities.",
+     "id": "p50-a",
+     "employer": "Northmoor Technical"
+    }
+   ]
+  },
+  {
+   "id": "p51",
+   "name": "Jonas Weil",
+   "jobs": [
+    {
+     "office": "Wellness Benefits Administration",
+     "role": "Business analyst",
+     "start": "2006-09",
+     "end": "2008-08",
+     "text": "I collected requirements from caseworkers and managers at the Wellness Benefits Administration. I wrote user stories and acceptance checks. I ran workshops when two groups disagreed. I kept the backlog in order. I mapped how a claim or request moved between teams.",
+     "id": "p51-b",
+     "employer": "Ospreyline"
+    },
+    {
+     "office": "Rail Safety Agency",
+     "role": "Project manager",
+     "start": "2008-09",
+     "end": "2009-12",
+     "text": "I hired two people and onboarded them. I closed the project with a lessons note. I negotiated scope when the money changed. I planned releases and reported status to the client. I managed a small delivery team working for the Rail Safety Agency.",
+     "id": "p51-c",
+     "employer": "Tallgrass Digital"
+    },
+    {
+     "office": "Rail Safety Agency",
+     "role": "Systems analyst",
+     "start": "2010-03",
+     "end": "2012-03",
+     "text": "I kept the system diagrams current. I documented interfaces between the older systems at the Rail Safety Agency. I supported testers during releases.",
+     "id": "p51-d",
+     "employer": "Ospreyline"
+    },
+    {
+     "office": "Wellness Benefits Administration",
+     "role": "Training manager",
+     "start": "2022-03",
+     "end": "2024-07",
+     "text": "I led user training for the new benefits screens, reaching 5,000 caseworkers. I built the course plan and managed the trainers.",
+     "id": "p51-a",
+     "employer": "Cedar Lantern Labs"
+    }
+   ]
+  },
+  {
+   "id": "p52",
+   "name": "Kaya Redfern",
+   "jobs": [
+    {
+     "office": "Water Survey",
+     "role": "Business analyst",
+     "start": "2006-03",
+     "end": "2007-08",
+     "text": "I collected requirements from caseworkers and managers at the Water Survey. I kept the backlog in order. I mapped how a claim or request moved between teams. I ran workshops when two groups disagreed.",
+     "id": "p52-b",
+     "employer": "Cedar Lantern Labs"
+    },
+    {
+     "office": "Water Survey",
+     "role": "Project manager",
+     "start": "2007-10",
+     "end": "2009-07",
+     "text": "I managed a small delivery team working for the Water Survey. I closed the project with a lessons note. I planned releases and reported status to the client.",
+     "id": "p52-c",
+     "employer": "Cedar Lantern Labs"
+    },
+    {
+     "office": "Student Aid Office",
+     "role": "Trainer",
+     "start": "2015-04",
+     "end": "2017-09",
+     "text": "I delivered classroom training to school staff. I taught the modules that our training manager wrote.",
+     "id": "p52-a",
+     "employer": "Marrow Ridge Group"
+    }
+   ]
+  },
+  {
+   "id": "p53",
+   "name": "Lorenzo Vitale",
+   "jobs": [
+    {
+     "office": "Rural Care Service",
+     "role": "Program analyst",
+     "start": "2006-10",
+     "end": "2009-01",
+     "text": "I kept the schedule and the risk log for the Rural Care Service. I followed up on actions until they closed. I learned how that office makes decisions.",
+     "id": "p53-b",
+     "employer": "Marrow Ridge Group"
+    },
+    {
+     "office": "Rail Safety Agency",
+     "role": "Contract specialist",
+     "start": "2009-04",
+     "end": "2011-04",
+     "text": "I tracked deliverables and invoices. I answered vendor questions about reporting dates. I kept the file ready for audit. I administered task orders supporting the Rail Safety Agency.",
+     "id": "p53-c",
+     "employer": "Harbor Nine Partners"
+    },
+    {
+     "office": "Student Aid Office",
+     "role": "Database administrator",
+     "start": "2011-07",
+     "end": "2013-10",
+     "text": "I looked after the production databases of the Student Aid Office. I tuned slow queries and planned maintenance windows. I wrote the monthly capacity note.",
+     "id": "p53-d",
+     "employer": "Cedar Lantern Labs"
+    },
+    {
+     "office": "Tax Processing Center",
+     "role": "Records manager",
+     "start": "2018-01",
+     "end": "2023-12",
+     "text": "I led records management for the processing center. I set retention schedules, directed the records clerks and passed two inventory reviews.",
+     "id": "p53-a",
+     "employer": "Ospreyline"
+    }
+   ]
+  },
+  {
+   "id": "p54",
+   "name": "Maren Holt",
+   "jobs": [
+    {
+     "office": "Rail Safety Agency",
+     "role": "Business analyst",
+     "start": "2006-12",
+     "end": "2009-05",
+     "text": "I kept the backlog in order. I ran workshops when two groups disagreed. I mapped how a claim or request moved between teams. I collected requirements from caseworkers and managers at the Rail Safety Agency. I wrote user stories and acceptance checks.",
+     "id": "p54-b",
+     "employer": "Marrow Ridge Group"
+    },
+    {
+     "office": "Institute for Disease Surveillance",
+     "role": "Project manager",
+     "start": "2009-06",
+     "end": "2011-04",
+     "text": "I negotiated scope when the money changed. I hired two people and onboarded them. I closed the project with a lessons note. I managed a small delivery team working for the Institute for Disease Surveillance.",
+     "id": "p54-c",
+     "employer": "Tallgrass Digital"
+    },
+    {
+     "office": "Department of Public Wellness",
+     "role": "Records analyst",
+     "start": "2020-02",
+     "end": "2021-11",
+     "text": "I did records management work at department headquarters. I indexed files, applied the retention schedules and prepared disposal lists.",
+     "id": "p54-a",
+     "employer": "Marrow Ridge Group"
+    }
+   ]
+  },
+  {
+   "id": "p55",
+   "name": "Nikhil Bose",
+   "jobs": [
+    {
+     "office": "Fleet Readiness Office",
+     "role": "Systems analyst",
+     "start": "2006-02",
+     "end": "2008-06",
+     "text": "I reviewed change requests for side effects. I documented interfaces between the older systems at the Fleet Readiness Office. I supported testers during releases. I kept the system diagrams current. I traced where each data field came from.",
+     "id": "p55-b",
+     "employer": "Quillon Federal"
+    },
+    {
+     "office": "Rail Safety Agency",
+     "role": "Business analyst",
+     "start": "2008-09",
+     "end": "2010-07",
+     "text": "I collected requirements from caseworkers and managers at the Rail Safety Agency. I wrote user stories and acceptance checks. I ran workshops when two groups disagreed. I mapped how a claim or request moved between teams. I kept the backlog in order.",
+     "id": "p55-c",
+     "employer": "Ospreyline"
+    },
+    {
+     "office": "Joint Logistics Command",
+     "role": "Database administrator",
+     "start": "2010-09",
+     "end": "2013-02",
+     "text": "I tuned slow queries and planned maintenance windows. I looked after the production databases of the Joint Logistics Command. I applied vendor patches after testing them.",
+     "id": "p55-d",
+     "employer": "Quillon Federal"
+    },
+    {
+     "office": "Joint Logistics Command",
+     "role": "Network operations chief",
+     "start": "2017-01",
+     "end": "2025-06",
+     "text": "I led network operations for the command. I directed the operations floor, approved changes and ran the outage bridge.",
+     "id": "p55-a",
+     "employer": "Bluefen Systems"
+    }
+   ]
+  },
+  {
+   "id": "p56",
+   "name": "Petra Svoboda",
+   "jobs": [
+    {
+     "office": "Institute for Disease Surveillance",
+     "role": "Project manager",
+     "start": "2006-09",
+     "end": "2007-11",
+     "text": "I planned releases and reported status to the client. I negotiated scope when the money changed. I managed a small delivery team working for the Institute for Disease Surveillance. I closed the project with a lessons note.",
+     "id": "p56-b",
+     "employer": "Quillon Federal"
+    },
+    {
+     "office": "Institute for Disease Surveillance",
+     "role": "Business analyst",
+     "start": "2008-02",
+     "end": "2009-04",
+     "text": "I collected requirements from caseworkers and managers at the Institute for Disease Surveillance. I ran workshops when two groups disagreed. I kept the backlog in order.",
+     "id": "p56-c",
+     "employer": "Bluefen Systems"
+    },
+    {
+     "office": "Institute for Disease Surveillance",
+     "role": "Analytics lead",
+     "start": "2023-05",
+     "end": "present",
+     "text": "I lead data analytics for outbreak reporting. I set the questions, review the models and lead five analysts.",
+     "id": "p56-a",
+     "employer": "Marrow Ridge Group"
+    }
+   ]
+  },
+  {
+   "id": "p57",
+   "name": "Quentin Ames",
+   "jobs": [
+    {
+     "office": "Water Survey",
+     "role": "Contract specialist",
+     "start": "2006-01",
+     "end": "2008-03",
+     "text": "I administered task orders supporting the Water Survey. I answered vendor questions about reporting dates. I drafted modifications for the contracting officer.",
+     "id": "p57-b",
+     "employer": "Northmoor Technical"
+    },
+    {
+     "office": "Institute for Disease Surveillance",
+     "role": "Systems analyst",
+     "start": "2008-06",
+     "end": "2010-09",
+     "text": "I traced where each data field came from. I documented interfaces between the older systems at the Institute for Disease Surveillance. I reviewed change requests for side effects. I kept the system diagrams current.",
+     "id": "p57-c",
+     "employer": "Harbor Nine Partners"
+    },
+    {
+     "office": "Joint Logistics Command",
+     "role": "Contract specialist",
+     "start": "2010-11",
+     "end": "2012-01",
+     "text": "I drafted modifications for the contracting officer. I tracked deliverables and invoices. I answered vendor questions about reporting dates. I administered task orders supporting the Joint Logistics Command. I kept the file ready for audit.",
+     "id": "p57-d",
+     "employer": "Harbor Nine Partners"
+    },
+    {
+     "office": "Water Survey",
+     "role": "Analyst",
+     "start": "2021-02",
+     "end": "2023-09",
+     "text": "I did data analytics on flow records. I built dashboards and ran regressions for the hydrologists.",
+     "id": "p57-a",
+     "employer": "Marrow Ridge Group"
+    }
+   ]
+  },
+  {
+   "id": "p58",
+   "name": "Rosa Delgado",
+   "jobs": [
+    {
+     "office": "Rural Care Service",
+     "role": "Contract specialist",
+     "start": "2006-09",
+     "end": "2008-06",
+     "text": "I kept the file ready for audit. I administered task orders supporting the Rural Care Service. I answered vendor questions about reporting dates. I drafted modifications for the contracting officer. I tracked deliverables and invoices.",
+     "id": "p58-c",
+     "employer": "Ospreyline"
+    },
+    {
+     "office": "Tax Processing Center",
+     "role": "Continuity manager",
+     "start": "2019-05",
+     "end": "2023-06",
+     "text": "I led disaster recovery for the payment systems of the tax center. I ran the yearly failover and owned the recovery objectives.",
+     "id": "p58-a",
+     "employer": "Northmoor Technical"
+    },
+    {
+     "office": "Rail Safety Agency",
+     "role": "Acquisition advisor",
+     "start": "2025-01",
+     "end": "2026-05",
+     "text": "I helped the Rail Safety Agency draft the work statement for its disaster recovery services. I wrote the task descriptions and the staffing requirements before the request went out.",
+     "id": "p58-b",
+     "employer": "Marrow Ridge Group"
+    }
+   ]
+  },
+  {
+   "id": "p59",
+   "name": "Stellan Voss",
+   "jobs": [
+    {
+     "office": "Customs Duty Office",
+     "role": "Program analyst",
+     "start": "2006-09",
+     "end": "2008-02",
+     "text": "I learned how that office makes decisions. I followed up on actions until they closed. I kept the schedule and the risk log for the Customs Duty Office. I worked closely with the budget staff. I prepared briefing material for the program review each month.",
+     "id": "p59-a",
+     "employer": "Quillon Federal"
+    },
+    {
+     "office": "Institute for Disease Surveillance",
+     "role": "Contract specialist",
+     "start": "2008-03",
+     "end": "2010-07",
+     "text": "I administered task orders supporting the Institute for Disease Surveillance. I answered vendor questions about reporting dates. I tracked deliverables and invoices. I drafted modifications for the contracting officer.",
+     "id": "p59-b",
+     "employer": "Bluefen Systems"
+    },
+    {
+     "office": "Water Survey",
+     "role": "Business analyst",
+     "start": "2010-10",
+     "end": "2012-03",
+     "text": "I kept the backlog in order. I wrote user stories and acceptance checks. I ran workshops when two groups disagreed. I collected requirements from caseworkers and managers at the Water Survey.",
+     "id": "p59-c",
+     "employer": "Bluefen Systems"
+    },
+    {
+     "office": "Customs Duty Office",
+     "role": "Program analyst",
+     "start": "2012-05",
+     "end": "2014-05",
+     "text": "I kept the schedule and the risk log for the Customs Duty Office. I worked closely with the budget staff. I followed up on actions until they closed.",
+     "id": "p59-d",
+     "employer": "Tallgrass Digital"
+    }
+   ]
+  },
+  {
+   "id": "p60",
+   "name": "Talia Brook",
+   "jobs": [
+    {
+     "office": "Student Aid Office",
+     "role": "Contract specialist",
+     "start": "2006-02",
+     "end": "2007-07",
+     "text": "I administered task orders supporting the Student Aid Office. I drafted modifications for the contracting officer. I answered vendor questions about reporting dates. I kept the file ready for audit.",
+     "id": "p60-a",
+     "employer": "Ospreyline"
+    },
+    {
+     "office": "Fleet Readiness Office",
+     "role": "Program analyst",
+     "start": "2007-08",
+     "end": "2009-05",
+     "text": "I kept the schedule and the risk log for the Fleet Readiness Office. I followed up on actions until they closed. I worked closely with the budget staff. I learned how that office makes decisions. I prepared briefing material for the program review each month.",
+     "id": "p60-b",
+     "employer": "Ospreyline"
+    },
+    {
+     "office": "Institute for Disease Surveillance",
+     "role": "Business analyst",
+     "start": "2009-06",
+     "end": "2011-05",
+     "text": "I collected requirements from caseworkers and managers at the Institute for Disease Surveillance. I wrote user stories and acceptance checks. I ran workshops when two groups disagreed.",
+     "id": "p60-c",
+     "employer": "Bluefen Systems"
+    }
+   ]
+  }
+ ]
+}

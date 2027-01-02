@@ -1,0 +1,21 @@
+{
+  "query": {
+    "nested": {
+      "path": "jobs",
+      "inner_hits": {},
+      "query": {
+        "bool": {
+          "filter": [
+            {"term": {"jobs.sector": "health"}},
+            {"nested": {"path": "jobs.facts", "query": {"bool": {"filter": [
+              {"term": {"jobs.facts.kind_and_broader": "authorization_to_operate"}},
+              {"term": {"jobs.facts.part": "led"}},
+              {"term": {"jobs.facts.outcome": "granted"}},
+              {"term": {"jobs.facts.impact": "high"}}
+            ]}}}}
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+ "departments": [
+  {"name": "Department of Public Wellness", "sector": "health"},
+  {"name": "Department of Territorial Defense", "sector": "defense"},
+  {"name": "Department of Revenue Services", "sector": "finance"},
+  {"name": "Department of Transport and Ports", "sector": "transport"},
+  {"name": "Department of Land Stewardship", "sector": "land"},
+  {"name": "Department of Learning and Work", "sector": "education"}
+ ],
+ "offices": [
+  {"name": "Wellness Benefits Administration", "part_of": "Department of Public Wellness"},
+  {"name": "Institute for Disease Surveillance", "part_of": "Department of Public Wellness"},
+  {"name": "Rural Care Service", "part_of": "Department of Public Wellness"},
+  {"name": "Benefits Data Office", "part_of": "Wellness Benefits Administration", "formerly": ["Office of Claims Processing"]},
+  {"name": "Joint Logistics Command", "part_of": "Department of Territorial Defense"},
+  {"name": "Fleet Readiness Office", "part_of": "Department of Territorial Defense"},
+  {"name": "Air Operations Center", "part_of": "Department of Territorial Defense"},
+  {"name": "Tax Processing Center", "part_of": "Department of Revenue Services"},
+  {"name": "Customs Duty Office", "part_of": "Department of Revenue Services"},
+  {"name": "Rail Safety Agency", "part_of": "Department of Transport and Ports"},
+  {"name": "Water Survey", "part_of": "Department of Land Stewardship"},
+  {"name": "Student Aid Office", "part_of": "Department of Learning and Work"}
+ ]
+}
