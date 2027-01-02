@@ -29,7 +29,11 @@ def best_rows(n):
     low = n // hall.ROWS
     span = range(low, min(low + 2, hall.PER_ROW) + 1)
     choices = (r for r in product(span, repeat=hall.ROWS) if sum(r) == n)
-    return min(choices, key=lambda r: (worst_unit(r, 0)[0], max(r), tuple(-x for x in r)))
+
+    def hardest(r):
+        return worst_unit(r, 0)[0], max(r), tuple(-x for x in r)
+
+    return min(choices, key=hardest)
 
 
 def pipe_limit(inch):

@@ -7,7 +7,7 @@ h2 { font-size: 1.2rem; margin: 1.6rem 0 .6rem; }
 h3 { font-size: 1rem; margin: 0 0 .3rem; }
 p { margin: .35rem 0; }
 a { color: var(--accent); }
-.date, .small, small { color: var(--soft); font-size: .84rem; }
+.date, p.small, small { color: var(--soft); font-size: .84rem; }
 small { display: block; }
 .lead { margin: .3rem 0 .6rem; }
 fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }

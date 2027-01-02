@@ -31,7 +31,10 @@ def arrangement(n):
     def worst(rows):
         return max(max(unit_load(rows, lost).values()) for lost in hall.UNITS)
 
-    return min(choices, key=lambda rows: (worst(rows), max(rows), rows))
+    def order(rows):
+        return worst(rows), max(rows), rows
+
+    return min(choices, key=order)
 
 
 def smallest(key, passes):
@@ -47,8 +50,15 @@ def try_number(cab, n):
     kw = cab["kw"]
     all_power = n * kw
     water = all_power * cab["water_share"]
-    cdu = smallest("cdu", lambda s: s * 4 >= water - 1e-9)
-    air = smallest("air", lambda s: s * 5 >= all_power - water - 1e-9)
+
+    def removes_water(s):
+        return s * 4 >= water - 1e-9
+
+    def removes_air(s):
+        return s * 5 >= all_power - water - 1e-9
+
+    cdu = smallest("cdu", removes_water)
+    air = smallest("air", removes_air)
     plant = 5 * (cdu or hall.SIZES["cdu"][-1]) * 0.02 + 6 * (air or hall.SIZES["air"][-1]) * 0.04
     worst = max(max(unit_load(rows, lost).values()) * kw + plant / 3 for lost in hall.UNITS)
     total = (all_power + plant) / 0.96 + 0.05 * all_power
@@ -59,17 +69,28 @@ def try_number(cab, n):
         bore = inch * 0.0254
         return math.pi / 4 * bore * bore * 3 * 60000 >= litres - 1e-9
 
-    return {
-        "tap": smallest("tap", lambda s: n == 0 or amps <= 0.8 * s + 1e-9),
-        "busway": smallest("busway", lambda s: max(rows) * amps <= 0.8 * s + 1e-9),
-        "ups": smallest("ups", lambda s: worst <= s + 1e-9),
-        "generator": smallest("generator", lambda s: total <= 4 * 0.9 * s + 1e-9),
-        "transformer": smallest("transformer", lambda s: total / 0.95 <= 2 * s + 1e-9),
-        "cdu": cdu,
-        "pipe": smallest("pipe", pipe_carries),
-        "air": air,
-        "floor": smallest("floor", lambda s: n == 0 or cab["kg"] <= s),
-    }
+    def tap(s):
+        return n == 0 or amps <= 0.8 * s + 1e-9
+
+    def busway(s):
+        return max(rows) * amps <= 0.8 * s + 1e-9
+
+    def ups(s):
+        return worst <= s + 1e-9
+
+    def generator(s):
+        return total <= 4 * 0.9 * s + 1e-9
+
+    def transformer(s):
+        return total / 0.95 <= 2 * s + 1e-9
+
+    def floor(s):
+        return n == 0 or cab["kg"] <= s
+
+    tests = {"tap": tap, "busway": busway, "ups": ups, "generator": generator, "transformer": transformer,
+             "pipe": pipe_carries, "floor": floor}
+    found = {key: smallest(key, test) for key, test in tests.items()} | {"cdu": cdu, "air": air}
+    return {key: found[key] for key in hall.KEYS}
 
 
 def solve(cab):

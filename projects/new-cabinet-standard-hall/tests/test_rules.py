@@ -172,7 +172,11 @@ def test_the_two_calculations_agree_on_all_sixty():
 
 def test_a_disagreement_is_shown(monkeypatch):
     sample.count.cache_clear()
-    monkeypatch.setattr(second, "solve", lambda cab: {"cabinets": -1, "sizes": {}})
+
+    def wrong(cab):
+        return {"cabinets": -1, "sizes": {}}
+
+    monkeypatch.setattr(second, "solve", wrong)
     counted = sample.count()
     sample.count.cache_clear()
     assert counted["agree"] == 0 and len(counted["disagree"]) == 60

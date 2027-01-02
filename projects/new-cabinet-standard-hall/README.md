@@ -20,25 +20,25 @@ Made-up hall, sites and equipment. Not an engineering document: a licensed engin
 1. Leave **Cabinet B** chosen and press **Check the hall**. You read "48 of these cabinets fit, if 8 of 9 equipment types change."
 2. In the **Generator** line, press **1,807 kW each**. The sum shows it fitted at first and fails only after the other changes. Below, **South** is stopped by its poured floor.
 3. Choose **Cabinet C** and press **Check the hall**. The same power now needs larger air coolers, not larger water cooling units.
-4. Under **Change request**, choose **Sign as** "who drew it up" and press **Approve**: refused. Sign as yourself and approve. **Reset sample data** starts over.
+4. Under **Change request**, set **Sign as** to "Electrical design lead (made up), who drew it up" and press **Approve**: refused. Set "You, head of design" and approve. **Reset sample data** starts over.
 
 ## What it does
 
 | Part | What it does |
 |---|---|
-| Cabinet choice | Three data sheets: power, share of heat into water, highest water temperature, weight |
-| Equipment table | Nine types: what the hall needs, what revision 7 has, the new size, and the sum behind each |
-| Plan of the hall | Six rows of eight cabinets and the plant, with what is too small marked |
-| Four sites | Take revision 8, or keep an exception with reason, owner, end and cabinet count |
-| Change request | Number, fingerprint, approve or send back, printable page, equipment list as CSV |
-| Fold for today's cabinet | Shows that the present cabinet changes nothing |
+| Cabinet choice | Three data sheets: power, heat into water, water temperature, weight |
+| Equipment table | Nine types: need, revision 7, new size and the sum |
+| Plan of the hall | Six rows and the plant, too small marked |
+| Four sites | Take revision 8, or keep an exception |
+| Change request | Approve or send back, printable page, CSV |
+| Today's cabinet | A fold showing it changes nothing |
 
 ## Why it is built this way
 
-- **One item is always out.** Each of the four power units is removed in turn. A row moves whole to its partner, and the most loaded unit counts, never the average. Cooling units, air coolers, generators and transformers are sized with one spare.
+- **One item is always out.** Each of the four power units is removed in turn. A row moves whole to its partner, and the most loaded unit counts, never the average. The other plant keeps one spare.
 - **The chain is followed to its end.** Larger water units have larger pumps. Those load the power units, then the generators and transformers. `calc.py` recalculates until nothing changes. Sizes only go up, so it ends.
 - **No size is invented.** If a list has no size large enough, the page says so and gives the number of cabinets that fit.
-- **A second calculation checks the first.** `second.py` was written first and shares only the data. It tries every size and every number of cabinets. Both run on 60 other made-up cabinets, ten of which are worked by hand in `tests/hand_worked.txt`. A disagreement would be shown on the page.
+- **A second calculation checks the first.** `second.py` was written first and shares only the data. Both run on 60 other made-up cabinets, ten of which are worked by hand in `tests/hand_worked.txt`. A disagreement would be shown on the page.
 - **The server holds the decision.** The request freezes cabinet, hall figures and result under one SHA-256 fingerprint. The author cannot approve it, and a changed figure is refused.
 
 ![Four sites, one of them stopped by its floor, and the change request](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/new-cabinet-standard-hall/docs/detail.png)
@@ -47,13 +47,13 @@ Everything here is arithmetic that an engineer can check by hand, so no AI takes
 
 ## Who runs it this way
 
-These public documents are the leads for this way of working. They could not be opened from the machine that built this, so nothing is quoted from them and no figure rests on them. Read them before relying on the method.
+Leads for this way of working. They could not be opened where this was built, so nothing is quoted and no figure rests on them.
 
-- [A shared data hall design specification](https://www.opencompute.org/wp-content/uploads/2026/12/Open-Data-Center-Specification-V1.0.0-FINAL.pdf): pipe sizes, power blocks, liquid and air cooling side by side.
-- [A handbook page on change control](https://www.nasa.gov/reference/6-5-configuration-management/): baseline, change request, waiver.
-- [A paper on liquid cooling water classes](https://www.ashrae.org/File%20Library/Technical%20Resources/Bookstore/Emergence-and-Expansion-of-Liquid-Cooling-in-Mainstream-Data-Centers_WP.pdf)
-- [An article on sizing protective devices at 125 or 100 percent](https://iaeimagazine.org/2016/may2016/100-vs-80-choosing-the-right-ocpd-solution/)
-- [An article on transformer lead times](https://powermag.com/transformers-in-2026-shortage-scramble-or-self-inflicted-crisis/)
+- [A shared data hall design](https://www.opencompute.org/wp-content/uploads/2026/12/Open-Data-Center-Specification-V1.0.0-FINAL.pdf)
+- [A handbook page on change control](https://www.nasa.gov/reference/6-5-configuration-management/)
+- [Liquid cooling water classes](https://www.ashrae.org/File%20Library/Technical%20Resources/Bookstore/Emergence-and-Expansion-of-Liquid-Cooling-in-Mainstream-Data-Centers_WP.pdf)
+- [Protective device sizing](https://iaeimagazine.org/2016/may2016/100-vs-80-choosing-the-right-ocpd-solution/)
+- [Transformer lead times](https://powermag.com/transformers-in-2026-shortage-scramble-or-self-inflicted-crisis/)
 
 ## Architecture
 
@@ -100,7 +100,7 @@ Then open http://localhost:8080.
 ## Technical details
 
 - **Privacy:** no sign-in. A random cookie keeps each visitor's requests apart. Nothing is written to disk.
-- **Limits:** request bodies stop at 4,096 bytes, reasons at 300 characters, and 500 visitors are remembered.
+- **Limits and tests:** bodies stop at 4,096 bytes, reasons at 300 characters, 500 visitors are remembered. Tests cover the rules, refusals and server.
 - **Data:** the hall, the sites, the lead times, outdoor temperatures and people's roles are all made up.
 - **Assumptions:** 415 V three phase, power factor 0.95, current at most 80 percent of rating. Generators run at 90 percent at most. Pipes are sized at 1.5 liters a minute for each kW, 3 meters a second, using the nominal bore. Water without a chiller is the hottest outdoor temperature plus 8 C. Pumps and fans of all installed units draw power.
 - **Left out:** prices, a yearly efficiency figure (it needs a year of weather), short-circuit and voltage drop checks, free input fields, drawings, sign-in.
