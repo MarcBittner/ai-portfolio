@@ -24,7 +24,7 @@ def files(bank, books, opening=100_000, order="MDY", month=12):
     books_text = "entry_id,date,kind,check_no,party,amount\n"
     books_text += f"0,2026-{month:02d}-01,opening,,Opening balance,{money(opening)}\n"
     for i, (day, kind, number, party, cents) in enumerate(books, 1):
-        books_text += f"{i},2026-{month:02d}-{day:02d},{kind},{number or ''},{party},{money(cents)}\n"
+        books_text += f"{i},2026-{month:02d}-{day:02d},{kind},{number or ''},\"{party}\",{money(cents)}\n"
     return bank_text, books_text
 
 

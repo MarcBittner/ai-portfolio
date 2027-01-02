@@ -2,205 +2,205 @@ entry_id,date,kind,check_no,party,amount
 0,2026-12-01,opening,,Opening balance,18420.55
 1,2026-12-01,debit,,Oakridge Fuel,-940.70
 2,2026-12-01,card,,"Card sale, till 2",506.80
-3,2026-12-01,check,1941,Larch Hardware Wholesale,-573.20
+3,2026-12-01,check,1941,Larch Hardware Wholesale,-460.35
 4,2026-12-01,debit,,Larch Hardware Wholesale,-338.70
 5,2026-12-01,debit,,Fernhill Dairy,-1767.65
 6,2026-12-01,card,,"Card sale, till 3",316.15
 7,2026-12-01,card,,"Card sale, till 4",67.80
 8,2026-12-01,debit,,Juniper Electric,-340.85
-9,2026-12-01,check,1940,Maple Water Works,-1021.60
-10,2026-12-01,deposit,,Upland Builders,555.60
-11,2026-12-01,check,1938,Poplar Signs,-1197.40
-12,2026-12-01,check,1939,Larch Hardware Wholesale,-2087.65
+9,2026-12-01,check,1940,Maple Water Works,-573.20
+10,2026-12-01,deposit,,Upland Builders,3481.20
+11,2026-12-01,check,1938,Poplar Signs,-2087.65
+12,2026-12-01,check,1939,Larch Hardware Wholesale,-1021.60
 13,2026-12-01,debit,,Larch Hardware Wholesale,-1799.75
 14,2026-12-01,debit,,Elm Street Glass,-1695.05
 15,2026-12-01,debit,,Cedar Farm Produce,-1769.25
 16,2026-12-01,card,,"Card sale, till 1",341.45
 17,2026-12-02,card,,"Card sale, till 3",198.80
-18,2026-12-02,check,1945,Oakridge Fuel,-1798.55
-19,2026-12-02,deposit,,Vetch Community Hall,1603.40
-20,2026-12-02,check,1942,Ivy Lane Freight,-460.35
-21,2026-12-02,deposit,,Sorrel Garden Club,803.75
+18,2026-12-02,check,1945,Oakridge Fuel,-455.70
+19,2026-12-02,deposit,,Thistle Inn,7187.00
+20,2026-12-02,check,1942,Ivy Lane Freight,-1578.25
+21,2026-12-02,deposit,,Sorrel Garden Club,3977.55
 22,2026-12-02,debit,,Hazel Print Works,-548.35
-23,2026-12-02,check,1944,Alder Roofing,-754.45
+23,2026-12-02,check,1944,Alder Roofing,-1798.55
 24,2026-12-02,card,,"Card sale, till 4",97.55
 25,2026-12-02,debit,,Larch Hardware Wholesale,-113.55
 26,2026-12-02,debit,,Ivy Lane Freight,-489.10
 27,2026-12-02,debit,,Dunmore Paper Goods,-1743.95
-28,2026-12-02,deposit,,Rowan Bakery,210.35
+28,2026-12-02,deposit,,Rowan Bakery,2790.75
 29,2026-12-02,debit,,Granite Tool Supply,-1241.20
 30,2026-12-02,card,,"Card sale, till 1",294.40
 31,2026-12-02,card,,"Card sale, till 2",60.10
-32,2026-12-02,check,1943,Hazel Print Works,-1578.25
+32,2026-12-02,check,1943,Hazel Print Works,-754.45
 33,2026-12-03,card,,"Card sale, till 4",213.40
 34,2026-12-03,card,,"Card sale, till 1",78.00
-35,2026-12-03,check,1949,Kestrel Packaging,-840.25
-36,2026-12-03,check,1947,Granite Tool Supply,-455.70
-37,2026-12-03,deposit,,Rowan Bakery,1841.65
+35,2026-12-03,check,1949,Kestrel Packaging,-1421.00
+36,2026-12-03,check,1947,Granite Tool Supply,-1635.70
+37,2026-12-03,deposit,,Rowan Bakery,6053.35
 38,2026-12-03,debit,,Kestrel Packaging,-562.15
 39,2026-12-03,debit,,Birch Linen Service,-45.20
 40,2026-12-03,debit,,Larch Hardware Wholesale,-1848.95
 41,2026-12-03,debit,,Ivy Lane Freight,-1811.95
-42,2026-12-03,deposit,,Quarry Road School,1343.65
+42,2026-12-03,deposit,,Quarry Road School,5057.35
 43,2026-12-03,debit,,Alder Roofing,-1264.35
 44,2026-12-03,debit,,Juniper Electric,-350.70
-45,2026-12-03,deposit,,Sorrel Garden Club,1750.95
+45,2026-12-03,deposit,,Sorrel Garden Club,5871.90
 46,2026-12-03,card,,"Card sale, till 2",55.20
 47,2026-12-03,card,,"Card sale, till 3",15.85
-48,2026-12-03,check,1946,Fernhill Dairy,-760.45
-49,2026-12-03,deposit,,Sorrel Garden Club,1230.80
-50,2026-12-03,check,1948,Granite Tool Supply,-760.45
-51,2026-12-04,check,1953,Nettle Cleaning,-1210.30
-52,2026-12-04,deposit,,Upland Builders,1839.10
+48,2026-12-03,check,1946,Fernhill Dairy,-840.25
+49,2026-12-03,deposit,,Sorrel Garden Club,4831.60
+50,2026-12-03,check,1948,Granite Tool Supply,-165.40
+51,2026-12-04,check,1953,Nettle Cleaning,-2071.10
+52,2026-12-04,deposit,,Upland Builders,6048.25
 53,2026-12-04,debit,,Fernhill Dairy,-48.70
 54,2026-12-04,debit,,Alder Roofing,-275.60
-55,2026-12-04,deposit,,Rowan Bakery,38.80
-56,2026-12-04,check,1951,Birch Linen Service,-165.40
-57,2026-12-04,deposit,,Upland Builders,2104.60
+55,2026-12-04,deposit,,Rowan Bakery,2447.65
+56,2026-12-04,check,1951,Birch Linen Service,-950.95
+57,2026-12-04,deposit,,Upland Builders,6579.25
 58,2026-12-04,debit,,Granite Tool Supply,-2139.20
-59,2026-12-04,check,1952,Hazel Print Works,-1421.00
-60,2026-12-04,deposit,,Rowan Bakery,1563.60
-61,2026-12-04,check,1950,Cedar Farm Produce,-1635.70
-62,2026-12-05,deposit,,Quarry Road School,1262.20
-63,2026-12-05,check,1957,Fernhill Dairy,-1977.10
-64,2026-12-05,deposit,,Rowan Bakery,1740.30
+59,2026-12-04,check,1952,Hazel Print Works,-1353.60
+60,2026-12-04,deposit,,Rowan Bakery,5497.25
+61,2026-12-04,check,1950,Cedar Farm Produce,-1210.30
+62,2026-12-05,deposit,,Quarry Road School,4894.40
+63,2026-12-05,check,1957,Fernhill Dairy,-2004.65
+64,2026-12-05,deposit,,Rowan Bakery,5850.60
 65,2026-12-05,debit,,Alder Roofing,-1937.10
 66,2026-12-05,debit,,Fernhill Dairy,-1383.20
 67,2026-12-05,debit,,Birch Linen Service,-1240.75
 68,2026-12-05,debit,,Birch Linen Service,-2217.60
-69,2026-12-05,check,1955,Elm Street Glass,-1353.60
+69,2026-12-05,check,1955,Elm Street Glass,-941.65
 70,2026-12-05,debit,,Dunmore Paper Goods,-1822.65
-71,2026-12-05,deposit,,Upland Builders,110.55
+71,2026-12-05,deposit,,Upland Builders,2591.10
 72,2026-12-05,debit,,Birch Linen Service,-1760.50
-73,2026-12-05,check,1954,Dunmore Paper Goods,-950.95
-74,2026-12-05,deposit,,Sorrel Garden Club,2243.25
+73,2026-12-05,check,1954,Dunmore Paper Goods,-1977.10
+74,2026-12-05,deposit,,Sorrel Garden Club,6856.55
 75,2026-12-05,debit,,Oakridge Fuel,-299.65
 76,2026-12-05,debit,,Alder Roofing,-2045.95
-77,2026-12-05,check,1956,Kestrel Packaging,-2071.10
+77,2026-12-05,check,1956,Kestrel Packaging,-1289.90
 78,2026-12-06,card,,"Card sale, till 2",541.75
-79,2026-12-06,deposit,,Vetch Community Hall,445.20
+79,2026-12-06,deposit,,Vetch Community Hall,3260.45
 80,2026-12-06,debit,,Juniper Electric,-1441.80
 81,2026-12-06,check,1958,Fernhill Dairy,-1656.75
 82,2026-12-06,debit,,Poplar Signs,-1145.40
-83,2026-12-06,check,1959,Cedar Farm Produce,-941.65
+83,2026-12-06,check,1959,Cedar Farm Produce,-1066.70
 84,2026-12-06,card,,"Card sale, till 3",31.95
 85,2026-12-06,debit,,Fernhill Dairy,-2290.20
-86,2026-12-06,check,1960,Nettle Cleaning,-1656.75
+86,2026-12-06,check,1960,Nettle Cleaning,-500.60
 87,2026-12-06,card,,"Card sale, till 1",513.45
 88,2026-12-06,card,,"Card sale, till 4",494.90
 89,2026-12-06,debit,,Fernhill Dairy,-1885.50
-90,2026-12-06,deposit,,Vetch Community Hall,598.85
-91,2026-12-06,check,1961,Poplar Signs,-1289.90
+90,2026-12-06,deposit,,Vetch Community Hall,3567.75
+91,2026-12-06,check,1961,Poplar Signs,-427.35
 92,2026-12-06,debit,,Hazel Print Works,-1523.50
 93,2026-12-06,debit,,Juniper Electric,-1486.40
-94,2026-12-07,deposit,,Thistle Inn,1822.80
+94,2026-12-07,deposit,,Thistle Inn,6015.65
 95,2026-12-07,card,,"Card sale, till 2",398.45
 96,2026-12-07,card,,"Card sale, till 4",178.20
 97,2026-12-07,card,,"Card sale, till 1",489.90
-98,2026-12-07,check,1964,Larch Hardware Wholesale,-500.60
-99,2026-12-07,deposit,,Upland Builders,1438.60
+98,2026-12-07,check,1964,Larch Hardware Wholesale,-2115.20
+99,2026-12-07,deposit,,Upland Builders,5247.25
 100,2026-12-07,debit,,Fernhill Dairy,-714.00
 101,2026-12-07,debit,,Alder Roofing,-1077.50
-102,2026-12-07,deposit,,Thistle Inn,1658.70
-103,2026-12-07,check,1962,Alder Roofing,-2004.65
-104,2026-12-07,deposit,,Quarry Road School,2105.85
+102,2026-12-07,deposit,,Thistle Inn,5687.45
+103,2026-12-07,check,1962,Alder Roofing,-1656.75
+104,2026-12-07,deposit,,Quarry Road School,6581.70
 105,2026-12-07,card,,"Card sale, till 3",524.45
 106,2026-12-07,debit,,Dunmore Paper Goods,-2033.45
-107,2026-12-07,check,1963,Granite Tool Supply,-1066.70
-108,2026-12-08,deposit,,Vetch Community Hall,254.05
+107,2026-12-07,check,1963,Granite Tool Supply,-864.65
+108,2026-12-08,deposit,,Vetch Community Hall,2878.15
 109,2026-12-08,check,1968,Larch Hardware Wholesale,-1707.10
 110,2026-12-08,card,,"Card sale, till 2",355.95
 111,2026-12-08,card,,"Card sale, till 1",284.80
-112,2026-12-08,deposit,,Vetch Community Hall,1006.70
-113,2026-12-08,check,1966,Dunmore Paper Goods,-864.65
+112,2026-12-08,deposit,,Vetch Community Hall,4383.40
+113,2026-12-08,check,1966,Dunmore Paper Goods,-2171.80
 114,2026-12-08,card,,"Card sale, till 4",453.90
 115,2026-12-08,debit,,Ivy Lane Freight,-523.90
-116,2026-12-08,check,1965,Maple Water Works,-427.35
+116,2026-12-08,check,1965,Maple Water Works,-121.70
 117,2026-12-08,card,,"Card sale, till 3",541.35
-118,2026-12-08,deposit,,Rowan Bakery,934.00
-119,2026-12-08,check,1967,Hazel Print Works,-2115.20
-120,2026-12-09,deposit,,Thistle Inn,1805.15
+118,2026-12-08,deposit,,Rowan Bakery,4238.00
+119,2026-12-08,check,1967,Hazel Print Works,-2008.90
+120,2026-12-09,deposit,,Thistle Inn,5980.35
 121,2026-12-09,debit,,Elm Street Glass,-184.70
 122,2026-12-09,debit,,Juniper Electric,-1670.50
-123,2026-12-09,check,1969,Fernhill Dairy,-121.70
+123,2026-12-09,check,1969,Fernhill Dairy,-1350.40
 124,2026-12-09,card,,"Card sale, till 2",329.10
-125,2026-12-09,deposit,,Rowan Bakery,1372.10
+125,2026-12-09,deposit,,Rowan Bakery,5114.20
 126,2026-12-09,card,,"Card sale, till 3",80.40
 127,2026-12-09,card,,"Card sale, till 4",546.40
 128,2026-12-09,debit,,Nettle Cleaning,-29.35
-129,2026-12-09,check,1970,Maple Water Works,-1707.10
-130,2026-12-09,check,1971,Birch Linen Service,-2171.80
+129,2026-12-09,check,1970,Maple Water Works,-1255.00
+130,2026-12-09,check,1971,Birch Linen Service,-1522.85
 131,2026-12-09,check,1972,Alder Roofing,-1707.10
 132,2026-12-09,card,,"Card sale, till 1",207.00
-133,2026-12-09,deposit,,Quarry Road School,2357.50
+133,2026-12-09,deposit,,Quarry Road School,7085.00
 134,2026-12-09,debit,,Cedar Farm Produce,-2397.00
-135,2026-12-10,check,1976,Hazel Print Works,-1403.80
-136,2026-12-10,deposit,,Sorrel Garden Club,1620.80
+135,2026-12-10,check,1976,Hazel Print Works,-1707.10
+136,2026-12-10,deposit,,Sorrel Garden Club,5611.65
 137,2026-12-10,debit,,Dunmore Paper Goods,-375.15
-138,2026-12-10,deposit,,Sorrel Garden Club,1520.20
-139,2026-12-10,deposit,,Quarry Road School,157.75
-140,2026-12-10,deposit,,Vetch Community Hall,2258.00
-141,2026-12-10,check,1975,Dunmore Paper Goods,-1366.40
+138,2026-12-10,deposit,,Sorrel Garden Club,5410.45
+139,2026-12-10,deposit,,Quarry Road School,2685.50
+140,2026-12-10,deposit,,Vetch Community Hall,6886.00
+141,2026-12-10,check,1975,Dunmore Paper Goods,-1522.85
 142,2026-12-10,debit,,Elm Street Glass,-2033.45
 143,2026-12-10,debit,,Elm Street Glass,-645.95
-144,2026-12-10,check,1973,Nettle Cleaning,-2008.90
+144,2026-12-10,check,1973,Nettle Cleaning,-1350.40
 145,2026-12-10,card,,"Card sale, till 4",125.40
 146,2026-12-10,debit,,Granite Tool Supply,-1436.10
-147,2026-12-10,deposit,,Thistle Inn,1633.90
+147,2026-12-10,deposit,,Thistle Inn,5637.80
 148,2026-12-10,debit,,Hazel Print Works,-151.50
-149,2026-12-10,deposit,,Sorrel Garden Club,1349.85
+149,2026-12-10,deposit,,Sorrel Garden Club,5069.75
 150,2026-12-10,debit,,Juniper Electric,-2139.75
 151,2026-12-10,card,,"Card sale, till 1",57.10
 152,2026-12-10,card,,"Card sale, till 2",570.60
-153,2026-12-10,check,1974,Maple Water Works,-1255.00
+153,2026-12-10,check,1974,Maple Water Works,-1366.40
 154,2026-12-10,debit,,Kestrel Packaging,-1847.65
 155,2026-12-10,card,,"Card sale, till 3",305.70
 156,2026-12-10,debit,,Nettle Cleaning,-2006.60
-157,2026-12-10,deposit,,Sorrel Garden Club,2325.15
-158,2026-12-11,deposit,,Sorrel Garden Club,2296.00
+157,2026-12-10,deposit,,Sorrel Garden Club,7020.35
+158,2026-12-11,deposit,,Sorrel Garden Club,6962.05
 159,2026-12-11,debit,,Kestrel Packaging,-1852.35
-160,2026-12-11,check,1979,Ivy Lane Freight,-877.40
+160,2026-12-11,check,1979,Ivy Lane Freight,-2172.70
 161,2026-12-11,debit,,Nettle Cleaning,-1511.05
-162,2026-12-11,deposit,,Thistle Inn,1117.95
+162,2026-12-11,deposit,,Thistle Inn,4605.95
 163,2026-12-11,debit,,Elm Street Glass,-1287.70
-164,2026-12-11,check,1978,Birch Linen Service,-2172.70
-165,2026-12-11,deposit,,Vetch Community Hall,1047.75
+164,2026-12-11,check,1978,Birch Linen Service,-2039.40
+165,2026-12-11,deposit,,Vetch Community Hall,4465.55
 166,2026-12-11,debit,,Poplar Signs,-425.70
 167,2026-12-11,debit,,Nettle Cleaning,-678.70
-168,2026-12-11,check,1977,Cedar Farm Produce,-2039.40
-169,2026-12-11,deposit,,Rowan Bakery,529.55
+168,2026-12-11,check,1977,Cedar Farm Produce,-1403.80
+169,2026-12-11,deposit,,Rowan Bakery,3429.15
 170,2026-12-11,debit,,Poplar Signs,-2383.60
 171,2026-12-11,debit,,Elm Street Glass,-624.30
-172,2026-12-11,check,1980,Larch Hardware Wholesale,-1128.55
-173,2026-12-11,deposit,,Upland Builders,1737.65
+172,2026-12-11,check,1980,Larch Hardware Wholesale,-877.40
+173,2026-12-11,deposit,,Upland Builders,5845.35
 174,2026-12-12,debit,,Dunmore Paper Goods,-735.70
 175,2026-12-12,debit,,Juniper Electric,-1870.45
 176,2026-12-12,debit,,Ivy Lane Freight,-206.25
-177,2026-12-12,check,1981,Oakridge Fuel,-1348.30
-178,2026-12-12,deposit,,Quarry Road School,419.05
-179,2026-12-12,check,1982,Granite Tool Supply,-1259.15
+177,2026-12-12,check,1981,Oakridge Fuel,-1128.55
+178,2026-12-12,deposit,,Quarry Road School,3208.15
+179,2026-12-12,check,1982,Granite Tool Supply,-546.95
 180,2026-12-12,debit,,Dunmore Paper Goods,-1200.40
-181,2026-12-12,deposit,,Rowan Bakery,658.80
+181,2026-12-12,deposit,,Rowan Bakery,3687.60
 182,2026-12-12,debit,,Cedar Farm Produce,-190.50
 183,2026-12-12,card,,"Card sale, till 1",557.10
-184,2026-12-12,check,1984,Poplar Signs,-1275.40
+184,2026-12-12,check,1984,Poplar Signs,-1259.15
 185,2026-12-12,card,,"Card sale, till 2",236.55
 186,2026-12-12,card,,"Card sale, till 3",19.25
-187,2026-12-12,check,1983,Juniper Electric,-1628.65
+187,2026-12-12,check,1983,Juniper Electric,-1348.30
 188,2026-12-12,card,,"Card sale, till 4",170.75
 189,2026-12-12,debit,,Birch Linen Service,-2100.80
-190,2026-12-13,check,1986,Oakridge Fuel,-613.65
+190,2026-12-13,check,1986,Oakridge Fuel,-546.95
 191,2026-12-13,debit,,Maple Water Works,-2263.00
 192,2026-12-13,debit,,Maple Water Works,-700.40
-193,2026-12-13,deposit,,Vetch Community Hall,2228.10
+193,2026-12-13,deposit,,Vetch Community Hall,6826.20
 194,2026-12-13,card,,"Card sale, till 4",287.60
 195,2026-12-13,debit,,Granite Tool Supply,-118.35
 196,2026-12-13,card,,"Card sale, till 3",366.10
 197,2026-12-13,debit,,Cedar Farm Produce,-95.75
 198,2026-12-13,debit,,Poplar Signs,-964.90
-199,2026-12-13,check,1987,Larch Hardware Wholesale,-571.45
-200,2026-12-13,deposit,,Quarry Road School,695.30
-201,2026-12-13,check,1985,Hazel Print Works,-1324.25
+199,2026-12-13,check,1987,Larch Hardware Wholesale,-1275.40
+200,2026-12-13,deposit,,Quarry Road School,3760.60
+201,2026-12-13,check,1985,Hazel Print Works,-1628.65
 202,2026-12-13,card,,"Card sale, till 1",109.90
 203,2026-12-13,debit,,Larch Hardware Wholesale,-855.15
 204,2026-12-13,card,,"Card sale, till 2",404.20
@@ -210,30 +210,30 @@ entry_id,date,kind,check_no,party,amount
 208,2026-12-14,debit,,Elm Street Glass,-2229.75
 209,2026-12-14,card,,"Card sale, till 1",269.25
 210,2026-12-14,debit,,Ivy Lane Freight,-2209.70
-211,2026-12-14,deposit,,Sorrel Garden Club,2133.50
-212,2026-12-14,check,1988,Granite Tool Supply,-687.00
+211,2026-12-14,deposit,,Sorrel Garden Club,6637.00
+212,2026-12-14,check,1988,Granite Tool Supply,-1324.25
 213,2026-12-14,debit,,Cedar Farm Produce,-320.00
 214,2026-12-14,debit,,Birch Linen Service,-320.00
 215,2026-12-14,card,,"Card sale, till 3",495.60
 216,2026-12-14,card,,"Card sale, till 4",321.60
-217,2026-12-14,check,1990,Kestrel Packaging,-849.50
-218,2026-12-14,check,1991,Hazel Print Works,-2002.45
+217,2026-12-14,check,1990,Kestrel Packaging,-613.65
+218,2026-12-14,check,1991,Hazel Print Works,-571.45
 219,2026-12-14,debit,,Hazel Print Works,-1118.00
 220,2026-12-14,debit,,Kestrel Packaging,-1221.15
 221,2026-12-15,card,,"Card sale, till 2",168.55
 222,2026-12-15,card,,"Card sale, till 1",289.60
-223,2026-12-15,check,1994,Elm Street Glass,-892.85
+223,2026-12-15,check,1994,Elm Street Glass,-849.50
 224,2026-12-15,debit,,Ivy Lane Freight,-1899.05
-225,2026-12-15,deposit,,Rowan Bakery,1021.95
-226,2026-12-15,check,1995,Kestrel Packaging,-1727.95
-227,2026-12-15,deposit,,Sorrel Garden Club,1100.40
+225,2026-12-15,deposit,,Rowan Bakery,4413.90
+226,2026-12-15,check,1995,Kestrel Packaging,-374.30
+227,2026-12-15,deposit,,Sorrel Garden Club,4570.85
 228,2026-12-15,debit,,Maple Water Works,-2241.25
 229,2026-12-15,card,,"Card sale, till 4",529.60
 230,2026-12-15,debit,,Cedar Farm Produce,-137.95
 231,2026-12-15,check,1993,Dunmore Paper Goods,-2002.45
 232,2026-12-15,debit,,Oakridge Fuel,-1975.00
 233,2026-12-15,debit,,Dunmore Paper Goods,-758.90
-234,2026-12-15,deposit,,Sorrel Garden Club,263.40
+234,2026-12-15,deposit,,Sorrel Garden Club,2896.80
 235,2026-12-15,debit,,Birch Linen Service,-602.75
 236,2026-12-15,debit,,Dunmore Paper Goods,-1256.75
 237,2026-12-15,debit,,Alder Roofing,-218.15
@@ -241,7 +241,7 @@ entry_id,date,kind,check_no,party,amount
 239,2026-12-15,debit,,Larch Hardware Wholesale,-585.65
 240,2026-12-15,card,,"Card sale, till 3",520.50
 241,2026-12-15,debit,,Birch Linen Service,-1339.45
-242,2026-12-15,check,1992,Birch Linen Service,-374.30
+242,2026-12-15,check,1992,Birch Linen Service,-687.00
 243,2026-12-15,debit,,Poplar Signs,-1140.75
 244,2026-12-16,debit,,Oakridge Fuel,-675.50
 245,2026-12-16,card,,"Card sale, till 4",324.65
@@ -251,205 +251,205 @@ entry_id,date,kind,check_no,party,amount
 249,2026-12-16,card,,"Card sale, till 3",288.60
 250,2026-12-16,debit,,Nettle Cleaning,-2129.10
 251,2026-12-16,debit,,Birch Linen Service,-622.35
-252,2026-12-16,check,1997,Poplar Signs,-2154.75
-253,2026-12-16,check,1999,Oakridge Fuel,-2359.25
-254,2026-12-16,check,1998,Larch Hardware Wholesale,-1521.10
+252,2026-12-16,check,1997,Poplar Signs,-2002.45
+253,2026-12-16,check,1999,Oakridge Fuel,-1727.95
+254,2026-12-16,check,1998,Larch Hardware Wholesale,-176.30
 255,2026-12-16,card,,"Card sale, till 2",197.80
-256,2026-12-16,check,1996,Dunmore Paper Goods,-188.40
+256,2026-12-16,check,1996,Dunmore Paper Goods,-892.85
 257,2026-12-16,debit,,Maple Water Works,-1884.90
 258,2026-12-17,debit,,Kestrel Packaging,-858.70
 259,2026-12-17,card,,"Card sale, till 1",510.65
 260,2026-12-17,card,,"Card sale, till 3",112.90
 261,2026-12-17,debit,,Elm Street Glass,-1481.85
-262,2026-12-17,check,2000,Oakridge Fuel,-1521.10
+262,2026-12-17,check,2000,Oakridge Fuel,-188.40
 263,2026-12-17,debit,,Elm Street Glass,-1305.50
 264,2026-12-17,debit,,Elm Street Glass,-1038.20
-265,2026-12-17,deposit,,Vetch Community Hall,2242.00
-266,2026-12-17,deposit,,Upland Builders,1548.20
+265,2026-12-17,deposit,,Vetch Community Hall,6854.05
+266,2026-12-17,deposit,,Upland Builders,5466.40
 267,2026-12-17,debit,,Fernhill Dairy,-1205.95
 268,2026-12-17,card,,"Card sale, till 4",452.10
 269,2026-12-17,debit,,Hazel Print Works,-299.15
 270,2026-12-17,debit,,Poplar Signs,-1818.00
 271,2026-12-17,card,,"Card sale, till 2",471.35
-272,2026-12-17,deposit,,Quarry Road School,580.85
-273,2026-12-17,check,2003,Oakridge Fuel,-464.80
-274,2026-12-17,deposit,,Vetch Community Hall,628.95
-275,2026-12-17,check,2001,Birch Linen Service,-1190.65
+272,2026-12-17,deposit,,Quarry Road School,3531.75
+273,2026-12-17,check,2003,Oakridge Fuel,-2359.25
+274,2026-12-17,deposit,,Vetch Community Hall,3627.95
+275,2026-12-17,check,2001,Birch Linen Service,-2154.75
 276,2026-12-17,debit,,Maple Water Works,-839.45
 277,2026-12-17,debit,,Kestrel Packaging,-1861.45
 278,2026-12-17,debit,,Hazel Print Works,-848.55
-279,2026-12-17,check,2002,Kestrel Packaging,-1016.00
+279,2026-12-17,check,2002,Kestrel Packaging,-176.30
 280,2026-12-17,debit,,Kestrel Packaging,-2360.05
-281,2026-12-17,deposit,,Thistle Inn,2162.10
+281,2026-12-17,deposit,,Thistle Inn,6694.20
 282,2026-12-17,debit,,Ivy Lane Freight,-826.25
 283,2026-12-17,debit,,Elm Street Glass,-2249.20
-284,2026-12-18,check,2005,Ivy Lane Freight,-1034.20
+284,2026-12-18,check,2005,Ivy Lane Freight,-1190.65
 285,2026-12-18,card,,"Card sale, till 4",351.80
 286,2026-12-18,debit,,Elm Street Glass,-2144.00
 287,2026-12-18,debit,,Hazel Print Works,-1172.25
-288,2026-12-18,check,2006,Alder Roofing,-1537.50
+288,2026-12-18,check,2006,Alder Roofing,-1016.00
 289,2026-12-18,card,,"Card sale, till 2",215.50
-290,2026-12-18,deposit,,Quarry Road School,1476.85
+290,2026-12-18,deposit,,Quarry Road School,5323.70
 291,2026-12-18,card,,"Card sale, till 1",237.55
-292,2026-12-18,deposit,,Rowan Bakery,1896.10
-293,2026-12-18,deposit,,Sorrel Garden Club,1667.65
+292,2026-12-18,deposit,,Rowan Bakery,6162.25
+293,2026-12-18,deposit,,Sorrel Garden Club,5705.35
 294,2026-12-18,card,,"Card sale, till 3",290.30
 295,2026-12-18,debit,,Juniper Electric,-1765.10
-296,2026-12-18,check,2007,Elm Street Glass,-707.05
+296,2026-12-18,check,2007,Elm Street Glass,-464.80
 297,2026-12-18,debit,,Nettle Cleaning,-1668.40
 298,2026-12-18,debit,,Elm Street Glass,-1245.65
 299,2026-12-18,check,2004,Juniper Electric,-1537.50
-300,2026-12-19,check,2009,Elm Street Glass,-1835.60
-301,2026-12-19,deposit,,Sorrel Garden Club,50.20
+300,2026-12-19,check,2009,Elm Street Glass,-1034.20
+301,2026-12-19,deposit,,Sorrel Garden Club,2470.40
 302,2026-12-19,debit,,Dunmore Paper Goods,-1993.15
-303,2026-12-19,check,2011,Poplar Signs,-154.45
-304,2026-12-19,debit,,Elm Street Glass,-1161.50
-305,2026-12-19,debit,,Dunmore Paper Goods,-1922.80
-306,2026-12-19,deposit,,Vetch Community Hall,1013.60
-307,2026-12-19,check,2010,Granite Tool Supply,-1025.60
-308,2026-12-19,deposit,,Thistle Inn,1031.15
-309,2026-12-19,check,2008,Ivy Lane Freight,-95.55
-310,2026-12-19,debit,,Poplar Signs,-2029.10
-311,2026-12-20,debit,,Nettle Cleaning,-331.65
-312,2026-12-20,check,2014,Cedar Farm Produce,-655.30
-313,2026-12-20,debit,,Oakridge Fuel,-2023.95
-314,2026-12-20,debit,,Nettle Cleaning,-2187.45
-315,2026-12-20,debit,,Larch Hardware Wholesale,-378.85
-316,2026-12-20,check,2012,Ivy Lane Freight,-57.45
-317,2026-12-20,check,2013,Nettle Cleaning,-575.45
-318,2026-12-20,debit,,Fernhill Dairy,-646.05
-319,2026-12-20,deposit,,Vetch Community Hall,1554.10
-320,2026-12-21,check,2016,Larch Hardware Wholesale,-660.10
-321,2026-12-21,card,,"Card sale, till 3",526.60
-322,2026-12-21,check,2018,Alder Roofing,-986.85
-323,2026-12-21,card,,"Card sale, till 1",106.65
-324,2026-12-21,debit,,Cedar Farm Produce,-1771.15
-325,2026-12-21,debit,,Fernhill Dairy,-1215.85
-326,2026-12-21,card,,"Card sale, till 4",412.40
-327,2026-12-21,check,2015,Granite Tool Supply,-549.95
-328,2026-12-21,check,2017,Maple Water Works,-2360.60
-329,2026-12-21,card,,"Card sale, till 2",489.75
-330,2026-12-21,debit,,Fernhill Dairy,-1839.70
-331,2026-12-22,debit,,Maple Water Works,-1739.25
-332,2026-12-22,debit,,Hazel Print Works,-1869.35
-333,2026-12-22,check,2019,Alder Roofing,-1890.00
-334,2026-12-22,check,2022,Dunmore Paper Goods,-1037.20
-335,2026-12-22,check,2021,Granite Tool Supply,-618.10
-336,2026-12-22,debit,,Dunmore Paper Goods,-854.10
-337,2026-12-22,debit,,Elm Street Glass,-390.85
-338,2026-12-22,debit,,Kestrel Packaging,-1166.65
-339,2026-12-22,debit,,Hazel Print Works,-1791.25
-340,2026-12-22,debit,,Dunmore Paper Goods,-42.20
-341,2026-12-22,check,2020,Cedar Farm Produce,-637.75
-342,2026-12-22,debit,,Kestrel Packaging,-155.35
-343,2026-12-22,deposit,,Rowan Bakery,1449.35
-344,2026-12-23,debit,,Granite Tool Supply,-233.25
-345,2026-12-23,debit,,Ivy Lane Freight,-1738.80
-346,2026-12-23,debit,,Ivy Lane Freight,-564.80
-347,2026-12-23,check,2026,Granite Tool Supply,-350.30
-348,2026-12-23,debit,,Dunmore Paper Goods,-414.75
-349,2026-12-23,deposit,,Upland Builders,529.40
-350,2026-12-23,debit,,Elm Street Glass,-641.00
-351,2026-12-23,check,2024,Ivy Lane Freight,-86.15
-352,2026-12-23,debit,,Juniper Electric,-1161.45
-353,2026-12-23,check,2023,Granite Tool Supply,-1804.65
-354,2026-12-23,debit,,Kestrel Packaging,-1394.00
-355,2026-12-23,check,2025,Poplar Signs,-2003.55
-356,2026-12-24,check,2030,Cedar Farm Produce,-1104.55
-357,2026-12-24,debit,,Alder Roofing,-1437.75
-358,2026-12-24,debit,,Kestrel Packaging,-2240.70
-359,2026-12-24,check,2029,Larch Hardware Wholesale,-1647.60
-360,2026-12-24,check,2028,Cedar Farm Produce,-2259.55
-361,2026-12-24,debit,,Fernhill Dairy,-2171.10
-362,2026-12-24,debit,,Ivy Lane Freight,-116.45
-363,2026-12-24,check,2027,Maple Water Works,-1209.80
-364,2026-12-24,debit,,Dunmore Paper Goods,-2158.10
-365,2026-12-25,debit,,Kestrel Packaging,-1577.90
-366,2026-12-25,debit,,Kestrel Packaging,-1820.70
-367,2026-12-25,debit,,Poplar Signs,-1029.80
-368,2026-12-25,card,,"Card sale, till 3",136.80
-369,2026-12-25,check,2031,Elm Street Glass,-833.75
-370,2026-12-25,card,,"Card sale, till 2",457.95
-371,2026-12-25,check,2033,Fernhill Dairy,-833.75
-372,2026-12-25,deposit,,Sorrel Garden Club,732.55
-373,2026-12-25,check,2032,Juniper Electric,-1104.55
-374,2026-12-25,debit,,Dunmore Paper Goods,-1387.60
-375,2026-12-25,debit,,Fernhill Dairy,-1474.05
-376,2026-12-25,debit,,Juniper Electric,-1291.75
-377,2026-12-25,debit,,Birch Linen Service,-1576.95
-378,2026-12-25,debit,,Alder Roofing,-2094.95
-379,2026-12-25,debit,,Hazel Print Works,-576.50
-380,2026-12-25,check,2034,Larch Hardware Wholesale,-1772.15
-381,2026-12-25,card,,"Card sale, till 1",306.10
-382,2026-12-25,card,,"Card sale, till 4",497.10
-383,2026-12-26,card,,"Card sale, till 1",318.95
-384,2026-12-26,check,2035,Alder Roofing,-671.15
-385,2026-12-26,check,2037,Poplar Signs,-336.55
-386,2026-12-26,debit,,Cedar Farm Produce,-941.15
-387,2026-12-26,card,,"Card sale, till 4",315.65
-388,2026-12-26,debit,,Juniper Electric,-312.10
-389,2026-12-26,card,,"Card sale, till 3",262.80
-390,2026-12-26,check,2038,Fernhill Dairy,-1250.00
-391,2026-12-26,deposit,,Rowan Bakery,1990.30
-392,2026-12-26,debit,,Larch Hardware Wholesale,-1247.35
-393,2026-12-26,deposit,,Rowan Bakery,2361.10
-394,2026-12-26,deposit,,Thistle Inn,550.50
-395,2026-12-26,debit,,Maple Water Works,-526.70
-396,2026-12-26,check,2036,Poplar Signs,-1484.45
-397,2026-12-26,check,2039,Oakridge Fuel,-1743.70
-398,2026-12-26,card,,"Card sale, till 2",284.00
-399,2026-12-26,debit,,Fernhill Dairy,-1760.70
-400,2026-12-27,card,,"Card sale, till 4",385.75
-401,2026-12-27,debit,,Elm Street Glass,-49.95
-402,2026-12-27,card,,"Card sale, till 1",279.60
-403,2026-12-27,debit,,Ivy Lane Freight,-346.45
-404,2026-12-27,debit,,Granite Tool Supply,-2111.25
-405,2026-12-27,debit,,Oakridge Fuel,-839.75
-406,2026-12-27,deposit,,Thistle Inn,1584.85
-407,2026-12-27,deposit,,Quarry Road School,2365.95
-408,2026-12-27,deposit,,Vetch Community Hall,233.80
-409,2026-12-27,card,,"Card sale, till 2",420.60
-410,2026-12-27,debit,,Ivy Lane Freight,-1583.35
-411,2026-12-27,debit,,Poplar Signs,-472.85
-412,2026-12-27,debit,,Oakridge Fuel,-269.60
-413,2026-12-27,debit,,Fernhill Dairy,-169.00
-414,2026-12-27,debit,,Maple Water Works,-1045.10
-415,2026-12-27,check,2040,Kestrel Packaging,-35.30
-416,2026-12-27,debit,,Elm Street Glass,-2365.20
-417,2026-12-27,card,,"Card sale, till 3",499.10
-418,2026-12-28,deposit,,Vetch Community Hall,1205.40
+303,2026-12-19,check,2011,Poplar Signs,-95.55
+304,2026-12-19,card,,"Card sale, till 3",526.60
+305,2026-12-19,debit,,Elm Street Glass,-1161.50
+306,2026-12-19,card,,"Card sale, till 1",106.65
+307,2026-12-19,card,,"Card sale, till 4",412.40
+308,2026-12-19,debit,,Dunmore Paper Goods,-1922.80
+309,2026-12-19,deposit,,Vetch Community Hall,4397.20
+310,2026-12-19,card,,"Card sale, till 2",489.75
+311,2026-12-19,check,2010,Granite Tool Supply,-707.05
+312,2026-12-19,deposit,,Thistle Inn,4432.35
+313,2026-12-19,check,2008,Ivy Lane Freight,-1537.50
+314,2026-12-19,debit,,Poplar Signs,-2029.10
+315,2026-12-20,debit,,Nettle Cleaning,-331.65
+316,2026-12-20,check,2014,Cedar Farm Produce,-154.45
+317,2026-12-20,debit,,Oakridge Fuel,-2023.95
+318,2026-12-20,debit,,Nettle Cleaning,-2187.45
+319,2026-12-20,debit,,Larch Hardware Wholesale,-378.85
+320,2026-12-20,check,2012,Ivy Lane Freight,-1835.60
+321,2026-12-20,check,2013,Nettle Cleaning,-1025.60
+322,2026-12-20,debit,,Fernhill Dairy,-646.05
+323,2026-12-20,deposit,,Vetch Community Hall,5478.20
+324,2026-12-21,check,2016,Larch Hardware Wholesale,-575.45
+325,2026-12-21,card,,"Card sale, till 3",136.80
+326,2026-12-21,card,,"Card sale, till 2",457.95
+327,2026-12-21,check,2018,Alder Roofing,-549.95
+328,2026-12-21,debit,,Cedar Farm Produce,-1771.15
+329,2026-12-21,debit,,Fernhill Dairy,-1215.85
+330,2026-12-21,check,2015,Granite Tool Supply,-57.45
+331,2026-12-21,card,,"Card sale, till 1",306.10
+332,2026-12-21,card,,"Card sale, till 4",497.10
+333,2026-12-21,check,2017,Maple Water Works,-655.30
+334,2026-12-21,debit,,Fernhill Dairy,-1839.70
+335,2026-12-22,debit,,Maple Water Works,-1739.25
+336,2026-12-22,debit,,Hazel Print Works,-733.65
+337,2026-12-22,check,2019,Alder Roofing,-1890.00
+338,2026-12-22,check,2022,Dunmore Paper Goods,-986.85
+339,2026-12-22,check,2021,Granite Tool Supply,-2360.60
+340,2026-12-22,debit,,Dunmore Paper Goods,-854.10
+341,2026-12-22,debit,,Elm Street Glass,-390.85
+342,2026-12-22,debit,,Kestrel Packaging,-1166.65
+343,2026-12-22,debit,,Hazel Print Works,-1791.25
+344,2026-12-22,debit,,Dunmore Paper Goods,-42.20
+345,2026-12-22,check,2020,Cedar Farm Produce,-660.10
+346,2026-12-22,debit,,Kestrel Packaging,-155.35
+347,2026-12-22,deposit,,Rowan Bakery,5268.75
+348,2026-12-23,debit,,Granite Tool Supply,-233.25
+349,2026-12-23,debit,,Ivy Lane Freight,-1738.80
+350,2026-12-23,debit,,Ivy Lane Freight,-564.80
+351,2026-12-23,check,2026,Granite Tool Supply,-1804.65
+352,2026-12-23,debit,,Dunmore Paper Goods,-414.75
+353,2026-12-23,deposit,,Upland Builders,3428.85
+354,2026-12-23,debit,,Elm Street Glass,-641.00
+355,2026-12-23,check,2024,Ivy Lane Freight,-618.10
+356,2026-12-23,debit,,Juniper Electric,-1161.45
+357,2026-12-23,check,2023,Granite Tool Supply,-637.75
+358,2026-12-23,debit,,Kestrel Packaging,-1394.00
+359,2026-12-23,check,2025,Poplar Signs,-1037.20
+360,2026-12-24,card,,"Card sale, till 1",318.95
+361,2026-12-24,check,2030,Cedar Farm Produce,-1209.80
+362,2026-12-24,debit,,Alder Roofing,-1437.75
+363,2026-12-24,card,,"Card sale, till 4",315.65
+364,2026-12-24,debit,,Kestrel Packaging,-2240.70
+365,2026-12-24,card,,"Card sale, till 3",262.80
+366,2026-12-24,check,2029,Larch Hardware Wholesale,-350.30
+367,2026-12-24,check,2028,Cedar Farm Produce,-2003.55
+368,2026-12-24,debit,,Fernhill Dairy,-2171.10
+369,2026-12-24,debit,,Ivy Lane Freight,-116.45
+370,2026-12-24,check,2027,Maple Water Works,-86.15
+371,2026-12-24,card,,"Card sale, till 2",284.00
+372,2026-12-24,debit,,Dunmore Paper Goods,-2158.10
+373,2026-12-25,debit,,Kestrel Packaging,-1577.90
+374,2026-12-25,debit,,Kestrel Packaging,-1820.70
+375,2026-12-25,debit,,Poplar Signs,-1029.80
+376,2026-12-25,check,2031,Elm Street Glass,-2259.55
+377,2026-12-25,check,2033,Fernhill Dairy,-1772.15
+378,2026-12-25,deposit,,Sorrel Garden Club,3835.15
+379,2026-12-25,check,2032,Juniper Electric,-1647.60
+380,2026-12-25,debit,,Dunmore Paper Goods,-1387.60
+381,2026-12-25,debit,,Fernhill Dairy,-1474.05
+382,2026-12-25,debit,,Juniper Electric,-1291.75
+383,2026-12-25,debit,,Birch Linen Service,-1576.95
+384,2026-12-25,debit,,Alder Roofing,-2094.95
+385,2026-12-25,debit,,Hazel Print Works,-576.50
+386,2026-12-25,check,2034,Larch Hardware Wholesale,-671.15
+387,2026-12-26,card,,"Card sale, till 4",385.75
+388,2026-12-26,card,,"Card sale, till 1",279.60
+389,2026-12-26,check,2035,Alder Roofing,-1484.45
+390,2026-12-26,check,2037,Poplar Signs,-1743.70
+391,2026-12-26,debit,,Cedar Farm Produce,-941.15
+392,2026-12-26,debit,,Juniper Electric,-312.10
+393,2026-12-26,check,2038,Fernhill Dairy,-1250.00
+394,2026-12-26,deposit,,Rowan Bakery,6350.65
+395,2026-12-26,card,,"Card sale, till 2",420.60
+396,2026-12-26,debit,,Larch Hardware Wholesale,-1247.35
+397,2026-12-26,deposit,,Rowan Bakery,7092.25
+398,2026-12-26,deposit,,Thistle Inn,3471.05
+399,2026-12-26,debit,,Maple Water Works,-526.70
+400,2026-12-26,check,2036,Poplar Signs,-336.55
+401,2026-12-26,check,2039,Oakridge Fuel,-35.30
+402,2026-12-26,card,,"Card sale, till 3",499.10
+403,2026-12-26,debit,,Fernhill Dairy,-1760.70
+404,2026-12-27,debit,,Elm Street Glass,-49.95
+405,2026-12-27,debit,,Ivy Lane Freight,-346.45
+406,2026-12-27,debit,,Granite Tool Supply,-2111.25
+407,2026-12-27,debit,,Oakridge Fuel,-839.75
+408,2026-12-27,deposit,,Thistle Inn,5539.75
+409,2026-12-27,deposit,,Quarry Road School,7101.95
+410,2026-12-27,deposit,,Vetch Community Hall,2837.60
+411,2026-12-27,debit,,Ivy Lane Freight,-1583.35
+412,2026-12-27,debit,,Poplar Signs,-472.85
+413,2026-12-27,debit,,Oakridge Fuel,-269.60
+414,2026-12-27,debit,,Fernhill Dairy,-169.00
+415,2026-12-27,debit,,Maple Water Works,-1045.10
+416,2026-12-27,check,2040,Kestrel Packaging,-2149.80
+417,2026-12-27,debit,,Elm Street Glass,-2365.20
+418,2026-12-28,deposit,,Vetch Community Hall,4780.80
 419,2026-12-28,debit,,Poplar Signs,-211.75
 420,2026-12-28,card,,"Card sale, till 3",336.45
 421,2026-12-28,debit,,Dunmore Paper Goods,-2293.25
-422,2026-12-28,check,2042,Larch Hardware Wholesale,-2149.80
+422,2026-12-28,check,2042,Larch Hardware Wholesale,-429.90
 423,2026-12-28,card,,"Card sale, till 1",150.70
 424,2026-12-28,card,,"Card sale, till 4",176.90
 425,2026-12-28,debit,,Larch Hardware Wholesale,-48.00
 426,2026-12-28,debit,,Kestrel Packaging,-987.75
 427,2026-12-28,debit,,Ivy Lane Freight,-758.30
-428,2026-12-28,deposit,,Vetch Community Hall,758.70
+428,2026-12-28,deposit,,Vetch Community Hall,3887.40
 429,2026-12-28,debit,,Poplar Signs,-811.80
 430,2026-12-28,check,2041,Alder Roofing,-1250.00
 431,2026-12-28,card,,"Card sale, till 2",520.70
-432,2026-12-28,deposit,,Quarry Road School,422.70
+432,2026-12-28,deposit,,Quarry Road School,3215.40
 433,2026-12-29,debit,,Birch Linen Service,-347.90
-434,2026-12-29,deposit,,Upland Builders,733.65
-435,2026-12-29,deposit,,Quarry Road School,1114.15
-436,2026-12-29,deposit,,Upland Builders,231.00
+434,2026-12-29,deposit,,Upland Builders,3837.30
+435,2026-12-29,deposit,,Quarry Road School,4598.35
+436,2026-12-29,deposit,,Upland Builders,2832.05
 437,2026-12-29,debit,,Kestrel Packaging,-1853.75
 438,2026-12-29,debit,,Hazel Print Works,-375.75
 439,2026-12-29,debit,,Juniper Electric,-388.30
-440,2026-12-29,deposit,,Sorrel Garden Club,723.25
+440,2026-12-29,deposit,,Sorrel Garden Club,3816.50
 441,2026-12-29,debit,,Maple Water Works,-1431.70
-442,2026-12-29,check,2043,Ivy Lane Freight,-429.90
+442,2026-12-29,check,2043,Ivy Lane Freight,-1301.95
 443,2026-12-30,debit,,Kestrel Packaging,-1804.50
 444,2026-12-30,debit,,Oakridge Fuel,-1461.25
-445,2026-12-30,deposit,,Thistle Inn,1142.15
+445,2026-12-30,deposit,,Thistle Inn,4654.35
 446,2026-12-30,debit,,Alder Roofing,-2039.50
 447,2026-12-30,debit,,Hazel Print Works,-1057.10
 448,2026-12-30,debit,,Elm Street Glass,-1638.65
 449,2026-12-30,debit,,Fernhill Dairy,-1275.30
-450,2026-12-30,deposit,,Thistle Inn,231.85
+450,2026-12-30,deposit,,Thistle Inn,2833.70
 451,2026-12-30,debit,,Nettle Cleaning,-1872.40
 452,2026-12-30,check,2044,Nettle Cleaning,-862.40
 453,2026-12-31,debit,,Cedar Farm Produce,-1058.85
@@ -457,6 +457,6 @@ entry_id,date,kind,check_no,party,amount
 455,2026-12-31,debit,,Alder Roofing,-169.10
 456,2026-12-31,debit,,Hazel Print Works,-353.95
 457,2026-12-31,debit,,Nettle Cleaning,-1805.35
-458,2026-12-31,deposit,,Sorrel Garden Club,2054.05
+458,2026-12-31,deposit,,Sorrel Garden Club,6478.10
 459,2026-12-31,debit,,Juniper Electric,-1859.70
 460,2026-12-31,debit,,Ivy Lane Freight,-1354.85

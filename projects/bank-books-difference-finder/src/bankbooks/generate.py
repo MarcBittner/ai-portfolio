@@ -57,8 +57,10 @@ def generate(spec):
     used = {4_500, 32_000, 86_240, 125_000, 189_000, 198_000}
     entries, lines = [], []
 
-    def amount():
+    def amount(money_in=False):
         low, high = spec["amounts"]
+        if money_in:
+            low, high = high, 3 * high
         while True:
             cents = rng.randrange(low, high, 5)
             if cents not in used:
@@ -106,7 +108,7 @@ def generate(spec):
     for size in (3, 2, 2, 2, 3, 2, 2, 2):
         while True:
             start_at = rng.choice(plain)
-            group = [start_at + 2 * k for k in range(size)]
+            group = [start_at + 4 * k for k in range(size)]
             if all(g in plain and g not in taken for g in group):
                 break
         taken.update(group)
@@ -163,7 +165,7 @@ def generate(spec):
     while len(entries) < 460:
         day = rng.randint(1, last)
         if rng.random() < 0.3:
-            electronic(day, amount(), rng.choice(spec["customers"]), rng.randint(0, 3))
+            electronic(day, amount(money_in=True), rng.choice(spec["customers"]), rng.randint(0, 3))
         else:
             electronic(day, -amount(), rng.choice(spec["suppliers"]), rng.randint(0, 3))
 

@@ -77,7 +77,7 @@ def test_swapped_digits_are_named():
     for rule in (1, 2, 3, 4):
         result = run(bank, books, rule=rule)
         assert causes(result) == [("wrong_amount", "2019")]
-        assert "Two digits are swapped" in result["lines"][0]["text"]
+        assert "Two digits are swapped" in result["lines"][0]["todo"]
         assert result["difference"] == -9_000 and result["unexplained"] == 0
 
 

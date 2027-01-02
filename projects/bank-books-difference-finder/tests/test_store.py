@@ -6,6 +6,8 @@ from bankbooks import engine
 
 
 def counts(path):
+    if not path.exists():
+        return 0, 0
     with sqlite3.connect(path) as db:
         return tuple(db.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in ("run", "run_line"))
 
