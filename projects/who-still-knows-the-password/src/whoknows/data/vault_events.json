@@ -1,0 +1,92 @@
+{
+ "data": [
+  {
+   "date": "2026-01-05T08:12:00",
+   "type": 1114,
+   "memberId": "p04",
+   "itemId": "L1"
+  },
+  {
+   "date": "2026-01-20T09:00:00",
+   "type": 1101,
+   "memberId": "p04",
+   "itemId": "L1"
+  },
+  {
+   "date": "2026-02-10T13:40:00",
+   "type": 1111,
+   "memberId": "p01",
+   "itemId": "L2"
+  },
+  {
+   "date": "2026-03-12T10:22:00",
+   "type": 1111,
+   "memberId": "p01",
+   "itemId": "L1"
+  },
+  {
+   "date": "2026-04-07T09:03:00",
+   "type": 1114,
+   "memberId": "p05",
+   "itemId": "L1"
+  },
+  {
+   "date": "2026-05-04T09:00:00",
+   "type": 1101,
+   "memberId": "p10",
+   "itemId": "L3"
+  },
+  {
+   "date": "2026-05-06T11:15:00",
+   "type": 1114,
+   "memberId": "p02",
+   "itemId": "L3"
+  },
+  {
+   "date": "2026-06-16T08:30:00",
+   "type": 1504,
+   "memberId": "p01"
+  },
+  {
+   "date": "2026-08-03T09:00:00",
+   "type": 1101,
+   "memberId": "p04",
+   "itemId": "L2"
+  },
+  {
+   "date": "2026-08-21T14:02:00",
+   "type": 1108,
+   "memberId": "p03",
+   "itemId": "L5"
+  },
+  {
+   "date": "2026-09-02T16:45:00",
+   "type": 1101,
+   "memberId": "p04",
+   "itemId": "L1"
+  },
+  {
+   "date": "2026-09-10T09:00:00",
+   "type": 1101,
+   "memberId": "p12",
+   "itemId": "L4"
+  },
+  {
+   "date": "2026-10-13T08:05:00",
+   "type": 1504,
+   "memberId": "p03"
+  },
+  {
+   "date": "2026-11-30T12:10:00",
+   "type": 1111,
+   "memberId": "p06",
+   "itemId": "L1"
+  },
+  {
+   "date": "2026-12-02T15:31:00",
+   "type": 1114,
+   "memberId": "p02",
+   "itemId": "L3"
+  }
+ ]
+}

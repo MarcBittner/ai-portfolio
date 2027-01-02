@@ -1,0 +1,20 @@
+{
+ "Resources": [
+  {
+   "userName": "sofia@clinic.example",
+   "active": true
+  },
+  {
+   "userName": "marcus@clinic.example",
+   "active": true
+  },
+  {
+   "userName": "priya@clinic.example",
+   "active": true
+  },
+  {
+   "userName": "lena@clinic.example",
+   "active": true
+  }
+ ]
+}

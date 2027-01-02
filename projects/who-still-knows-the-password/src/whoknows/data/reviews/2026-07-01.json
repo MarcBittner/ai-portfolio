@@ -1,0 +1,32 @@
+{
+ "reviewed": "2026-07-01",
+ "teams": {
+  "Care navigation": [
+   "p01",
+   "p14"
+  ],
+  "Intake": [
+   "p02",
+   "p10",
+   "p11"
+  ],
+  "Dementia care": [
+   "p03",
+   "p08",
+   "p09"
+  ],
+  "Urgent care": [
+   "p04",
+   "p05",
+   "p06",
+   "p07"
+  ],
+  "Billing": [
+   "p12",
+   "p13"
+  ],
+  "IT and security": [
+   "p15"
+  ]
+ }
+}

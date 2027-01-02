@@ -1,0 +1,16 @@
+id,name,email,team,start_date,team_changed,last_day
+p01,Sofia,sofia@clinic.example,Care navigation,2025-02-03,2026-06-15,2026-12-18T17:00
+p02,Marcus,marcus@clinic.example,Intake,2024-09-09,,2026-12-18T17:00
+p03,Priya,priya@clinic.example,IT and security,2025-03-17,2026-10-12,2026-12-18T17:00
+p04,Lena,lena@clinic.example,Urgent care,2024-05-06,,
+p05,Omar,omar@clinic.example,Urgent care,2025-07-14,,
+p06,Tessa,tessa@clinic.example,Urgent care,2026-02-02,,
+p07,Ben,ben@clinic.example,Urgent care,2025-10-06,,
+p08,Nadia,nadia@clinic.example,Dementia care,2024-03-04,,
+p09,Colin,colin@clinic.example,Dementia care,2025-08-11,,
+p10,Ruth,ruth@clinic.example,Intake,2025-01-13,,
+p11,Devon,devon@clinic.example,Intake,2026-03-30,,
+p12,Hana,hana@clinic.example,Billing,2024-11-18,,
+p13,Victor,victor@clinic.example,Billing,2025-05-19,,
+p14,Mei,mei@clinic.example,Care navigation,2025-09-01,,
+p15,Jonah,jonah@clinic.example,IT and security,2024-08-05,,

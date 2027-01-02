@@ -1,0 +1,133 @@
+{
+ "items": [
+  {
+   "id": "L1",
+   "name": "Fax portal",
+   "collection": "Urgent care",
+   "creationDate": "2025-01-06T09:00:00",
+   "revisionDate": "2026-09-02T09:00:00",
+   "login": {
+    "username": "urgentcare-fax"
+   },
+   "fields": [
+    {
+     "name": "Account owner",
+     "value": "p04"
+    },
+    {
+     "name": "Vendor makes own logins in (days)",
+     "value": "3"
+    }
+   ],
+   "passwordHistory": [
+    {
+     "lastUsedDate": "2026-01-20T09:00:00"
+    }
+   ]
+  },
+  {
+   "id": "L2",
+   "name": "Pharmacy portal",
+   "collection": "Urgent care",
+   "creationDate": "2025-01-06T09:00:00",
+   "revisionDate": "2026-08-03T09:00:00",
+   "login": {
+    "username": "urgentcare-rx"
+   },
+   "fields": [
+    {
+     "name": "Account owner",
+     "value": "p04"
+    },
+    {
+     "name": "Vendor makes own logins in (days)",
+     "value": "3"
+    }
+   ],
+   "passwordHistory": [
+    {
+     "lastUsedDate": "2026-08-03T09:00:00"
+    }
+   ]
+  },
+  {
+   "id": "L3",
+   "name": "Lab results portal",
+   "collection": "Intake",
+   "creationDate": "2025-02-10T09:00:00",
+   "revisionDate": "2026-05-04T09:00:00",
+   "login": {
+    "username": "intake-lab"
+   },
+   "fields": [
+    {
+     "name": "Account owner",
+     "value": "p10"
+    },
+    {
+     "name": "Vendor makes own logins in (days)",
+     "value": "3"
+    }
+   ],
+   "passwordHistory": [
+    {
+     "lastUsedDate": "2026-05-04T09:00:00"
+    }
+   ]
+  },
+  {
+   "id": "L4",
+   "name": "Insurance eligibility portal",
+   "collection": "Billing",
+   "creationDate": "2025-02-10T09:00:00",
+   "revisionDate": "2026-09-10T09:00:00",
+   "login": {
+    "username": "billing-elig"
+   },
+   "fields": [
+    {
+     "name": "Account owner",
+     "value": "p12"
+    },
+    {
+     "name": "Vendor makes own logins in (days)",
+     "value": "3"
+    }
+   ],
+   "passwordHistory": [
+    {
+     "lastUsedDate": "2026-09-10T09:00:00"
+    }
+   ]
+  },
+  {
+   "id": "L5",
+   "name": "Caregiver ride booking",
+   "collection": "Dementia care",
+   "creationDate": "2025-03-03T09:00:00",
+   "revisionDate": "2026-02-16T09:00:00",
+   "login": {
+    "username": "dementia-rides"
+   },
+   "fields": [
+    {
+     "name": "Account owner",
+     "value": "p08"
+    },
+    {
+     "name": "Vendor makes own logins in (days)",
+     "value": "3"
+    },
+    {
+     "name": "Vendor asks for a new password every (days)",
+     "value": "90"
+    }
+   ],
+   "passwordHistory": [
+    {
+     "lastUsedDate": "2026-02-16T09:00:00"
+    }
+   ]
+  }
+ ]
+}

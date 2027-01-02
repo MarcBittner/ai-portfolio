@@ -1,0 +1,32 @@
+{
+ "users": [
+  {
+   "primaryEmail": "sofia@clinic.example",
+   "suspended": false,
+   "suspensionReason": null,
+   "lastLoginTime": "2026-12-18T16:48:00",
+   "isEnrolledIn2Sv": true
+  },
+  {
+   "primaryEmail": "marcus@clinic.example",
+   "suspended": false,
+   "suspensionReason": null,
+   "lastLoginTime": "2026-12-18T16:48:00",
+   "isEnrolledIn2Sv": true
+  },
+  {
+   "primaryEmail": "priya@clinic.example",
+   "suspended": false,
+   "suspensionReason": null,
+   "lastLoginTime": "2026-12-18T16:48:00",
+   "isEnrolledIn2Sv": true
+  },
+  {
+   "primaryEmail": "lena@clinic.example",
+   "suspended": false,
+   "suspensionReason": null,
+   "lastLoginTime": "2026-12-18T16:48:00",
+   "isEnrolledIn2Sv": true
+  }
+ ]
+}
