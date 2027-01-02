@@ -1,0 +1,38 @@
+{
+ "releases": 60,
+ "faulty": 30,
+ "good": 30,
+ "ways": [
+  {
+   "key": "own test",
+   "name": "Each change's own test",
+   "faulty_let_through": 30,
+   "good_stopped": 0
+  },
+  {
+   "key": "refused",
+   "name": "Was any message refused?",
+   "faulty_let_through": 26,
+   "good_stopped": 0
+  },
+  {
+   "key": "stock",
+   "name": "Stock compared, without what each change says it moves",
+   "faulty_let_through": 1,
+   "good_stopped": 30
+  },
+  {
+   "key": "statements",
+   "name": "Stock compared, with what each change says it moves (this page)",
+   "faulty_let_through": 0,
+   "good_stopped": 0
+  }
+ ],
+ "unseen": {
+  "faulty": 4,
+  "asked_for_hand_test": 4
+ },
+ "good_asked_for_hand_test": 18,
+ "good_with_wanted_differences": 30,
+ "missed": []
+}
