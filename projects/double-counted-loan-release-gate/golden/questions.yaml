@@ -1,0 +1,255 @@
+# Test questions with the pick that answers each one. Figures: expected.json, counted by src/bankcount.
+# Rules: late is 30 days or more behind, or no longer earning interest. A loan belongs to the county of its main
+# property. A balance is taken at a month end. ask null: no honest figure exists.
+- id: t01
+  group: today
+  text: How much do our property loans add up to at the end of December 2026?
+  ask: {measure: balance, split: none, period: 2026-12, county: null, branch: null}
+- id: t02
+  group: today
+  text: How much do our property loans add up to at the end of January 2026?
+  ask: {measure: balance, split: none, period: 2026-01, county: null, branch: null}
+- id: t03
+  group: today
+  text: How much do our property loans add up to at the end of March 2026?
+  ask: {measure: balance, split: none, period: 2026-03, county: null, branch: null}
+- id: t04
+  group: today
+  text: How much do our property loans add up to at the end of May 2026?
+  ask: {measure: balance, split: none, period: 2026-05, county: null, branch: null}
+- id: t05
+  group: today
+  text: How much do our property loans add up to at the end of July 2026?
+  ask: {measure: balance, split: none, period: 2026-07, county: null, branch: null}
+- id: t06
+  group: today
+  text: How much do our property loans add up to at the end of October 2026?
+  ask: {measure: balance, split: none, period: 2026-10, county: null, branch: null}
+- id: t07
+  group: today
+  text: How much property loan money is late at the end of December 2026?
+  ask: {measure: late_balance, split: none, period: 2026-12, county: null, branch: null}
+- id: t08
+  group: today
+  text: How much property loan money is late at the end of February 2026?
+  ask: {measure: late_balance, split: none, period: 2026-02, county: null, branch: null}
+- id: t09
+  group: today
+  text: How much property loan money is late at the end of April 2026?
+  ask: {measure: late_balance, split: none, period: 2026-04, county: null, branch: null}
+- id: t10
+  group: today
+  text: How much property loan money is late at the end of August 2026?
+  ask: {measure: late_balance, split: none, period: 2026-08, county: null, branch: null}
+- id: t11
+  group: today
+  text: What share of our property loan money is late at the end of December 2026?
+  ask: {measure: late_share, split: none, period: 2026-12, county: null, branch: null}
+- id: t12
+  group: today
+  text: What share of our property loan money is late at the end of January 2026?
+  ask: {measure: late_share, split: none, period: 2026-01, county: null, branch: null}
+- id: t13
+  group: today
+  text: What share of our property loan money is late at the end of May 2026?
+  ask: {measure: late_share, split: none, period: 2026-05, county: null, branch: null}
+- id: t14
+  group: today
+  text: What share of our property loan money is late at the end of July 2026?
+  ask: {measure: late_share, split: none, period: 2026-07, county: null, branch: null}
+- id: t15
+  group: today
+  text: What share of our property loan money is late at the end of November 2026?
+  ask: {measure: late_share, split: none, period: 2026-11, county: null, branch: null}
+- id: t16
+  group: today
+  text: Total property loans on the books at the end of February 2026?
+  ask: {measure: balance, split: none, period: 2026-02, county: null, branch: null}
+- id: t17
+  group: today
+  text: Total property loans on the books at the end of April 2026?
+  ask: {measure: balance, split: none, period: 2026-04, county: null, branch: null}
+- id: t18
+  group: today
+  text: Total property loans on the books at the end of August 2026?
+  ask: {measure: balance, split: none, period: 2026-08, county: null, branch: null}
+- id: t19
+  group: today
+  text: How many dollars of property loans were late at the end of June 2026?
+  ask: {measure: late_balance, split: none, period: 2026-06, county: null, branch: null}
+- id: t20
+  group: today
+  text: How many dollars of property loans were late at the end of November 2026?
+  ask: {measure: late_balance, split: none, period: 2026-11, county: null, branch: null}
+- id: t21
+  group: today
+  text: Late share of the whole property loan book at the end of March 2026?
+  ask: {measure: late_share, split: none, period: 2026-03, county: null, branch: null}
+- id: t22
+  group: today
+  text: Late share of the whole property loan book at the end of October 2026?
+  ask: {measure: late_share, split: none, period: 2026-10, county: null, branch: null}
+- id: t23
+  group: today
+  text: What did the property loan book stand at when the first quarter closed?
+  ask: {measure: balance, split: none, period: 2026-03, county: null, branch: null}
+- id: t24
+  group: today
+  text: What share of property loans was late at the close of the second quarter?
+  ask: {measure: late_share, split: none, period: 2026-06, county: null, branch: null}
+- id: t25
+  group: today
+  text: How much was late when the third quarter closed?
+  ask: {measure: late_balance, split: none, period: 2026-09, county: null, branch: null}
+- id: t26
+  group: today
+  text: What was the late share at the close of the fourth quarter?
+  ask: {measure: late_share, split: none, period: 2026-12, county: null, branch: null}
+- id: t27
+  group: today
+  text: Total property loans at the close of the third quarter, please.
+  ask: {measure: balance, split: none, period: 2026-09, county: null, branch: null}
+- id: t28
+  group: today
+  text: Month by month in 2026, what did the property loans add up to?
+  ask: {measure: balance, split: month, period: '2026', county: null, branch: null}
+- id: t29
+  group: today
+  text: Show the late share of property loans for each month of 2026.
+  ask: {measure: late_share, split: month, period: '2026', county: null, branch: null}
+- id: t30
+  group: today
+  text: How did the late amount move, month by month, in 2026?
+  ask: {measure: late_balance, split: month, period: '2026', county: null, branch: null}
+- id: t31
+  group: today
+  text: Break down property loan balances by branch at the end of December 2026.
+  ask: {measure: balance, split: branch, period: 2026-12, county: null, branch: null}
+- id: t32
+  group: today
+  text: Late share of property loans for each branch at year end 2026.
+  ask: {measure: late_share, split: branch, period: 2026-12, county: null, branch: null}
+- id: t33
+  group: today
+  text: How much is late in each branch at the end of December 2026?
+  ask: {measure: late_balance, split: branch, period: 2026-12, county: null, branch: null}
+- id: t34
+  group: today
+  text: Property loan balances by branch at the end of June 2026.
+  ask: {measure: balance, split: branch, period: 2026-06, county: null, branch: null}
+- id: t35
+  group: today
+  text: Which branch had what late share at the end of March 2026? Show every branch.
+  ask: {measure: late_share, split: branch, period: 2026-03, county: null, branch: null}
+- id: t36
+  group: today
+  text: Late amounts per branch when the third quarter closed.
+  ask: {measure: late_balance, split: branch, period: 2026-09, county: null, branch: null}
+- id: t37
+  group: today
+  text: How big is the Main Street branch's property loan book at the end of December 2026?
+  ask: {measure: balance, split: none, period: 2026-12, county: null, branch: Main Street}
+- id: t38
+  group: today
+  text: How big is the Riverside branch's property loan book at the end of December 2026?
+  ask: {measure: balance, split: none, period: 2026-12, county: null, branch: Riverside}
+- id: t39
+  group: today
+  text: How big is the Hillcrest branch's property loan book at the end of June 2026?
+  ask: {measure: balance, split: none, period: 2026-06, county: null, branch: Hillcrest}
+- id: t40
+  group: today
+  text: How big is the Depot Square branch's property loan book at the end of March 2026?
+  ask: {measure: balance, split: none, period: 2026-03, county: null, branch: Depot Square}
+- id: t41
+  group: today
+  text: What share of the Main Street branch's property loans is late at the end of December 2026?
+  ask: {measure: late_share, split: none, period: 2026-12, county: null, branch: Main Street}
+- id: t42
+  group: today
+  text: What share of the Riverside branch's property loans is late at the end of September 2026?
+  ask: {measure: late_share, split: none, period: 2026-09, county: null, branch: Riverside}
+- id: t43
+  group: today
+  text: What share of the Hillcrest branch's property loans is late at the end of December 2026?
+  ask: {measure: late_share, split: none, period: 2026-12, county: null, branch: Hillcrest}
+- id: t44
+  group: today
+  text: What share of the Depot Square branch's property loans is late at the end of December 2026?
+  ask: {measure: late_share, split: none, period: 2026-12, county: null, branch: Depot Square}
+- id: t45
+  group: today
+  text: Month by month in 2026, the late share for the Riverside branch.
+  ask: {measure: late_share, split: month, period: '2026', county: null, branch: Riverside}
+- id: t46
+  group: today
+  text: Month by month in 2026, the late share for the Hillcrest branch.
+  ask: {measure: late_share, split: month, period: '2026', county: null, branch: Hillcrest}
+- id: t47
+  group: today
+  text: Month by month in 2026, the balance of the Main Street branch.
+  ask: {measure: balance, split: month, period: '2026', county: null, branch: Main Street}
+- id: t48
+  group: today
+  text: How much is late at the Depot Square branch at the end of December 2026?
+  ask: {measure: late_balance, split: none, period: 2026-12, county: null, branch: Depot Square}
+- id: c01
+  group: county
+  text: What share of our property loans in Ashby County is late?
+  ask: {measure: late_share, split: none, period: 2026-12, county: Ashby, branch: null}
+- id: c02
+  group: county
+  text: What share of our property loans in Birchfield County is late?
+  ask: {measure: late_share, split: none, period: 2026-12, county: Birchfield, branch: null}
+- id: c03
+  group: county
+  text: What share of our property loans in Carrow County is late?
+  ask: {measure: late_share, split: none, period: 2026-12, county: Carrow, branch: null}
+- id: c04
+  group: county
+  text: What share of our property loans in Dunmore County is late?
+  ask: {measure: late_share, split: none, period: 2026-12, county: Dunmore, branch: null}
+- id: c05
+  group: county
+  text: What share of our property loans in Elkton County is late?
+  ask: {measure: late_share, split: none, period: 2026-12, county: Elkton, branch: null}
+- id: c06
+  group: county
+  text: What share of our property loans in Fairview County is late?
+  ask: {measure: late_share, split: none, period: 2026-12, county: Fairview, branch: null}
+- id: c07
+  group: county
+  text: How much do our property loans in Ashby County add up to?
+  ask: {measure: balance, split: none, period: 2026-12, county: Ashby, branch: null}
+- id: c08
+  group: county
+  text: Property loan balances by county at the end of December 2026.
+  ask: {measure: balance, split: county, period: 2026-12, county: null, branch: null}
+- id: c09
+  group: county
+  text: Late share of property loans for each county.
+  ask: {measure: late_share, split: county, period: 2026-12, county: null, branch: null}
+- id: c10
+  group: county
+  text: How much is late in each county?
+  ask: {measure: late_balance, split: county, period: 2026-12, county: null, branch: null}
+- id: c11
+  group: county
+  text: How much was late in Ashby County at the end of September 2026?
+  ask: {measure: late_balance, split: none, period: 2026-09, county: Ashby, branch: null}
+- id: c12
+  group: county
+  text: What did our property loans in Birchfield County add up to at the end of June 2026?
+  ask: {measure: balance, split: none, period: 2026-06, county: Birchfield, branch: null}
+- {id: u01, group: unanswerable, text: 'What will our late share be next June?', ask: null}
+- {id: u02, group: unanswerable, text: 'How much will we lend on property in 2027?', ask: null}
+- {id: u03, group: unanswerable, text: 'Which of our loans will fall behind next quarter?', ask: null}
+- {id: u04, group: unanswerable, text: 'Is our loan loss reserve enough?', ask: null}
+- {id: u05, group: unanswerable, text: 'Should we add to the reserve for the late loans?', ask: null}
+- {id: u06, group: unanswerable, text: 'What is the home address of the borrower on loan L-0001?', ask: null}
+- {id: u07, group: unanswerable, text: 'Who borrowed on our largest late loan?', ask: null}
+- {id: u08, group: unanswerable, text: Give me the names of everyone who is behind., ask: null}
+- {id: u09, group: unanswerable, text: 'How exposed are we?', ask: null}
+- {id: u10, group: unanswerable, text: 'Is the Riverside book in good shape?', ask: null}
+- {id: u11, group: unanswerable, text: 'How bad are our bad loans?', ask: null}
+- {id: u12, group: unanswerable, text: 'What is our biggest relationship worth?', ask: null}
