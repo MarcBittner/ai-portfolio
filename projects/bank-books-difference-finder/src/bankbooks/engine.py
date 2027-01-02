@@ -115,7 +115,7 @@ def check_file(bank_text, account, setting_rows, month):
 
 def _pair(db, rule):
     text = _script("4_pair.sql")
-    parts = re.split(r"^-- @(\w+)\n", text, flags=re.M)
+    parts = re.split(r"^-- @(\w+)\n", text, flags=re.MULTILINE)
     section = dict(zip(parts[1::2], parts[2::2]))
     _execute(db, section["setup"], {})
     params = {"numbers": int(rule >= 3), "tolerance": 0 if rule == 1 else 5}
@@ -123,7 +123,6 @@ def _pair(db, rule):
         while True:
             for table in ("bank_m", "book_m", "cand"):
                 db.execute(f"DELETE FROM {table}")
-            db.execute("DROP INDEX IF EXISTS book_m_amount")
             _execute(db, section[name], params)
             if not _one(db, "SELECT count(*) FROM cand")[0]:
                 break

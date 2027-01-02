@@ -6,8 +6,6 @@
 CREATE TABLE line AS SELECT line_no AS id, day, check_no, amount, description FROM bank_line WHERE type = 'LINE';
 CREATE UNIQUE INDEX line_id ON line (id);
 CREATE UNIQUE INDEX book_id ON book (entry_id);
-CREATE INDEX line_amount_day ON line (amount, day);
-CREATE INDEX book_amount_day ON book (amount, day);
 CREATE TABLE pair (bank_id INTEGER NOT NULL, entry_id INTEGER PRIMARY KEY, pass TEXT NOT NULL);
 CREATE INDEX pair_bank ON pair (bank_id);
 CREATE TABLE unclear_bank (id INTEGER PRIMARY KEY);
@@ -16,6 +14,10 @@ CREATE TABLE unclear_book (id INTEGER PRIMARY KEY);
 CREATE TABLE bank_m (key TEXT, id INTEGER, day TEXT, check_no TEXT, amount INTEGER);
 CREATE TABLE book_m (key TEXT, unit TEXT, sort TEXT, id INTEGER, day TEXT, check_no TEXT, amount INTEGER);
 CREATE TABLE cand (bank_key TEXT, book_key TEXT, dist INTEGER);
+CREATE INDEX book_m_amount_day ON book_m (amount, day);
+CREATE INDEX book_m_number ON book_m (check_no);
+CREATE INDEX book_m_key ON book_m (key);
+CREATE INDEX bank_m_key ON bank_m (key);
 
 -- @number
 -- The same check number. An entry with another amount is still that check.
@@ -41,7 +43,6 @@ WHERE description LIKE 'CARD%' AND id NOT IN (SELECT bank_id FROM pair) AND id N
 INSERT INTO book_m
 SELECT day, day, day, entry_id, day, NULL, sum(amount) OVER (PARTITION BY day) FROM book
 WHERE kind = 'card' AND entry_id NOT IN (SELECT entry_id FROM pair) AND entry_id NOT IN (SELECT id FROM unclear_book);
-CREATE INDEX IF NOT EXISTS book_m_amount ON book_m (amount);
 INSERT INTO cand
 SELECT DISTINCT b.key, k.key, CAST(julianday(b.day) - julianday(k.day) AS INTEGER)
 FROM bank_m b JOIN book_m k ON k.amount = b.amount
@@ -57,7 +58,6 @@ SELECT amount || '|' || day || '|' || (:numbers AND check_no IS NOT NULL), entry
        ifnull(check_no, '') || '|' || party || '|' || entry_id, entry_id, day, check_no, amount
 FROM book
 WHERE entry_id NOT IN (SELECT entry_id FROM pair) AND entry_id NOT IN (SELECT id FROM unclear_book);
-CREATE INDEX IF NOT EXISTS book_m_amount ON book_m (amount, day);
 INSERT INTO cand
 SELECT DISTINCT b.key, k.key, CAST(abs(julianday(b.day) - julianday(k.day)) AS INTEGER)
 FROM bank_m b JOIN book_m k
