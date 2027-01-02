@@ -1,0 +1,49 @@
+{
+ "batch_id": "dana-2",
+ "complete": true,
+ "covered_until": "2027-01-04T06:00:00-06:00",
+ "rows": [
+  {
+   "row_id": "oh-1",
+   "kind": "contacts",
+   "happened_at": "2027-01-03T19:40:00-06:00",
+   "text": "Contact added from the January 3 open house: K. Moss"
+  },
+  {
+   "row_id": "oh-2",
+   "kind": "contacts",
+   "happened_at": "2027-01-03T19:40:00-06:00",
+   "text": "Contact added from the January 3 open house: A. Noor"
+  },
+  {
+   "row_id": "oh-3",
+   "kind": "contacts",
+   "happened_at": "2027-01-03T19:40:00-06:00",
+   "text": "Contact added from the January 3 open house: D. Ortiz"
+  },
+  {
+   "row_id": "oh-4",
+   "kind": "contacts",
+   "happened_at": "2027-01-03T19:40:00-06:00",
+   "text": "Contact added from the January 3 open house: F. Park"
+  },
+  {
+   "row_id": "oh-5",
+   "kind": "contacts",
+   "happened_at": "2027-01-03T19:40:00-06:00",
+   "text": "Contact added from the January 3 open house: H. Quill"
+  },
+  {
+   "row_id": "oh-6",
+   "kind": "contacts",
+   "happened_at": "2027-01-03T19:40:00-06:00",
+   "text": "Contact added from the January 3 open house: W. Stone"
+  },
+  {
+   "row_id": "oh-7",
+   "kind": "contacts",
+   "happened_at": "2027-01-03T19:40:00-06:00",
+   "text": "Contact added from the January 3 open house: Y. Vance"
+  }
+ ]
+}
