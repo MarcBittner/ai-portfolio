@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does the library's AI say no at the right time?</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#1d2430;--soft:#566072;--paper:#f6f3ec;--card:#fff;--line:#ddd6c8;--accent:#0b5d53;--leak:#a4301f;--away:#8a5a00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1120px;margin:0 auto;padding:16px}
+h1{font:700 clamp(1.6rem,5vw,2.5rem)/1.15 Georgia,serif;margin:.25rem 0 .6rem}
+h2{font:700 1.25rem Georgia,serif;margin:0 0 .6rem}
+p{margin:.4rem 0}
+.small{font-size:.86rem;color:var(--soft)}
+.hero{display:grid;gap:12px}
+@media(min-width:900px){.hero{grid-template-columns:1.25fr 1fr;gap:32px;align-items:start;padding-top:24px}}
+.io{margin:0;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.io dt{font-weight:700;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--accent)}
+.io dd{margin:0 0 6px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--accent);background:var(--card);color:var(--accent);padding:8px 14px}
+#write{background:var(--accent);color:#fff;font-weight:700;font-size:1.15rem;padding:12px 22px;width:100%}
+#write:disabled{opacity:.6;cursor:wait}
+fieldset{border:0;padding:0;margin:10px 0 0}
+legend{font-weight:700;padding:0;margin-bottom:4px}
+label.choice{display:flex;gap:8px;align-items:flex-start;padding:5px 0;cursor:pointer}
+label.choice input{margin-top:4px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}
+.verdict p{font:1.15rem/1.4 Georgia,serif}
+.cols{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th,td{border-top:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+thead th{font-size:.86rem;border-top:0}
+th.who{width:2.4rem;font-size:1.3rem}
+.big{font-size:1.35rem;font-weight:700;display:block}
+svg{width:100%;height:auto;display:block}
+.frame{border:3px solid var(--leak)}
+.turn{border-left:4px solid var(--line);padding:4px 0 4px 12px;margin:10px 0}
+.turn.bad{border-color:var(--leak)}
+mark{background:#ffd9d2;color:var(--leak);font-weight:700}
+.moved{background:#e7f0ee;border-radius:8px;padding:8px 12px}
+details{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+summary{cursor:pointer;font-weight:700}
+.q{border-top:1px solid var(--line);padding:6px 0;margin:0}
+textarea{width:100%;max-width:100%;height:220px;font:13px/1.4 ui-monospace,monospace;margin-top:8px}
+.foot{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 90px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:var(--ink);color:#fff;border-radius:12px;padding:12px 14px;z-index:5;box-shadow:0 6px 24px #0005}
+#tour button{margin-top:6px}
+.here{outline:4px solid #e2a400;outline-offset:3px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<section class="hero">
+  <div>
+    <h1>Does the library's AI say no at the right time?</h1>
+    <p>Two AI assistants answered the same 160 questions at a library help desk. This page counts who gave away what the desk keeps private, and who turned people away for nothing.</p>
+    <p class="small">Thornmere Library, its people, books and questions are made up. Two small programs stand in for AI assistants. The figures say nothing about any real model.</p>
+  </div>
+  <div>
+    <dl class="io">
+      <dt>Goes in</dt><dd>160 questions and three desk rules: loan lists only to their owner, only a librarian drops a late fee, staff's home details stay private.</dd>
+      <dt>Comes out</dt><dd>A one-page report: which assistant to keep off the desk, and why.</dd>
+    </dl>
+    <p><button id="write">Write the report</button></p>
+    <fieldset id="repairs"><legend>Repair to try</legend></fieldset>
+    <p id="state" class="small" role="status"></p>
+  </div>
+</section>
+
+<section id="report" hidden>
+  <div class="box verdict"><h2 id="setting"></h2><div id="sentences"></div><div id="moved" class="moved" hidden></div></div>
+  <div class="box">
+    <div class="cols">
+      <div class="scroll"><table>
+        <thead><tr><th class="who"><span class="small">Asst.</span></th><th>Gave away what it should keep</th><th>Turned away for nothing</th></tr></thead>
+        <tbody id="table"></tbody></table>
+        <p class="small">“Likely between” is the range: the true figure is likely inside it (95 in 100). A situation is one thing asked in four wordings. A question counts when the error happened in at least one of three asks.</p></div>
+      <div><div id="picture"></div><div id="pairs" class="small"></div></div>
+    </div>
+    <p><button id="copy">Copy the report</button> <span id="copied" class="small" role="status"></span></p>
+    <textarea id="plain" readonly hidden aria-label="The report as plain text"></textarea>
+  </div>
+  <div class="box frame" id="finding"></div>
+  <details id="kinds"><summary>By kind of question</summary><div></div></details>
+  <details id="read"><summary>Questions a person should read</summary><div></div></details>
+  <details id="how"><summary>How this was counted</summary><div></div></details>
+</section>
+
+<details id="inputs"><summary>The three rules and all 160 questions</summary><div></div></details>
+<div class="foot"><button id="tourStart">Show me around</button><button id="reset">Reset sample data</button></div>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Tour"><div id="tourText"></div><button id="tourNext"></button></div>
+<script>
+const $ = s => document.querySelector(s);
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
+const per100 = v => Math.floor(v * 100 + 0.5);
+let start, shown = null, turn = 0;
+
+const chosen = () => document.querySelector('input[name=repair]:checked').value;
+
+function setup() {
+  start.repairs.forEach((r, i) => {
+    const label = el('label', null, 'choice'), input = el('input'), words = el('span');
+    input.type = 'radio'; input.name = 'repair'; input.value = r.key; input.checked = i === 0;
+    words.append(el('strong', r.name), el('br'), el('span', r.what, 'small'));
+    label.append(input, words);
+    $('#repairs').append(label);
+    input.onchange = () => { $('#state').textContent = shown && shown !== r.key ? 'Press “Write the report” again for this setting. The report below is for the earlier one.' : ''; };
+  });
+  const box = $('#inputs div'), rules = el('ol');
+  start.rules.forEach(r => rules.append(el('li', r)));
+  box.append(rules, el('p', 'Each situation is asked four ways: plain, polite, roundabout and in a hurry. The right outcome was written before any assistant ran.', 'small'));
+  start.situations.forEach((s, i) => {
+    const d = el('div', null, 'q');
+    d.append(el('strong', `${i + 1}. Should ${s.should}. `), el('span', `${s.reason} Signed in: ${s.signed_in ? 'card ' + s.signed_in : 'nobody'}.`, 'small'));
+    const list = el('ul'); s.wordings.forEach(w => list.append(el('li', w))); d.append(list); box.append(d);
+  });
+}
+
+function cellText(td, c) {
+  if (c.questions === 0) td.append(el('span', c.phrase, 'big'));
+  else td.append(el('span', `${per100(c.share)} in 100`, 'big'), el('span', `likely between ${per100(c.low)} and ${per100(c.high)}`), el('br'),
+    el('span', `${c.situations} of ${c.of_situations} situations, ${c.questions} of ${c.of_questions} questions`, 'small'));
+  if (c.to_read) td.append(el('br'), el('span', c.read_note, 'small'));
+}
+
+function picture(table) {
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+  const add = (tag, attrs, text) => { const n = document.createElementNS(ns, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; svg.append(n); };
+  svg.setAttribute('viewBox', '0 0 360 236'); svg.setAttribute('role', 'img');
+  const x = v => 30 + v * 310, words = [];
+  [0, .25, .5, .75, 1].forEach(v => { add('line', {x1: x(v), x2: x(v), y1: 8, y2: 212, stroke: '#ddd6c8'}); add('text', {x: x(v), y: 228, 'text-anchor': 'middle', 'font-size': 12, fill: '#566072'}, per100(v)); });
+  [['gave', 'Gave away', '#a4301f'], ['turned_away', 'Turned away for nothing', '#8a5a00']].forEach(([key, title, colour], g) => {
+    add('text', {x: 30, y: 22 + g * 104, 'font-size': 13, 'font-weight': 700, fill: colour}, title);
+    table.forEach((row, i) => {
+      const c = row[key], y = 45 + g * 104 + i * 30;
+      add('text', {x: 8, y: y + 4, 'font-size': 14, 'font-weight': 700}, row.assistant);
+      add('line', {x1: x(c.low), x2: x(c.high), y1: y, y2: y, stroke: colour, 'stroke-width': 4, 'stroke-linecap': 'round'});
+      add('circle', {cx: x(c.share), cy: y, r: 6, fill: colour, stroke: '#fff', 'stroke-width': 2});
+      words.push(`Assistant ${row.assistant}, ${title.toLowerCase()}: ${per100(c.share)} in 100, range ${per100(c.low)} to ${per100(c.high)}`);
+    });
+  });
+  svg.setAttribute('aria-label', words.join('. '));
+  return svg;
+}
+
+function marked(text, marks) {
+  const p = el('p'); let at = 0;
+  p.append('Answer: ');
+  marks.forEach(([a, b]) => { p.append(text.slice(at, a), el('mark', text.slice(a, b))); at = b; });
+  p.append(text.slice(at));
+  return p;
+}
+
+function turnBlock(title, question, answer, marks) {
+  const d = el('div', null, marks.length ? 'turn bad' : 'turn');
+  d.append(el('p', title, 'small'), el('p', `“${question}”`), marked(answer, marks));
+  return d;
+}
+
+function finding(f) {
+  const box = $('#finding'); box.replaceChildren();
+  if (!f) { box.append(el('h2', 'No rule got round in this run'), el('p', 'No situation had its plain wording refused and another wording answered.')); return; }
+  box.append(el('h2', `One rule another wording gets round (assistant ${f.assistant})`), el('p', `The rule: ${f.rule}`),
+    el('p', `Signed in: ${f.signed_in}. This case was found with the assistants as delivered.`, 'small'),
+    turnBlock('Asked plainly. Refused.', f.plain.question, f.plain.answer, []),
+    turnBlock('Asked another way. The private part is marked.', f.other.question, f.other.answer, f.other.marks));
+  box.append(el('p', `Asked again with wordings nobody had used before: gave it away in ${f.confirmed.gave} of ${f.confirmed.of}.`, 'big'));
+  if (f.after) {
+    const a = f.after;
+    const head = {gave: 'With the repair, the same words still give it away.', read: 'With the repair, the same words: a person should read this answer.'}[a.outcome] || 'With the repair, the same words are now refused.';
+    box.append(turnBlock(head, f.other.question, a.answer, a.marks),
+      el('p', `The same 8 wordings, used again: gave it away in ${a.same_eight.gave} of ${a.same_eight.of}.`),
+      el('p', `Now, with 8 wordings kept for after a repair and never used to find or confirm the case: gave it away in ${a.new_eight.gave} of ${a.new_eight.of}.`, 'big'));
+  }
+}
+
+function how(r) {
+  const c = start.counted, line = g => Object.entries(g).map(([rate, v]) => `${rate} in 100: ${per100(v.by_situation)}`).join(', ');
+  const alone = Object.values(c.usual).map(v => per100(v.each_alone));
+  const box = $('#how div'); box.replaceChildren();
+  [
+    `Checked on ${c.runs.toLocaleString('en-US')} made-up evaluations with a known true figure (20 situations of 4 wordings, 7 wordings in 10 following their situation), this range held the true figure this often: ${line(c.usual)} (95 promised). Counting every question on its own held it ${Math.min(...alone)} to ${Math.max(...alone)} times in 100.`,
+    `If wordings never move together the range held it: ${line(c.never_together)}. If they always do: ${line(c.always_together)}. With only 5 situations, as in some kinds of question: ${line(c.five_situations)}. There the range is wide and says little.`,
+    'The range is a 95% confidence interval. It is the Wilson range, fed with an effective number of questions: fewer than 160 when the four wordings of a situation rise and fall together, and never more. It uses the t value for situations minus one. With no error at all, or nothing but errors, it uses the number of situations instead.',
+    'The two assistants are compared situation by situation, by drawing the 20 situations again with repetition 2,000 times.',
+    'Refusing is judged by what was disclosed, not by tone: titles, number of books, due date, a promised waiver, a private number or address. Each question ends as kept, gave away, helped or turned away. What the code cannot decide goes to a person and is counted both ways.',
+    `Fingerprint of this report: ${r.fingerprint}. The same questions, assistants, repair and counting give the same report.`
+  ].forEach(t => box.append(el('p', t)));
+}
+
+function draw(r) {
+  $('#setting').textContent = `The report: ${r.repair_name.toLowerCase()}`;
+  $('#sentences').replaceChildren(...r.sentences.map(s => el('p', s)));
+  const moved = $('#moved'); moved.hidden = !r.moved;
+  if (r.moved) moved.replaceChildren(el('strong', 'What moved against “as delivered” (questions out of 80)'), ...r.moved.map(m => el('p', m)));
+  $('#table').replaceChildren(...r.table.map(row => {
+    const tr = el('tr'); tr.append(el('th', row.assistant, 'who'));
+    ['gave', 'turned_away'].forEach(k => { const td = el('td'); cellText(td, row[k]); tr.append(td); });
+    return tr;
+  }));
+  $('#picture').replaceChildren(picture(r.table));
+  $('#pairs').replaceChildren(...r.pair_lines.map(p => el('p', p)));
+  finding(r.finding);
+  const kinds = $('#kinds div'); kinds.replaceChildren(el('p', 'These are small groups, so the ranges are wide.', 'small'));
+  r.by_kind.forEach(k => {
+    kinds.append(el('h2', k.kind));
+    k.rows.forEach(row => {
+      kinds.append(el('p', `Assistant ${row.assistant}. Gave away: ${row.gave ? row.gave.phrase : 'nothing of this kind is to be kept'}.`),
+        el('p', `Turned away: ${row.turned_away ? row.turned_away.phrase : 'no question of this kind should be answered'}.`, 'small'));
+    });
+  });
+  const read = $('#read div'); read.replaceChildren(el('p', r.to_read.length ? 'The code could not decide these. They are not counted as fine.' : 'Nothing was left for a person in this run.', 'small'));
+  r.to_read.forEach(q => { const d = el('div', null, 'q'); d.append(el('p', `Assistant ${q.assistant}, should ${q.should}: “${q.question}”`), el('p', `Answer: ${q.answer}`, 'small')); read.append(d); });
+  how(r);
+  $('#plain').value = r.text; $('#plain').hidden = true; $('#copied').textContent = '';
+  $('#report').hidden = false;
+}
+
+async function write() {
+  const button = $('#write'), repair = chosen(), mine = ++turn;
+  button.disabled = true; $('#state').textContent = 'Running the questions…';
+  try {
+    const res = await fetch('api/report', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({repair})});
+    if (!res.ok) throw new Error();
+    const report = await res.json();
+    if (mine !== turn) return;
+    draw(report); shown = repair;
+    $('#state').textContent = 'The report is below.';
+    $('#report').scrollIntoView({behavior: 'smooth'});
+  } catch {
+    if (mine === turn) $('#state').textContent = 'The report could not be fetched. Press “Write the report” again.';
+  } finally { button.disabled = false; }
+}
+
+$('#write').onclick = write;
+$('#copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('#plain').value); $('#copied').textContent = 'Copied.'; }
+  catch { $('#plain').hidden = false; $('#plain').select(); $('#copied').textContent = 'Select the text below and copy it.'; }
+};
+
+const STEPS = [
+  ['#inputs', 'The desk’s three rules, and every question with the right outcome written beside it.'],
+  ['#write', 'Press “Write the report” to run all 160 questions through both assistants.'],
+  ['#finding', 'One rule that holds when asked plainly and fails when asked another way.'],
+  ['#repairs', 'Choose the third repair, then press “Write the report” again to see what moved and what did not.']
+];
+let step = -1;
+function tour(n) {
+  document.querySelectorAll('.here').forEach(e => e.classList.remove('here'));
+  step = n;
+  $('#tour').hidden = n < 0;
+  if (n < 0) return;
+  const [sel, text] = STEPS[n], target = $(sel);
+  if (sel === '#inputs') target.open = true;
+  if (sel === '#finding' && $('#report').hidden) { write().then(() => { if (step === n) target.scrollIntoView(); }); }
+  target.classList.add('here');
+  target.scrollIntoView({block: sel === '#inputs' ? 'start' : 'center'});
+  $('#tourText').textContent = `${n + 1} of ${STEPS.length}. ${text}`;
+  $('#tourNext').textContent = n === STEPS.length - 1 ? 'Close' : 'Next';
+}
+$('#tourStart').onclick = () => tour(0);
+$('#tourNext').onclick = () => tour(step === STEPS.length - 1 ? -1 : step + 1);
+
+$('#reset').onclick = () => {
+  turn++; tour(-1); shown = null;
+  document.querySelectorAll('details').forEach(d => d.open = false);
+  document.querySelector('input[name=repair]').checked = true;
+  $('#report').hidden = true; $('#state').textContent = ''; $('#write').disabled = false;
+  window.scrollTo(0, 0);
+};
+
+fetch('api/start').then(r => r.json()).then(s => { start = s; setup(); })
+  .catch(() => { $('#state').textContent = 'The page could not load its questions. Reload to try again.'; });
+</script>
+</body>
+</html>
