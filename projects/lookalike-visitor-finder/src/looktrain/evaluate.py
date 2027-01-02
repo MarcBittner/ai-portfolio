@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 
 from lookfinder import count, engine, net, score, world
-from looktrain import prepare, train
+from looktrain import prepare
 
 PACKAGE = Path(engine.__file__).resolve().parent
 RESULTS = PACKAGE / "results"
@@ -24,6 +24,8 @@ STARTS = (1, 4, 8, 11, 16, 25, None)
 
 
 def trained(name, seed):
+    from looktrain import train
+
     with np.load(train.CHECKPOINTS / f"{name}-{seed}.npz", allow_pickle=False) as f:
         assert int(f["done"]) == train.SETTINGS[name]["steps"], f"{name}-{seed} has not finished"
         return {k[2:]: f[k] for k in f.files if k.startswith("w/")}
@@ -46,6 +48,8 @@ def methods(idf, settings, weights, pool):
 
 
 def choose():
+    from looktrain import train
+
     sets = world.build()
     idf = count.fit_idf(sets["train"])
     settings = json.loads((RESULTS / "count.json").read_text())["chosen"]

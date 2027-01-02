@@ -169,7 +169,7 @@ function table() {
   const say = (start, who) => start === null ? `always the simple count for ${who}`
     : start <= 1 ? `always the trained model for ${who}`
       : `the trained model from ${start} pages on for ${who}, else the count`;
-  $("rule-test").textContent = `Numbers are visitors out of ten who did the same. The rule: ${say(r.from_pages.common, "most visitors")}; ` +
+  $("rule-test").textContent = `Numbers are visitors out of ten who did the same. The trained model is the mean of three trainings; the lists above use the first. The rule: ${say(r.from_pages.common, "most visitors")}; ` +
     `${say(r.from_pages.rare, "readers of rare pages")}. Run once on the visitors asked about it gave ${r.rule.toFixed(2)}, ` +
     `always the count ${r.always_count.toFixed(2)}, always the model ${r.always_model.toFixed(2)}.`;
 }
