@@ -27,7 +27,7 @@ const deliveries = (n) => `${n} ${n === 1 ? "delivery" : "deliveries"}`;
 
 function night(d) {
   const item = el("li");
-  item.append(el("span", d.word, `state ${d.state === "Arrives" ? "arrives" : d.state === "Not known" ? "unknown" : "fails"}`),
+  item.append(el("span", d.word, `state ${d.state}`),
     ` ${d.when}, ${d.report} to Partner ${d.partner}. ${d.why}${d.tried_twice ? " Tried twice, counted once." : ""}`);
   return item;
 }

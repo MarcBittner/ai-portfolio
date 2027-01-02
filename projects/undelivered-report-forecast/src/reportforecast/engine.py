@@ -289,7 +289,7 @@ def attempt(estate, partner_key, when, switched_at):
 def deliver(estate, run, switched_at):
     if not run.attempts:
         return Delivery(**vars(run), state="skipped", cause="clock", reason=(
-            f"The clocks jump from 2:00 to 3:00 AM that night, so {run.local[11:]} does not exist "
+            f"The clocks jump from 2:00 to 3:00 AM that night, so {int(run.local[11:13])}:{run.local[14:]} AM does not exist "
             "and the schedule skips it. No certificate warning can show this."
         ))
     tries = [attempt(estate, run.partner, at, switched_at) for at in run.attempts]
