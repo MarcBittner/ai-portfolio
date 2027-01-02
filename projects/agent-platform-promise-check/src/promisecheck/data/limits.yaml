@@ -1,0 +1,4 @@
+# Fixed on 2027-01-02, after scoring today's model and before the small model was asked anything.
+# "As often as today": today's model answered 120 of 120 on each step (40 requests, three rounds).
+sort_correct_at_least: 120
+fill_correct_at_least: 120

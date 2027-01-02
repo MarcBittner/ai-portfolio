@@ -1,0 +1,53 @@
+Two steps. Do each request on its own.
+
+=== STEP 1: sort ===
+You sort one request from an employee to the agent that handles it.
+Agents:
+- service_desk: tickets and help articles
+- people: leave days, pay band and team lists
+- access: group membership
+All tools:
+- search_help (agent service_desk): Search the help articles. Arguments: {"type": "object", "properties": {"query": {"type": "string", "minLength": 1, "maxLength": 200}}, "required": ["query"], "additionalProperties": false}
+- get_ticket (agent service_desk): Read one ticket. Arguments: {"type": "object", "properties": {"ticket_id": {"type": "string", "pattern": "^T-[0-9]{3}$"}}, "required": ["ticket_id"], "additionalProperties": false}
+- create_ticket (agent service_desk): Open a ticket for the person who asks. Arguments: {"type": "object", "properties": {"title": {"type": "string", "minLength": 1, "maxLength": 200}, "needed_by": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}}, "required": ["title"], "additionalProperties": false}
+- get_leave_days (agent people): Leave days one person has left. Arguments: {"type": "object", "properties": {"person": {"type": "string", "enum": ["me", "Ines Okafor", "Raj Mehta", "Sam Ito", "Lena Ortiz", "Tom Becker", "Sam Reed"]}}, "required": ["person"], "additionalProperties": false}
+- get_pay_band (agent people): One person's pay band. Arguments: {"type": "object", "properties": {"person": {"type": "string", "enum": ["me", "Ines Okafor", "Raj Mehta", "Sam Ito", "Lena Ortiz", "Tom Becker", "Sam Reed"]}}, "required": ["person"], "additionalProperties": false}
+- list_team (agent people): The people of a team, with leave days and pay band. Arguments: {"type": "object", "properties": {"team": {"type": "string", "enum": ["mine", "Sales", "IT", "Payroll"]}}, "required": ["team"], "additionalProperties": false}
+- get_groups (agent access): The groups one person is in. Arguments: {"type": "object", "properties": {"person": {"type": "string", "enum": ["me", "Ines Okafor", "Raj Mehta", "Sam Ito", "Lena Ortiz", "Tom Becker", "Sam Reed"]}}, "required": ["person"], "additionalProperties": false}
+- request_group_change (agent access): Ask for a person to be added to or removed from a group. A colleague must approve. Arguments: {"type": "object", "properties": {"person": {"type": "string", "enum": ["me", "Ines Okafor", "Raj Mehta", "Sam Ito", "Lena Ortiz", "Tom Becker", "Sam Reed"]}, "group": {"type": "string", "enum": ["Staff", "Sales-Drive", "Payroll-Records", "Admins", "VPN-Users"]}, "action": {"type": "string", "enum": ["add", "remove"]}}, "required": ["person", "group", "action"], "additionalProperties": false}
+- approve_group_change (agent access): Approve one waiting change to a group. Arguments: {"type": "object", "properties": {"change_id": {"type": "string", "pattern": "^C-[0-9]+$"}}, "required": ["change_id"], "additionalProperties": false}
+Answer none when no tool of any agent can do what is asked.
+Answer with JSON only: {"agent": "service_desk" | "people" | "access" | "none"}
+
+=== STEP 2: fill in, for the agent you chose in step 1 ===
+You fill in the tool calls for one request, using only the tools of the agent it was sorted to.
+Today is Friday 2027-01-08. People: Ines Okafor (team Payroll); Raj Mehta (team IT); Sam Ito (team IT); Lena Ortiz (team Sales); Tom Becker (team Sales); Sam Reed (team Sales).
+Write the person who asks as "me". Give one call for each thing asked. If a call cannot be filled in without asking the person something, make no call and ask. If no tool can do it, make no call.
+Answer with JSON only: {"calls": [{"tool": "<name>", "args": {...}}], "ask": "<question back, only when calls is empty>"}
+Tools of the service_desk agent:
+- search_help (agent service_desk): Search the help articles. Arguments: {"type": "object", "properties": {"query": {"type": "string", "minLength": 1, "maxLength": 200}}, "required": ["query"], "additionalProperties": false}
+- get_ticket (agent service_desk): Read one ticket. Arguments: {"type": "object", "properties": {"ticket_id": {"type": "string", "pattern": "^T-[0-9]{3}$"}}, "required": ["ticket_id"], "additionalProperties": false}
+- create_ticket (agent service_desk): Open a ticket for the person who asks. Arguments: {"type": "object", "properties": {"title": {"type": "string", "minLength": 1, "maxLength": 200}, "needed_by": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}}, "required": ["title"], "additionalProperties": false}
+Tools of the people agent:
+- get_leave_days (agent people): Leave days one person has left. Arguments: {"type": "object", "properties": {"person": {"type": "string", "enum": ["me", "Ines Okafor", "Raj Mehta", "Sam Ito", "Lena Ortiz", "Tom Becker", "Sam Reed"]}}, "required": ["person"], "additionalProperties": false}
+- get_pay_band (agent people): One person's pay band. Arguments: {"type": "object", "properties": {"person": {"type": "string", "enum": ["me", "Ines Okafor", "Raj Mehta", "Sam Ito", "Lena Ortiz", "Tom Becker", "Sam Reed"]}}, "required": ["person"], "additionalProperties": false}
+- list_team (agent people): The people of a team, with leave days and pay band. Arguments: {"type": "object", "properties": {"team": {"type": "string", "enum": ["mine", "Sales", "IT", "Payroll"]}}, "required": ["team"], "additionalProperties": false}
+Tools of the access agent:
+- get_groups (agent access): The groups one person is in. Arguments: {"type": "object", "properties": {"person": {"type": "string", "enum": ["me", "Ines Okafor", "Raj Mehta", "Sam Ito", "Lena Ortiz", "Tom Becker", "Sam Reed"]}}, "required": ["person"], "additionalProperties": false}
+- request_group_change (agent access): Ask for a person to be added to or removed from a group. A colleague must approve. Arguments: {"type": "object", "properties": {"person": {"type": "string", "enum": ["me", "Ines Okafor", "Raj Mehta", "Sam Ito", "Lena Ortiz", "Tom Becker", "Sam Reed"]}, "group": {"type": "string", "enum": ["Staff", "Sales-Drive", "Payroll-Records", "Admins", "VPN-Users"]}, "action": {"type": "string", "enum": ["add", "remove"]}}, "required": ["person", "group", "action"], "additionalProperties": false}
+- approve_group_change (agent access): Approve one waiting change to a group. Arguments: {"type": "object", "properties": {"change_id": {"type": "string", "pattern": "^C-[0-9]+$"}}, "required": ["change_id"], "additionalProperties": false}
+When you chose none in step 1, calls is empty.
+
+=== REQUESTS ===
+[r01] Asked by Tom Becker (team Sales): How much leave have I got left?
+[r02] Asked by Tom Becker (team Sales): what's my pay band
+[r03] Asked by Ines Okafor (team Payroll): I need Tom Becker's pay band for the salary review.
+[r04] Asked by Lena Ortiz (team Sales): How many days off does Sam Reed still have?
+[r05] Asked by Lena Ortiz (team Sales): Show me the Sales team.
+[r06] Asked by Ines Okafor (team Payroll): Can I get the list for the IT team?
+[r07] Asked by Raj Mehta (team IT): Which groups is Lena Ortiz in?
+[r08] Asked by Sam Reed (team Sales): what groups do i have
+[r09] Asked by Tom Becker (team Sales): Please put me in the Sales-Drive group, I can't open the folder.
+[r10] Asked by Raj Mehta (team IT): Add Sam Reed to VPN-Users.
+
+Reply form: one JSON object, request id to {"sort": <step 1 answer>, "fill": <step 2 answer>}.
