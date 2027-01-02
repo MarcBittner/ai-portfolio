@@ -219,7 +219,7 @@ def approve(exports: dict, choice: str, checked: str) -> dict:
         for label, owner, hours, cost in items:
             cost = round(hours * HOUR_DOLLARS) if cost is None else cost
             total_hours, total_cost = total_hours + hours, total_cost + cost
-            lines.append(f"- {label} Owner: {owner}. {hours:g} h, {cost} dollars.")
+            lines.append(f"- {label.rstrip('.')}. Owner: {owner}. {hours:g} h, {cost} dollars.")
         lines.append("")
     lines += [f"Total: {total_hours:g} hours, {total_cost} dollars. {ASSUMED}", "", "Knowingly left open on Monday:"]
     left = [r for r in result["rows"] if r["when"] != BEFORE and (r["open"] or r["outside"])]
