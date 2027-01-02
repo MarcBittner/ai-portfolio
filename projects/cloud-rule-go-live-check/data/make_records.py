@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 HERE = Path(__file__).parent
-OWNER, OWNER_ID = "acme-sample", "48210377"
+OWNER, OWNER_ID = "sample-org", "48210377"
 
 # number, id, name, team, cloud, what its stored files or rows are, account record
 S = [
@@ -71,14 +71,14 @@ A = {
     "photo-thumbnails": [(X, "any signed-in Google account may read"), (F, "has no database"),
                          (F, "the account may be used only by this repository's number")],
     "customer-profiles": [(F, "only a named service account may read"),
-                          (X, "MySQL with the PostgreSQL setting and no binary log"),
+                          (X, "MySQL with daily backups only, no binary log"),
                           (U, "who may act as the release account is only known after apply")],
     "search-suggestions": [(U, "allUsers may read and the project's record is missing"),
                            (U, "nobody set how many days of logs are kept"), (F, "the sign-in accepts only this repository")],
     "help-images": [(F, "allUsers is listed but the bucket enforces prevention"), (F, "has no database"),
                     (F, "the sign-in accepts only this repository's number")],
     "route-planner": [(F, "has no stored files"), (X, "no recovery to a point in time"),
-                      (X, "no condition, and any GitHub repository may act as the release account")],
+                      (X, "the condition names only the organization and the binding ends in /*")],
     "weekly-reports": [(X, "one of the readers added by a loop is allUsers"),
                        (F, "MySQL binary log, 7 days, backups kept after deletion"),
                        (F, "the sign-in accepts only this repository's number")],

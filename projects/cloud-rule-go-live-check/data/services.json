@@ -6,7 +6,7 @@
   "cloud": "aws",
   "holds": "the invoices",
   "repo": {
-   "owner": "acme-sample",
+   "owner": "sample-org",
    "name": "invoice-files",
    "owner_id": "48210377",
    "repo_id": "911000101"
@@ -25,7 +25,7 @@
   "cloud": "aws",
   "holds": "the statements",
   "repo": {
-   "owner": "acme-sample",
+   "owner": "sample-org",
    "name": "statement-files",
    "owner_id": "48210377",
    "repo_id": "911000102"
@@ -44,7 +44,7 @@
   "cloud": "aws",
   "holds": "the bookings",
   "repo": {
-   "owner": "acme-sample",
+   "owner": "sample-org",
    "name": "booking-database",
    "owner_id": "48210377",
    "repo_id": "911000103"
@@ -63,7 +63,7 @@
   "cloud": "aws",
   "holds": "the uploaded photos",
   "repo": {
-   "owner": "acme-sample",
+   "owner": "sample-org",
    "name": "photo-upload",
    "owner_id": "48210377",
    "repo_id": "911000104"
@@ -82,7 +82,7 @@
   "cloud": "aws",
   "holds": "the sign-in records",
   "repo": {
-   "owner": "acme-sample",
+   "owner": "sample-org",
    "name": "sign-in-records",
    "owner_id": "48210377",
    "repo_id": "911000105"
@@ -101,7 +101,7 @@
   "cloud": "aws",
   "holds": "the search exports",
   "repo": {
-   "owner": "acme-sample",
+   "owner": "sample-org",
    "name": "search-exports",
    "owner_id": "48210377",
    "repo_id": "911000106"
@@ -120,7 +120,7 @@
   "cloud": "aws",
   "holds": "the attachments",
   "repo": {
-   "owner": "acme-sample",
+   "owner": "sample-org",
    "name": "support-attachments",
    "owner_id": "48210377",
    "repo_id": "911000107"
@@ -139,7 +139,7 @@
   "cloud": "aws",
   "holds": "the delivery proofs",
   "repo": {
-   "owner": "acme-sample",
+   "owner": "sample-org",
    "name": "delivery-proofs",
    "owner_id": "48210377",
    "repo_id": "911000108"
@@ -158,7 +158,7 @@
   "cloud": "google",
   "holds": "the receipts",
   "repo": {
-   "owner": "acme-sample",
+   "owner": "sample-org",
    "name": "receipt-archive",
    "owner_id": "48210377",
    "repo_id": "911000109"
@@ -174,7 +174,7 @@
   "cloud": "google",
   "holds": "the calendar files",
   "repo": {
-   "owner": "acme-sample",
+   "owner": "sample-org",
    "name": "booking-calendar",
    "owner_id": "48210377",
    "repo_id": "911000110"
@@ -190,7 +190,7 @@
   "cloud": "google",
   "holds": "the thumbnails",
   "repo": {
-   "owner": "acme-sample",
+   "owner": "sample-org",
    "name": "photo-thumbnails",
    "owner_id": "48210377",
    "repo_id": "911000111"
@@ -206,7 +206,7 @@
   "cloud": "google",
   "holds": "the profiles",
   "repo": {
-   "owner": "acme-sample",
+   "owner": "sample-org",
    "name": "customer-profiles",
    "owner_id": "48210377",
    "repo_id": "911000112"
@@ -222,7 +222,7 @@
   "cloud": "google",
   "holds": "the suggestion files",
   "repo": {
-   "owner": "acme-sample",
+   "owner": "sample-org",
    "name": "search-suggestions",
    "owner_id": "48210377",
    "repo_id": "911000113"
@@ -236,7 +236,7 @@
   "cloud": "google",
   "holds": "the help images",
   "repo": {
-   "owner": "acme-sample",
+   "owner": "sample-org",
    "name": "help-images",
    "owner_id": "48210377",
    "repo_id": "911000114"
@@ -252,7 +252,7 @@
   "cloud": "google",
   "holds": "the routes",
   "repo": {
-   "owner": "acme-sample",
+   "owner": "sample-org",
    "name": "route-planner",
    "owner_id": "48210377",
    "repo_id": "911000115"
@@ -268,7 +268,7 @@
   "cloud": "google",
   "holds": "the reports",
   "repo": {
-   "owner": "acme-sample",
+   "owner": "sample-org",
    "name": "weekly-reports",
    "owner_id": "48210377",
    "repo_id": "911000116"

@@ -207,7 +207,7 @@
   "service": "customer-profiles",
   "rule": 2,
   "expected": "stopped",
-  "why": "MySQL with the PostgreSQL setting and no binary log"
+  "why": "MySQL with daily backups only, no binary log"
  },
  {
   "service": "customer-profiles",
@@ -267,7 +267,7 @@
   "service": "route-planner",
   "rule": 3,
   "expected": "stopped",
-  "why": "no condition, and any GitHub repository may act as the release account"
+  "why": "the condition names only the organization and the binding ends in /*"
  },
  {
   "service": "weekly-reports",
