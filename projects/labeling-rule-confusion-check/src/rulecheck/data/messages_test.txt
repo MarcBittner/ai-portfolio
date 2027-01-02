@@ -6,7 +6,7 @@ M|M|when will my money for the returned headset show up? i want it
 M|M|you billed me twice for ear tips, refund one
 M|M|speaker was cheaper at checkout than what you took. give back the extra
 M|M|sent back the watch friday, refund pls
-M|M|i want a refund for the delivery charge
+M|M|send me back what i paid for shipping
 M|M|never got my order, money back now
 M|M|the voucher failed but you charged full price, return the difference
 R|R|my speaker keeps turning itself off, can u swap it
@@ -23,8 +23,8 @@ C|C|skip the january box only, send the rest as usual
 C|C|please stop the next shipment of tips, just that one
 C|C|dont ship the watch, i changed my mind
 C|C|end my protection cover today
-C|C|hold on, cancel the pre order
-Q|Q|can one get money back here?
+C|C|wait dont charge me, drop that preorder
+Q|Q|is money back a thing at this shop?
 Q|Q|is it possible to cancel after shipping? just asking
 Q|Q|do you fix speakers that got wet, asking for later
 Q|Q|what size is the big speaker
@@ -37,10 +37,10 @@ P|Q|the box smelled weird and the tape was all over, poor job
 Mx,R|R|no refund please, i just want working earbuds
 Mx,R|R|im not after my money, just mend the strap
 C|C|only cancel next month, keep my plan after
-M,R!|M|i want a refund. repair was tried already
-R!,M|M|repaired twice, still dead. money back
+M,R!|M|give me my cash. a fix was done before, no use
+R!,M|M|two fixes and its dead again, pay me back
 M,R|M|refund me or swap it, whatever works
-R,C|R|fix my speaker and cancel the extra plan
+R,C|R|my speaker needs mending, and kill that add on plan too
 R|R|earbuds make a high whine on the left, swap them
 == email
 M|M|I returned the second speaker a fortnight ago and my account shows no credit yet. Please arrange it.
@@ -75,7 +75,7 @@ R!,M|M|After your technician's visit nothing improved. I am therefore asking you
 C!,M|M|I cancelled in writing last month, yet another payment was taken. Please return it.
 M,R!|M|I wish to claim a refund. A repair was carried out in the autumn and did not last.
 M,R|M|I would accept either a refund or a new pair of the same headphones, as you see fit.
-R,C|R|Please replace the broken charger and also cancel the refill box which comes with it.
+R,C|R|My charger has snapped and needs exchanging. While you are at it, the monthly tips parcel can be discontinued.
 R!,M,C|M|The repair failed, so please refund the watch and cancel the plan that goes with it.
 R|R|The speaker buzzes loudly whenever it is plugged into mains. Please advise on a repair.
 M|M|I have returned the complete set and now ask for repayment of the full amount.
@@ -97,7 +97,7 @@ R|R|Headband padding torn after a fortnight. New padding please.
 R|R|Charging case not recognised by either bud. Swap needed.
 R|R|Microphone muffled on every call. Fix requested.
 C|C|Cancel the order, ordered in the wrong colour.
-C|C|Please remove my monthly plan.
+C|C|My monthly membership should finish. Take it off.
 C|C|Skip the March box only.
 C|C|Cancel the upgrade I clicked yesterday.
 C|C|Stop the trial now.
@@ -113,7 +113,7 @@ P|Q|Order page errored three times. Really poor.
 P|Q|Courier rude, parcel thrown over the fence.
 P|Q|Nobody picks up the phone. Bad service.
 Mx,R|R|No refund wanted. Replace the faulty earbud.
-Mx,R|R|Do not refund me, just repair the watch.
+Mx,R|R|I would rather keep this watch, so no repayment, only mend it.
 C|C|Only the next refill should be cancelled, not the plan.
 M,R!|M|Refund wanted. Replacement already tried, same fault.
 R!,M|M|Fixed once, broke again. Refund this time.
@@ -125,7 +125,7 @@ R|R|Left speaker of the pair is dead. Replace it.
 C|C|Please cancel my second order placed by accident.
 Q|Q|Do you sell ear cushions in grey?
 == phone
-R!,M|M|Caller had the headphones in for repair twice, the crackle came back both times, and now they want their money returned.
+R!,M|M|Two workshop visits for a crackling headset and it still crackles, so the caller has given up on it and would like to be repaid.
 R!,M|M|Customer says we already swapped the earbuds once and the new pair does the same thing, so they are asking for a refund.
 R!,M|M|Person tried the reset, the update and a different charger with our agent, none of it worked, they want to be paid back.
 R!,M|M|Rang to say the watch came back from the workshop yesterday with a dark screen again and they would like the purchase price.
@@ -138,7 +138,7 @@ M,R!|M|Wants a refund, the caller said, and added that the speaker had already b
 M,R!|M|Customer asks for their money straight away, explaining afterwards that two replacement earbuds had failed before.
 M,R!|M|Caller demands the full price back and says not to offer another repair, they have had that.
 M,R|M|Caller says the watch strap mount broke and they are happy with a new watch or their money, no preference.
-M,R|M|Customer asks for a refund but mentions they would take a repaired one back if that is quicker.
+M,R|M|Customer opens by asking for the price back, then adds that a mended unit would suit them too if it arrives sooner.
 R,M|M|Person would like the headphones fixed, and if that takes more than a week they would rather be refunded.
 R,C|R|Caller wants a new charger sent and wants the refill deliveries stopped from now on.
 C,M|C|Rang to stop an order that has not shipped, and asks for the money back if it has already been taken.
