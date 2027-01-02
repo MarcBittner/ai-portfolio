@@ -1,0 +1,24 @@
+{
+  "empty": {"front": 10000, "middle": 17500, "rear": 15500},
+  "limit": {"front": 12000, "middle": 34000, "rear": 34000, "gross": 80000},
+  "places": [
+    {"place": 1, "deck": "top", "length": 205, "height": 70, "weight": 5500, "share": [35, 65, 0], "first_empty": [2, 3, 4, 5]},
+    {"place": 2, "deck": "top", "length": 200, "height": 72, "weight": 6000, "share": [10, 75, 15], "first_empty": [3, 4, 5]},
+    {"place": 3, "deck": "top", "length": 240, "height": 80, "weight": 7500, "share": [0, 60, 40], "first_empty": [4, 5]},
+    {"place": 4, "deck": "top", "length": 210, "height": 70, "weight": 6000, "share": [0, 30, 70], "first_empty": [5]},
+    {"place": 5, "deck": "top", "length": 240, "height": 80, "weight": 7000, "share": [0, 5, 95], "first_empty": []},
+    {"place": 6, "deck": "bottom", "length": 210, "height": 76, "weight": 6000, "share": [5, 75, 20], "first_empty": [7, 8, 9]},
+    {"place": 7, "deck": "bottom", "length": 215, "height": 70, "weight": 6500, "share": [0, 55, 45], "first_empty": [8, 9]},
+    {"place": 8, "deck": "bottom", "length": 240, "height": 80, "weight": 7500, "share": [0, 30, 70], "first_empty": [9]},
+    {"place": 9, "deck": "bottom", "length": 240, "height": 102, "weight": 7500, "share": [0, 0, 100], "first_empty": []}
+  ],
+  "speed_mph": 50,
+  "break_after_minutes": 480,
+  "break_minutes": 30,
+  "max_drive_minutes": 660,
+  "max_duty_minutes": 840,
+  "loading_minutes": 90,
+  "stop_minutes": 45,
+  "dollars_per_mile": 3,
+  "dollars_per_stop": 90
+}

@@ -1,0 +1,11 @@
+{
+ "small car": 280,
+ "family car": 280,
+ "small SUV": 280,
+ "large SUV": 280,
+ "pickup": 280,
+ "van": 280,
+ "electric SUV": 280,
+ "electric pickup": 280,
+ "tall van": 280
+}
