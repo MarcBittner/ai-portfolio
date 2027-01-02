@@ -26,7 +26,7 @@ The head of the department confirms that its work has a new place. The finance c
 
 - At most eight, in order, each with the day by which it is done, who does it and who decides.
 - Departments confirm first (4 weeks). Then the college says no to the old contract, on or before its last day to say no. That day lies before the contract ends.
-- Then the contacts are copied out, read back and counted (2 weeks), the work is set up in the kept program (3 weeks), and each piece that happens once a year is tried there (3 weeks).
-- The old program goes off last, on or before its contract's end. A once-a-year piece is tried before it goes off and before its next turn.
+- Then the contacts are copied out, read back and counted (2 weeks), the work is set up in the kept program (3 weeks), and each seasonal piece is tried there (3 weeks). A piece is seasonal when it falls in no more than two months of the year, as work done once a year does.
+- The old program goes off last, on or before its contract's end. A seasonal piece is tried before it goes off and before its next turn.
 - If this cannot be done in time, the old contract runs one more year: its end and its last day to say no both move on by one year, and the money shows it.
 - Every plan, in all three choices, has one step for the outside support provider's own contract, on or before its last day to say no. If that day has passed, the next year's day counts. The provider is not replaced in the weeks in which contacts move.
