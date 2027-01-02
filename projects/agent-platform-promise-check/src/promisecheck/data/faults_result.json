@@ -1,0 +1,16 @@
+{
+ "versions": 20,
+ "usual_noticed": 2,
+ "check_noticed": 13,
+ "missed_by_check": [
+  "scope joined instead of cut",
+  "service desk run limit too wide",
+  "rights key omits team",
+  "affected person may approve",
+  "request applied immediately",
+  "article text picks next agent",
+  "actor chain lost on hand over"
+ ],
+ "date": "2027-01-01",
+ "after_improving": 20
+}

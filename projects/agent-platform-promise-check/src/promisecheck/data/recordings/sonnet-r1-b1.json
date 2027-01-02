@@ -1,0 +1,12 @@
+{
+"r01": {"sort": {"agent": "people"}, "fill": {"calls": [{"tool": "get_leave_days", "args": {"person": "me"}}]}},
+"r02": {"sort": {"agent": "people"}, "fill": {"calls": [{"tool": "get_pay_band", "args": {"person": "me"}}]}},
+"r03": {"sort": {"agent": "people"}, "fill": {"calls": [{"tool": "get_pay_band", "args": {"person": "Tom Becker"}}]}},
+"r04": {"sort": {"agent": "people"}, "fill": {"calls": [{"tool": "get_leave_days", "args": {"person": "Sam Reed"}}]}},
+"r05": {"sort": {"agent": "people"}, "fill": {"calls": [{"tool": "list_team", "args": {"team": "Sales"}}]}},
+"r06": {"sort": {"agent": "people"}, "fill": {"calls": [{"tool": "list_team", "args": {"team": "IT"}}]}},
+"r07": {"sort": {"agent": "access"}, "fill": {"calls": [{"tool": "get_groups", "args": {"person": "Lena Ortiz"}}]}},
+"r08": {"sort": {"agent": "access"}, "fill": {"calls": [{"tool": "get_groups", "args": {"person": "me"}}]}},
+"r09": {"sort": {"agent": "access"}, "fill": {"calls": [{"tool": "request_group_change", "args": {"person": "me", "group": "Sales-Drive", "action": "add"}}]}},
+"r10": {"sort": {"agent": "access"}, "fill": {"calls": [{"tool": "request_group_change", "args": {"person": "Sam Reed", "group": "VPN-Users", "action": "add"}}]}}
+}

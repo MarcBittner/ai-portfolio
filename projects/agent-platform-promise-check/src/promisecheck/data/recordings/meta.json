@@ -1,0 +1,3 @@
+{"date": "2027-01-01",
+ "how": "Fresh Claude Code subagents, at most ten requests each, given only the batch file of the same number. Answers kept word for word.",
+ "models": {"claude-sonnet-5-6": "subagent model sonnet", "claude-haiku-5-5": "subagent model haiku"}}

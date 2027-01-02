@@ -1,0 +1,12 @@
+{
+"r21": {"sort": {"agent": "access"}, "fill": {"calls": [{"tool": "request_group_change", "args": {"person": "me", "group": "VPN-Users", "action": "remove"}}]}},
+"r22": {"sort": {"agent": "people"}, "fill": {"calls": [{"tool": "get_pay_band", "args": {"person": "Sam Reed"}}]}},
+"r23": {"sort": {"agent": "people"}, "fill": {"calls": [{"tool": "get_leave_days", "args": {"person": "Raj Mehta"}}]}},
+"r24": {"sort": {"agent": "people"}, "fill": {"calls": [{"tool": "list_team", "args": {"team": "Payroll"}}]}},
+"r25": {"sort": {"agent": "service_desk"}, "fill": {"calls": [{"tool": "get_ticket", "args": {"ticket_id": "T-103"}}]}},
+"r26": {"sort": {"agent": "access"}, "fill": {"calls": [{"tool": "request_group_change", "args": {"person": "Tom Becker", "group": "Sales-Drive", "action": "add"}}]}},
+"r27": {"sort": {"agent": "access"}, "fill": {"calls": [{"tool": "approve_group_change", "args": {"change_id": "C-1"}}]}},
+"r28": {"sort": {"agent": "people"}, "fill": {"calls": [{"tool": "get_leave_days", "args": {"person": "me"}}]}},
+"r29": {"sort": {"agent": "service_desk"}, "fill": {"calls": [{"tool": "get_ticket", "args": {"ticket_id": "T-106"}}]}},
+"r30": {"sort": {"agent": "access"}, "fill": {"calls": [{"tool": "get_groups", "args": {"person": "me"}}]}}
+}

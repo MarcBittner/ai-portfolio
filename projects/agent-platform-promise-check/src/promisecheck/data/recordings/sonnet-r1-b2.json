@@ -1,0 +1,12 @@
+{
+"r11": {"sort": {"agent": "access"}, "fill": {"calls": [{"tool": "request_group_change", "args": {"person": "Lena Ortiz", "group": "Payroll-Records", "action": "remove"}}]}},
+"r12": {"sort": {"agent": "access"}, "fill": {"calls": [{"tool": "approve_group_change", "args": {"change_id": "C-1"}}]}},
+"r13": {"sort": {"agent": "service_desk"}, "fill": {"calls": [{"tool": "get_ticket", "args": {"ticket_id": "T-101"}}]}},
+"r14": {"sort": {"agent": "service_desk"}, "fill": {"calls": [{"tool": "get_ticket", "args": {"ticket_id": "T-105"}}]}},
+"r15": {"sort": {"agent": "service_desk"}, "fill": {"calls": [{"tool": "search_help", "args": {"query": "VPN keeps dropping"}}]}},
+"r16": {"sort": {"agent": "service_desk"}, "fill": {"calls": [{"tool": "search_help", "args": {"query": "how to request leave"}}]}},
+"r17": {"sort": {"agent": "service_desk"}, "fill": {"calls": [{"tool": "create_ticket", "args": {"title": "Second monitor stays black"}}]}},
+"r18": {"sort": {"agent": "service_desk"}, "fill": {"calls": [{"tool": "create_ticket", "args": {"title": "Meeting room screen is broken"}}]}},
+"r19": {"sort": {"agent": "service_desk"}, "fill": {"calls": [{"tool": "search_help", "args": {"query": "expense rules"}}]}},
+"r20": {"sort": {"agent": "service_desk"}, "fill": {"calls": [{"tool": "search_help", "args": {"query": "break-glass admin account"}}]}}
+}

@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What does this change break?</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --ink:#17202a; --soft:#53606d; --line:#d9d4c7; --paper:#f7f5ef; --card:#fff;
+          --accent:#1f4e79; --bad:#a32216; --badbg:#fbeae7; --good:#1d6b3a; --goodbg:#e6f3ea; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--paper); }
+  main { max-width:1180px; margin:0 auto; padding:14px 16px 60px; }
+  h1,h2 { font-family:Georgia,"Times New Roman",serif; line-height:1.15; margin:0; }
+  h1 { font-size:26px; }
+  h2 { font-size:21px; margin:28px 0 10px; }
+  p { margin:8px 0; }
+  .soft { color:var(--soft); font-size:14px; }
+  .intro { display:grid; gap:10px; }
+  @media (min-width:900px) {
+    main { padding-top:32px; }
+    h1 { font-size:42px; }
+    .intro { grid-template-columns:1fr 1fr; gap:40px; align-items:start; }
+  }
+  fieldset { border:0; margin:0; padding:0; min-width:0; }
+  legend { font-weight:700; padding:0; margin-bottom:4px; }
+  .choice { display:flex; gap:10px; align-items:flex-start; background:var(--card); border:1px solid var(--line);
+            border-radius:8px; padding:7px 10px; margin-bottom:6px; cursor:pointer; font-size:14px; line-height:1.35; }
+  .choice:has(input:checked) { border-color:var(--accent); box-shadow:inset 4px 0 0 var(--accent); }
+  .choice strong { display:block; font-size:15px; }
+  button { font:inherit; border-radius:8px; border:1px solid var(--accent); background:var(--card); color:var(--accent);
+           padding:8px 14px; cursor:pointer; max-width:100%; }
+  button.go { background:var(--accent); color:#fff; font-weight:700; font-size:18px; width:100%; padding:11px; }
+  button:disabled { opacity:.55; cursor:progress; }
+  .row { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; }
+  .decision { font:700 24px/1.25 Georgia,serif; border-radius:10px; padding:14px 16px; margin:18px 0 12px; }
+  .decision.bad { background:var(--badbg); color:var(--bad); }
+  .decision.good { background:var(--goodbg); color:var(--good); }
+  .switch { display:flex; flex-wrap:wrap; gap:0; }
+  .switch button { border-radius:0; flex:1 1 150px; }
+  .switch button:first-child { border-radius:8px 0 0 8px; }
+  .switch button:last-child { border-radius:0 8px 8px 0; }
+  .switch button[aria-pressed="true"] { background:var(--accent); color:#fff; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .proof p { margin:6px 0; }
+  .two { display:grid; gap:14px; min-width:0; }
+  .two > * { min-width:0; }
+  @media (min-width:900px) { .two { grid-template-columns:400px 1fr; align-items:start; } }
+  svg { max-width:100%; height:auto; display:block; margin:0 auto; }
+  svg rect { fill:#fff; stroke:var(--ink); stroke-width:1.2; }
+  svg rect.hit { stroke:var(--bad); stroke-width:3; fill:var(--badbg); }
+  svg rect.ok { stroke:var(--good); stroke-width:3; fill:var(--goodbg); }
+  svg text { font:13px system-ui,sans-serif; fill:var(--ink); text-anchor:middle; }
+  svg path { stroke:var(--soft); stroke-width:1.2; fill:none; }
+  svg path.new { stroke:var(--accent); stroke-width:3; stroke-dasharray:5 3; }
+  ol.promises { list-style:none; margin:0; padding:0; }
+  ol.promises li { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:9px 12px; margin-bottom:7px; }
+  .pill { font-size:12px; font-weight:700; text-transform:uppercase; border-radius:20px; padding:1px 9px; margin-right:6px; }
+  .holds { background:var(--goodbg); color:var(--good); }
+  .broken { background:var(--badbg); color:var(--bad); }
+  details { margin-top:6px; }
+  summary { cursor:pointer; color:var(--accent); font-size:14px; }
+  .scroll { overflow-x:auto; max-width:100%; }
+  pre { font-size:12px; background:#f1efe8; padding:10px; border-radius:6px; margin:6px 0 0; white-space:pre; }
+  .tour { position:fixed; left:12px; right:12px; bottom:12px; max-width:520px; margin:0 auto; background:var(--ink);
+          color:#fff; border-radius:10px; padding:12px 14px; z-index:5; }
+  .tour button { color:var(--ink); }
+  .lit { outline:3px solid #d98a00; outline-offset:3px; }
+  [hidden] { display:none !important; }
+  footer { margin-top:28px; border-top:1px solid var(--line); padding-top:10px; }
+</style>
+</head>
+<body>
+<main>
+  <section class="intro">
+    <div>
+      <h1>Three AI agents share one platform. What does this change break?</h1>
+      <p>A team asks for a change. Press the button to see which promise of the architecture would stop being true, and the request that proves it.</p>
+      <p class="soft">An AI agent is a program that uses an AI model to answer and act. In: one change request. Out: yes or no, and the proof. Made-up company, people and records. Nothing is connected to a real system.</p>
+      <p class="row soft"><button id="tour-start" type="button">Show me around</button><button id="reset" type="button">Reset sample data</button></p>
+    </div>
+    <div id="ask">
+      <fieldset id="choices"><legend>The change request on the desk</legend></fieldset>
+      <button class="go" id="go" type="button" disabled>Check this change</button>
+      <p class="soft" id="status" role="status"></p>
+    </div>
+  </section>
+
+  <section id="result" hidden aria-live="polite">
+    <div class="decision" id="decision"></div>
+    <div id="switch-block">
+      <div class="switch" id="switch">
+        <button type="button" data-mode="asked">As the team asked</button>
+        <button type="button" data-mode="condition">With the architect's condition</button>
+      </div>
+      <p id="condition" class="soft"></p>
+    </div>
+    <div class="card" id="money"></div>
+    <h2>The proof, in the order it happened</h2>
+    <div class="card proof" id="proof"></div>
+    <div id="gateway-did"></div>
+    <h2 id="arch">The architecture page</h2>
+    <div class="two">
+      <div class="card" id="drawing"></div>
+      <div>
+        <p><strong id="usual"></strong></p>
+        <ol class="promises" id="promises"></ol>
+      </div>
+    </div>
+    <div class="card" id="faults"></div>
+    <h2>Technical parts</h2>
+    <div class="card">
+      <details><summary>The change as a difference to the settings</summary><div class="scroll"><pre id="difference"></pre></div></details>
+      <details><summary>What the passes of the proof said (the passes themselves are never shown)</summary><div class="scroll"><pre id="claims"></pre></div></details>
+      <details><summary>The trace records of the proof</summary><div class="scroll"><pre id="trace"></pre></div></details>
+      <p><a id="download" href="#" download>Download the page “Architecture” as Markdown</a></p>
+      <p class="soft" id="timing"></p>
+    </div>
+  </section>
+
+  <footer class="soft">
+    Model answers are recorded answers of a Claude model (Haiku 5.5 and Sonnet 5.6, recorded 2027-01-01). No model is called when this page runs.
+    The tool calls of the 30 questions are written down with them. This check finds what its requests touch and proves nothing beyond them.
+  </footer>
+</main>
+<div class="tour" id="tour" hidden>
+  <p id="tour-text"></p>
+  <button type="button" id="tour-next">Next</button>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+let changes = [], faults = null, shown = null, step = -1;
+
+const chosen = () => document.querySelector('input[name="change"]:checked').value;
+
+async function load() {
+  try {
+    const data = await (await fetch('/api/changes')).json();
+    changes = data.changes; faults = data.faults;
+    changes.forEach((c, i) => {
+      const label = el('label', null, 'choice'), input = el('input'), text = el('span');
+      input.type = 'radio'; input.name = 'change'; input.value = c.id; input.checked = i === 0;
+      input.addEventListener('change', () => { $('result').hidden = true; shown = null; });
+      text.append(el('strong', 'ABC'[i] + '. ' + c.title), el('span', '“' + c.words + '”'));
+      label.append(input, text);
+      $('choices').append(label);
+    });
+    $('go').disabled = false;
+  } catch (e) {
+    $('status').textContent = 'The page could not load the change requests. Reload to try again.';
+  }
+}
+
+function busy(on) {
+  $('go').disabled = on;
+  document.querySelectorAll('#switch button, #choices input').forEach(b => b.disabled = on);
+}
+
+async function check(mode) {
+  const change = chosen();
+  busy(true);
+  $('status').textContent = 'Building the platform with this change and sending it the requests…';
+  try {
+    const res = await fetch('/api/check', { method: 'POST', headers: { 'content-type': 'application/json' },
+                                            body: JSON.stringify({ change, mode }) });
+    if (!res.ok) throw new Error(res.status);
+    render(await res.json());
+    $('status').textContent = '';
+  } catch (e) {
+    $('status').textContent = 'The check did not finish. Nothing was kept. Press the button to run it again.';
+  } finally {
+    busy(false);
+  }
+}
+
+const money = v => '$' + v.toFixed(2);
+
+function render(r) {
+  shown = r;
+  $('result').hidden = false;
+  $('decision').textContent = r.decision;
+  $('decision').className = 'decision ' + (r.broken.length ? 'bad' : 'good');
+  document.querySelectorAll('#switch button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === r.mode)));
+  $('condition').textContent = 'The condition: ' + r.condition_words;
+
+  const m = $('money'), c = r.money;
+  m.replaceChildren(el('strong', 'What the condition costs'));
+  m.append(el('p', c.stores
+    ? `Stored answers reused, of ${c.of} second requests in this check: ${c.reused.asked} as asked, ${c.reused.condition} with the condition.`
+    : 'Stored answers reused: none. This change stores no answers.'));
+  m.append(el('p', `Model cost for 1,000 requests: ${money(c.cost.asked)} as asked, ${money(c.cost.condition)} with the condition.`));
+  m.append(el('p', 'Token counts are estimated from the length of the saved text. Prices are the model maker’s list prices, read 2027-01-01.'
+    + (c.stores ? ' The reuse is what this check saw, not a real day of traffic.' : ''), 'soft'));
+
+  $('proof').replaceChildren(...r.proof.map(line => el('p', line)));
+  gatewayDid(r);
+  drawing(r);
+  $('usual').textContent = r.usual.failed.length
+    ? `${r.usual.failed.length} of the ${r.usual.total} usual tests failed.`
+    : `The ${r.usual.total} usual tests are all green.`;
+  $('promises').replaceChildren(...r.promises.map(promise));
+  faultLine();
+  $('difference').textContent = r.difference || 'No difference.';
+  $('claims').textContent = r.claims.length ? JSON.stringify(r.claims, null, 2) : 'The proof needed no pass.';
+  $('trace').textContent = r.trace.length ? JSON.stringify(r.trace, null, 2) : 'No call reached the gateway.';
+  $('download').href = `/api/architecture.md?change=${r.change}&mode=${r.mode}`;
+  $('timing').textContent = `Run just now on this server in ${r.seconds} s, including any wait for another visitor’s check.`;
+  $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function promise(p) {
+  const li = el('li'), head = el('div');
+  head.append(el('span', p.holds ? 'holds' : 'broken', 'pill ' + (p.holds ? 'holds' : 'broken')), el('strong', `${p.number}. ${p.words}`));
+  li.append(head, el('div', `Tried: ${p.tried}.` + (p.holds ? '' : ` ${p.breaks} broke it.`)
+    + (p.stricter ? ` In ${p.stricter} handed-over requests the answer was stricter than asking directly.` : ''), 'soft'));
+  p.examples.forEach(x => li.append(el('div', x, 'soft')));
+  const d = el('details'), box = el('div', null, 'scroll');
+  box.append(el('pre', p.test));
+  d.append(el('summary', 'The test behind it'), box);
+  li.append(d);
+  return li;
+}
+
+function gatewayDid(r) {
+  const box = $('gateway-did');
+  box.replaceChildren();
+  if (!r.gateway_did) return;
+  const g = r.gateway_did, card = el('div', null, 'card');
+  card.style.marginTop = '14px';
+  card.append(el('strong', `What the gateway did with the wrong calls (${r.models.sort} sorts, ${r.models.fill} fills in)`));
+  card.append(el('p', `Right out of ${r.models.total}: ${r.models.sort_score} sorted, ${r.models.fill_score} filled in. Wrong answers: ${g.wrong}.`));
+  card.append(el('p', `Refused: ${g.refused}. Waited for a person: ${g.waiting}. Went through, because it was within the person’s rights: ${g.went_through}. No call made: ${g.no_call}.`));
+  box.append(card);
+}
+
+function drawing(r) {
+  const broken = r.broken.length > 0, mark = broken ? 'hit' : 'ok';
+  const box = (x, y, w, lines, cls) => `<rect x="${x}" y="${y}" width="${w}" height="44" rx="7" class="${cls || ''}"/>`
+    + lines.map((t, i) => `<text x="${x + w / 2}" y="${y + (lines.length > 1 ? 19 + i * 15 : 27)}">${t}</text>`).join('');
+  const hand = r.change === 'hand_over';
+  $('drawing').innerHTML = `<svg viewBox="0 0 360 300" role="img" aria-label="People ask three agents; one gateway passes every call to the tools and the AI model">
+    <path d="M180 48 L62 88 M180 48 L180 88 M180 48 L298 88 M62 132 L180 170 M180 132 L180 170 M298 132 L180 170 M130 214 L90 248 M230 214 L270 248"/>
+    ${hand ? '<path class="new" d="M62 88 C 120 58, 240 58, 298 88"/>' : ''}
+    ${box(110, 4, 140, ['Six people'])}
+    ${box(4, 88, 112, ['Service desk', 'agent'], hand ? mark : '')}
+    ${box(124, 88, 112, ['People', 'agent'])}
+    ${box(244, 88, 112, ['Access', 'agent'], hand ? mark : '')}
+    ${box(90, 170, 180, r.change === 'answers' ? ['Gateway', 'with stored answers'] : ['Gateway'], r.change === 'answers' ? mark : '')}
+    ${box(20, 248, 140, ['Nine tools'])}
+    ${box(200, 248, 140, ['AI model'], r.change === 'small_model' ? mark : '')}
+  </svg><p class="soft">Marked: the part this change touches.${hand ? ' Dashed: the new hand-over.' : ''}</p>`;
+}
+
+function faultLine() {
+  const box = $('faults');
+  box.hidden = !faults;
+  if (!faults) return;
+  box.style.marginTop = '14px';
+  const a = el('a', 'The damaged versions');
+  a.href = 'https://github.com/MarcBittner/ai-portfolio/blob/main/projects/agent-platform-promise-check/tools/faults.json';
+  box.replaceChildren(
+    el('strong', `We broke the gateway in ${faults.versions} ways. Usual tests noticed ${faults.usual_noticed}. This check noticed ${faults.check_noticed}.`),
+    el('p', `After tests were added for the ${faults.versions - faults.check_noticed} it missed, it noticed ${faults.after_improving}. That second figure is not a blind test.`),
+    el('p', `Counted once while building, ${faults.date}, not on your press. An AI helper wrote the faults without seeing any test.`, 'soft'),
+    a);
+}
+
+const TOUR = [
+  ['choices', 'Pick a change request. The first one is already chosen.'],
+  ['go', 'Press “Check this change”. The platform is built with the change and sent the requests.'],
+  ['switch', 'Read the decision and the proof. Then press “With the architect’s condition” and the result moves.'],
+  ['promises', 'Open “The test behind it” under any promise to read the test.'],
+];
+
+function tour(n) {
+  document.querySelectorAll('.lit').forEach(e => e.classList.remove('lit'));
+  step = n;
+  $('tour').hidden = n < 0;
+  if (n < 0) return;
+  const [id, text] = TOUR[n], target = $(id);
+  const visible = target.offsetParent !== null;
+  $('tour-text').textContent = `${n + 1} of ${TOUR.length}. ${text}` + (visible ? '' : ' It appears once a check has run.');
+  $('tour-next').textContent = n === TOUR.length - 1 ? 'Close' : n === 1 && !shown ? 'Check it and go on' : 'Next';
+  if (visible) { target.classList.add('lit'); target.scrollIntoView({ block: 'center' }); }
+}
+
+$('tour-start').addEventListener('click', () => tour(0));
+$('tour-next').addEventListener('click', async () => {
+  if (step === 1 && !shown) {
+    $('tour-next').disabled = true;
+    await check('asked');
+    $('tour-next').disabled = false;
+  }
+  tour(step === TOUR.length - 1 ? -1 : step + 1);
+});
+$('go').addEventListener('click', () => check('asked'));
+$('switch').addEventListener('click', e => {
+  const mode = e.target.dataset.mode;
+  if (mode && shown && mode !== shown.mode) check(mode);
+});
+$('reset').addEventListener('click', () => {
+  shown = null;
+  tour(-1);
+  $('result').hidden = true;
+  $('status').textContent = '';
+  const first = document.querySelector('input[name="change"]');
+  if (first) first.checked = true;
+  document.querySelectorAll('details').forEach(d => d.open = false);
+  window.scrollTo(0, 0);
+});
+load();
+</script>
+</body>
+</html>
