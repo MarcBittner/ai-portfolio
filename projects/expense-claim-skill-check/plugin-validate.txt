@@ -1,0 +1,32 @@
+Validating plugin manifest: plugin/.claude-plugin/plugin.json
+
+‼ Found 1 warning:
+
+  > author: No author information provided. Consider adding author details for plugin attribution
+
+Provides:
+
+  > mcpServers: claims stdio python3 ["${CLAUDE_PLUGIN_ROOT}/server/claims_server.py"]
+  > skills: expense-claims:checking-expense-claims
+
+Hosts not read for: mcpServers (1), skills (1)
+Hosts not declared: list what these parts reach under "network.hosts" in plugin.json
+
+Plugin directory checks for plugin. The plugin directory is the catalog that plugins are submitted to; this is a subset of what it runs.
+
+‼ Found 2 plugin directory warnings:
+
+  > README.md: README not shown in the listing preview (README_NOT_RENDERED). README was not rendered for the listing preview: README is larger than 262144 bytes.
+    Fix: Shorten the README to under 256 KiB, for example by moving long reference material to other files; its text is still counted and read.
+  > .claude-plugin/plugin.json icon: No icon (ICON_MISSING). No icon found in the plugin. The validator looked for `icon` in plugin.json and for a file at .claude-plugin/icon.png or .svg, assets/icon.png or .svg, or a similar path.
+    Fix: Add a square PNG to the plugin folder at .claude-plugin/icon.png, or a square JPEG at .claude-plugin/icon.jpg with `icon` in plugin.json set to it: 512 to 2048 px on each side, under 2 MB. SVG and WebP are not accepted. That file may become the listing icon only once: the first time the plugin is saved or submitted in the developer portal. Adding or changing it later does not change the icon.
+
+About these checks:
+
+  > The repository root was taken to be /home/user/ai-portfolio, the nearest parent folder with a .git folder or file. README.md and LICENSE were taken from it, because this plugin folder has none of its own. For a plugin submitted from a git repository, the repository root is the top folder of that repository, with only what is committed there, so check that the folder named above is that top folder.
+
+These plugin directory checks do not change the result below.
+
+The directory also runs a safety scan and a policy review that this command does not.
+
+√ Validation passed with warnings
