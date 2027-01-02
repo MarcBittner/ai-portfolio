@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can payroll move to the new servers tonight?</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<main>
+<section class="start">
+<p class="when">Saturday, January 9, 2027, 6 PM · switch at 8 PM</p>
+<h1>Can payroll move to the new servers tonight?</h1>
+<p class="lead">The practice copy is finished. Press the button to compare it with the old system, send six test messages from it, and get a Go or No-go.</p>
+<p class="what">A hospital's PeopleSoft (software for payroll and staff) is moving. Go means switch tonight, No-go means wait.</p>
+<form id="form">
+<fieldset>
+<legend>Where messages to the bank leave the new system</legend>
+<div id="choices"></div>
+</fieldset>
+<button id="go" type="submit">Check the new servers</button>
+</form>
+<p class="small"><button type="button" class="link" id="tourStart">Show me in 4 steps</button> · <button type="button" class="link" id="reset">Reset sample data</button></p>
+</section>
+
+<section id="result" aria-live="polite" hidden>
+<p id="stale" hidden>You changed the address. Press <b>Check the new servers</b> again.</p>
+<div id="verdict"><p id="headline"></p><p id="reason"></p><p id="more"></p><p id="runsheet" hidden></p></div>
+<div id="lines"></div>
+<p class="small">The test message is a ping, never a payment.</p>
+</section>
+<p id="error" role="alert" hidden></p>
+
+<details id="count">
+<summary id="countLine">How the check was tried</summary>
+<div id="countBody"></div>
+</details>
+<p class="small made">Made-up hospital, staff and figures. PeopleSoft and Oracle Database do not run here; the restore, the checks and the messages do.</p>
+</main>
+
+<aside id="tour" hidden>
+<p id="tourStep"></p>
+<p id="tourText"></p>
+<p><button type="button" id="tourNext"></button> <button type="button" class="link" id="tourClose">Close</button></p>
+</aside>
+<script src="/app.js"></script>
+</body>
+</html>
