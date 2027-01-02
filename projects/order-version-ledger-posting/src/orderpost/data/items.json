@@ -1,0 +1,7 @@
+[
+ {"id": "SC-1L", "name": "Surface cleaner 1 L", "stock_unit": "BTL", "unit_word": "bottles", "cost_cents": 180},
+ {"id": "PT-ROLL", "name": "Paper towel roll", "stock_unit": "RL", "unit_word": "rolls", "cost_cents": 90},
+ {"id": "TB-50", "name": "Trash bags, pack of 50", "stock_unit": "PK", "unit_word": "packs", "cost_cents": 320},
+ {"id": "MOP-H", "name": "Mop head", "stock_unit": "EA", "unit_word": "mop heads", "cost_cents": 210},
+ {"id": "HS-500", "name": "Hand soap 500 ml", "stock_unit": "BTL", "unit_word": "bottles", "cost_cents": 250}
+]
