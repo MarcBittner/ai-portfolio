@@ -130,6 +130,7 @@ def main():
                 "Usage": usage,
                 "Status": "INACTIVE" if not_after < "2027-03-08" else "ACTIVE",
                 "Description": key,
+                "Tags": [{"Key": "partner", "Value": owner}],
                 "Certificate": make_certificate(key, owner, usage, not_before, not_after, Path(tmp)),
                 "NotBeforeDate": not_before + "Z",
                 "NotAfterDate": not_after + "Z",
