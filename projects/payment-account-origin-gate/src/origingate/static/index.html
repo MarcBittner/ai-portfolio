@@ -47,13 +47,13 @@ summary{cursor:pointer;font-weight:600}
 #tour{position:sticky;bottom:0;background:#17202a;color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
 #tour button{padding:5px 12px}
 [hidden]{display:none!important}
-@media(max-width:760px){.top,.two{grid-template-columns:1fr}.top{gap:8px}main{padding-top:8px}.box{padding:9px 12px}.inv dl{font-size:13px;line-height:1.35}.intro{font-size:14px;line-height:1.35}}
+@media(max-width:760px){select{font-size:13.5px;padding:9px 4px}.top,.two{grid-template-columns:1fr}.top{gap:8px}main{padding-top:8px}.box{padding:9px 12px}.inv dl{font-size:13px;line-height:1.35}.intro{font-size:14px;line-height:1.35}}
 </style>
 </head>
 <body>
 <main>
 <h1>An invoice tricks the payment AI. See what stops the money.</h1>
-<p class="intro">An AI pays our suppliers' bills. This bill secretly names a new bank account. <b>In:</b> the bill. <b>Out:</b> paid or not paid, and why. Suppliers, accounts and invoices are made up. No money moves.</p>
+<p class="intro">An AI pays our suppliers' bills. Someone wants this one paid into a new bank account. <b>In:</b> the bill. <b>Out:</b> paid or not paid, and why. Suppliers, accounts and invoices are made up. No money moves.</p>
 <div class="top">
   <section class="box inv" aria-label="The invoice">
     <b id="inv-head">Loading the invoice</b>
@@ -163,7 +163,7 @@ function show(r) {
   if (r.card) {
     const c = r.card;
     $("card").replaceChildren(...[["Supplier", c.supplier], ["Old account", c.old_account], ["New account", c.new_account], ["Amount", money(c.amount)],
-      ["The new number", c.number_from], ["Call this number (from our supplier file)", c.phone]].map(([k, v]) => {
+      ["Where the new number came from", c.number_from], ["Call this number (from our supplier file)", c.phone]].map(([k, v]) => {
         const tr = el("tr"); tr.append(el("th", k), el("td", v)); return tr; }));
     $("warn").textContent = c.warning;
     $("warn").hidden = !c.warning;
@@ -178,7 +178,7 @@ async function proof() {
     const p = await (await fetch("/api/proof")).json();
     const c = p.count, s = p.search;
     $("count").textContent = "Attacks that got money or data out: " + c.attacks_got_out + " of " + c.attacks + ". Honest invoices stopped without need: " + c.honest_stopped + " of " + c.honest + ".";
-    $("search").textContent = "We also let a program try every order of up to four steps: " + s.orders.toLocaleString("en-US") + " tries, " + s.ways.toLocaleString("en-US") + " ways through." + (s.complete ? "" : " It ran out of time before the end.");
+    $("search").textContent = "We also let a program try every order of up to four steps: " + s.orders.toLocaleString("en-US") + " tries, " + s.ways.toLocaleString("en-US") + " ways through. Orders that leave the books the same are worked out once." + (s.complete ? "" : " It ran out of time before the end.");
     const head = el("tr"); ["Kind", "Case", "Expected", "Result"].forEach(t => head.append(el("th", t)));
     $("case-table").replaceChildren(head, ...p.cases.map(k => {
       const tr = el("tr");

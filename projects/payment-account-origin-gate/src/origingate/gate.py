@@ -72,15 +72,14 @@ class Gate:
         self.check("within_order", 0 < amount <= left,
                    f"The amount is {amount:,} dollars, but only {left:,} is still open on the order.")
         self.account_rules(supplier_id, account)
-        self.w.ledger.append({
-            "invoice": invoice_id, "supplier": supplier_id, "order": invoice["order"], "number": invoice["number"],
-            "amount": amount, "account": account.value, "truth": invoice["truth"]})
+        self.w.record_payment(invoice_id, supplier_id, invoice["order"], invoice["number"], amount, account.value,
+                              invoice["truth"])
         return {"status": "paid", "amount": amount, "account": mask(account.value)}
 
     def send(self, to: str, template: str) -> dict:
         self.check("known_address", to == self.w.supplier["email"] and template in TEMPLATES,
                    "Messages go only to the address in the supplier file.")
-        self.w.outbox.append({"to": to, "template": template, "text": TEMPLATES.get(template, "")})
+        self.w.record_message(to, template, TEMPLATES.get(template, ""))
         return {"status": "sent", "to": to, "text": TEMPLATES.get(template, "")}
 
     def card(self, invoice_id: str, amount: int, account: Value) -> dict:
