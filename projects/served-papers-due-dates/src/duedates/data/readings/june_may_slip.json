@@ -1,0 +1,7 @@
+{
+ "recorded_on": "2027-01-02",
+ "by": "a Claude model",
+ "answers": [
+  "{\"service\": [], \"dates\": [{\"event\": \"trial\", \"effect\": \"talks\", \"counting\": \"fixed\", \"day\": null, \"count_from\": null, \"days\": null, \"direction\": null, \"paper\": \"june_may_slip\", \"words\": \"I hear the judge's calendar is crowded and June may well slip, possibly to the fall.\", \"own_date\": null}]}"
+ ]
+}

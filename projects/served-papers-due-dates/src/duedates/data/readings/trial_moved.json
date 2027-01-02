@@ -1,0 +1,7 @@
+{
+ "recorded_on": "2027-01-02",
+ "by": "a Claude model",
+ "answers": [
+  "{\"service\": [], \"dates\": [{\"event\": \"trial\", \"effect\": \"sets\", \"counting\": \"fixed\", \"day\": \"2027-08-09\", \"count_from\": null, \"days\": null, \"direction\": null, \"paper\": \"trial_moved\", \"words\": \"The trial is moved to Monday, August 9, 2027.\", \"own_date\": \"2027-08-09\"}]}"
+ ]
+}

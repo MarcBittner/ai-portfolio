@@ -1,0 +1,55 @@
+{
+ "id": "b09",
+ "set": "work",
+ "title": "State holiday, counted backward",
+ "court": "MA",
+ "papers": [
+  {
+   "id": "order",
+   "type": "order",
+   "writer": "court",
+   "title": "The court's order on the schedule",
+   "text": "UNITED STATES DISTRICT COURT, DISTRICT OF MASSACHUSETTS\nRosa Delmar v. Borwick Haulage Co.\nCase No. 3:26-cv-00917\n\nCASE SCHEDULE (ORDER)\n\n1. Trial will begin on Wednesday, May 19, 2027.\n2. Each side shall name its expert witnesses at least 90 days before trial.\n3. All discovery shall be finished by Friday, April 16, 2027.\n4. Each side shall file its lists of witnesses and exhibits at least 30 days before trial.\n\nIT IS SO ORDERED.\nUnited States District Judge"
+  }
+ ],
+ "answers": [
+  {
+   "event": "expert_names",
+   "status": "settled",
+   "day": "2027-02-18",
+   "because": "90 days back.",
+   "count": {
+    "from": "2027-05-19",
+    "days": 90,
+    "forward": false,
+    "mail": false,
+    "court": "MA"
+   }
+  },
+  {
+   "event": "discovery_close",
+   "status": "settled",
+   "day": "2027-04-16",
+   "because": "A fixed day."
+  },
+  {
+   "event": "pretrial_lists",
+   "status": "settled",
+   "day": "2027-04-19",
+   "because": "A state holiday does not move a day counted backward.",
+   "count": {
+    "from": "2027-05-19",
+    "days": 30,
+    "forward": false,
+    "mail": false,
+    "court": "MA"
+   }
+  },
+  {
+   "event": "trial",
+   "status": "settled",
+   "day": "2027-05-19",
+   "because": "Fixed by the order."
+  }
+ ]
+}

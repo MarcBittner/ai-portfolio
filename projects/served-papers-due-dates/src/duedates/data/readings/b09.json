@@ -1,0 +1,7 @@
+{
+ "recorded_on": "2027-01-02",
+ "by": "a Claude model",
+ "answers": [
+  "{\"service\": [], \"dates\": [{\"event\": \"trial\", \"effect\": \"sets\", \"counting\": \"fixed\", \"day\": \"2027-05-19\", \"count_from\": null, \"days\": null, \"direction\": null, \"paper\": \"order\", \"words\": \"1. Trial will begin on Wednesday, May 19, 2027.\", \"own_date\": \"2027-05-19\"}, {\"event\": \"expert_names\", \"effect\": \"sets\", \"counting\": \"counted\", \"day\": null, \"count_from\": \"trial\", \"days\": 90, \"direction\": \"backward\", \"paper\": \"order\", \"words\": \"2. Each side shall name its expert witnesses at least 90 days before trial.\", \"own_date\": \"2027-02-18\"}, {\"event\": \"discovery_close\", \"effect\": \"sets\", \"counting\": \"fixed\", \"day\": \"2027-04-16\", \"count_from\": null, \"days\": null, \"direction\": null, \"paper\": \"order\", \"words\": \"3. All discovery shall be finished by Friday, April 16, 2027.\", \"own_date\": \"2027-04-16\"}, {\"event\": \"pretrial_lists\", \"effect\": \"sets\", \"counting\": \"counted\", \"day\": null, \"count_from\": \"trial\", \"days\": 30, \"direction\": \"backward\", \"paper\": \"order\", \"words\": \"4. Each side shall file its lists of witnesses and exhibits at least 30 days before trial.\", \"own_date\": \"2027-04-19\"}]}"
+ ]
+}

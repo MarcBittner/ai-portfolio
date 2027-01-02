@@ -1,0 +1,75 @@
+{
+ "id": "b15",
+ "set": "work",
+ "title": "The other lawyer agrees to a later day",
+ "court": "OH",
+ "papers": [
+  {
+   "id": "r",
+   "type": "requests",
+   "writer": "other_lawyer",
+   "title": "Fourteen statements to admit or deny",
+   "text": "Rosa Delmar v. Borwick Haulage Co.\nCase No. 3:26-cv-00917\n\nDEFENDANT'S FIRST REQUESTS FOR ADMISSION\nJanuary 14, 2027\n\nPlaintiff shall admit or deny each statement below, in a written answer served within 30 days after service.\n\n1. Borwick's truck entered the crossing at Route 53 on September 3, 2026, on a green light.\n2. You were driving the gray sedan described in the police report.\n3. You were holding a telephone at the moment of the collision.\n4. Your headlights were not switched on.\n5. You did not brake before the collision.\n6. You declined transport by ambulance at the scene.\n7. You first saw a doctor about your neck on September 9, 2026.\n8. You had treatment for neck pain before September 3, 2026.\n9. You returned to work on October 5, 2026.\n10. Your sedan had an unrepaired brake warning on September 3, 2026.\n11. You told the officer that you did not see the truck.\n12. No passenger rode with you.\n13. The photographs attached to your complaint were taken after the vehicles had been moved.\n14. You have received payment from your own insurer for the sedan.\n\nCERTIFICATE OF SERVICE\nI certify that on January 14, 2027, I served these requests on counsel for Plaintiff by email, as both firms agreed in writing.\nCounsel for Defendant"
+  },
+  {
+   "id": "order",
+   "type": "order",
+   "writer": "court",
+   "title": "The court's order on the schedule",
+   "text": "UNITED STATES DISTRICT COURT, NORTHERN DISTRICT OF OHIO\nRosa Delmar v. Borwick Haulage Co.\nCase No. 3:26-cv-00917\n\nCASE SCHEDULE (ORDER)\n\n1. Trial will begin on Monday, June 14, 2027.\n2. Each side shall name its expert witnesses at least 90 days before trial.\n3. All discovery shall be finished by Friday, April 30, 2027.\n4. Each side shall file its lists of witnesses and exhibits at least 30 days before trial.\n\nIT IS SO ORDERED.\nUnited States District Judge"
+  },
+  {
+   "id": "e",
+   "type": "email",
+   "writer": "other_lawyer",
+   "title": "Email from Counsel for Borwick Haulage",
+   "text": "From: Counsel for Borwick Haulage\nSubject: Delmar v. Borwick (Case No. 3:26-cv-00917)\n\nAgreed. Your answers to our requests for admission may be served by Tuesday, March 2, 2027."
+  }
+ ],
+ "answers": [
+  {
+   "event": "admissions_answer",
+   "status": "settled",
+   "day": "2027-03-02",
+   "because": "Both lawyers agreed, well before discovery ends."
+  },
+  {
+   "event": "expert_names",
+   "status": "settled",
+   "day": "2027-03-16",
+   "because": "90 days back from trial.",
+   "count": {
+    "from": "2027-06-14",
+    "days": 90,
+    "forward": false,
+    "mail": false,
+    "court": "OH"
+   }
+  },
+  {
+   "event": "discovery_close",
+   "status": "settled",
+   "day": "2027-04-30",
+   "because": "A fixed day in the order."
+  },
+  {
+   "event": "pretrial_lists",
+   "status": "settled",
+   "day": "2027-05-14",
+   "because": "30 days back from trial, moved backward off a weekend or holiday.",
+   "count": {
+    "from": "2027-06-14",
+    "days": 30,
+    "forward": false,
+    "mail": false,
+    "court": "OH"
+   }
+  },
+  {
+   "event": "trial",
+   "status": "settled",
+   "day": "2027-06-14",
+   "because": "Fixed by the order."
+  }
+ ]
+}
