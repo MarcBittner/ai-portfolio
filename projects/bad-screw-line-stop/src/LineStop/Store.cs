@@ -144,6 +144,12 @@ public sealed class Store(SqliteConnection connection, string? stepDoneSql = nul
         return new(true, $"Released. {judged.Reason}", Verdict.Go);
     }
 
+    public bool Seen(string key)
+    {
+        using var command = Command(null, "SELECT COUNT(*) FROM press WHERE key = $key", ("$key", key));
+        return (long)command.ExecuteScalar()! > 0;
+    }
+
     public bool Held(string unit, int station) => OpenHold(null, unit, station) is not null;
 
     public IReadOnlyList<Line> Lines(string unit)
