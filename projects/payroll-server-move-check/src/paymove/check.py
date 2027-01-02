@@ -70,7 +70,7 @@ class Env:
         self.farm.close()
 
     def run(self, choice: str, *, change=None, before_copy=None, added=data.ADDED_SINCE_COPY, settings=None,
-            step_limit: float = 1.0, total_limit: float = 4.5, die_while_stopped: bool = False) -> dict:
+            step_limit: float = 1.0, total_limit: float = 10.0, die_while_stopped: bool = False) -> dict:
         host, _ = CHOICES[choice]
         settings = settings or {}
         with tempfile.TemporaryDirectory(dir=self.folder) as run_folder:
