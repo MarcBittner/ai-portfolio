@@ -3,6 +3,7 @@ import csv
 import io
 
 from . import files as clinic_files
+from . import knows
 from .closing import OPEN, UNSURE, Office
 from .files import field_of
 from .words import clock
@@ -50,6 +51,8 @@ def rows(office: Office, person_id: str) -> list[dict]:
         for p in office.knowers(item["id"], before):
             mark = "" if office.entitled(p, item, person_id) else " (no right to it)"
             people.append(before.roster[p]["name"] + mark)
+        people += [f"{before.roster[p]['name']} (cannot tell)" for p in before.roster
+                   if knows.verdict(before, p, item["id"], office.now).state == "cannot"]
         decision, note, second = "keep", "", "no second read needed"
         if r:
             decision = "change"

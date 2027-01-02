@@ -74,7 +74,8 @@ def verdict(files: Files, person_id: str, item_id: str, until: datetime) -> Verd
     owner = files.roster.get(owner_id, {}).get("name", owner_id)
     changed = password_set_at(item)
     m = membership(files, person_id, team, until)
-    gone = f"{name} left the {team.lower()} team {m.left}" if m.left else f"{name} is in the {team.lower()} team"
+    gone = (f"{name} left the {team.lower()} team {m.left}, so the vault shows no access" if m.left
+            else f"{name} is in the {team.lower()} team")
     reads = [e for e in files.events if e["memberId"] == person_id and e.get("itemId") == item_id
              and e["type"] in READ_EVENTS and changed <= at(e["date"]) <= until]
     evidence = [("vault_events.json", f"{e['date']}  event {e['type']}, {READ_EVENTS[e['type']]} password")
@@ -109,6 +110,7 @@ def verdict(files: Files, person_id: str, item_id: str, until: datetime) -> Verd
     every = int(field_of(item, "Vendor asks for a new password every (days)", "0"))
     if every and (until - changed).days > every:
         v.state = "cannot"
+        v.sentence = v.sentence.replace("It has not been changed since.", "The vault shows no change since.")
         v.sentence += (f" But the vendor asks for a new one every {every} days, and the vault's is older. "
                        "The password may have been changed at the vendor and not saved here.")
         v.question = f"When was the password of the {item['name'].lower()} last set on the vendor's site?"

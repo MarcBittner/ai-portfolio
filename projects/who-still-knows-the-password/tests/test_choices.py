@@ -49,3 +49,15 @@ def test_nothing_to_choose_before_offboarding_or_on_a_closed_login():
         office.choose("p01", "L1", "now")
     with pytest.raises(closing.Refused):
         offboarded().choose("p01", "L2", "now")
+
+
+def test_after_the_change_the_row_no_longer_says_unchanged():
+    office = offboarded()
+    office.choose("p01", "L1", "now")
+    row = fax(office)
+    assert "has not been changed" not in row["detail"] + row["sentence"]
+    assert any("2026-12-18" in e["line"] for e in row["evidence"])
+
+
+def test_the_sentence_says_why_the_list_of_today_shows_nothing():
+    assert "so the vault shows no access" in fax(offboarded())["sentence"]

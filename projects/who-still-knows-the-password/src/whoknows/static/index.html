@@ -202,7 +202,7 @@ $("more").ontoggle = async () => {
   if (!$("more").open || $("cases").rows.length) return;
   const d = await call("/api/count"); if (!d) return;
   const said = {open: "change it", no: "nothing to do", cannot: "cannot tell"};
-  table("cases", ["Case", "Person", "Day", "Login", "Truly known", "Today's list", "With the history"],
+  table("cases", ["Case", "Event", "Day", "Login", "Truly known", "Today's list", "With the history"],
     d.cases.map(c => [c.case, c.event, c.day, `${c.team} ${c.login}`, c.known ? "yes" : "no", said[c.usual], said[c.history]]));
 };
 

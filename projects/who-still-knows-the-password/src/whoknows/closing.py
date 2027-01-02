@@ -110,9 +110,8 @@ class Office:
         vendor_days = int(field_of(item, "Vendor makes own logins in (days)", "0"))
         ready = self.now + timedelta(days=vendor_days)
         limit = self.files.clinic["close_within_hours"]
-        after = copy.deepcopy(self.files)
-        after.item(item_id).setdefault("passwordHistory", []).append({"lastUsedDate": evening.isoformat()})
-        still = sum(1 for p in self.knowers(item_id, after) if not self.entitled(p, item, person_id))
+        # a new password reaches whoever can still open the login: a leaver the vault did not let go would
+        still = int(person_id in self.vault_members and self.files.roster[person_id]["team"] == item["collection"])
         again = "the next leaver leaves it open again"
         out = []
         for key, label, hours, people, left, next_leaver, until in [
@@ -178,7 +177,7 @@ class Office:
             if email in self.lists[system]:
                 add(system, email, self.lists[system][email] != "active", "disabled.", "Active.", source)
         add("Password vault", email, person_id not in self.vault_members, "removed from the vault.",
-            "Member of the vault.", "roster.csv")
+            "Member of the vault.", "vault member list, made from roster.csv")
         laptop = self.laptops.get(email)
         if laptop:
             follow = self.leaves + timedelta(days=self.files.clinic["laptop_followup_days"])
@@ -227,6 +226,10 @@ class Office:
             if choice == "now" and knows.password_set_at(self.files.item(item["id"])) == self.now:
                 word, detail = CLOSED, f"Password changed. {read_back(self.now)}"
                 row["read"] = f"new password dated {clock(self.now)}"
+                row["sentence"] = f"The password {self.files.roster[person_id]['name']} knew is no longer in use."
+                row["question"] = ""
+                row["evidence"].append({"file": "vault_logins.json",
+                                        "line": f"password set {self.now:%Y-%m-%d %H:%M}, second read"})
             elif choice == "evening":
                 word, detail = WAIT, f"Planned for {clock(until)} today, by you. Open until then."
             elif choice == "own":
