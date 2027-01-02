@@ -26,3 +26,10 @@ def test_no_internal_value_reaches_the_visible_text():
         result = client.post("/api/run", json={"choice": choice}).json()
         text = " ".join([result["verdict"], result["also"], *(c["line"] for c in result["changes"])])
         assert "None" not in text and "null" not in text and "undefined" not in text
+
+
+def test_the_count_gives_both_figures_for_each_way():
+    first = client.get("/api/count").json()["first"]
+    assert first["releases"] == 60
+    for way in first["ways"]:
+        assert 0 <= way["faulty_let_through"] <= first["faulty"] and 0 <= way["good_stopped"] <= first["good"]

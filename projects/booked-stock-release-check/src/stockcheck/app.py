@@ -8,7 +8,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import plan
+from . import count, plan
 
 STATIC = Path(__file__).parent / "static"
 
@@ -41,6 +41,11 @@ def release():
 @app.post("/api/run")
 def run(body: Run):
     return plan.run(body.choice)
+
+
+@app.get("/api/count")
+def counted():
+    return count.for_page()
 
 
 @app.get("/")
