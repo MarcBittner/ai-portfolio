@@ -31,15 +31,17 @@ def test_every_price_gives_an_answer_without_leftovers(price):
         assert leftover not in body
 
 
-def test_none_yet_is_an_answer_on_the_page():
-    assert "None yet: no kind of buyer" in page("/?price=240000")
+def test_the_first_press_names_a_buyer_and_the_other_prices_do_not():
+    assert "Sell to government test ranges first: with them" in page("/?price=240000")
+    for price in (120000, 340000, 480000):
+        assert "None yet: no kind of buyer" in page(f"/?price={price}")
 
 
 def test_second_price_is_compared():
     body = page("/?price=480000&before=240000")
     assert "At $480,000: each trial brings twice as much" in body
     assert "may not be cut into 2 purchases" in body
-    assert "Same choice" in body
+    assert "The choice moves from test ranges to none yet." in body
 
 
 def test_tour_has_four_stops_and_the_last_closes():
@@ -56,7 +58,7 @@ def test_a_price_not_offered_is_refused_and_other_paths_are_not_found():
 
 def test_download_has_sentence_price_assumptions_and_36_months():
     rows = list(csv.reader(io.StringIO(server.respond("/plan.csv?price=240000")[2])))
-    assert rows[0][1].startswith("None yet") and rows[1][1] == "240000"
+    assert rows[0][1].startswith("Sell to") and rows[1][1] == "240000"
     assert any(r and r[0] == "Assumption" for r in rows)
     start = next(i for i, r in enumerate(rows) if r and r[0] == "Month")
     assert len(rows[start + 1 :]) == 36

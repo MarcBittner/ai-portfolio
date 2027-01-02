@@ -332,7 +332,8 @@ def render(data: engine.Data, price: int | None, before: int | None = None, tour
         f"<style>{CSS}</style></head><body><main>"
         "<h1>Which buyers first, so the money lasts until they pay?</h1>"
         "<p>We sell a tool that tests whether a delivery or inspection robot keeps its safety rules. We have "
-        f"{money(a['cash'])}, a bit over a year of costs. Set the price of a trial, and see whom to sell to first.</p>"
+        f"{money(a['cash'])}, and the team alone costs {money(a['team_cost_month'])} a month. Set the price of a "
+        "trial, and see whom to sell to first.</p>"
         f'<p class="small">{len(data.interviews)} people interviewed, by kind of buyer:</p>'
         f'<ul class="kinds" aria-label="Interviews by kind of buyer">{kinds}</ul>'
         f'<form method="get" action="/#answer">{carried}<fieldset><legend>Price of a three-month paid trial</legend>'

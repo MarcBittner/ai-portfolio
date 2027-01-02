@@ -40,10 +40,15 @@ def headline(data: engine.Data, plan: engine.Plan) -> str:
     a = data.assumptions
     if plan.verdict == "sell":
         row = row_of(plan, plan.choice)
+        others = max(r.lasts for r in plan.rows if r.kind != plan.choice)
+        why = (
+            f"against {others} at most for any other kind"
+            if others < a["min_cases"]
+            else "and they bring the most over three years of the kinds that keep it lasting"
+        )
         return (
-            f"Sell to {a['kinds'][plan.choice]['long']} first. The first payment comes in "
-            f"{month_name(data, row.usual.first_payment)}, and the money lasts in {row.lasts} of {CASE_COUNT} "
-            "timing cases."
+            f"Sell to {a['kinds'][plan.choice]['long']} first: with them the money lasts in {row.lasts} of "
+            f"{CASE_COUNT} timing cases, {why}."
         )
     if plan.verdict == "close":
         first, second = (a["kinds"][k]["long"] for k in plan.rivals)

@@ -11,15 +11,16 @@ interested. The team can afford to chase one kind first. This page works out whi
 **Live demo: [first-buyer-cash-plan.demo.tanglement.ai](https://first-buyer-cash-plan.demo.tanglement.ai)**
 
 All data is invented. The result says nothing about any real market.
+The starting cash, $1,650,000, was chosen so that the sample case has an answer at $240,000 and none at the other three prices.
 
 ![The answer and the four kinds of buyers at a trial price of $240,000](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/first-buyer-cash-plan/docs/screenshot.png)
 
 ## Try it
 
-1. Leave **$240,000** chosen and press **Work out the plan**. The answer is "None yet": test ranges come closest (14 of 27) and need $453,000 more cash by February 2028.
+1. Leave **$240,000** chosen and press **Work out the plan**. The answer is test ranges: with them the money lasts in 26 of 27 timing cases.
 2. Read **27 said yes. 10 could really buy.** Press **Open the 27 interviews that said yes**. Each quote shows what is missing.
-3. Look at the row **Program offices**. It has the largest yearly license, but its first payment comes in October 2028, after the money is gone.
-4. Choose **$480,000** and press **Work out the plan**. A line compares: each trial brings twice as much, and is over what 7 of 10 buyers can sign or have budgeted.
+3. Look at the row **Program offices**. It has the largest yearly license, but its first payment comes in October 2028, two months after the money is gone.
+4. Choose **$480,000** and press **Work out the plan**. The answer becomes "None yet". A line compares: each trial brings twice as much, and is over what 7 of 10 buyers can sign or have budgeted.
 
 **Take the tour (4 stops)** walks the same path. **Take the plan with you** downloads the months as CSV.
 
