@@ -1,6 +1,8 @@
 """Read-only: every press loads the exports again and runs the test. Nothing is stored."""
 
 import json
+import threading
+from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
 
@@ -13,7 +15,16 @@ from replytest import damage, engine, paper, practice, records, sheet
 STATIC = Path(__file__).parent / "static"
 Reply = Query("A", pattern="^[ABC]$")
 
-app = FastAPI(title="leaver finding reply test", docs_url=None, redoc_url=None, openapi_url=None)
+
+
+@asynccontextmanager
+async def _lifespan(_):
+    # The practice and damaged figures take a few seconds; have them ready before the first visitor asks.
+    threading.Thread(target=_reference, daemon=True).start()
+    yield
+
+
+app = FastAPI(title="leaver finding reply test", docs_url=None, redoc_url=None, openapi_url=None, lifespan=_lifespan)
 
 
 def _test(reply):

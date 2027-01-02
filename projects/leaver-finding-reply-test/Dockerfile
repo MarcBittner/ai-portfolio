@@ -5,4 +5,4 @@ COPY src/ /app/src/
 ENV PYTHONPATH=/app/src PYTHONUNBUFFERED=1 PORT=8080
 USER 1001
 EXPOSE 8080
-CMD ["sh", "-c", "exec python -m uvicorn replytest.main:app --host 0.0.0.0 --port ${PORT:-8080}"]
+CMD ["sh", "-c", "exec python -m uvicorn replytest.main:app --host 0.0.0.0 --port ${PORT:-8080} --no-access-log"]
