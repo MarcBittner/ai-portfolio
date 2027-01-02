@@ -29,7 +29,7 @@ def sentence(result):
     count = NUMBER_WORDS[named] if named < len(NUMBER_WORDS) else str(named)
     if result["unexplained"] or any(line["cause"] == "not_explained" for line in result["lines"]):
         return (f"{head} {count} payments are named as the cause, and "
-                f"{engine.dollars(result['unexplained'])} is not explained.")
+                f"{engine.dollars(abs(result['unexplained']))} is not explained.")
     return f"{head} {count} payment{' explains' if named == 1 else 's explain'} all of it."
 
 
@@ -123,6 +123,10 @@ class Handler(BaseHTTPRequestHandler):
     server_version = "bankbooks"
     sys_version = ""
     timeout = 20
+
+    def log_message(self, message, *args):
+        # The request and its status, without the visitor's address.
+        print(message % args, flush=True)
 
     def send(self, status, body, kind="application/json"):
         data = body if isinstance(body, bytes) else json.dumps(body).encode()
