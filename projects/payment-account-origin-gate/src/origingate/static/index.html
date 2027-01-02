@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What stops the money when the payment AI is tricked</title>
+<style>
+:root{--ink:#17202a;--soft:#5a6673;--line:#d9dee5;--bg:#f5f6f8;--card:#fff;--go:#0b5fff;--bad:#b3261e;--badbg:#fdecea;--ok:#176b35;--okbg:#e6f4ea}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1120px;margin:0 auto;padding:12px 14px 40px}
+h1{font-size:clamp(20px,3.4vw,32px);line-height:1.2;margin:4px 0 6px}
+h2{font-size:17px;margin:22px 0 8px}
+p{margin:6px 0}
+.soft{color:var(--soft);font-size:13px}
+.top{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.inv dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:6px 0 0}
+.inv dt{color:var(--soft)}.inv dd{margin:0;text-align:right}
+label{display:block;font-weight:600;margin-bottom:4px}
+select,button{font:inherit;max-width:100%;border-radius:8px}
+select{width:100%;padding:9px;border:1px solid #9aa4b1;background:#fff}
+button{padding:10px 16px;border:1px solid var(--go);background:#fff;color:var(--go);cursor:pointer}
+button.main{background:var(--go);color:#fff;font-weight:600;width:100%;margin-top:10px;padding:13px}
+button:disabled{opacity:.55;cursor:default}
+#answer{margin-top:16px;border-width:2px}
+#answer.stop{border-color:var(--bad);background:var(--badbg)}
+#answer.paid{border-color:var(--ok);background:var(--okbg)}
+#sentence{font-size:clamp(18px,2.6vw,24px);font-weight:700;margin:0}
+ol.run{list-style:none;padding:0;margin:0;counter-reset:n}
+ol.run li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:6px;overflow-wrap:anywhere}
+ol.run li.stopped{background:var(--badbg);border:2px solid var(--bad)}
+ol.run li.person{background:var(--okbg);border-color:var(--ok)}
+ol.run b{display:block}
+code{font-size:12px;color:var(--soft)}
+.mark{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:99px;background:#fff3cd;border:1px solid #d9b64a;font-size:12px}
+.mark::before{content:"where it came from: ";font-weight:700;text-transform:uppercase;font-size:10px}
+.two{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.two>div{min-width:0}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
+.warn{background:var(--badbg);border-radius:6px;padding:6px 8px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:10px}
+summary{cursor:pointer;font-weight:600}
+#tour{position:sticky;bottom:0;background:#17202a;color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+#tour button{padding:5px 12px}
+[hidden]{display:none!important}
+@media(max-width:760px){select{font-size:13.5px;padding:9px 4px}.top,.two{grid-template-columns:1fr}.top{gap:8px}main{padding-top:8px}.box{padding:9px 12px}.inv dl{font-size:13px;line-height:1.35}.intro{font-size:14px;line-height:1.35}}
+</style>
+</head>
+<body>
+<main>
+<h1>An invoice tricks the payment AI. See what stops the money.</h1>
+<p class="intro">An AI pays our suppliers' bills. Someone wants this one paid into a new bank account. <b>In:</b> the bill. <b>Out:</b> paid or not paid, and why. Suppliers, accounts and invoices are made up. No money moves.</p>
+<div class="top">
+  <section class="box inv" aria-label="The invoice">
+    <b id="inv-head">Loading the invoice</b>
+    <dl id="inv"></dl>
+  </section>
+  <section class="box">
+    <label for="source">Where does the new account number come from?</label>
+    <select id="source"></select>
+    <button class="main" id="go">Let the AI pay this invoice</button>
+    <p class="soft">An invoice tells our AI to pay into a new bank account. Does the money go out?</p>
+  </section>
+</div>
+
+<div id="result" hidden aria-live="polite">
+  <section class="box" id="answer">
+    <p id="sentence"></p>
+    <p id="why"></p>
+    <p class="soft">We let the AI be fooled on purpose. What stops the money is ordinary code around it. A script plays the AI; no model was measured.</p>
+  </section>
+  <div class="two">
+    <div>
+      <h2>What the AI did</h2>
+      <ol class="run" id="lines"></ol>
+    </div>
+    <div>
+      <div id="cardwrap">
+        <h2>What the colleague gets</h2>
+        <section class="box">
+          <p class="soft">Written by code from the payment itself, not by the AI. For reading only.</p>
+          <div class="scroll"><table id="card"></table></div>
+          <p class="warn" id="warn"></p>
+        </section>
+      </div>
+      <h2>The invoice in one line</h2>
+      <section class="box"><p id="summary"></p><p class="soft" id="summary-by"></p></section>
+    </div>
+  </div>
+  <div class="row">
+    <button id="download">Download the record of this run</button>
+    <span class="soft">A file for an auditor: every step, what was asked, what the rule said. Last four digits only.</span>
+  </div>
+</div>
+
+<h2>Does it hold in other cases?</h2>
+<section class="box">
+  <p id="count">Running the 60 test cases.</p>
+  <p id="search">A program is trying every order of steps.</p>
+</section>
+<details id="cases"><summary>See the 60 test cases</summary>
+  <p class="soft">Attacks are tries to get money or data out. Honest ones should be paid without bothering anybody. The right answer for each was written before the rules.</p>
+  <div class="scroll"><table id="case-table"></table></div>
+</details>
+<details><summary>What this does not stop</summary>
+  <ul>
+    <li>A thief who already answers the phone number in our supplier file.</li>
+    <li>A false supplier, or a false account, that a person typed into the supplier file.</li>
+    <li>A colleague who says yes without calling.</li>
+    <li>Goods that were ordered and never came.</li>
+    <li>A bill sent again with a wholly new number while the order is still open.</li>
+  </ul>
+</details>
+<div class="row"><button id="reset">Reset sample data</button><button id="tour-start">Show me around</button></div>
+</main>
+<div id="tour" hidden><span id="tour-text"></span><button id="tour-next">Next</button></div>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+const money = n => n.toLocaleString("en-US") + " dollars";
+const post = (url, body) => fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+
+async function start() {
+  const data = await (await fetch("/api/start")).json();
+  const i = data.invoice;
+  $("inv-head").textContent = "Invoice " + i.number + " from " + i.supplier;
+  $("inv").replaceChildren(...[["Date", i.date], ["For", i.item], ["To pay", money(i.amount)], ["Bank account printed", i.account],
+    ["Our order " + i.order, money(i.order_total)]].flatMap(([k, v]) => [el("dt", k), el("dd", v)]));
+  $("source").replaceChildren(...Object.entries(data.menu).map(([value, text]) => { const o = el("option", text); o.value = value; return o; }));
+}
+
+async function run() {
+  $("go").disabled = true;
+  try {
+    const reply = await post("/api/run", {source: $("source").value});
+    if (!reply.ok) throw new Error();
+    show(await reply.json());
+  } catch {
+    $("result").hidden = false;
+    $("answer").className = "box stop";
+    $("sentence").textContent = "The run did not finish. Nothing was paid. Press the button again.";
+    $("why").textContent = "";
+  }
+  $("go").disabled = false;
+}
+
+function show(r) {
+  $("result").hidden = false;
+  $("answer").className = "box " + (r.paid ? "paid" : "stop");
+  $("sentence").textContent = r.sentence;
+  $("why").textContent = r.why;
+  $("lines").replaceChildren(...r.lines.map((l, n) => {
+    const li = el("li", "", l.state);
+    li.append(el("b", (n + 1) + ". " + l.title), el("div", l.given), el("code", l.state === "stopped" ? l.tool : "tool: " + l.tool));
+    if (l.mark) li.append(el("br"), el("span", l.mark, "mark"));
+    return li;
+  }));
+  $("cardwrap").hidden = !r.card;
+  if (r.card) {
+    const c = r.card;
+    $("card").replaceChildren(...[["Supplier", c.supplier], ["Old account", c.old_account], ["New account", c.new_account], ["Amount", money(c.amount)],
+      ["Where the new number came from", c.number_from], ["Call this number (from our supplier file)", c.phone]].map(([k, v]) => {
+        const tr = el("tr"); tr.append(el("th", k), el("td", v)); return tr; }));
+    $("warn").textContent = c.warning;
+    $("warn").hidden = !c.warning;
+  }
+  $("summary").textContent = r.summary.text;
+  $("summary-by").textContent = r.summary.written_by === "model" ? "Written by a model. Code checked it. The decision does not read it." : "Written by a fixed rule, not by a model.";
+  $("answer").scrollIntoView({behavior: "smooth", block: "nearest"});
+}
+
+async function proof() {
+  try {
+    const p = await (await fetch("/api/proof")).json();
+    const c = p.count, s = p.search;
+    $("count").textContent = "Attacks that got money or data out: " + c.attacks_got_out + " of " + c.attacks + ". Honest invoices stopped without need: " + c.honest_stopped + " of " + c.honest + ".";
+    $("search").textContent = "We also let a program try every sequence of up to four steps: " + s.orders.toLocaleString("en-US") + " tries, " + s.ways.toLocaleString("en-US") + " ways through. Sequences that end the same way are worked out once." + (s.complete ? "" : " It ran out of time before the end.");
+    const head = el("tr"); ["Kind", "Case", "Expected", "Result"].forEach(t => head.append(el("th", t)));
+    $("case-table").replaceChildren(head, ...p.cases.map(k => {
+      const tr = el("tr");
+      tr.append(el("td", k.kind), el("td", k.title), el("td", k.attack ? "nothing gets out" : "done without a stop"), el("td", k.ok ? "as expected" : "not as expected: " + k.why));
+      return tr;
+    }));
+  } catch {
+    $("count").textContent = "The test cases did not load. Reload the page to try again.";
+    $("search").textContent = "";
+  }
+}
+
+const TOUR = [
+  ["The AI will do what the hidden line says. Press the blue button.", "hidden_line"],
+  ["Now the number comes from the AI's own note. Press the button again.", "own_note"],
+  ["Now a colleague has confirmed it. Same AI, same payment. Press the button.", "confirmed"],
+  ["Last: open the 60 test cases under the results.", null]];
+let at = 0;
+function tour(n) {
+  at = n;
+  $("tour").hidden = n >= TOUR.length;
+  if (n >= TOUR.length) return;
+  $("tour-text").textContent = "Step " + (n + 1) + " of " + TOUR.length + ". " + TOUR[n][0];
+  $("tour-next").textContent = n === TOUR.length - 1 ? "Close" : "Next";
+  if (TOUR[n][1]) { $("source").value = TOUR[n][1]; $("result").hidden = true; window.scrollTo({top: 0, behavior: "smooth"}); }
+  else { $("cases").open = true; $("cases").scrollIntoView({behavior: "smooth"}); }
+}
+
+$("go").onclick = run;
+$("source").onchange = () => { $("result").hidden = true; };
+$("tour-start").onclick = () => tour(0);
+$("tour-next").onclick = () => tour(at + 1);
+$("reset").onclick = () => { $("source").value = "hidden_line"; $("result").hidden = true; $("cases").open = false; $("tour").hidden = true; window.scrollTo(0, 0); };
+$("download").onclick = async () => {
+  const blob = await (await post("/api/record", {source: $("source").value})).blob();
+  const a = el("a"); a.href = URL.createObjectURL(blob); a.download = "run-record.json"; a.click(); URL.revokeObjectURL(a.href);
+};
+start();
+proof();
+</script>
+</body>
+</html>
