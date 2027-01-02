@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Car hauler load planner</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<main>
+  <h1>Which cars leave the yard today, and on which truck?</h1>
+  <p class="intro">It plans today's car haulers: which cars go together, where each one stands, and which cars wait.</p>
+  <p class="made">Made-up yard, cars, dealers, trucks and prices.</p>
+  <p class="io" id="facts">In: the cars waiting in the yard. Out: a load for each truck.</p>
+
+  <div class="start">
+    <label for="choice">One more car has to go today</label>
+    <select id="choice"><option value="none">None</option></select>
+    <button type="button" class="main" id="plan">Plan today's trucks</button>
+  </div>
+  <div class="tools">
+    <button type="button" class="link" id="tour-start">Show me around</button>
+    <button type="button" class="link" id="reset">Reset sample data</button>
+  </div>
+
+  <div id="notice" class="notice" role="alert" hidden></div>
+
+  <section id="result" aria-live="polite" hidden>
+    <p class="why" id="stale" hidden>The menu changed. Press Plan today's trucks to plan again.</p>
+    <h2 id="headline"></h2>
+    <p class="answer" id="answer" hidden></p>
+    <p class="small" id="late-why"></p>
+    <p class="small" id="best"></p>
+
+    <h3>The trucks. Press one to see its load.</h3>
+    <ul class="trucks" id="trucks"></ul>
+    <div id="idle"></div>
+
+    <div class="approve">
+      <button type="button" class="main" id="approve">Approve these loads</button>
+      <ul id="sheets" class="sheets"></ul>
+    </div>
+
+    <p class="count" id="count">Counting the practice days…</p>
+    <details>
+      <summary>What to measure in the first four weeks</summary>
+      <ol>
+        <li>Cars late: promised day passed and the car still in the yard.</li>
+        <li>Loads changed again at the ramp, where the cars are driven onto the truck.</li>
+        <li>Plans the dispatcher changed, and why.</li>
+      </ol>
+    </details>
+  </section>
+
+  <details id="yard-box">
+    <summary>The cars in the yard this morning</summary>
+    <div class="scroll"><table><thead><tr><th>Car</th><th>Kind</th><th>Dealer</th><th>Promised</th><th>Days in yard</th>
+      <th>Note</th></tr></thead><tbody id="yard"></tbody></table></div>
+  </details>
+
+  <footer>
+    <p>The day's plan was worked out beforehand with Google OR-Tools. Each truck is checked live when you press.</p>
+    <p>"Within the limits checked here" means weight on the whole truck and on each axle, the size and weight limit of
+      each place, unloading order and driving hours. It does not say that a load is legal.</p>
+  </footer>
+</main>
+
+<aside id="tour" hidden>
+  <p id="tour-text"></p>
+  <button type="button" id="tour-next">Next</button>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>

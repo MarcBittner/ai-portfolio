@@ -1,0 +1,5 @@
+[
+ {"key": "small", "truck": 4, "car": {"id": "Y-201", "kind": "small car", "dealer": "S1", "promised": "2027-01-04", "days_in_yard": 0, "hold": false}},
+ {"key": "pickup", "truck": 4, "car": {"id": "Y-202", "kind": "electric pickup", "dealer": "S1", "promised": "2027-01-04", "days_in_yard": 0, "hold": false}},
+ {"key": "van", "truck": 4, "car": {"id": "Y-203", "kind": "tall van", "dealer": "S3", "promised": "2027-01-04", "days_in_yard": 0, "hold": false}}
+]
