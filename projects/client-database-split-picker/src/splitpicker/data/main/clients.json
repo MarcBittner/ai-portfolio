@@ -1,0 +1,63 @@
+{
+ "clients": [
+  {
+   "slug": "northfield",
+   "name": "Northfield",
+   "hours_from_utc": -5,
+   "stored_gb": 1700,
+   "memory_gib": 62
+  },
+  {
+   "slug": "lakeside",
+   "name": "Lakeside",
+   "hours_from_utc": -5,
+   "stored_gb": 1300,
+   "memory_gib": 70
+  },
+  {
+   "slug": "redstone",
+   "name": "Redstone",
+   "hours_from_utc": -5,
+   "stored_gb": 620,
+   "memory_gib": 18
+  },
+  {
+   "slug": "bluewater",
+   "name": "Bluewater",
+   "hours_from_utc": -6,
+   "stored_gb": 520,
+   "memory_gib": 17
+  },
+  {
+   "slug": "pinecrest",
+   "name": "Pinecrest",
+   "hours_from_utc": -5,
+   "stored_gb": 480,
+   "memory_gib": 16
+  },
+  {
+   "slug": "greyfield",
+   "name": "Greyfield",
+   "hours_from_utc": -6,
+   "stored_gb": 430,
+   "memory_gib": 15
+  },
+  {
+   "slug": "foxglove",
+   "name": "Foxglove",
+   "hours_from_utc": -7,
+   "stored_gb": 380,
+   "memory_gib": 13
+  },
+  {
+   "slug": "amberly",
+   "name": "Amberly",
+   "hours_from_utc": -8,
+   "stored_gb": 340,
+   "memory_gib": 12
+  }
+ ],
+ "shared_data_gb": 220,
+ "nobody_memory_gib": 4,
+ "nobody_user": "nightly_job"
+}
