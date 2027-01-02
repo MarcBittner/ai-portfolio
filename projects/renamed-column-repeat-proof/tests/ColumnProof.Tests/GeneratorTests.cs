@@ -10,7 +10,7 @@ public class GeneratorTests
         Generator.Maker.WriteAll(one);
         Generator.Maker.WriteAll(two);
         var files = Directory.GetFiles(one, "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(one, f)).ToList();
-        Assert.Equal(129, files.Count);
+        Assert.Equal(131, files.Count);
         foreach (var file in files)
         {
             Assert.Equal(File.ReadAllText(Path.Combine(one, file)), File.ReadAllText(Path.Combine(two, file)));
