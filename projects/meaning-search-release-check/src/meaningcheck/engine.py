@@ -4,6 +4,7 @@ import json
 import math
 from collections import Counter
 from functools import lru_cache
+from operator import mul
 from pathlib import Path
 
 from .keyword import Field
@@ -89,9 +90,7 @@ class Shop:
         if not norm:
             return {}
         return {
-            pid: {w: math.sumprod(v, d) / norm if hasattr(math, "sumprod")
-                  else sum(a * b for a, b in zip(v, d, strict=True)) / norm
-                  for w, v in vecs.items()}
+            pid: {w: sum(map(mul, v, d)) / norm for w, v in vecs.items()}
             for pid, d in self.product_vectors.items()
         }
 

@@ -34,10 +34,12 @@ def run(shop, changes=None):
     today = average(shop, TODAY, marked)
     rows = []
     for c in read("changes.json") if changes is None else changes:
-        result = check.run(shop, c["config"], marked)["result"]
+        checked = check.run(shop, c["config"], marked)
+        result = checked["result"]
         rows.append({
             "n": c["n"], "title": c["title"], "aside": c["aside"], "bad": bad[str(c["n"])],
             "check": "stop" if result == "fall" else result,
+            "worse_searches": [r["query"] for r in checked["rows"] if r["verdict"] == "worse"],
             "average": "release" if average(shop, c["config"], marked) >= today - 1e-9 else "stop",
         })
     groups = {"design": [r for r in rows if not r["aside"]], "aside": [r for r in rows if r["aside"]]}

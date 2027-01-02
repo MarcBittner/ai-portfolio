@@ -63,7 +63,7 @@ a{color:var(--kw);overflow-wrap:anywhere}
 <h1>Would search by meaning spoil any shopper’s search?</h1>
 <p>A made-up grocery shop finds products by the words typed. It wants to also search by meaning (“sore throat” finds honey). This page checks every search before that goes live.</p>
 <div class="io">
-<div><b>WHAT GOES IN</b>445 products, 60 searches with marked answers, today’s ranking and the new one.</div>
+<div><b>WHAT GOES IN</b>445 products, 60 shopper searches with marked answers, today’s order of results and the new one.</div>
 <div><b>WHAT COMES OUT</b>Release or stop, and the search that got worst, with the reason.</div>
 </div>
 <button class="main" id="go">Check the new ranking</button>
@@ -158,7 +158,7 @@ function drawVerdict(d) {
   const head = {release: "Release.", label: "Label first.", stop: "Stop.", fall: "Stop."}[d.result];
   const line = el("p");
   line.append(el("b", head), document.createTextNode(
-    "Average score of the first five: " + range(d.before) + " today, " + range(d.after) + " new (1.00 is perfect)."));
+    "Average score of the first five: " + range(d.before) + " today, " + range(d.after) + " new (1.00 is perfect). A range covers every label the unmarked products could have."));
   const counts = el("p", d.searches + " searches: " + d.worse + " get worse, " + d.better + " get better by more than 0.10, " + d.unknown + " cannot be told yet.");
   box.replaceChildren(line, counts);
   if (d.result === "fall") box.append(el("p", "No single search is clearly worse, but the average may fall."));
@@ -240,7 +240,7 @@ $("how").ontoggle = async () => {
       ["Good changes stopped for nothing", c => c.good_stopped + " of " + c.good],
       ["Asked for labels first", c => c.asked + " of " + (c.bad + c.good) + " (" + c.bad_asked + " of them bad)"]];
     const out = el("div");
-    for (const [key, title] of [["design", "30 changes"], ["aside", "10 kept aside, run once"]]) {
+    for (const [key, title] of [["design", "30 changes"], ["aside", "10 kept aside until the check was done"]]) {
       const t = el("table"), head = el("tr");
       head.append(el("th", title), el("th", "This check"), el("th", "Average only"));
       t.append(head);
@@ -250,7 +250,9 @@ $("how").ontoggle = async () => {
       const wrap = el("div", undefined, "scroll"); wrap.append(t); out.append(wrap);
     }
     const misses = d.rows.filter(r => (r.bad && r.check === "release") || (!r.bad && r.check === "stop"));
-    out.append(el("p", misses.length ? "The misses: " + misses.map(r => "“" + r.title + "” (" + (r.bad ? "bad, let through" : "harmless by the needs, stopped: a score of some search fell by more than 0.10 on the labels, which are partly wrong or missing") + ")").join("; ") + "." : "No misses."));
+    const why = r => r.bad ? "bad, let through" : r.worse_searches.length ? "stopped for “" + r.worse_searches.join("”, “") + "”" : "stopped because the average may fall";
+    out.append(el("p", misses.length ? "The misses: " + misses.map(r => "“" + r.title + "”: " + why(r)).join("; ") + "." : "No misses."));
+    if (misses.some(r => !r.bad)) out.append(el("p", "The truth counts only which products are in the first five. The check also scores their order, on labels that are partly wrong or missing, so it can stop a change the truth calls harmless.", "soft"));
     $("record").replaceChildren(out);
     recordLoaded = true;
   } catch (e) { $("record").textContent = e.message; }
