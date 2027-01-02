@@ -76,7 +76,8 @@ def test_one_requirement_may_not_be_cut_to_stay_under_the_line():
 def test_over_the_line_takes_the_longer_way_for_ranges_only(data):
     assert engine.run(data, "range", 340000, USUAL).signed[0] == 6
     assert engine.run(data, "range", 480000, USUAL).signed[0] == 11
-    assert engine.run(data, "contractor", 340000, USUAL).signed == engine.run(data, "contractor", 120000, USUAL).signed[:1]
+    cheap, dear = (engine.run(data, "contractor", price, USUAL) for price in (120000, 340000))
+    assert dear.signed == cheap.signed[:1]
 
 
 def test_stopgap_holds_a_new_government_trial_until_january(data):
