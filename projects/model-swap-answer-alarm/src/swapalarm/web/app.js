@@ -74,12 +74,15 @@ function counted(count, share) {
     `on ${c.good_days} good days it raised false alarms on ${c.false_alarm_days}.`));
   box.append(el("p", `The usual alert (average score of the last 60 minutes, at least ${plural(count.min_scores, "score")}): ` +
     `noticed ${s.all.noticed}${hours(s.all)}; false alarms on ${s.false_alarm_days} good days.`));
+  box.append(el("p", "Both were promised false alarms on at most 1 good day in 30, which is fewer than 2 of 50. A higher figure above broke that promise on days it had not seen."));
   const sizes = [["small", "Small drops (10 or 15 more wrong in 100)"], ["large", "Large drops (25 or 30 in 100)"]];
   for (const [key, label] of sizes) {
     const a = c[key], b = s[key];
-    const asGood = b.noticed > a.noticed || (b.noticed === a.noticed && b.hours !== null && b.hours <= a.hours);
+    let verdict = "";
+    if (b.noticed >= a.noticed && b.hours !== null && b.hours <= a.hours) verdict = " Here the usual alert is as good or sooner.";
+    else if (b.hours !== null && b.hours < a.hours) verdict = " The usual alert was sooner on the days it noticed, but noticed fewer.";
     box.append(el("p", `${label}, ${a.days} days: this alarm noticed ${a.noticed}${hours(a)}; the usual alert ${b.noticed}${hours(b)}.` +
-      (asGood ? " Here the usual alert is as good or sooner." : "")));
+      verdict));
   }
   box.append(el("p", `Both were set on 100 other made days to the same promise, then run once on these 100 on ${count.date}.`, { class: "small" }));
 }

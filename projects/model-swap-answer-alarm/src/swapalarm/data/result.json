@@ -1,0 +1,165 @@
+{
+ "date": "2027-01-02",
+ "shares": {
+  "1": {
+   "cusum": {
+    "all": {
+     "days": 50,
+     "noticed": 29,
+     "hours": 7.4
+    },
+    "small": {
+     "days": 15,
+     "noticed": 5,
+     "hours": 14.8
+    },
+    "large": {
+     "days": 24,
+     "noticed": 19,
+     "hours": 6.2
+    },
+    "good_days": 50,
+    "false_alarm_days": 0
+   },
+   "simple": {
+    "all": {
+     "days": 50,
+     "noticed": 7,
+     "hours": 11.3
+    },
+    "small": {
+     "days": 15,
+     "noticed": 0,
+     "hours": null
+    },
+    "large": {
+     "days": 24,
+     "noticed": 7,
+     "hours": 11.3
+    },
+    "good_days": 50,
+    "false_alarm_days": 0
+   }
+  },
+  "2": {
+   "cusum": {
+    "all": {
+     "days": 50,
+     "noticed": 43,
+     "hours": 6.9
+    },
+    "small": {
+     "days": 15,
+     "noticed": 10,
+     "hours": 8.8
+    },
+    "large": {
+     "days": 24,
+     "noticed": 24,
+     "hours": 6.3
+    },
+    "good_days": 50,
+    "false_alarm_days": 0
+   },
+   "simple": {
+    "all": {
+     "days": 50,
+     "noticed": 23,
+     "hours": 4.6
+    },
+    "small": {
+     "days": 15,
+     "noticed": 3,
+     "hours": 10.8
+    },
+    "large": {
+     "days": 24,
+     "noticed": 14,
+     "hours": 3.4
+    },
+    "good_days": 50,
+    "false_alarm_days": 5
+   }
+  },
+  "20": {
+   "cusum": {
+    "all": {
+     "days": 50,
+     "noticed": 49,
+     "hours": 0.8
+    },
+    "small": {
+     "days": 15,
+     "noticed": 14,
+     "hours": 0.9
+    },
+    "large": {
+     "days": 24,
+     "noticed": 24,
+     "hours": 0.6
+    },
+    "good_days": 50,
+    "false_alarm_days": 1
+   },
+   "simple": {
+    "all": {
+     "days": 50,
+     "noticed": 48,
+     "hours": 0.9
+    },
+    "small": {
+     "days": 15,
+     "noticed": 14,
+     "hours": 1.3
+    },
+    "large": {
+     "days": 24,
+     "noticed": 23,
+     "hours": 0.7
+    },
+    "good_days": 50,
+    "false_alarm_days": 4
+   }
+  },
+  "5": {
+   "cusum": {
+    "all": {
+     "days": 50,
+     "noticed": 48,
+     "hours": 2.2
+    },
+    "small": {
+     "days": 15,
+     "noticed": 13,
+     "hours": 2.6
+    },
+    "large": {
+     "days": 24,
+     "noticed": 24,
+     "hours": 1.3
+    },
+    "good_days": 50,
+    "false_alarm_days": 5
+   },
+   "simple": {
+    "all": {
+     "days": 50,
+     "noticed": 41,
+     "hours": 3.8
+    },
+    "small": {
+     "days": 15,
+     "noticed": 6,
+     "hours": 7.4
+    },
+    "large": {
+     "days": 24,
+     "noticed": 24,
+     "hours": 3.2
+    },
+    "good_days": 50,
+    "false_alarm_days": 2
+   }
+  }
+ }
+}
