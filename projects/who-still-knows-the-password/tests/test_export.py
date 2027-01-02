@@ -46,6 +46,7 @@ def test_the_two_reads_are_in_the_proof():
 def test_a_removal_without_a_note_cannot_be_exported():
     office = closing.Office()
     office.offboard("p01")
+    office.choose("p01", "L1", "now")
     rows = export.rows(office, "p01")
     next(r for r in rows if r["decision"] == "remove")["note"] = ""
     with pytest.raises(export.Incomplete):

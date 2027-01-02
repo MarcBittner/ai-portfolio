@@ -40,14 +40,11 @@ def test_changed_after_they_left_does_not_count():
     assert verdict("p02", "L4").state == "no"
 
 
-def test_old_password_replaced_before_they_joined_is_not_held_against_them():
+def test_only_the_present_password_is_judged():
     f = files.load()
-    f.roster["p01"]["start_date"] = "2026-01-21"  # the day after the change
-    f.events = [e for e in f.events if e["memberId"] != "p01"]
-    f.roster["p01"]["team_changed"] = "2026-01-22"
-    v = verdict("p01", "L1", f)
-    assert v.changed_at == datetime(2026, 1, 20, 9, 0)  # only the present password is judged
-    f.item("L1")["passwordHistory"] = [{"lastUsedDate": "2026-01-23T09:00:00"}]
+    f.item("L1")["passwordHistory"] = [{"lastUsedDate": "2026-03-13T09:00:00"}]  # the day after Sofia copied it
+    assert verdict("p01", "L1", f).state == "could"  # the old reading no longer says anything
+    f.item("L1")["passwordHistory"] = [{"lastUsedDate": "2026-06-16T09:00:00"}]  # the day after Sofia left the team
     assert verdict("p01", "L1", f).state == "no"
 
 
