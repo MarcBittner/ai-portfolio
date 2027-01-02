@@ -11,10 +11,6 @@ KB = ("Microsoft, KB 5073381", "https://support.microsoft.com/en-us/kb/5073381")
 DETECT = ("Microsoft Learn, detect and remediate RC4",
           "https://learn.microsoft.com/en-us/windows-server/security/kerberos/"
           "detect-remediate-rc4-kerberos")
-BITS = ("Microsoft protocol specification MS-KILE, the bits",
-        "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/"
-        "6cfc7b50-11ed-4b4d-846d-6f08f0812919")
-
 RULES = {
     "old_password": (
         "The password was set before this domain could make the newer keys, so the account has "
@@ -35,7 +31,9 @@ RULES = {
 }
 EXCEPTION_RULE = (
     "The value 0x24 on one account keeps the old encryption for its ticket and allows the newer "
-    "one for the conversation key. It touches no other account.", KB)
+    "one for the conversation key. It touches no other account. The value is the one KB 5073381 "
+    "gives for a single account; its bits are read as the protocol specification MS-KILE "
+    "defines them.", KB)
 SAY = {
     "Go": "We will install the monthly Windows updates on your servers; you should notice nothing.",
     "spot": "We will install the monthly Windows updates on your servers; if a program or device "

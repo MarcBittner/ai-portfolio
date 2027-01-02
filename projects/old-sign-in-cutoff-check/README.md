@@ -31,18 +31,17 @@ is connected; nothing is changed anywhere.
 |---|---|
 | Menu and button | Three choices of what to do before the update, applied to all six clients |
 | Table | For each client: what stops in plain words, the warning, the first step, and Go, Fix first, Not known or Hold |
-| Proof | The four facts, log lines, account line, rule with its source, and PowerShell lines |
-| Scripts | For a client with changes: the change, the way back and the check afterwards |
+| Proof and scripts | Facts, log lines, rule with source, and PowerShell for the change, the way back and the check |
 | Plan | One page to print or copy for the service desk |
-| Show me around, Reset sample data | A four step tour, and back to the first visit |
+| Show me around, Reset sample data | A four step tour, and a fresh start |
 
 ## Why it is built this way
 
 - **Four facts decide one sign-in.** What the account says it can use, what the domain controller assumes when it says nothing, which keys the account has, and what the asking side offers. `etype.py` picks the ticket and the session key separately, with today's rules and with the new ones. "Stops" means it works today and not then.
 - **An empty log is not a clean bill.** Three of the made-up domains have controllers too old to write these warnings. A device that is not Windows keeps its own copy of its key, so the exports cannot tell. The answer is "not known", with the one trial that settles it.
-- **A busy log is not an outage.** Many accounts use the old encryption today only because they said nothing. They move over by themselves. The page shows how many were seen and how few stop.
-- **The answers were written first.** `data/answer_key.csv` was committed before the checker. The checker never opens it. The page shows the three kinds of wrong answer, counted on the first choice.
-- **A second source agrees, within its limits.** A test runs the functions of [Microsoft's encryption type calculator](https://github.com/microsoft/Kerberos-Crypto/blob/main/pages/etype-calc.html) (MIT) over 65,536 combinations, and all agree. The calculator assumes a Windows Server 2025 controller and knows nothing of missing keys. The test reads its bit 0x20 the way the calculator does. It was read before `etype.py` was written, so this is not a blind check.
+- **A busy log is not an outage.** Many accounts use the old encryption only because they said nothing. They move over by themselves.
+- **The answers were written first.** `data/answer_key.csv` was committed before the checker. The checker never opens it. The page counts the wrong answers.
+- **A second source agrees, within its limits.** A test runs the functions of [Microsoft's encryption type calculator](https://github.com/microsoft/Kerberos-Crypto/blob/main/pages/etype-calc.html) (MIT) over 65,536 combinations, and all agree. The calculator assumes a Windows Server 2025 controller and knows nothing of missing keys. It was read before `etype.py` was written, so this is not a blind check.
 
 ![The proof for a client: facts, log lines, rule and PowerShell](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/old-sign-in-cutoff-check/docs/detail.png)
 
@@ -97,7 +96,6 @@ Then open http://localhost:8080.
 - **Privacy:** no sign-in, no upload, no cookie, nothing stored. Each request carries its own choice, so visitors do not affect each other.
 - **Limits:** only RC4 and AES with SHA-1 are modelled. Trusts between domains and accounts outside the exports are not checked.
 - **Data:** 150 accounts and devices. Trial results and device notes are made up.
-- **Tests:** the rule for one sign-in, the written answers, the traps, the choices, the waves, the scripts.
 - **Assumptions:** no domain controller has had an update since April 2026. Windows asking sides offer AES. One client's controllers share one hand-set value.
 - **Scripts:** they run with `-WhatIf` until you delete one line. They were parsed, and never run against a real domain.
 - **Left out:** cloud sign-in rules, people's second factor, a live connection to any domain.

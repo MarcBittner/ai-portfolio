@@ -5,7 +5,7 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
-from .etype import EXCEPTION, NEW, assumed, negotiate
+from .etype import assumed, negotiate
 
 DATA = Path(__file__).resolve().parents[2] / "data"
 CLIENTS = ("harbor", "pinecrest", "oakline", "riverside", "lakeview", "summit")
@@ -202,7 +202,7 @@ def _waves(clients: dict) -> list:
     for client in ready:
         spots = set(client["weak_spots"])
         # A client never goes before one with a smaller risk.
-        start = waves.index(waves[-1]) if waves else 0
+        start = max(len(waves) - 1, 0)
         for wave in waves[start:]:
             if len(wave["clients"]) < PER_NIGHT and not spots & wave["spots"]:
                 break
@@ -247,6 +247,3 @@ def check(choice: int) -> dict:
     if choice not in (1, 2, 3):
         raise ValueError("choice must be 1, 2 or 3")
     return _run(choice)
-
-
-__all__ = ["check", "load", "CLIENTS", "EXCEPTION", "NEW"]
