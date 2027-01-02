@@ -25,7 +25,8 @@ CREATE TABLE inbox (
   state TEXT NOT NULL DEFAULT 'new'
     CHECK (state IN ('new', 'posted', 'entered', 'unchanged', 'repeat', 'older', 'waiting')),
   reason TEXT, detail TEXT, waits_for TEXT, tries INTEGER NOT NULL DEFAULT 0, next_try_at TEXT,
-  sent_again INTEGER NOT NULL DEFAULT 0
+  sent_again INTEGER NOT NULL DEFAULT 0,
+  taken_seq INTEGER NOT NULL DEFAULT 0  -- used by the comparison only
 );
 
 -- The version of each order that the ledger has taken, and what of it is billed.
@@ -61,3 +62,9 @@ CREATE TABLE journal_line (
 );
 
 CREATE TABLE outbox (id INTEGER PRIMARY KEY, inbox_id INTEGER NOT NULL, body TEXT NOT NULL);
+
+-- What the other side says: the sales system's report and the warehouse's count of goods that left.
+CREATE TABLE sales_report (order_id TEXT, location TEXT, billed_cents INTEGER, PRIMARY KEY (order_id, location));
+CREATE TABLE warehouse_count (
+  order_id TEXT, location TEXT, item_id TEXT, units_shipped INTEGER, PRIMARY KEY (order_id, location, item_id)
+);
