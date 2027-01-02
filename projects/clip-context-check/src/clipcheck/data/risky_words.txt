@@ -1,0 +1,54 @@
+# The list-of-risky-words checker this project is compared with. Written before its first run.
+# Taken after the themes of public rules and investor warnings: no promises or guarantees, no
+# predicted returns, no "risk-free", no exaggeration, no pressure to act (see README).
+guarantee
+guaranteed
+guarantees
+risk-free
+risk free
+no risk
+zero risk
+without risk
+absolutely safe
+completely safe
+safe investment
+safe bet
+sure thing
+cannot lose
+can't lose
+never lose
+never lost
+never miss
+never fails
+promise
+promised
+will double
+double your
+triple your
+get rich
+rich quickly
+passive income
+profit
+profits
+returns
+return
+yield
+forty percent
+per year
+every year
+target
+projected
+we expect
+will pay
+pays them out
+money back
+act now
+limited time
+don't miss
+last chance
+always
+never
+every investor
+best
+guaranteed profit
+only goes up
