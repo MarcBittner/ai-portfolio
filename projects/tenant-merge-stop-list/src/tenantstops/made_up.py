@@ -83,6 +83,8 @@ def build() -> Exports:
     x.endpoint("bookings", "psql-bookings", "10.21.4.5")
     x.definitions.append({"name": gid("roledefinition", "Campsite Operator"), "roleName": "Campsite Operator",
                           "roleType": "CustomRole",
+                          "permissions": [{"actions": ["Microsoft.Web/sites/read",
+                                                       "Microsoft.Web/sites/restart/action"]}],
                           "assignableScopes": [f"/subscriptions/{x.accounts['bookings']['subscriptionId']}"]})
     x.resource("payments", "deny-public-storage", "Microsoft.Authorization/policyAssignments",
                "Rule: no public file stores", OMAR)
@@ -117,8 +119,8 @@ def build() -> Exports:
     mi("func-backup", "Storage Blob Data Contributor", "stshared", "stafftools", night)
     mi("app-wiki", "Storage Blob Data Contributor", "stshared", "stafftools", const)
     mi("app-booking", "Contributor", "redis-avail", "bookings", const)
-    mi("app-bookingapi", "PostgreSQL Data Writer", "psql-bookings", "bookings", const)
-    mi("func-mail", "PostgreSQL Data Reader", "psql-bookings", "bookings", const)
+    mi("app-bookingapi", "pg_write_all_data", "psql-bookings", "bookings", const)
+    mi("func-mail", "pg_read_all_data", "psql-bookings", "bookings", const)
     mi("app-pay", "Key Vault Secrets User", "kv-pay", "payments", const)
     mi("func-refund", "Key Vault Secrets User", "kv-pay", "payments", night)
     mi("func-cards", "SQL DB Contributor", "sql-ledger", "payments", const)
@@ -134,13 +136,13 @@ def build() -> Exports:
     app("app-dash", "reports", "dashboard", "stafftools", "Storage Blob Data Reader", "stshared", const)
     app("app-bookingapi", "bookings", "booking-service", "payments", "Key Vault Secrets User", "kv-pay", const)
     app("app-bookingapi", "bookings", "booking-service", "payments", "SQL DB Contributor", "sql-ledger", const)
-    app("func-refund", "payments", "refund-export", "bookings", "PostgreSQL Data Reader", "psql-bookings", night)
-    app("aks-desk", "frontdesk", "check-in", "bookings", "PostgreSQL Data Writer", "psql-bookings", const)
+    app("func-refund", "payments", "refund-export", "bookings", "pg_read_all_data", "psql-bookings", night)
+    app("aks-desk", "frontdesk", "check-in", "bookings", "pg_write_all_data", "psql-bookings", const)
     app("func-gate", "frontdesk", "gate-codes", "payments", "Key Vault Secrets User", "kv-pay", const)
-    app("func-night", "reports", "report-loader", "bookings", "PostgreSQL Data Reader", "psql-bookings", night)
+    app("func-night", "reports", "report-loader", "bookings", "pg_read_all_data", "psql-bookings", night)
     app("func-night", "reports", "report-loader", "payments", "SQL DB Contributor", "sql-ledger", night)
     app("app-dash", "reports", "dashboard", "frontdesk", "Reader", "sql-desk", const)
-    app("func-backup", "stafftools", "backup", "bookings", "PostgreSQL Data Reader", "psql-bookings", night)
+    app("func-backup", "stafftools", "backup", "bookings", "pg_read_all_data", "psql-bookings", night)
     app("func-chat", "stafftools", "chat-helper", "frontdesk", "Reader", "sql-desk", const)
 
     release("campsite/booking-web", "app-booking", "bookings")

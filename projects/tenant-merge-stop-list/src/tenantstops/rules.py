@@ -47,7 +47,7 @@ ROLES = {
     "Key Vault Secrets User": ({"microsoft.keyvault/vaults"}, "open passwords and keys in"),
     "Website Contributor": ({"microsoft.web/sites"}, "release a new version of"),
     "SQL DB Contributor": ({"microsoft.sql/servers"}, "write to"),
-    "PostgreSQL Data Reader": ({"microsoft.dbforpostgresql/flexibleservers"}, "read"),
-    "PostgreSQL Data Writer": ({"microsoft.dbforpostgresql/flexibleservers"}, "read and write"),
+    "pg_read_all_data": ({"microsoft.dbforpostgresql/flexibleservers"}, "read"),
+    "pg_write_all_data": ({"microsoft.dbforpostgresql/flexibleservers"}, "write to"),
     "Azure Kubernetes Service RBAC Writer": ({"microsoft.containerservice/managedclusters"}, "change"),
 }

@@ -129,9 +129,11 @@ def find(ex: dict, account: str, saturday: str = "2027-01-23") -> dict:
     def leave(what: str, why: str) -> None:
         left[what] = why
 
-    for row in ex["roleAssignments"]:
-        role, pid = row["roleDefinitionName"], row["principalId"].lower()
-        targets = {r["id"].lower(): r for r in ix.under(row["scope"], role)}
+    rights = [(r["roleDefinitionName"], r["principalId"], r["scope"]) for r in ex["roleAssignments"]]
+    rights += [(g["memberOf"], g["objectId"], g["serverId"]) for g in ex.get("databaseGrants", [])]
+    for role, principal, scope in rights:
+        pid = principal.lower()
+        targets = {r["id"].lower(): r for r in ix.under(scope, role)}
         here = {k: r for k, r in targets.items() if ix.account_of(r) == account}
         if pid not in ix.principals and pid not in ix.groups and pid not in ix.users:
             for r in targets.values():
@@ -147,7 +149,7 @@ def find(ex: dict, account: str, saturday: str = "2027-01-23") -> dict:
                 continue
             for rid, r in here.items():
                 date_, text = (day + timedelta(2)).isoformat(), f"on {_say(day + timedelta(2))}, at work"
-                stops[(f"group:{name}", rid)] = {
+                stops[(pid, rid)] = {
                     "who": f"group:{name}", "kind": "people", "caller_id": pid, "target": r, "role": role,
                     "people": len(people), "caller_account": "", "service": name, "owner": r["tags"]["owner"],
                     "matters": r["tags"]["matters"], "notice_date": date_, "notice": text}
@@ -198,14 +200,15 @@ def find(ex: dict, account: str, saturday: str = "2027-01-23") -> dict:
             matters = min((named or r["tags"])["matters"], r["tags"]["matters"], key=RANK.get)
             if unlisted:
                 owner = "nobody; it is yours until you name one"
-            stops[(who, rid)] = {
+            stops[(p["appId"].lower(), rid)] = {
                 "who": who, "kind": kind, "caller_id": p["appId"].lower(), "principal_id": pid, "target": r,
-                "role": role, "caller_account": home, "service": service, "owner": owner, "matters": matters,
+                "role": role, "caller_account": home, "service": service,
+                "caller_label": source["name"] if managed else p["displayName"], "service_app": p["displayName"], "owner": owner, "matters": matters,
                 "notice_date": notice_date, "notice": notice, "unlisted": unlisted, "repo": repo, **place}
 
     for rid, r in ix.resources.items():
         if r["type"] == "microsoft.containerservice/managedclusters" and ix.account_of(r) == account:
-            stops[(f"cluster:{r['name']}", rid)] = {
+            stops[(rid, rid)] = {
                 "who": f"cluster:{r['name']}", "kind": "cluster", "caller_id": rid, "target": r, "role": "",
                 "caller_account": account, "service": r["tags"]["service"], "owner": r["tags"]["owner"],
                 "matters": r["tags"]["matters"], "notice_date": day.isoformat(), "notice": "on Saturday night"}
@@ -219,7 +222,7 @@ def find(ex: dict, account: str, saturday: str = "2027-01-23") -> dict:
                 leave(f"A visit from {src} to port {port}", "a scanner's address from outside, turned away")
 
     out = []
-    for (who, rid), s in stops.items():
+    for (_caller, rid), s in stops.items():
         target = s.pop("target")
         s.setdefault("unlisted", False)
         s.update({"opens": target["name"], "target_id": rid, "target_title": target["tags"]["service"],

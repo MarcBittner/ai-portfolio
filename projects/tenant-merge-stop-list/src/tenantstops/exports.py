@@ -12,8 +12,8 @@ GITHUB_IP = "192.0.2.15"
 
 ROLE_NAMES = (
     "Reader", "Contributor", "Owner", "Storage Blob Data Reader", "Storage Blob Data Contributor",
-    "Key Vault Secrets User", "Website Contributor", "SQL DB Contributor", "PostgreSQL Data Reader",
-    "PostgreSQL Data Writer", "Azure Kubernetes Service RBAC Writer", "Campsite Operator",
+    "Key Vault Secrets User", "Website Contributor", "SQL DB Contributor", "pg_read_all_data", "pg_write_all_data",
+    "Azure Kubernetes Service RBAC Writer", "Campsite Operator",
 )
 
 
@@ -44,6 +44,7 @@ class Exports:
         self.flows: list[dict] = []
         self.repos: list[dict] = []
         self.costs: list[dict] = []
+        self.database_grants: list[dict] = []
         self._by_key: dict[str, dict] = {}
         self._ips = 0
 
@@ -130,6 +131,12 @@ class Exports:
               shout: bool = False) -> None:
         row = self.res(target)
         full = row["id"]
+        if role.startswith("pg_"):
+            # Rights inside PostgreSQL are database roles, not Azure role assignments.
+            who = next(p["displayName"] for p in self.principals if p["id"] == principal_id)
+            self.database_grants.append({"serverId": full, "objectId": principal_id, "principalName": who,
+                                         "memberOf": role, "tenantId": row["tenantId"]})
+            return
         where = {"resource": full, "group": full.split("/providers/")[0],
                  "subscription": full.split("/resourceGroups/")[0]}[scope]
         if shout:
@@ -196,5 +203,5 @@ class Exports:
             "roleAssignments": self.assignments, "roleDefinitions": self.definitions,
             "servicePrincipals": self.principals, "applications": apps, "groups": self.groups,
             "users": self.users, "signIns": self.signins, "flowLogs": self.flows, "github": self.repos,
-            "costs": self.costs,
+            "costs": self.costs, "databaseGrants": self.database_grants,
         }
