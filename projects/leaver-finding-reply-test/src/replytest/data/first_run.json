@@ -1,0 +1,2 @@
+{"right": 45, "too_mild": 0, "too_harsh": 0, "cannot_say": 27,
+ "changed": "The builder of the practice records left the contractor list empty when a situation named no contractor, and the tool rightly refused an empty list. One present contractor was added to the builder. The rules and the expected answers were not touched."}
