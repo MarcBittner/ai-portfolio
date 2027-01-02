@@ -5,8 +5,7 @@ WORKDIR /app
 COPY src/ src/
 COPY data/ data/
 COPY web/dist/ web/dist/
-COPY start.sh .
 ENV PYTHONPATH=/app/src PORT=8080
 USER app
 EXPOSE 8080
-CMD ["sh", "/app/start.sh"]
+CMD ["sh", "-c", "exec python -m uvicorn onejob.app:app --app-dir src --host 0.0.0.0 --port ${PORT:-8080}"]
