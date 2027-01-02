@@ -6,19 +6,26 @@ from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from replytest import build  # noqa: E402
-from replytest.records import COLUMNS, PERIOD_FROM, PERIOD_TO, TODAY, next_working_day  # noqa: E402
+from replytest import build
+from replytest.records import COLUMNS, PERIOD_FROM, PERIOD_TO, TODAY, next_working_day
 
 OUT = Path(__file__).resolve().parents[1] / "src" / "replytest" / "data" / "records"
 rng = random.Random(20270104)
 holidays = {date.fromisoformat(d) for d, _ in build.HOLIDAYS}
 
-FIRST = ("Ada Ben Cleo Dario Edda Femi Gita Hale Ines Jonas Kaia Lorenz Mira Nils Oona Pavel Quinn Rhea Samir Tova "
-         "Ugo Vera Wim Xenia Yara Zeno Amaru Bodil Cosmo Delia Emrys Faye Goran Hedda Ilse Juno Kofi Linnea Marek "
-         "Noor Aldo Bria Casper Dunya Eirik Freya").split()
-LAST = ("Abara Brandvold Castellan Dunmore Ekholm Farrow Galindo Hartwig Ivanek Jessup Korvald Lindgren Maro Novak "
-        "Okafor Petrossi Quell Rosvall Sandoval Thackery Ulrich Vantongeren Wexley Yilmaz Zabriskie Ashby Birk "
-        "Corwin Dahl Esposito Fenn Grady Holm Ibsen Jarvela Kimura Lanz Moreau Nyberg Oyelaran Pettit Rowntree Saari").split()
+FIRST = [
+    "Ada", "Ben", "Cleo", "Dario", "Edda", "Femi", "Gita", "Hale", "Ines", "Jonas", "Kaia", "Lorenz", "Mira", "Nils",
+    "Oona", "Pavel", "Quinn", "Rhea", "Samir", "Tova", "Ugo", "Vera", "Wim", "Xenia", "Yara", "Zeno", "Amaru",
+    "Bodil", "Cosmo", "Delia", "Emrys", "Faye", "Goran", "Hedda", "Ilse", "Juno", "Kofi", "Linnea", "Marek", "Noor",
+    "Aldo", "Bria", "Casper", "Dunya", "Eirik", "Freya",
+]
+LAST = [
+    "Abara", "Brandvold", "Castellan", "Dunmore", "Ekholm", "Farrow", "Galindo", "Hartwig", "Ivanek", "Jessup",
+    "Korvald", "Lindgren", "Maro", "Novak", "Okafor", "Petrossi", "Quell", "Rosvall", "Sandoval", "Thackery",
+    "Ulrich", "Vantongeren", "Wexley", "Yilmaz", "Zabriskie", "Ashby", "Birk", "Corwin", "Dahl", "Esposito", "Fenn",
+    "Grady", "Holm", "Ibsen", "Jarvela", "Kimura", "Lanz", "Moreau", "Nyberg", "Oyelaran", "Pettit", "Rowntree",
+    "Saari",
+]
 TEAMS = ["Payout operations", "Partner support", "Finance", "Engineering", "Compliance", "Customer care", "People",
          "Marketing"]
 names = [f"{a} {b}" for a in FIRST for b in LAST]

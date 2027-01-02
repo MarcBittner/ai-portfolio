@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two people left and can still send money</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <section id="first">
+    <p class="date">Audit director's desk. Monday, January 4, 2027.</p>
+    <h1>Two people left and can still send money. How serious is it?</h1>
+    <p class="lead">The payments team has sent a reply. Press the button to test it against the records and see what the audit committee will read.</p>
+    <dl class="io">
+      <dt>Goes in</dt>
+      <dd>One rule (a leaver's access ends by the end of the next working day), the records of July to December 2026, and the reply. A payout is a payment the company sends out.</dd>
+      <dt>Comes out</dt>
+      <dd>One page for the audit committee, the board members who watch over audits, rated High, Medium or Low.</dd>
+    </dl>
+    <fieldset id="replies">
+      <legend>The reply (pick one)</legend>
+      <label><input type="radio" name="reply" value="A" checked> <span>“Neither account was used after the last day.”</span></label>
+      <label><input type="radio" name="reply" value="B"> <span>“No large payout leaves without a manager's approval.”</span></label>
+      <label><input type="radio" name="reply" value="C"> <span>“We closed both accounts this morning.”</span></label>
+    </fieldset>
+    <button id="test" class="primary" type="button">Test this reply</button>
+    <p class="fine">Made-up company, people and records. Nothing is connected to a real system.</p>
+    <p class="fine links"><button id="tour-start" type="button" class="link">Show me in 4 steps</button>
+      <button id="reset" type="button" class="link">Reset sample data</button></p>
+  </section>
+
+  <section id="result" hidden aria-live="polite">
+    <p id="decision" class="decision"></p>
+    <article id="sheet"></article>
+    <div class="actions">
+      <button id="print" type="button">Print the page</button>
+      <a id="paper" class="button" href="/api/paper?reply=A" download>Download the working paper</a>
+    </div>
+  </section>
+
+  <section id="folds">
+    <p id="practice-line" class="fine"></p>
+    <details><summary>The rule and the public text behind it</summary><div id="fold-rule">
+      <p><b>The company's rule:</b> when somebody leaves, all access ends by the end of the next working day. “Next working day” is this made-up company's choice; the public catalog leaves the time to each organization.</p>
+      <ul>
+        <li>NIST SP 800-53, PS-4: “Disable system access within” a time the organization sets.</li>
+        <li>NIST SP 800-53, AC-5: separating duties “helps to reduce the risk of malevolent activity without collusion.” Two accounts of leavers together can undo that.</li>
+        <li>NIST SP 800-53, RA-3: risk is judged by “the likelihood and magnitude of harm”.</li>
+        <li><a href="https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json" rel="noopener">The NIST SP 800-53 catalog</a>.</li>
+      </ul>
+      <p>External auditors of financial statements judge how serious a weakness is by what could happen, not only by what did (<a href="https://pcaobus.org/oversight/standards/auditing-standards/details/AS2201" rel="noopener">PCAOB AS 2201</a>). This internal team borrows that reasoning. The text of that standard was not opened while building this page, so none of it is quoted.</p>
+    </div></details>
+    <details><summary>Large payouts tested, month by month</summary><div id="fold-months"></div></details>
+    <details><summary>How far back each sign-in log reaches</summary><div id="fold-logs"></div></details>
+    <details><summary>The three lists, joined on the worker number</summary><div id="fold-lists"></div></details>
+    <details><summary>The rating table</summary><div id="fold-table"></div></details>
+    <details><summary>Practice cases, the wrong and unanswered ones first</summary><div id="fold-practice"></div></details>
+    <details><summary>Damaged records: what was noticed</summary><div id="fold-damaged"></div></details>
+  </section>
+</main>
+
+<div id="tour" hidden role="dialog" aria-label="Guided steps">
+  <p id="tour-text"></p>
+  <button id="tour-next" type="button" class="primary">Next</button>
+  <button id="tour-close" type="button" class="link">Close</button>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

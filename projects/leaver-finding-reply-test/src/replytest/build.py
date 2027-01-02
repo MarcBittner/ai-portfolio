@@ -26,13 +26,14 @@ def manifest(tables):
     for name in COLUMNS:
         if name in ("exports.csv", "holidays.csv") or name not in tables:
             continue
-        rows.append({"file": name, "drawn_on": str(TODAY if name == "accounts_today.csv" else PERIOD_TO + timedelta(1)),
+        rows.append({"file": name, "drawn_on": str(PERIOD_TO + timedelta(1)),
                      "covers_from": str(LOG_FROM.get(name, PERIOD_FROM)), "covers_to": str(PERIOD_TO),
                      "rows": len(tables[name])})
     # The logs and account lists were drawn this morning, before the test.
+    # Logs are kept for a number of days counted back from the morning of the test, so they are drawn then.
     for row in rows:
-        row["drawn_on"] = str(TODAY)
-        row["covers_to"] = str(TODAY)
+        if row["file"] in LOG_FROM or row["file"] == "accounts_today.csv":
+            row["drawn_on"] = row["covers_to"] = str(TODAY)
     return rows
 
 
@@ -173,7 +174,7 @@ def files(facts):
             c.worker(f"C{i}", f"Contractor {i}", True)
     out = finish(c.t)
     if damage == "old_export":
-        out["exports.csv"] = out["exports.csv"].replace(f"payout_accounts.csv,{TODAY}", "payout_accounts.csv,2026-10-31")
+        out["exports.csv"] = out["exports.csv"].replace(f"payout_accounts.csv,{PERIOD_TO + timedelta(1)}", "payout_accounts.csv,2026-10-31")
     return out
 
 

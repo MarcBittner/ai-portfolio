@@ -19,14 +19,14 @@ REPLIES = {
 }
 CAUSES = {
     "contractor": "Contractors are not on the HR list that starts the closing.",
-    "late": "The last day was entered late, after the daily run had passed it.",
+    "late": "The last day was entered late, so the daily run had already passed it.",
     "unknown": "The records do not say why the closing did not reach this account.",
 }
 OWNERS = {
-    "contractor": ("Head of vendor management", "Put every contractor on the list that starts the closing, "
-                   "and close passwords the payout system holds itself.", {"High": 45, "Medium": 75, "Low": 105}),
-    "late": ("Head of HR operations", "Make the closing run pick up a last day that is entered late, "
-             "and report each late entry.", {"High": 30, "Medium": 60, "Low": 90}),
+    "contractor": ("Head of vendor management", ("Put every contractor on the list that starts the closing, "
+                   "and close passwords the payout system holds itself."), {"High": 45, "Medium": 75, "Low": 105}),
+    "late": ("Head of HR operations", ("Make the closing run pick up a last day that is entered late, "
+             "and report each late entry."), {"High": 30, "Medium": 60, "Low": 90}),
     "unknown": ("Head of IT operations", "Find out why the closing did not reach the account, then fix that step.",
                 {"High": 30, "Medium": 60, "Low": 90}),
 }
@@ -314,8 +314,8 @@ def _cause(person, tables):
     if not ran and person["list"] == "contractors.csv":
         return "contractor", "The closing run has no entry for this worker number."
     if entered and entered > last:
-        return "late", (f"The last day was {short(last)} and was entered on {short(entered)}, "
-                        f"{(entered - last).days} days later. The closing run has no entry.")
+        return "late", (f"{short(last)} was typed in on {short(entered)}, {(entered - last).days} days later. "
+                        "The closing run has no entry.")
     return "unknown", "The closing run has an entry." if ran else "The closing run has no entry."
 
 
@@ -337,6 +337,25 @@ def _closed_today(tables, problems, accounts):
              if (key := (a["system"], a["account"])) in rows and rows[key]["closed_at"]]
     when = f", closed {short(max(times))} at {max(times):%H:%M}" if times else " (closed earlier)"
     return {"state": "true", "text": f"True: closed on today's account list{when}."}
+
+
+def _payouts_after(tables, found):
+    last = {}
+    for account in found:
+        last[account["account"]] = account["person"]["last_day"]
+    return sum(1 for r in tables["payouts.csv"]
+               if r["entered_by"] in last and r["entered_at"].date() > last[r["entered_by"]])
+
+
+def _exposed_days(found):
+    days = set()
+    for account in found:
+        for start, end in account["spans"]:
+            day = start.date()
+            while day <= TODAY and datetime.combine(day, time()) < end:
+                days.add(day)
+                day += timedelta(days=1)
+    return len(days)
 
 
 def run(files, reply):
@@ -405,7 +424,8 @@ def run(files, reply):
         "blocking": blocking, "control": control, "leavers": len(gone),
         "employees": sum(p["list"] == "hr_employees.csv" for p in gone),
         "contractors": sum(p["list"] == "contractors.csv" for p in gone),
-        "lists": join_counts(tables),
+        "lists": join_counts(tables), "payouts_after": _payouts_after(tables, found),
+        "exposed_days": _exposed_days(found),
     }
     result["decision"] = decision(result)
     return result

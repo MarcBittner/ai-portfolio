@@ -132,10 +132,10 @@ def _completeness(files, tables, bad):
             bad(name, f"{label} ends at exactly {found:,} rows, which looks like an export limit.")
         if name != "accounts_today.csv" and (not stated["drawn_on"] or stated["drawn_on"] < PERIOD_TO):
             bad(name, f"{label} was exported before the end of the period.")
-        if name in ("hr_employees.csv", "contractors.csv", "payouts.csv", "account_history.csv", "closing_runs.csv",
-                    "approval_setting.csv"):
-            if not stated["covers_from"] or stated["covers_from"] > PERIOD_FROM:
-                bad(name, f"{label} starts after July 1.")
+        dated = name in ("hr_employees.csv", "contractors.csv", "payouts.csv", "account_history.csv",
+                         "closing_runs.csv", "approval_setting.csv")
+        if dated and (not stated["covers_from"] or stated["covers_from"] > PERIOD_FROM):
+            bad(name, f"{label} starts after July 1.")
     for name in ("signin_company.csv", "signin_payout.csv"):
         stated = manifest.get(name, {}).get("covers_from")
         first = min((row["at"].date() for row in tables[name]), default=None)
