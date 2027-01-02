@@ -14,7 +14,7 @@ fault code, asks the dealer's systems, and names the part to take, or says to ta
 
 **Live demo: [fault-code-part-check-demo.tanglement.dev](https://fault-code-part-check-demo.tanglement.dev)**
 
-The dealer, machines, fault codes, part numbers, pages and stock are made up. Do not use this on a real machine.
+All data is made up. Do not use this on a real machine.
 
 ![One fault, the part to take and the facts behind it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/fault-code-part-check/docs/screenshot.png)
 
@@ -29,12 +29,11 @@ The dealer, machines, fault codes, part numbers, pages and stock are made up. Do
 
 | Part | What it does |
 |---|---|
-| Fault and reader menus | Eight prepared faults and 52 more; the small model, the large one, or both in turn |
-| The one sentence | Written by code from the checked answer. The only model text shown is the quoted page sentence |
-| Facts with sources | What the code means, why the part fits this serial number, where it lies, what was done before |
-| Test line | The 60 faults for this choice of reader, and whether it may be released |
-| What was asked | Each system call with its result and time |
-| How it is decided | The path, search and reading counted apart, six checks, the table of 60 |
+| Two menus and one button | A fault, and who reads the manual pages |
+| The one sentence | Written by code from the checked answer |
+| Facts with sources | Code meaning, fit, place and earlier work |
+| Test line | 60 faults for this choice, and whether it may be released |
+| Two fold-outs | What was asked, and how it is decided |
 
 ## How the AI is kept honest
 
@@ -48,11 +47,11 @@ No wrong part in 60 still allows about 1 wrong in 20 (the rule of three: 3 divid
 
 ![The checks, the two retrieval counts and the table of test faults](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/fault-code-part-check/docs/detail.png)
 
-The replies are recorded. The `claude` command line tool sent the saved prompts to Claude Haiku 5.5 and Claude Opus 5.6, at most ten to one fresh reader, with no tools. A reply is used only when the hash of the prompt built now fits it. Cost is estimated at four characters a token.
+Replies are recorded: the `claude` command line tool sent saved prompts to Claude Haiku 5.5 and Opus 5.6, ten at most per fresh reader, with no tools. A reply is used only when the prompt's hash fits. Cost assumes four characters a token.
 
 ## Why LangGraph here
 
-The path is fixed and known in advance, so it is a graph, not a free agent. LangGraph gives side-by-side calls (`Send`), a time limit and one retry for each system, and a conditional edge for answer, large model or person. Code decides which systems are asked, because the serial number, controller and part numbers already say it.
+The path is known in advance, so it is a graph. LangGraph gives side-by-side calls (`Send`), a time limit and one retry for each system, and a conditional edge for answer, large model or person. Code decides which systems are asked, because the serial number, controller and part numbers already say it.
 
 Microsoft Agent Framework would speak for a firm that runs on Azure and .NET. It was not run here.
 
@@ -66,7 +65,7 @@ These could not be opened while this was built, so nothing is quoted from them: 
 
 ## Architecture
 
-The twelve systems are twelve MCP servers, each with its own tool and input and output schemas. To stay small they run inside the one process, and each call goes through a real MCP client session.
+The twelve systems are twelve MCP servers, each with its own tool and input and output schemas. They run inside one process, each called through a real MCP client session.
 
 ```mermaid
 flowchart TD
@@ -112,8 +111,8 @@ python -m faultpart   # http://localhost:8080
 - **Limits:** the app takes only a fault number from 1 to 60 and one of three readers.
 - **Tests:** the right answers sit in `evalkey/`, which the app never imports. A test reruns all 60 and compares the counts shown.
 - **Size:** about 120 MB of memory in use and about 110 MB of Python packages on `python:3.11-slim`. The image was not built here.
-- **Assumptions:** one dealer, made-up machine types, a history the dealer trusts.
-- **Left out:** chat, photos, work orders and ordering, because the job is one answer before leaving.
-- **Choice not taken:** one agent that picks its own tools. A fixed graph asks the same systems for the same fault every time.
+- **Assumptions:** one dealer whose history can be trusted.
+- **Left out:** chat, photos, work orders, ordering.
+- **Choice not taken:** an agent that picks its own tools.
 - **At ten times the size:** the servers move to their own processes, and search needs an index.
-- **Data and duties:** all data is invented and in the code. A real one would hold service history and customer machines; the law on that was not checked.
+- **Data and duties:** all data is invented. The law on real service history was not checked.
