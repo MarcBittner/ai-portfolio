@@ -1,0 +1,74 @@
+{
+ "chosen": {
+  "halflife": 7,
+  "log": false,
+  "word_weight": 0.5
+ },
+ "tried": [
+  {
+   "settings": {
+    "halflife": 14,
+    "log": true,
+    "word_weight": 1.0
+   },
+   "score": {
+    "3": 6.98,
+    "10": 7.788,
+    "all": 7.894
+   },
+   "mean": 7.554
+  },
+  {
+   "settings": {
+    "halflife": 7,
+    "log": true,
+    "word_weight": 1.0
+   },
+   "score": {
+    "3": 7.444,
+    "10": 8.351,
+    "all": 8.333
+   },
+   "mean": 8.043
+  },
+  {
+   "settings": {
+    "halflife": 28,
+    "log": true,
+    "word_weight": 0.5
+   },
+   "score": {
+    "3": 6.561,
+    "10": 7.293,
+    "all": 7.525
+   },
+   "mean": 7.126
+  },
+  {
+   "settings": {
+    "halflife": null,
+    "log": true,
+    "word_weight": 1.0
+   },
+   "score": {
+    "3": 5.987,
+    "10": 6.634,
+    "all": 6.899
+   },
+   "mean": 6.507
+  },
+  {
+   "settings": {
+    "halflife": 7,
+    "log": false,
+    "word_weight": 0.5
+   },
+   "score": {
+    "3": 7.366,
+    "10": 8.417,
+    "all": 8.424
+   },
+   "mean": 8.069
+  }
+ ]
+}
