@@ -69,8 +69,11 @@ def holds_back(price: int, result: dict) -> tuple[str, str]:
     if waiting > 0:
         return "hours", (
             f"Hours hold this price back: on average {result['studies_waiting']:.1f} sold "
-            f"studies wait for the expert past week 13, worth {money(waiting)}. Buyers who "
-            f"said no at this price would have added {money(lost)}."
+            f"studies wait for the expert past week 13, worth {money(waiting)}. "
+        ) + (
+            f"Buyers who said no at this price would have added {money(lost)}."
+            if said_no
+            else "No buyer said no at this price."
         )
     return "neither", "Neither buyers nor hours hold this price back."
 
@@ -135,7 +138,7 @@ def report(price: int) -> dict:
                 "stage": b.stage,
                 "week": b.week,
                 "in": inside,
-                "reason": f"In: {money(price)} is not above its highest price"
+                "reason": f"In: would pay {money(price)}"
                 if inside
                 else f"Out: said no above {money(b.highest)}",
             }

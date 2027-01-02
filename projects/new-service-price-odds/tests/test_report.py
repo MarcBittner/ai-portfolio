@@ -69,3 +69,7 @@ def test_health_and_page():
     page = client.get("/").text
     assert "What should the new research service charge in its first quarter?" in page
     assert "Made-up buyers, prices and hours. Nothing is sent to anyone." in page
+
+
+def test_no_money_is_claimed_from_buyers_who_said_no_when_none_did():
+    assert report(18_000)["holds"].endswith("No buyer said no at this price.")
