@@ -1,0 +1,311 @@
+{
+ "exportedOn": "2027-01-03",
+ "virtualNetworks": [
+  {
+   "name": "vnet-house",
+   "addressSpace": "10.50.0.0/16",
+   "peerings": [
+    "vnet-vendor"
+   ],
+   "dnsServers": []
+  },
+  {
+   "name": "vnet-vendor",
+   "addressSpace": "10.60.0.0/16",
+   "peerings": [
+    "vnet-house"
+   ],
+   "dnsServers": []
+  }
+ ],
+ "subnets": [
+  {
+   "name": "snet-sales",
+   "virtualNetwork": "vnet-house",
+   "addressPrefix": "10.50.1.0/24",
+   "networkSecurityGroup": "nsg-sales",
+   "routeTable": null
+  },
+  {
+   "name": "snet-foyerapp",
+   "virtualNetwork": "vnet-house",
+   "addressPrefix": "10.50.2.0/24",
+   "networkSecurityGroup": "nsg-foyerapp",
+   "routeTable": null
+  },
+  {
+   "name": "snet-member",
+   "virtualNetwork": "vnet-house",
+   "addressPrefix": "10.50.3.0/24",
+   "networkSecurityGroup": "nsg-member",
+   "routeTable": null
+  },
+  {
+   "name": "snet-foyer",
+   "virtualNetwork": "vnet-house",
+   "addressPrefix": "10.50.4.0/24",
+   "networkSecurityGroup": "nsg-foyer",
+   "routeTable": null
+  },
+  {
+   "name": "snet-finance",
+   "virtualNetwork": "vnet-house",
+   "addressPrefix": "10.50.5.0/24",
+   "networkSecurityGroup": "nsg-finance",
+   "routeTable": null
+  },
+  {
+   "name": "snet-accounts",
+   "virtualNetwork": "vnet-house",
+   "addressPrefix": "10.50.6.0/24",
+   "networkSecurityGroup": "nsg-accounts",
+   "routeTable": null
+  },
+  {
+   "name": "snet-marketing",
+   "virtualNetwork": "vnet-house",
+   "addressPrefix": "10.50.7.0/24",
+   "networkSecurityGroup": "nsg-marketing",
+   "routeTable": null
+  },
+  {
+   "name": "snet-jump",
+   "virtualNetwork": "vnet-house",
+   "addressPrefix": "10.50.8.0/24",
+   "networkSecurityGroup": "nsg-jump",
+   "routeTable": null
+  },
+  {
+   "name": "snet-staff",
+   "virtualNetwork": "vnet-house",
+   "addressPrefix": "10.50.9.0/24",
+   "networkSecurityGroup": "nsg-staff",
+   "routeTable": null
+  },
+  {
+   "name": "snet-watch",
+   "virtualNetwork": "vnet-house",
+   "addressPrefix": "10.50.10.0/24",
+   "networkSecurityGroup": "nsg-watch",
+   "routeTable": null
+  },
+  {
+   "name": "snet-vendor",
+   "virtualNetwork": "vnet-vendor",
+   "addressPrefix": "10.60.1.0/24",
+   "networkSecurityGroup": "nsg-vendor",
+   "routeTable": null
+  }
+ ],
+ "networkInterfaces": [
+  {
+   "system": "finance-share",
+   "privateIPAddress": "10.50.5.4",
+   "networkSecurityGroup": "nsg-nic-finance-share"
+  }
+ ],
+ "routeTables": [],
+ "systems": [
+  {
+   "name": "ticket-api",
+   "label": "Ticket sales service",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-sales/providers/Microsoft.Compute/virtualMachines/ticket-api",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-sales",
+   "subnet": "snet-sales",
+   "privateIPAddress": "10.50.1.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "seat-db",
+   "label": "Seat and order database",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-sales/providers/Microsoft.Compute/virtualMachines/seat-db",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-sales",
+   "subnet": "snet-sales",
+   "privateIPAddress": "10.50.1.5",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "kiosk-manager",
+   "label": "Foyer kiosk manager",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-sales/providers/Microsoft.Compute/virtualMachines/kiosk-manager",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-sales",
+   "subnet": "snet-sales",
+   "privateIPAddress": "10.50.1.6",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "boxoffice-app",
+   "label": "Box office app",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-house/providers/Microsoft.Compute/virtualMachines/boxoffice-app",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-house",
+   "subnet": "snet-foyerapp",
+   "privateIPAddress": "10.50.2.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "member-db",
+   "label": "Friends scheme member database",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-members/providers/Microsoft.Compute/virtualMachines/member-db",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-members",
+   "subnet": "snet-member",
+   "privateIPAddress": "10.50.3.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "boxoffice-pcs",
+   "label": "Box office window computers",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-house/providers/Microsoft.Compute/virtualMachines/boxoffice-pcs",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-house",
+   "subnet": "snet-foyer",
+   "privateIPAddress": "10.50.4.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "usher-tablets",
+   "label": "Ushers' tablets",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-house/providers/Microsoft.Compute/virtualMachines/usher-tablets",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-house",
+   "subnet": "snet-foyer",
+   "privateIPAddress": "10.50.4.5",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "finance-share",
+   "label": "Finance file share",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-office/providers/Microsoft.Compute/virtualMachines/finance-share",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-office",
+   "subnet": "snet-finance",
+   "privateIPAddress": "10.50.5.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "accounts-pcs",
+   "label": "Accounts office computers",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-office/providers/Microsoft.Compute/virtualMachines/accounts-pcs",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-office",
+   "subnet": "snet-accounts",
+   "privateIPAddress": "10.50.6.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "marketing-box",
+   "label": "Mailing list server",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-office/providers/Microsoft.Compute/virtualMachines/marketing-box",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-office",
+   "subnet": "snet-marketing",
+   "privateIPAddress": "10.50.7.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "support-jump",
+   "label": "Vendor support jump server",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-support/providers/Microsoft.Compute/virtualMachines/support-jump",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-support",
+   "subnet": "snet-jump",
+   "privateIPAddress": "10.50.8.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "vendor-desk",
+   "label": "Ticketing vendor's support desktop",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-support/providers/Microsoft.Compute/virtualMachines/vendor-desk",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-support",
+   "subnet": "snet-vendor",
+   "privateIPAddress": "10.60.1.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "rota-server",
+   "label": "Volunteer rota server",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-office/providers/Microsoft.Compute/virtualMachines/rota-server",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-office",
+   "subnet": "snet-staff",
+   "privateIPAddress": "10.50.9.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "health-watch",
+   "label": "Uptime monitor",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-support/providers/Microsoft.Compute/virtualMachines/health-watch",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-support",
+   "subnet": "snet-watch",
+   "privateIPAddress": "10.50.10.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "build-runner",
+   "label": "Website build runner",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-build/providers/Microsoft.Resources/service/build-runner",
+   "type": "Microsoft.Resources/service",
+   "resourceGroup": "rg-build",
+   "subnet": null,
+   "privateIPAddress": null,
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "release-service",
+   "label": "Sales release pipelines",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-build/providers/Microsoft.Resources/service/release-service",
+   "type": "Microsoft.Resources/service",
+   "resourceGroup": "rg-build",
+   "subnet": null,
+   "privateIPAddress": null,
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  }
+ ],
+ "outsideServices": [
+  {
+   "name": "Card processor",
+   "addressPrefix": "203.0.113.0/24"
+  }
+ ],
+ "diagnosticSettings": [],
+ "signInSettings": [],
+ "backupItems": []
+}

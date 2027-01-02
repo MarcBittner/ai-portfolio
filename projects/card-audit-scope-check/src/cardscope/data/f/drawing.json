@@ -1,0 +1,8 @@
+{
+ "title": "Card data systems, as the engineers drew them",
+ "dated": "2026-09-14",
+ "systems": [
+  "ticket-api",
+  "seat-db"
+ ]
+}

@@ -1,0 +1,70 @@
+{
+ "roleDefinitions": [
+  {
+   "roleName": "Owner",
+   "actions": [
+    "*"
+   ]
+  },
+  {
+   "roleName": "Contributor",
+   "actions": [
+    "*"
+   ]
+  },
+  {
+   "roleName": "Network Contributor",
+   "actions": [
+    "Microsoft.Network/*"
+   ]
+  },
+  {
+   "roleName": "Virtual Machine Contributor",
+   "actions": [
+    "Microsoft.Compute/virtualMachines/*"
+   ]
+  },
+  {
+   "roleName": "Reader",
+   "actions": [
+    "*/read"
+   ]
+  },
+  {
+   "roleName": "Monitoring Reader",
+   "actions": [
+    "*/read"
+   ]
+  }
+ ],
+ "roleAssignments": [
+  {
+   "id": "ra-3eb82e3e96b7",
+   "principalId": "sp-release-fares",
+   "principalType": "ServicePrincipal",
+   "roleDefinitionName": "Contributor",
+   "scope": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "createdOn": "2025-03-11",
+   "endDateTime": null
+  },
+  {
+   "id": "ra-7875886293cd",
+   "principalId": "mi-promo-site",
+   "principalType": "ServicePrincipal",
+   "roleDefinitionName": "Contributor",
+   "scope": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "createdOn": "2025-03-11",
+   "endDateTime": "2026-12-30"
+  },
+  {
+   "id": "ra-53b22f279793",
+   "principalId": "mi-ride-telemetry",
+   "principalType": "ServicePrincipal",
+   "roleDefinitionName": "Reader",
+   "scope": "/subscriptions/sub-main",
+   "createdOn": "2025-03-11",
+   "endDateTime": null
+  }
+ ],
+ "groups": []
+}

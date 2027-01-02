@@ -1,0 +1,325 @@
+{
+ "exportedOn": "2027-01-03",
+ "virtualNetworks": [
+  {
+   "name": "vnet-hire",
+   "addressSpace": "10.20.0.0/16",
+   "peerings": [
+    "vnet-depot"
+   ],
+   "dnsServers": []
+  },
+  {
+   "name": "vnet-depot",
+   "addressSpace": "10.30.0.0/16",
+   "peerings": [
+    "vnet-hire"
+   ],
+   "dnsServers": []
+  }
+ ],
+ "subnets": [
+  {
+   "name": "snet-fares",
+   "virtualNetwork": "vnet-hire",
+   "addressPrefix": "10.20.1.0/24",
+   "networkSecurityGroup": "nsg-fares",
+   "routeTable": null
+  },
+  {
+   "name": "snet-counter",
+   "virtualNetwork": "vnet-hire",
+   "addressPrefix": "10.20.2.0/24",
+   "networkSecurityGroup": "nsg-counter",
+   "routeTable": null
+  },
+  {
+   "name": "snet-bookdata",
+   "virtualNetwork": "vnet-hire",
+   "addressPrefix": "10.20.3.0/24",
+   "networkSecurityGroup": "nsg-bookdata",
+   "routeTable": null
+  },
+  {
+   "name": "snet-desk",
+   "virtualNetwork": "vnet-hire",
+   "addressPrefix": "10.20.4.0/24",
+   "networkSecurityGroup": "nsg-desk",
+   "routeTable": null
+  },
+  {
+   "name": "snet-sandbox",
+   "virtualNetwork": "vnet-hire",
+   "addressPrefix": "10.20.5.0/24",
+   "networkSecurityGroup": "nsg-sandbox",
+   "routeTable": null
+  },
+  {
+   "name": "snet-admin",
+   "virtualNetwork": "vnet-hire",
+   "addressPrefix": "10.20.8.0/24",
+   "networkSecurityGroup": "nsg-admin",
+   "routeTable": null
+  },
+  {
+   "name": "snet-telemetry",
+   "virtualNetwork": "vnet-hire",
+   "addressPrefix": "10.20.10.0/24",
+   "networkSecurityGroup": "nsg-telemetry",
+   "routeTable": null
+  },
+  {
+   "name": "snet-map",
+   "virtualNetwork": "vnet-hire",
+   "addressPrefix": "10.20.11.0/24",
+   "networkSecurityGroup": "nsg-map",
+   "routeTable": null
+  },
+  {
+   "name": "snet-web",
+   "virtualNetwork": "vnet-hire",
+   "addressPrefix": "10.20.20.0/24",
+   "networkSecurityGroup": "nsg-web",
+   "routeTable": null
+  },
+  {
+   "name": "snet-opsusers",
+   "virtualNetwork": "vnet-depot",
+   "addressPrefix": "10.30.1.0/24",
+   "networkSecurityGroup": "nsg-opsusers",
+   "routeTable": null
+  },
+  {
+   "name": "snet-workshop",
+   "virtualNetwork": "vnet-depot",
+   "addressPrefix": "10.30.2.0/24",
+   "networkSecurityGroup": "nsg-workshop",
+   "routeTable": null
+  },
+  {
+   "name": "snet-metrics",
+   "virtualNetwork": "vnet-depot",
+   "addressPrefix": "10.30.3.0/24",
+   "networkSecurityGroup": "nsg-metrics",
+   "routeTable": null
+  }
+ ],
+ "networkInterfaces": [],
+ "routeTables": [],
+ "systems": [
+  {
+   "name": "kiosk-gateway",
+   "label": "Dock kiosk card gateway",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-fares/providers/Microsoft.Compute/virtualMachines/kiosk-gateway",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-fares",
+   "subnet": "snet-fares",
+   "privateIPAddress": "10.20.1.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "fare-ledger",
+   "label": "Fare payment ledger",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-fares/providers/Microsoft.Compute/virtualMachines/fare-ledger",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-fares",
+   "subnet": "snet-fares",
+   "privateIPAddress": "10.20.1.5",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "receipt-mailer",
+   "label": "Receipt mailer",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-fares/providers/Microsoft.Compute/virtualMachines/receipt-mailer",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-fares",
+   "subnet": "snet-fares",
+   "privateIPAddress": "10.20.1.6",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "counter-app",
+   "label": "Hire counter app",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-counter/providers/Microsoft.Compute/virtualMachines/counter-app",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-counter",
+   "subnet": "snet-counter",
+   "privateIPAddress": "10.20.2.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "booking-db",
+   "label": "Hire agreement database",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-bookings/providers/Microsoft.Compute/virtualMachines/booking-db",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-bookings",
+   "subnet": "snet-bookdata",
+   "privateIPAddress": "10.20.3.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "counter-pcs",
+   "label": "Hire counter computers",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-counter/providers/Microsoft.Compute/virtualMachines/counter-pcs",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-counter",
+   "subnet": "snet-desk",
+   "privateIPAddress": "10.20.4.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "sandbox-db",
+   "label": "Developers' sandbox database",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-sandbox/providers/Microsoft.Compute/virtualMachines/sandbox-db",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-sandbox",
+   "subnet": "snet-sandbox",
+   "privateIPAddress": "10.20.5.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "dock-map",
+   "label": "Dock availability map",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-public/providers/Microsoft.Compute/virtualMachines/dock-map",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-public",
+   "subnet": "snet-map",
+   "privateIPAddress": "10.20.11.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "ride-telemetry",
+   "label": "Ride telemetry collector",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-fleet/providers/Microsoft.Compute/virtualMachines/ride-telemetry",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-fleet",
+   "subnet": "snet-telemetry",
+   "privateIPAddress": "10.20.10.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": {
+    "principalId": "mi-ride-telemetry"
+   }
+  },
+  {
+   "name": "depot-tool",
+   "label": "Workshop repair tool",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-fleet/providers/Microsoft.Compute/virtualMachines/depot-tool",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-fleet",
+   "subnet": "snet-workshop",
+   "privateIPAddress": "10.30.2.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "bastion",
+   "label": "Shell jump host",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-ops/providers/Microsoft.Compute/virtualMachines/bastion",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-ops",
+   "subnet": "snet-admin",
+   "privateIPAddress": "10.20.8.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "ops-laptops",
+   "label": "Operations laptops",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-ops/providers/Microsoft.Compute/virtualMachines/ops-laptops",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-ops",
+   "subnet": "snet-opsusers",
+   "privateIPAddress": "10.30.1.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "release-pipeline",
+   "label": "Release pipelines",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-ops/providers/Microsoft.Resources/service/release-pipeline",
+   "type": "Microsoft.Resources/service",
+   "resourceGroup": "rg-ops",
+   "subnet": null,
+   "privateIPAddress": null,
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "log-hub",
+   "label": "Log workspace",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-ops/providers/Microsoft.Resources/service/log-hub",
+   "type": "Microsoft.Resources/service",
+   "resourceGroup": "rg-ops",
+   "subnet": null,
+   "privateIPAddress": null,
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "metrics-box",
+   "label": "Metrics server",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-ops/providers/Microsoft.Compute/virtualMachines/metrics-box",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-ops",
+   "subnet": "snet-metrics",
+   "privateIPAddress": "10.30.3.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "promo-site",
+   "label": "Promotions website",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-public/providers/Microsoft.Compute/virtualMachines/promo-site",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-public",
+   "subnet": "snet-web",
+   "privateIPAddress": "10.20.20.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": {
+    "principalId": "mi-promo-site"
+   }
+  }
+ ],
+ "outsideServices": [
+  {
+   "name": "Card processor",
+   "addressPrefix": "203.0.113.0/24"
+  }
+ ],
+ "diagnosticSettings": [
+  {
+   "resource": "kiosk-gateway",
+   "workspace": "log-hub"
+  },
+  {
+   "resource": "fare-ledger",
+   "workspace": "log-hub"
+  }
+ ],
+ "signInSettings": [],
+ "backupItems": []
+}

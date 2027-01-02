@@ -1,0 +1,77 @@
+{
+ "exportedOn": "2027-01-03",
+ "stores": [
+  {
+   "system": "clinic-db",
+   "name": "visit and account notes",
+   "kind": "live",
+   "shownBy": "practice-app"
+  },
+  {
+   "system": "retired-exporter",
+   "name": "statement files left on disk",
+   "kind": "copy",
+   "copyOf": "clinic-db"
+  },
+  {
+   "system": "xray-archive",
+   "name": "image study comments",
+   "kind": "live"
+  },
+  {
+   "system": "pet-portal",
+   "name": "appointment request messages",
+   "kind": "live"
+  }
+ ],
+ "entries": [
+  {
+   "id": "t-001",
+   "store": "clinic-db",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": "reception-pcs",
+   "text": "Owner paying Biscuit's dental by phone: 9999-9997-2972-5371, 02/29"
+  },
+  {
+   "id": "t-002",
+   "store": "clinic-db",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": "reception-pcs",
+   "text": "Insurance excess taken. Visa read over counter 99999975\n54167834"
+  },
+  {
+   "id": "t-003",
+   "store": "clinic-db",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": "reception-pcs",
+   "text": "Microchip 900182000456123, weight 31.4 kg"
+  },
+  {
+   "id": "t-004",
+   "store": "retired-exporter",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": null,
+   "text": "statement;2026-09;balance 212.50;paid by 9999994131673012"
+  },
+  {
+   "id": "t-005",
+   "store": "xray-archive",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": null,
+   "text": "Sensor plate serial 1002388477192038 recalibrated"
+  },
+  {
+   "id": "t-006",
+   "store": "pet-portal",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": null,
+   "text": "I paid last time with the card ending 5371, can you use it again?"
+  }
+ ]
+}

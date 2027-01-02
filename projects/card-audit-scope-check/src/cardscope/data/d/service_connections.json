@@ -1,0 +1,15 @@
+{
+ "serviceConnections": [
+  {
+   "name": "fares-release",
+   "type": "azurerm",
+   "usedBy": "release-pipeline",
+   "servicePrincipalId": "sp-release-fares",
+   "isShared": false,
+   "allPipelines": false,
+   "authorizedPipelines": [
+    "ship-kiosk-gateway"
+   ]
+  }
+ ]
+}

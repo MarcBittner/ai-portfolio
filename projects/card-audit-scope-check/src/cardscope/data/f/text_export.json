@@ -1,0 +1,77 @@
+{
+ "exportedOn": "2027-01-03",
+ "stores": [
+  {
+   "system": "member-db",
+   "name": "member account notes",
+   "kind": "live",
+   "shownBy": "boxoffice-app"
+  },
+  {
+   "system": "finance-share",
+   "name": "renewal spreadsheet saved from the member notes",
+   "kind": "copy",
+   "copyOf": "member-db"
+  },
+  {
+   "system": "marketing-box",
+   "name": "mailing list comments",
+   "kind": "live"
+  },
+  {
+   "system": "rota-server",
+   "name": "shift swap messages",
+   "kind": "live"
+  }
+ ],
+ "entries": [
+  {
+   "id": "t-001",
+   "store": "member-db",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": "boxoffice-pcs",
+   "text": "Renewal by phone, 9999 9941 6832 2939 07/29, send new card pack"
+  },
+  {
+   "id": "t-002",
+   "store": "member-db",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": "boxoffice-pcs",
+   "text": "Two stalls for Friday, paid 9999996783509444"
+  },
+  {
+   "id": "t-003",
+   "store": "member-db",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": "boxoffice-pcs",
+   "text": "Refund went back to card **** **** **** 9444"
+  },
+  {
+   "id": "t-004",
+   "store": "finance-share",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": null,
+   "text": "renewals,Dec,9999-9941-6832-2939,35.00,ok"
+  },
+  {
+   "id": "t-005",
+   "store": "marketing-box",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": null,
+   "text": "Bounce ref 6208841900355276, address no longer valid"
+  },
+  {
+   "id": "t-006",
+   "store": "rota-server",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": null,
+   "text": "Till practice used 5555 5555 5555 4444, I can cover Sunday"
+  }
+ ]
+}

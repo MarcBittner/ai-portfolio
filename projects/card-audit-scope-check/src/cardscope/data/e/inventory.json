@@ -1,0 +1,344 @@
+{
+ "exportedOn": "2027-01-03",
+ "virtualNetworks": [
+  {
+   "name": "vnet-clinic",
+   "addressSpace": "10.40.0.0/16",
+   "peerings": [],
+   "dnsServers": [
+    "10.40.9.4"
+   ]
+  }
+ ],
+ "subnets": [
+  {
+   "name": "snet-payhub",
+   "virtualNetwork": "vnet-clinic",
+   "addressPrefix": "10.40.1.0/24",
+   "networkSecurityGroup": "nsg-payhub",
+   "routeTable": "rt-payhub"
+  },
+  {
+   "name": "snet-billing",
+   "virtualNetwork": "vnet-clinic",
+   "addressPrefix": "10.40.2.0/24",
+   "networkSecurityGroup": "nsg-billing",
+   "routeTable": "rt-billing"
+  },
+  {
+   "name": "snet-records",
+   "virtualNetwork": "vnet-clinic",
+   "addressPrefix": "10.40.3.0/24",
+   "networkSecurityGroup": "nsg-records",
+   "routeTable": null
+  },
+  {
+   "name": "snet-apps",
+   "virtualNetwork": "vnet-clinic",
+   "addressPrefix": "10.40.4.0/24",
+   "networkSecurityGroup": "nsg-apps",
+   "routeTable": null
+  },
+  {
+   "name": "snet-reception",
+   "virtualNetwork": "vnet-clinic",
+   "addressPrefix": "10.40.5.0/24",
+   "networkSecurityGroup": "nsg-reception",
+   "routeTable": null
+  },
+  {
+   "name": "snet-retired",
+   "virtualNetwork": "vnet-clinic",
+   "addressPrefix": "10.40.6.0/24",
+   "networkSecurityGroup": "nsg-retired",
+   "routeTable": null
+  },
+  {
+   "name": "AzureFirewallSubnet",
+   "virtualNetwork": "vnet-clinic",
+   "addressPrefix": "10.40.7.0/26",
+   "networkSecurityGroup": null,
+   "routeTable": null
+  },
+  {
+   "name": "snet-imaging",
+   "virtualNetwork": "vnet-clinic",
+   "addressPrefix": "10.40.8.0/24",
+   "networkSecurityGroup": null,
+   "routeTable": null
+  },
+  {
+   "name": "snet-core",
+   "virtualNetwork": "vnet-clinic",
+   "addressPrefix": "10.40.9.0/24",
+   "networkSecurityGroup": "nsg-core",
+   "routeTable": null
+  },
+  {
+   "name": "snet-web",
+   "virtualNetwork": "vnet-clinic",
+   "addressPrefix": "10.40.10.0/24",
+   "networkSecurityGroup": "nsg-web",
+   "routeTable": null
+  },
+  {
+   "name": "snet-msg",
+   "virtualNetwork": "vnet-clinic",
+   "addressPrefix": "10.40.11.0/24",
+   "networkSecurityGroup": "nsg-msg",
+   "routeTable": null
+  }
+ ],
+ "networkInterfaces": [],
+ "routeTables": [
+  {
+   "name": "rt-payhub",
+   "routes": [
+    {
+     "name": "default",
+     "addressPrefix": "0.0.0.0/0",
+     "nextHopType": "VirtualAppliance",
+     "nextHopIpAddress": "10.40.7.4"
+    }
+   ]
+  },
+  {
+   "name": "rt-billing",
+   "routes": [
+    {
+     "name": "default",
+     "addressPrefix": "0.0.0.0/0",
+     "nextHopType": "VirtualAppliance",
+     "nextHopIpAddress": "10.40.7.4"
+    }
+   ]
+  }
+ ],
+ "systems": [
+  {
+   "name": "terminal-hub",
+   "label": "Card terminal hub",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-takings/providers/Microsoft.Compute/virtualMachines/terminal-hub",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-takings",
+   "subnet": "snet-payhub",
+   "privateIPAddress": "10.40.1.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "old-till",
+   "label": "Former till server",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-takings/providers/Microsoft.Compute/virtualMachines/old-till",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-takings",
+   "subnet": "snet-payhub",
+   "privateIPAddress": "10.40.1.20",
+   "powerState": "deallocated",
+   "powerStateSince": "2026-08-15",
+   "identity": null
+  },
+  {
+   "name": "plan-biller",
+   "label": "Monthly pet plan billing",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-takings/providers/Microsoft.Compute/virtualMachines/plan-biller",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-takings",
+   "subnet": "snet-billing",
+   "privateIPAddress": "10.40.2.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "clinic-db",
+   "label": "Patient and owner records",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-records/providers/Microsoft.Compute/virtualMachines/clinic-db",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-records",
+   "subnet": "snet-records",
+   "privateIPAddress": "10.40.3.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "lab-link",
+   "label": "Lab result receiver",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-records/providers/Microsoft.Compute/virtualMachines/lab-link",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-records",
+   "subnet": "snet-records",
+   "privateIPAddress": "10.40.3.5",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "practice-app",
+   "label": "Practice management app",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-records/providers/Microsoft.Compute/virtualMachines/practice-app",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-records",
+   "subnet": "snet-apps",
+   "privateIPAddress": "10.40.4.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "reception-pcs",
+   "label": "Reception computers",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-frontdesk/providers/Microsoft.Compute/virtualMachines/reception-pcs",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-frontdesk",
+   "subnet": "snet-reception",
+   "privateIPAddress": "10.40.5.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "record-vault",
+   "label": "Records backup vault",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-shared/providers/Microsoft.Resources/service/record-vault",
+   "type": "Microsoft.Resources/service",
+   "resourceGroup": "rg-shared",
+   "subnet": null,
+   "privateIPAddress": null,
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "retired-exporter",
+   "label": "Retired statement exporter",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-attic/providers/Microsoft.Compute/virtualMachines/retired-exporter",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-attic",
+   "subnet": "snet-retired",
+   "privateIPAddress": "10.40.6.4",
+   "powerState": "deallocated",
+   "powerStateSince": "2026-09-30",
+   "identity": null
+  },
+  {
+   "name": "dns-box",
+   "label": "Clinic name server",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-shared/providers/Microsoft.Compute/virtualMachines/dns-box",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-shared",
+   "subnet": "snet-core",
+   "privateIPAddress": "10.40.9.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "edge-fw",
+   "label": "Edge firewall",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-shared/providers/Microsoft.Compute/virtualMachines/edge-fw",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-shared",
+   "subnet": "AzureFirewallSubnet",
+   "privateIPAddress": "10.40.7.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "id-service",
+   "label": "Staff sign-in service",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-shared/providers/Microsoft.Resources/service/id-service",
+   "type": "Microsoft.Resources/service",
+   "resourceGroup": "rg-shared",
+   "subnet": null,
+   "privateIPAddress": null,
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "patch-runner",
+   "label": "Patch runner",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-shared/providers/Microsoft.Resources/service/patch-runner",
+   "type": "Microsoft.Resources/service",
+   "resourceGroup": "rg-shared",
+   "subnet": null,
+   "privateIPAddress": null,
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": {
+    "principalId": "mi-patch-runner"
+   }
+  },
+  {
+   "name": "xray-archive",
+   "label": "X-ray image archive",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-imaging/providers/Microsoft.Compute/virtualMachines/xray-archive",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-imaging",
+   "subnet": "snet-imaging",
+   "privateIPAddress": "10.40.8.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "pet-portal",
+   "label": "Pet owner booking portal",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-portal/providers/Microsoft.Compute/virtualMachines/pet-portal",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-portal",
+   "subnet": "snet-web",
+   "privateIPAddress": "10.40.10.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "reminder-sms",
+   "label": "Vaccination reminder sender",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-msg/providers/Microsoft.Compute/virtualMachines/reminder-sms",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-msg",
+   "subnet": "snet-msg",
+   "privateIPAddress": "10.40.11.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": {
+    "principalId": "mi-reminder-sms"
+   }
+  }
+ ],
+ "outsideServices": [
+  {
+   "name": "Card processor",
+   "addressPrefix": "203.0.113.0/24"
+  },
+  {
+   "name": "Text message service",
+   "addressPrefix": "198.51.100.0/24"
+  }
+ ],
+ "diagnosticSettings": [],
+ "signInSettings": [
+  {
+   "resource": "practice-app",
+   "identityProvider": "id-service"
+  },
+  {
+   "resource": "clinic-db",
+   "identityProvider": "id-service"
+  }
+ ],
+ "backupItems": [
+  {
+   "vault": "record-vault",
+   "protectedItem": "clinic-db",
+   "retentionDays": 30,
+   "lastRecoveryPoint": "2027-01-03"
+  }
+ ]
+}

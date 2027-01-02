@@ -1,0 +1,5159 @@
+{
+ "records": [
+  {
+   "time": "2026-12-04T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "0299DCA720F3",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-bookings",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "adebbdai-eagi-cebg-hcie-dffbbeeccaed",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796368374000,10.20.2.4,10.20.3.4,49390,5432,6,I,E,NX,11,2591,10,4219",
+         "1796371314000,10.20.2.4,10.20.3.4,49330,5432,6,I,E,NX,14,1811,10,3199",
+         "1796410104000,10.20.2.4,10.20.3.4,49420,5432,6,I,E,NX,13,2981,10,4729",
+         "1796413044000,10.20.2.4,10.20.3.4,49360,5432,6,I,E,NX,9,2201,10,3709",
+         "1796415984000,10.20.2.4,10.20.3.4,49300,5432,6,I,E,NX,12,1421,10,2689"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-04T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "026B90A828FB",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-counter",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "fbbeahfe-fdab-dbeb-adba-daceidcedhcd",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796342400000,10.20.4.4,10.20.2.4,49152,443,6,I,C,NX,9,1200,8,2400",
+         "1796381190000,10.20.4.4,10.20.2.4,49242,443,6,I,C,NX,15,2370,8,3930",
+         "1796384130000,10.20.4.4,10.20.2.4,49182,443,6,I,C,NX,11,1590,8,2910",
+         "1796422920000,10.20.4.4,10.20.2.4,49272,443,6,I,C,NX,10,2760,8,4440",
+         "1796425860000,10.20.4.4,10.20.2.4,49212,443,6,I,C,NX,13,1980,8,3420"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-04T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "02A18E9D09B2",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "geibcgfb-chba-aedg-dgge-daacajbedjde",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796345682000,10.20.1.4,10.20.1.5,49626,5432,6,I,C,NX,13,2253,9,3777",
+         "1796348622000,10.20.1.4,10.20.1.5,49566,5432,6,I,C,NX,9,1473,9,2757",
+         "1796387412000,10.20.1.4,10.20.1.5,49656,5432,6,I,C,NX,15,2643,9,4287",
+         "1796390352000,10.20.1.4,10.20.1.5,49596,5432,6,I,C,NX,11,1863,9,3267"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-04T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "025A3F35EE5C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "cfbhdeaj-efcd-jfaa-acje-adafadiacdfb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796358498000,10.20.2.4,10.20.1.4,49478,443,6,I,E,NX,10,2032,12,3488",
+         "1796361438000,10.20.2.4,10.20.1.4,49418,443,6,I,E,NX,13,1252,12,2468",
+         "1796377536000,10.20.1.4,203.0.113.40,49744,443,6,O,E,NX,14,2084,11,3556",
+         "1796380476000,10.20.1.4,203.0.113.40,49684,443,6,O,E,NX,10,1304,11,2536",
+         "1796403168000,10.20.2.4,10.20.1.4,49448,443,6,I,E,NX,15,1642,12,2978",
+         "1796422206000,10.20.1.4,203.0.113.40,49714,443,6,O,E,NX,12,1694,11,3046"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-04T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F8C7B28DE",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "bahjbjff-gfjc-bgah-jjed-gedjddhbjbbg",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796351190000,10.20.20.4,10.30.3.4,50482,443,6,I,C,NX,15,1460,8,2740",
+         "1796364006000,10.20.10.4,10.30.3.4,50334,443,6,I,C,NX,12,1239,11,2451",
+         "1796383044000,10.20.11.4,10.30.3.4,50600,443,6,I,C,NX,9,1291,10,2519",
+         "1796386698000,10.20.1.5,10.30.3.4,50098,443,6,I,C,NX,10,1577,12,2893",
+         "1796405736000,10.20.10.4,10.30.3.4,50364,443,6,I,C,NX,14,1629,11,2961",
+         "1796418552000,10.20.3.4,10.30.3.4,50216,443,6,I,C,NX,11,1408,9,2672"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-05T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F892C3E4C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "jaccdjaf-egdf-cebb-beci-gafehjfdccdb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796467853000,10.30.1.4,10.20.8.4,49815,22,6,I,E,NX,10,1304,11,2536"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-05T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "0299DCA720F3",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-bookings",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "adebbdai-eagi-cebg-hcie-dffbbeeccaed",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796429777000,10.20.2.4,10.20.3.4,49283,5432,6,I,E,NX,9,1200,8,2400",
+         "1796465627000,10.20.2.4,10.20.3.4,49433,5432,6,I,E,NX,12,3150,8,4950",
+         "1796468567000,10.20.2.4,10.20.3.4,49373,5432,6,I,E,NX,15,2370,8,3930",
+         "1796471507000,10.20.2.4,10.20.3.4,49313,5432,6,I,E,NX,11,1590,8,2910",
+         "1796510297000,10.20.2.4,10.20.3.4,49403,5432,6,I,E,NX,10,2760,8,4440",
+         "1796513237000,10.20.2.4,10.20.3.4,49343,5432,6,I,E,NX,13,1980,8,3420"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-05T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "026B90A828FB",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-counter",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "fbbeahfe-fdab-dbeb-adba-daceidcedhcd",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796436713000,10.20.4.4,10.20.2.4,49255,443,6,I,C,NX,14,2539,11,4151",
+         "1796439653000,10.20.4.4,10.20.2.4,49195,443,6,I,C,NX,10,1759,11,3131",
+         "1796478443000,10.20.4.4,10.20.2.4,49285,443,6,I,C,NX,9,2929,11,4661",
+         "1796481383000,10.20.4.4,10.20.2.4,49225,443,6,I,C,NX,12,2149,11,3641",
+         "1796484323000,10.20.4.4,10.20.2.4,49165,443,6,I,C,NX,15,1369,11,2621"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-05T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "02A18E9D09B2",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "geibcgfb-chba-aedg-dgge-daacajbedjde",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796445875000,10.20.1.4,10.20.1.5,49609,5432,6,I,C,NX,10,2032,12,3488",
+         "1796448815000,10.20.1.4,10.20.1.5,49549,5432,6,I,C,NX,13,1252,12,2468",
+         "1796487605000,10.20.1.4,10.20.1.5,49639,5432,6,I,C,NX,12,2422,12,3998",
+         "1796490545000,10.20.1.4,10.20.1.5,49579,5432,6,I,C,NX,15,1642,12,2978"
+        ]
+       },
+       {
+        "rule": "DenyTheRest",
+        "flowTuples": [
+         "1796470421000,10.20.10.4,10.20.1.5,50731,5432,6,I,D,NX,0,0,0,0"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-05T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "025A3F35EE5C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "cfbhdeaj-efcd-jfaa-acje-adafadiacdfb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796433059000,10.20.1.4,203.0.113.40,49757,443,6,O,E,NX,13,2253,9,3777",
+         "1796435999000,10.20.1.4,203.0.113.40,49697,443,6,O,E,NX,9,1473,9,2757",
+         "1796458691000,10.20.2.4,10.20.1.4,49461,443,6,I,E,NX,14,1811,10,3199",
+         "1796477729000,10.20.1.4,203.0.113.40,49727,443,6,O,E,NX,11,1863,9,3267",
+         "1796503361000,10.20.2.4,10.20.1.4,49431,443,6,I,E,NX,12,1421,10,2689"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-05T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F8C7B28DE",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "bahjbjff-gfjc-bgah-jjed-gedjddhbjbbg",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796438567000,10.20.11.4,10.30.3.4,50613,443,6,I,C,NX,15,1460,8,2740",
+         "1796451383000,10.20.20.4,10.30.3.4,50465,443,6,I,C,NX,12,1239,11,2451",
+         "1796461259000,10.20.10.4,10.30.3.4,50377,443,6,I,C,NX,13,1798,9,3182",
+         "1796474075000,10.20.3.4,10.30.3.4,50229,443,6,I,C,NX,10,1577,12,2893",
+         "1796486891000,10.20.1.5,10.30.3.4,50081,443,6,I,C,NX,14,1356,10,2604",
+         "1796505929000,10.20.10.4,10.30.3.4,50347,443,6,I,C,NX,11,1408,9,2672"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-06T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F892C3E4C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "jaccdjaf-egdf-cebb-beci-gafehjfdccdb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796523376000,10.30.1.4,10.20.8.4,49828,22,6,I,E,NX,9,1473,9,2757"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-06T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "0299DCA720F3",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-bookings",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "adebbdai-eagi-cebg-hcie-dffbbeeccaed",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796524090000,10.20.2.4,10.20.3.4,49386,5432,6,I,E,NX,14,2539,11,4151",
+         "1796527030000,10.20.2.4,10.20.3.4,49326,5432,6,I,E,NX,10,1759,11,3131",
+         "1796565820000,10.20.2.4,10.20.3.4,49416,5432,6,I,E,NX,9,2929,11,4661",
+         "1796568760000,10.20.2.4,10.20.3.4,49356,5432,6,I,E,NX,12,2149,11,3641",
+         "1796571700000,10.20.2.4,10.20.3.4,49296,5432,6,I,E,NX,15,1369,11,2621"
+        ]
+       },
+       {
+        "rule": "DenyTheRest",
+        "flowTuples": [
+         "1796557798000,10.20.20.4,10.20.3.4,50862,5432,6,I,D,NX,0,0,0,0"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-06T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "026B90A828FB",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-counter",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "fbbeahfe-fdab-dbeb-adba-daceidcedhcd",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796536906000,10.20.4.4,10.20.2.4,49238,443,6,I,C,NX,11,2318,9,3862",
+         "1796539846000,10.20.4.4,10.20.2.4,49178,443,6,I,C,NX,14,1538,9,2842",
+         "1796578636000,10.20.4.4,10.20.2.4,49268,443,6,I,C,NX,13,2708,9,4372",
+         "1796581576000,10.20.4.4,10.20.2.4,49208,443,6,I,C,NX,9,1928,9,3352"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-06T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "02A18E9D09B2",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "geibcgfb-chba-aedg-dgge-daacajbedjde",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796543128000,10.20.1.4,10.20.1.5,49652,5432,6,I,C,NX,11,2591,10,4219",
+         "1796546068000,10.20.1.4,10.20.1.5,49592,5432,6,I,C,NX,14,1811,10,3199",
+         "1796587798000,10.20.1.4,10.20.1.5,49622,5432,6,I,C,NX,9,2201,10,3709",
+         "1796590738000,10.20.1.4,10.20.1.5,49562,5432,6,I,C,NX,12,1421,10,2689"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-06T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "025A3F35EE5C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "cfbhdeaj-efcd-jfaa-acje-adafadiacdfb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796517154000,10.20.2.4,10.20.1.4,49414,443,6,I,E,NX,9,1200,8,2400",
+         "1796533252000,10.20.1.4,203.0.113.40,49740,443,6,O,E,NX,10,2032,12,3488",
+         "1796536192000,10.20.1.4,203.0.113.40,49680,443,6,O,E,NX,13,1252,12,2468",
+         "1796558884000,10.20.2.4,10.20.1.4,49444,443,6,I,E,NX,11,1590,8,2910",
+         "1796577922000,10.20.1.4,203.0.113.40,49710,443,6,O,E,NX,15,1642,12,2978",
+         "1796600614000,10.20.2.4,10.20.1.4,49474,443,6,I,E,NX,13,1980,8,3420"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-06T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F8C7B28DE",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "bahjbjff-gfjc-bgah-jjed-gedjddhbjbbg",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796538760000,10.20.11.4,10.30.3.4,50596,443,6,I,C,NX,12,1239,11,2451",
+         "1796542414000,10.20.1.5,10.30.3.4,50094,443,6,I,C,NX,13,1525,8,2825",
+         "1796561452000,10.20.10.4,10.30.3.4,50360,443,6,I,C,NX,10,1577,12,2893",
+         "1796574268000,10.20.3.4,10.30.3.4,50212,443,6,I,C,NX,14,1356,10,2604",
+         "1796593306000,10.20.20.4,10.30.3.4,50478,443,6,I,C,NX,11,1408,9,2672"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-07T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F892C3E4C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "jaccdjaf-egdf-cebb-beci-gafehjfdccdb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796623569000,10.30.1.4,10.20.8.4,49811,22,6,I,E,NX,13,1252,12,2468"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-07T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "0299DCA720F3",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-bookings",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "adebbdai-eagi-cebg-hcie-dffbbeeccaed",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796621343000,10.20.2.4,10.20.3.4,49429,5432,6,I,E,NX,15,3098,9,4882",
+         "1796624283000,10.20.2.4,10.20.3.4,49369,5432,6,I,E,NX,11,2318,9,3862",
+         "1796627223000,10.20.2.4,10.20.3.4,49309,5432,6,I,E,NX,14,1538,9,2842",
+         "1796666013000,10.20.2.4,10.20.3.4,49399,5432,6,I,E,NX,13,2708,9,4372",
+         "1796668953000,10.20.2.4,10.20.3.4,49339,5432,6,I,E,NX,9,1928,9,3352"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-07T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "026B90A828FB",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-counter",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "fbbeahfe-fdab-dbeb-adba-daceidcedhcd",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796634159000,10.20.4.4,10.20.2.4,49281,443,6,I,C,NX,12,2877,12,4593",
+         "1796637099000,10.20.4.4,10.20.2.4,49221,443,6,I,C,NX,15,2097,12,3573",
+         "1796640039000,10.20.4.4,10.20.2.4,49161,443,6,I,C,NX,11,1317,12,2553",
+         "1796678829000,10.20.4.4,10.20.2.4,49251,443,6,I,C,NX,10,2487,12,4083",
+         "1796681769000,10.20.4.4,10.20.2.4,49191,443,6,I,C,NX,13,1707,12,3063"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-07T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "02A18E9D09B2",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "geibcgfb-chba-aedg-dgge-daacajbedjde",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796604531000,10.20.1.4,10.20.1.5,49545,5432,6,I,C,NX,9,1200,8,2400",
+         "1796643321000,10.20.1.4,10.20.1.5,49635,5432,6,I,C,NX,15,2370,8,3930",
+         "1796646261000,10.20.1.4,10.20.1.5,49575,5432,6,I,C,NX,11,1590,8,2910",
+         "1796687991000,10.20.1.4,10.20.1.5,49605,5432,6,I,C,NX,13,1980,8,3420"
+        ]
+       },
+       {
+        "rule": "DenyTheRest",
+        "flowTuples": [
+         "1796626137000,10.20.10.4,10.20.1.5,50727,5432,6,I,D,NX,0,0,0,0"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-07T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "025A3F35EE5C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "cfbhdeaj-efcd-jfaa-acje-adafadiacdfb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796614407000,10.20.2.4,10.20.1.4,49457,443,6,I,E,NX,10,1759,11,3131",
+         "1796633445000,10.20.1.4,203.0.113.40,49723,443,6,O,E,NX,14,1811,10,3199",
+         "1796659077000,10.20.2.4,10.20.1.4,49427,443,6,I,E,NX,15,1369,11,2621",
+         "1796675175000,10.20.1.4,203.0.113.40,49753,443,6,O,E,NX,9,2201,10,3709",
+         "1796678115000,10.20.1.4,203.0.113.40,49693,443,6,O,E,NX,12,1421,10,2689"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-07T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F8C7B28DE",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "bahjbjff-gfjc-bgah-jjed-gedjddhbjbbg",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796616975000,10.20.10.4,10.30.3.4,50373,443,6,I,C,NX,9,1746,10,3114",
+         "1796629791000,10.20.3.4,10.30.3.4,50225,443,6,I,C,NX,13,1525,8,2825",
+         "1796642607000,10.20.1.5,10.30.3.4,50077,443,6,I,C,NX,10,1304,11,2536",
+         "1796648829000,10.20.20.4,10.30.3.4,50491,443,6,I,C,NX,10,1577,12,2893",
+         "1796661645000,10.20.10.4,10.30.3.4,50343,443,6,I,C,NX,14,1356,10,2604",
+         "1796680683000,10.20.11.4,10.30.3.4,50609,443,6,I,C,NX,11,1408,9,2672",
+         "1796684337000,10.20.1.5,10.30.3.4,50107,443,6,I,C,NX,12,1694,11,3046"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-08T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F892C3E4C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "jaccdjaf-egdf-cebb-beci-gafehjfdccdb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796765492000,10.30.1.4,10.20.8.4,49824,22,6,I,E,NX,12,1421,10,2689"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-08T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "0299DCA720F3",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-bookings",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "adebbdai-eagi-cebg-hcie-dffbbeeccaed",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796721536000,10.20.2.4,10.20.3.4,49412,5432,6,I,E,NX,12,2877,12,4593",
+         "1796724476000,10.20.2.4,10.20.3.4,49352,5432,6,I,E,NX,15,2097,12,3573",
+         "1796727416000,10.20.2.4,10.20.3.4,49292,5432,6,I,E,NX,11,1317,12,2553",
+         "1796763266000,10.20.2.4,10.20.3.4,49442,5432,6,I,E,NX,14,3267,12,5103",
+         "1796766206000,10.20.2.4,10.20.3.4,49382,5432,6,I,E,NX,10,2487,12,4083",
+         "1796769146000,10.20.2.4,10.20.3.4,49322,5432,6,I,E,NX,13,1707,12,3063"
+        ]
+       },
+       {
+        "rule": "DenyTheRest",
+        "flowTuples": [
+         "1796713514000,10.20.20.4,10.20.3.4,50858,5432,6,I,D,NX,0,0,0,0"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-08T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "026B90A828FB",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-counter",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "fbbeahfe-fdab-dbeb-adba-daceidcedhcd",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796692622000,10.20.4.4,10.20.2.4,49234,443,6,I,C,NX,14,2266,10,3794",
+         "1796695562000,10.20.4.4,10.20.2.4,49174,443,6,I,C,NX,10,1486,10,2774",
+         "1796734352000,10.20.4.4,10.20.2.4,49264,443,6,I,C,NX,9,2656,10,4304",
+         "1796737292000,10.20.4.4,10.20.2.4,49204,443,6,I,C,NX,12,1876,10,3284"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-08T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "02A18E9D09B2",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "geibcgfb-chba-aedg-dgge-daacajbedjde",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796698844000,10.20.1.4,10.20.1.5,49648,5432,6,I,C,NX,14,2539,11,4151",
+         "1796701784000,10.20.1.4,10.20.1.5,49588,5432,6,I,C,NX,10,1759,11,3131",
+         "1796710946000,10.20.8.4,10.20.1.5,49942,22,6,I,E,NX,13,1252,12,2468",
+         "1796743514000,10.20.1.4,10.20.1.5,49618,5432,6,I,C,NX,12,2149,11,3641",
+         "1796746454000,10.20.1.4,10.20.1.5,49558,5432,6,I,C,NX,15,1369,11,2621"
+        ]
+       },
+       {
+        "rule": "DenyTheRest",
+        "flowTuples": [
+         "1796768060000,10.20.10.4,10.20.1.5,50740,5432,6,I,D,NX,0,0,0,0"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-08T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "025A3F35EE5C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "cfbhdeaj-efcd-jfaa-acje-adafadiacdfb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796688968000,10.20.1.4,203.0.113.40,49736,443,6,O,E,NX,13,1980,8,3420",
+         "1796691908000,10.20.1.4,203.0.113.40,49676,443,6,O,E,NX,9,1200,8,2400",
+         "1796714600000,10.20.2.4,10.20.1.4,49440,443,6,I,E,NX,14,1538,9,2842",
+         "1796733638000,10.20.1.4,203.0.113.40,49706,443,6,O,E,NX,11,1590,8,2910",
+         "1796756330000,10.20.2.4,10.20.1.4,49470,443,6,I,E,NX,9,1928,9,3352"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-08T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F8C7B28DE",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "bahjbjff-gfjc-bgah-jjed-gedjddhbjbbg",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796698130000,10.20.1.5,10.30.3.4,50090,443,6,I,C,NX,9,1473,9,2757",
+         "1796717168000,10.20.10.4,10.30.3.4,50356,443,6,I,C,NX,13,1525,8,2825",
+         "1796729984000,10.20.3.4,10.30.3.4,50208,443,6,I,C,NX,10,1304,11,2536",
+         "1796736206000,10.20.11.4,10.30.3.4,50622,443,6,I,C,NX,10,1577,12,2893",
+         "1796749022000,10.20.20.4,10.30.3.4,50474,443,6,I,C,NX,14,1356,10,2604"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-09T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F892C3E4C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "jaccdjaf-egdf-cebb-beci-gafehjfdccdb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796779285000,10.30.1.4,10.20.8.4,49807,22,6,I,E,NX,9,1200,8,2400"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-09T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "0299DCA720F3",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-bookings",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "adebbdai-eagi-cebg-hcie-dffbbeeccaed",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796777059000,10.20.2.4,10.20.3.4,49425,5432,6,I,E,NX,11,3046,10,4814",
+         "1796779999000,10.20.2.4,10.20.3.4,49365,5432,6,I,E,NX,14,2266,10,3794",
+         "1796782939000,10.20.2.4,10.20.3.4,49305,5432,6,I,E,NX,10,1486,10,2774",
+         "1796821729000,10.20.2.4,10.20.3.4,49395,5432,6,I,E,NX,9,2656,10,4304",
+         "1796824669000,10.20.2.4,10.20.3.4,49335,5432,6,I,E,NX,12,1876,10,3284"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-09T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "026B90A828FB",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-counter",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "fbbeahfe-fdab-dbeb-adba-daceidcedhcd",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796789875000,10.20.4.4,10.20.2.4,49277,443,6,I,C,NX,15,2825,8,4525",
+         "1796792815000,10.20.4.4,10.20.2.4,49217,443,6,I,C,NX,11,2045,8,3505",
+         "1796795755000,10.20.4.4,10.20.2.4,49157,443,6,I,C,NX,14,1265,8,2485",
+         "1796834545000,10.20.4.4,10.20.2.4,49247,443,6,I,C,NX,13,2435,8,4015",
+         "1796837485000,10.20.4.4,10.20.2.4,49187,443,6,I,C,NX,9,1655,8,2995"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-09T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "02A18E9D09B2",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "geibcgfb-chba-aedg-dgge-daacajbedjde",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796799037000,10.20.1.4,10.20.1.5,49631,5432,6,I,C,NX,11,2318,9,3862",
+         "1796801977000,10.20.1.4,10.20.1.5,49571,5432,6,I,C,NX,14,1538,9,2842",
+         "1796840767000,10.20.1.4,10.20.1.5,49661,5432,6,I,C,NX,13,2708,9,4372",
+         "1796843707000,10.20.1.4,10.20.1.5,49601,5432,6,I,C,NX,9,1928,9,3352"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-09T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "025A3F35EE5C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "cfbhdeaj-efcd-jfaa-acje-adafadiacdfb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796789161000,10.20.1.4,203.0.113.40,49719,443,6,O,E,NX,10,1759,11,3131",
+         "1796811853000,10.20.2.4,10.20.1.4,49483,443,6,I,E,NX,15,2097,12,3573",
+         "1796814793000,10.20.2.4,10.20.1.4,49423,443,6,I,E,NX,11,1317,12,2553",
+         "1796830891000,10.20.1.4,203.0.113.40,49749,443,6,O,E,NX,12,2149,11,3641",
+         "1796833831000,10.20.1.4,203.0.113.40,49689,443,6,O,E,NX,15,1369,11,2621",
+         "1796856523000,10.20.2.4,10.20.1.4,49453,443,6,I,E,NX,13,1707,12,3063"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-09T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F8C7B28DE",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "bahjbjff-gfjc-bgah-jjed-gedjddhbjbbg",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796785507000,10.20.3.4,10.30.3.4,50221,443,6,I,C,NX,9,1473,9,2757",
+         "1796798323000,10.20.1.5,10.30.3.4,50073,443,6,I,C,NX,13,1252,12,2468",
+         "1796804545000,10.20.20.4,10.30.3.4,50487,443,6,I,C,NX,13,1525,8,2825",
+         "1796817361000,10.20.10.4,10.30.3.4,50339,443,6,I,C,NX,10,1304,11,2536",
+         "1796836399000,10.20.11.4,10.30.3.4,50605,443,6,I,C,NX,14,1356,10,2604",
+         "1796840053000,10.20.1.5,10.30.3.4,50103,443,6,I,C,NX,15,1642,12,2978",
+         "1796859091000,10.20.10.4,10.30.3.4,50369,443,6,I,C,NX,12,1694,11,3046"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-10T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F892C3E4C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "jaccdjaf-egdf-cebb-beci-gafehjfdccdb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796921208000,10.30.1.4,10.20.8.4,49820,22,6,I,E,NX,15,1369,11,2621"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-10T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "0299DCA720F3",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-bookings",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "adebbdai-eagi-cebg-hcie-dffbbeeccaed",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796877252000,10.20.2.4,10.20.3.4,49408,5432,6,I,E,NX,15,2825,8,4525",
+         "1796880192000,10.20.2.4,10.20.3.4,49348,5432,6,I,E,NX,11,2045,8,3505",
+         "1796883132000,10.20.2.4,10.20.3.4,49288,5432,6,I,E,NX,14,1265,8,2485",
+         "1796918982000,10.20.2.4,10.20.3.4,49438,5432,6,I,E,NX,10,3215,8,5035",
+         "1796921922000,10.20.2.4,10.20.3.4,49378,5432,6,I,E,NX,13,2435,8,4015",
+         "1796924862000,10.20.2.4,10.20.3.4,49318,5432,6,I,E,NX,9,1655,8,2995"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-10T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "026B90A828FB",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-counter",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "fbbeahfe-fdab-dbeb-adba-daceidcedhcd",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796890068000,10.20.4.4,10.20.2.4,49260,443,6,I,C,NX,12,2604,11,4236",
+         "1796893008000,10.20.4.4,10.20.2.4,49200,443,6,I,C,NX,15,1824,11,3216",
+         "1796931798000,10.20.4.4,10.20.2.4,49290,443,6,I,C,NX,14,2994,11,4746",
+         "1796934738000,10.20.4.4,10.20.2.4,49230,443,6,I,C,NX,10,2214,11,3726",
+         "1796937678000,10.20.4.4,10.20.2.4,49170,443,6,I,C,NX,13,1434,11,2706"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-10T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "02A18E9D09B2",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "geibcgfb-chba-aedg-dgge-daacajbedjde",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796866662000,10.20.8.4,10.20.1.5,49938,22,6,I,E,NX,9,1200,8,2400",
+         "1796899230000,10.20.1.4,10.20.1.5,49614,5432,6,I,C,NX,15,2097,12,3573",
+         "1796902170000,10.20.1.4,10.20.1.5,49554,5432,6,I,C,NX,11,1317,12,2553",
+         "1796940960000,10.20.1.4,10.20.1.5,49644,5432,6,I,C,NX,10,2487,12,4083",
+         "1796943900000,10.20.1.4,10.20.1.5,49584,5432,6,I,C,NX,13,1707,12,3063"
+        ]
+       },
+       {
+        "rule": "DenyTheRest",
+        "flowTuples": [
+         "1796923776000,10.20.10.4,10.20.1.5,50736,5432,6,I,D,NX,0,0,0,0"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-10T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "025A3F35EE5C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "cfbhdeaj-efcd-jfaa-acje-adafadiacdfb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796870316000,10.20.2.4,10.20.1.4,49436,443,6,I,E,NX,10,1486,10,2774",
+         "1796886414000,10.20.1.4,203.0.113.40,49762,443,6,O,E,NX,11,2318,9,3862",
+         "1796889354000,10.20.1.4,203.0.113.40,49702,443,6,O,E,NX,14,1538,9,2842",
+         "1796912046000,10.20.2.4,10.20.1.4,49466,443,6,I,E,NX,12,1876,10,3284",
+         "1796931084000,10.20.1.4,203.0.113.40,49732,443,6,O,E,NX,9,1928,9,3352"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-10T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F8C7B28DE",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "bahjbjff-gfjc-bgah-jjed-gedjddhbjbbg",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796872884000,10.20.10.4,10.30.3.4,50352,443,6,I,C,NX,9,1473,9,2757",
+         "1796885700000,10.20.3.4,10.30.3.4,50204,443,6,I,C,NX,13,1252,12,2468",
+         "1796891922000,10.20.11.4,10.30.3.4,50618,443,6,I,C,NX,13,1525,8,2825",
+         "1796904738000,10.20.20.4,10.30.3.4,50470,443,6,I,C,NX,10,1304,11,2536",
+         "1796940246000,10.20.1.5,10.30.3.4,50086,443,6,I,C,NX,12,1421,10,2689"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-11T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "0299DCA720F3",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-bookings",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "adebbdai-eagi-cebg-hcie-dffbbeeccaed",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796977445000,10.20.2.4,10.20.3.4,49391,5432,6,I,E,NX,12,2604,11,4236",
+         "1796980385000,10.20.2.4,10.20.3.4,49331,5432,6,I,E,NX,15,1824,11,3216",
+         "1797019175000,10.20.2.4,10.20.3.4,49421,5432,6,I,E,NX,14,2994,11,4746",
+         "1797022115000,10.20.2.4,10.20.3.4,49361,5432,6,I,E,NX,10,2214,11,3726",
+         "1797025055000,10.20.2.4,10.20.3.4,49301,5432,6,I,E,NX,13,1434,11,2706"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-11T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "026B90A828FB",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-counter",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "fbbeahfe-fdab-dbeb-adba-daceidcedhcd",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796948531000,10.20.4.4,10.20.2.4,49213,443,6,I,C,NX,14,1993,9,3437",
+         "1796951471000,10.20.4.4,10.20.2.4,49153,443,6,I,C,NX,10,1213,9,2417",
+         "1796990261000,10.20.4.4,10.20.2.4,49243,443,6,I,C,NX,9,2383,9,3947",
+         "1796993201000,10.20.4.4,10.20.2.4,49183,443,6,I,C,NX,12,1603,9,2927",
+         "1797031991000,10.20.4.4,10.20.2.4,49273,443,6,I,C,NX,11,2773,9,4457"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-11T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "02A18E9D09B2",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "geibcgfb-chba-aedg-dgge-daacajbedjde",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796954753000,10.20.1.4,10.20.1.5,49627,5432,6,I,C,NX,14,2266,10,3794",
+         "1796957693000,10.20.1.4,10.20.1.5,49567,5432,6,I,C,NX,10,1486,10,2774",
+         "1796996483000,10.20.1.4,10.20.1.5,49657,5432,6,I,C,NX,9,2656,10,4304",
+         "1796999423000,10.20.1.4,10.20.1.5,49597,5432,6,I,C,NX,12,1876,10,3284"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-11T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "025A3F35EE5C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "cfbhdeaj-efcd-jfaa-acje-adafadiacdfb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796967569000,10.20.2.4,10.20.1.4,49479,443,6,I,E,NX,11,2045,8,3505",
+         "1796970509000,10.20.2.4,10.20.1.4,49419,443,6,I,E,NX,14,1265,8,2485",
+         "1796986607000,10.20.1.4,203.0.113.40,49745,443,6,O,E,NX,15,2097,12,3573",
+         "1796989547000,10.20.1.4,203.0.113.40,49685,443,6,O,E,NX,11,1317,12,2553",
+         "1797012239000,10.20.2.4,10.20.1.4,49449,443,6,I,E,NX,9,1655,8,2995",
+         "1797031277000,10.20.1.4,203.0.113.40,49715,443,6,O,E,NX,13,1707,12,3063"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-11T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F8C7B28DE",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "bahjbjff-gfjc-bgah-jjed-gedjddhbjbbg",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1796954039000,10.20.1.5,10.30.3.4,50069,443,6,I,C,NX,9,1200,8,2400",
+         "1796960261000,10.20.20.4,10.30.3.4,50483,443,6,I,C,NX,9,1473,9,2757",
+         "1796973077000,10.20.10.4,10.30.3.4,50335,443,6,I,C,NX,13,1252,12,2468",
+         "1796992115000,10.20.11.4,10.30.3.4,50601,443,6,I,C,NX,10,1304,11,2536",
+         "1796995769000,10.20.1.5,10.30.3.4,50099,443,6,I,C,NX,11,1590,8,2910",
+         "1797014807000,10.20.10.4,10.30.3.4,50365,443,6,I,C,NX,15,1642,12,2978",
+         "1797027623000,10.20.3.4,10.30.3.4,50217,443,6,I,C,NX,12,1421,10,2689"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-12T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F892C3E4C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "jaccdjaf-egdf-cebb-beci-gafehjfdccdb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797076924000,10.30.1.4,10.20.8.4,49816,22,6,I,E,NX,11,1317,12,2553"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-12T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "0299DCA720F3",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-bookings",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "adebbdai-eagi-cebg-hcie-dffbbeeccaed",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797035908000,10.20.2.4,10.20.3.4,49344,5432,6,I,E,NX,14,1993,9,3437",
+         "1797038848000,10.20.2.4,10.20.3.4,49284,5432,6,I,E,NX,10,1213,9,2417",
+         "1797074698000,10.20.2.4,10.20.3.4,49434,5432,6,I,E,NX,13,3163,9,4967",
+         "1797077638000,10.20.2.4,10.20.3.4,49374,5432,6,I,E,NX,9,2383,9,3947",
+         "1797080578000,10.20.2.4,10.20.3.4,49314,5432,6,I,E,NX,12,1603,9,2927",
+         "1797119368000,10.20.2.4,10.20.3.4,49404,5432,6,I,E,NX,11,2773,9,4457"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-12T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "026B90A828FB",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-counter",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "fbbeahfe-fdab-dbeb-adba-daceidcedhcd",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797045784000,10.20.4.4,10.20.2.4,49256,443,6,I,C,NX,15,2552,12,4168",
+         "1797048724000,10.20.4.4,10.20.2.4,49196,443,6,I,C,NX,11,1772,12,3148",
+         "1797087514000,10.20.4.4,10.20.2.4,49286,443,6,I,C,NX,10,2942,12,4678",
+         "1797090454000,10.20.4.4,10.20.2.4,49226,443,6,I,C,NX,13,2162,12,3658",
+         "1797093394000,10.20.4.4,10.20.2.4,49166,443,6,I,C,NX,9,1382,12,2638"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-12T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "02A18E9D09B2",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "geibcgfb-chba-aedg-dgge-daacajbedjde",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797054946000,10.20.1.4,10.20.1.5,49610,5432,6,I,C,NX,11,2045,8,3505",
+         "1797057886000,10.20.1.4,10.20.1.5,49550,5432,6,I,C,NX,14,1265,8,2485",
+         "1797096676000,10.20.1.4,10.20.1.5,49640,5432,6,I,C,NX,13,2435,8,4015",
+         "1797099616000,10.20.1.4,10.20.1.5,49580,5432,6,I,C,NX,9,1655,8,2995"
+        ]
+       },
+       {
+        "rule": "DenyTheRest",
+        "flowTuples": [
+         "1797079492000,10.20.10.4,10.20.1.5,50732,5432,6,I,D,NX,0,0,0,0"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-12T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "025A3F35EE5C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "cfbhdeaj-efcd-jfaa-acje-adafadiacdfb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797042130000,10.20.1.4,203.0.113.40,49758,443,6,O,E,NX,14,2266,10,3794",
+         "1797045070000,10.20.1.4,203.0.113.40,49698,443,6,O,E,NX,10,1486,10,2774",
+         "1797067762000,10.20.2.4,10.20.1.4,49462,443,6,I,E,NX,15,1824,11,3216",
+         "1797086800000,10.20.1.4,203.0.113.40,49728,443,6,O,E,NX,12,1876,10,3284",
+         "1797112432000,10.20.2.4,10.20.1.4,49432,443,6,I,E,NX,13,1434,11,2706"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-12T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F8C7B28DE",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "bahjbjff-gfjc-bgah-jjed-gedjddhbjbbg",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797041416000,10.20.3.4,10.30.3.4,50200,443,6,I,C,NX,9,1200,8,2400",
+         "1797047638000,10.20.11.4,10.30.3.4,50614,443,6,I,C,NX,9,1473,9,2757",
+         "1797060454000,10.20.20.4,10.30.3.4,50466,443,6,I,C,NX,13,1252,12,2468",
+         "1797070330000,10.20.10.4,10.30.3.4,50378,443,6,I,C,NX,14,1811,10,3199",
+         "1797095962000,10.20.1.5,10.30.3.4,50082,443,6,I,C,NX,15,1369,11,2621",
+         "1797115000000,10.20.10.4,10.30.3.4,50348,443,6,I,C,NX,12,1421,10,2689"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-13T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F892C3E4C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "jaccdjaf-egdf-cebb-beci-gafehjfdccdb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797132447000,10.30.1.4,10.20.8.4,49829,22,6,I,E,NX,10,1486,10,2774"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-13T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "0299DCA720F3",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-bookings",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "adebbdai-eagi-cebg-hcie-dffbbeeccaed",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797133161000,10.20.2.4,10.20.3.4,49387,5432,6,I,E,NX,15,2552,12,4168",
+         "1797136101000,10.20.2.4,10.20.3.4,49327,5432,6,I,E,NX,11,1772,12,3148",
+         "1797174891000,10.20.2.4,10.20.3.4,49417,5432,6,I,E,NX,10,2942,12,4678",
+         "1797177831000,10.20.2.4,10.20.3.4,49357,5432,6,I,E,NX,13,2162,12,3658",
+         "1797180771000,10.20.2.4,10.20.3.4,49297,5432,6,I,E,NX,9,1382,12,2638"
+        ]
+       },
+       {
+        "rule": "DenyTheRest",
+        "flowTuples": [
+         "1797166869000,10.20.20.4,10.20.3.4,50863,5432,6,I,D,NX,0,0,0,0"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-13T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "026B90A828FB",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-counter",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "fbbeahfe-fdab-dbeb-adba-daceidcedhcd",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797145977000,10.20.4.4,10.20.2.4,49239,443,6,I,C,NX,12,2331,10,3879",
+         "1797148917000,10.20.4.4,10.20.2.4,49179,443,6,I,C,NX,15,1551,10,2859",
+         "1797187707000,10.20.4.4,10.20.2.4,49269,443,6,I,C,NX,14,2721,10,4389",
+         "1797190647000,10.20.4.4,10.20.2.4,49209,443,6,I,C,NX,10,1941,10,3369"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-13T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "02A18E9D09B2",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "geibcgfb-chba-aedg-dgge-daacajbedjde",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797152199000,10.20.1.4,10.20.1.5,49653,5432,6,I,C,NX,12,2604,11,4236",
+         "1797155139000,10.20.1.4,10.20.1.5,49593,5432,6,I,C,NX,15,1824,11,3216",
+         "1797196869000,10.20.1.4,10.20.1.5,49623,5432,6,I,C,NX,10,2214,11,3726",
+         "1797199809000,10.20.1.4,10.20.1.5,49563,5432,6,I,C,NX,13,1434,11,2706"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-13T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "025A3F35EE5C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "cfbhdeaj-efcd-jfaa-acje-adafadiacdfb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797123285000,10.20.2.4,10.20.1.4,49475,443,6,I,E,NX,14,1993,9,3437",
+         "1797126225000,10.20.2.4,10.20.1.4,49415,443,6,I,E,NX,10,1213,9,2417",
+         "1797142323000,10.20.1.4,203.0.113.40,49741,443,6,O,E,NX,11,2045,8,3505",
+         "1797145263000,10.20.1.4,203.0.113.40,49681,443,6,O,E,NX,14,1265,8,2485",
+         "1797167955000,10.20.2.4,10.20.1.4,49445,443,6,I,E,NX,12,1603,9,2927",
+         "1797186993000,10.20.1.4,203.0.113.40,49711,443,6,O,E,NX,9,1655,8,2995"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-13T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F8C7B28DE",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "bahjbjff-gfjc-bgah-jjed-gedjddhbjbbg",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797128793000,10.20.10.4,10.30.3.4,50331,443,6,I,C,NX,9,1200,8,2400",
+         "1797147831000,10.20.11.4,10.30.3.4,50597,443,6,I,C,NX,13,1252,12,2468",
+         "1797151485000,10.20.1.5,10.30.3.4,50095,443,6,I,C,NX,14,1538,9,2842",
+         "1797170523000,10.20.10.4,10.30.3.4,50361,443,6,I,C,NX,11,1590,8,2910",
+         "1797183339000,10.20.3.4,10.30.3.4,50213,443,6,I,C,NX,15,1369,11,2621",
+         "1797202377000,10.20.20.4,10.30.3.4,50479,443,6,I,C,NX,12,1421,10,2689"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-14T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F892C3E4C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "jaccdjaf-egdf-cebb-beci-gafehjfdccdb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797232640000,10.30.1.4,10.20.8.4,49812,22,6,I,E,NX,14,1265,8,2485"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-14T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "0299DCA720F3",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-bookings",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "adebbdai-eagi-cebg-hcie-dffbbeeccaed",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797230414000,10.20.2.4,10.20.3.4,49430,5432,6,I,E,NX,9,3111,10,4899",
+         "1797233354000,10.20.2.4,10.20.3.4,49370,5432,6,I,E,NX,12,2331,10,3879",
+         "1797236294000,10.20.2.4,10.20.3.4,49310,5432,6,I,E,NX,15,1551,10,2859",
+         "1797275084000,10.20.2.4,10.20.3.4,49400,5432,6,I,E,NX,14,2721,10,4389",
+         "1797278024000,10.20.2.4,10.20.3.4,49340,5432,6,I,E,NX,10,1941,10,3369"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-14T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "026B90A828FB",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-counter",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "fbbeahfe-fdab-dbeb-adba-daceidcedhcd",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797243230000,10.20.4.4,10.20.2.4,49282,443,6,I,C,NX,13,2890,8,4610",
+         "1797246170000,10.20.4.4,10.20.2.4,49222,443,6,I,C,NX,9,2110,8,3590",
+         "1797249110000,10.20.4.4,10.20.2.4,49162,443,6,I,C,NX,12,1330,8,2570",
+         "1797287900000,10.20.4.4,10.20.2.4,49252,443,6,I,C,NX,11,2500,8,4100",
+         "1797290840000,10.20.4.4,10.20.2.4,49192,443,6,I,C,NX,14,1720,8,3080"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-14T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "02A18E9D09B2",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "geibcgfb-chba-aedg-dgge-daacajbedjde",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797210662000,10.20.1.4,10.20.1.5,49606,5432,6,I,C,NX,14,1993,9,3437",
+         "1797213602000,10.20.1.4,10.20.1.5,49546,5432,6,I,C,NX,10,1213,9,2417",
+         "1797252392000,10.20.1.4,10.20.1.5,49636,5432,6,I,C,NX,9,2383,9,3947",
+         "1797255332000,10.20.1.4,10.20.1.5,49576,5432,6,I,C,NX,12,1603,9,2927"
+        ]
+       },
+       {
+        "rule": "DenyTheRest",
+        "flowTuples": [
+         "1797235208000,10.20.10.4,10.20.1.5,50728,5432,6,I,D,NX,0,0,0,0"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-14T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "025A3F35EE5C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "cfbhdeaj-efcd-jfaa-acje-adafadiacdfb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797223478000,10.20.2.4,10.20.1.4,49458,443,6,I,E,NX,11,1772,12,3148",
+         "1797242516000,10.20.1.4,203.0.113.40,49724,443,6,O,E,NX,15,1824,11,3216",
+         "1797268148000,10.20.2.4,10.20.1.4,49428,443,6,I,E,NX,9,1382,12,2638",
+         "1797284246000,10.20.1.4,203.0.113.40,49754,443,6,O,E,NX,10,2214,11,3726",
+         "1797287186000,10.20.1.4,203.0.113.40,49694,443,6,O,E,NX,13,1434,11,2706"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-14T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F8C7B28DE",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "bahjbjff-gfjc-bgah-jjed-gedjddhbjbbg",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797207008000,10.20.1.5,10.30.3.4,50108,443,6,I,C,NX,13,1707,12,3063",
+         "1797216170000,10.20.20.4,10.30.3.4,50462,443,6,I,C,NX,9,1200,8,2400",
+         "1797226046000,10.20.10.4,10.30.3.4,50374,443,6,I,C,NX,10,1759,11,3131",
+         "1797238862000,10.20.3.4,10.30.3.4,50226,443,6,I,C,NX,14,1538,9,2842",
+         "1797251678000,10.20.1.5,10.30.3.4,50078,443,6,I,C,NX,11,1317,12,2553",
+         "1797270716000,10.20.10.4,10.30.3.4,50344,443,6,I,C,NX,15,1369,11,2621",
+         "1797289754000,10.20.11.4,10.30.3.4,50610,443,6,I,C,NX,12,1421,10,2689"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-15T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F892C3E4C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "jaccdjaf-egdf-cebb-beci-gafehjfdccdb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797374563000,10.30.1.4,10.20.8.4,49825,22,6,I,E,NX,13,1434,11,2706"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-15T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "0299DCA720F3",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-bookings",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "adebbdai-eagi-cebg-hcie-dffbbeeccaed",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797330607000,10.20.2.4,10.20.3.4,49413,5432,6,I,E,NX,13,2890,8,4610",
+         "1797333547000,10.20.2.4,10.20.3.4,49353,5432,6,I,E,NX,9,2110,8,3590",
+         "1797336487000,10.20.2.4,10.20.3.4,49293,5432,6,I,E,NX,12,1330,8,2570",
+         "1797375277000,10.20.2.4,10.20.3.4,49383,5432,6,I,E,NX,11,2500,8,4100",
+         "1797378217000,10.20.2.4,10.20.3.4,49323,5432,6,I,E,NX,14,1720,8,3080"
+        ]
+       },
+       {
+        "rule": "DenyTheRest",
+        "flowTuples": [
+         "1797322585000,10.20.20.4,10.20.3.4,50859,5432,6,I,D,NX,0,0,0,0"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-15T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "026B90A828FB",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-counter",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "fbbeahfe-fdab-dbeb-adba-daceidcedhcd",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797301693000,10.20.4.4,10.20.2.4,49235,443,6,I,C,NX,15,2279,11,3811",
+         "1797304633000,10.20.4.4,10.20.2.4,49175,443,6,I,C,NX,11,1499,11,2791",
+         "1797343423000,10.20.4.4,10.20.2.4,49265,443,6,I,C,NX,10,2669,11,4321",
+         "1797346363000,10.20.4.4,10.20.2.4,49205,443,6,I,C,NX,13,1889,11,3301"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-15T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "02A18E9D09B2",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "geibcgfb-chba-aedg-dgge-daacajbedjde",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797307915000,10.20.1.4,10.20.1.5,49649,5432,6,I,C,NX,15,2552,12,4168",
+         "1797310855000,10.20.1.4,10.20.1.5,49589,5432,6,I,C,NX,11,1772,12,3148",
+         "1797320017000,10.20.8.4,10.20.1.5,49943,22,6,I,E,NX,14,1265,8,2485",
+         "1797352585000,10.20.1.4,10.20.1.5,49619,5432,6,I,C,NX,13,2162,12,3658",
+         "1797355525000,10.20.1.4,10.20.1.5,49559,5432,6,I,C,NX,9,1382,12,2638"
+        ]
+       },
+       {
+        "rule": "DenyTheRest",
+        "flowTuples": [
+         "1797377131000,10.20.10.4,10.20.1.5,50741,5432,6,I,D,NX,0,0,0,0"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-15T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "025A3F35EE5C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "cfbhdeaj-efcd-jfaa-acje-adafadiacdfb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797298039000,10.20.1.4,203.0.113.40,49737,443,6,O,E,NX,14,1993,9,3437",
+         "1797300979000,10.20.1.4,203.0.113.40,49677,443,6,O,E,NX,10,1213,9,2417",
+         "1797323671000,10.20.2.4,10.20.1.4,49441,443,6,I,E,NX,15,1551,10,2859",
+         "1797342709000,10.20.1.4,203.0.113.40,49707,443,6,O,E,NX,12,1603,9,2927",
+         "1797365401000,10.20.2.4,10.20.1.4,49471,443,6,I,E,NX,10,1941,10,3369"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-15T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F8C7B28DE",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "bahjbjff-gfjc-bgah-jjed-gedjddhbjbbg",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797303547000,10.20.11.4,10.30.3.4,50593,443,6,I,C,NX,9,1200,8,2400",
+         "1797307201000,10.20.1.5,10.30.3.4,50091,443,6,I,C,NX,10,1486,10,2774",
+         "1797326239000,10.20.10.4,10.30.3.4,50357,443,6,I,C,NX,14,1538,9,2842",
+         "1797339055000,10.20.3.4,10.30.3.4,50209,443,6,I,C,NX,11,1317,12,2553",
+         "1797358093000,10.20.20.4,10.30.3.4,50475,443,6,I,C,NX,15,1369,11,2621"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-16T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F892C3E4C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "jaccdjaf-egdf-cebb-beci-gafehjfdccdb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797388356000,10.30.1.4,10.20.8.4,49808,22,6,I,E,NX,10,1213,9,2417"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-16T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "0299DCA720F3",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-bookings",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "adebbdai-eagi-cebg-hcie-dffbbeeccaed",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797386130000,10.20.2.4,10.20.3.4,49426,5432,6,I,E,NX,12,3059,11,4831",
+         "1797389070000,10.20.2.4,10.20.3.4,49366,5432,6,I,E,NX,15,2279,11,3811",
+         "1797392010000,10.20.2.4,10.20.3.4,49306,5432,6,I,E,NX,11,1499,11,2791",
+         "1797430800000,10.20.2.4,10.20.3.4,49396,5432,6,I,E,NX,10,2669,11,4321",
+         "1797433740000,10.20.2.4,10.20.3.4,49336,5432,6,I,E,NX,13,1889,11,3301"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-16T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "026B90A828FB",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-counter",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "fbbeahfe-fdab-dbeb-adba-daceidcedhcd",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797398946000,10.20.4.4,10.20.2.4,49278,443,6,I,C,NX,9,2838,9,4542",
+         "1797401886000,10.20.4.4,10.20.2.4,49218,443,6,I,C,NX,12,2058,9,3522",
+         "1797404826000,10.20.4.4,10.20.2.4,49158,443,6,I,C,NX,15,1278,9,2502",
+         "1797443616000,10.20.4.4,10.20.2.4,49248,443,6,I,C,NX,14,2448,9,4032",
+         "1797446556000,10.20.4.4,10.20.2.4,49188,443,6,I,C,NX,10,1668,9,3012"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-16T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "02A18E9D09B2",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "geibcgfb-chba-aedg-dgge-daacajbedjde",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797408108000,10.20.1.4,10.20.1.5,49632,5432,6,I,C,NX,12,2331,10,3879",
+         "1797411048000,10.20.1.4,10.20.1.5,49572,5432,6,I,C,NX,15,1551,10,2859",
+         "1797449838000,10.20.1.4,10.20.1.5,49662,5432,6,I,C,NX,14,2721,10,4389",
+         "1797452778000,10.20.1.4,10.20.1.5,49602,5432,6,I,C,NX,10,1941,10,3369"
+        ]
+       },
+       {
+        "rule": "DenyTheRest",
+        "flowTuples": [
+         "1797390924000,10.20.10.4,10.20.1.5,50724,5432,6,I,D,NX,0,0,0,0"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-16T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "025A3F35EE5C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "cfbhdeaj-efcd-jfaa-acje-adafadiacdfb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797398232000,10.20.1.4,203.0.113.40,49720,443,6,O,E,NX,11,1772,12,3148",
+         "1797423864000,10.20.2.4,10.20.1.4,49424,443,6,I,E,NX,12,1330,8,2570",
+         "1797439962000,10.20.1.4,203.0.113.40,49750,443,6,O,E,NX,13,2162,12,3658",
+         "1797442902000,10.20.1.4,203.0.113.40,49690,443,6,O,E,NX,9,1382,12,2638",
+         "1797465594000,10.20.2.4,10.20.1.4,49454,443,6,I,E,NX,14,1720,8,3080"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-16T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F8C7B28DE",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "bahjbjff-gfjc-bgah-jjed-gedjddhbjbbg",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797381762000,10.20.10.4,10.30.3.4,50370,443,6,I,C,NX,13,1707,12,3063",
+         "1797394578000,10.20.3.4,10.30.3.4,50222,443,6,I,C,NX,10,1486,10,2774",
+         "1797407394000,10.20.1.5,10.30.3.4,50074,443,6,I,C,NX,14,1265,8,2485",
+         "1797413616000,10.20.20.4,10.30.3.4,50488,443,6,I,C,NX,14,1538,9,2842",
+         "1797426432000,10.20.10.4,10.30.3.4,50340,443,6,I,C,NX,11,1317,12,2553",
+         "1797445470000,10.20.11.4,10.30.3.4,50606,443,6,I,C,NX,15,1369,11,2621",
+         "1797449124000,10.20.1.5,10.30.3.4,50104,443,6,I,C,NX,9,1655,8,2995"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-17T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F892C3E4C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "jaccdjaf-egdf-cebb-beci-gafehjfdccdb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797530279000,10.30.1.4,10.20.8.4,49821,22,6,I,E,NX,9,1382,12,2638"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-17T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "0299DCA720F3",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-bookings",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "adebbdai-eagi-cebg-hcie-dffbbeeccaed",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797486323000,10.20.2.4,10.20.3.4,49409,5432,6,I,E,NX,9,2838,9,4542",
+         "1797489263000,10.20.2.4,10.20.3.4,49349,5432,6,I,E,NX,12,2058,9,3522",
+         "1797492203000,10.20.2.4,10.20.3.4,49289,5432,6,I,E,NX,15,1278,9,2502",
+         "1797528053000,10.20.2.4,10.20.3.4,49439,5432,6,I,E,NX,11,3228,9,5052",
+         "1797530993000,10.20.2.4,10.20.3.4,49379,5432,6,I,E,NX,14,2448,9,4032",
+         "1797533933000,10.20.2.4,10.20.3.4,49319,5432,6,I,E,NX,10,1668,9,3012"
+        ]
+       },
+       {
+        "rule": "DenyTheRest",
+        "flowTuples": [
+         "1797478301000,10.20.20.4,10.20.3.4,50855,5432,6,I,D,NX,0,0,0,0"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-17T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "026B90A828FB",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-counter",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "fbbeahfe-fdab-dbeb-adba-daceidcedhcd",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797499139000,10.20.4.4,10.20.2.4,49261,443,6,I,C,NX,13,2617,12,4253",
+         "1797502079000,10.20.4.4,10.20.2.4,49201,443,6,I,C,NX,9,1837,12,3233",
+         "1797540869000,10.20.4.4,10.20.2.4,49291,443,6,I,C,NX,15,3007,12,4763",
+         "1797543809000,10.20.4.4,10.20.2.4,49231,443,6,I,C,NX,11,2227,12,3743",
+         "1797546749000,10.20.4.4,10.20.2.4,49171,443,6,I,C,NX,14,1447,12,2723"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-17T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "02A18E9D09B2",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "geibcgfb-chba-aedg-dgge-daacajbedjde",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797466571000,10.20.1.4,10.20.1.5,49585,5432,6,I,C,NX,14,1720,8,3080",
+         "1797475733000,10.20.8.4,10.20.1.5,49939,22,6,I,E,NX,10,1213,9,2417",
+         "1797508301000,10.20.1.4,10.20.1.5,49615,5432,6,I,C,NX,9,2110,8,3590",
+         "1797511241000,10.20.1.4,10.20.1.5,49555,5432,6,I,C,NX,12,1330,8,2570",
+         "1797550031000,10.20.1.4,10.20.1.5,49645,5432,6,I,C,NX,11,2500,8,4100"
+        ]
+       },
+       {
+        "rule": "DenyTheRest",
+        "flowTuples": [
+         "1797532847000,10.20.10.4,10.20.1.5,50737,5432,6,I,D,NX,0,0,0,0"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-17T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "025A3F35EE5C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "cfbhdeaj-efcd-jfaa-acje-adafadiacdfb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797479387000,10.20.2.4,10.20.1.4,49437,443,6,I,E,NX,11,1499,11,2791",
+         "1797495485000,10.20.1.4,203.0.113.40,49763,443,6,O,E,NX,12,2331,10,3879",
+         "1797498425000,10.20.1.4,203.0.113.40,49703,443,6,O,E,NX,15,1551,10,2859",
+         "1797521117000,10.20.2.4,10.20.1.4,49467,443,6,I,E,NX,13,1889,11,3301",
+         "1797540155000,10.20.1.4,203.0.113.40,49733,443,6,O,E,NX,10,1941,10,3369"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-17T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F8C7B28DE",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "bahjbjff-gfjc-bgah-jjed-gedjddhbjbbg",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797481955000,10.20.10.4,10.30.3.4,50353,443,6,I,C,NX,10,1486,10,2774",
+         "1797494771000,10.20.3.4,10.30.3.4,50205,443,6,I,C,NX,14,1265,8,2485",
+         "1797500993000,10.20.11.4,10.30.3.4,50619,443,6,I,C,NX,14,1538,9,2842",
+         "1797513809000,10.20.20.4,10.30.3.4,50471,443,6,I,C,NX,11,1317,12,2553",
+         "1797549317000,10.20.1.5,10.30.3.4,50087,443,6,I,C,NX,13,1434,11,2706"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-18T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "0299DCA720F3",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-bookings",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "adebbdai-eagi-cebg-hcie-dffbbeeccaed",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797586516000,10.20.2.4,10.20.3.4,49392,5432,6,I,E,NX,13,2617,12,4253",
+         "1797589456000,10.20.2.4,10.20.3.4,49332,5432,6,I,E,NX,9,1837,12,3233",
+         "1797628246000,10.20.2.4,10.20.3.4,49422,5432,6,I,E,NX,15,3007,12,4763",
+         "1797631186000,10.20.2.4,10.20.3.4,49362,5432,6,I,E,NX,11,2227,12,3743",
+         "1797634126000,10.20.2.4,10.20.3.4,49302,5432,6,I,E,NX,14,1447,12,2723"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-18T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "026B90A828FB",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-counter",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "fbbeahfe-fdab-dbeb-adba-daceidcedhcd",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797554662000,10.20.4.4,10.20.2.4,49274,443,6,I,C,NX,12,2786,10,4474",
+         "1797557602000,10.20.4.4,10.20.2.4,49214,443,6,I,C,NX,15,2006,10,3454",
+         "1797560542000,10.20.4.4,10.20.2.4,49154,443,6,I,C,NX,11,1226,10,2434",
+         "1797599332000,10.20.4.4,10.20.2.4,49244,443,6,I,C,NX,10,2396,10,3964",
+         "1797602272000,10.20.4.4,10.20.2.4,49184,443,6,I,C,NX,13,1616,10,2944"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-18T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "02A18E9D09B2",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "geibcgfb-chba-aedg-dgge-daacajbedjde",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797563824000,10.20.1.4,10.20.1.5,49628,5432,6,I,C,NX,15,2279,11,3811",
+         "1797566764000,10.20.1.4,10.20.1.5,49568,5432,6,I,C,NX,11,1499,11,2791",
+         "1797605554000,10.20.1.4,10.20.1.5,49658,5432,6,I,C,NX,10,2669,11,4321",
+         "1797608494000,10.20.1.4,10.20.1.5,49598,5432,6,I,C,NX,13,1889,11,3301"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-18T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "025A3F35EE5C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "cfbhdeaj-efcd-jfaa-acje-adafadiacdfb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797553948000,10.20.1.4,203.0.113.40,49716,443,6,O,E,NX,14,1720,8,3080",
+         "1797576640000,10.20.2.4,10.20.1.4,49480,443,6,I,E,NX,12,2058,9,3522",
+         "1797579580000,10.20.2.4,10.20.1.4,49420,443,6,I,E,NX,15,1278,9,2502",
+         "1797595678000,10.20.1.4,203.0.113.40,49746,443,6,O,E,NX,9,2110,8,3590",
+         "1797598618000,10.20.1.4,203.0.113.40,49686,443,6,O,E,NX,12,1330,8,2570",
+         "1797621310000,10.20.2.4,10.20.1.4,49450,443,6,I,E,NX,10,1668,9,3012"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-18T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F8C7B28DE",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "bahjbjff-gfjc-bgah-jjed-gedjddhbjbbg",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797563110000,10.20.1.5,10.30.3.4,50070,443,6,I,C,NX,10,1213,9,2417",
+         "1797569332000,10.20.20.4,10.30.3.4,50484,443,6,I,C,NX,10,1486,10,2774",
+         "1797582148000,10.20.10.4,10.30.3.4,50336,443,6,I,C,NX,14,1265,8,2485",
+         "1797601186000,10.20.11.4,10.30.3.4,50602,443,6,I,C,NX,11,1317,12,2553",
+         "1797604840000,10.20.1.5,10.30.3.4,50100,443,6,I,C,NX,12,1603,9,2927",
+         "1797623878000,10.20.10.4,10.30.3.4,50366,443,6,I,C,NX,9,1655,8,2995",
+         "1797636694000,10.20.3.4,10.30.3.4,50218,443,6,I,C,NX,13,1434,11,2706"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-19T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F892C3E4C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "jaccdjaf-egdf-cebb-beci-gafehjfdccdb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797685995000,10.30.1.4,10.20.8.4,49817,22,6,I,E,NX,12,1330,8,2570"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-19T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "0299DCA720F3",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-bookings",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "adebbdai-eagi-cebg-hcie-dffbbeeccaed",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797642039000,10.20.2.4,10.20.3.4,49405,5432,6,I,E,NX,12,2786,10,4474",
+         "1797644979000,10.20.2.4,10.20.3.4,49345,5432,6,I,E,NX,15,2006,10,3454",
+         "1797647919000,10.20.2.4,10.20.3.4,49285,5432,6,I,E,NX,11,1226,10,2434",
+         "1797683769000,10.20.2.4,10.20.3.4,49435,5432,6,I,E,NX,14,3176,10,4984",
+         "1797686709000,10.20.2.4,10.20.3.4,49375,5432,6,I,E,NX,10,2396,10,3964",
+         "1797689649000,10.20.2.4,10.20.3.4,49315,5432,6,I,E,NX,13,1616,10,2944"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-19T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "026B90A828FB",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-counter",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "fbbeahfe-fdab-dbeb-adba-daceidcedhcd",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797654855000,10.20.4.4,10.20.2.4,49257,443,6,I,C,NX,9,2565,8,4185",
+         "1797657795000,10.20.4.4,10.20.2.4,49197,443,6,I,C,NX,12,1785,8,3165",
+         "1797696585000,10.20.4.4,10.20.2.4,49287,443,6,I,C,NX,11,2955,8,4695",
+         "1797699525000,10.20.4.4,10.20.2.4,49227,443,6,I,C,NX,14,2175,8,3675",
+         "1797702465000,10.20.4.4,10.20.2.4,49167,443,6,I,C,NX,10,1395,8,2655"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-19T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "02A18E9D09B2",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "geibcgfb-chba-aedg-dgge-daacajbedjde",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797664017000,10.20.1.4,10.20.1.5,49611,5432,6,I,C,NX,12,2058,9,3522",
+         "1797666957000,10.20.1.4,10.20.1.5,49551,5432,6,I,C,NX,15,1278,9,2502",
+         "1797705747000,10.20.1.4,10.20.1.5,49641,5432,6,I,C,NX,14,2448,9,4032",
+         "1797708687000,10.20.1.4,10.20.1.5,49581,5432,6,I,C,NX,10,1668,9,3012"
+        ]
+       },
+       {
+        "rule": "DenyTheRest",
+        "flowTuples": [
+         "1797688563000,10.20.10.4,10.20.1.5,50733,5432,6,I,D,NX,0,0,0,0"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-19T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "025A3F35EE5C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "cfbhdeaj-efcd-jfaa-acje-adafadiacdfb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797651201000,10.20.1.4,203.0.113.40,49759,443,6,O,E,NX,15,2279,11,3811",
+         "1797654141000,10.20.1.4,203.0.113.40,49699,443,6,O,E,NX,11,1499,11,2791",
+         "1797676833000,10.20.2.4,10.20.1.4,49463,443,6,I,E,NX,9,1837,12,3233",
+         "1797695871000,10.20.1.4,203.0.113.40,49729,443,6,O,E,NX,13,1889,11,3301",
+         "1797721503000,10.20.2.4,10.20.1.4,49433,443,6,I,E,NX,14,1447,12,2723"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-19T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F8C7B28DE",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "bahjbjff-gfjc-bgah-jjed-gedjddhbjbbg",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797650487000,10.20.3.4,10.30.3.4,50201,443,6,I,C,NX,10,1213,9,2417",
+         "1797656709000,10.20.11.4,10.30.3.4,50615,443,6,I,C,NX,10,1486,10,2774",
+         "1797669525000,10.20.20.4,10.30.3.4,50467,443,6,I,C,NX,14,1265,8,2485",
+         "1797679401000,10.20.10.4,10.30.3.4,50379,443,6,I,C,NX,15,1824,11,3216",
+         "1797705033000,10.20.1.5,10.30.3.4,50083,443,6,I,C,NX,9,1382,12,2638",
+         "1797724071000,10.20.10.4,10.30.3.4,50349,443,6,I,C,NX,13,1434,11,2706"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-20T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F892C3E4C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "jaccdjaf-egdf-cebb-beci-gafehjfdccdb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797741518000,10.30.1.4,10.20.8.4,49830,22,6,I,E,NX,11,1499,11,2791"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-20T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "0299DCA720F3",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-bookings",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "adebbdai-eagi-cebg-hcie-dffbbeeccaed",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797742232000,10.20.2.4,10.20.3.4,49388,5432,6,I,E,NX,9,2565,8,4185",
+         "1797745172000,10.20.2.4,10.20.3.4,49328,5432,6,I,E,NX,12,1785,8,3165",
+         "1797783962000,10.20.2.4,10.20.3.4,49418,5432,6,I,E,NX,11,2955,8,4695",
+         "1797786902000,10.20.2.4,10.20.3.4,49358,5432,6,I,E,NX,14,2175,8,3675",
+         "1797789842000,10.20.2.4,10.20.3.4,49298,5432,6,I,E,NX,10,1395,8,2655"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-20T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "026B90A828FB",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-counter",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "fbbeahfe-fdab-dbeb-adba-daceidcedhcd",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797755048000,10.20.4.4,10.20.2.4,49240,443,6,I,C,NX,13,2344,11,3896",
+         "1797757988000,10.20.4.4,10.20.2.4,49180,443,6,I,C,NX,9,1564,11,2876",
+         "1797796778000,10.20.4.4,10.20.2.4,49270,443,6,I,C,NX,15,2734,11,4406",
+         "1797799718000,10.20.4.4,10.20.2.4,49210,443,6,I,C,NX,11,1954,11,3386"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-20T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "02A18E9D09B2",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "geibcgfb-chba-aedg-dgge-daacajbedjde",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797761270000,10.20.1.4,10.20.1.5,49654,5432,6,I,C,NX,13,2617,12,4253",
+         "1797764210000,10.20.1.4,10.20.1.5,49594,5432,6,I,C,NX,9,1837,12,3233",
+         "1797805940000,10.20.1.4,10.20.1.5,49624,5432,6,I,C,NX,11,2227,12,3743",
+         "1797808880000,10.20.1.4,10.20.1.5,49564,5432,6,I,C,NX,14,1447,12,2723"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-20T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "025A3F35EE5C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "cfbhdeaj-efcd-jfaa-acje-adafadiacdfb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797732356000,10.20.2.4,10.20.1.4,49476,443,6,I,E,NX,15,2006,10,3454",
+         "1797735296000,10.20.2.4,10.20.1.4,49416,443,6,I,E,NX,11,1226,10,2434",
+         "1797751394000,10.20.1.4,203.0.113.40,49742,443,6,O,E,NX,12,2058,9,3522",
+         "1797754334000,10.20.1.4,203.0.113.40,49682,443,6,O,E,NX,15,1278,9,2502",
+         "1797777026000,10.20.2.4,10.20.1.4,49446,443,6,I,E,NX,13,1616,10,2944",
+         "1797796064000,10.20.1.4,203.0.113.40,49712,443,6,O,E,NX,10,1668,9,3012"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-20T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F8C7B28DE",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "bahjbjff-gfjc-bgah-jjed-gedjddhbjbbg",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797725048000,10.20.20.4,10.30.3.4,50480,443,6,I,C,NX,13,1434,11,2706",
+         "1797737864000,10.20.10.4,10.30.3.4,50332,443,6,I,C,NX,10,1213,9,2417",
+         "1797756902000,10.20.11.4,10.30.3.4,50598,443,6,I,C,NX,14,1265,8,2485",
+         "1797760556000,10.20.1.5,10.30.3.4,50096,443,6,I,C,NX,15,1551,10,2859",
+         "1797779594000,10.20.10.4,10.30.3.4,50362,443,6,I,C,NX,12,1603,9,2927",
+         "1797792410000,10.20.3.4,10.30.3.4,50214,443,6,I,C,NX,9,1382,12,2638"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-21T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F892C3E4C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "jaccdjaf-egdf-cebb-beci-gafehjfdccdb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797841711000,10.30.1.4,10.20.8.4,49813,22,6,I,E,NX,15,1278,9,2502"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-21T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "0299DCA720F3",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-bookings",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "adebbdai-eagi-cebg-hcie-dffbbeeccaed",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797839485000,10.20.2.4,10.20.3.4,49431,5432,6,I,E,NX,10,3124,11,4916",
+         "1797842425000,10.20.2.4,10.20.3.4,49371,5432,6,I,E,NX,13,2344,11,3896",
+         "1797845365000,10.20.2.4,10.20.3.4,49311,5432,6,I,E,NX,9,1564,11,2876",
+         "1797884155000,10.20.2.4,10.20.3.4,49401,5432,6,I,E,NX,15,2734,11,4406",
+         "1797887095000,10.20.2.4,10.20.3.4,49341,5432,6,I,E,NX,11,1954,11,3386"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-21T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "026B90A828FB",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-counter",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "fbbeahfe-fdab-dbeb-adba-daceidcedhcd",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797813511000,10.20.4.4,10.20.2.4,49193,443,6,I,C,NX,15,1733,9,3097",
+         "1797852301000,10.20.4.4,10.20.2.4,49283,443,6,I,C,NX,14,2903,9,4627",
+         "1797855241000,10.20.4.4,10.20.2.4,49223,443,6,I,C,NX,10,2123,9,3607",
+         "1797858181000,10.20.4.4,10.20.2.4,49163,443,6,I,C,NX,13,1343,9,2587",
+         "1797896971000,10.20.4.4,10.20.2.4,49253,443,6,I,C,NX,12,2513,9,4117"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-21T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "02A18E9D09B2",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "geibcgfb-chba-aedg-dgge-daacajbedjde",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797819733000,10.20.1.4,10.20.1.5,49607,5432,6,I,C,NX,15,2006,10,3454",
+         "1797822673000,10.20.1.4,10.20.1.5,49547,5432,6,I,C,NX,11,1226,10,2434",
+         "1797861463000,10.20.1.4,10.20.1.5,49637,5432,6,I,C,NX,10,2396,10,3964",
+         "1797864403000,10.20.1.4,10.20.1.5,49577,5432,6,I,C,NX,13,1616,10,2944"
+        ]
+       },
+       {
+        "rule": "DenyTheRest",
+        "flowTuples": [
+         "1797844279000,10.20.10.4,10.20.1.5,50729,5432,6,I,D,NX,0,0,0,0"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-21T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "025A3F35EE5C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "cfbhdeaj-efcd-jfaa-acje-adafadiacdfb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797832549000,10.20.2.4,10.20.1.4,49459,443,6,I,E,NX,12,1785,8,3165",
+         "1797851587000,10.20.1.4,203.0.113.40,49725,443,6,O,E,NX,9,1837,12,3233",
+         "1797877219000,10.20.2.4,10.20.1.4,49429,443,6,I,E,NX,10,1395,8,2655",
+         "1797893317000,10.20.1.4,203.0.113.40,49755,443,6,O,E,NX,11,2227,12,3743",
+         "1797896257000,10.20.1.4,203.0.113.40,49695,443,6,O,E,NX,14,1447,12,2723"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-21T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F8C7B28DE",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "bahjbjff-gfjc-bgah-jjed-gedjddhbjbbg",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797812425000,10.20.11.4,10.30.3.4,50611,443,6,I,C,NX,13,1434,11,2706",
+         "1797825241000,10.20.20.4,10.30.3.4,50463,443,6,I,C,NX,10,1213,9,2417",
+         "1797835117000,10.20.10.4,10.30.3.4,50375,443,6,I,C,NX,11,1772,12,3148",
+         "1797847933000,10.20.3.4,10.30.3.4,50227,443,6,I,C,NX,15,1551,10,2859",
+         "1797860749000,10.20.1.5,10.30.3.4,50079,443,6,I,C,NX,12,1330,8,2570",
+         "1797879787000,10.20.10.4,10.30.3.4,50345,443,6,I,C,NX,9,1382,12,2638"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-22T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F892C3E4C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "jaccdjaf-egdf-cebb-beci-gafehjfdccdb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797983634000,10.30.1.4,10.20.8.4,49826,22,6,I,E,NX,14,1447,12,2723"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-22T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "0299DCA720F3",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-bookings",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "adebbdai-eagi-cebg-hcie-dffbbeeccaed",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797897948000,10.20.2.4,10.20.3.4,49384,5432,6,I,E,NX,12,2513,9,4117",
+         "1797900888000,10.20.2.4,10.20.3.4,49324,5432,6,I,E,NX,15,1733,9,3097",
+         "1797939678000,10.20.2.4,10.20.3.4,49414,5432,6,I,E,NX,14,2903,9,4627",
+         "1797942618000,10.20.2.4,10.20.3.4,49354,5432,6,I,E,NX,10,2123,9,3607",
+         "1797945558000,10.20.2.4,10.20.3.4,49294,5432,6,I,E,NX,13,1343,9,2587"
+        ]
+       },
+       {
+        "rule": "DenyTheRest",
+        "flowTuples": [
+         "1797931656000,10.20.20.4,10.20.3.4,50860,5432,6,I,D,NX,0,0,0,0"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-22T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "026B90A828FB",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-counter",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "fbbeahfe-fdab-dbeb-adba-daceidcedhcd",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797910764000,10.20.4.4,10.20.2.4,49236,443,6,I,C,NX,9,2292,12,3828",
+         "1797913704000,10.20.4.4,10.20.2.4,49176,443,6,I,C,NX,12,1512,12,2808",
+         "1797952494000,10.20.4.4,10.20.2.4,49266,443,6,I,C,NX,11,2682,12,4338",
+         "1797955434000,10.20.4.4,10.20.2.4,49206,443,6,I,C,NX,14,1902,12,3318"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-22T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "02A18E9D09B2",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "geibcgfb-chba-aedg-dgge-daacajbedjde",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797916986000,10.20.1.4,10.20.1.5,49650,5432,6,I,C,NX,9,2565,8,4185",
+         "1797919926000,10.20.1.4,10.20.1.5,49590,5432,6,I,C,NX,12,1785,8,3165",
+         "1797929088000,10.20.8.4,10.20.1.5,49944,22,6,I,E,NX,15,1278,9,2502",
+         "1797961656000,10.20.1.4,10.20.1.5,49620,5432,6,I,C,NX,14,2175,8,3675",
+         "1797964596000,10.20.1.4,10.20.1.5,49560,5432,6,I,C,NX,10,1395,8,2655"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-22T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "025A3F35EE5C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "cfbhdeaj-efcd-jfaa-acje-adafadiacdfb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797907110000,10.20.1.4,203.0.113.40,49738,443,6,O,E,NX,15,2006,10,3454",
+         "1797910050000,10.20.1.4,203.0.113.40,49678,443,6,O,E,NX,11,1226,10,2434",
+         "1797932742000,10.20.2.4,10.20.1.4,49442,443,6,I,E,NX,9,1564,11,2876",
+         "1797951780000,10.20.1.4,203.0.113.40,49708,443,6,O,E,NX,13,1616,10,2944",
+         "1797974472000,10.20.2.4,10.20.1.4,49472,443,6,I,E,NX,11,1954,11,3386"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-22T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F8C7B28DE",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "bahjbjff-gfjc-bgah-jjed-gedjddhbjbbg",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797912618000,10.20.11.4,10.30.3.4,50594,443,6,I,C,NX,10,1213,9,2417",
+         "1797916272000,10.20.1.5,10.30.3.4,50092,443,6,I,C,NX,11,1499,11,2791",
+         "1797935310000,10.20.10.4,10.30.3.4,50358,443,6,I,C,NX,15,1551,10,2859",
+         "1797948126000,10.20.3.4,10.30.3.4,50210,443,6,I,C,NX,12,1330,8,2570",
+         "1797967164000,10.20.20.4,10.30.3.4,50476,443,6,I,C,NX,9,1382,12,2638"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-23T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F892C3E4C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "jaccdjaf-egdf-cebb-beci-gafehjfdccdb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797997427000,10.30.1.4,10.20.8.4,49809,22,6,I,E,NX,11,1226,10,2434"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-23T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "0299DCA720F3",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-bookings",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "adebbdai-eagi-cebg-hcie-dffbbeeccaed",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797995201000,10.20.2.4,10.20.3.4,49427,5432,6,I,E,NX,13,3072,12,4848",
+         "1797998141000,10.20.2.4,10.20.3.4,49367,5432,6,I,E,NX,9,2292,12,3828",
+         "1798001081000,10.20.2.4,10.20.3.4,49307,5432,6,I,E,NX,12,1512,12,2808",
+         "1798039871000,10.20.2.4,10.20.3.4,49397,5432,6,I,E,NX,11,2682,12,4338",
+         "1798042811000,10.20.2.4,10.20.3.4,49337,5432,6,I,E,NX,14,1902,12,3318"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-23T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "026B90A828FB",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-counter",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "fbbeahfe-fdab-dbeb-adba-daceidcedhcd",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798008017000,10.20.4.4,10.20.2.4,49279,443,6,I,C,NX,10,2851,10,4559",
+         "1798010957000,10.20.4.4,10.20.2.4,49219,443,6,I,C,NX,13,2071,10,3539",
+         "1798013897000,10.20.4.4,10.20.2.4,49159,443,6,I,C,NX,9,1291,10,2519",
+         "1798052687000,10.20.4.4,10.20.2.4,49249,443,6,I,C,NX,15,2461,10,4049",
+         "1798055627000,10.20.4.4,10.20.2.4,49189,443,6,I,C,NX,11,1681,10,3029"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-23T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "02A18E9D09B2",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "geibcgfb-chba-aedg-dgge-daacajbedjde",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798017179000,10.20.1.4,10.20.1.5,49633,5432,6,I,C,NX,13,2344,11,3896",
+         "1798020119000,10.20.1.4,10.20.1.5,49573,5432,6,I,C,NX,9,1564,11,2876",
+         "1798058909000,10.20.1.4,10.20.1.5,49663,5432,6,I,C,NX,15,2734,11,4406",
+         "1798061849000,10.20.1.4,10.20.1.5,49603,5432,6,I,C,NX,11,1954,11,3386"
+        ]
+       },
+       {
+        "rule": "DenyTheRest",
+        "flowTuples": [
+         "1797999995000,10.20.10.4,10.20.1.5,50725,5432,6,I,D,NX,0,0,0,0"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-23T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "025A3F35EE5C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "cfbhdeaj-efcd-jfaa-acje-adafadiacdfb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797988265000,10.20.2.4,10.20.1.4,49455,443,6,I,E,NX,15,1733,9,3097",
+         "1798007303000,10.20.1.4,203.0.113.40,49721,443,6,O,E,NX,12,1785,8,3165",
+         "1798032935000,10.20.2.4,10.20.1.4,49425,443,6,I,E,NX,13,1343,9,2587",
+         "1798049033000,10.20.1.4,203.0.113.40,49751,443,6,O,E,NX,14,2175,8,3675",
+         "1798051973000,10.20.1.4,203.0.113.40,49691,443,6,O,E,NX,10,1395,8,2655"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-23T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F8C7B28DE",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "bahjbjff-gfjc-bgah-jjed-gedjddhbjbbg",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1797990833000,10.20.10.4,10.30.3.4,50371,443,6,I,C,NX,14,1720,8,3080",
+         "1798003649000,10.20.3.4,10.30.3.4,50223,443,6,I,C,NX,11,1499,11,2791",
+         "1798016465000,10.20.1.5,10.30.3.4,50075,443,6,I,C,NX,15,1278,9,2502",
+         "1798022687000,10.20.20.4,10.30.3.4,50489,443,6,I,C,NX,15,1551,10,2859",
+         "1798035503000,10.20.10.4,10.30.3.4,50341,443,6,I,C,NX,12,1330,8,2570",
+         "1798054541000,10.20.11.4,10.30.3.4,50607,443,6,I,C,NX,9,1382,12,2638",
+         "1798058195000,10.20.1.5,10.30.3.4,50105,443,6,I,C,NX,10,1668,9,3012"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-24T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F892C3E4C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "jaccdjaf-egdf-cebb-beci-gafehjfdccdb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798139350000,10.30.1.4,10.20.8.4,49822,22,6,I,E,NX,10,1395,8,2655"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-24T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "0299DCA720F3",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-bookings",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "adebbdai-eagi-cebg-hcie-dffbbeeccaed",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798095394000,10.20.2.4,10.20.3.4,49410,5432,6,I,E,NX,10,2851,10,4559",
+         "1798098334000,10.20.2.4,10.20.3.4,49350,5432,6,I,E,NX,13,2071,10,3539",
+         "1798101274000,10.20.2.4,10.20.3.4,49290,5432,6,I,E,NX,9,1291,10,2519",
+         "1798137124000,10.20.2.4,10.20.3.4,49440,5432,6,I,E,NX,12,3241,10,5069",
+         "1798140064000,10.20.2.4,10.20.3.4,49380,5432,6,I,E,NX,15,2461,10,4049",
+         "1798143004000,10.20.2.4,10.20.3.4,49320,5432,6,I,E,NX,11,1681,10,3029"
+        ]
+       },
+       {
+        "rule": "DenyTheRest",
+        "flowTuples": [
+         "1798087372000,10.20.20.4,10.20.3.4,50856,5432,6,I,D,NX,0,0,0,0"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-24T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "026B90A828FB",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-counter",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "fbbeahfe-fdab-dbeb-adba-daceidcedhcd",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798108210000,10.20.4.4,10.20.2.4,49262,443,6,I,C,NX,14,2630,8,4270",
+         "1798111150000,10.20.4.4,10.20.2.4,49202,443,6,I,C,NX,10,1850,8,3250",
+         "1798152880000,10.20.4.4,10.20.2.4,49232,443,6,I,C,NX,12,2240,8,3760",
+         "1798155820000,10.20.4.4,10.20.2.4,49172,443,6,I,C,NX,15,1460,8,2740"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-24T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "02A18E9D09B2",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "geibcgfb-chba-aedg-dgge-daacajbedjde",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798072702000,10.20.1.4,10.20.1.5,49646,5432,6,I,C,NX,12,2513,9,4117",
+         "1798075642000,10.20.1.4,10.20.1.5,49586,5432,6,I,C,NX,15,1733,9,3097",
+         "1798084804000,10.20.8.4,10.20.1.5,49940,22,6,I,E,NX,11,1226,10,2434",
+         "1798117372000,10.20.1.4,10.20.1.5,49616,5432,6,I,C,NX,10,2123,9,3607",
+         "1798120312000,10.20.1.4,10.20.1.5,49556,5432,6,I,C,NX,13,1343,9,2587"
+        ]
+       },
+       {
+        "rule": "DenyTheRest",
+        "flowTuples": [
+         "1798141918000,10.20.10.4,10.20.1.5,50738,5432,6,I,D,NX,0,0,0,0"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-24T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "025A3F35EE5C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "cfbhdeaj-efcd-jfaa-acje-adafadiacdfb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798088458000,10.20.2.4,10.20.1.4,49438,443,6,I,E,NX,12,1512,12,2808",
+         "1798104556000,10.20.1.4,203.0.113.40,49764,443,6,O,E,NX,13,2344,11,3896",
+         "1798107496000,10.20.1.4,203.0.113.40,49704,443,6,O,E,NX,9,1564,11,2876",
+         "1798130188000,10.20.2.4,10.20.1.4,49468,443,6,I,E,NX,14,1902,12,3318",
+         "1798149226000,10.20.1.4,203.0.113.40,49734,443,6,O,E,NX,11,1954,11,3386"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-24T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F8C7B28DE",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "bahjbjff-gfjc-bgah-jjed-gedjddhbjbbg",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798071988000,10.20.1.5,10.30.3.4,50088,443,6,I,C,NX,14,1447,12,2723",
+         "1798091026000,10.20.10.4,10.30.3.4,50354,443,6,I,C,NX,11,1499,11,2791",
+         "1798103842000,10.20.3.4,10.30.3.4,50206,443,6,I,C,NX,15,1278,9,2502",
+         "1798110064000,10.20.11.4,10.30.3.4,50620,443,6,I,C,NX,15,1551,10,2859",
+         "1798122880000,10.20.20.4,10.30.3.4,50472,443,6,I,C,NX,12,1330,8,2570"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-25T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "0299DCA720F3",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-bookings",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "adebbdai-eagi-cebg-hcie-dffbbeeccaed",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798195587000,10.20.2.4,10.20.3.4,49393,5432,6,I,E,NX,14,2630,8,4270",
+         "1798198527000,10.20.2.4,10.20.3.4,49333,5432,6,I,E,NX,10,1850,8,3250",
+         "1798237317000,10.20.2.4,10.20.3.4,49423,5432,6,I,E,NX,9,3020,8,4780",
+         "1798240257000,10.20.2.4,10.20.3.4,49363,5432,6,I,E,NX,12,2240,8,3760",
+         "1798243197000,10.20.2.4,10.20.3.4,49303,5432,6,I,E,NX,15,1460,8,2740"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-25T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "026B90A828FB",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-counter",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "fbbeahfe-fdab-dbeb-adba-daceidcedhcd",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798163733000,10.20.4.4,10.20.2.4,49275,443,6,I,C,NX,13,2799,11,4491",
+         "1798166673000,10.20.4.4,10.20.2.4,49215,443,6,I,C,NX,9,2019,11,3471",
+         "1798169613000,10.20.4.4,10.20.2.4,49155,443,6,I,C,NX,12,1239,11,2451",
+         "1798208403000,10.20.4.4,10.20.2.4,49245,443,6,I,C,NX,11,2409,11,3981",
+         "1798211343000,10.20.4.4,10.20.2.4,49185,443,6,I,C,NX,14,1629,11,2961"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-25T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "02A18E9D09B2",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "geibcgfb-chba-aedg-dgge-daacajbedjde",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798172895000,10.20.1.4,10.20.1.5,49629,5432,6,I,C,NX,9,2292,12,3828",
+         "1798175835000,10.20.1.4,10.20.1.5,49569,5432,6,I,C,NX,12,1512,12,2808",
+         "1798214625000,10.20.1.4,10.20.1.5,49659,5432,6,I,C,NX,11,2682,12,4338",
+         "1798217565000,10.20.1.4,10.20.1.5,49599,5432,6,I,C,NX,14,1902,12,3318"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-25T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "025A3F35EE5C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "cfbhdeaj-efcd-jfaa-acje-adafadiacdfb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798163019000,10.20.1.4,203.0.113.40,49717,443,6,O,E,NX,15,1733,9,3097",
+         "1798185711000,10.20.2.4,10.20.1.4,49481,443,6,I,E,NX,13,2071,10,3539",
+         "1798188651000,10.20.2.4,10.20.1.4,49421,443,6,I,E,NX,9,1291,10,2519",
+         "1798204749000,10.20.1.4,203.0.113.40,49747,443,6,O,E,NX,10,2123,9,3607",
+         "1798207689000,10.20.1.4,203.0.113.40,49687,443,6,O,E,NX,13,1343,9,2587",
+         "1798230381000,10.20.2.4,10.20.1.4,49451,443,6,I,E,NX,11,1681,10,3029"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-25T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F8C7B28DE",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "bahjbjff-gfjc-bgah-jjed-gedjddhbjbbg",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798159365000,10.20.3.4,10.30.3.4,50219,443,6,I,C,NX,14,1447,12,2723",
+         "1798172181000,10.20.1.5,10.30.3.4,50071,443,6,I,C,NX,11,1226,10,2434",
+         "1798178403000,10.20.20.4,10.30.3.4,50485,443,6,I,C,NX,11,1499,11,2791",
+         "1798191219000,10.20.10.4,10.30.3.4,50337,443,6,I,C,NX,15,1278,9,2502",
+         "1798210257000,10.20.11.4,10.30.3.4,50603,443,6,I,C,NX,12,1330,8,2570",
+         "1798213911000,10.20.1.5,10.30.3.4,50101,443,6,I,C,NX,13,1616,10,2944",
+         "1798232949000,10.20.10.4,10.30.3.4,50367,443,6,I,C,NX,10,1668,9,3012"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-26T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F892C3E4C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "jaccdjaf-egdf-cebb-beci-gafehjfdccdb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798295066000,10.30.1.4,10.20.8.4,49818,22,6,I,E,NX,13,1343,9,2587"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-26T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "0299DCA720F3",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-bookings",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "adebbdai-eagi-cebg-hcie-dffbbeeccaed",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798251110000,10.20.2.4,10.20.3.4,49406,5432,6,I,E,NX,13,2799,11,4491",
+         "1798254050000,10.20.2.4,10.20.3.4,49346,5432,6,I,E,NX,9,2019,11,3471",
+         "1798256990000,10.20.2.4,10.20.3.4,49286,5432,6,I,E,NX,12,1239,11,2451",
+         "1798292840000,10.20.2.4,10.20.3.4,49436,5432,6,I,E,NX,15,3189,11,5001",
+         "1798295780000,10.20.2.4,10.20.3.4,49376,5432,6,I,E,NX,11,2409,11,3981",
+         "1798298720000,10.20.2.4,10.20.3.4,49316,5432,6,I,E,NX,14,1629,11,2961"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-26T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "026B90A828FB",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-counter",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "fbbeahfe-fdab-dbeb-adba-daceidcedhcd",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798263926000,10.20.4.4,10.20.2.4,49258,443,6,I,C,NX,10,2578,9,4202",
+         "1798266866000,10.20.4.4,10.20.2.4,49198,443,6,I,C,NX,13,1798,9,3182",
+         "1798305656000,10.20.4.4,10.20.2.4,49288,443,6,I,C,NX,12,2968,9,4712",
+         "1798308596000,10.20.4.4,10.20.2.4,49228,443,6,I,C,NX,15,2188,9,3692",
+         "1798311536000,10.20.4.4,10.20.2.4,49168,443,6,I,C,NX,11,1408,9,2672"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-26T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "02A18E9D09B2",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "geibcgfb-chba-aedg-dgge-daacajbedjde",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798273088000,10.20.1.4,10.20.1.5,49612,5432,6,I,C,NX,13,2071,10,3539",
+         "1798276028000,10.20.1.4,10.20.1.5,49552,5432,6,I,C,NX,9,1291,10,2519",
+         "1798314818000,10.20.1.4,10.20.1.5,49642,5432,6,I,C,NX,15,2461,10,4049",
+         "1798317758000,10.20.1.4,10.20.1.5,49582,5432,6,I,C,NX,11,1681,10,3029"
+        ]
+       },
+       {
+        "rule": "DenyTheRest",
+        "flowTuples": [
+         "1798297634000,10.20.10.4,10.20.1.5,50734,5432,6,I,D,NX,0,0,0,0"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-26T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "025A3F35EE5C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "cfbhdeaj-efcd-jfaa-acje-adafadiacdfb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798244174000,10.20.2.4,10.20.1.4,49434,443,6,I,E,NX,15,1460,8,2740",
+         "1798260272000,10.20.1.4,203.0.113.40,49760,443,6,O,E,NX,9,2292,12,3828",
+         "1798263212000,10.20.1.4,203.0.113.40,49700,443,6,O,E,NX,12,1512,12,2808",
+         "1798285904000,10.20.2.4,10.20.1.4,49464,443,6,I,E,NX,10,1850,8,3250",
+         "1798304942000,10.20.1.4,203.0.113.40,49730,443,6,O,E,NX,14,1902,12,3318"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-26T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F8C7B28DE",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "bahjbjff-gfjc-bgah-jjed-gedjddhbjbbg",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798246742000,10.20.10.4,10.30.3.4,50350,443,6,I,C,NX,14,1447,12,2723",
+         "1798259558000,10.20.3.4,10.30.3.4,50202,443,6,I,C,NX,11,1226,10,2434",
+         "1798265780000,10.20.11.4,10.30.3.4,50616,443,6,I,C,NX,11,1499,11,2791",
+         "1798278596000,10.20.20.4,10.30.3.4,50468,443,6,I,C,NX,15,1278,9,2502",
+         "1798288472000,10.20.10.4,10.30.3.4,50380,443,6,I,C,NX,9,1837,12,3233",
+         "1798314104000,10.20.1.5,10.30.3.4,50084,443,6,I,C,NX,10,1395,8,2655"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-27T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F892C3E4C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "jaccdjaf-egdf-cebb-beci-gafehjfdccdb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798350589000,10.30.1.4,10.20.8.4,49831,22,6,I,E,NX,12,1512,12,2808"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-27T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "0299DCA720F3",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-bookings",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "adebbdai-eagi-cebg-hcie-dffbbeeccaed",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798351303000,10.20.2.4,10.20.3.4,49389,5432,6,I,E,NX,10,2578,9,4202",
+         "1798354243000,10.20.2.4,10.20.3.4,49329,5432,6,I,E,NX,13,1798,9,3182",
+         "1798393033000,10.20.2.4,10.20.3.4,49419,5432,6,I,E,NX,12,2968,9,4712",
+         "1798395973000,10.20.2.4,10.20.3.4,49359,5432,6,I,E,NX,15,2188,9,3692",
+         "1798398913000,10.20.2.4,10.20.3.4,49299,5432,6,I,E,NX,11,1408,9,2672"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-27T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "026B90A828FB",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-counter",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "fbbeahfe-fdab-dbeb-adba-daceidcedhcd",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798364119000,10.20.4.4,10.20.2.4,49241,443,6,I,C,NX,14,2357,12,3913",
+         "1798367059000,10.20.4.4,10.20.2.4,49181,443,6,I,C,NX,10,1577,12,2893",
+         "1798405849000,10.20.4.4,10.20.2.4,49271,443,6,I,C,NX,9,2747,12,4423",
+         "1798408789000,10.20.4.4,10.20.2.4,49211,443,6,I,C,NX,12,1967,12,3403"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-27T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "02A18E9D09B2",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "geibcgfb-chba-aedg-dgge-daacajbedjde",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798331551000,10.20.1.4,10.20.1.5,49565,5432,6,I,C,NX,15,1460,8,2740",
+         "1798370341000,10.20.1.4,10.20.1.5,49655,5432,6,I,C,NX,14,2630,8,4270",
+         "1798373281000,10.20.1.4,10.20.1.5,49595,5432,6,I,C,NX,10,1850,8,3250",
+         "1798415011000,10.20.1.4,10.20.1.5,49625,5432,6,I,C,NX,12,2240,8,3760"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-27T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "025A3F35EE5C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "cfbhdeaj-efcd-jfaa-acje-adafadiacdfb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798341427000,10.20.2.4,10.20.1.4,49477,443,6,I,E,NX,9,2019,11,3471",
+         "1798344367000,10.20.2.4,10.20.1.4,49417,443,6,I,E,NX,12,1239,11,2451",
+         "1798360465000,10.20.1.4,203.0.113.40,49743,443,6,O,E,NX,13,2071,10,3539",
+         "1798363405000,10.20.1.4,203.0.113.40,49683,443,6,O,E,NX,9,1291,10,2519",
+         "1798386097000,10.20.2.4,10.20.1.4,49447,443,6,I,E,NX,14,1629,11,2961",
+         "1798405135000,10.20.1.4,203.0.113.40,49713,443,6,O,E,NX,11,1681,10,3029"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-27T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F8C7B28DE",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "bahjbjff-gfjc-bgah-jjed-gedjddhbjbbg",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798334119000,10.20.20.4,10.30.3.4,50481,443,6,I,C,NX,14,1447,12,2723",
+         "1798346935000,10.20.10.4,10.30.3.4,50333,443,6,I,C,NX,11,1226,10,2434",
+         "1798365973000,10.20.11.4,10.30.3.4,50599,443,6,I,C,NX,15,1278,9,2502",
+         "1798369627000,10.20.1.5,10.30.3.4,50097,443,6,I,C,NX,9,1564,11,2876",
+         "1798388665000,10.20.10.4,10.30.3.4,50363,443,6,I,C,NX,13,1616,10,2944",
+         "1798401481000,10.20.3.4,10.30.3.4,50215,443,6,I,C,NX,10,1395,8,2655"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-28T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F892C3E4C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "jaccdjaf-egdf-cebb-beci-gafehjfdccdb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798450782000,10.30.1.4,10.20.8.4,49814,22,6,I,E,NX,9,1291,10,2519"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-28T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "0299DCA720F3",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-bookings",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "adebbdai-eagi-cebg-hcie-dffbbeeccaed",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798448556000,10.20.2.4,10.20.3.4,49432,5432,6,I,E,NX,11,3137,12,4933",
+         "1798451496000,10.20.2.4,10.20.3.4,49372,5432,6,I,E,NX,14,2357,12,3913",
+         "1798454436000,10.20.2.4,10.20.3.4,49312,5432,6,I,E,NX,10,1577,12,2893",
+         "1798493226000,10.20.2.4,10.20.3.4,49402,5432,6,I,E,NX,9,2747,12,4423",
+         "1798496166000,10.20.2.4,10.20.3.4,49342,5432,6,I,E,NX,12,1967,12,3403"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-28T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "026B90A828FB",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-counter",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "fbbeahfe-fdab-dbeb-adba-daceidcedhcd",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798419642000,10.20.4.4,10.20.2.4,49254,443,6,I,C,NX,13,2526,10,4134",
+         "1798422582000,10.20.4.4,10.20.2.4,49194,443,6,I,C,NX,9,1746,10,3114",
+         "1798461372000,10.20.4.4,10.20.2.4,49284,443,6,I,C,NX,15,2916,10,4644",
+         "1798464312000,10.20.4.4,10.20.2.4,49224,443,6,I,C,NX,11,2136,10,3624",
+         "1798467252000,10.20.4.4,10.20.2.4,49164,443,6,I,C,NX,14,1356,10,2604"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-28T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "02A18E9D09B2",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "geibcgfb-chba-aedg-dgge-daacajbedjde",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798428804000,10.20.1.4,10.20.1.5,49608,5432,6,I,C,NX,9,2019,11,3471",
+         "1798431744000,10.20.1.4,10.20.1.5,49548,5432,6,I,C,NX,12,1239,11,2451",
+         "1798470534000,10.20.1.4,10.20.1.5,49638,5432,6,I,C,NX,11,2409,11,3981",
+         "1798473474000,10.20.1.4,10.20.1.5,49578,5432,6,I,C,NX,14,1629,11,2961"
+        ]
+       },
+       {
+        "rule": "DenyTheRest",
+        "flowTuples": [
+         "1798453350000,10.20.10.4,10.20.1.5,50730,5432,6,I,D,NX,0,0,0,0"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-28T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "025A3F35EE5C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "cfbhdeaj-efcd-jfaa-acje-adafadiacdfb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798418928000,10.20.1.4,203.0.113.40,49696,443,6,O,E,NX,15,1460,8,2740",
+         "1798441620000,10.20.2.4,10.20.1.4,49460,443,6,I,E,NX,13,1798,9,3182",
+         "1798460658000,10.20.1.4,203.0.113.40,49726,443,6,O,E,NX,10,1850,8,3250",
+         "1798486290000,10.20.2.4,10.20.1.4,49430,443,6,I,E,NX,11,1408,9,2672",
+         "1798502388000,10.20.1.4,203.0.113.40,49756,443,6,O,E,NX,12,2240,8,3760"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-28T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F8C7B28DE",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "bahjbjff-gfjc-bgah-jjed-gedjddhbjbbg",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798421496000,10.20.11.4,10.30.3.4,50612,443,6,I,C,NX,14,1447,12,2723",
+         "1798434312000,10.20.20.4,10.30.3.4,50464,443,6,I,C,NX,11,1226,10,2434",
+         "1798444188000,10.20.10.4,10.30.3.4,50376,443,6,I,C,NX,12,1785,8,3165",
+         "1798457004000,10.20.3.4,10.30.3.4,50228,443,6,I,C,NX,9,1564,11,2876",
+         "1798469820000,10.20.1.5,10.30.3.4,50080,443,6,I,C,NX,13,1343,9,2587",
+         "1798488858000,10.20.10.4,10.30.3.4,50346,443,6,I,C,NX,10,1395,8,2655"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-29T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F892C3E4C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "jaccdjaf-egdf-cebb-beci-gafehjfdccdb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798506305000,10.30.1.4,10.20.8.4,49827,22,6,I,E,NX,15,1460,8,2740"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-29T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "0299DCA720F3",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-bookings",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "adebbdai-eagi-cebg-hcie-dffbbeeccaed",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798507019000,10.20.2.4,10.20.3.4,49385,5432,6,I,E,NX,13,2526,10,4134",
+         "1798509959000,10.20.2.4,10.20.3.4,49325,5432,6,I,E,NX,9,1746,10,3114",
+         "1798548749000,10.20.2.4,10.20.3.4,49415,5432,6,I,E,NX,15,2916,10,4644",
+         "1798551689000,10.20.2.4,10.20.3.4,49355,5432,6,I,E,NX,11,2136,10,3624",
+         "1798554629000,10.20.2.4,10.20.3.4,49295,5432,6,I,E,NX,14,1356,10,2604"
+        ]
+       },
+       {
+        "rule": "DenyTheRest",
+        "flowTuples": [
+         "1798540727000,10.20.20.4,10.20.3.4,50861,5432,6,I,D,NX,0,0,0,0"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-29T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "026B90A828FB",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-counter",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "fbbeahfe-fdab-dbeb-adba-daceidcedhcd",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798519835000,10.20.4.4,10.20.2.4,49237,443,6,I,C,NX,10,2305,8,3845",
+         "1798522775000,10.20.4.4,10.20.2.4,49177,443,6,I,C,NX,13,1525,8,2825",
+         "1798561565000,10.20.4.4,10.20.2.4,49267,443,6,I,C,NX,12,2695,8,4355",
+         "1798564505000,10.20.4.4,10.20.2.4,49207,443,6,I,C,NX,15,1915,8,3335"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-29T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "02A18E9D09B2",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "geibcgfb-chba-aedg-dgge-daacajbedjde",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798526057000,10.20.1.4,10.20.1.5,49651,5432,6,I,C,NX,10,2578,9,4202",
+         "1798528997000,10.20.1.4,10.20.1.5,49591,5432,6,I,C,NX,13,1798,9,3182",
+         "1798538159000,10.20.8.4,10.20.1.5,49945,22,6,I,E,NX,9,1291,10,2519",
+         "1798570727000,10.20.1.4,10.20.1.5,49621,5432,6,I,C,NX,15,2188,9,3692",
+         "1798573667000,10.20.1.4,10.20.1.5,49561,5432,6,I,C,NX,11,1408,9,2672"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-29T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "025A3F35EE5C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "cfbhdeaj-efcd-jfaa-acje-adafadiacdfb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798516181000,10.20.1.4,203.0.113.40,49739,443,6,O,E,NX,9,2019,11,3471",
+         "1798519121000,10.20.1.4,203.0.113.40,49679,443,6,O,E,NX,12,1239,11,2451",
+         "1798541813000,10.20.2.4,10.20.1.4,49443,443,6,I,E,NX,10,1577,12,2893",
+         "1798560851000,10.20.1.4,203.0.113.40,49709,443,6,O,E,NX,14,1629,11,2961",
+         "1798583543000,10.20.2.4,10.20.1.4,49473,443,6,I,E,NX,12,1967,12,3403"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-29T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F8C7B28DE",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "bahjbjff-gfjc-bgah-jjed-gedjddhbjbbg",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798521689000,10.20.11.4,10.30.3.4,50595,443,6,I,C,NX,11,1226,10,2434",
+         "1798525343000,10.20.1.5,10.30.3.4,50093,443,6,I,C,NX,12,1512,12,2808",
+         "1798544381000,10.20.10.4,10.30.3.4,50359,443,6,I,C,NX,9,1564,11,2876",
+         "1798557197000,10.20.3.4,10.30.3.4,50211,443,6,I,C,NX,13,1343,9,2587",
+         "1798576235000,10.20.20.4,10.30.3.4,50477,443,6,I,C,NX,10,1395,8,2655"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-30T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F892C3E4C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "jaccdjaf-egdf-cebb-beci-gafehjfdccdb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798606498000,10.30.1.4,10.20.8.4,49810,22,6,I,E,NX,12,1239,11,2451"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-30T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "0299DCA720F3",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-bookings",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "adebbdai-eagi-cebg-hcie-dffbbeeccaed",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798604272000,10.20.2.4,10.20.3.4,49428,5432,6,I,E,NX,14,3085,8,4865",
+         "1798607212000,10.20.2.4,10.20.3.4,49368,5432,6,I,E,NX,10,2305,8,3845",
+         "1798610152000,10.20.2.4,10.20.3.4,49308,5432,6,I,E,NX,13,1525,8,2825",
+         "1798648942000,10.20.2.4,10.20.3.4,49398,5432,6,I,E,NX,12,2695,8,4355",
+         "1798651882000,10.20.2.4,10.20.3.4,49338,5432,6,I,E,NX,15,1915,8,3335"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-30T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "026B90A828FB",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-counter",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "fbbeahfe-fdab-dbeb-adba-daceidcedhcd",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798617088000,10.20.4.4,10.20.2.4,49280,443,6,I,C,NX,11,2864,11,4576",
+         "1798620028000,10.20.4.4,10.20.2.4,49220,443,6,I,C,NX,14,2084,11,3556",
+         "1798622968000,10.20.4.4,10.20.2.4,49160,443,6,I,C,NX,10,1304,11,2536",
+         "1798661758000,10.20.4.4,10.20.2.4,49250,443,6,I,C,NX,9,2474,11,4066",
+         "1798664698000,10.20.4.4,10.20.2.4,49190,443,6,I,C,NX,12,1694,11,3046"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-30T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "02A18E9D09B2",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "geibcgfb-chba-aedg-dgge-daacajbedjde",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798626250000,10.20.1.4,10.20.1.5,49634,5432,6,I,C,NX,14,2357,12,3913",
+         "1798629190000,10.20.1.4,10.20.1.5,49574,5432,6,I,C,NX,10,1577,12,2893",
+         "1798667980000,10.20.1.4,10.20.1.5,49664,5432,6,I,C,NX,9,2747,12,4423",
+         "1798670920000,10.20.1.4,10.20.1.5,49604,5432,6,I,C,NX,12,1967,12,3403"
+        ]
+       },
+       {
+        "rule": "DenyTheRest",
+        "flowTuples": [
+         "1798609066000,10.20.10.4,10.20.1.5,50726,5432,6,I,D,NX,0,0,0,0"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-30T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "025A3F35EE5C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "cfbhdeaj-efcd-jfaa-acje-adafadiacdfb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798597336000,10.20.2.4,10.20.1.4,49456,443,6,I,E,NX,9,1746,10,3114",
+         "1798616374000,10.20.1.4,203.0.113.40,49722,443,6,O,E,NX,13,1798,9,3182",
+         "1798642006000,10.20.2.4,10.20.1.4,49426,443,6,I,E,NX,14,1356,10,2604",
+         "1798658104000,10.20.1.4,203.0.113.40,49752,443,6,O,E,NX,15,2188,9,3692",
+         "1798661044000,10.20.1.4,203.0.113.40,49692,443,6,O,E,NX,11,1408,9,2672"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-30T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F8C7B28DE",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "bahjbjff-gfjc-bgah-jjed-gedjddhbjbbg",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798599904000,10.20.10.4,10.30.3.4,50372,443,6,I,C,NX,15,1733,9,3097",
+         "1798612720000,10.20.3.4,10.30.3.4,50224,443,6,I,C,NX,12,1512,12,2808",
+         "1798625536000,10.20.1.5,10.30.3.4,50076,443,6,I,C,NX,9,1291,10,2519",
+         "1798631758000,10.20.20.4,10.30.3.4,50490,443,6,I,C,NX,9,1564,11,2876",
+         "1798644574000,10.20.10.4,10.30.3.4,50342,443,6,I,C,NX,13,1343,9,2587",
+         "1798663612000,10.20.11.4,10.30.3.4,50608,443,6,I,C,NX,10,1395,8,2655",
+         "1798667266000,10.20.1.5,10.30.3.4,50106,443,6,I,C,NX,11,1681,10,3029"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-31T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F892C3E4C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "jaccdjaf-egdf-cebb-beci-gafehjfdccdb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798748421000,10.30.1.4,10.20.8.4,49823,22,6,I,E,NX,11,1408,9,2672"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-31T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "0299DCA720F3",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-bookings",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "adebbdai-eagi-cebg-hcie-dffbbeeccaed",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798704465000,10.20.2.4,10.20.3.4,49411,5432,6,I,E,NX,11,2864,11,4576",
+         "1798707405000,10.20.2.4,10.20.3.4,49351,5432,6,I,E,NX,14,2084,11,3556",
+         "1798710345000,10.20.2.4,10.20.3.4,49291,5432,6,I,E,NX,10,1304,11,2536",
+         "1798746195000,10.20.2.4,10.20.3.4,49441,5432,6,I,E,NX,13,3254,11,5086",
+         "1798749135000,10.20.2.4,10.20.3.4,49381,5432,6,I,E,NX,9,2474,11,4066",
+         "1798752075000,10.20.2.4,10.20.3.4,49321,5432,6,I,E,NX,12,1694,11,3046"
+        ]
+       },
+       {
+        "rule": "DenyTheRest",
+        "flowTuples": [
+         "1798696443000,10.20.20.4,10.20.3.4,50857,5432,6,I,D,NX,0,0,0,0"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-31T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "026B90A828FB",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-counter",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "fbbeahfe-fdab-dbeb-adba-daceidcedhcd",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798675551000,10.20.4.4,10.20.2.4,49233,443,6,I,C,NX,13,2253,9,3777",
+         "1798678491000,10.20.4.4,10.20.2.4,49173,443,6,I,C,NX,9,1473,9,2757",
+         "1798717281000,10.20.4.4,10.20.2.4,49263,443,6,I,C,NX,15,2643,9,4287",
+         "1798720221000,10.20.4.4,10.20.2.4,49203,443,6,I,C,NX,11,1863,9,3267"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-31T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "02A18E9D09B2",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "geibcgfb-chba-aedg-dgge-daacajbedjde",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798681773000,10.20.1.4,10.20.1.5,49647,5432,6,I,C,NX,13,2526,10,4134",
+         "1798684713000,10.20.1.4,10.20.1.5,49587,5432,6,I,C,NX,9,1746,10,3114",
+         "1798693875000,10.20.8.4,10.20.1.5,49941,22,6,I,E,NX,12,1239,11,2451",
+         "1798726443000,10.20.1.4,10.20.1.5,49617,5432,6,I,C,NX,11,2136,10,3624",
+         "1798729383000,10.20.1.4,10.20.1.5,49557,5432,6,I,C,NX,14,1356,10,2604"
+        ]
+       },
+       {
+        "rule": "DenyTheRest",
+        "flowTuples": [
+         "1798750989000,10.20.10.4,10.20.1.5,50739,5432,6,I,D,NX,0,0,0,0"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-31T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "025A3F35EE5C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "cfbhdeaj-efcd-jfaa-acje-adafadiacdfb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798697529000,10.20.2.4,10.20.1.4,49439,443,6,I,E,NX,13,1525,8,2825",
+         "1798713627000,10.20.1.4,203.0.113.40,49765,443,6,O,E,NX,14,2357,12,3913",
+         "1798716567000,10.20.1.4,203.0.113.40,49705,443,6,O,E,NX,10,1577,12,2893",
+         "1798739259000,10.20.2.4,10.20.1.4,49469,443,6,I,E,NX,15,1915,8,3335",
+         "1798758297000,10.20.1.4,203.0.113.40,49735,443,6,O,E,NX,12,1967,12,3403"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2026-12-31T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F8C7B28DE",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "bahjbjff-gfjc-bgah-jjed-gedjddhbjbbg",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798681059000,10.20.1.5,10.30.3.4,50089,443,6,I,C,NX,15,1460,8,2740",
+         "1798700097000,10.20.10.4,10.30.3.4,50355,443,6,I,C,NX,12,1512,12,2808",
+         "1798712913000,10.20.3.4,10.30.3.4,50207,443,6,I,C,NX,9,1291,10,2519",
+         "1798719135000,10.20.11.4,10.30.3.4,50621,443,6,I,C,NX,9,1564,11,2876",
+         "1798731951000,10.20.20.4,10.30.3.4,50473,443,6,I,C,NX,13,1343,9,2587"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2027-01-01T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "0299DCA720F3",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-bookings",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "adebbdai-eagi-cebg-hcie-dffbbeeccaed",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798762928000,10.20.2.4,10.20.3.4,49364,5432,6,I,E,NX,13,2253,9,3777",
+         "1798765868000,10.20.2.4,10.20.3.4,49304,5432,6,I,E,NX,9,1473,9,2757",
+         "1798804658000,10.20.2.4,10.20.3.4,49394,5432,6,I,E,NX,15,2643,9,4287",
+         "1798807598000,10.20.2.4,10.20.3.4,49334,5432,6,I,E,NX,11,1863,9,3267",
+         "1798846388000,10.20.2.4,10.20.3.4,49424,5432,6,I,E,NX,10,3033,9,4797"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2027-01-01T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "026B90A828FB",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-counter",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "fbbeahfe-fdab-dbeb-adba-daceidcedhcd",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798772804000,10.20.4.4,10.20.2.4,49276,443,6,I,C,NX,14,2812,12,4508",
+         "1798775744000,10.20.4.4,10.20.2.4,49216,443,6,I,C,NX,10,2032,12,3488",
+         "1798778684000,10.20.4.4,10.20.2.4,49156,443,6,I,C,NX,13,1252,12,2468",
+         "1798817474000,10.20.4.4,10.20.2.4,49246,443,6,I,C,NX,12,2422,12,3998",
+         "1798820414000,10.20.4.4,10.20.2.4,49186,443,6,I,C,NX,15,1642,12,2978"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2027-01-01T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "02A18E9D09B2",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "geibcgfb-chba-aedg-dgge-daacajbedjde",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798781966000,10.20.1.4,10.20.1.5,49630,5432,6,I,C,NX,10,2305,8,3845",
+         "1798784906000,10.20.1.4,10.20.1.5,49570,5432,6,I,C,NX,13,1525,8,2825",
+         "1798823696000,10.20.1.4,10.20.1.5,49660,5432,6,I,C,NX,12,2695,8,4355",
+         "1798826636000,10.20.1.4,10.20.1.5,49600,5432,6,I,C,NX,15,1915,8,3335"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2027-01-01T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "025A3F35EE5C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "cfbhdeaj-efcd-jfaa-acje-adafadiacdfb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798772090000,10.20.1.4,203.0.113.40,49718,443,6,O,E,NX,9,1746,10,3114",
+         "1798794782000,10.20.2.4,10.20.1.4,49482,443,6,I,E,NX,14,2084,11,3556",
+         "1798797722000,10.20.2.4,10.20.1.4,49422,443,6,I,E,NX,10,1304,11,2536",
+         "1798813820000,10.20.1.4,203.0.113.40,49748,443,6,O,E,NX,11,2136,10,3624",
+         "1798816760000,10.20.1.4,203.0.113.40,49688,443,6,O,E,NX,14,1356,10,2604",
+         "1798839452000,10.20.2.4,10.20.1.4,49452,443,6,I,E,NX,12,1694,11,3046"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2027-01-01T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F8C7B28DE",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "bahjbjff-gfjc-bgah-jjed-gedjddhbjbbg",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798768436000,10.20.3.4,10.30.3.4,50220,443,6,I,C,NX,15,1460,8,2740",
+         "1798781252000,10.20.1.5,10.30.3.4,50072,443,6,I,C,NX,12,1239,11,2451",
+         "1798787474000,10.20.20.4,10.30.3.4,50486,443,6,I,C,NX,12,1512,12,2808",
+         "1798800290000,10.20.10.4,10.30.3.4,50338,443,6,I,C,NX,9,1291,10,2519",
+         "1798819328000,10.20.11.4,10.30.3.4,50604,443,6,I,C,NX,13,1343,9,2587",
+         "1798822982000,10.20.1.5,10.30.3.4,50102,443,6,I,C,NX,14,1629,11,2961",
+         "1798842020000,10.20.10.4,10.30.3.4,50368,443,6,I,C,NX,11,1681,10,3029"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2027-01-02T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F892C3E4C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "jaccdjaf-egdf-cebb-beci-gafehjfdccdb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798904137000,10.30.1.4,10.20.8.4,49819,22,6,I,E,NX,14,1356,10,2604"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2027-01-02T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "0299DCA720F3",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-bookings",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "adebbdai-eagi-cebg-hcie-dffbbeeccaed",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798860181000,10.20.2.4,10.20.3.4,49407,5432,6,I,E,NX,14,2812,12,4508",
+         "1798863121000,10.20.2.4,10.20.3.4,49347,5432,6,I,E,NX,10,2032,12,3488",
+         "1798866061000,10.20.2.4,10.20.3.4,49287,5432,6,I,E,NX,13,1252,12,2468",
+         "1798901911000,10.20.2.4,10.20.3.4,49437,5432,6,I,E,NX,9,3202,12,5018",
+         "1798904851000,10.20.2.4,10.20.3.4,49377,5432,6,I,E,NX,12,2422,12,3998",
+         "1798907791000,10.20.2.4,10.20.3.4,49317,5432,6,I,E,NX,15,1642,12,2978"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2027-01-02T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "026B90A828FB",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-counter",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "fbbeahfe-fdab-dbeb-adba-daceidcedhcd",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798872997000,10.20.4.4,10.20.2.4,49259,443,6,I,C,NX,11,2591,10,4219",
+         "1798875937000,10.20.4.4,10.20.2.4,49199,443,6,I,C,NX,14,1811,10,3199",
+         "1798914727000,10.20.4.4,10.20.2.4,49289,443,6,I,C,NX,13,2981,10,4729",
+         "1798917667000,10.20.4.4,10.20.2.4,49229,443,6,I,C,NX,9,2201,10,3709",
+         "1798920607000,10.20.4.4,10.20.2.4,49169,443,6,I,C,NX,12,1421,10,2689"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2027-01-02T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "02A18E9D09B2",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "geibcgfb-chba-aedg-dgge-daacajbedjde",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798882159000,10.20.1.4,10.20.1.5,49613,5432,6,I,C,NX,14,2084,11,3556",
+         "1798885099000,10.20.1.4,10.20.1.5,49553,5432,6,I,C,NX,10,1304,11,2536",
+         "1798923889000,10.20.1.4,10.20.1.5,49643,5432,6,I,C,NX,9,2474,11,4066",
+         "1798926829000,10.20.1.4,10.20.1.5,49583,5432,6,I,C,NX,12,1694,11,3046"
+        ]
+       },
+       {
+        "rule": "DenyTheRest",
+        "flowTuples": [
+         "1798906705000,10.20.10.4,10.20.1.5,50735,5432,6,I,D,NX,0,0,0,0"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2027-01-02T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "025A3F35EE5C",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-fares",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "cfbhdeaj-efcd-jfaa-acje-adafadiacdfb",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798853245000,10.20.2.4,10.20.1.4,49435,443,6,I,E,NX,9,1473,9,2757",
+         "1798869343000,10.20.1.4,203.0.113.40,49761,443,6,O,E,NX,10,2305,8,3845",
+         "1798872283000,10.20.1.4,203.0.113.40,49701,443,6,O,E,NX,13,1525,8,2825",
+         "1798894975000,10.20.2.4,10.20.1.4,49465,443,6,I,E,NX,11,1863,9,3267",
+         "1798914013000,10.20.1.4,203.0.113.40,49731,443,6,O,E,NX,15,1915,8,3335"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "time": "2027-01-02T23:00:00.000Z",
+   "flowLogGUID": "afjfdfcj-dfai-bfcc-ahhe-bdgcbbcceiab",
+   "macAddress": "021F8C7B28DE",
+   "category": "FlowLogFlowEvent",
+   "flowLogVersion": 4,
+   "flowLogResourceID": "/SUBSCRIPTIONS/SUB-MAIN/RESOURCEGROUPS/NETWORKWATCHERRG/PROVIDERS/MICROSOFT.NETWORK/NETWORKWATCHERS/NW/FLOWLOGS/VNET-FLOWLOG",
+   "targetResourceID": "/subscriptions/sub-main/resourceGroups/rg-ops",
+   "operationName": "FlowLogFlowEvent",
+   "flowRecords": {
+    "flows": [
+     {
+      "aclID": "bahjbjff-gfjc-bgah-jjed-gedjddhbjbbg",
+      "flowGroups": [
+       {
+        "rule": "Allow",
+        "flowTuples": [
+         "1798855813000,10.20.10.4,10.30.3.4,50351,443,6,I,C,NX,15,1460,8,2740",
+         "1798868629000,10.20.3.4,10.30.3.4,50203,443,6,I,C,NX,12,1239,11,2451",
+         "1798874851000,10.20.11.4,10.30.3.4,50617,443,6,I,C,NX,12,1512,12,2808",
+         "1798887667000,10.20.20.4,10.30.3.4,50469,443,6,I,C,NX,9,1291,10,2519",
+         "1798923175000,10.20.1.5,10.30.3.4,50085,443,6,I,C,NX,11,1408,9,2672"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

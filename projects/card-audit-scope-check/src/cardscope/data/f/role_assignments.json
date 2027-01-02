@@ -1,0 +1,61 @@
+{
+ "roleDefinitions": [
+  {
+   "roleName": "Owner",
+   "actions": [
+    "*"
+   ]
+  },
+  {
+   "roleName": "Contributor",
+   "actions": [
+    "*"
+   ]
+  },
+  {
+   "roleName": "Network Contributor",
+   "actions": [
+    "Microsoft.Network/*"
+   ]
+  },
+  {
+   "roleName": "Virtual Machine Contributor",
+   "actions": [
+    "Microsoft.Compute/virtualMachines/*"
+   ]
+  },
+  {
+   "roleName": "Reader",
+   "actions": [
+    "*/read"
+   ]
+  },
+  {
+   "roleName": "Monitoring Reader",
+   "actions": [
+    "*/read"
+   ]
+  }
+ ],
+ "roleAssignments": [
+  {
+   "id": "ra-19fe5b8e743b",
+   "principalId": "sp-site-build",
+   "principalType": "ServicePrincipal",
+   "roleDefinitionName": "Contributor",
+   "scope": "/subscriptions/sub-main/resourceGroups/rg-sales",
+   "createdOn": "2025-03-11",
+   "endDateTime": null
+  },
+  {
+   "id": "ra-1c9d3e07b1e6",
+   "principalId": "sp-sales-release",
+   "principalType": "ServicePrincipal",
+   "roleDefinitionName": "Owner",
+   "scope": "/subscriptions/sub-main/resourceGroups/rg-sales",
+   "createdOn": "2025-03-11",
+   "endDateTime": null
+  }
+ ],
+ "groups": []
+}

@@ -1,0 +1,68 @@
+{
+ "systems": {
+  "kiosk-gateway": {
+   "group": 1,
+   "why": "On the engineers' drawing."
+  },
+  "fare-ledger": {
+   "group": 1,
+   "why": "On the engineers' drawing."
+  },
+  "receipt-mailer": {
+   "group": 1,
+   "why": "Same subnet as the drawn payment systems, although no traffic is logged."
+  },
+  "counter-app": {
+   "group": 1,
+   "why": "Shows the hire notes, which hold card numbers."
+  },
+  "booking-db": {
+   "group": 1,
+   "why": "Its notes hold card numbers."
+  },
+  "counter-pcs": {
+   "group": 1,
+   "why": "Card numbers are typed on them."
+  },
+  "sandbox-db": {
+   "group": 1,
+   "why": "Its restored copy holds a card number."
+  },
+  "depot-tool": {
+   "group": 2,
+   "why": "A rule lets it open the hire database, although no line shows it."
+  },
+  "bastion": {
+   "group": 2,
+   "why": "Opens shell sessions into the fare ledger."
+  },
+  "ops-laptops": {
+   "group": 2,
+   "why": "Open shell sessions to the jump host, which passes access on."
+  },
+  "release-pipeline": {
+   "group": 2,
+   "why": "Its authorised pipeline can write to the fares resource group."
+  },
+  "log-hub": {
+   "group": 2,
+   "why": "Keeps the logs of card systems."
+  },
+  "metrics-box": {
+   "group": 2,
+   "why": "Card systems open connections to it."
+  },
+  "dock-map": {
+   "group": 3,
+   "why": "Only a serial and an asset number; talks to metrics, which passes nothing on."
+  },
+  "ride-telemetry": {
+   "group": 3,
+   "why": "Only denied lines toward card systems; may only read."
+  },
+  "promo-site": {
+   "group": 3,
+   "why": "Its write right ended on December 30, its line to the database is denied, and it holds only a test card."
+  }
+ }
+}

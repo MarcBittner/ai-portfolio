@@ -1,0 +1,68 @@
+{
+ "systems": {
+  "terminal-hub": {
+   "group": 1,
+   "why": "On the engineers' drawing."
+  },
+  "plan-biller": {
+   "group": 1,
+   "why": "On the engineers' drawing."
+  },
+  "clinic-db": {
+   "group": 1,
+   "why": "Its account notes hold card numbers."
+  },
+  "lab-link": {
+   "group": 1,
+   "why": "Same subnet as the records database, although no traffic is logged."
+  },
+  "practice-app": {
+   "group": 1,
+   "why": "Shows the notes that hold card numbers."
+  },
+  "reception-pcs": {
+   "group": 1,
+   "why": "Card numbers are typed on them."
+  },
+  "record-vault": {
+   "group": 1,
+   "why": "Backs up the records database, which holds card numbers."
+  },
+  "retired-exporter": {
+   "group": 1,
+   "why": "Switched off, but its files still hold a card number."
+  },
+  "dns-box": {
+   "group": 2,
+   "why": "Name server of the clinic network."
+  },
+  "edge-fw": {
+   "group": 2,
+   "why": "Traffic from the payment subnets is routed through it."
+  },
+  "id-service": {
+   "group": 2,
+   "why": "Card systems depend on it for sign-in."
+  },
+  "patch-runner": {
+   "group": 2,
+   "why": "Its group may change virtual machines across the subscription."
+  },
+  "xray-archive": {
+   "group": 2,
+   "why": "Its subnet has no rules, so card systems can open connections to it."
+  },
+  "old-till": {
+   "group": 3,
+   "why": "Switched off and holds no number, so the shared subnet does not bring it in."
+  },
+  "pet-portal": {
+   "group": 3,
+   "why": "A better-numbered rule denies what a later rule would allow; only a masked number."
+  },
+  "reminder-sms": {
+   "group": 3,
+   "why": "Only denied lines to the records; its rights cover its own resource group."
+  }
+ }
+}

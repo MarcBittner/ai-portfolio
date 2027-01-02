@@ -1,0 +1,85 @@
+{
+ "exportedOn": "2027-01-03",
+ "stores": [
+  {
+   "system": "booking-db",
+   "name": "hire agreement notes",
+   "kind": "live",
+   "shownBy": "counter-app"
+  },
+  {
+   "system": "sandbox-db",
+   "name": "hire notes restored for trying out a change",
+   "kind": "copy",
+   "copyOf": "booking-db"
+  },
+  {
+   "system": "dock-map",
+   "name": "dock hardware register",
+   "kind": "live"
+  },
+  {
+   "system": "promo-site",
+   "name": "competition entry comments",
+   "kind": "live"
+  }
+ ],
+ "entries": [
+  {
+   "id": "t-001",
+   "store": "booking-db",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": "counter-pcs",
+   "text": "Tourist pair, 2 e-bikes 3 days. Deposit on 9999 9914 0258 8374 exp 09/28"
+  },
+  {
+   "id": "t-002",
+   "store": "booking-db",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": "counter-pcs",
+   "text": "Chip reader was down so keyed it: 9999996781091494"
+  },
+  {
+   "id": "t-003",
+   "store": "booking-db",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": "counter-pcs",
+   "text": "Damage fee 45.00 charged to card ending 8374"
+  },
+  {
+   "id": "t-004",
+   "store": "sandbox-db",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": null,
+   "text": "Chip reader was down so keyed it: 9999996781091494"
+  },
+  {
+   "id": "t-005",
+   "store": "dock-map",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": null,
+   "text": "Dock 14 lock unit serial 8804127753109646, replaced in May"
+  },
+  {
+   "id": "t-006",
+   "store": "dock-map",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": null,
+   "text": "Battery cabinet asset no 7300192844551207"
+  },
+  {
+   "id": "t-007",
+   "store": "promo-site",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": null,
+   "text": "my friend says the test card 4111 1111 1111 1111 is funny, pick me"
+  }
+ ]
+}

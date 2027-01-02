@@ -1,0 +1,68 @@
+{
+ "systems": {
+  "ticket-api": {
+   "group": 1,
+   "why": "On the engineers' drawing."
+  },
+  "seat-db": {
+   "group": 1,
+   "why": "On the engineers' drawing."
+  },
+  "kiosk-manager": {
+   "group": 1,
+   "why": "Same subnet as the drawn sales systems, although no traffic is logged."
+  },
+  "boxoffice-app": {
+   "group": 1,
+   "why": "Shows the member notes, which hold card numbers."
+  },
+  "member-db": {
+   "group": 1,
+   "why": "Its notes hold card numbers."
+  },
+  "boxoffice-pcs": {
+   "group": 1,
+   "why": "Card numbers are typed on them."
+  },
+  "usher-tablets": {
+   "group": 1,
+   "why": "Same subnet as the box office computers."
+  },
+  "finance-share": {
+   "group": 1,
+   "why": "The saved spreadsheet holds a card number."
+  },
+  "accounts-pcs": {
+   "group": 2,
+   "why": "Open the finance share, allowed by both the subnet and the network card."
+  },
+  "support-jump": {
+   "group": 2,
+   "why": "Opens remote sessions into the seat database."
+  },
+  "vendor-desk": {
+   "group": 2,
+   "why": "A rule lets it open a remote session to the jump server, although no line shows it."
+  },
+  "health-watch": {
+   "group": 2,
+   "why": "A card system opens connections to it."
+  },
+  "release-service": {
+   "group": 2,
+   "why": "All its pipelines may use a connection that owns the sales resource group."
+  },
+  "marketing-box": {
+   "group": 3,
+   "why": "The network-card rule denies what the subnet rule allows; only a reference number."
+  },
+  "rota-server": {
+   "group": 3,
+   "why": "Opens a web page on the jump server, no remote session; only a test card."
+  },
+  "build-runner": {
+   "group": 3,
+   "why": "No pipeline is authorised to use its connection."
+  }
+ }
+}

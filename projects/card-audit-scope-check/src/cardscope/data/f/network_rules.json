@@ -1,0 +1,309 @@
+{
+ "networkSecurityGroups": [
+  {
+   "name": "nsg-sales",
+   "securityRules": [
+    {
+     "name": "AllowWithinSales",
+     "priority": 100,
+     "direction": "Inbound",
+     "access": "Allow",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "10.50.1.0/24",
+     "destinationAddressPrefix": "10.50.1.0/24",
+     "destinationPortRange": "*"
+    },
+    {
+     "name": "AllowBoxOfficeToTickets",
+     "priority": 110,
+     "direction": "Inbound",
+     "access": "Allow",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "10.50.2.4/32",
+     "destinationAddressPrefix": "10.50.1.4/32",
+     "destinationPortRange": "443"
+    },
+    {
+     "name": "AllowSupportDesktop",
+     "priority": 120,
+     "direction": "Inbound",
+     "access": "Allow",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "10.50.8.4/32",
+     "destinationAddressPrefix": "10.50.1.0/24",
+     "destinationPortRange": "3389"
+    },
+    {
+     "name": "DenyTheRest",
+     "priority": 4096,
+     "direction": "Inbound",
+     "access": "Deny",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "*"
+    }
+   ]
+  },
+  {
+   "name": "nsg-foyerapp",
+   "securityRules": [
+    {
+     "name": "AllowFoyer",
+     "priority": 100,
+     "direction": "Inbound",
+     "access": "Allow",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "10.50.4.0/24",
+     "destinationAddressPrefix": "10.50.2.4/32",
+     "destinationPortRange": "443"
+    },
+    {
+     "name": "DenyTheRest",
+     "priority": 4096,
+     "direction": "Inbound",
+     "access": "Deny",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "*"
+    }
+   ]
+  },
+  {
+   "name": "nsg-member",
+   "securityRules": [
+    {
+     "name": "AllowBoxOfficeToMembers",
+     "priority": 100,
+     "direction": "Inbound",
+     "access": "Allow",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "10.50.2.4/32",
+     "destinationAddressPrefix": "10.50.3.4/32",
+     "destinationPortRange": "1433"
+    },
+    {
+     "name": "DenyTheRest",
+     "priority": 4096,
+     "direction": "Inbound",
+     "access": "Deny",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "*"
+    }
+   ]
+  },
+  {
+   "name": "nsg-foyer",
+   "securityRules": [
+    {
+     "name": "DenyTheRest",
+     "priority": 4096,
+     "direction": "Inbound",
+     "access": "Deny",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "*"
+    }
+   ]
+  },
+  {
+   "name": "nsg-finance",
+   "securityRules": [
+    {
+     "name": "AllowOfficeShares",
+     "priority": 100,
+     "direction": "Inbound",
+     "access": "Allow",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefixes": [
+      "10.50.6.0/24",
+      "10.50.7.0/24"
+     ],
+     "destinationAddressPrefix": "10.50.5.4/32",
+     "destinationPortRange": "445"
+    },
+    {
+     "name": "DenyTheRest",
+     "priority": 4096,
+     "direction": "Inbound",
+     "access": "Deny",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "*"
+    }
+   ]
+  },
+  {
+   "name": "nsg-accounts",
+   "securityRules": [
+    {
+     "name": "DenyTheRest",
+     "priority": 4096,
+     "direction": "Inbound",
+     "access": "Deny",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "*"
+    }
+   ]
+  },
+  {
+   "name": "nsg-marketing",
+   "securityRules": [
+    {
+     "name": "DenyTheRest",
+     "priority": 4096,
+     "direction": "Inbound",
+     "access": "Deny",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "*"
+    }
+   ]
+  },
+  {
+   "name": "nsg-jump",
+   "securityRules": [
+    {
+     "name": "AllowVendorDesktop",
+     "priority": 100,
+     "direction": "Inbound",
+     "access": "Allow",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "10.60.1.0/24",
+     "destinationAddressPrefix": "10.50.8.4/32",
+     "destinationPortRange": "3389"
+    },
+    {
+     "name": "AllowRotaPage",
+     "priority": 110,
+     "direction": "Inbound",
+     "access": "Allow",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "10.50.9.4/32",
+     "destinationAddressPrefix": "10.50.8.4/32",
+     "destinationPortRange": "443"
+    },
+    {
+     "name": "DenyTheRest",
+     "priority": 4096,
+     "direction": "Inbound",
+     "access": "Deny",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "*"
+    }
+   ]
+  },
+  {
+   "name": "nsg-staff",
+   "securityRules": [
+    {
+     "name": "DenyTheRest",
+     "priority": 4096,
+     "direction": "Inbound",
+     "access": "Deny",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "*"
+    }
+   ]
+  },
+  {
+   "name": "nsg-watch",
+   "securityRules": [
+    {
+     "name": "AllowHealthPings",
+     "priority": 100,
+     "direction": "Inbound",
+     "access": "Allow",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "10.50.10.4/32",
+     "destinationPortRange": "443"
+    },
+    {
+     "name": "DenyTheRest",
+     "priority": 4096,
+     "direction": "Inbound",
+     "access": "Deny",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "*"
+    }
+   ]
+  },
+  {
+   "name": "nsg-vendor",
+   "securityRules": [
+    {
+     "name": "DenyTheRest",
+     "priority": 4096,
+     "direction": "Inbound",
+     "access": "Deny",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "*"
+    }
+   ]
+  },
+  {
+   "name": "nsg-nic-finance-share",
+   "securityRules": [
+    {
+     "name": "AllowAccountsOnly",
+     "priority": 100,
+     "direction": "Inbound",
+     "access": "Allow",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "10.50.6.4/32",
+     "destinationAddressPrefix": "10.50.5.4/32",
+     "destinationPortRange": "445"
+    },
+    {
+     "name": "DenyTheRest",
+     "priority": 4096,
+     "direction": "Inbound",
+     "access": "Deny",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "*"
+    }
+   ]
+  }
+ ]
+}

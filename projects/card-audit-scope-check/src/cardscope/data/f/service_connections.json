@@ -1,0 +1,22 @@
+{
+ "serviceConnections": [
+  {
+   "name": "site-build",
+   "type": "azurerm",
+   "usedBy": "build-runner",
+   "servicePrincipalId": "sp-site-build",
+   "isShared": false,
+   "allPipelines": false,
+   "authorizedPipelines": []
+  },
+  {
+   "name": "sales-release",
+   "type": "azurerm",
+   "usedBy": "release-service",
+   "servicePrincipalId": "sp-sales-release",
+   "isShared": false,
+   "allPipelines": true,
+   "authorizedPipelines": []
+  }
+ ]
+}

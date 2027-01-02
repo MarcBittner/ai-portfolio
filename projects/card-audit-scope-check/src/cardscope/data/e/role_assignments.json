@@ -1,0 +1,68 @@
+{
+ "roleDefinitions": [
+  {
+   "roleName": "Owner",
+   "actions": [
+    "*"
+   ]
+  },
+  {
+   "roleName": "Contributor",
+   "actions": [
+    "*"
+   ]
+  },
+  {
+   "roleName": "Network Contributor",
+   "actions": [
+    "Microsoft.Network/*"
+   ]
+  },
+  {
+   "roleName": "Virtual Machine Contributor",
+   "actions": [
+    "Microsoft.Compute/virtualMachines/*"
+   ]
+  },
+  {
+   "roleName": "Reader",
+   "actions": [
+    "*/read"
+   ]
+  },
+  {
+   "roleName": "Monitoring Reader",
+   "actions": [
+    "*/read"
+   ]
+  }
+ ],
+ "roleAssignments": [
+  {
+   "id": "ra-551b2e564061",
+   "principalId": "grp-patching",
+   "principalType": "Group",
+   "roleDefinitionName": "Virtual Machine Contributor",
+   "scope": "/subscriptions/sub-main",
+   "createdOn": "2025-03-11",
+   "endDateTime": null
+  },
+  {
+   "id": "ra-27be6bcd3148",
+   "principalId": "mi-reminder-sms",
+   "principalType": "ServicePrincipal",
+   "roleDefinitionName": "Contributor",
+   "scope": "/subscriptions/sub-main/resourceGroups/rg-msg",
+   "createdOn": "2025-03-11",
+   "endDateTime": null
+  }
+ ],
+ "groups": [
+  {
+   "principalId": "grp-patching",
+   "members": [
+    "mi-patch-runner"
+   ]
+  }
+ ]
+}
