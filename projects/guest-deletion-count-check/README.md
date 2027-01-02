@@ -9,7 +9,7 @@
 [![dbt](https://img.shields.io/badge/dbt-FF694B?logo=dbt&logoColor=white)](https://www.getdbt.com/)
 
 A guest of a venue asks to be deleted. The person who answers for the reports must remove them from every
-copy of the data and must know which published numbers change. This demo does both and then looks again.
+copy of the data and must know which published numbers change. This demo does both.
 
 **Live demo: [guest-deletion-count-check-demo.tanglement.dev](https://guest-deletion-count-check-demo.tanglement.dev)**
 
@@ -19,21 +19,21 @@ Guest, shows, sales and reports are made up. Not legal advice.
 
 ## Try it
 
-1. Read **The request**: Nora Velde bought 4 tickets for the show of December 12. Leave **Delete the rows** chosen and press **Delete her and check**. **Is she gone?** reads found in 0 places. **Did a number move?** reads that tickets sold fell by 4.
-2. Choose **Put a code in place of her name and email** and press again. The number holds, but she is still found in 8 places.
-3. Choose **Keep the sale, cut the tie to the guest** and press again. The number holds and she is not found. Returning guests in December drop by one.
+1. Read **The request**: a guest bought 4 tickets for the show of December 12. Leave **Delete the rows** chosen and press **Delete her and check**. **Is she gone?** reads found in 0 places. **Did a number move?** reads that tickets sold fell by 4.
+2. Choose **Put a code in place of her name and email** and press again. The number holds, but the guest is still found in 8 places.
+3. Choose **Keep the sale, cut the tie to the guest** and press again. The number holds and the guest is not found. Returning guests in December drop by one.
 4. Open **The record for Legal**, then press **Download as CSV**. It holds the request number, February 18, 2027 as the last day to answer, and no name.
 
 ## What it does
 
 | Part | What it does |
 |---|---|
-| Two answers | Whether the guest can still be found, and whether tickets sold moved. Never one total |
-| All 24 requests | The same choice run over 24 made-up requests, compared with outcomes written by hand |
-| Missing in the catalog | Columns that hold the guest but are not marked as personal data, with the line to add |
-| Places | Each table from the ticket shop's file to the report, what was done and what a second look found |
-| Kept on purpose | The list of finished requests, and sales kept with no tie to a guest |
-| The record for Legal, The SQL that ran | Dates, steps and who must be told; every statement in order |
+| Two answers | Is the guest gone, and did a number move? |
+| All 24 requests | The same choice over 24 made-up requests, against outcomes written by hand |
+| Missing in the catalog | Unmarked columns that hold the guest, with the line to add |
+| Places | What was done in each table and what a second look found |
+| The record for Legal | Dates, steps, what stays and who must be told |
+| The SQL that ran | Every statement in order |
 | Reset sample data | Brings back the first visit |
 
 Tickets sold has one definition, in `dbt/models/gold/gold_tickets_sold.sql`: paid tickets, without refunded
@@ -52,7 +52,7 @@ and free ones, counted on the day of the show.
 ## Who runs it this way
 
 [Databricks documents](https://docs.databricks.com/aws/en/ldp/gdpr) deletion for layered tables: delete in bronze first, driven by a table of requests, then silver and gold.
-Design sources, read on January 1, 2027 and not reopened from the build machine, which refuses these hosts:
+Design sources, read on January 1, 2027, not reopened from the build machine:
 [11 CCR 7022](https://www.law.cornell.edu/regulations/california/11-CCR-7022),
 [11 CCR 7021](https://www.law.cornell.edu/regulations/california/11-CCR-7021),
 [the statute](https://cppa.ca.gov/regulations/pdf/ccpa_statute.pdf),
@@ -104,13 +104,13 @@ Then open http://localhost:8080.
 
 ## Technical details
 
-- **Privacy:** the only input is one of three choices. Nothing a visitor sends is run or stored. The web server log holds the visitor's address.
+- **Privacy:** the only input is one of three choices. The server log holds the visitor's address.
 - **Limits:** one press is computed at a time. No sign-in. The list's secret key is new at each start.
-- **Data:** 30 shows in two halls, hand-written guest rows and a generated crowd.
+- **Data:** 30 shows, hand-written guest rows and a generated crowd.
 - **Tests:** the 24 requests under all three choices; dbt builds the same project and every bronze, silver and gold row must match.
 - **Set-aside requests:** 8 more were run once at the end. Delete and cut matched all 8. The code choice matched 7: a request with a phone and no email has nothing to make a code from, so the number was removed, where a code was expected.
 - **Assumptions:** a name alone never identifies a guest. A second address is joined only by guest number or phone. An open refund is kept 30 days before it is looked at again.
-- **Left out:** reports that disagree, Tableau permissions and training, a guest form, identity checks, sending mail, backups (named as waiting), other states and countries, uploads, dashboard, sign-in.
+- **Left out:** reports that disagree, Tableau permissions and training, a guest form, identity checks, mail, backups, other states and countries, uploads, dashboard, sign-in.
 - **Main choice:** the deletion starts in the file and bronze copy. Deleting only in gold was not taken, because the night load brings the guest back.
 - **At ten times the size:** the full text search and the copy per press get slow first. Search would move to one query per column, run on a schedule.
 - **Real data:** it would sit in the company's own warehouse, with California duties to delete, answer within 45 days and keep a record of requests.
