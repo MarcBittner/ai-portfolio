@@ -87,8 +87,12 @@ def analyse(text: str, garment: dict, shop: dict, voice: dict, on_sale: list[str
         why = " ".join(f"{c} is {correct.composition(garment['colors'][c])}." for c in wrong)
         if any(v < reach.SMALL for c in wrong for v in garment["colors"][c].values()):
             why += " " + OTHER_FIBER
-        add((start, end), "fiber", not wrong, "fix", why,
-            correct.fabric_line(garment, reached) if wrong else "")
+        put = correct.fabric_line(garment, reached) if wrong else ""
+        # A statement about some of the page's colors has to keep saying which.
+        page = reach.sold_here(shop, on_sale)
+        if wrong and shop["page"] == "all" and set(reached) != set(page) and ": " not in put:
+            put = f"{correct.join(reached)}: {put}"
+        add((start, end), "fiber", not wrong, "fix", why, put)
         if not reached and out:
             out[-1]["moot"] = True
 

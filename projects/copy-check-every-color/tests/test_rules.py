@@ -109,3 +109,8 @@ def test_the_truth_file_is_not_read_by_the_checker(monkeypatch):
 
 def test_the_count_gives_the_same_result_twice():
     assert count.run("build") == count.run("build")
+
+
+def test_a_fix_for_some_colors_keeps_their_name():
+    r = one("Heathers are 90% cotton and 10% polyester.", on_sale=ASH)
+    assert r["verdict"] == "corrected" and r["after"] == "Ash Grey: 99% cotton, 1% other fiber."

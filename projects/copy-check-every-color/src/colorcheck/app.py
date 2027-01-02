@@ -48,8 +48,8 @@ def run_check(choice: Choice) -> dict:
 def approve(approval: Approval) -> dict:
     changed = review.differences(known(approval.extra), approval.checked)
     if changed:
-        raise HTTPException(409, f"Not approved: {' and '.join(changed)} differs from what was checked. "
-                                 "Check the copy again.")
+        raise HTTPException(409, f"Not approved: {' and '.join(changed)} {'differ' if len(changed) > 1 else 'differs'} from "
+                                 "what was checked. Check the copy again.")
     return review.record(approval.extra, datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"))
 
 

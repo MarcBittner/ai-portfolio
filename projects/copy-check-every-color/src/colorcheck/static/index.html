@@ -1,1 +1,72 @@
-<!doctype html><title>x</title>Check the copy
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Copy check for every color</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <section class="hero">
+    <p class="date" id="today"></p>
+    <h1>AI wrote this T-shirt's copy. Which lines may go live?</h1>
+    <p class="intro">Goes in: one shirt's fact sheet and the titles and lines an AI wrote for three online shops.
+      Comes out: what can be published, what was fixed from the sheet, and what you must decide.</p>
+    <div class="pick">
+      <svg viewBox="0 0 120 104" role="img" aria-label="A drawing of a T-shirt">
+        <path id="tee" d="M40 6 L12 18 L2 42 L22 50 L28 40 L28 100 L92 100 L92 40 L98 50 L118 42 L108 18 L80 6 C76 18 44 18 40 6 Z"
+          stroke="#333" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+      <div class="choice">
+        <ul id="swatches" aria-label="Colors on sale"></ul>
+        <label for="extra">Extra color on sale</label>
+        <select id="extra"></select>
+        <p id="fiber" class="small"></p>
+      </div>
+    </div>
+    <button id="check" class="primary">Check the copy</button>
+    <p class="small">The brand, the shirt and the shops are made up.</p>
+  </section>
+
+  <p id="problem" class="problem" role="alert" hidden></p>
+
+  <section id="results" hidden>
+    <p id="stale" class="problem" hidden></p>
+    <h2 id="verdict" aria-live="polite"></h2>
+    <p id="moved"></p>
+    <div id="pair" class="card"></div>
+    <div id="shops"></div>
+    <p class="small">The shop rules are made up after the kind of rules large shops publish. Lines marked
+      "changed by hand for this demo" were edited so that there is something to catch.</p>
+
+    <h3>What shoppers ask</h3>
+    <p id="sums"></p>
+    <div class="scroll"><table id="questions"></table></div>
+    <ul id="todos"></ul>
+    <p class="small">This checks the words on the page itself. No AI assistant was asked.</p>
+
+    <button id="approve" class="primary">Approve the lines that passed</button>
+    <div id="record"></div>
+  </section>
+
+  <details id="count"><summary>How often is this right?</summary><div id="counted"></div></details>
+  <details id="asked"><summary>The instruction the AI was given</summary>
+    <p class="small">The drafts are recorded answers of a Claude model, saved on <span id="recorded"></span>.
+      This page calls no model.</p>
+    <pre id="instruction"></pre>
+    <p>Proposed sentence for the next version: "Name the colors a fabric claim holds for." <strong>Not tried yet.</strong></p>
+  </details>
+  <p class="foot">
+    <button id="tourstart">Show a 4-step tour</button>
+    <button id="reset">Reset sample data</button>
+  </p>
+</main>
+<div id="tour" role="dialog" aria-label="Tour" hidden>
+  <p id="tourtext"></p>
+  <button id="tournext" class="primary">Next</button>
+  <button id="tourclose">Close</button>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -148,7 +148,8 @@ def record(extra: str | None, when: str) -> dict:
             "versions": {"fact_sheet": f"{garment['version']} ({stamp(garment)})", "drafts": drafts["version"],
                          "brand_voice": voice["version"],
                          "shop_rules": {s["name"]: f"{s['version']} ({stamp(s)})" for s in shops.values()}},
-            "feed": feed(garment, shops, lines)}
+            "feed": feed(garment, shops, lines),
+            "feed_for": " and ".join(s["name"] for s in shops.values() if s["mark_ai_titles"])}
 
 
 def feed(garment: dict, shops: dict, lines: list[dict]) -> dict:
