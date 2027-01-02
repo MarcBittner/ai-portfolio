@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
 
-from duedates import readings, schema  # noqa: E402
+from duedates import readings, schema
 
 DATA = readings.DATA
 CALL = ["claude", "-p", "--model", "sonnet", "--setting-sources", "", "--strict-mcp-config", "--tools", ""]

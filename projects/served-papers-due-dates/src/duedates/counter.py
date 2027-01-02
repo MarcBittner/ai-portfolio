@@ -4,8 +4,6 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 
 RULE_6 = "https://www.law.cornell.edu/rules/frcp/rule_6"
-THREE_MORE_DAYS = ("mail", "clerk", "courier")
-NO_MORE_DAYS = ("email", "hand")
 
 
 @dataclass(frozen=True)

@@ -50,7 +50,7 @@ def test_both_counters_agree_on_every_start_day_of_2027():
 
     federal = holidays(2027)
     state = {date(2027, 4, 19)}
-    for offset in range(0, 240):
+    for offset in range(240):
         start = date(2027, 1, 4) + timedelta(days=offset)
         for days, mail in ((14, False), (30, False), (30, True), (45, True)):
             want = walk(start, days, True, mail, "MA")

@@ -22,7 +22,7 @@ def says_day(words: str, iso: str) -> bool:
 
 
 def weeks_named(words: str) -> int | None:
-    found = re.search(r"\b(one|two|three|four) (more )?weeks?\b", words, re.I)
+    found = re.search(r"\b(one|two|three|four) (more )?weeks?\b", words, re.IGNORECASE)
     return WEEKS[found.group(1).lower()] if found else None
 
 
@@ -75,9 +75,9 @@ def service_fault(item: dict, papers: dict, case: str) -> str | None:
 
 def delivery_of(item: dict) -> tuple[str | None, bool]:
     way = item["delivery"]
-    if way and not re.search(DELIVERY_WORDS[way], item["words"], re.I):
+    if way and not re.search(DELIVERY_WORDS[way], item["words"], re.IGNORECASE):
         way = None
-    consent = item["written_consent"] and re.search(r"\b(agreed|consent\w*) in writing\b", item["words"], re.I) is not None
+    consent = item["written_consent"] and re.search(r"\b(agreed|consent\w*) in writing\b", item["words"], re.IGNORECASE) is not None
     return way, consent
 
 

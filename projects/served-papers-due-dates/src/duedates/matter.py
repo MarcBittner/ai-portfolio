@@ -4,10 +4,10 @@ one more entry in the list of papers, and every earlier list can be worked out a
 import hashlib
 import json
 import re
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from . import checks, readings
-from .counter import RULE_6, THREE_MORE_DAYS, count
+from .counter import RULE_6, count
 
 CORNELL = "https://www.law.cornell.edu/rules/frcp/"
 HOLIDAYS = json.loads((readings.DATA / "holidays.json").read_text())
@@ -116,7 +116,7 @@ def work_out(papers: list[dict], batches: list[tuple[list[str], list[str]]], cou
     lines = []
 
     def line(event, fact, used, **got):
-        n = len(re.findall(r"^\d+\. ", book[fact["paper"]]["text"], re.M))
+        n = len(re.findall(r"^\d+\. ", book[fact["paper"]]["text"], re.MULTILINE))
         row = {"event": event, "what": TITLES[event].format(n=NUMBERS.get(n, n)), "day": None, "days": [],
                "reason": None, "sentence": {"paper": fact["paper"], "words": fact["words"]}, "how": [],
                "rule": {"name": "Rule 6", "url": RULE_6}, "stopped": None, "cost": None}
@@ -240,3 +240,11 @@ def sample_work(added: list[str]) -> dict:
 
 def lines_for(added: list[str]) -> list[dict]:
     return sample_work(added)["lines"]
+
+
+def served_by_us_due(text: str, court: str = "OH") -> tuple[date, dict]:
+    """The day the other side owes an answer to requests we served by an agreed email."""
+    served = re.search(r"I certify that on (\w+ \d{1,2}, \d{4})", text).group(1)
+    days = int(re.search(r"within (\d+) days", text).group(1))
+    start = datetime.strptime(served, "%B %d, %Y").date()
+    return _count(start, days, "forward", court).result, {"name": "Rule 36 and Rule 6", "url": CORNELL + "rule_36"}
