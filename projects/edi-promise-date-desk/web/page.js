@@ -8,6 +8,7 @@
   var current = null;
   var openKey = null;
   var tourStep = 0;
+  var lastMove = null;
 
   /* One sentence for the client on why the deciding line matters. */
   var MATTERS = {
@@ -187,6 +188,9 @@
     add(body, el('p', {}, 'The ticket says ' + row.claimedHours + ' hours. The file adds ' + row.repairHours + '.' +
       (row.newKind ? ' ' + row.owner + ' is new to this kind of file, so half as long again: ' + row.hours + ' hours.' : '')));
     add(body, picker(row));
+    if (lastMove && lastMove.key === row.key) {
+      add(body, el('p', { 'class': 'moved' }, lastMove.text));
+    }
     if (!row.causes.length) {
       add(body, el('p', {}, 'The checks found nothing in this file.'));
     }
@@ -233,19 +237,22 @@
   }
 
   function assign(key, name) {
+    var at = byId('who').getBoundingClientRect().top;
     var before = current;
     owners[key] = name;
     current = work();
     var moved = EdiDesk.moved(before, current);
+    lastMove = { key: key, text: moved };
     showTop(moved);
     showRows();
+    /* The open row may sort elsewhere: keep its menu where the visitor's finger is. */
+    window.scrollBy(0, byId('who').getBoundingClientRect().top - at);
     byId('who').focus({ preventScroll: true });
-    byId('top').scrollIntoView({ block: 'nearest' });
   }
 
   var TOUR = [
     'The line below is the answer. The top row is open: it shows the one line of the file that moves the date.',
-    'In the open row, set "Who takes this?" to Ben. Then read the top line: one client is rescued and another is not.',
+    'In the open row, set "Who takes this?" to Ben. Then read what moved, under the menu: one client is rescued and another is not.',
     'Now set it to Chi, who is new to this kind of file. See who is still late.',
     'Open Fir Ridge Hospital. No choice of person changes its date.'
   ];
@@ -297,6 +304,7 @@
 
   function run() {
     owners = {};
+    lastMove = null;
     current = work();
     openKey = current.rows[0].key;
     tourStep = 0;

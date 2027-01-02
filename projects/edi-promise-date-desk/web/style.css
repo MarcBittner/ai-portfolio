@@ -35,7 +35,7 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 .pick { margin: 12px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 700; }
 .pick select { font-weight: 400; }
 textarea { width: 100%; max-width: 100%; font: .86rem/1.45 ui-monospace, Menlo, Consolas, monospace; border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
-.tour { border: 2px solid var(--accent); background: #eaf3fc; border-radius: 8px; padding: 10px 12px; margin-top: 14px; }
+.tour { position: sticky; top: 0; z-index: 1; border: 2px solid var(--accent); background: #eaf3fc; border-radius: 8px; padding: 10px 12px; margin-top: 14px; }
 .tour div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .table { overflow-x: auto; }
 table { border-collapse: collapse; font-size: .88rem; width: 100%; }
@@ -43,3 +43,4 @@ th, td { border-bottom: 1px solid var(--line); text-align: left; padding: 5px 8p
 details { margin: 16px 0; }
 summary { cursor: pointer; color: var(--accent); }
 [hidden] { display: none !important; }
+.body .moved { color: var(--accent); font-weight: 700; }

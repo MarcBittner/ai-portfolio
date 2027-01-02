@@ -159,7 +159,7 @@ var EdiChecks = (function () {
           for (k = 0; k < pointers.length; k += 1) {
             if (!/^\d+$/.test(pointers[k]) || Number(pointers[k]) < 1 || Number(pointers[k]) > claim.diagnoses) {
               note('T4-POINTER', 'SV107', claim.number, line.at, 7, 'a service line points to diagnosis ' + pointers[k] +
-                ', the claim has ' + claim.diagnoses, 'a pointer from 1 to ' + claim.diagnoses);
+                ', the claim has ' + claim.diagnoses, claim.diagnoses === 1 ? 'a pointer to diagnosis 1' : 'a pointer from 1 to ' + claim.diagnoses);
               break;
             }
           }

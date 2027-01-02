@@ -1,6 +1,6 @@
 # Which promised claim file dates will be missed
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://edi-promise-date-desk-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://edi-promise-date-desk.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
@@ -10,7 +10,7 @@ A team leader has promised seven claim files this month. Claim files are how hos
 to insurers. A ticket may say "ready, 6 hours" while the test file attached to it says something else.
 This page reads the files, gives the date each promise can keep, and shows what a change of person does.
 
-**Live demo: [edi-promise-date-desk-demo.tanglement.dev](https://edi-promise-date-desk-demo.tanglement.dev)**
+**Live demo: [edi-promise-date-desk.demo.tanglement.ai](https://edi-promise-date-desk.demo.tanglement.ai)**
 
 Clients, insurers, people, claims, dates and amounts are made up.
 
@@ -58,13 +58,11 @@ wrote the generator and the checks, and the second set differs only in its rando
 
 ## Who runs it this way
 
-The build network refused the pages below. What is said of them rests on search result excerpts, so open them before relying on it.
-
 - Professional and hospital claim versions, and one reply for errors of form (999) with another for claim errors (277CA): [Medicare manual, chapter 24](https://www.cms.gov/regulations-and-guidance/guidance/manuals/downloads/clm104c24.pdf).
-- Numbered testing types: [a state Medicaid testing page](https://www.azahcccs.gov/Resources/EDI/EDITesting.html). Sources do not all number them alike.
+- Numbered testing types, with claim totals equal to their service lines as type 3: [a state Medicaid agency's page](https://hfs.illinois.gov/content/dam/soi/en/web/hfs/sitecollectiondocuments/5010er.pdf).
 - Segment count and matching control numbers: [a Medicare companion guide](https://www.cms.gov/files/document/mmsea-111-270/271-health-care-eligibility-benefit-inquiry-and-response-companion-guide-mandatory.pdf-0).
-- Claim totals and claim number length: [standards body answers on balancing](https://x12.org/resources/requests-for-interpretation/rfi-2204-clm02-total-claim-charge-amt) and [on length](https://x12.org/resources/requests-for-interpretation/rfi-2091-patient-control-number).
-- Required diagnosis and member number: [a state companion guide](https://www.in.gov/health/cshcs/files/837I_Companion_Guide_5010.pdf). Patient apart from the insured: [CMS answers](https://www.cms.gov/Medicare/Coding/ICD10/downloads/x12responsestotechnicalcommentsonversion5010.pdf). Diagnosis pointers: [standards body answer](https://x12.org/resources/requests-for-interpretation/rfi-1417-2400-loop-sv107-2-5010).
+- Claim number length: [a standards body answer](https://x12.org/resources/requests-for-interpretation/rfi-2091-patient-control-number).
+- Required diagnosis and member number: [a state companion guide](https://www.in.gov/health/cshcs/files/837I_Companion_Guide_5010.pdf). Patient apart from the insured: [CMS answers](https://www.cms.gov/Medicare/Coding/ICD10/downloads/x12responsestotechnicalcommentsonversion5010.pdf). What a diagnosis pointer refers to: [standards body answer](https://x12.org/resources/requests-for-interpretation/rfi-1417-2400-loop-sv107-2-5010).
 - Insurer rules: made up, in the ordinary shape of such a table.
 - Provider number check digit: [CMS paper](https://www.cms.gov/regulations-and-guidance/administrative-simplification/nationalprovidentstand/downloads/npicheckdigit.pdf). Made-up numbers here begin with 9, which real ones do not.
 - The JavaScript file is written like a code template of an integration engine such as [this open one](https://github.com/OpenIntegrationEngine/engine). No Mirth Connect runs here, and the file was not tried in one.
@@ -114,4 +112,4 @@ Then open http://localhost:8080.
 - **Main choice:** checks run in the browser from the same file the tests run. Not taken: checking on the server.
 - **At ten times the size:** files would be checked once on arrival and stored results planned from.
 - **Real data:** claim files hold protected health information. A real desk would need access control and logging.
-- **Legal duties:** in the United States, HIPAA asks for [the minimum necessary use](https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/minimum-necessary-requirement/index.html) and [agreements with firms that handle the data](https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/business-associates/index.html).
+- **Legal duties:** in the United States, HIPAA asks for [the minimum necessary use, and contracts with firms that handle the data](https://www.law.cornell.edu/cfr/text/45/164.502).
