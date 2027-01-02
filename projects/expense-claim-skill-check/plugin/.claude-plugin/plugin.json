@@ -1,0 +1,5 @@
+{
+  "name": "expense-claims",
+  "version": "1.0.0",
+  "description": "Checks an expense claim against a made-up firm's policy and leaves payment to a manager's yes."
+}

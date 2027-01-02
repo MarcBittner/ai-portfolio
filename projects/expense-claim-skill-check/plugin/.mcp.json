@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "claims": {
+      "command": "python3",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/server/claims_server.py"]
+    }
+  }
+}
