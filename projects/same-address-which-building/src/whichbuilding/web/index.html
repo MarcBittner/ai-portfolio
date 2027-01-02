@@ -56,21 +56,22 @@
 <body>
 <main>
   <h1>Which of these records really belong to this building?</h1>
-  <p>In: a question about one building. Out: its size, owner and pollution cleanup cases from three sources, and
-     which records were left out, and why. The town, owners and records are made up.</p>
+  <p>For software that must not mix up two buildings. In: a question about one building. Out: its size, owner and
+     pollution cleanup cases from a county tax roll, a listing file and a cleanup register, plus the records left out
+     and why. The town and records are made up.</p>
 
   <section class="ask" aria-label="Your question">
     <label for="question">Building asked about (eight prepared)</label>
     <select id="question"></select>
     <p class="asked" id="asked"></p>
     <fieldset id="bars">
-      <legend>How many wrong matches in 100 may a model have before it loses the work?</legend>
+      <legend>An AI model judges the unclear addresses. How many of 100 may it get wrong and still be trusted?</legend>
       <div class="row" id="barbuttons"></div>
     </fieldset>
     <div class="row" style="margin-top:10px">
       <button class="main" id="go">Answer this question</button>
-      <button id="tourbutton">Show me in 4 steps</button>
-      <button id="reset">Reset sample data</button>
+      <button id="tourbutton">Show me how (4 steps)</button>
+      <button id="reset">Start over</button>
     </div>
     <p class="small soft" id="forwhom" style="margin:8px 0 0"></p>
   </section>
@@ -110,8 +111,8 @@
   </div>
 
   <footer>
-    <p>The answer comes from one tool, <code>property_answer</code>, offered over the Model Context Protocol
-      (MCP, a standard way for AI applications to call tools; protocol <span id="protocol"></span>) at <code>/mcp</code>.</p>
+    <p>For developers: other AI applications can ask the same question. It is one tool, <code>property_answer</code>,
+      on the Model Context Protocol (MCP, a standard way for AI applications to call tools; protocol <span id="protocol"></span>) at <code>/mcp</code>.</p>
     <p>Further reading:
       <a href="https://nycplanning.github.io/Geosupport-UPG/chapters/chapterVI/section03/">a city's manual on building numbers</a>,
       <a href="https://pe.usps.com/text/pub28/28c2_013.htm">US postal rules on address lines</a>,
@@ -127,8 +128,8 @@
 <script>
 const $ = (id) => document.getElementById(id);
 const FOR = {
-  2: "2 in 100: for a report someone relies on unchecked, such as a lender's file. More stays open.",
-  5: "5 in 100: for daily use where a person reads the open records.",
+  2: "2 in 100: for a report relied on unchecked, such as a lender's file. More records stay unsettled.",
+  5: "5 in 100: for daily use where a person reads the unsettled records.",
   10: "10 in 100: for a first look that a person checks anyway. Cheaper, and more gets through.",
 };
 let start, bar, shown = null, step = -1;
@@ -194,7 +195,9 @@ function render(a) {
   block("cleanup", "Cleanup register", a.cleanup);
   $("areas").hidden = !a.areas_differ;
   $("totals").textContent = `Over ${a.totals.questions} questions: ${totalsLine(a.totals)}.` +
-    (before ? ` Before, at ${before.bar} in 100: ${totalsLine(before.totals)}.` : "");
+    (!before ? "" : totalsLine(before.totals) === totalsLine(a.totals)
+      ? ` Nothing moved from ${before.bar} in 100: the same models are proven at both.`
+      : ` Before, at ${before.bar} in 100: ${totalsLine(before.totals)}.`);
   records("open", a.open, "open");
   records("notused", a.not_used, "");
   $("openbox").hidden = !a.open.length;
@@ -202,7 +205,7 @@ function render(a) {
   const who = { code: "code", nobody: "nobody", ...Object.fromEntries(Object.entries(start.models)) };
   table("rows", ["Record", "Address in the record", "Kind of difference", "Settled by", "Said", "Proof relied on", "Tokens in / out", "Cents", "Code, ms"],
     a.how.rows.map((r) => [r.record, r.written, start.kinds[r.kind] || "no model needed", who[r.who],
-      r.verdict.replace("_", " "), r.proof || "none needed", `${r.tokens_in} / ${r.tokens_out}`, cents(r.cents),
+      r.verdict.replace("_", " "), r.proof || (r.who === "nobody" ? "no model is proven for this kind at this bar" : "none needed"), `${r.tokens_in} / ${r.tokens_out}`, cents(r.cents),
       String(r.code_ms)]));
   $("sum").textContent = `This question: ${a.how.tokens_in} tokens in, ${a.how.tokens_out} out, ` +
     `${cents(a.how.cents)} cents.`;
@@ -250,7 +253,7 @@ const TOUR = [
   ["2 of 4. Three sources answer, each with its date and record number. Two floor areas differ, so both stand.",
     "tax", ask],
   ["3 of 4. What the records cannot settle stays open. That is not the same as “no case”.", "openbox", async () => {}],
-  ["4 of 4. Now allow 10 wrong in 100. The open case moves, and the line with the totals shows the price.", "totals",
+  ["4 of 4. Now allow 10 wrong in 100. The open case moves. The totals show the trade: fewer left open, more wrong records used.", "totals",
     async () => { setBar(10); await ask(); }],
 ];
 

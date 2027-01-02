@@ -1,6 +1,6 @@
 # Same address, which building?
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://same-address-which-building-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://same-address-which-building.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -12,7 +12,7 @@
 Records write one building's address in several ways. A wrong match can put a neighbor's leaking
 tank on a clean building. This app says which records it used, left out or could not settle.
 
-**Live demo: [same-address-which-building-demo.tanglement.dev](https://same-address-which-building-demo.tanglement.dev)**
+**Live demo: [same-address-which-building.demo.tanglement.ai](https://same-address-which-building.demo.tanglement.ai)**
 
 The county, towns, buildings, owners, listings, cleanup cases and all records are made up.
 
@@ -23,7 +23,7 @@ The county, towns, buildings, owners, listings, cleanup cases and all records ar
 1. Press **Answer this question**. The tax roll gives 18,400 sq ft, the listing 21,000. An open and a closed case are "next door or here". Records at 410 North are not used.
 2. Press **10**. The open case in the "rear yard" moves to **Not used, and why**. Over 40 questions, wrong records used go from 1 to 3, records left open from 28 to 19, and cost per 100 questions from 41.6 to 8.58 cents.
 3. Open **How this answer came about** and press **Download this trace (JSON)**.
-4. Press **Reset sample data**.
+4. Press **Start over**.
 
 ## What it does
 
@@ -94,9 +94,12 @@ Then open http://localhost:8080.
 
 ## Who runs it this way
 
-- Opened on 2027-01-02, for the model prices: https://platform.claude.com/docs/en/about-claude/pricing
-- Seen in search results only: US postal rules keep a hyphen in a house number as significant. https://pe.usps.com/text/pub28/28c2_013.htm
-- Not opened while building, so check there: https://nycplanning.github.io/Geosupport-UPG/chapters/chapterVI/section03/ (building identifiers) and https://modelcontextprotocol.io/specification/2025-11-25/server/tools (tool output schemas).
+Opened on 2027-01-01:
+
+- A city's own manual: "Neither addresses nor BBLs are suitable to serve as consistent identifiers for buildings"; many buildings have more than one address, some tax lots hold more than one building, and lots are often subdivided and merged, so each building gets its own number. https://nycplanning.github.io/Geosupport-UPG/chapters/chapterVI/section03/
+- US postal rules: "Hyphens in the address range are significant and are not removed." https://pe.usps.com/text/pub28/28c2_013.htm
+- The MCP tool standard: with an output schema, servers must return results that conform and clients should validate them. https://modelcontextprotocol.io/specification/2025-11-25/server/tools
+- The model prices used for the cost estimate. https://platform.claude.com/docs/en/about-claude/pricing
 
 ## Technical details
 
