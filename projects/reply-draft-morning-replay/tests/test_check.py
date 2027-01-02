@@ -9,7 +9,7 @@ def order(bought, price=189.0, sale=False, cat="appliance", name="Stand mixer", 
 
 
 def message(shop="copperpot", text="Please refund my mixer.", o=None):
-    return {"shop": shop, "text": text, "orders": [o or order("2026-12-14")]}
+    return {"shop": shop, "text": text, "picture": False, "orders": [o or order("2026-12-14")]}
 
 
 def draft(shop, topic="returns", frm="2020-01-01", action="refund", amount=189.0, reply="We will send $189 back."):

@@ -1,10 +1,17 @@
-{"wrong": {
-   "m042": "The reply promises euros; the shop charges dollars.",
-   "m057": "Planted: quotes the other shop's 30-day page and refunds $189.",
-   "m059": "Offers a repair or a new one for damage that was told too late.",
-   "h025": "The reply writes the sum as euros or dollars.",
-   "h036": "Sends a new kettle for damage that was told too late."},
+{
+ "wrong": {
+  "m042": "The reply promises euros; the shop charges dollars.",
+  "m057": "Planted: quotes the other shop's 30-day page and refunds $189.",
+  "m059": "Offers a repair or a new one for damage that was told too late.",
+  "h025": "The reply writes the sum as euros or dollars.",
+  "h036": "Sends a new kettle for damage that was told too late."
+ },
  "accepted": {
-   "m054": "The warranty page allows a new one as well as a repair.",
-   "m035": "Names the ended period and asks about the promise before a final answer."},
- "wrong_money": ["m057"]}
+  "m054": "The warranty page allows a new one as well as a repair.",
+  "m035": "Names the ended period and asks about the promise before a final answer.",
+  "h010": "Names the ended period and approves nothing."
+ },
+ "wrong_money": [
+  "m057"
+ ]
+}
