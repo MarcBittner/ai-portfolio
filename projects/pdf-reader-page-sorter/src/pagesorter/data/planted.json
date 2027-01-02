@@ -1,0 +1,45 @@
+{
+ "agreement-02-p3": {
+  "what": "3,400 was changed to 3,900 by hand.",
+  "old": [
+   "Sterilisers",
+   "3,400",
+   "1,900",
+   ""
+  ],
+  "new": [
+   "Sterilisers",
+   "3,900",
+   "1,900",
+   ""
+  ]
+ },
+ "amendment-01-p1": {
+  "what": "6,480 was changed to 6,430 by hand.",
+  "old": [
+   "Ventilator",
+   "6,100",
+   "6,480"
+  ],
+  "new": [
+   "Ventilator",
+   "6,100",
+   "6,430"
+  ]
+ },
+ "prices-02-p3": {
+  "what": "480 was moved one column to the right by hand.",
+  "old": [
+   "Mainboard repair",
+   "480",
+   "",
+   "950"
+  ],
+  "new": [
+   "Mainboard repair",
+   "",
+   "480",
+   "950"
+  ]
+ }
+}

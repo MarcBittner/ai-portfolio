@@ -1,0 +1,142 @@
+{
+ "practice-01": [
+  {
+   "right": "text",
+   "facts": []
+  },
+  {
+   "right": "text",
+   "facts": []
+  },
+  {
+   "right": "text",
+   "facts": []
+  }
+ ],
+ "practice-02": [
+  {
+   "right": "ai",
+   "facts": []
+  },
+  {
+   "right": "ai",
+   "facts": []
+  },
+  {
+   "right": "text",
+   "facts": []
+  }
+ ],
+ "practice-03": [
+  {
+   "right": "ai",
+   "facts": []
+  },
+  {
+   "right": "ai",
+   "facts": []
+  },
+  {
+   "right": "text",
+   "facts": []
+  }
+ ],
+ "practice-04": [
+  {
+   "right": "ai",
+   "facts": []
+  },
+  {
+   "right": "text",
+   "facts": []
+  },
+  {
+   "right": "text",
+   "facts": []
+  }
+ ],
+ "practice-05": [
+  {
+   "right": "ai",
+   "facts": []
+  },
+  {
+   "right": "ai",
+   "facts": []
+  },
+  {
+   "right": "person",
+   "facts": []
+  }
+ ],
+ "practice-06": [
+  {
+   "right": "ai",
+   "facts": []
+  },
+  {
+   "right": "ai",
+   "facts": []
+  },
+  {
+   "right": "text",
+   "facts": []
+  }
+ ],
+ "practice-07": [
+  {
+   "right": "ai",
+   "facts": []
+  },
+  {
+   "right": "ai",
+   "facts": []
+  },
+  {
+   "right": "text",
+   "facts": []
+  }
+ ],
+ "practice-08": [
+  {
+   "right": "ai",
+   "facts": []
+  },
+  {
+   "right": "ai",
+   "facts": []
+  },
+  {
+   "right": "text",
+   "facts": []
+  }
+ ],
+ "practice-09": [
+  {
+   "right": "text",
+   "facts": []
+  },
+  {
+   "right": "text",
+   "facts": []
+  },
+  {
+   "right": "text",
+   "facts": []
+  }
+ ],
+ "practice-10": [
+  {
+   "right": "ai",
+   "facts": []
+  },
+  {
+   "right": "text",
+   "facts": []
+  },
+  {
+   "right": "text",
+   "facts": []
+  }
+ ]
+}

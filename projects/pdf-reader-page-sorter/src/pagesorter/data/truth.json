@@ -1,0 +1,1387 @@
+{
+ "agreement-01": [
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "priority 1 fault",
+     "col": "response time",
+     "value": "4 hours",
+     "columns": null
+    },
+    {
+     "row": "agreement",
+     "col": "initial term",
+     "value": "36 months",
+     "columns": null
+    }
+   ]
+  },
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "customer",
+     "col": "payment period",
+     "value": "30 days",
+     "columns": null
+    },
+    {
+     "row": "agreement",
+     "col": "notice period",
+     "value": "6 months",
+     "columns": null
+    }
+   ]
+  },
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "Infusion pump",
+     "col": "Yearly fee",
+     "value": "3,200",
+     "columns": [
+      "Device",
+      "Units",
+      "Visits a year",
+      "Yearly fee"
+     ]
+    },
+    {
+     "row": "Ventilator",
+     "col": "Visits a year",
+     "value": "4",
+     "columns": [
+      "Device",
+      "Units",
+      "Visits a year",
+      "Yearly fee"
+     ]
+    },
+    {
+     "row": "Defibrillator",
+     "col": "Units",
+     "value": "12",
+     "columns": [
+      "Device",
+      "Units",
+      "Visits a year",
+      "Yearly fee"
+     ]
+    }
+   ]
+  },
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "provider",
+     "col": "liability limit",
+     "value": "250,000 euros",
+     "columns": null
+    }
+   ]
+  }
+ ],
+ "agreement-02": [
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "urgent breakdown",
+     "col": "arrival time",
+     "value": "6 hours",
+     "columns": null
+    },
+    {
+     "row": "repair",
+     "col": "parts allowance",
+     "value": "500 euros",
+     "columns": null
+    }
+   ]
+  },
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "devices",
+     "col": "service window",
+     "value": "10 hours",
+     "columns": null
+    },
+    {
+     "row": "hour outside the window",
+     "col": "overtime rate",
+     "value": "145 euros",
+     "columns": null
+    }
+   ]
+  },
+  {
+   "right": "ai",
+   "facts": [
+    {
+     "row": "Dialysis machines",
+     "col": "Loan unit",
+     "value": "600",
+     "columns": [
+      "Device group",
+      "Full cover",
+      "Labour only",
+      "Loan unit"
+     ]
+    },
+    {
+     "row": "Endoscopes",
+     "col": "Labour only",
+     "value": "2,300",
+     "columns": [
+      "Device group",
+      "Full cover",
+      "Labour only",
+      "Loan unit"
+     ]
+    },
+    {
+     "row": "Sterilisers",
+     "col": "Full cover",
+     "value": "3,400",
+     "columns": [
+      "Device group",
+      "Full cover",
+      "Labour only",
+      "Loan unit"
+     ]
+    }
+   ]
+  },
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "Disputes",
+     "col": "mediation period",
+     "value": "45 days",
+     "columns": null
+    }
+   ]
+  }
+ ],
+ "agreement-03": [
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "first visit",
+     "col": "start period",
+     "value": "14 days",
+     "columns": null
+    },
+    {
+     "row": "device",
+     "col": "uptime target",
+     "value": "97%",
+     "columns": null
+    }
+   ]
+  },
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "customer",
+     "col": "fee credit",
+     "value": "5%",
+     "columns": null
+    },
+    {
+     "row": "provider",
+     "col": "insurance sum",
+     "value": "2,000,000 euros",
+     "columns": null
+    }
+   ]
+  },
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "X-ray table",
+     "col": "Autumn visit",
+     "value": "September",
+     "columns": [
+      "Device",
+      "Spring visit",
+      "Autumn visit",
+      "Hours"
+     ]
+    },
+    {
+     "row": "Incubator",
+     "col": "Hours",
+     "value": "3",
+     "columns": [
+      "Device",
+      "Spring visit",
+      "Autumn visit",
+      "Hours"
+     ]
+    },
+    {
+     "row": "Blood gas analyser",
+     "col": "Spring visit",
+     "value": "April",
+     "columns": [
+      "Device",
+      "Spring visit",
+      "Autumn visit",
+      "Hours"
+     ]
+    }
+   ]
+  },
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "Invoices",
+     "col": "billing interval",
+     "value": "3 months",
+     "columns": null
+    }
+   ]
+  }
+ ],
+ "agreement-04": [
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "life support fault",
+     "col": "response time",
+     "value": "2 hours",
+     "columns": null
+    },
+    {
+     "row": "yearly fee",
+     "col": "annual increase",
+     "value": "3.5%",
+     "columns": null
+    }
+   ]
+  },
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "repair",
+     "col": "repair ceiling",
+     "value": "4,000 euros",
+     "columns": null
+    },
+    {
+     "row": "fitted part",
+     "col": "warranty period",
+     "value": "12 months",
+     "columns": null
+    }
+   ]
+  },
+  {
+   "right": "ai",
+   "facts": [
+    {
+     "row": "Urgent call",
+     "col": "Night fee",
+     "value": "310",
+     "columns": [
+      "Call type",
+      "Weekday fee",
+      "Weekend fee",
+      "Night fee"
+     ]
+    },
+    {
+     "row": "Move and reinstall",
+     "col": "Weekend fee",
+     "value": "380",
+     "columns": [
+      "Call type",
+      "Weekday fee",
+      "Weekend fee",
+      "Night fee"
+     ]
+    },
+    {
+     "row": "Safety check",
+     "col": "Weekday fee",
+     "value": "95",
+     "columns": [
+      "Call type",
+      "Weekday fee",
+      "Weekend fee",
+      "Night fee"
+     ]
+    }
+   ]
+  },
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "review meeting",
+     "col": "review cycle",
+     "value": "6 months",
+     "columns": null
+    }
+   ]
+  }
+ ],
+ "agreement-05": [
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "loan device",
+     "col": "delivery time",
+     "value": "24 hours",
+     "columns": null
+    },
+    {
+     "row": "staff",
+     "col": "training allowance",
+     "value": "8 hours",
+     "columns": null
+    }
+   ]
+  },
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "report by portal",
+     "col": "confirmation time",
+     "value": "30 minutes",
+     "columns": null
+    },
+    {
+     "row": "certificates",
+     "col": "storage period",
+     "value": "10 years",
+     "columns": null
+    }
+   ]
+  },
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "Large steam unit",
+     "col": "Fee",
+     "value": "3,960",
+     "columns": [
+      "Unit",
+      "Serial group",
+      "Checks a year",
+      "Fee"
+     ]
+    },
+    {
+     "row": "Washer disinfector",
+     "col": "Checks a year",
+     "value": "2",
+     "columns": [
+      "Unit",
+      "Serial group",
+      "Checks a year",
+      "Fee"
+     ]
+    },
+    {
+     "row": "Drying cabinet",
+     "col": "Serial group",
+     "value": "D-1",
+     "columns": [
+      "Unit",
+      "Serial group",
+      "Checks a year",
+      "Fee"
+     ]
+    }
+   ]
+  },
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "late payment",
+     "col": "late interest",
+     "value": "4%",
+     "columns": null
+    }
+   ]
+  }
+ ],
+ "agreement-06": [
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "imaging faults",
+     "col": "remote answer time",
+     "value": "1 hour",
+     "columns": null
+    },
+    {
+     "row": "customer",
+     "col": "setup fee",
+     "value": "900 euros",
+     "columns": null
+    }
+   ]
+  },
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "fault returns",
+     "col": "repeat window",
+     "value": "21 days",
+     "columns": null
+    },
+    {
+     "row": "common parts",
+     "col": "stock value",
+     "value": "12,000 euros",
+     "columns": null
+    }
+   ]
+  },
+  {
+   "right": "ai",
+   "facts": [
+    {
+     "row": "CT scanner",
+     "col": "Tube cover",
+     "value": "22,000",
+     "columns": [
+      "System",
+      "Remote cover",
+      "On site cover",
+      "Tube cover"
+     ]
+    },
+    {
+     "row": "Mammography unit",
+     "col": "Tube cover",
+     "value": "5,200",
+     "columns": [
+      "System",
+      "Remote cover",
+      "On site cover",
+      "Tube cover"
+     ]
+    },
+    {
+     "row": "Bone densitometer",
+     "col": "On site cover",
+     "value": "1,450",
+     "columns": [
+      "System",
+      "Remote cover",
+      "On site cover",
+      "Tube cover"
+     ]
+    }
+   ]
+  },
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "agreement",
+     "col": "approval time",
+     "value": "60 days",
+     "columns": null
+    }
+   ]
+  }
+ ],
+ "prices-01": [
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "small order",
+     "col": "handling charge",
+     "value": "18 euros",
+     "columns": null
+    }
+   ]
+  },
+  {
+   "right": "ai",
+   "facts": [
+    {
+     "row": "Pump part 03",
+     "col": "Agreement price",
+     "value": "252",
+     "columns": [
+      "Part",
+      "List price",
+      "Agreement price",
+      "Lead days"
+     ]
+    },
+    {
+     "row": "Pump part 17",
+     "col": "List price",
+     "value": "770",
+     "columns": [
+      "Part",
+      "List price",
+      "Agreement price",
+      "Lead days"
+     ]
+    },
+    {
+     "row": "Pump part 22",
+     "col": "Lead days",
+     "value": "3",
+     "columns": [
+      "Part",
+      "List price",
+      "Agreement price",
+      "Lead days"
+     ]
+    },
+    {
+     "row": "Pump part 12",
+     "col": "List price",
+     "value": "595",
+     "columns": [
+      "Part",
+      "List price",
+      "Agreement price",
+      "Lead days"
+     ]
+    }
+   ]
+  },
+  {
+   "right": "ai",
+   "facts": [
+    {
+     "row": "Pump part 27",
+     "col": "List price",
+     "value": "1,140",
+     "columns": [
+      "Part",
+      "List price",
+      "Agreement price",
+      "Lead days"
+     ]
+    },
+    {
+     "row": "Pump part 31",
+     "col": "Agreement price",
+     "value": "1,188",
+     "columns": [
+      "Part",
+      "List price",
+      "Agreement price",
+      "Lead days"
+     ]
+    },
+    {
+     "row": "Pump part 35",
+     "col": "Lead days",
+     "value": "2",
+     "columns": [
+      "Part",
+      "List price",
+      "Agreement price",
+      "Lead days"
+     ]
+    },
+    {
+     "row": "Pump part 29",
+     "col": "Agreement price",
+     "value": "1,107",
+     "columns": [
+      "Part",
+      "List price",
+      "Agreement price",
+      "Lead days"
+     ]
+    }
+   ]
+  }
+ ],
+ "prices-02": [
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "Orders",
+     "col": "free shipping limit",
+     "value": "750 euros",
+     "columns": null
+    }
+   ]
+  },
+  {
+   "right": "ai",
+   "facts": [
+    {
+     "row": "SpO2 sensor",
+     "col": "Price",
+     "value": "132",
+     "columns": [
+      "Cable",
+      "Price",
+      "Consumable",
+      "Pack price"
+     ]
+    },
+    {
+     "row": "Cuff, child",
+     "col": "Pack price",
+     "value": "19",
+     "columns": [
+      "Cable",
+      "Price",
+      "Consumable",
+      "Pack price"
+     ]
+    },
+    {
+     "row": "Docking cable",
+     "col": "Price",
+     "value": "38",
+     "columns": [
+      "Cable",
+      "Price",
+      "Consumable",
+      "Pack price"
+     ]
+    },
+    {
+     "row": "Electrode pack",
+     "col": "Pack price",
+     "value": "14",
+     "columns": [
+      "Cable",
+      "Price",
+      "Consumable",
+      "Pack price"
+     ]
+    }
+   ]
+  },
+  {
+   "right": "ai",
+   "facts": [
+    {
+     "row": "Screen replacement",
+     "col": "Swap",
+     "value": "420",
+     "columns": [
+      "Repair",
+      "Bench",
+      "On site",
+      "Swap"
+     ]
+    },
+    {
+     "row": "Mainboard repair",
+     "col": "Bench",
+     "value": "480",
+     "columns": [
+      "Repair",
+      "Bench",
+      "On site",
+      "Swap"
+     ]
+    },
+    {
+     "row": "Printer module",
+     "col": "On site",
+     "value": "215",
+     "columns": [
+      "Repair",
+      "Bench",
+      "On site",
+      "Swap"
+     ]
+    },
+    {
+     "row": "Battery replacement",
+     "col": "On site",
+     "value": "130",
+     "columns": [
+      "Repair",
+      "Bench",
+      "On site",
+      "Swap"
+     ]
+    }
+   ]
+  }
+ ],
+ "prices-03": [
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "express order",
+     "col": "express surcharge",
+     "value": "55 euros",
+     "columns": null
+    }
+   ]
+  },
+  {
+   "right": "ai",
+   "facts": [
+    {
+     "row": "Vent part 08",
+     "col": "List price",
+     "value": "235",
+     "columns": [
+      "Part",
+      "List price",
+      "Agreement price",
+      "Lead days"
+     ]
+    },
+    {
+     "row": "Vent part 14",
+     "col": "Agreement price",
+     "value": "319",
+     "columns": [
+      "Part",
+      "List price",
+      "Agreement price",
+      "Lead days"
+     ]
+    },
+    {
+     "row": "Vent part 20",
+     "col": "Lead days",
+     "value": "6",
+     "columns": [
+      "Part",
+      "List price",
+      "Agreement price",
+      "Lead days"
+     ]
+    },
+    {
+     "row": "Vent part 23",
+     "col": "List price",
+     "value": "535",
+     "columns": [
+      "Part",
+      "List price",
+      "Agreement price",
+      "Lead days"
+     ]
+    }
+   ]
+  },
+  {
+   "right": "ai",
+   "facts": [
+    {
+     "row": "Vent part 28",
+     "col": "Agreement price",
+     "value": "603",
+     "columns": [
+      "Part",
+      "List price",
+      "Agreement price",
+      "Lead days"
+     ]
+    },
+    {
+     "row": "Vent part 33",
+     "col": "List price",
+     "value": "820",
+     "columns": [
+      "Part",
+      "List price",
+      "Agreement price",
+      "Lead days"
+     ]
+    },
+    {
+     "row": "Vent part 35",
+     "col": "Lead days",
+     "value": "6",
+     "columns": [
+      "Part",
+      "List price",
+      "Agreement price",
+      "Lead days"
+     ]
+    },
+    {
+     "row": "Vent part 30",
+     "col": "List price",
+     "value": "730",
+     "columns": [
+      "Part",
+      "List price",
+      "Agreement price",
+      "Lead days"
+     ]
+    }
+   ]
+  }
+ ],
+ "prices-04": [
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "visit cancelled late",
+     "col": "cancellation fee",
+     "value": "80 euros",
+     "columns": null
+    }
+   ]
+  },
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "Technician",
+     "col": "Saturday",
+     "value": "112",
+     "columns": [
+      "Role",
+      "Weekday",
+      "Saturday",
+      "Sunday"
+     ]
+    },
+    {
+     "row": "Imaging engineer",
+     "col": "Sunday",
+     "value": "220",
+     "columns": [
+      "Role",
+      "Weekday",
+      "Saturday",
+      "Sunday"
+     ]
+    },
+    {
+     "row": "Apprentice",
+     "col": "Weekday",
+     "value": "46",
+     "columns": [
+      "Role",
+      "Weekday",
+      "Saturday",
+      "Sunday"
+     ]
+    },
+    {
+     "row": "Senior technician",
+     "col": "Sunday",
+     "value": "166",
+     "columns": [
+      "Role",
+      "Weekday",
+      "Saturday",
+      "Sunday"
+     ]
+    }
+   ]
+  },
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "Zone B, up to 60 km",
+     "col": "Two technicians",
+     "value": "120",
+     "columns": [
+      "Zone",
+      "One technician",
+      "Two technicians"
+     ]
+    },
+    {
+     "row": "Islands",
+     "col": "One technician",
+     "value": "210",
+     "columns": [
+      "Zone",
+      "One technician",
+      "Two technicians"
+     ]
+    },
+    {
+     "row": "Zone C, up to 120 km",
+     "col": "Two technicians",
+     "value": "215",
+     "columns": [
+      "Zone",
+      "One technician",
+      "Two technicians"
+     ]
+    },
+    {
+     "row": "Zone A, up to 20 km",
+     "col": "One technician",
+     "value": "35",
+     "columns": [
+      "Zone",
+      "One technician",
+      "Two technicians"
+     ]
+    }
+   ]
+  }
+ ],
+ "prices-05": [
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "yearly order",
+     "col": "volume discount",
+     "value": "7%",
+     "columns": null
+    }
+   ]
+  },
+  {
+   "right": "ai",
+   "facts": [
+    {
+     "row": "Seal kit 05",
+     "col": "List price",
+     "value": "72",
+     "columns": [
+      "Part",
+      "List price",
+      "Agreement price",
+      "Lead days"
+     ]
+    },
+    {
+     "row": "Seal kit 11",
+     "col": "Agreement price",
+     "value": "108",
+     "columns": [
+      "Part",
+      "List price",
+      "Agreement price",
+      "Lead days"
+     ]
+    },
+    {
+     "row": "Seal kit 19",
+     "col": "Lead days",
+     "value": "5",
+     "columns": [
+      "Part",
+      "List price",
+      "Agreement price",
+      "Lead days"
+     ]
+    },
+    {
+     "row": "Seal kit 21",
+     "col": "List price",
+     "value": "200",
+     "columns": [
+      "Part",
+      "List price",
+      "Agreement price",
+      "Lead days"
+     ]
+    }
+   ]
+  },
+  {
+   "right": "ai",
+   "facts": [
+    {
+     "row": "Seal kit 26",
+     "col": "List price",
+     "value": "254",
+     "columns": [
+      "Part",
+      "List price",
+      "Agreement price",
+      "Lead days"
+     ]
+    },
+    {
+     "row": "Seal kit 30",
+     "col": "Agreement price",
+     "value": "271",
+     "columns": [
+      "Part",
+      "List price",
+      "Agreement price",
+      "Lead days"
+     ]
+    },
+    {
+     "row": "Seal kit 33",
+     "col": "Lead days",
+     "value": "6",
+     "columns": [
+      "Part",
+      "List price",
+      "Agreement price",
+      "Lead days"
+     ]
+    },
+    {
+     "row": "Seal kit 28",
+     "col": "Agreement price",
+     "value": "250",
+     "columns": [
+      "Part",
+      "List price",
+      "Agreement price",
+      "Lead days"
+     ]
+    }
+   ]
+  }
+ ],
+ "amendment-01": [
+  {
+   "right": "ai",
+   "facts": [
+    {
+     "row": "Infusion pump",
+     "col": "New fee",
+     "value": "3,450",
+     "columns": [
+      "Device",
+      "Old fee",
+      "New fee"
+     ]
+    },
+    {
+     "row": "Ventilator",
+     "col": "New fee",
+     "value": "6,480",
+     "columns": [
+      "Device",
+      "Old fee",
+      "New fee"
+     ]
+    }
+   ]
+  },
+  {
+   "right": "ai",
+   "facts": [
+    {
+     "row": "priority 1 fault",
+     "col": "response time",
+     "value": "3 hours",
+     "columns": null
+    },
+    {
+     "row": "agreement",
+     "col": "initial term",
+     "value": "48 months",
+     "columns": null
+    }
+   ]
+  }
+ ],
+ "amendment-02": [
+  {
+   "right": "ai",
+   "facts": [
+    {
+     "row": "Dialysis machines",
+     "col": "Loan unit",
+     "value": "650",
+     "columns": [
+      "Device group",
+      "Full cover",
+      "Loan unit"
+     ]
+    },
+    {
+     "row": "Anaesthesia units",
+     "col": "Full cover",
+     "value": "8,150",
+     "columns": [
+      "Device group",
+      "Full cover",
+      "Loan unit"
+     ]
+    }
+   ]
+  },
+  {
+   "right": "ai",
+   "facts": [
+    {
+     "row": "repair",
+     "col": "parts allowance",
+     "value": "700 euros",
+     "columns": null
+    },
+    {
+     "row": "hour outside the window",
+     "col": "overtime rate",
+     "value": "160 euros",
+     "columns": null
+    }
+   ]
+  }
+ ],
+ "amendment-03": [
+  {
+   "right": "ai",
+   "facts": [
+    {
+     "row": "Autumn visit",
+     "col": "Fee",
+     "value": "1,350",
+     "columns": [
+      "Visit",
+      "Hours",
+      "Fee"
+     ]
+    },
+    {
+     "row": "Spring visit",
+     "col": "Hours",
+     "value": "6",
+     "columns": [
+      "Visit",
+      "Hours",
+      "Fee"
+     ]
+    }
+   ]
+  },
+  {
+   "right": "ai",
+   "facts": [
+    {
+     "row": "device",
+     "col": "uptime target",
+     "value": "98%",
+     "columns": null
+    },
+    {
+     "row": "customer",
+     "col": "fee credit",
+     "value": "8%",
+     "columns": null
+    }
+   ]
+  }
+ ],
+ "amendment-04": [
+  {
+   "right": "person",
+   "facts": [
+    {
+     "row": "Urgent call",
+     "col": "Night fee",
+     "value": "335",
+     "columns": [
+      "Call type",
+      "Weekday fee",
+      "Night fee"
+     ]
+    },
+    {
+     "row": "Standard call",
+     "col": "Weekday fee",
+     "value": "130",
+     "columns": [
+      "Call type",
+      "Weekday fee",
+      "Night fee"
+     ]
+    }
+   ]
+  },
+  {
+   "right": "person",
+   "facts": [
+    {
+     "row": "yearly fee",
+     "col": "annual increase",
+     "value": "4%",
+     "columns": null
+    },
+    {
+     "row": "fitted part",
+     "col": "warranty period",
+     "value": "18 months",
+     "columns": null
+    }
+   ]
+  }
+ ],
+ "report-01": [
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "pump bay",
+     "col": "battery count",
+     "value": "14 units",
+     "columns": null
+    }
+   ]
+  },
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "Leak current",
+     "col": "Measured",
+     "value": "38",
+     "columns": [
+      "Check",
+      "Limit",
+      "Measured",
+      "Result"
+     ]
+    }
+   ]
+  },
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "next visit",
+     "col": "interval",
+     "value": "26 weeks",
+     "columns": null
+    }
+   ]
+  }
+ ],
+ "report-02": [
+  {
+   "right": "ai",
+   "facts": [
+    {
+     "row": "dialysis room",
+     "col": "water pressure",
+     "value": "3.1 bar",
+     "columns": null
+    }
+   ]
+  },
+  {
+   "right": "ai",
+   "facts": [
+    {
+     "row": "hose",
+     "col": "repair time",
+     "value": "35 minutes",
+     "columns": null
+    }
+   ]
+  },
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "follow up call",
+     "col": "waiting period",
+     "value": "5 days",
+     "columns": null
+    }
+   ]
+  }
+ ],
+ "report-03": [
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "incubator",
+     "col": "set temperature",
+     "value": "36.5 degrees",
+     "columns": null
+    }
+   ]
+  },
+  {
+   "right": "ai",
+   "facts": [
+    {
+     "row": "Fan assembly",
+     "col": "Charge",
+     "value": "245",
+     "columns": [
+      "Item",
+      "Count",
+      "Charge"
+     ]
+    }
+   ]
+  },
+  {
+   "right": "text",
+   "facts": []
+  }
+ ],
+ "report-04": [
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "sterilisation unit",
+     "col": "cycle time",
+     "value": "42 minutes",
+     "columns": null
+    }
+   ]
+  },
+  {
+   "right": "text",
+   "facts": [
+    {
+     "row": "runs",
+     "col": "holding temperature",
+     "value": "134 degrees",
+     "columns": null
+    }
+   ]
+  }
+ ],
+ "report-05": [
+  {
+   "right": "ai",
+   "facts": [
+    {
+     "row": "C-arm",
+     "col": "image counter",
+     "value": "18,450",
+     "columns": null
+    }
+   ]
+  },
+  {
+   "right": "text",
+   "facts": []
+  }
+ ]
+}
