@@ -1,0 +1,322 @@
+{
+ "file01": {
+  "fault": null,
+  "unusual": "line-breaks"
+ },
+ "file02": {
+  "fault": null,
+  "unusual": "zero-charge"
+ },
+ "file03": {
+  "fault": "T2-NPI-DIGIT",
+  "unusual": null
+ },
+ "file04": {
+  "fault": "T1-CONTROL",
+  "unusual": null
+ },
+ "file05": {
+  "fault": "T1-NUMBER",
+  "unusual": null
+ },
+ "file06": {
+  "fault": "T1-COUNT",
+  "unusual": null
+ },
+ "file07": {
+  "fault": "T1-CUTOFF",
+  "unusual": null
+ },
+ "file08": {
+  "fault": null,
+  "unusual": "long-number"
+ },
+ "file09": {
+  "fault": "T2-DIAGNOSIS",
+  "unusual": null
+ },
+ "file10": {
+  "fault": "INS-TEST-FLAG",
+  "unusual": null
+ },
+ "file11": {
+  "fault": "T2-MEMBER",
+  "unusual": null
+ },
+ "file12": {
+  "fault": null,
+  "unusual": "separators"
+ },
+ "file13": {
+  "fault": "T2-NPI-DIGIT",
+  "unusual": null
+ },
+ "file14": {
+  "fault": null,
+  "unusual": "two-batches"
+ },
+ "file15": {
+  "fault": "T3-TOTAL",
+  "unusual": null
+ },
+ "file16": {
+  "fault": "T2-NPI-MISSING",
+  "unusual": null
+ },
+ "file17": {
+  "fault": "T1-DATE",
+  "unusual": null
+ },
+ "file18": {
+  "fault": null,
+  "unusual": "zero-charge"
+ },
+ "file19": {
+  "fault": "INS-TEST-FLAG",
+  "unusual": null
+ },
+ "file20": {
+  "fault": "INS-APPROVAL",
+  "unusual": null
+ },
+ "file21": {
+  "fault": null,
+  "unusual": "two-batches"
+ },
+ "file22": {
+  "fault": "T1-DATE",
+  "unusual": null
+ },
+ "file23": {
+  "fault": "T4-POINTER",
+  "unusual": null
+ },
+ "file24": {
+  "fault": "INS-APPROVAL",
+  "unusual": null
+ },
+ "file25": {
+  "fault": null,
+  "unusual": "separators"
+ },
+ "file26": {
+  "fault": "T2-MEMBER",
+  "unusual": null
+ },
+ "file27": {
+  "fault": null,
+  "unusual": "line-breaks"
+ },
+ "file28": {
+  "fault": "T2-NPI-MISSING",
+  "unusual": null
+ },
+ "file29": {
+  "fault": "T1-CUTOFF",
+  "unusual": null
+ },
+ "file30": {
+  "fault": "T2-DIAGNOSIS",
+  "unusual": null
+ },
+ "file31": {
+  "fault": "T4-POINTER",
+  "unusual": null
+ },
+ "file32": {
+  "fault": null,
+  "unusual": "line-breaks"
+ },
+ "file33": {
+  "fault": null,
+  "unusual": "long-number"
+ },
+ "file34": {
+  "fault": null,
+  "unusual": "two-batches"
+ },
+ "file35": {
+  "fault": "T2-NPI-MISSING",
+  "unusual": null
+ },
+ "file36": {
+  "fault": "T4-POINTER",
+  "unusual": null
+ },
+ "file37": {
+  "fault": "T2-NPI-DIGIT",
+  "unusual": null
+ },
+ "file38": {
+  "fault": "T1-COUNT",
+  "unusual": null
+ },
+ "file39": {
+  "fault": null,
+  "unusual": "child-patient"
+ },
+ "file40": {
+  "fault": "T1-COUNT",
+  "unusual": null
+ },
+ "file41": {
+  "fault": "T1-NUMBER",
+  "unusual": null
+ },
+ "file42": {
+  "fault": null,
+  "unusual": "zero-charge"
+ },
+ "file43": {
+  "fault": "T1-CUTOFF",
+  "unusual": null
+ },
+ "file44": {
+  "fault": "T1-NUMBER",
+  "unusual": null
+ },
+ "file45": {
+  "fault": "T2-NPI-DIGIT",
+  "unusual": null
+ },
+ "file46": {
+  "fault": "T1-DATE",
+  "unusual": null
+ },
+ "file47": {
+  "fault": "INS-MEMBER-PREFIX",
+  "unusual": null
+ },
+ "file48": {
+  "fault": "INS-ACCOUNT-LENGTH",
+  "unusual": null
+ },
+ "file49": {
+  "fault": null,
+  "unusual": "child-patient"
+ },
+ "file50": {
+  "fault": "T1-CONTROL",
+  "unusual": null
+ },
+ "file51": {
+  "fault": "T3-TOTAL",
+  "unusual": null
+ },
+ "file52": {
+  "fault": "INS-MEMBER-PREFIX",
+  "unusual": null
+ },
+ "file53": {
+  "fault": "T2-MEMBER",
+  "unusual": null
+ },
+ "file54": {
+  "fault": "T1-CONTROL",
+  "unusual": null
+ },
+ "file55": {
+  "fault": null,
+  "unusual": "child-patient"
+ },
+ "file56": {
+  "fault": null,
+  "unusual": "long-number"
+ },
+ "file57": {
+  "fault": "T1-DATE",
+  "unusual": null
+ },
+ "file58": {
+  "fault": "T2-DIAGNOSIS",
+  "unusual": null
+ },
+ "file59": {
+  "fault": "T4-PATIENT",
+  "unusual": null
+ },
+ "file60": {
+  "fault": null,
+  "unusual": "zero-charge"
+ },
+ "file61": {
+  "fault": "INS-APPROVAL",
+  "unusual": null
+ },
+ "file62": {
+  "fault": null,
+  "unusual": "line-breaks"
+ },
+ "file63": {
+  "fault": "T1-COUNT",
+  "unusual": null
+ },
+ "file64": {
+  "fault": null,
+  "unusual": "separators"
+ },
+ "file65": {
+  "fault": "INS-TEST-FLAG",
+  "unusual": null
+ },
+ "file66": {
+  "fault": "T2-NPI-MISSING",
+  "unusual": null
+ },
+ "file67": {
+  "fault": "T4-PATIENT",
+  "unusual": null
+ },
+ "file68": {
+  "fault": null,
+  "unusual": "separators"
+ },
+ "file69": {
+  "fault": "INS-ACCOUNT-LENGTH",
+  "unusual": null
+ },
+ "file70": {
+  "fault": "T1-CONTROL",
+  "unusual": null
+ },
+ "file71": {
+  "fault": "INS-MEMBER-PREFIX",
+  "unusual": null
+ },
+ "file72": {
+  "fault": "T1-CUTOFF",
+  "unusual": null
+ },
+ "file73": {
+  "fault": "T2-DIAGNOSIS",
+  "unusual": null
+ },
+ "file74": {
+  "fault": "T1-NUMBER",
+  "unusual": null
+ },
+ "file75": {
+  "fault": null,
+  "unusual": "long-number"
+ },
+ "file76": {
+  "fault": "INS-ACCOUNT-LENGTH",
+  "unusual": null
+ },
+ "file77": {
+  "fault": "T4-PATIENT",
+  "unusual": null
+ },
+ "file78": {
+  "fault": null,
+  "unusual": "two-batches"
+ },
+ "file79": {
+  "fault": null,
+  "unusual": "child-patient"
+ },
+ "file80": {
+  "fault": "T3-TOTAL",
+  "unusual": null
+ }
+}
