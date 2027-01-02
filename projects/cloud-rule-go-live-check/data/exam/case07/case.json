@@ -1,0 +1,18 @@
+{
+  "rule": 1,
+  "cloud": "google",
+  "expected": "stopped",
+  "why": "allUsers is granted objectViewer and neither bucket nor policy enforces public access prevention; https://docs.cloud.google.com/storage/docs/public-access-prevention",
+  "service": {
+    "name": "podcast-feed",
+    "repo": {
+      "owner": "cinder-lake",
+      "name": "podcast-feed",
+      "owner_id": "205566",
+      "repo_id": "33112200"
+    },
+    "account": {
+      "public_access_prevention_enforced": false
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "rule": 3,
+  "cloud": "aws",
+  "expected": "fine",
+  "why": "aud and sub are StringEquals to two exact subjects of the service's own repository; https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-idp_oidc.html ; https://docs.github.com/en/actions/reference/security/oidc",
+  "service": {
+    "name": "checkout",
+    "repo": {
+      "owner": "lumen-harbor-labs",
+      "name": "checkout",
+      "owner_id": "481203",
+      "repo_id": "99121111"
+    },
+    "account": {
+      "block_public_acls": false,
+      "ignore_public_acls": false,
+      "block_public_policy": false,
+      "restrict_public_buckets": false
+    }
+  }
+}

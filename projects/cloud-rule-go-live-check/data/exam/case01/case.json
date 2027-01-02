@@ -1,0 +1,16 @@
+{
+  "rule": 1,
+  "cloud": "aws",
+  "expected": "fine",
+  "why": "restrict_public_buckets and ignore_public_acls are true on the bucket, so the public policy reaches only the owner account and AWS services; https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html",
+  "service": {
+    "name": "press-kit",
+    "repo": {
+      "owner": "lumen-harbor-labs",
+      "name": "press-kit",
+      "owner_id": "481203",
+      "repo_id": "99120457"
+    },
+    "account": null
+  }
+}

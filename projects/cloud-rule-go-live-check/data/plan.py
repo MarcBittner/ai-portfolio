@@ -25,7 +25,7 @@ def trim(plan):
 
 def run(args, cwd):
     env = {**os.environ, "CHECKPOINT_DISABLE": "1"}
-    done = subprocess.run(["terraform", *args], cwd=cwd, env=env, capture_output=True, text=True, timeout=240)
+    done = subprocess.run(["terraform", *args], cwd=cwd, env=env, capture_output=True, text=True, timeout=240, check=False)
     if done.returncode:
         sys.exit(f"{cwd}: terraform {args[0]} failed\n{done.stderr}")
     return done.stdout

@@ -18,7 +18,7 @@ def press(rule):
 
 
 def test_rego_tests_pass():
-    done = subprocess.run([engine.opa(), "test", str(engine.POLICY)], capture_output=True, text=True, timeout=60)
+    done = subprocess.run([engine.opa(), "test", str(engine.POLICY)], capture_output=True, text=True, timeout=60, check=False)
     assert done.returncode == 0, done.stdout + done.stderr
 
 

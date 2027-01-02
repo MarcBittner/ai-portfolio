@@ -1,0 +1,18 @@
+{
+  "rule": 2,
+  "cloud": "google",
+  "expected": "fine",
+  "why": "not deletion protected, but backups are retained after deletion and a final backup is taken; https://docs.cloud.google.com/sql/docs/postgres/backup-recovery/backups and provider doc sql_database_instance",
+  "service": {
+    "name": "roster",
+    "repo": {
+      "owner": "juniper-field",
+      "name": "roster",
+      "owner_id": "407788",
+      "repo_id": "55339999"
+    },
+    "account": {
+      "public_access_prevention_enforced": false
+    }
+  }
+}

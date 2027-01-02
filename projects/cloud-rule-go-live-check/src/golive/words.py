@@ -20,8 +20,8 @@ NEEDS = {
     (2, "google"): [
         "Point-in-time recovery: point_in_time_recovery_enabled for PostgreSQL, binary_log_enabled for MySQL.",
         "7 days of recovery logs or more.",
-        "settings.deletion_protection_enabled or retain_backups_on_delete is true. "
-        "The top-level deletion_protection only stops Terraform.",
+        ("settings.deletion_protection_enabled or retain_backups_on_delete is true. "
+         "The top-level deletion_protection only stops Terraform."),
     ],
     (3, "aws"): [
         "The release role's trust policy tests the sub claim (who GitHub says is asking) for this one repository.",

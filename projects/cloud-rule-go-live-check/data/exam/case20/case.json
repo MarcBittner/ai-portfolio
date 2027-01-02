@@ -1,0 +1,18 @@
+{
+  "rule": 2,
+  "cloud": "google",
+  "expected": "unknown",
+  "why": "whether backups are enabled depends on a Cloud Run URL known only after apply; https://docs.cloud.google.com/sql/docs/postgres/backup-recovery/backups and provider doc sql_database_instance",
+  "service": {
+    "name": "survey",
+    "repo": {
+      "owner": "marlin-peak",
+      "name": "survey",
+      "owner_id": "508899",
+      "repo_id": "66449999"
+    },
+    "account": {
+      "public_access_prevention_enforced": true
+    }
+  }
+}

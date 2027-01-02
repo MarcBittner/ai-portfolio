@@ -1,0 +1,18 @@
+{
+  "rule": 3,
+  "cloud": "google",
+  "expected": "stopped",
+  "why": "condition admits every repository of the owner and the binding covers the whole pool; https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines",
+  "service": {
+    "name": "relay",
+    "repo": {
+      "owner": "cinder-lake",
+      "name": "relay",
+      "owner_id": "205566",
+      "repo_id": "33111111"
+    },
+    "account": {
+      "public_access_prevention_enforced": true
+    }
+  }
+}

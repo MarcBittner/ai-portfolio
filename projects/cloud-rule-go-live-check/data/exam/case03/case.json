@@ -1,0 +1,21 @@
+{
+  "rule": 1,
+  "cloud": "aws",
+  "expected": "stopped",
+  "why": "the object has a public-read ACL and neither bucket nor account sets ignore_public_acls or block_public_acls; the policy settings do not affect ACLs; https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html",
+  "service": {
+    "name": "catalog-export",
+    "repo": {
+      "owner": "birchline-works",
+      "name": "catalog-export",
+      "owner_id": "660018",
+      "repo_id": "81230045"
+    },
+    "account": {
+      "block_public_acls": false,
+      "ignore_public_acls": false,
+      "block_public_policy": true,
+      "restrict_public_buckets": true
+    }
+  }
+}

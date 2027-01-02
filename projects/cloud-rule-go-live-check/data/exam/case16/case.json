@@ -1,0 +1,18 @@
+{
+  "rule": 2,
+  "cloud": "google",
+  "expected": "fine",
+  "why": "automated backups with point-in-time recovery and API-level deletion protection; https://docs.cloud.google.com/sql/docs/postgres/backup-recovery/backups and provider doc sql_database_instance",
+  "service": {
+    "name": "booking-db",
+    "repo": {
+      "owner": "fernway-studio",
+      "name": "booking-db",
+      "owner_id": "104455",
+      "repo_id": "22009999"
+    },
+    "account": {
+      "public_access_prevention_enforced": true
+    }
+  }
+}

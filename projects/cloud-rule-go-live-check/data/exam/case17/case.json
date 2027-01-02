@@ -1,0 +1,18 @@
+{
+  "rule": 2,
+  "cloud": "google",
+  "expected": "stopped",
+  "why": "automated backups are disabled, so deletion protection alone cannot bring back bad writes; https://docs.cloud.google.com/sql/docs/postgres/backup-recovery/backups and provider doc sql_database_instance",
+  "service": {
+    "name": "inventory",
+    "repo": {
+      "owner": "cinder-lake",
+      "name": "inventory",
+      "owner_id": "205566",
+      "repo_id": "33119999"
+    },
+    "account": {
+      "public_access_prevention_enforced": true
+    }
+  }
+}

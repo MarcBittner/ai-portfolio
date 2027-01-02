@@ -1,0 +1,21 @@
+{
+  "rule": 3,
+  "cloud": "aws",
+  "expected": "unknown",
+  "why": "the trusted sub comes from a CloudFormation output known only after apply; https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-idp_oidc.html",
+  "service": {
+    "name": "mailer",
+    "repo": {
+      "owner": "saltmarsh-digital",
+      "name": "mailer",
+      "owner_id": "820455",
+      "repo_id": "33441111"
+    },
+    "account": {
+      "block_public_acls": false,
+      "ignore_public_acls": false,
+      "block_public_policy": false,
+      "restrict_public_buckets": false
+    }
+  }
+}

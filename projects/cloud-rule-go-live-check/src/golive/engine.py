@@ -62,7 +62,7 @@ def judge(rule, cases):
     done = subprocess.run(
         [opa(), "eval", "--format", "json", "--data", str(POLICY), "--ignore", "*_test.rego", "--stdin-input",
          "data.golive.results"],
-        input=json.dumps({"rule": rule, "services": cases}), capture_output=True, text=True, timeout=30,
+        input=json.dumps({"rule": rule, "services": cases}), capture_output=True, text=True, timeout=30, check=False,
     )
     if done.returncode:
         raise RuntimeError(f"opa eval failed: {done.stderr or done.stdout}"[:500])
