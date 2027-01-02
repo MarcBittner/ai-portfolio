@@ -1,0 +1,549 @@
+{
+ "seed": 11,
+ "answers": {
+  "case-01": {
+   "clean": "matches_nothing"
+  },
+  "case-02": {
+   "rule": 9,
+   "reader": "reader_87",
+   "table": "stores_db.runs",
+   "column": "contact_note",
+   "code": "not-in-owners"
+  },
+  "case-03": {
+   "rule": 2,
+   "reader": "reader_21",
+   "table": "stores_db.runs",
+   "column": "holder_name",
+   "code": "several-values"
+  },
+  "case-04": {
+   "rule": 4,
+   "reader": "reader_59",
+   "table": "orders_db.notes",
+   "column": "email",
+   "code": "older-grant"
+  },
+  "case-05": {
+   "rule": 3,
+   "reader": "reader_59",
+   "table": "stores_db.parts",
+   "column": "phone",
+   "code": "name-grant"
+  },
+  "case-06": {
+   "clean": "allowed_role"
+  },
+  "case-07": {
+   "rule": 8,
+   "reader": "reader_36",
+   "table": "fleet_db.slips",
+   "column": "home_address",
+   "code": "iam-allowed"
+  },
+  "case-08": {
+   "clean": "listed_column"
+  },
+  "case-09": {
+   "rule": 7,
+   "reader": "reader_55",
+   "table": "stock_db.trips",
+   "column": "birth_date",
+   "code": "files"
+  },
+  "case-10": {
+   "rule": 9,
+   "reader": "reader_79",
+   "table": "stock_db.runs",
+   "column": "contact_info",
+   "code": "not-in-owners"
+  },
+  "case-11": {
+   "rule": 5,
+   "reader": "reader_63",
+   "table": "billing_db.notes",
+   "column": "email",
+   "code": "super-partial"
+  },
+  "case-12": {
+   "rule": 12,
+   "reader": "reader_21",
+   "table": "orders_db.bills",
+   "column": "home_address",
+   "code": "unknown-value"
+  },
+  "case-13": {
+   "rule": 10,
+   "reader": "reader_49",
+   "table": "visits_db.parts",
+   "column": "second_home_address",
+   "code": "all-but-grant"
+  },
+  "case-14": {
+   "rule": 11,
+   "reader": "reader_96",
+   "table": "stores_db.calls",
+   "column": "home_address",
+   "code": "value-case"
+  },
+  "case-15": {
+   "clean": "listed_column"
+  },
+  "case-16": {
+   "rule": 3,
+   "reader": "reader_31",
+   "table": "visits_db.items",
+   "column": "phone",
+   "code": "name-grant"
+  },
+  "case-17": {
+   "clean": "names_only"
+  },
+  "case-18": {
+   "rule": 6,
+   "reader": "outside_platform",
+   "table": "claims_db.notes",
+   "column": "email",
+   "code": "whole-table"
+  },
+  "case-19": {
+   "rule": 3,
+   "reader": "reader_23",
+   "table": "claims_db.items",
+   "column": "signature",
+   "code": "name-grant"
+  },
+  "case-20": {
+   "rule": 2,
+   "reader": "reader_78",
+   "table": "visits_db.slips",
+   "column": "phone",
+   "code": "several-values"
+  },
+  "case-21": {
+   "rule": 11,
+   "reader": "reader_62",
+   "table": "visits_db.trips",
+   "column": "birth_date",
+   "code": "value-case"
+  },
+  "case-22": {
+   "clean": "allowed_role"
+  },
+  "case-23": {
+   "rule": 4,
+   "reader": "reader_20",
+   "table": "meters_db.runs",
+   "column": "birth_date",
+   "code": "older-grant"
+  },
+  "case-24": {
+   "rule": 12,
+   "reader": "reader_64",
+   "table": "meters_db.runs",
+   "column": "home_address",
+   "code": "unknown-value"
+  },
+  "case-25": {
+   "rule": 11,
+   "reader": "reader_77",
+   "table": "billing_db.items",
+   "column": "birth_date",
+   "code": "value-case"
+  },
+  "case-26": {
+   "rule": 7,
+   "reader": "reader_77",
+   "table": "claims_db.bills",
+   "column": "signature",
+   "code": "files"
+  },
+  "case-27": {
+   "clean": "names_only"
+  },
+  "case-28": {
+   "rule": 2,
+   "reader": "reader_26",
+   "table": "billing_db.trips",
+   "column": "home_address",
+   "code": "several-values"
+  },
+  "case-29": {
+   "rule": 8,
+   "reader": "reader_26",
+   "table": "stock_db.notes",
+   "column": "holder_name",
+   "code": "iam-allowed"
+  },
+  "case-30": {
+   "clean": "names_only"
+  },
+  "case-31": {
+   "clean": "names_only"
+  },
+  "case-32": {
+   "clean": "matches_nothing"
+  },
+  "case-33": {
+   "clean": "names_only"
+  },
+  "case-34": {
+   "rule": 5,
+   "reader": "reader_56",
+   "table": "meters_db.items",
+   "column": "phone",
+   "code": "super-partial"
+  },
+  "case-35": {
+   "rule": 10,
+   "reader": "reader_13",
+   "table": "visits_db.slips",
+   "column": "second_signature",
+   "code": "all-but-grant"
+  },
+  "case-36": {
+   "rule": 6,
+   "reader": "outside_platform",
+   "table": "stock_db.slips",
+   "column": "phone",
+   "code": "whole-table"
+  },
+  "case-37": {
+   "rule": 3,
+   "reader": "reader_69",
+   "table": "orders_db.plans",
+   "column": "holder_name",
+   "code": "name-grant"
+  },
+  "case-38": {
+   "rule": 9,
+   "reader": "reader_62",
+   "table": "stores_db.notes",
+   "column": "contact_text",
+   "code": "not-in-owners"
+  },
+  "case-39": {
+   "clean": "matches_nothing"
+  },
+  "case-40": {
+   "clean": "allowed_role"
+  },
+  "case-41": {
+   "rule": 12,
+   "reader": "reader_53",
+   "table": "meters_db.items",
+   "column": "home_address",
+   "code": "unknown-value"
+  },
+  "case-42": {
+   "rule": 5,
+   "reader": "reader_37",
+   "table": "visits_db.parts",
+   "column": "holder_name",
+   "code": "super-partial"
+  },
+  "case-43": {
+   "clean": "names_only"
+  },
+  "case-44": {
+   "clean": "matches_nothing"
+  },
+  "case-45": {
+   "rule": 1,
+   "reader": "reader_80",
+   "table": "visits_db.trips",
+   "column": "birth_date",
+   "code": "inherited-tag"
+  },
+  "case-46": {
+   "rule": 8,
+   "reader": "reader_17",
+   "table": "orders_db.items",
+   "column": "home_address",
+   "code": "iam-allowed"
+  },
+  "case-47": {
+   "rule": 8,
+   "reader": "reader_94",
+   "table": "meters_db.runs",
+   "column": "email",
+   "code": "iam-allowed"
+  },
+  "case-48": {
+   "rule": 7,
+   "reader": "reader_50",
+   "table": "stores_db.jobs",
+   "column": "iban",
+   "code": "files"
+  },
+  "case-49": {
+   "rule": 2,
+   "reader": "reader_69",
+   "table": "fleet_db.slips",
+   "column": "home_address",
+   "code": "several-values"
+  },
+  "case-50": {
+   "rule": 12,
+   "reader": "reader_77",
+   "table": "fleet_db.parts",
+   "column": "home_address",
+   "code": "unknown-value"
+  },
+  "case-51": {
+   "rule": 10,
+   "reader": "reader_77",
+   "table": "billing_db.bills",
+   "column": "second_home_address",
+   "code": "all-but-grant"
+  },
+  "case-52": {
+   "clean": "allowed_role"
+  },
+  "case-53": {
+   "rule": 7,
+   "reader": "reader_15",
+   "table": "claims_db.slips",
+   "column": "phone",
+   "code": "files"
+  },
+  "case-54": {
+   "rule": 1,
+   "reader": "reader_80",
+   "table": "orders_db.slips",
+   "column": "birth_date",
+   "code": "inherited-tag"
+  },
+  "case-55": {
+   "rule": 12,
+   "reader": "reader_19",
+   "table": "stock_db.notes",
+   "column": "phone",
+   "code": "unknown-value"
+  },
+  "case-56": {
+   "clean": "listed_column"
+  },
+  "case-57": {
+   "rule": 5,
+   "reader": "reader_20",
+   "table": "billing_db.notes",
+   "column": "birth_date",
+   "code": "super-partial"
+  },
+  "case-58": {
+   "rule": 3,
+   "reader": "reader_37",
+   "table": "stock_db.plans",
+   "column": "email",
+   "code": "name-grant"
+  },
+  "case-59": {
+   "rule": 6,
+   "reader": "outside_platform",
+   "table": "stock_db.notes",
+   "column": "email",
+   "code": "whole-table"
+  },
+  "case-60": {
+   "clean": "names_only"
+  },
+  "case-61": {
+   "rule": 10,
+   "reader": "reader_84",
+   "table": "stores_db.notes",
+   "column": "second_signature",
+   "code": "all-but-grant"
+  },
+  "case-62": {
+   "rule": 10,
+   "reader": "reader_68",
+   "table": "visits_db.bills",
+   "column": "second_birth_date",
+   "code": "all-but-grant"
+  },
+  "case-63": {
+   "rule": 9,
+   "reader": "reader_79",
+   "table": "orders_db.items",
+   "column": "contact_text",
+   "code": "not-in-owners"
+  },
+  "case-64": {
+   "rule": 6,
+   "reader": "outside_platform",
+   "table": "fleet_db.calls",
+   "column": "email",
+   "code": "whole-table"
+  },
+  "case-65": {
+   "clean": "matches_nothing"
+  },
+  "case-66": {
+   "rule": 4,
+   "reader": "reader_69",
+   "table": "fleet_db.parts",
+   "column": "holder_name",
+   "code": "older-grant"
+  },
+  "case-67": {
+   "rule": 11,
+   "reader": "reader_28",
+   "table": "visits_db.jobs",
+   "column": "signature",
+   "code": "value-case"
+  },
+  "case-68": {
+   "clean": "matches_nothing"
+  },
+  "case-69": {
+   "rule": 1,
+   "reader": "reader_55",
+   "table": "billing_db.plans",
+   "column": "holder_name",
+   "code": "inherited-tag"
+  },
+  "case-70": {
+   "rule": 4,
+   "reader": "reader_90",
+   "table": "stock_db.trips",
+   "column": "phone",
+   "code": "older-grant"
+  },
+  "case-71": {
+   "rule": 1,
+   "reader": "reader_61",
+   "table": "claims_db.bills",
+   "column": "email",
+   "code": "inherited-tag"
+  },
+  "case-72": {
+   "clean": "listed_column"
+  },
+  "case-73": {
+   "rule": 2,
+   "reader": "reader_76",
+   "table": "meters_db.items",
+   "column": "home_address",
+   "code": "several-values"
+  },
+  "case-74": {
+   "rule": 1,
+   "reader": "reader_29",
+   "table": "claims_db.trips",
+   "column": "holder_name",
+   "code": "inherited-tag"
+  },
+  "case-75": {
+   "clean": "matches_nothing"
+  },
+  "case-76": {
+   "rule": 7,
+   "reader": "reader_19",
+   "table": "stores_db.trips",
+   "column": "home_address",
+   "code": "files"
+  },
+  "case-77": {
+   "rule": 2,
+   "reader": "reader_58",
+   "table": "visits_db.items",
+   "column": "holder_name",
+   "code": "several-values"
+  },
+  "case-78": {
+   "clean": "allowed_role"
+  },
+  "case-79": {
+   "rule": 4,
+   "reader": "reader_35",
+   "table": "visits_db.bills",
+   "column": "birth_date",
+   "code": "older-grant"
+  },
+  "case-80": {
+   "rule": 3,
+   "reader": "reader_28",
+   "table": "claims_db.parts",
+   "column": "home_address",
+   "code": "name-grant"
+  },
+  "case-81": {
+   "rule": 11,
+   "reader": "reader_22",
+   "table": "billing_db.slips",
+   "column": "home_address",
+   "code": "value-case"
+  },
+  "case-82": {
+   "clean": "allowed_role"
+  },
+  "case-83": {
+   "rule": 1,
+   "reader": "reader_12",
+   "table": "meters_db.jobs",
+   "column": "iban",
+   "code": "inherited-tag"
+  },
+  "case-84": {
+   "clean": "allowed_role"
+  },
+  "case-85": {
+   "clean": "names_only"
+  },
+  "case-86": {
+   "clean": "allowed_role"
+  },
+  "case-87": {
+   "rule": 9,
+   "reader": "reader_31",
+   "table": "billing_db.parts",
+   "column": "contact_note",
+   "code": "not-in-owners"
+  },
+  "case-88": {
+   "clean": "listed_column"
+  },
+  "case-89": {
+   "rule": 4,
+   "reader": "reader_62",
+   "table": "billing_db.bills",
+   "column": "birth_date",
+   "code": "older-grant"
+  },
+  "case-90": {
+   "rule": 5,
+   "reader": "reader_41",
+   "table": "meters_db.parts",
+   "column": "home_address",
+   "code": "super-partial"
+  },
+  "case-91": {
+   "clean": "listed_column"
+  },
+  "case-92": {
+   "clean": "matches_nothing"
+  },
+  "case-93": {
+   "clean": "listed_column"
+  },
+  "case-94": {
+   "rule": 8,
+   "reader": "reader_40",
+   "table": "stores_db.bills",
+   "column": "holder_name",
+   "code": "iam-allowed"
+  },
+  "case-95": {
+   "clean": "listed_column"
+  },
+  "case-96": {
+   "rule": 6,
+   "reader": "outside_platform",
+   "table": "billing_db.trips",
+   "column": "birth_date",
+   "code": "whole-table"
+  }
+ }
+}

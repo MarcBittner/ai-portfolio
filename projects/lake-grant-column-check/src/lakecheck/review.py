@@ -44,18 +44,13 @@ def reason_code(before, after, reader, table, column, cell):
     known = {p.signature for p in old.paths if p.selects is True}
     new = [p for p in cell.paths if p.selects is True and p.signature not in known]
     order = ("files", "iam-allowed")
-    path = sorted(new or [p for p in cell.paths if p.selects is True],
-                  key=lambda p: order.index(p.kind) if p.kind in order else len(order))[0]
+    path = min(new or [p for p in cell.paths if p.selects is True],
+               key=lambda p: order.index(p.kind) if p.kind in order else len(order))
     if path.kind in order:
         return path.kind
     database, name = table.split(".", 1)
-    if reader.get("engine") == "full_table" and old.status != READS:
-        partial_before = any(p.selects is True for (role, t, _), c in before.cells.items()
-                             if role == reader["id"] and t == table for p in c.paths) or any(
-            p.selects is False and p.grant for (role, t, _), c in before.cells.items()
-            if role == reader["id"] and t == table for p in c.paths)
-        if partial_before:
-            return "whole-table"
+    if old.status != READS and (reader["id"], table) in before.held_back:
+        return "whole-table"
     if path.kind != "tag":
         return {"all-but": "all-but-grant", "column-list": "column-grant", "table": "name-grant"}[path.kind]
     was = before.lake.effective_tags(database, name, column)

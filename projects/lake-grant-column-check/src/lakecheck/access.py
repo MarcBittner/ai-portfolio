@@ -429,6 +429,7 @@ class State:
     def __init__(self, lake, owners):
         self.lake, self.owners = lake, owners
         self.cells, self._permissions = {}, {}
+        self.held_back = set()  # (reader, table) where a reader that cannot hide columns is allowed only some
         for reader in owners["readers"]:
             for database, table in lake.tables:
                 self._fill(reader, database, table)
@@ -454,6 +455,7 @@ class State:
                 elif not setting and any(paths.values()):
                     blocked = "Full table access for outside engines is off, so this reader gets nothing."
                 elif closed and len(closed) < len(paths):
+                    self.held_back.add((role, name))
                     blocked = (f"This reader cannot hide columns and {len(closed)} of {len(paths)} are not "
                                "allowed, so it gets none of the table.")
         known = self.owners["columns"].get(name, {})
