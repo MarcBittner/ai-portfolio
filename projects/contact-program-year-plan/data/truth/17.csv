@@ -1,0 +1,36 @@
+department,program,work,months
+Admissions,Admissions contacts program,Applicant records,1 2 3 4 5 6 7 8 9 10 11 12
+Admissions,Admissions contacts program,College visit sign-up,2 3 4 10 11
+Admissions,Admissions contacts program,Enquiry answers,1 2 3 4 5 6 7 8 9 10 11 12
+Admissions,Admissions contacts program,Former applicant follow-up,2 5
+Admissions,Admissions contacts program,Offer letters,3 4
+Admissions,Forms and survey program,Applicant survey,5
+Evening courses,Forms and survey program,Course feedback,5 12
+Evening courses,Online classroom program,Course pages,1 2 3 4 5 6 7 8 9 10 11 12
+Events,Admissions contacts program,Summer music week registration,5 6
+Events,Card payment program,Ticket card payments,6 12
+Events,Event ticketing program,Concert tickets,6 12
+Events,Event ticketing program,Public lecture seats,3 10
+Events,Forms and survey program,Music week feedback,7
+Events,Fundraising contacts program,Alumni weekend sign-up,10
+Events,Fundraising contacts program,Volunteer list,1
+Finance,Accounts program,Month-end close,1 2 3 4 5 6 7 8 9 10 11 12
+Finance,Accounts program,Student fee bills,1 8
+Finance,Accounts program,Supplier payments,1 2 3 4 5 6 7 8 9 10 11 12
+Finance,Accounts program,Year-end books,7
+Finance,Card payment program,Fee card payments,1 2 3 4 5 6 7 8 9 10 11 12
+Finance,Staff files program,Board papers,2 5 9 11
+Finance,Staff files program,Shared department files,1 2 3 4 5 6 7 8 9 10 11 12
+Fundraising,Fundraising contacts program,Gift receipts,1
+Fundraising,Fundraising contacts program,Gift records,1 2 3 4 5 6 7 8 9 10 11 12
+Fundraising,Fundraising contacts program,Grant deadlines,1 2 3 4 5 6 7 8 9 10 11 12
+Fundraising,Fundraising contacts program,Named bench list,4
+Fundraising,Fundraising contacts program,Pledge reminders,3 9
+Marketing,Admissions contacts program,Careers talk invitations,8 12
+Marketing,Admissions contacts program,Newsletter sending,1 2 3 4 5 6 7 8 9 10 11 12
+Marketing,Admissions contacts program,Open evening invitations,10
+Marketing,Bulk mail program,College news mailing,1 2 3 4 5 6 7 8 9 10 11 12
+Registrar,Online classroom program,Course reading lists,1 8
+Registrar,Student records program,Grade entry,5 12
+Registrar,Student records program,Term registration,1 8
+Registrar,Student records program,Transcripts,1 2 3 4 5 6 7 8 9 10 11 12
