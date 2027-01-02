@@ -12713,5 +12713,190 @@
     "name": "new-service-price-odds",
     "tag": "A new research service has no sales history, yet its leader must bring one price to Monday's meeting.",
     "url": "https://new-service-price-odds.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-platform-promise-check",
+    "tag": "For the architect who answers for a platform of AI agents. A team asks for a change that sounds harmless.",
+    "url": "https://agent-platform-promise-check.demo.tanglement.ai"
+  },
+  {
+    "name": "bad-screw-line-stop",
+    "tag": "Somebody has to decide what a worker may do when a tool says a screw is not right. Choose one of three ways, see the cost.",
+    "url": "https://bad-screw-line-stop.demo.tanglement.ai"
+  },
+  {
+    "name": "bank-books-difference-finder",
+    "tag": "For whoever runs a shop's monthly comparison of the bank's payments with its own books. The app names the payments behind the difference and says what to do about each.",
+    "url": "https://bank-books-difference-finder.demo.tanglement.ai"
+  },
+  {
+    "name": "booked-stock-release-check",
+    "tag": "Whoever signs a release needs to know whether the workshop's reports will still take the right material out of stock.",
+    "url": "https://booked-stock-release-check.demo.tanglement.ai"
+  },
+  {
+    "name": "car-hauler-load-planner",
+    "tag": "A dispatcher has cars waiting and six car haulers. Nine cars can be light enough in total and still too heavy for one pair of axles, or stand so that the first dealer's car is stuck.",
+    "url": "https://car-hauler-load-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "client-database-split-picker",
+    "tag": "A software manager whose eight clients share one database has to propose which one to move out first.",
+    "url": "https://client-database-split-picker.demo.tanglement.ai"
+  },
+  {
+    "name": "clip-context-check",
+    "tag": "Every word in a founder's clip can be real and the clip still false, because the sentence that changes it was cut off or comes minutes later.",
+    "url": "https://clip-context-check.demo.tanglement.ai"
+  },
+  {
+    "name": "collection-ai-first-step",
+    "tag": "A fashion brand must pick the first step for AI. Saving the most hours is not the same as having more styles (garment designs) ready for the store buyers.",
+    "url": "https://collection-ai-first-step.demo.tanglement.ai"
+  },
+  {
+    "name": "copy-check-every-color",
+    "tag": "An AI writes copy for one T-shirt in three online shops. The colors differ in fabric, so a line can be true for the black shirt and false for the grey one.",
+    "url": "https://copy-check-every-color.demo.tanglement.ai"
+  },
+  {
+    "name": "double-counted-loan-release-gate",
+    "tag": "A bank's AI assistant answers questions about its loans. Somebody wants it to answer one more, about one county.",
+    "url": "https://double-counted-loan-release-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "edi-promise-date-desk",
+    "tag": "A team leader has promised seven claim files this month. Claim files are how hospitals send their bills to insurers.",
+    "url": "https://edi-promise-date-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "expense-claim-skill-check",
+    "tag": "Somebody in accounts has to say which lines of an expense claim get paid, and why. Here Claude reads the receipts and decides each line with a rule behind it.",
+    "url": "https://expense-claim-skill-check.demo.tanglement.ai"
+  },
+  {
+    "name": "fault-code-part-check",
+    "tag": "A technician at an equipment dealer is about to drive out to a machine that stands still. The app reads its fault code, asks the dealer's systems, and names the part to take, or says to take none yet.",
+    "url": "https://fault-code-part-check.demo.tanglement.ai"
+  },
+  {
+    "name": "first-buyer-cash-plan",
+    "tag": "A small team has a tool that tests whether a robot keeps its rules. Four kinds of buyers say they are interested.",
+    "url": "https://first-buyer-cash-plan.demo.tanglement.ai"
+  },
+  {
+    "name": "flaky-attack-prover",
+    "tag": "A tester saw an AI support agent pay out money because of a note a shopper wrote. The developer tries once and sees nothing.",
+    "url": "https://flaky-attack-prover.demo.tanglement.ai"
+  },
+  {
+    "name": "fund-price-hold-check",
+    "tag": "At month end a fund's bank and its bookkeeping often disagree. An explanation can add up to the cent and still be wrong, and the fund's price depends on which is true.",
+    "url": "https://fund-price-hold-check.demo.tanglement.ai"
+  },
+  {
+    "name": "label-print-release-check",
+    "tag": "A quality inspector looks at every printed label before a medical device lot ships. This app compares each label with the approved one, passes it only when every test allows, and shows the person the rest, with the place and the reason.",
+    "url": "https://label-print-release-check.demo.tanglement.ai"
+  },
+  {
+    "name": "lake-grant-column-check",
+    "tag": "An outside data platform asks for a table that holds people's phone numbers. This app tells the reviewing engineer, before the merge, what every reader could then read.",
+    "url": "https://lake-grant-column-check.demo.tanglement.ai"
+  },
+  {
+    "name": "leaver-finding-reply-test",
+    "tag": "An audit director has found two people who left and can still send money. The payments team has replied.",
+    "url": "https://leaver-finding-reply-test.demo.tanglement.ai"
+  },
+  {
+    "name": "loan-closing-paper-check",
+    "tag": "A deal lead raising a loan for a battery site needs to know what is still missing, and what is holding the closing day.",
+    "url": "https://loan-closing-paper-check.demo.tanglement.ai"
+  },
+  {
+    "name": "meaning-search-release-check",
+    "tag": "A grocery shop wants search to understand meaning, not only typed words. The average can rise while single searches get worse.",
+    "url": "https://meaning-search-release-check.demo.tanglement.ai"
+  },
+  {
+    "name": "model-swap-answer-alarm",
+    "tag": "A store's AI assistant gets a new model. It stays up, answers faster and costs less, but one kind of question now gets worse answers.",
+    "url": "https://model-swap-answer-alarm.demo.tanglement.ai"
+  },
+  {
+    "name": "new-cabinet-standard-hall",
+    "tag": "Whoever owns the design standard for data halls has to know what a hotter, heavier computer cabinet breaks.",
+    "url": "https://new-cabinet-standard-hall.demo.tanglement.ai"
+  },
+  {
+    "name": "one-job-expert-match",
+    "tag": "A company bidding for a government contract must name people who have really done each kind of work asked for.",
+    "url": "https://one-job-expert-match.demo.tanglement.ai"
+  },
+  {
+    "name": "partner-send-secret-check",
+    "tag": "An engineer wants to send a test report to a supplier today. The head of IT has to answer for what leaves the firm.",
+    "url": "https://partner-send-secret-check.demo.tanglement.ai"
+  },
+  {
+    "name": "password-only-door-check",
+    "tag": "A company has bought another. From Monday the new accounts need a second sign-in step: a phone prompt or a key after the password.",
+    "url": "https://password-only-door-check.demo.tanglement.ai"
+  },
+  {
+    "name": "payment-account-origin-gate",
+    "tag": "An invoice tells the AI that pays your bills to use a new bank account. Does the money go out?",
+    "url": "https://payment-account-origin-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "payroll-server-move-check",
+    "tag": "A hospital is moving its payroll and staff system to new servers. A restored copy brings the old system's settings with it, so a test message can say \"Success\" because the old server passed it on.",
+    "url": "https://payroll-server-move-check.demo.tanglement.ai"
+  },
+  {
+    "name": "pdf-reader-page-sorter",
+    "tag": "A million pages must become searchable. Software that reads pictures and tables costs money per page, plain text does not.",
+    "url": "https://pdf-reader-page-sorter.demo.tanglement.ai"
+  },
+  {
+    "name": "price-model-ship-check",
+    "tag": "A new model that predicts what a used car will sell for can miss by less on average and still miss by more on one kind of car.",
+    "url": "https://price-model-ship-check.demo.tanglement.ai"
+  },
+  {
+    "name": "reference-slip-grader",
+    "tag": "Someone who writes tests for AI agents has a plate of 96 cups of colored water, read one after the other.",
+    "url": "https://reference-slip-grader.demo.tanglement.ai"
+  },
+  {
+    "name": "rejected-claim-fix-desk",
+    "tag": "Insurers send hospital bills back with a mistake in them. An assistant can draft the repair.",
+    "url": "https://rejected-claim-fix-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "renamed-column-repeat-proof",
+    "tag": "A lab changed its file overnight. One date column is gone and two new ones came.",
+    "url": "https://renamed-column-repeat-proof.demo.tanglement.ai"
+  },
+  {
+    "name": "same-address-which-building",
+    "tag": "Records write one building's address in several ways. A wrong match can put a neighbor's leaking tank on a clean building.",
+    "url": "https://same-address-which-building.demo.tanglement.ai"
+  },
+  {
+    "name": "shared-email-lead-matching",
+    "tag": "A website passes call requests to a sales team's customer list. A rule meant to remove doubles can remove a person, such as a husband or wife with a shared email.",
+    "url": "https://shared-email-lead-matching.demo.tanglement.ai"
+  },
+  {
+    "name": "sign-in-vault-change-check",
+    "tag": "An engineer must approve a change to a customer sign-in system tonight. This app reads the planned setup and says whether strangers get into the key vault, or own services get locked out, with the line that decides it.",
+    "url": "https://sign-in-vault-change-check.demo.tanglement.ai"
+  },
+  {
+    "name": "silent-upload-release-alarm",
+    "tag": "For the engineer who releases a sports video site. PHP can drop an athlete's video and still answer OK.",
+    "url": "https://silent-upload-release-alarm.demo.tanglement.ai"
   }
 ]
