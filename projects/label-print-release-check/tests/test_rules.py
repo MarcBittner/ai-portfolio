@@ -23,7 +23,7 @@ def measured(**change):
 
 
 def test_check_digit_matches_the_published_example():
-    # The 13-digit example 400638133393-1 of the encyclopedia article on the article number.
+    # A widely used 13-digit worked example: 400638133393, check digit 1.
     assert gs1.check_digit("400638133393") == 1
     assert gs1.gtin_ok(RECORD["gtin"])
 

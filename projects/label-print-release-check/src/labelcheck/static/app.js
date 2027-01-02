@@ -49,8 +49,9 @@ function show() {
   $("n-person").textContent = data.person;
   $("cost").textContent = "Bad labels let through: " + data.bad_passed + " of " + data.bad +
     ". Good labels sent to a person: " + data.good_stopped + " of " + data.good + ".";
-  const ahead = data.bad_passed ? "The true share of bad labels slipping through could be up to 1 in " + data.one_in
-    : "Even so, up to 1 in " + data.one_in + " bad labels could slip through";
+  const most = data.one_in > 1 ? "1 in " + data.one_in : Math.ceil(data.bound * 100) + " in 100";
+  const ahead = data.bad_passed ? "The true share of bad labels slipping through could be up to " + most
+    : "Even so, up to " + most + " bad labels could slip through";
   $("bound").textContent = ahead + "; more test labels would narrow this.";
   $("slipped-why").textContent = why();
   $("record").href = "/record.csv?setting=" + data.setting;

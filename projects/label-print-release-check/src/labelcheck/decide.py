@@ -149,4 +149,4 @@ def decide(m: dict, record: dict, limits: dict, setting: str) -> dict:
         reason = f"Print damaged in the {where}: {what}. {size}; the {setting} check allows {limit:.0%}."
         return _result("person", "print", reason, worst["box"], f"{worst['score']:.3f}", f"{limit:.3f}",
                        1.0 + min(worst["score"], 0.99))
-    return _result("pass", "ok", "Matches the approved label.", None, f"{worst['score']:.3f}", f"{limit:.3f}")
+    return _result("pass", "ok", "No difference beyond the limit was found.", None, f"{worst['score']:.3f}", f"{limit:.3f}")
