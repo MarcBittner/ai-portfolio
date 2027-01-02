@@ -52,6 +52,12 @@ pre span { display: block; padding: 0 6px 0 20px; text-indent: -14px; background
 pre span.mark, .legend { background: #ffe27a; font-weight: 700; }
 summary { cursor: pointer; font-weight: 600; }
 .report td:last-child { min-width: 240px; white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .report, .report tbody { display: block; }
+  .report tr { display: grid; grid-template-columns: minmax(0, 1fr) 6.2em 6.2em; }
+  .report td:last-child, .report th:last-child { grid-column: 1 / -1; min-width: 0; }
+  .figures strong { font-size: 1.35rem; white-space: nowrap; }
+}
 .source { display: block; color: var(--soft); font-family: ui-monospace, monospace; font-size: .74rem; }
 .changed { font-weight: 700; }
 .reader { margin: 8px 0; }

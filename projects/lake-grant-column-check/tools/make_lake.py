@@ -4,7 +4,6 @@ The plan files are written here in Terraform's JSON plan format. Terraform itsel
 Run from the project folder: python tools/make_lake.py
 """
 
-import copy
 import json
 from pathlib import Path
 
@@ -258,14 +257,14 @@ def listed(resource):
 SHARED = [c for c in cols(DATABASES["maintenance"][1]["repair_orders"]) if c[0] not in PII]
 
 CHOICES = {
-    "a-name": ("Name the table in the grant", [
+    "a-name": ("Grant the table by its name", [
         name_grant("platform_repair_orders", "platform_sync", "maintenance", "repair_orders")]),
-    "b-tag": ("Grant everything tagged maintenance", [
+    "b-tag": ("Grant all tagged maintenance", [
         tag_grant("platform_maintenance", "platform_sync", {"domain": ["maintenance"]})]),
-    "c-tag-internal": ("Grant what is tagged maintenance AND internal", [
+    "c-tag-internal": ("Grant tagged maintenance AND internal", [
         tag_grant("platform_internal", "platform_sync",
                   {"domain": ["maintenance"], "sensitivity": ["internal"]})]),
-    "d-second-table": ("Publish a second table without the three columns", [
+    "d-second-table": ("Share a copy without 3 columns", [
         table("maintenance", "repair_orders_shared", SHARED),
         tags_on("repair_orders_shared",
                 {"table": [{"database_name": "maintenance", "name": "repair_orders_shared"}]},
@@ -295,26 +294,6 @@ def choice_hcl(key, resources):
     return {"change.tf": title + "\n".join(hcl(r) for r in resources[1:]), "table.tf": "\n".join(lines)}
 
 
-def entry(resource):
-    kind, name, values = resource
-    return {"address": f"{kind}.{name}", "mode": "managed", "type": kind, "name": name,
-            "provider_name": PROVIDER, "values": copy.deepcopy(values)}
-
-
-def plan(today, added):
-    resources = [entry(r) for r in today + added]
-    new = {f"{k}.{n}" for k, n, _ in added}
-    changes = []
-    for r in resources:
-        created = r["address"] in new
-        changes.append({k: r[k] for k in ("address", "mode", "type", "name", "provider_name")} | {"change": {
-            "actions": ["create"] if created else ["no-op"],
-            "before": None if created else r["values"],
-            "after": r["values"], "after_unknown": {}}})
-    return {"format_version": "1.2", "planned_values": {"root_module": {"resources": resources}},
-            "resource_changes": changes}
-
-
 def sample_rows():
     """Invented repair orders. Phone numbers are from the range kept for fiction."""
     names = [c for c, _, _ in cols(DATABASES["maintenance"][1]["repair_orders"])]
@@ -336,13 +315,11 @@ def write(path, text):
 
 def main():
     files = today_files()
-    today = [r for group in files.values() for r in group]
     for filename, group in files.items():
         write(TF / "today" / filename, "\n".join(hcl(r) for r in group))
     for key, (_, added) in CHOICES.items():
         for filename, text in choice_hcl(key, added).items():
             write(TF / key / filename, text)
-        write(DATA / "plans" / f"{key}.json", json.dumps(plan(today, added), indent=1) + "\n")
     grants = [listed(r) for r in files["grants.tf"]] + HAND_GRANTS
     write(DATA / "grants.json", json.dumps({"PrincipalResourcePermissions": grants}, indent=1) + "\n")
     columns = {f"{db}.{t}": {c: level for c, _, level in cols(text)}

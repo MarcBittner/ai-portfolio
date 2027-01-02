@@ -1,6 +1,6 @@
 # Which columns does a data lake change share?
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://lake-grant-column-check-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://lake-grant-column-check.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -9,7 +9,7 @@
 An outside data platform asks for a table that holds people's phone numbers. This app tells the reviewing
 engineer, before the merge, what every reader could then read.
 
-**Live demo: [lake-grant-column-check-demo.tanglement.dev](https://lake-grant-column-check-demo.tanglement.dev)**
+**Live demo: [lake-grant-column-check.demo.tanglement.ai](https://lake-grant-column-check.demo.tanglement.ai)**
 
 The company, tables, people, phone numbers and tags are made up.
 
@@ -17,9 +17,9 @@ The company, tables, people, phone numbers and tags are made up.
 
 ## Try it
 
-1. Leave **How should the platform get the table?** on **(b) Grant everything tagged maintenance** and press **Show what the platform could read**. It says do not merge: 3 personal columns, and 4 tables nobody asked for.
-2. Choose **(c) Grant what is tagged maintenance AND internal**. The platform cannot read the table it asked for, because it cannot hide single columns. It still gets 4 other tables.
-3. Choose **(d) Publish a second table without the three columns**. It is ready to merge.
+1. Leave **How should the platform get the table?** on **(b) Grant all tagged maintenance** and press **Show what the platform could read**. It says do not merge: 3 personal columns, and 4 tables nobody asked for.
+2. Choose **(c) Grant tagged maintenance AND internal**. The platform cannot read the table it asked for, because it cannot hide single columns. It still gets 4 other tables.
+3. Choose **(d) Share a copy without 3 columns**. It is ready to merge.
 4. Open **Full report: every reader, every table, every column** to see what opens each column.
 
 ## What it does
@@ -48,11 +48,12 @@ From the command line the same check ends with 1 when the change must not be mer
 AWS recommends tags for many tables. Its worked example is a test here.
 
 - [Tag-based access control](https://docs.aws.amazon.com/lake-formation/latest/dg/tag-based-access-control.html) and [its considerations](https://docs.aws.amazon.com/lake-formation/latest/dg/lf-tag-considerations.html): inheritance, the example, both methods adding up, lower case.
-- [Full table access](https://docs.aws.amazon.com/lake-formation/latest/dg/full-table-credential-vending.html): outside engines get credentials only with access to the whole table.
+- [Application integration](https://docs.aws.amazon.com/lake-formation/latest/dg/using-cred-vending.html) and [how it works](https://docs.aws.amazon.com/lake-formation/latest/dg/how-vending-works.html): with full table access switched on, an outside engine gets credentials if it has the whole table; the engine, not AWS, filters columns.
+- [Underlying data access](https://docs.aws.amazon.com/lake-formation/latest/dg/access-control-underlying-data.html): a role with its own S3 rights is not stopped by Lake Formation.
 - [Plan JSON format](https://developer.hashicorp.com/terraform/internals/json-format) and the provider's [permissions resource](https://github.com/hashicorp/terraform-provider-aws/blob/main/website/docs/r/lakeformation_permissions.html.markdown).
 - Palantir on [S3 access](https://www.palantir.com/docs/foundry/available-connectors/amazon-s3/) and [virtual tables](https://www.palantir.com/docs/foundry/data-integration/virtual-tables/): S3 read rights are needed, and the platform's own permissions govern the table there.
 
-The AWS, HashiCorp and Palantir pages could not be opened from the build machine. Search excerpts of them were read on 2 January 2027. The provider page was read as source text.
+These pages were opened on 1 January 2027; the provider page as source text.
 
 After this the platform's own rules decide who sees the table there; this check ends at the door.
 
@@ -60,7 +61,9 @@ After this the platform's own rules decide who sees the table there; this check 
 
 ```mermaid
 flowchart LR
-  G[tools/make_lake.py] --> F[Terraform files, plan JSON, grants, owners' list]
+  G[tools/make_lake.py] --> F[Terraform files, grants, owners' list]
+  F --> T[terraform plan] --> J[plan JSON]
+  J --> A
   B[Browser] --> S[server.py]
   S --> R[review.py: findings and verdict]
   R --> A[access.py: one pure function]
@@ -96,7 +99,8 @@ Then open http://localhost:8080. With your own files: `python -m lakecheck check
 
 ## Technical details
 
-- **Terraform:** the plan files follow Terraform's format; Terraform itself was not run.
+- **Terraform:** plans made by Terraform 1.17.3 with the AWS provider 6.75.0, offline, with made-up keys; nothing was applied and no account was asked. A script wrote the state for today's setup. `tools/terraform_plans.sh` makes them again.
+- **Unknown values:** what AWS fills in by itself, in fields the files do not set, is ignored.
 - **Data:** 6 databases, 24 tables, 207 columns, 8 readers, invented.
 - **Privacy:** no sign-in, no upload, no visitor data stored.
 - **Assumption:** the platform fetches whole tables, and the data owners' list is right.

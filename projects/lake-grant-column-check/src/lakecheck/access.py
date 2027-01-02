@@ -74,15 +74,44 @@ def overlay(value, unknown, address):
     return value
 
 
+TARGETS = ("lf_tag_policy", "table", "table_with_columns", "database", "lf_tag", "data_location",
+           "data_cells_filter", "catalog_resource")
+
+
+def written(module, prefix=""):
+    """address -> the fields the Terraform configuration sets."""
+    found = {prefix + r["address"]: set(r.get("expressions", {})) for r in module.get("resources", [])}
+    for name, call in module.get("module_calls", {}).items():
+        found.update(written(call.get("module", {}), f"{prefix}module.{name}."))
+    return found
+
+
+def only_written(unknown, fields, kind):
+    """A real plan also marks what AWS fills in by itself as unknown; that is not part of the change."""
+    if fields is None or (kind.startswith("aws_lakeformation_") and kind.endswith(("permissions", "lf_tags"))
+                          and not fields.intersection(TARGETS)):
+        return unknown
+
+    def strip(value):
+        if isinstance(value, dict):
+            return {k: strip(v) for k, v in value.items() if k != "catalog_id"}
+        return [strip(v) for v in value] if isinstance(value, list) else value
+
+    return {k: strip(v) for k, v in unknown.items() if k in fields}
+
+
 def resources(plan, when):
     """(address, type, values) of every resource, as it is today or after the change."""
+    fields = written(plan.get("configuration", {}).get("root_module", {}))
     for change in plan.get("resource_changes", []):
         body = change["change"]
         values = body.get("before" if when == "before" else "after")
         if values is None or change.get("mode", "managed") != "managed":
             continue
         if when == "after":
-            values = overlay(values, body.get("after_unknown") or {}, change["address"])
+            unknown = only_written(body.get("after_unknown") or {}, fields.get(change["address"].split("[")[0]),
+                                   change["type"])
+            values = overlay(values, unknown, change["address"])
         yield change["address"], change["type"], values
 
 

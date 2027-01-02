@@ -14,7 +14,7 @@ from lake import (
     tag_grant,
 )
 
-from lakecheck.access import access
+from lakecheck.access import access, only_written
 
 JOBS = table("m", "jobs", "id note phone")
 WHO = owners({"ann": "athena", "bot": "full_table"}, {"m.jobs": "id note phone!"})
@@ -193,3 +193,11 @@ def test_a_grant_to_every_principal_of_the_account_reaches_every_reader():
     grant["values"]["principal"] = "111122223333:IAMPrincipals"
     result = run([*BASE, grant], WHO)
     assert status(result, "ann", "phone") == status(result, "bot", "phone") == "reads"
+
+
+def test_what_aws_fills_in_by_itself_is_not_unknown_but_a_grant_without_a_written_target_is():
+    unknown = {"id": True, "table": True, "lf_tag_policy": [{"catalog_id": True, "expression": [{"values": [False]}]}]}
+    kind = "aws_lakeformation_permissions"
+    assert only_written(unknown, {"lf_tag_policy"}, kind) == {"lf_tag_policy": [{"expression": [{"values": [False]}]}]}
+    assert only_written(unknown, {"principal"}, kind) == unknown
+    assert only_written(unknown, None, kind) == unknown

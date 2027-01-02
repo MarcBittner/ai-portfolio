@@ -1,4 +1,4 @@
-# Pull request: publish a second table without the three columns
+# Pull request: share a copy without 3 columns
 resource "aws_lakeformation_resource_lf_tags" "repair_orders_shared" {
   table {
     database_name = "maintenance"

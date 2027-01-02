@@ -1,6 +1,6 @@
 {
- "a-name": "Name the table in the grant",
- "b-tag": "Grant everything tagged maintenance",
- "c-tag-internal": "Grant what is tagged maintenance AND internal",
- "d-second-table": "Publish a second table without the three columns"
+ "a-name": "Grant the table by its name",
+ "b-tag": "Grant all tagged maintenance",
+ "c-tag-internal": "Grant tagged maintenance AND internal",
+ "d-second-table": "Share a copy without 3 columns"
 }

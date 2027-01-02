@@ -31,19 +31,20 @@ function preview(data) {
   $("norows").hidden = data.columns.length > 0;
   $("sql").textContent = data.sql ? "Query run on the made-up rows: " + data.sql : "";
   if (!data.columns.length) return;
+  // The id first, then the personal columns, so a phone shows them without scrolling sideways.
+  const order = data.columns.map((_, i) => i).sort((a, b) =>
+    (a > 0 && !data.columns[a].personal) - (b > 0 && !data.columns[b].personal));
   const head = table.insertRow();
-  for (const column of data.columns) {
+  for (const column of order.map((i) => data.columns[i])) {
     const th = el("th", words(column.name), column.personal ? "personal" : "");
     if (column.personal) th.prepend(el("span", "PERSONAL", "tag"));
     head.append(th);
   }
   for (const row of data.rows) {
     const tr = table.insertRow();
-    row.forEach((value, i) => tr.append(el("td", String(value), data.columns[i].personal ? "personal" : "")));
+    for (const i of order) tr.append(el("td", String(row[i]), data.columns[i].personal ? "personal" : ""));
   }
-  // Personal columns are the last ones of the table: bring the first of them into view.
-  const first = head.querySelector(".personal");
-  table.parentElement.scrollLeft = first ? Math.max(0, first.offsetLeft - head.cells[0].offsetWidth) : 0;
+  table.parentElement.scrollLeft = 0;
 }
 
 function change(data) {
