@@ -40,7 +40,8 @@ KIND_LABEL = {
     "devops_pipeline": "release pipeline", "benefits_data_conversion": "benefits data conversion",
 }
 PROOF = {
-    "led": r"\bI (personally )?(led|lead|managed|directed|ran|was in charge|was responsible|was accountable|took over)\b"
+    "led": r"\bI (personally )?(led|lead|managed|directed|ran|took over)\b"
+           r"|\bI was (in charge|responsible|accountable)\b"
            r"|\bI was the (accountable )?manager\b",
     "did": r"\bI (did|performed|tested|carried out)\b",
     "granted": r"\b(was granted|granted|signed the ATO|approved it|Approval was granted)\b",

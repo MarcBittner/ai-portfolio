@@ -1,0 +1,9 @@
+{
+  "name": "one-job-expert-match-page",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/main.jsx --bundle --minify --jsx=automatic --define:process.env.NODE_ENV='\"production\"' --outfile=dist/app.js && cp src/index.html src/style.css dist/"
+  },
+  "dependencies": {"react": "^19.1.0", "react-dom": "^19.1.0"},
+  "devDependencies": {"esbuild": "^0.25.0"}
+}

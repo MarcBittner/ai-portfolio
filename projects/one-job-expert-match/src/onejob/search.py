@@ -65,7 +65,8 @@ class Search:
             return []
 
         def cosine(doc):
-            return sum(a * b for a, b in zip(q, doc)) / (size * (math.sqrt(sum(b * b for b in doc)) or 1.0))
+            length = math.sqrt(sum(b * b for b in doc)) or 1.0
+            return sum(a * b for a, b in zip(q, doc, strict=True)) / (size * length)
 
         scores = {job: cosine(doc) for job, doc in self.vectors["jobs"].items()}
         return sorted(scores, key=lambda j: (-scores[j], j))
