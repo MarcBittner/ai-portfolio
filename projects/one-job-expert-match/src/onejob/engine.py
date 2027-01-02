@@ -133,8 +133,8 @@ def held_reason(person: str, sol: str, due_month: str) -> str | None:
         if drafted and recent and office in graph().above(job["id"]):
             fact = next(f for f in c.facts[job["id"]] if f["kind"] == "solicitation_drafting")
             return (f"From {months.name(job['start'])} to {months.name(job['end'])} helped the "
-                    f"{job['office']} write a request for bids. If it was this one, asking them could break "
-                    f"the rules on what bidders may learn. Their words: “{fact['quote']}”")
+                    f"{job['office']} write a request for bids. If it was this one, asking them could pass on what a bidder "
+                    f"should not know. Their words: “{fact['quote']}”")
     return None
 
 
