@@ -57,6 +57,7 @@ public static class View
             truth = phase == "ready" ? null
                 : "Known only because the story is made up: the worker let go of the trigger too early. Nothing was wrong with the parts.",
             tally = choice is null ? null : Shown(Trial.Count(store.CurrentRule(choice), Units)),
+            totals = choice is null ? null : Choices.Select(c => new { id = c.Id, tally = Shown(Trial.Count(store.CurrentRule(c.Id), Units)) }),
             causes = choice is null ? null : Table(store),
             choiceNames = Choices.Select(c => new { id = c.Id, name = c.Short }),
             orders = choice is null ? null : orders,
@@ -123,7 +124,7 @@ public static class View
         if (phase == "released")
         {
             var repair = lines.Last(l => l.Kind == "repair");
-            return $"The supervisor fitted a new screw and read tightness {N(repair.Tightness)} and turn {N(repair.Turn)} degrees, both within limits, and closed the hold.";
+            return $"The supervisor fitted a new screw and read tightness {T(repair.Tightness)} and turn {N(repair.Turn)} degrees, both within limits, and closed the hold.";
         }
         var last = readings[^1];
         if (phase == "stopped")
@@ -134,8 +135,8 @@ public static class View
                 : $"{reason} Nothing is tried again. Only a supervisor can release the unit; the worker who recorded the reading cannot.";
         }
         return last.PartLot == Store.NewLot
-            ? $"A new screw reads tightness {N(last.Tightness)} and turns {N(last.Turn)} degrees: both within limits, so the unit goes on after about a minute and a half."
-            : $"The second try reads tightness {N(last.Tightness)} and turns {N(last.Turn)} degrees more, {N(last.TurnTotal)} in all: both within limits, so the unit goes on after a few seconds.";
+            ? $"A new screw reads tightness {T(last.Tightness)} and turns {N(last.Turn)} degrees: both within limits, so the unit goes on after about a minute and a half."
+            : $"The second try reads tightness {T(last.Tightness)} and turns {N(last.Turn)} degrees more, {N(last.TurnTotal)} in all: both within limits, so the unit goes on after a few seconds.";
     }
 
     static string Step(string kind) => kind switch
@@ -151,7 +152,9 @@ public static class View
     static string Title(string id) => id == Store.Supervisor.Id ? Store.Supervisor.Title : $"Worker, station {id[^1]}";
 
     static string Reading(Line l) => l.Tightness is null ? ""
-        : $"tightness {N(l.Tightness)}, turn {N(l.Turn)}, in all {N(l.TurnTotal)}";
+        : $"tightness {T(l.Tightness)}, turn {N(l.Turn)}, in all {N(l.TurnTotal)}";
+
+    static string T(decimal? d) => d?.ToString("0.0", CultureInfo.InvariantCulture) ?? "";
 
     static string N(decimal? d) => d?.ToString("0.#", CultureInfo.InvariantCulture) ?? "";
 
