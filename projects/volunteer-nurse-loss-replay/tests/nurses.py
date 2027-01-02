@@ -16,7 +16,10 @@ def d(month: int, day: int) -> date:
     return date(2026, month, day)
 
 
-def nurse(name="N", office="uk", *, created=d(3, 1), heard=d(11, 10), born=date(1990, 1, 1), first=None, last=None,
+MARCH, NOVEMBER = date(2026, 3, 1), date(2026, 11, 10)
+
+
+def nurse(name="N", office="uk", *, created=MARCH, heard=NOVEMBER, born=date(1990, 1, 1), first=None, last=None,
           email=None, phone=None, register="GB", number=None, role="Nurse", country="United Kingdom", **steps):
     """`steps` names a state and the day it was written, in the order given."""
     history = [(created, SAY[office]["started"])] + [(day, SAY[office][state]) for state, day in steps.items()]

@@ -7,8 +7,6 @@ from nurses import d, nurse
 from nurseloss.journey import read
 from nurseloss.people import group
 
-DONE = dict(form=d(3, 2), interview=d(3, 16), license=d(4, 13), refs=d(5, 1), ready=d(5, 7))
-
 
 def answer(record):
     r = read(record)

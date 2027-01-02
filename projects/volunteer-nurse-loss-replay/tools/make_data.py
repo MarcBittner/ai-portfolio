@@ -87,9 +87,12 @@ class Maker:
         return {"form": self.between(0, 3), "interview": self.between(9, 22), "license": self.between(20, 38),
                 "references": self.between(12, 26), "dates": 0 if office == "nl" else self.between(3, 9)}
 
-    def journey(self, office: str, fate: str, step: str = "", created: date | None = None) -> dict:
+    def journey(self, office: str, fate: str, step: str = "", created: date | None = None,
+                interview: int | None = None) -> dict:
         """The days each step ended, and where and how the journey stopped."""
         d = self.durations(office)
+        if interview is not None:
+            d["interview"] = interview
         plan = {"fate": fate, "step": step, "sent_back": None, "gave_up": None, "heard": None, "ends": {}}
         order = ["form", "interview", "license", "references", "dates"]
         start = None
@@ -102,7 +105,8 @@ class Maker:
             if fate == "ready":
                 start = OPENED + timedelta(days=self.between(0, (SAILING - OPENED).days - total - 1))
             elif fate == "late":
-                start = SAILING + timedelta(days=self.between(1, max(1, overlap - 1))) - timedelta(days=total)
+                # Later than any wait for dates, so only an earlier check would have helped.
+                start = SAILING + timedelta(days=self.between(10, max(10, overlap - 1))) - timedelta(days=total)
             elif fate == "late_form":
                 start = SAILING + timedelta(days=self.between(overlap + 1, extra - 1)) - timedelta(days=total)
             else:
@@ -119,9 +123,8 @@ class Maker:
             done = order[: order.index(step)]
             before = sum(d[name] for name in done)
             if fate == "gave_up":
-                waited = self.between(14, 55) if step == "license" else self.between(3, 24)
-                if step == "dates":
-                    waited = self.between(1, 2)
+                low, high = {"license": (10, 39), "references": (2, 13), "dates": (1, 2)}.get(step, (3, 24))
+                waited = self.between(low, high)
                 gave_up = OPENED + timedelta(days=self.between(before + waited, (SAILING - OPENED).days - 1))
                 start = gave_up - timedelta(days=before + waited)
                 plan["gave_up"] = gave_up
@@ -146,6 +149,7 @@ class Maker:
             shift = created - start
             start = created
             plan["ends"] = {k: v + shift for k, v in plan["ends"].items()}
+            plan.update({k: plan[k] + shift for k in ("gave_up", "heard", "sent_back") if plan[k]})
         plan["created"] = start
         return plan
 
@@ -244,7 +248,7 @@ def random_people(m: Maker) -> None:
             if step == "dates" and office == "nl":
                 office = "uk"
             m.add(office, m.person(office), m.journey(office, fate, step))
-    for office, n in (("us", 4), ("uk", 3), ("nl", 2)):
+    for office, n in (("us", 5), ("uk", 4), ("nl", 2)):
         for _ in range(n):
             m.add(office, m.person(office), m.journey(office, "late"))
     for office, n in (("nl", 5), ("uk", 1)):
@@ -253,12 +257,13 @@ def random_people(m: Maker) -> None:
     m.add("us", m.person("us"), m.journey("us", "late_dates"))
 
     # Applied in two countries, sails with one: the other file is left open at the dates and then closed.
-    for n in range(17):
+    for n in range(23):
         home, other = m.rng.choice([("us", "uk"), ("uk", "us"), ("nl", "uk"), ("nl", "us")])
         who = m.person(home)
         sails = m.journey(home, "ready")
         m.add(home, who, sails)
-        second = m.journey(other, "gave_up", "dates")
+        # The second office takes over the interview already held, so it stands on the day the form came in.
+        second = m.journey(other, "gave_up", "dates", interview=0)
         # Closed after the nurse was cleared elsewhere, never later than the day before sailing.
         closed = min(SAILING - timedelta(days=1), sails["ends"]["dates"] + timedelta(days=m.between(2, 20)))
         shift = closed - second["gave_up"]
