@@ -1,4 +1,4 @@
-"""The shape of a collection's path. Shared by the generator, the queue engine and the method; holds no brand's values."""
+"""The shape of a collection's path, shared by generator, queue engine and method. It holds no brand's values."""
 
 from dataclasses import dataclass, field
 
@@ -24,8 +24,6 @@ ROLE_NAMES = {
 }
 AI_STEPS = ("concept", "tech", "pictures", "linesheet")
 STYLES = 48
-# Working days from the first day of the season to the day the store buyers come.
-DEADLINE = 90
 
 
 @dataclass(frozen=True)
@@ -65,3 +63,5 @@ class Params:
     # working day on which each style starts
     arrivals: list = field(default_factory=list)
     noise: float = 0.0
+    # working days from the first day of the season to the day the store buyers come: the calendar, not a guess
+    deadline: int = 55

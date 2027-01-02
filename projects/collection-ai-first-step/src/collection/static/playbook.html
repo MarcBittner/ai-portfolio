@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Playbook for Monday: {{name}}</title>
+<style>
+body{font:13.5px/1.4 system-ui,sans-serif;color:#1c1b19;max-width:760px;margin:0 auto;padding:16px;overflow-wrap:anywhere}
+h1{font-size:21px;margin:0 0 4px}h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;margin:14px 0 4px;border-bottom:1px solid #ccc}
+p{margin:3px 0}ul{margin:4px 0;padding-left:18px}.small{color:#555;font-size:12px}
+button{font:inherit;padding:6px 14px;margin:8px 0}
+@media print{button,.back{display:none}body{padding:0;font-size:12px}@page{margin:14mm}}
+</style>
+</head>
+<body>
+<p class="back"><a href="/">Back to the run</a></p>
+<h1>One-page playbook for Monday: {{name}}</h1>
+<p class="small">Made-up brand, people and figures. What AI takes over is an assumption until a trial measures it.</p>
+<button onclick="print()">Print this page</button>
+<h2>The decision, for the executives</h2>{{decision}}
+<h2>The step before and after</h2>
+<p><b>Before:</b> {{before}}</p><p><b>After:</b> {{after}}</p>
+<h2>The AI draft and its check</h2>
+<p><b>Goes in:</b> {{into}}.</p><p><b>Has to come out:</b> {{out}}.</p><p><b>The checker refuses:</b> {{refuses}}.</p>
+<h2>Who is trained, and when</h2><ul>{{weeks}}</ul>
+<h2>The one figure to watch in the trial of 8 styles</h2><p>{{watch}}</p>
+<h2>When to stop</h2><p>{{stop}}</p>
+<h2>Rights and people</h2><p>{{rights}}</p>{{sources}}
+<p class="small">This is no legal advice.</p>
+</body>
+</html>

@@ -1,0 +1,693 @@
+style,step,round,who,hours,arrived,begun,left,sent_back
+S01,mood,1,Designer A,3.0,2025-10-06,2025-10-06,2025-10-06,no
+S01,concept,1,Designer B,6.0,2025-10-06,2025-10-07,2025-10-08,no
+S01,review,1,Head of design A,0.5,2025-10-08,2025-10-08,2025-10-08,no
+S01,tech,1,Technical designer A,5.5,2025-10-08,2025-10-08,2025-10-09,no
+S01,sample,1,Factory,,2025-10-09,2025-10-09,2025-10-23,no
+S01,fit,1,Head of design A,1.0,2025-10-23,2025-10-23,2025-10-23,no
+S01,fit,1,Head of merchandising A,1.0,2025-10-23,2025-10-23,2025-10-23,no
+S01,fit,1,Head of sales A,1.0,2025-10-23,2025-10-23,2025-10-23,no
+S01,fit,1,Technical designer B,1.0,2025-10-23,2025-10-23,2025-10-24,no
+S01,pictures,1,Head of design A,0.5,2025-10-24,2025-10-24,2025-10-24,no
+S01,pictures,1,Picture producer A,13.5,2025-10-24,2025-10-24,2025-10-28,no
+S01,linesheet,1,Sales coordinator A,1.0,2025-10-28,2025-10-28,2025-10-28,no
+S02,mood,1,Designer C,2.5,2025-10-06,2025-10-06,2025-10-06,no
+S02,concept,1,Designer C,6.0,2025-10-06,2025-10-06,2025-10-07,no
+S02,review,1,Head of design A,1.0,2025-10-07,2025-10-07,2025-10-08,no
+S02,tech,1,Technical designer A,5.5,2025-10-08,2025-10-08,2025-10-09,no
+S02,sample,1,Factory,,2025-10-09,2025-10-09,2025-10-29,no
+S02,fit,1,Head of design A,0.5,2025-10-29,2025-10-30,2025-10-30,no
+S02,fit,1,Head of merchandising A,0.5,2025-10-29,2025-10-30,2025-10-30,no
+S02,fit,1,Head of sales A,0.5,2025-10-29,2025-10-30,2025-10-30,no
+S02,fit,1,Technical designer A,1.0,2025-10-29,2025-10-31,2025-10-31,no
+S02,pictures,1,Head of design A,0.5,2025-10-31,2025-11-03,2025-11-03,no
+S02,pictures,1,Picture producer B,7.5,2025-10-31,2025-10-31,2025-11-04,no
+S02,linesheet,1,Sales coordinator A,2.0,2025-11-04,2025-11-04,2025-11-04,no
+S03,mood,1,Designer A,3.0,2025-10-06,2025-10-06,2025-10-06,no
+S03,concept,1,Designer A,8.0,2025-10-06,2025-10-07,2025-10-08,no
+S03,review,1,Head of design A,1.0,2025-10-08,2025-10-08,2025-10-09,no
+S03,tech,1,Technical designer B,9.5,2025-10-09,2025-10-09,2025-10-13,no
+S03,tech,2,Technical designer B,4.5,2025-10-30,2025-11-03,2025-11-03,no
+S03,sample,1,Factory,,2025-10-13,2025-10-13,2025-10-29,no
+S03,sample,2,Factory,,2025-11-03,2025-11-03,2025-12-03,no
+S03,fit,1,Head of design A,1.0,2025-10-29,2025-10-30,2025-10-30,yes
+S03,fit,1,Head of merchandising A,1.0,2025-10-29,2025-10-29,2025-10-30,yes
+S03,fit,1,Head of sales A,1.0,2025-10-29,2025-10-29,2025-10-30,yes
+S03,fit,1,Technical designer B,1.5,2025-10-29,2025-10-30,2025-10-30,yes
+S03,fit,2,Head of design A,0.5,2025-12-03,2025-12-03,2025-12-03,no
+S03,fit,2,Head of merchandising A,0.5,2025-12-03,2025-12-03,2025-12-03,no
+S03,fit,2,Head of sales A,0.5,2025-12-03,2025-12-03,2025-12-03,no
+S03,fit,2,Technical designer A,0.5,2025-12-03,2025-12-03,2025-12-03,no
+S03,pictures,1,Head of design A,0.5,2025-12-03,2025-12-04,2025-12-04,no
+S03,pictures,1,Picture producer A,10.0,2025-12-03,2025-12-10,2025-12-12,no
+S03,linesheet,1,Sales coordinator A,2.0,2025-12-12,2025-12-12,2025-12-12,no
+S04,mood,1,Designer C,2.5,2025-10-06,2025-10-06,2025-10-06,no
+S04,concept,1,Designer C,4.5,2025-10-06,2025-10-08,2025-10-09,no
+S04,concept,2,Designer B,3.0,2025-10-09,2025-10-09,2025-10-10,no
+S04,review,1,Head of design A,1.0,2025-10-09,2025-10-09,2025-10-09,yes
+S04,review,2,Head of design A,0.5,2025-10-10,2025-10-10,2025-10-10,no
+S04,tech,1,Technical designer B,9.5,2025-10-10,2025-10-13,2025-10-15,no
+S04,sample,1,Factory,,2025-10-15,2025-10-15,2025-11-03,no
+S04,fit,1,Head of design A,1.0,2025-11-03,2025-11-04,2025-11-04,no
+S04,fit,1,Head of merchandising A,1.0,2025-11-03,2025-11-03,2025-11-03,no
+S04,fit,1,Head of sales A,1.0,2025-11-03,2025-11-03,2025-11-03,no
+S04,fit,1,Technical designer B,2.0,2025-11-03,2025-11-05,2025-11-06,no
+S04,pictures,1,Head of design A,0.5,2025-11-06,2025-11-06,2025-11-06,no
+S04,pictures,1,Picture producer B,14.0,2025-11-06,2025-11-06,2025-11-10,no
+S04,linesheet,1,Sales coordinator A,2.5,2025-11-10,2025-11-10,2025-11-10,no
+S05,mood,1,Designer A,2.0,2025-10-06,2025-10-06,2025-10-06,no
+S05,concept,1,Designer A,3.5,2025-10-06,2025-10-07,2025-10-08,no
+S05,review,1,Head of design A,1.0,2025-10-08,2025-10-08,2025-10-08,no
+S05,tech,1,Technical designer B,8.5,2025-10-08,2025-10-09,2025-10-10,no
+S05,sample,1,Factory,,2025-10-10,2025-10-10,2025-10-28,no
+S05,fit,1,Head of design A,1.5,2025-10-28,2025-10-28,2025-10-28,no
+S05,fit,1,Head of merchandising A,1.5,2025-10-28,2025-10-28,2025-10-28,no
+S05,fit,1,Head of sales A,1.5,2025-10-28,2025-10-28,2025-10-28,no
+S05,fit,1,Technical designer B,2.0,2025-10-28,2025-10-29,2025-10-30,no
+S05,pictures,1,Head of design A,0.5,2025-10-30,2025-10-30,2025-10-30,no
+S05,pictures,1,Picture producer B,12.5,2025-10-30,2025-10-30,2025-10-31,no
+S05,linesheet,1,Sales coordinator A,2.5,2025-10-31,2025-11-03,2025-11-03,no
+S06,mood,1,Designer A,3.0,2025-10-06,2025-10-06,2025-10-06,no
+S06,concept,1,Designer A,3.5,2025-10-06,2025-10-08,2025-10-09,no
+S06,review,1,Head of design A,1.0,2025-10-09,2025-10-09,2025-10-09,no
+S06,tech,1,Technical designer B,7.0,2025-10-09,2025-10-10,2025-10-13,no
+S06,sample,1,Factory,,2025-10-13,2025-10-13,2025-11-07,no
+S06,fit,1,Head of design A,0.5,2025-11-07,2025-11-10,2025-11-10,no
+S06,fit,1,Head of merchandising A,0.5,2025-11-07,2025-11-07,2025-11-10,no
+S06,fit,1,Head of sales A,0.5,2025-11-07,2025-11-07,,no
+S06,fit,1,Technical designer B,1.0,2025-11-07,2025-11-14,2025-11-14,no
+S06,pictures,1,Head of design A,0.5,2025-11-14,2025-11-17,2025-11-17,no
+S06,pictures,1,Picture producer B,10.0,2025-11-14,2025-11-14,2025-11-18,no
+S06,linesheet,1,Sales coordinator A,2.0,2025-11-18,2025-11-18,2025-11-18,no
+S07,mood,1,Designer A,4.5,2025-10-06,2025-10-06,2025-10-07,no
+S07,concept,1,Designer A,5.0,2025-10-07,2025-10-09,2025-10-09,no
+S07,concept,2,Designer C,6.0,2025-10-10,2025-10-10,2025-10-13,no
+S07,review,1,Head of design A,1.0,2025-10-09,2025-10-09,2025-10-10,yes
+S07,review,2,Head of design A,0.5,2025-10-13,2025-10-13,2025-10-13,no
+S07,tech,1,Technical designer B,5.5,2025-10-13,2025-10-14,2025-10-15,no
+S07,tech,2,Technical designer B,7.5,2025-11-04,2025-11-06,2025-11-07,no
+S07,sample,1,Factory,,2025-10-15,2025-10-15,2025-10-31,no
+S07,sample,2,Factory,,2025-11-07,2025-11-07,2025-12-08,no
+S07,fit,1,Head of design A,1.0,2025-10-31,2025-11-03,2025-11-03,yes
+S07,fit,1,Head of merchandising A,1.0,2025-10-31,2025-10-31,2025-11-03,yes
+S07,fit,1,Head of sales A,1.0,2025-10-31,2025-10-31,2025-11-03,yes
+S07,fit,1,Technical designer B,1.5,2025-10-31,2025-11-04,2025-11-04,yes
+S07,fit,2,Head of design A,0.5,2025-12-08,2025-12-08,2025-12-08,no
+S07,fit,2,Head of merchandising A,0.5,2025-12-08,2025-12-08,2025-12-09,no
+S07,fit,2,Head of sales A,0.5,2025-12-08,2025-12-08,2025-12-09,no
+S07,fit,2,Technical designer B,0.5,2025-12-08,2025-12-08,2025-12-08,no
+S07,pictures,1,Head of design A,0.5,2025-12-09,2025-12-09,2025-12-09,no
+S07,pictures,1,Picture producer B,13.5,2025-12-09,2025-12-15,2025-12-17,no
+S07,linesheet,1,Sales coordinator A,2.0,2025-12-17,2025-12-17,2025-12-18,no
+S08,mood,1,Designer A,2.5,2025-10-06,2025-10-06,2025-10-07,no
+S08,concept,1,Designer A,6.5,2025-10-07,2025-10-08,2025-10-09,no
+S08,review,1,Head of design A,1.0,2025-10-09,2025-10-09,2025-10-09,no
+S08,tech,1,Technical designer A,8.0,2025-10-09,2025-10-13,2025-10-14,no
+S08,tech,2,Technical designer A,4.5,2025-11-04,2025-11-07,2025-11-07,no
+S08,sample,1,Factory,,2025-10-14,2025-10-14,2025-10-31,no
+S08,sample,2,Factory,,2025-11-07,2025-11-07,2025-11-25,no
+S08,fit,1,Head of design A,1.0,2025-10-31,2025-11-03,2025-11-03,yes
+S08,fit,1,Head of merchandising A,1.0,2025-10-31,2025-11-03,2025-11-03,yes
+S08,fit,1,Head of sales A,1.0,2025-10-31,2025-11-03,2025-11-03,yes
+S08,fit,1,Technical designer A,1.5,2025-10-31,2025-11-04,2025-11-04,yes
+S08,fit,2,Head of design A,1.0,2025-11-25,2025-11-25,2025-11-25,no
+S08,fit,2,Head of merchandising A,1.0,2025-11-25,2025-11-25,2025-11-25,no
+S08,fit,2,Head of sales A,1.0,2025-11-25,2025-11-25,2025-11-25,no
+S08,fit,2,Technical designer A,1.5,2025-11-25,2025-12-01,2025-12-01,no
+S08,pictures,1,Head of design A,0.5,2025-12-01,2025-12-01,2025-12-01,no
+S08,pictures,1,Picture producer A,11.5,2025-12-01,2025-12-02,2025-12-04,no
+S08,linesheet,1,Sales coordinator A,2.5,2025-12-04,2025-12-04,2025-12-05,no
+S09,mood,1,Designer A,4.0,2025-10-13,2025-10-13,2025-10-13,no
+S09,concept,1,Designer B,4.0,2025-10-13,2025-10-14,2025-10-15,no
+S09,review,1,Head of design A,1.5,2025-10-15,2025-10-15,2025-10-15,no
+S09,tech,1,Technical designer A,3.0,2025-10-15,2025-10-15,2025-10-16,no
+S09,sample,1,Factory,,2025-10-16,2025-10-16,2025-10-29,no
+S09,fit,1,Head of design A,1.5,2025-10-29,2025-10-29,2025-10-29,no
+S09,fit,1,Head of merchandising A,1.5,2025-10-29,2025-10-29,2025-10-29,no
+S09,fit,1,Head of sales A,1.5,2025-10-29,2025-10-29,2025-10-29,no
+S09,fit,1,Technical designer A,2.0,2025-10-29,2025-10-30,2025-10-30,no
+S09,pictures,1,Head of design A,0.5,2025-10-30,2025-10-31,2025-10-31,no
+S09,pictures,1,Picture producer A,9.5,2025-10-30,2025-10-30,2025-10-31,no
+S09,linesheet,1,Sales coordinator A,2.5,2025-10-31,2025-10-31,2025-11-03,no
+S10,mood,1,Designer C,4.0,2025-10-13,2025-10-13,2025-10-13,no
+S10,concept,1,Designer A,4.5,2025-10-13,2025-10-14,2025-10-15,no
+S10,review,1,Head of design A,1.5,2025-10-15,2025-10-15,2025-10-16,no
+S10,tech,1,Technical designer A,13.0,2025-10-16,2025-10-16,2025-10-20,no
+S10,sample,1,Factory,,2025-10-20,2025-10-20,2025-11-11,no
+S10,fit,1,Head of design A,1.0,2025-11-11,2025-11-11,2025-11-12,no
+S10,fit,1,Head of merchandising A,1.0,2025-11-11,2025-11-11,2025-11-12,no
+S10,fit,1,Head of sales A,1.0,2025-11-11,2025-11-11,2025-11-12,no
+S10,fit,1,Technical designer A,1.5,2025-11-11,2025-11-19,2025-11-19,no
+S10,pictures,1,Head of design A,0.5,2025-11-19,2025-11-19,2025-11-19,no
+S10,pictures,1,Picture producer A,15.0,2025-11-19,2025-11-19,2025-11-21,no
+S10,linesheet,1,Sales coordinator A,5.0,2025-11-21,2025-11-21,2025-11-24,no
+S11,mood,1,Designer C,2.0,2025-10-13,2025-10-13,2025-10-13,no
+S11,concept,1,Designer C,4.5,2025-10-13,2025-10-14,2025-10-15,no
+S11,concept,2,Designer C,2.5,2025-10-15,2025-10-16,2025-10-16,no
+S11,review,1,Head of design A,1.0,2025-10-15,2025-10-15,2025-10-15,yes
+S11,review,2,Head of design A,0.5,2025-10-16,2025-10-16,2025-10-17,no
+S11,tech,1,Technical designer A,4.5,2025-10-17,2025-10-20,2025-10-21,no
+S11,tech,2,Technical designer A,4.0,2025-11-12,2025-11-20,2025-11-21,no
+S11,sample,1,Factory,,2025-10-21,2025-10-21,2025-11-06,no
+S11,sample,2,Factory,,2025-11-21,2025-11-21,2025-12-10,no
+S11,fit,1,Head of design A,1.0,2025-11-06,2025-11-06,2025-11-06,yes
+S11,fit,1,Head of merchandising A,1.0,2025-11-06,2025-11-06,2025-11-06,yes
+S11,fit,1,Head of sales A,1.0,2025-11-06,2025-11-06,2025-11-06,yes
+S11,fit,1,Technical designer A,1.5,2025-11-06,2025-11-12,2025-11-12,yes
+S11,fit,2,Head of design A,0.5,2025-12-10,2025-12-10,2025-12-10,no
+S11,fit,2,Head of merchandising A,0.5,2025-12-10,2025-12-10,2025-12-10,no
+S11,fit,2,Head of sales A,0.5,2025-12-10,2025-12-10,2025-12-10,no
+S11,fit,2,Technical designer A,0.5,2025-12-10,2025-12-10,2025-12-10,no
+S11,pictures,1,Head of design A,0.5,2025-12-10,2025-12-10,2025-12-10,no
+S11,pictures,1,Picture producer A,9.0,2025-12-10,2025-12-17,2025-12-18,no
+S11,linesheet,1,Sales coordinator A,2.0,2025-12-18,,2025-12-19,no
+S12,mood,1,Designer B,3.0,2025-10-13,2025-10-13,2025-10-14,no
+S12,concept,1,Designer B,5.5,2025-10-14,2025-10-15,2025-10-16,no
+S12,review,1,Head of design A,1.0,2025-10-16,2025-10-16,2025-10-16,no
+S12,tech,1,Technical designer B,8.0,2025-10-16,2025-10-16,2025-10-20,no
+S12,sample,1,Factory,,2025-10-20,2025-10-20,2025-11-07,no
+S12,fit,1,Head of design A,1.0,2025-11-07,2025-11-07,2025-11-10,no
+S12,fit,1,Head of merchandising A,1.0,2025-11-07,2025-11-07,2025-11-07,no
+S12,fit,1,Head of sales A,1.0,2025-11-07,2025-11-07,2025-11-07,no
+S12,fit,1,Technical designer B,1.5,2025-11-07,2025-11-14,2025-11-14,no
+S12,pictures,1,Head of design A,0.5,2025-11-14,2025-11-14,2025-11-14,no
+S12,pictures,1,Picture producer B,8.0,2025-11-14,2025-11-14,2025-11-17,no
+S12,linesheet,1,Sales coordinator A,3.5,2025-11-17,2025-11-17,2025-11-18,no
+S13,mood,1,Designer A,4.5,2025-10-13,2025-10-13,2025-10-14,no
+S13,concept,1,Designer A,5.0,2025-10-14,2025-10-15,2025-10-16,no
+S13,review,1,Head of design A,1.0,2025-10-16,2025-10-16,2025-10-16,no
+S13,tech,1,Technical designer B,8.0,2025-10-16,2025-10-20,2025-10-21,no
+S13,sample,1,Factory,,2025-10-21,2025-10-21,2025-11-14,no
+S13,fit,1,Head of design A,1.0,2025-11-14,2025-11-14,2025-11-17,no
+S13,fit,1,Head of merchandising A,1.0,2025-11-14,2025-11-14,2025-11-14,no
+S13,fit,1,Head of sales A,1.0,2025-11-14,2025-11-14,2025-11-14,no
+S13,fit,1,Technical designer B,1.0,2025-11-14,2025-11-26,2025-11-26,no
+S13,pictures,1,Head of design A,0.5,2025-11-26,2025-11-26,2025-11-26,no
+S13,pictures,1,Picture producer B,7.0,2025-11-26,2025-11-26,2025-11-27,no
+S13,linesheet,1,Sales coordinator A,3.0,2025-11-27,2025-11-27,2025-11-28,no
+S14,mood,1,Designer B,3.5,2025-10-13,2025-10-13,2025-10-14,no
+S14,concept,1,Designer B,4.0,2025-10-14,2025-10-15,2025-10-16,no
+S14,concept,2,Designer B,4.0,2025-10-16,2025-10-16,2025-10-17,no
+S14,review,1,Head of design A,1.0,2025-10-16,2025-10-16,2025-10-16,yes
+S14,review,2,Head of design A,0.5,2025-10-17,2025-10-17,2025-10-17,no
+S14,tech,1,Technical designer B,7.5,2025-10-17,2025-10-21,2025-10-22,no
+S14,sample,1,Factory,,2025-10-22,2025-10-22,2025-11-11,no
+S14,fit,1,Head of design A,1.0,2025-11-11,2025-11-11,2025-11-11,no
+S14,fit,1,Head of merchandising A,1.0,2025-11-11,2025-11-11,2025-11-11,no
+S14,fit,1,Head of sales A,1.0,2025-11-11,2025-11-11,2025-11-11,no
+S14,fit,1,Technical designer B,1.0,2025-11-11,2025-11-19,2025-11-19,no
+S15,mood,1,Designer A,5.0,2025-10-13,2025-10-14,2025-10-14,no
+S15,concept,1,Designer A,13.5,2025-10-14,2025-10-16,2025-10-20,no
+S15,review,1,Head of design A,1.0,2025-10-20,2025-10-20,2025-10-20,no
+S15,tech,1,Technical designer B,9.0,2025-10-20,2025-10-22,2025-10-23,no
+S15,tech,2,Technical designer B,4.0,2025-11-26,2025-12-01,2025-12-02,no
+S15,sample,1,Factory,,2025-10-23,2025-10-23,2025-11-14,no
+S15,sample,2,Factory,,2025-12-02,2025-12-02,2025-12-24,no
+S15,fit,1,Head of design A,1.0,2025-11-14,2025-11-17,2025-11-17,yes
+S15,fit,1,Head of merchandising A,1.0,2025-11-14,2025-11-14,2025-11-17,yes
+S15,fit,1,Head of sales A,1.0,2025-11-14,2025-11-14,2025-11-17,yes
+S15,fit,1,Technical designer B,1.5,2025-11-14,2025-11-26,2025-11-26,yes
+S15,fit,2,Head of design A,0.5,2025-12-24,2025-12-24,2025-12-24,no
+S15,fit,2,Head of merchandising A,0.5,2025-12-24,2025-12-24,2025-12-24,no
+S15,fit,2,Head of sales A,0.5,2025-12-24,2025-12-24,2025-12-24,no
+S15,fit,2,Technical designer B,0.5,2025-12-24,2025-12-24,2025-12-24,no
+S15,pictures,1,Head of design A,0.5,2025-12-24,2025-12-24,2025-12-24,no
+S15,pictures,1,Picture producer B,14.0,2025-12-24,2025-12-30,2026-01-01,no
+S15,linesheet,1,Sales coordinator A,2.5,2026-01-01,2026-01-02,2026-01-02,no
+S16,mood,1,Designer C,2.5,2025-10-13,2025-10-14,2025-10-14,no
+S16,concept,1,Designer C,8.0,2025-10-14,2025-10-16,2025-10-17,no
+S16,review,1,Head of design A,0.5,2025-10-17,2025-10-17,2025-10-17,no
+S16,tech,1,Technical designer A,7.5,2025-10-17,2025-10-21,2025-10-22,no
+S16,tech,2,Technical designer A,4.0,2025-11-21,2025-11-28,2025-12-01,no
+S16,sample,1,Factory,,2025-10-22,2025-10-22,2025-11-12,no
+S16,sample,2,Factory,,2025-12-01,2025-12-01,2025-12-22,no
+S16,fit,1,Head of design A,1.0,2025-11-12,2025-11-12,2025-11-13,yes
+S16,fit,1,Head of merchandising A,1.0,2025-11-12,2025-11-12,2025-11-13,yes
+S16,fit,1,Head of sales A,1.0,2025-11-12,2025-11-12,2025-11-13,yes
+S16,fit,1,Technical designer A,1.5,2025-11-12,2025-11-21,2025-11-21,yes
+S16,fit,2,Head of design A,0.5,2025-12-22,2025-12-22,2025-12-22,no
+S16,fit,2,Head of merchandising A,0.5,2025-12-22,2025-12-22,2025-12-22,no
+S16,fit,2,Head of sales A,0.5,2025-12-22,2025-12-22,2025-12-22,no
+S16,fit,2,Technical designer A,0.5,2025-12-22,2025-12-22,2025-12-22,no
+S16,pictures,1,Head of design A,0.5,2025-12-22,2025-12-22,2025-12-22,no
+S16,pictures,1,Picture producer A,7.0,2025-12-22,2025-12-29,2025-12-30,no
+S16,linesheet,1,Sales coordinator A,2.5,2025-12-30,2025-12-31,2025-12-31,no
+S17,mood,1,Designer C,2.0,2025-10-20,2025-10-20,2025-10-20,no
+S17,concept,1,Designer B,6.5,2025-10-20,2025-10-21,2025-10-22,no
+S17,review,1,Head of design A,0.5,2025-10-22,2025-10-22,2025-10-22,no
+S17,tech,1,Technical designer A,10.0,2025-10-22,2025-10-23,2025-10-27,no
+S17,tech,2,Technical designer A,2.5,2025-11-27,2025-12-02,2025-12-02,no
+S17,sample,1,Factory,,2025-10-27,2025-10-27,2025-11-19,no
+S17,sample,2,Factory,,2025-12-02,2025-12-02,2025-12-19,no
+S17,fit,1,Head of design A,1.0,2025-11-19,2025-11-19,2025-11-19,yes
+S17,fit,1,Head of merchandising A,1.0,2025-11-19,2025-11-19,2025-11-19,yes
+S17,fit,1,Head of sales A,1.0,2025-11-19,2025-11-19,2025-11-19,yes
+S17,fit,1,Technical designer A,1.0,2025-11-19,2025-11-27,2025-11-27,yes
+S17,fit,2,Head of design A,0.5,2025-12-19,2025-12-19,2025-12-19,no
+S17,fit,2,Head of merchandising A,0.5,2025-12-19,2025-12-19,2025-12-19,no
+S17,fit,2,Head of sales A,0.5,2025-12-19,2025-12-19,2025-12-19,no
+S17,fit,2,Technical designer A,0.5,2025-12-19,2025-12-19,2025-12-19,no
+S17,pictures,1,Head of design A,0.5,2025-12-19,2025-12-19,2025-12-19,no
+S17,pictures,1,Picture producer A,11.0,2025-12-19,2025-12-24,2025-12-26,no
+S17,linesheet,1,Sales coordinator A,3.5,2025-12-26,2025-12-26,2025-12-26,no
+S18,mood,1,Designer C,2.5,2025-10-20,2025-10-20,2025-10-20,no
+S18,concept,1,Designer C,3.5,2025-10-20,2025-10-21,2025-10-22,no
+S18,review,1,Head of design A,0.5,2025-10-22,2025-10-22,2025-10-22,no
+S18,tech,1,Technical designer A,5.5,2025-10-22,2025-10-22,2025-10-23,no
+S18,sample,1,Factory,,2025-10-23,2025-10-23,2025-11-14,no
+S18,fit,1,Head of design A,1.0,2025-11-14,2025-11-17,2025-11-17,no
+S18,fit,1,Head of merchandising A,1.0,2025-11-14,2025-11-17,2025-11-17,no
+S18,fit,1,Head of sales A,1.0,2025-11-14,2025-11-17,2025-11-17,no
+S18,fit,1,Technical designer A,1.5,2025-11-14,2025-11-26,2025-11-26,no
+S18,pictures,1,Head of design A,0.5,2025-11-26,2025-11-27,2025-11-27,no
+S18,pictures,1,Picture producer A,7.0,2025-11-26,2025-11-26,2025-11-28,no
+S18,linesheet,1,Sales coordinator A,3.0,2025-11-28,2025-11-28,2025-11-28,no
+S19,mood,1,Designer A,7.0,2025-10-20,2025-10-20,2025-10-21,no
+S19,concept,1,Designer A,6.0,2025-10-21,2025-10-23,2025-10-24,no
+S19,concept,2,Designer C,2.0,2025-10-24,2025-10-24,2025-10-24,no
+S19,review,1,Head of design A,0.5,2025-10-24,2025-10-24,2025-10-24,yes
+S19,review,2,Head of design A,0.5,2025-10-24,2025-10-24,2025-10-24,no
+S19,tech,1,Technical designer A,5.0,2025-10-24,2025-10-27,2025-10-28,no
+S19,tech,2,Technical designer A,5.0,2025-11-21,2025-11-27,2025-11-28,no
+S19,sample,1,Factory,,2025-10-28,2025-10-28,2025-11-12,no
+S19,sample,2,Factory,,2025-11-28,2025-11-28,2025-12-22,no
+S19,fit,1,Head of design A,1.0,2025-11-12,2025-11-12,2025-11-12,yes
+S19,fit,1,Head of merchandising A,1.0,2025-11-12,2025-11-12,2025-11-12,yes
+S19,fit,1,Head of sales A,1.0,2025-11-12,2025-11-12,2025-11-12,yes
+S19,fit,1,Technical designer A,1.5,2025-11-12,2025-11-21,2025-11-21,yes
+S19,fit,2,Head of design A,0.5,2025-12-22,2025-12-22,2025-12-22,no
+S19,fit,2,Head of merchandising A,0.5,2025-12-22,2025-12-22,2025-12-22,no
+S19,fit,2,Head of sales A,0.5,2025-12-22,2025-12-22,2025-12-22,no
+S19,fit,2,Technical designer A,0.5,2025-12-22,2025-12-22,2025-12-22,no
+S19,pictures,1,Head of design A,0.5,2025-12-22,2025-12-22,2025-12-22,no
+S19,pictures,1,Picture producer A,8.0,2025-12-22,2025-12-26,2025-12-29,no
+S19,linesheet,1,Sales coordinator A,2.5,2025-12-29,2025-12-29,2025-12-30,no
+S20,mood,1,Designer B,4.0,2025-10-20,2025-10-20,2025-10-21,no
+S20,concept,1,Designer B,11.0,2025-10-21,2025-10-22,2025-10-24,no
+S20,concept,2,Designer A,2.5,2025-10-24,2025-10-24,2025-10-27,no
+S20,review,1,Head of design A,1.0,2025-10-24,2025-10-24,2025-10-24,yes
+S20,review,2,Head of design A,1.0,2025-10-27,2025-10-27,2025-10-27,no
+S20,tech,1,Technical designer A,8.0,2025-10-27,2025-10-28,2025-10-29,no
+S20,sample,1,Factory,,2025-10-29,2025-10-29,2025-11-17,no
+S20,fit,1,Head of design A,1.0,2025-11-17,2025-11-17,2025-11-18,no
+S20,fit,1,Head of merchandising A,,2025-11-17,2025-11-17,2025-11-18,no
+S20,fit,1,Head of sales A,1.0,2025-11-17,2025-11-17,2025-11-18,no
+S20,fit,1,Technical designer A,2.0,2025-11-17,2025-11-26,2025-11-27,no
+S20,pictures,1,Head of design A,0.5,2025-11-27,2025-11-27,2025-11-27,no
+S20,pictures,1,Picture producer A,11.0,2025-11-27,2025-11-27,2025-12-01,no
+S20,linesheet,1,Sales coordinator A,3.0,2025-12-01,2025-12-01,2025-12-02,no
+S21,mood,1,Designer B,3.0,2025-10-20,2025-10-20,2025-10-20,no
+S21,concept,1,Designer B,6.5,2025-10-20,2025-10-21,2025-10-23,no
+S21,review,1,Head of design A,1.0,2025-10-23,2025-10-23,2025-10-23,no
+S21,tech,1,Technical designer A,8.5,2025-10-23,2025-10-24,2025-10-27,no
+S21,sample,1,Factory,,2025-10-27,2025-10-27,2025-11-20,no
+S21,fit,1,Head of design A,1.0,2025-11-20,2025-11-20,2025-11-20,no
+S21,fit,1,Head of merchandising A,1.0,2025-11-20,2025-11-20,2025-11-20,no
+S21,fit,1,Head of sales A,1.0,2025-11-20,2025-11-20,2025-11-20,no
+S21,fit,1,Technical designer A,1.5,2025-11-20,2025-11-27,2025-11-27,no
+S22,mood,1,Designer B,3.0,2025-10-20,2025-10-20,2025-10-21,no
+S22,concept,1,Designer B,5.5,2025-10-21,2025-10-22,2025-10-23,no
+S22,review,1,Head of design A,1.0,2025-10-23,2025-10-23,2025-10-23,no
+S22,tech,1,Technical designer A,8.5,2025-10-23,2025-10-27,2025-10-28,no
+S22,tech,2,Technical designer A,5.5,2025-12-02,2025-12-02,2025-12-03,no
+S22,sample,1,Factory,,2025-10-28,2025-10-28,2025-11-28,no
+S22,sample,2,Factory,,2025-12-03,2025-12-03,,no
+S22,fit,1,Head of design A,1.0,2025-11-28,2025-11-28,2025-11-28,yes
+S22,fit,1,Head of merchandising A,1.0,2025-11-28,2025-11-28,2025-12-01,yes
+S22,fit,1,Head of sales A,1.0,2025-11-28,2025-11-28,2025-12-01,yes
+S22,fit,1,Technical designer A,1.5,2025-11-28,2025-12-02,2025-12-02,yes
+S22,fit,2,Head of design A,0.5,2025-12-22,2025-12-22,2025-12-22,no
+S22,fit,2,Head of merchandising A,0.5,2025-12-22,2025-12-22,2025-12-22,no
+S22,fit,2,Head of sales A,0.5,2025-12-22,2025-12-22,2025-12-22,no
+S22,fit,2,Technical designer A,0.5,2025-12-22,2025-12-22,2025-12-22,no
+S22,pictures,1,Head of design A,1.0,2025-12-22,2025-12-22,2025-12-22,no
+S22,pictures,1,Picture producer A,17.5,2025-12-22,2025-12-26,2025-12-30,no
+S22,linesheet,1,Sales coordinator A,2.5,2025-12-30,2025-12-30,2025-12-31,no
+S23,mood,1,Designer B,4.5,2025-10-20,2025-10-21,2025-10-21,no
+S23,concept,1,Designer B,11.5,2025-10-21,2025-10-23,2025-10-27,no
+S23,concept,2,Designer C,3.0,2025-10-27,2025-10-28,2025-10-29,no
+S23,review,1,Head of design A,1.5,2025-10-27,2025-10-27,2025-10-27,yes
+S23,review,2,Head of design A,0.5,2025-10-29,2025-10-29,2025-10-29,no
+S23,tech,1,Technical designer A,9.5,2025-10-29,2025-10-30,2025-11-03,no
+S23,sample,1,Factory,,2025-11-03,2025-11-03,2025-11-21,no
+S23,fit,1,Head of design A,0.5,2025-11-21,2025-11-21,2025-11-21,no
+S23,fit,1,Head of merchandising A,0.5,2025-11-21,2025-11-21,2025-11-21,no
+S23,fit,1,Head of sales A,0.5,2025-11-21,2025-11-21,2025-11-21,no
+S23,fit,1,Technical designer A,1.0,2025-11-21,2025-11-28,2025-12-01,no
+S23,pictures,1,Head of design A,0.5,2025-12-01,2025-12-01,2025-12-01,no
+S23,pictures,1,Picture producer A,10.5,2025-12-01,2025-12-01,2025-12-03,no
+S23,linesheet,1,Sales coordinator A,2.5,2025-12-03,2025-12-03,2025-12-03,no
+S24,mood,1,Designer A,3.5,2025-10-20,2025-10-21,2025-10-21,no
+S24,concept,1,Designer A,7.0,2025-10-21,2025-10-24,2025-10-27,no
+S24,review,1,Head of design A,1.0,2025-10-27,2025-10-27,2025-10-27,no
+S24,tech,1,Technical designer A,10.0,2025-10-27,2025-10-28,2025-10-30,no
+S24,sample,1,Factory,,2025-10-30,2025-10-30,2025-11-17,no
+S24,fit,1,Head of design A,1.0,2025-11-17,2025-11-18,2025-11-18,no
+S24,fit,1,Head of merchandising A,1.0,2025-11-17,2025-11-18,2025-11-18,no
+S24,fit,1,Head of sales A,1.0,2025-11-17,2025-11-18,2025-11-18,no
+S24,fit,1,Technical designer A,1.5,2025-11-17,2025-11-27,2025-11-27,no
+S24,pictures,1,Head of design A,0.5,2025-11-27,2025-11-27,2025-11-27,no
+S24,pictures,1,Picture producer A,4.5,2025-11-27,2025-11-28,2025-11-28,no
+S24,linesheet,1,Sales coordinator A,3.0,2025-11-28,2025-11-28,2025-12-01,no
+S25,mood,1,Designer A,3.0,2025-10-27,2025-10-27,2025-10-27,no
+S25,concept,1,Designer B,5.0,2025-10-27,2025-10-28,2025-10-29,no
+S25,review,1,Head of design A,1.5,2025-10-29,2025-10-29,2025-10-30,no
+S25,tech,1,Technical designer A,8.0,2025-10-30,2025-10-31,2025-11-03,no
+S25,sample,1,Factory,,2025-11-04,2025-11-04,2025-11-21,no
+S25,fit,1,Head of design A,0.5,2025-11-21,2025-11-21,2025-11-21,no
+S25,fit,1,Head of merchandising A,0.5,2025-11-21,2025-11-21,2025-11-21,no
+S25,fit,1,Head of sales A,0.5,2025-11-21,2025-11-21,2025-11-21,no
+S25,fit,1,Technical designer A,1.0,2025-11-21,2025-11-28,2025-11-28,no
+S25,pictures,1,Head of design A,0.5,2025-11-28,2025-11-28,2025-12-01,no
+S25,pictures,1,Picture producer A,11.0,2025-11-28,2025-12-01,2025-12-02,no
+S25,linesheet,1,Sales coordinator A,2.0,2025-12-02,2025-12-02,2025-12-03,no
+S26,mood,1,Designer A,3.0,2025-10-27,2025-10-27,2025-10-27,no
+S26,concept,1,Designer A,4.0,2025-10-27,2025-10-28,2025-10-29,no
+S26,review,1,Head of design A,1.0,2025-10-29,2025-10-29,2025-10-29,no
+S26,tech,1,Technical designer A,7.0,2025-10-29,2025-10-30,2025-10-31,no
+S26,sample,1,Factory,,2025-10-31,2025-10-31,2025-11-25,no
+S26,fit,1,Head of design A,0.5,2025-11-25,2025-11-25,2025-11-25,no
+S26,fit,1,Head of merchandising A,0.5,2025-11-25,2025-11-25,2025-11-25,no
+S26,fit,1,Head of sales A,0.5,2025-11-25,2025-11-25,2025-11-25,no
+S26,fit,1,Technical designer A,1.0,2025-11-25,2025-12-01,2025-12-01,no
+S26,pictures,1,Head of design A,0.5,2025-12-01,2025-12-01,2025-12-01,no
+S26,pictures,1,Picture producer A,10.0,2025-12-01,2025-12-03,2025-12-04,no
+S26,linesheet,1,Sales coordinator A,2.0,2025-12-04,2025-12-05,2025-12-05,no
+S27,mood,1,Designer A,4.0,2025-10-27,2025-10-27,2025-10-28,no
+S27,concept,1,Designer A,6.0,2025-10-28,2025-10-29,2025-10-30,no
+S27,review,1,Head of design A,1.0,2025-10-30,2025-10-30,2025-10-31,no
+S27,tech,1,Technical designer A,6.5,2025-10-31,2025-11-03,2025-11-05,no
+S27,sample,1,Factory,,2025-11-05,2025-11-05,2025-11-26,no
+S27,fit,1,Head of design A,1.0,2025-11-26,2025-11-26,2025-11-27,no
+S27,fit,1,Head of merchandising A,1.0,2025-11-26,2025-11-26,2025-11-27,no
+S27,fit,1,Head of sales A,1.0,2025-11-26,2025-11-26,2025-11-27,no
+S27,fit,1,Technical designer A,1.5,2025-11-26,2025-12-01,2025-12-01,no
+S27,pictures,1,Head of design A,0.5,2025-12-01,2025-12-01,2025-12-02,no
+S27,pictures,1,Picture producer A,12.0,2025-12-01,2025-12-08,2025-12-10,no
+S27,linesheet,1,Sales coordinator A,1.5,2025-12-10,2025-12-10,2025-12-10,no
+S28,mood,1,Designer C,4.0,2025-10-27,2025-10-27,2025-10-28,no
+S28,concept,1,Designer C,4.0,2025-10-28,2025-10-29,2025-10-30,no
+S28,concept,2,Designer B,4.0,2025-10-30,2025-10-31,2025-10-31,no
+S28,review,1,Head of design A,1.0,2025-10-30,2025-10-30,2025-10-30,yes
+S28,review,2,Head of design A,0.5,2025-10-31,2025-11-03,2025-11-03,no
+S28,tech,1,Technical designer A,4.5,2025-11-03,2025-11-06,2025-11-06,no
+S28,sample,1,Factory,,2025-11-06,2025-11-06,2025-11-25,no
+S28,fit,1,Head of design A,1.0,2025-11-25,2025-11-25,2025-11-25,no
+S28,fit,1,Head of merchandising A,1.0,2025-11-25,2025-11-25,2025-11-25,no
+S28,fit,1,Head of sales A,1.0,2025-11-25,2025-11-25,2025-11-25,no
+S28,fit,1,Technical designer A,1.5,2025-11-25,2025-12-01,2025-12-01,no
+S28,pictures,1,Head of design A,0.5,2025-12-01,2025-12-01,2025-12-01,no
+S28,pictures,1,Picture producer A,13.0,2025-12-01,2025-12-04,2025-12-08,no
+S28,linesheet,1,Sales coordinator A,2.0,2025-12-08,2025-12-09,2025-12-09,no
+S29,mood,1,Designer C,3.0,2025-10-27,2025-10-27,2025-10-28,no
+S29,concept,1,Designer C,8.5,2025-10-28,2025-10-29,2025-10-30,no
+S29,concept,2,Designer A,2.5,2025-10-31,2025-10-31,2025-11-03,no
+S29,review,1,Head of design A,1.5,2025-10-30,2025-10-31,2025-10-31,yes
+S29,review,2,Head of design A,0.5,2025-11-03,2025-11-03,2025-11-04,no
+S29,tech,1,Technical designer A,7.0,2025-11-04,2025-11-06,2025-11-07,no
+S29,sample,1,Factory,,2025-11-07,2025-11-07,2025-11-28,no
+S29,fit,1,Head of design A,1.0,2025-11-28,2025-11-28,2025-11-28,no
+S29,fit,1,Head of merchandising A,1.0,2025-11-28,2025-11-28,2025-11-28,no
+S29,fit,1,Head of sales A,1.0,2025-11-28,2025-11-28,2025-11-28,no
+S29,fit,1,Technical designer A,1.5,2025-11-28,2025-12-02,2025-12-02,no
+S29,pictures,1,Head of design A,0.5,2025-12-02,2025-12-02,2025-12-02,no
+S29,pictures,1,Picture producer A,11.5,2025-12-02,2025-12-10,2025-12-12,no
+S29,linesheet,1,Sales coordinator A,4.0,2025-12-12,2025-12-12,2025-12-15,no
+S30,mood,1,Designer C,4.0,2025-10-27,2025-10-28,2025-10-28,no
+S30,concept,1,Designer C,6.5,2025-10-28,2025-10-30,2025-10-31,no
+S30,review,1,Head of design A,0.5,2025-10-31,2025-10-31,2025-11-03,no
+S30,tech,1,Technical designer A,4.0,2025-11-03,2025-11-05,2025-11-05,no
+S30,sample,1,Factory,,2025-11-05,2025-11-05,2025-11-26,no
+S30,fit,1,Head of design A,1.0,2025-11-26,2025-11-26,2025-11-26,no
+S30,fit,1,Head of merchandising A,1.0,2025-11-26,,2025-11-26,no
+S30,fit,1,Head of sales A,1.0,2025-11-26,2025-11-26,2025-11-26,no
+S30,fit,1,Technical designer A,2.0,2025-11-26,2025-12-01,2025-12-01,no
+S30,pictures,1,Head of design A,0.5,2025-12-01,2025-12-01,2025-12-01,no
+S30,pictures,1,Picture producer A,11.5,2025-12-01,2025-12-04,2025-12-08,no
+S30,linesheet,1,Sales coordinator A,3.0,2025-12-08,2025-12-08,2025-12-09,no
+S31,mood,1,Designer C,2.0,2025-10-27,2025-10-28,2025-10-28,no
+S31,concept,1,Designer C,6.0,2025-10-28,2025-10-30,2025-10-31,no
+S31,review,1,Head of design A,1.0,2025-10-31,2025-10-31,2025-10-31,no
+S31,tech,1,Technical designer A,9.0,2025-10-31,2025-11-04,2025-11-06,no
+S31,sample,1,Factory,,2025-11-06,2025-11-06,2025-11-26,no
+S31,fit,1,Head of design A,0.5,2025-11-26,2025-11-27,,no
+S31,fit,1,Head of merchandising A,0.5,2025-11-26,2025-11-27,2025-11-27,no
+S31,fit,1,Head of sales A,0.5,2025-11-26,2025-11-27,2025-11-27,no
+S31,fit,1,Technical designer A,1.0,2025-11-26,2025-12-01,2025-12-02,no
+S31,pictures,1,Head of design A,0.5,2025-12-02,2025-12-02,2025-12-02,no
+S31,pictures,1,Picture producer A,11.0,2025-12-02,2025-12-08,2025-12-10,no
+S31,linesheet,1,Sales coordinator A,1.0,2025-12-10,2025-12-10,2025-12-10,no
+S32,mood,1,Designer C,3.5,2025-10-27,2025-10-28,2025-10-28,no
+S32,concept,1,Designer C,5.0,2025-10-28,2025-10-30,2025-10-31,no
+S32,concept,2,Designer C,3.5,2025-11-03,2025-11-04,2025-11-04,no
+S32,review,1,Head of design A,0.5,2025-10-31,2025-11-03,2025-11-03,yes
+S32,review,2,Head of design A,0.5,2025-11-04,2025-11-04,2025-11-04,no
+S32,tech,1,Technical designer A,13.5,2025-11-04,2025-11-07,2025-11-12,no
+S32,tech,2,Technical designer A,5.5,2025-12-05,2025-12-05,2025-12-08,no
+S32,sample,1,Factory,,2025-11-12,2025-11-12,2025-12-05,no
+S32,sample,2,Factory,,2025-12-08,2025-12-08,,no
+S32,fit,1,Head of design A,1.0,2025-12-05,2025-12-05,2025-12-05,yes
+S32,fit,1,Head of merchandising A,1.0,2025-12-05,2025-12-05,2025-12-05,yes
+S32,fit,1,Head of sales A,1.0,2025-12-05,2025-12-05,2025-12-05,yes
+S32,fit,1,Technical designer A,1.5,2025-12-05,2025-12-05,2025-12-05,yes
+S32,fit,2,Head of design A,0.5,2025-12-31,2025-12-31,2025-12-31,no
+S32,fit,2,Head of merchandising A,0.5,2025-12-31,2025-12-31,2025-12-31,no
+S32,fit,2,Head of sales A,0.5,2025-12-31,2025-12-31,2025-12-31,no
+S32,fit,2,Technical designer A,0.5,2025-12-31,2025-12-31,2025-12-31,no
+S32,pictures,1,Head of design A,0.5,2025-12-31,2025-12-31,2025-12-31,no
+S32,pictures,1,Picture producer A,9.5,2025-12-31,2026-01-01,2026-01-05,no
+S32,linesheet,1,Sales coordinator A,3.0,2026-01-05,2026-01-05,2026-01-05,no
+S33,mood,1,Designer B,3.0,2025-11-03,2025-11-03,2025-11-03,no
+S33,concept,1,Designer A,6.0,2025-11-03,2025-11-04,2025-11-05,no
+S33,review,1,Head of design A,1.0,2025-11-05,2025-11-05,2025-11-05,no
+S33,tech,1,Technical designer B,13.0,2025-11-05,2025-11-07,2025-11-12,no
+S33,tech,2,Technical designer B,4.5,2025-12-04,2025-12-04,2025-12-04,no
+S33,sample,1,Factory,,2025-11-12,2025-11-12,2025-12-03,no
+S33,sample,2,Factory,,2025-12-04,2025-12-04,2025-12-24,no
+S33,fit,1,Head of design A,1.0,2025-12-03,2025-12-03,2025-12-03,yes
+S33,fit,1,Head of merchandising A,1.0,2025-12-03,2025-12-03,2025-12-04,yes
+S33,fit,1,Head of sales A,1.0,2025-12-03,2025-12-03,2025-12-04,yes
+S33,fit,1,Technical designer B,1.5,2025-12-03,2025-12-03,2025-12-03,yes
+S33,fit,2,Head of design A,0.5,2025-12-24,2025-12-24,2025-12-24,no
+S33,fit,2,Head of merchandising A,0.5,2025-12-24,2025-12-24,2025-12-24,no
+S33,fit,2,Head of sales A,0.5,2025-12-24,,2025-12-24,no
+S33,fit,2,Technical designer B,1.0,2025-12-24,2025-12-24,2025-12-24,no
+S33,pictures,1,Head of design A,0.5,2025-12-24,2025-12-24,2025-12-24,no
+S33,pictures,1,Picture producer B,5.0,2025-12-24,2025-12-30,2025-12-31,no
+S33,linesheet,1,Sales coordinator A,2.5,2025-12-31,2025-12-31,2026-01-01,no
+S34,mood,1,Designer B,4.0,2025-11-03,2025-11-03,2025-11-03,no
+S34,concept,1,Designer B,7.0,2025-11-03,2025-11-04,2025-11-05,no
+S34,review,1,Head of design A,1.0,2025-11-05,2025-11-05,2025-11-06,no
+S34,tech,1,Technical designer B,6.5,2025-11-06,2025-11-12,2025-11-13,no
+S34,tech,2,Technical designer B,3.0,2025-12-03,2025-12-03,2025-12-03,no
+S34,sample,1,Factory,,2025-11-13,2025-11-13,2025-12-02,no
+S34,sample,2,Factory,,2025-12-03,2025-12-03,2025-12-25,no
+S34,fit,1,Head of design A,1.0,2025-12-02,2025-12-02,2025-12-03,yes
+S34,fit,1,Head of merchandising A,1.0,2025-12-02,2025-12-02,2025-12-03,yes
+S34,fit,1,Head of sales A,1.0,2025-12-02,2025-12-02,2025-12-03,yes
+S34,fit,1,Technical designer B,1.0,2025-12-02,2025-12-02,2025-12-03,yes
+S34,fit,2,Head of design A,0.5,2025-12-25,2025-12-25,2025-12-25,no
+S34,fit,2,Head of merchandising A,0.5,2025-12-25,2025-12-25,2025-12-25,no
+S34,fit,2,Head of sales A,0.5,2025-12-25,2025-12-25,2025-12-25,no
+S34,fit,2,Technical designer B,0.5,2025-12-25,2025-12-25,2025-12-25,no
+S34,pictures,1,Head of design A,0.5,2025-12-25,2025-12-25,2025-12-25,no
+S34,pictures,1,Picture producer B,8.5,2025-12-25,2025-12-31,2026-01-01,no
+S34,linesheet,1,Sales coordinator A,3.5,2026-01-01,2026-01-01,2026-01-02,no
+S35,mood,1,Designer C,2.5,2025-11-03,2025-11-03,2025-11-03,no
+S35,concept,1,Designer C,5.0,2025-11-03,2025-11-04,2025-11-05,no
+S35,concept,2,Designer C,3.5,2025-11-05,2025-11-07,2025-11-07,no
+S35,review,1,Head of design A,1.5,2025-11-05,2025-11-05,2025-11-05,yes
+S35,review,2,Head of design A,0.5,2025-11-07,2025-11-10,2025-11-10,no
+S35,tech,1,Technical designer B,9.0,2025-11-10,2025-11-14,2025-11-18,no
+S35,sample,1,Factory,,2025-11-18,2025-11-18,2025-12-19,no
+S35,fit,1,Head of design A,1.0,2025-12-19,2025-12-19,2025-12-19,no
+S35,fit,1,Head of merchandising A,1.0,2025-12-19,2025-12-19,2025-12-19,no
+S35,fit,1,Head of sales A,1.0,2025-12-19,2025-12-19,2025-12-19,no
+S35,fit,1,Technical designer B,1.5,2025-12-19,2025-12-19,2025-12-19,no
+S35,pictures,1,Head of design A,0.5,2025-12-19,2025-12-19,2025-12-19,no
+S35,pictures,1,Picture producer B,14.5,2025-12-19,2025-12-24,2025-12-26,no
+S35,linesheet,1,Sales coordinator A,2.0,2025-12-26,2025-12-26,2025-12-29,no
+S36,mood,1,Designer A,3.0,2025-11-03,2025-11-03,2025-11-03,no
+S36,concept,1,Designer A,11.5,2025-11-03,2025-11-05,2025-11-07,no
+S36,review,1,Head of design A,1.5,2025-11-07,2025-11-07,2025-11-07,no
+S36,tech,1,Technical designer B,7.5,2025-11-07,2025-11-13,2025-11-14,no
+S36,sample,1,Factory,,2025-11-14,2025-11-14,2025-12-09,no
+S36,fit,1,Head of design A,1.0,2025-12-09,2025-12-09,2025-12-10,no
+S36,fit,1,Head of merchandising A,1.0,2025-12-09,2025-12-09,2025-12-10,no
+S36,fit,1,Head of sales A,1.0,2025-12-09,2025-12-09,2025-12-10,no
+S36,fit,1,Technical designer B,1.5,2025-12-09,2025-12-09,2025-12-10,no
+S36,pictures,1,Head of design A,0.5,2025-12-10,2025-12-10,2025-12-10,no
+S36,pictures,1,Picture producer B,7.5,2025-12-10,2025-12-17,2025-12-18,no
+S36,linesheet,1,Sales coordinator A,2.5,2025-12-18,2025-12-18,2025-12-19,no
+S37,mood,1,Designer B,2.5,2025-11-03,2025-11-03,2025-11-03,no
+S37,concept,1,Designer B,8.5,2025-11-03,2025-11-05,2025-11-06,no
+S37,review,1,Head of design A,0.5,2025-11-06,2025-11-06,2025-11-06,no
+S37,tech,1,Technical designer B,11.5,2025-11-06,2025-11-12,2025-11-14,no
+S37,sample,1,Factory,,2025-11-14,2025-11-14,2025-12-05,no
+S37,fit,1,Head of design A,0.5,2025-12-05,2025-12-05,2025-12-08,no
+S37,fit,1,Head of merchandising A,0.5,2025-12-05,2025-12-08,2025-12-08,no
+S37,fit,1,Head of sales A,0.5,2025-12-05,2025-12-08,2025-12-08,no
+S37,fit,1,Technical designer B,1.0,2025-12-05,2025-12-05,2025-12-08,no
+S37,pictures,1,Head of design A,0.5,2025-12-08,2025-12-08,2025-12-08,no
+S37,pictures,1,Picture producer B,12.5,2025-12-08,2025-12-15,2025-12-17,no
+S37,linesheet,1,Sales coordinator A,2.5,2025-12-17,2025-12-17,2025-12-17,no
+S38,mood,1,Designer B,2.5,2025-11-03,2025-11-03,2025-11-04,no
+S38,concept,1,Designer B,6.5,2025-11-04,2025-11-05,2025-11-06,no
+S38,concept,2,Designer B,2.5,2025-11-07,2025-11-07,2025-11-07,no
+S38,review,1,Head of design A,1.0,2025-11-06,2025-11-06,2025-11-07,yes
+S38,review,2,Head of design A,1.0,2025-11-07,2025-11-10,2025-11-10,no
+S38,tech,1,Technical designer B,6.5,2025-11-10,2025-11-17,2025-11-19,no
+S38,sample,1,Factory,,2025-11-19,2025-11-19,2025-12-05,no
+S38,fit,1,Head of design A,1.5,2025-12-05,2025-12-05,2025-12-05,no
+S38,fit,1,Head of merchandising A,1.5,2025-12-05,2025-12-05,2025-12-08,no
+S38,fit,1,Head of sales A,1.5,2025-12-05,2025-12-05,2025-12-08,no
+S38,fit,1,Technical designer B,2.0,2025-12-05,2025-12-05,2025-12-05,no
+S38,pictures,1,Head of design A,0.5,2025-12-08,2025-12-08,2025-12-08,no
+S38,pictures,1,Picture producer B,8.0,2025-12-08,2025-12-12,2025-12-15,no
+S38,linesheet,1,Sales coordinator A,3.0,2025-12-15,2025-12-15,2025-12-15,no
+S39,mood,1,Designer A,2.5,2025-11-03,2025-11-03,2025-11-04,no
+S39,concept,1,Designer A,5.0,2025-11-04,2025-11-06,2025-11-07,no
+S39,review,1,Head of design A,1.0,2025-11-07,2025-11-07,2025-11-07,no
+S39,tech,1,Technical designer B,8.0,2025-11-07,2025-11-14,2025-11-17,no
+S39,sample,1,Factory,,2025-11-17,2025-11-17,2025-12-03,no
+S39,fit,1,Head of design A,1.0,2025-12-03,2025-12-03,2025-12-04,no
+S39,fit,1,Head of merchandising A,1.0,2025-12-03,2025-12-04,2025-12-04,no
+S39,fit,1,Head of sales A,1.0,2025-12-03,2025-12-04,2025-12-04,no
+S39,fit,1,Technical designer B,2.0,2025-12-03,2025-12-03,2025-12-04,no
+S39,pictures,1,Head of design A,0.5,2025-12-04,2025-12-04,2025-12-04,no
+S39,pictures,1,Picture producer B,9.0,2025-12-04,2025-12-12,2025-12-15,no
+S39,linesheet,1,Sales coordinator A,3.0,2025-12-15,2025-12-15,2025-12-16,no
+S40,mood,1,Designer A,2.0,2025-11-03,2025-11-03,,no
+S40,concept,1,Designer A,5.5,2025-11-04,2025-11-06,2025-11-07,no
+S40,review,1,Head of design A,1.0,2025-11-07,2025-11-10,2025-11-10,no
+S40,tech,1,Technical designer B,11.5,2025-11-10,2025-11-18,2025-11-20,no
+S40,tech,2,Technical designer B,3.0,2025-12-10,2025-12-10,2025-12-11,no
+S40,sample,1,Factory,,2025-11-20,2025-11-20,2025-12-10,no
+S40,sample,2,Factory,,2025-12-11,2025-12-11,2026-01-01,no
+S40,fit,1,Head of design A,1.0,2025-12-10,2025-12-10,2025-12-10,yes
+S40,fit,1,Head of merchandising A,1.0,2025-12-10,2025-12-10,2025-12-10,yes
+S40,fit,1,Head of sales A,1.0,2025-12-10,2025-12-10,2025-12-10,yes
+S40,fit,1,Technical designer B,1.5,2025-12-10,2025-12-10,2025-12-10,yes
+S40,fit,2,Head of design A,1.0,2026-01-01,2026-01-01,2026-01-02,no
+S40,fit,2,Head of merchandising A,1.0,2026-01-01,2026-01-01,2026-01-02,no
+S40,fit,2,Head of sales A,1.0,2026-01-01,2026-01-01,2026-01-02,no
+S40,fit,2,Technical designer B,1.5,2026-01-01,2026-01-01,2026-01-02,no
+S40,pictures,1,Head of design A,0.5,2026-01-02,2026-01-02,2026-01-02,no
+S40,pictures,1,Picture producer B,8.5,2026-01-02,2026-01-02,2026-01-05,no
+S40,linesheet,1,Sales coordinator A,2.0,2026-01-05,2026-01-05,2026-01-06,no
+S41,mood,1,Designer C,3.0,2025-11-10,2025-11-10,2025-11-10,no
+S41,concept,1,Designer B,5.0,2025-11-10,2025-11-11,2025-11-12,no
+S41,review,1,Head of design A,0.5,2025-11-12,2025-11-12,2025-11-12,no
+S41,tech,1,Technical designer A,5.0,2025-11-12,2025-11-19,2025-11-20,no
+S41,sample,1,Factory,,2025-11-20,2025-11-20,2025-12-18,no
+S41,fit,1,Head of design A,1.0,2025-12-18,2025-12-18,2025-12-18,no
+S41,fit,1,Head of merchandising A,1.0,2025-12-18,2025-12-18,2025-12-18,no
+S41,fit,1,Head of sales A,1.0,2025-12-18,2025-12-18,2025-12-18,no
+S41,fit,1,Technical designer A,1.5,2025-12-18,2025-12-18,2025-12-18,no
+S41,pictures,1,Head of design A,0.5,2025-12-18,2025-12-18,2025-12-18,no
+S41,pictures,1,Picture producer A,5.5,2025-12-18,2025-12-23,2025-12-24,no
+S41,linesheet,1,Sales coordinator A,3.0,2025-12-24,2025-12-24,2025-12-25,no
+S42,mood,1,Designer A,1.5,2025-11-10,2025-11-10,2025-11-10,no
+S42,concept,1,Designer A,8.0,2025-11-10,2025-11-10,2025-11-12,no
+S42,review,1,Head of design A,1.0,2025-11-12,2025-11-12,2025-11-12,no
+S42,tech,1,Technical designer A,8.5,2025-11-12,2025-11-21,2025-11-24,no
+S42,sample,1,Factory,,2025-11-24,2025-11-24,2025-12-11,no
+S42,fit,1,Head of design A,0.5,2025-12-11,2025-12-11,2025-12-12,no
+S42,fit,1,Head of merchandising A,0.5,2025-12-11,2025-12-11,2025-12-12,no
+S42,fit,1,Head of sales A,0.5,2025-12-11,2025-12-11,2025-12-12,no
+S42,fit,1,Technical designer A,1.0,2025-12-11,2025-12-11,2025-12-12,no
+S42,pictures,1,Head of design A,0.5,2025-12-12,2025-12-12,2025-12-12,no
+S42,pictures,1,Picture producer A,7.5,2025-12-12,2025-12-18,2025-12-22,no
+S42,linesheet,1,Sales coordinator A,2.0,2025-12-22,2025-12-22,2025-12-22,no
+S43,mood,1,Designer C,2.0,2025-11-10,2025-11-10,2025-11-10,no
+S43,concept,1,Designer C,5.5,2025-11-10,2025-11-11,2025-11-12,no
+S43,review,1,Head of design A,1.0,2025-11-12,2025-11-12,2025-11-12,no
+S43,tech,1,Technical designer A,9.5,2025-11-12,2025-11-20,2025-11-21,no
+S43,sample,1,Factory,,2025-11-21,2025-11-21,2025-12-10,no
+S43,fit,1,Head of design A,0.5,2025-12-10,2025-12-10,2025-12-10,no
+S43,fit,1,Head of merchandising A,0.5,2025-12-10,2025-12-10,2025-12-10,no
+S43,fit,1,Head of sales A,0.5,2025-12-10,2025-12-10,2025-12-10,no
+S43,fit,1,Technical designer A,1.0,2025-12-10,2025-12-10,2025-12-10,no
+S43,pictures,1,Head of design A,0.5,2025-12-10,2025-12-10,2025-12-11,no
+S43,pictures,1,Picture producer A,12.5,2025-12-10,2025-12-18,2025-12-22,no
+S43,linesheet,1,Sales coordinator A,3.5,2025-12-22,2025-12-22,2025-12-23,no
+S44,mood,1,Designer B,4.0,2025-11-10,2025-11-10,2025-11-10,no
+S44,concept,1,Designer B,5.5,2025-11-10,2025-11-12,2025-11-13,no
+S44,review,1,Head of design A,1.0,2025-11-13,2025-11-13,2025-11-13,no
+S44,tech,1,Technical designer A,5.5,2025-11-13,2025-11-21,2025-11-24,no
+S44,tech,2,Technical designer A,3.5,2025-12-26,2025-12-26,2025-12-29,no
+S44,sample,1,Factory,,2025-11-24,2025-11-24,2025-12-26,no
+S44,sample,2,Factory,,2025-12-29,2025-12-29,2026-01-14,no
+S44,fit,1,Head of design A,0.5,2025-12-26,2025-12-26,2025-12-26,yes
+S44,fit,1,Head of merchandising A,0.5,2025-12-26,2025-12-26,2025-12-26,yes
+S44,fit,1,Head of sales A,0.5,2025-12-26,2025-12-26,2025-12-26,yes
+S44,fit,1,Technical designer A,1.0,2025-12-26,2025-12-26,2025-12-26,yes
+S44,fit,2,Head of design A,0.5,2026-01-14,2026-01-14,2026-01-15,no
+S44,fit,2,Head of merchandising A,0.5,2026-01-14,2026-01-14,2026-01-15,no
+S44,fit,2,Head of sales A,0.5,2026-01-14,2026-01-14,2026-01-15,no
+S44,fit,2,Technical designer A,1.0,2026-01-14,2026-01-14,2026-01-15,no
+S44,pictures,1,Head of design A,0.5,2026-01-15,2026-01-15,2026-01-15,no
+S44,pictures,1,Picture producer A,9.0,2026-01-15,2026-01-15,2026-01-16,no
+S44,linesheet,1,Sales coordinator A,2.0,2026-01-16,2026-01-16,2026-01-16,no
+S45,mood,1,Designer C,3.5,2025-11-10,2025-11-10,2025-11-10,no
+S45,concept,1,Designer C,7.0,2025-11-10,2025-11-12,2025-11-13,no
+S45,review,1,Head of design A,0.5,2025-11-13,2025-11-13,2025-11-13,no
+S45,tech,1,Technical designer B,9.5,2025-11-13,2025-11-24,2025-11-26,no
+S45,sample,1,Factory,,2025-11-26,2025-11-26,2025-12-16,no
+S45,fit,1,Head of design A,0.5,2025-12-16,2025-12-16,2025-12-16,no
+S45,fit,1,Head of merchandising A,0.5,2025-12-16,2025-12-16,2025-12-16,no
+S45,fit,1,Head of sales A,0.5,2025-12-16,2025-12-16,2025-12-16,no
+S45,fit,1,Technical designer B,1.0,2025-12-16,2025-12-16,2025-12-16,no
+S45,pictures,1,Head of design A,0.5,2025-12-16,2025-12-16,2025-12-16,no
+S45,pictures,1,Picture producer B,11.5,2025-12-16,2025-12-22,2025-12-24,no
+S45,linesheet,1,Sales coordinator A,2.5,2025-12-24,2025-12-24,2025-12-24,no
+S46,mood,1,Designer A,2.0,2025-11-10,2025-11-10,2025-11-10,no
+S46,concept,1,Designer A,9.0,2025-11-10,2025-11-12,2025-11-13,no
+S46,review,1,Head of design A,1.0,2025-11-13,2025-11-13,2025-11-13,no
+S46,tech,1,Technical designer B,7.5,2025-11-13,2025-11-24,2025-11-26,no
+S46,sample,1,Factory,,2025-11-26,2025-11-26,2025-12-15,no
+S46,fit,1,Head of design A,1.0,2025-12-15,2025-12-15,2025-12-15,no
+S46,fit,1,Head of merchandising A,1.0,2025-12-15,2025-12-15,2025-12-16,no
+S46,fit,1,Head of sales A,1.0,2025-12-15,2025-12-15,2025-12-16,no
+S46,fit,1,Technical designer B,1.5,2025-12-15,2025-12-15,2025-12-15,no
+S46,pictures,1,Head of design A,0.5,2025-12-16,2025-12-16,2025-12-16,no
+S46,pictures,1,Picture producer B,10.0,2025-12-16,2025-12-22,2025-12-23,no
+S46,linesheet,1,Sales coordinator A,2.0,2025-12-23,2025-12-23,2025-12-23,no
+S47,mood,1,Designer B,2.5,2025-11-10,2025-11-10,2025-11-11,no
+S47,concept,1,Designer B,6.0,2025-11-11,2025-11-13,2025-11-14,no
+S47,review,1,Head of design A,1.0,2025-11-14,2025-11-14,2025-11-14,no
+S47,tech,1,Technical designer B,8.0,2025-11-14,2025-11-26,2025-11-27,no
+S47,tech,2,Technical designer B,4.0,2025-12-19,2025-12-19,2025-12-19,no
+S47,sample,1,Factory,,2025-11-27,2025-11-27,2025-12-18,no
+S47,sample,2,Factory,,2025-12-19,2025-12-19,2026-01-09,no
+S47,fit,1,Head of design A,1.5,2025-12-18,2025-12-18,2025-12-19,yes
+S47,fit,1,Head of merchandising A,1.5,2025-12-18,2025-12-18,2025-12-19,yes
+S47,fit,1,Head of sales A,1.5,2025-12-18,2025-12-18,2025-12-19,yes
+S47,fit,1,Technical designer B,2.0,2025-12-18,2025-12-18,2025-12-19,yes
+S47,fit,2,Head of design A,0.5,2026-01-09,2026-01-09,2026-01-09,no
+S47,fit,2,Head of merchandising A,0.5,2026-01-09,2026-01-09,2026-01-09,no
+S47,fit,2,Head of sales A,0.5,2026-01-09,2026-01-09,2026-01-09,no
+S47,fit,2,Technical designer B,1.0,2026-01-09,2026-01-09,2026-01-09,no
+S47,pictures,1,Head of design A,0.5,2026-01-09,2026-01-09,2026-01-09,no
+S47,pictures,1,Picture producer B,10.5,2026-01-09,,2026-01-12,no
+S47,linesheet,1,Sales coordinator A,3.0,2026-01-12,2026-01-12,2026-01-13,no
+S48,mood,1,Designer C,2.0,2025-11-10,2025-11-10,2025-11-11,no
+S48,concept,1,Designer C,6.5,2025-11-11,2025-11-13,2025-11-14,no
+S48,concept,2,Designer A,3.5,2025-11-14,2025-11-14,2025-11-17,no
+S48,review,1,Head of design A,1.0,2025-11-14,2025-11-14,2025-11-14,yes
+S48,review,2,Head of design A,0.5,2025-11-17,2025-11-17,2025-11-17,no
+S48,tech,1,Technical designer B,8.5,2025-11-17,2025-11-27,2025-11-28,no
+S48,tech,2,Technical designer B,3.0,2025-12-25,2025-12-25,2025-12-25,no
+S48,sample,1,Factory,,2025-11-28,2025-11-28,2025-12-25,no
+S48,sample,2,Factory,,2025-12-25,2025-12-25,2026-01-16,no
+S48,fit,1,Head of design A,1.0,2025-12-25,2025-12-25,2025-12-25,yes
+S48,fit,1,Head of merchandising A,1.0,2025-12-25,2025-12-25,2025-12-25,yes
+S48,fit,1,Head of sales A,1.0,2025-12-25,2025-12-25,2025-12-25,yes
+S48,fit,1,Technical designer B,1.5,2025-12-25,2025-12-25,2025-12-25,yes
+S48,fit,2,Head of design A,0.5,2026-01-16,2026-01-16,2026-01-16,no
+S48,fit,2,Head of merchandising A,0.5,2026-01-16,2026-01-16,2026-01-16,no
+S48,fit,2,Head of sales A,0.5,2026-01-16,2026-01-16,2026-01-16,no
+S48,fit,2,Technical designer B,0.5,2026-01-16,2026-01-16,2026-01-16,no
+S48,pictures,1,Head of design A,0.5,2026-01-16,2026-01-16,2026-01-16,no
+S48,pictures,1,Picture producer B,15.0,2026-01-16,2026-01-16,2026-01-20,no
+S48,linesheet,1,Sales coordinator A,2.0,2026-01-20,2026-01-20,2026-01-20,no
