@@ -1,0 +1,15 @@
+{
+ "serviceConnections": [
+  {
+   "name": "payments-production",
+   "type": "azurerm",
+   "usedBy": "devops",
+   "servicePrincipalId": "sp-deploy-payments",
+   "isShared": false,
+   "allPipelines": false,
+   "authorizedPipelines": [
+    "deploy-deposit-service"
+   ]
+  }
+ ]
+}

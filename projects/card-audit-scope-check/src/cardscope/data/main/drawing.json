@@ -1,0 +1,12 @@
+{
+ "title": "Card data systems, as the engineers drew them",
+ "dated": "2026-09-14",
+ "systems": [
+  "pay-api",
+  "pay-db",
+  "pay-page",
+  "pay-queue",
+  "pay-worker",
+  "terminal-gateway"
+ ]
+}

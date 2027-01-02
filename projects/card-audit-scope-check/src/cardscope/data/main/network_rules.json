@@ -1,0 +1,532 @@
+{
+ "networkSecurityGroups": [
+  {
+   "name": "nsg-payments",
+   "securityRules": [
+    {
+     "name": "AllowWithinPayments",
+     "priority": 100,
+     "direction": "Inbound",
+     "access": "Allow",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "10.1.1.0/24",
+     "destinationAddressPrefix": "10.1.1.0/24",
+     "destinationPortRange": "*"
+    },
+    {
+     "name": "AllowOrderAppToDepositApi",
+     "priority": 110,
+     "direction": "Inbound",
+     "access": "Allow",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "10.1.5.4/32",
+     "destinationAddressPrefix": "10.1.1.4/32",
+     "destinationPortRange": "443"
+    },
+    {
+     "name": "AllowRemoteFromJumpServer",
+     "priority": 120,
+     "direction": "Inbound",
+     "access": "Allow",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "10.1.8.4/32",
+     "destinationAddressPrefix": "10.1.1.0/24",
+     "destinationPortRange": "3389"
+    },
+    {
+     "name": "AllowReportsToDepositDb",
+     "priority": 130,
+     "direction": "Inbound",
+     "access": "Allow",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefixes": [
+      "10.1.7.5/32",
+      "10.1.7.4/32"
+     ],
+     "destinationAddressPrefix": "10.1.1.5/32",
+     "destinationPortRange": "1433"
+    },
+    {
+     "name": "DenyTheRest",
+     "priority": 4096,
+     "direction": "Inbound",
+     "access": "Deny",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "*"
+    }
+   ]
+  },
+  {
+   "name": "nsg-data",
+   "securityRules": [
+    {
+     "name": "AllowAppToOrders",
+     "priority": 100,
+     "direction": "Inbound",
+     "access": "Allow",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "10.1.5.4/32",
+     "destinationAddressPrefix": "10.1.2.4/32",
+     "destinationPortRange": "1433"
+    },
+    {
+     "name": "AllowReportsRead",
+     "priority": 110,
+     "direction": "Inbound",
+     "access": "Allow",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "10.1.7.0/24",
+     "destinationAddressPrefix": "10.1.2.5/32",
+     "destinationPortRange": "1433"
+    },
+    {
+     "name": "AllowRemoteFromJumpServer",
+     "priority": 200,
+     "direction": "Inbound",
+     "access": "Allow",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "10.1.8.4/32",
+     "destinationAddressPrefix": "10.1.2.4/32",
+     "destinationPortRange": "3389"
+    },
+    {
+     "name": "DenyContactRecords",
+     "priority": 210,
+     "direction": "Inbound",
+     "access": "Deny",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "10.2.6.4/32",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "*"
+    },
+    {
+     "name": "AllowContactSubnet",
+     "priority": 220,
+     "direction": "Inbound",
+     "access": "Allow",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "10.2.6.0/24",
+     "destinationAddressPrefix": "10.1.2.4/32",
+     "destinationPortRange": "1433"
+    },
+    {
+     "name": "AllowNightlyJobs",
+     "priority": 230,
+     "direction": "Inbound",
+     "access": "Allow",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "10.2.9.0/24",
+     "destinationAddressPrefix": "10.1.2.4/32",
+     "destinationPortRange": "1433"
+    },
+    {
+     "name": "DenyTheRest",
+     "priority": 4096,
+     "direction": "Inbound",
+     "access": "Deny",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "*"
+    }
+   ]
+  },
+  {
+   "name": "nsg-test",
+   "securityRules": [
+    {
+     "name": "AllowDevelopers",
+     "priority": 100,
+     "direction": "Inbound",
+     "access": "Allow",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "10.2.2.0/24",
+     "destinationAddressPrefix": "10.1.3.4/32",
+     "destinationPortRange": "1433"
+    },
+    {
+     "name": "DenyTheRest",
+     "priority": 4096,
+     "direction": "Inbound",
+     "access": "Deny",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "*"
+    }
+   ]
+  },
+  {
+   "name": "nsg-mail",
+   "securityRules": [
+    {
+     "name": "AllowMailIn",
+     "priority": 100,
+     "direction": "Inbound",
+     "access": "Allow",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefixes": [
+      "10.1.5.4/32",
+      "10.2.10.4/32"
+     ],
+     "destinationAddressPrefix": "10.1.4.4/32",
+     "destinationPortRange": "443"
+    },
+    {
+     "name": "DenyTheRest",
+     "priority": 4096,
+     "direction": "Inbound",
+     "access": "Deny",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "*"
+    }
+   ]
+  },
+  {
+   "name": "nsg-app",
+   "securityRules": [
+    {
+     "name": "AllowPhoneAgents",
+     "priority": 100,
+     "direction": "Inbound",
+     "access": "Allow",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "10.1.6.0/24",
+     "destinationAddressPrefix": "10.1.5.4/32",
+     "destinationPortRange": "443"
+    },
+    {
+     "name": "DenyTheRest",
+     "priority": 4096,
+     "direction": "Inbound",
+     "access": "Deny",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "*"
+    }
+   ]
+  },
+  {
+   "name": "nsg-callcenter",
+   "securityRules": [
+    {
+     "name": "DenyTheRest",
+     "priority": 4096,
+     "direction": "Inbound",
+     "access": "Deny",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "*"
+    }
+   ]
+  },
+  {
+   "name": "nsg-reporting",
+   "securityRules": [
+    {
+     "name": "AllowSettlementFile",
+     "priority": 100,
+     "direction": "Inbound",
+     "access": "Allow",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "10.1.1.8/32",
+     "destinationAddressPrefix": "10.1.7.6/32",
+     "destinationPortRange": "445"
+    },
+    {
+     "name": "DenyTheRest",
+     "priority": 4096,
+     "direction": "Inbound",
+     "access": "Deny",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "*"
+    }
+   ]
+  },
+  {
+   "name": "nsg-mgmt",
+   "securityRules": [
+    {
+     "name": "AllowAdminRemote",
+     "priority": 100,
+     "direction": "Inbound",
+     "access": "Allow",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "10.2.1.0/24",
+     "destinationAddressPrefix": "10.1.8.4/32",
+     "destinationPortRange": "3389"
+    },
+    {
+     "name": "AllowStatusPage",
+     "priority": 110,
+     "direction": "Inbound",
+     "access": "Allow",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "10.2.20.7/32",
+     "destinationAddressPrefix": "10.1.8.4/32",
+     "destinationPortRange": "443"
+    },
+    {
+     "name": "DenyTheRest",
+     "priority": 4096,
+     "direction": "Inbound",
+     "access": "Deny",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "*"
+    }
+   ]
+  },
+  {
+   "name": "nsg-files",
+   "securityRules": [
+    {
+     "name": "AllowExportFromApp",
+     "priority": 100,
+     "direction": "Inbound",
+     "access": "Allow",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "10.1.5.4/32",
+     "destinationAddressPrefix": "10.1.9.4/32",
+     "destinationPortRange": "445"
+    },
+    {
+     "name": "DenyTheRest",
+     "priority": 4096,
+     "direction": "Inbound",
+     "access": "Deny",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "*"
+    }
+   ]
+  },
+  {
+   "name": "nsg-admins",
+   "securityRules": [
+    {
+     "name": "DenyTheRest",
+     "priority": 4096,
+     "direction": "Inbound",
+     "access": "Deny",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "*"
+    }
+   ]
+  },
+  {
+   "name": "nsg-dev",
+   "securityRules": [
+    {
+     "name": "DenyTheRest",
+     "priority": 4096,
+     "direction": "Inbound",
+     "access": "Deny",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "*"
+    }
+   ]
+  },
+  {
+   "name": "nsg-monitor",
+   "securityRules": [
+    {
+     "name": "AllowTelemetry",
+     "priority": 100,
+     "direction": "Inbound",
+     "access": "Allow",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "10.2.3.4/32",
+     "destinationPortRange": "443"
+    },
+    {
+     "name": "DenyTheRest",
+     "priority": 4096,
+     "direction": "Inbound",
+     "access": "Deny",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "*"
+    }
+   ]
+  },
+  {
+   "name": "nsg-infra",
+   "securityRules": [
+    {
+     "name": "AllowNameLookup",
+     "priority": 100,
+     "direction": "Inbound",
+     "access": "Allow",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "10.2.4.4/32",
+     "destinationPortRange": "53"
+    },
+    {
+     "name": "DenyTheRest",
+     "priority": 4096,
+     "direction": "Inbound",
+     "access": "Deny",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "*"
+    }
+   ]
+  },
+  {
+   "name": "nsg-crm",
+   "securityRules": [
+    {
+     "name": "DenyTheRest",
+     "priority": 4096,
+     "direction": "Inbound",
+     "access": "Deny",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "*"
+    }
+   ]
+  },
+  {
+   "name": "nsg-jobs",
+   "securityRules": [
+    {
+     "name": "DenyTheRest",
+     "priority": 4096,
+     "direction": "Inbound",
+     "access": "Deny",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "*"
+    }
+   ]
+  },
+  {
+   "name": "nsg-legal",
+   "securityRules": [
+    {
+     "name": "DenyTheRest",
+     "priority": 4096,
+     "direction": "Inbound",
+     "access": "Deny",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "*"
+    }
+   ]
+  },
+  {
+   "name": "nsg-web",
+   "securityRules": [
+    {
+     "name": "AllowPublicWeb",
+     "priority": 100,
+     "direction": "Inbound",
+     "access": "Allow",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "Internet",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "443"
+    },
+    {
+     "name": "DenyTheRest",
+     "priority": 4096,
+     "direction": "Inbound",
+     "access": "Deny",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "*"
+    }
+   ]
+  },
+  {
+   "name": "nsg-nic-mail-archive",
+   "securityRules": [
+    {
+     "name": "AllowMailArchive",
+     "priority": 100,
+     "direction": "Inbound",
+     "access": "Allow",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefixes": [
+      "10.1.5.4/32",
+      "10.2.10.4/32"
+     ],
+     "destinationAddressPrefix": "10.1.4.4/32",
+     "destinationPortRange": "443"
+    },
+    {
+     "name": "DenyTheRest",
+     "priority": 4096,
+     "direction": "Inbound",
+     "access": "Deny",
+     "protocol": "*",
+     "sourcePortRange": "*",
+     "sourceAddressPrefix": "VirtualNetwork",
+     "destinationAddressPrefix": "*",
+     "destinationPortRange": "*"
+    }
+   ]
+  }
+ ]
+}

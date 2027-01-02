@@ -1,0 +1,162 @@
+{
+ "exportedOn": "2027-01-03",
+ "stores": [
+  {
+   "system": "orders-db",
+   "name": "order notes",
+   "kind": "live",
+   "shownBy": "order-app"
+  },
+  {
+   "system": "report-db",
+   "name": "copy of the order notes for reports",
+   "kind": "copy",
+   "copyOf": "orders-db"
+  },
+  {
+   "system": "test-db",
+   "name": "test copy made from live data on 2026-11-20",
+   "kind": "copy",
+   "copyOf": "orders-db"
+  },
+  {
+   "system": "mail-archive",
+   "name": "order mails to installers",
+   "kind": "copy",
+   "copyOf": "orders-db"
+  },
+  {
+   "system": "store-files",
+   "name": "monthly order file for one store",
+   "kind": "copy",
+   "copyOf": "orders-db"
+  },
+  {
+   "system": "photo-store",
+   "name": "captions of job photos",
+   "kind": "live"
+  }
+ ],
+ "entries": [
+  {
+   "id": "t-001",
+   "store": "orders-db",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": "phone-desktops",
+   "text": "Homeowner paid deposit by phone, card 9999 9991 6348 8015 exp 04/28"
+  },
+  {
+   "id": "t-002",
+   "store": "orders-db",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": "phone-desktops",
+   "text": "Took payment over phone. 9999992810683807 11/27 install Thu"
+  },
+  {
+   "id": "t-003",
+   "store": "orders-db",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": "phone-desktops",
+   "text": "cc 9999-9921-0275-5065 - customer asked for morning slot"
+  },
+  {
+   "id": "t-004",
+   "store": "orders-db",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": "phone-desktops",
+   "text": "Card read out in two parts:\n99999911\n15983706\nran deposit"
+  },
+  {
+   "id": "t-005",
+   "store": "orders-db",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": "phone-desktops",
+   "text": "Deposit taken, card ending 9192. Gate code 4411"
+  },
+  {
+   "id": "t-006",
+   "store": "orders-db",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": "phone-desktops",
+   "text": "Dryer vent kit serial 4012 3456 7899 99 on the truck"
+  },
+  {
+   "id": "t-007",
+   "store": "orders-db",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": "phone-desktops",
+   "text": "Test entry 4242 4242 4242 4242 by trainer, ignore"
+  },
+  {
+   "id": "t-008",
+   "store": "orders-db",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": "phone-desktops",
+   "text": "card 9999 9912 3456 7890 declined, ask again"
+  },
+  {
+   "id": "t-009",
+   "store": "report-db",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": null,
+   "text": "Homeowner paid deposit by phone, card 9999 9991 6348 8015 exp 04/28"
+  },
+  {
+   "id": "t-010",
+   "store": "report-db",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": null,
+   "text": "Took payment over phone. 9999992810683807 11/27 install Thu"
+  },
+  {
+   "id": "t-011",
+   "store": "test-db",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": null,
+   "text": "cc 9999-9921-0275-5065 - customer asked for morning slot"
+  },
+  {
+   "id": "t-012",
+   "store": "mail-archive",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": null,
+   "text": "Fwd to installer: please collect balance, card on file 9999992810683807"
+  },
+  {
+   "id": "t-013",
+   "store": "store-files",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": null,
+   "text": "11/2026;door install;9999 9991 6348 8015;deposit ok"
+  },
+  {
+   "id": "t-014",
+   "store": "photo-store",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": null,
+   "text": "Water heater label, serial no. 4556 7375 8689 9855"
+  },
+  {
+   "id": "t-015",
+   "store": "photo-store",
+   "field": "note",
+   "written": "2026-11-16",
+   "typedOn": null,
+   "text": "Carton tracking 7712 3400 9981 2231"
+  }
+ ]
+}

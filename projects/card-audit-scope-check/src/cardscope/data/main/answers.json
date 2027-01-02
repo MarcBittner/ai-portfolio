@@ -1,0 +1,196 @@
+{
+ "systems": {
+  "pay-api": {
+   "group": 1,
+   "why": "Handles card numbers: on the engineers' drawing."
+  },
+  "pay-db": {
+   "group": 1,
+   "why": "Handles card numbers: on the engineers' drawing."
+  },
+  "pay-page": {
+   "group": 1,
+   "why": "Handles card numbers: on the engineers' drawing."
+  },
+  "pay-queue": {
+   "group": 1,
+   "why": "Handles card numbers: on the engineers' drawing."
+  },
+  "pay-worker": {
+   "group": 1,
+   "why": "Handles card numbers: on the engineers' drawing."
+  },
+  "terminal-gateway": {
+   "group": 1,
+   "why": "Handles card numbers: on the engineers' drawing."
+  },
+  "orders-db": {
+   "group": 1,
+   "why": "Phone agents' notes in it hold card numbers."
+  },
+  "report-db": {
+   "group": 1,
+   "why": "Its copy of the notes holds card numbers."
+  },
+  "test-db": {
+   "group": 1,
+   "why": "Test copy made from live data holds card numbers."
+  },
+  "mail-archive": {
+   "group": 1,
+   "why": "Archived order mails hold a card number."
+  },
+  "store-files": {
+   "group": 1,
+   "why": "The monthly file for a store holds a card number."
+  },
+  "backup-vault": {
+   "group": 1,
+   "why": "Backs up the order database, which holds card numbers."
+  },
+  "order-app": {
+   "group": 1,
+   "why": "Card numbers are typed into it and shown by it."
+  },
+  "phone-desktops": {
+   "group": 1,
+   "why": "Agents type card numbers on them."
+  },
+  "orders-cache": {
+   "group": 1,
+   "why": "Same subnet as the order database, although nothing talks to it."
+  },
+  "test-web": {
+   "group": 1,
+   "why": "Same subnet as the test copy."
+  },
+  "quote-wizard": {
+   "group": 1,
+   "why": "Same subnet as the order app."
+  },
+  "wallboard": {
+   "group": 1,
+   "why": "Same subnet as the phone agents' computers."
+  },
+  "softphone-admin": {
+   "group": 1,
+   "why": "Same subnet as the phone agents' computers."
+  },
+  "finance-recon": {
+   "group": 2,
+   "why": "Reads the deposit database and the report database."
+  },
+  "dashboards": {
+   "group": 2,
+   "why": "Reads the deposit database and the report database."
+  },
+  "recon-share": {
+   "group": 2,
+   "why": "The settlement worker writes to it."
+  },
+  "forecast": {
+   "group": 2,
+   "why": "Reads the report database."
+  },
+  "legal-search": {
+   "group": 2,
+   "why": "Opens the mail archive."
+  },
+  "data-sync": {
+   "group": 2,
+   "why": "A rule lets it reach the order database, although no log line shows it."
+  },
+  "dev-laptops": {
+   "group": 2,
+   "why": "Connect to the test copy."
+  },
+  "jump-server": {
+   "group": 2,
+   "why": "Opens remote sessions into the deposit service."
+  },
+  "admin-laptops": {
+   "group": 2,
+   "why": "Reach card systems through the jump server."
+  },
+  "monitor": {
+   "group": 2,
+   "why": "Card systems connect to it."
+  },
+  "name-server": {
+   "group": 2,
+   "why": "Card systems ask it for addresses."
+  },
+  "firewall": {
+   "group": 2,
+   "why": "All traffic leaving the payment subnet goes through it."
+  },
+  "log-store": {
+   "group": 2,
+   "why": "Keeps the logs of card systems."
+  },
+  "entra": {
+   "group": 2,
+   "why": "Sign-in of card systems depends on it."
+  },
+  "devops": {
+   "group": 2,
+   "why": "Its pipeline may install the deposit service."
+  },
+  "automation": {
+   "group": 2,
+   "why": "Its group holds rights on the whole subscription, card systems included."
+  },
+  "old-pay-server": {
+   "group": 3,
+   "why": "Switched off since October, holds no number."
+  },
+  "sales-crm": {
+   "group": 3,
+   "why": "A rule with a better number forbids the way a later rule would allow."
+  },
+  "installer-api": {
+   "group": 3,
+   "why": "Only denied lines in the log, and no rule allows it."
+  },
+  "installer-portal": {
+   "group": 3,
+   "why": "Talks only to the monitoring server, which passes nothing on; its rights are on installer resources only."
+  },
+  "marketing-site": {
+   "group": 3,
+   "why": "Only denied lines toward a card system; talks to monitoring, which passes nothing on."
+  },
+  "scheduling": {
+   "group": 3,
+   "why": "Opens a web page on the jump server, no remote session."
+  },
+  "store-portal": {
+   "group": 3,
+   "why": "No connection, no rule, no right."
+  },
+  "training-site": {
+   "group": 3,
+   "why": "No connection, no rule, no right."
+  },
+  "ticket-desk": {
+   "group": 3,
+   "why": "No connection, no rule, no right."
+  },
+  "e-sign": {
+   "group": 3,
+   "why": "No connection, no rule, no right."
+  },
+  "hr-system": {
+   "group": 3,
+   "why": "Its right on the payment resources was taken away on December 28."
+  },
+  "wiki": {
+   "group": 3,
+   "why": "May only read, and signs in through the same service."
+  },
+  "photo-store": {
+   "group": 3,
+   "why": "Its long numbers are a serial and a tracking number; a person checks the serial."
+  }
+ }
+}

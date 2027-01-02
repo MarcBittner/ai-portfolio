@@ -1,0 +1,104 @@
+{
+ "roleDefinitions": [
+  {
+   "roleName": "Owner",
+   "actions": [
+    "*"
+   ]
+  },
+  {
+   "roleName": "Contributor",
+   "actions": [
+    "*"
+   ]
+  },
+  {
+   "roleName": "Network Contributor",
+   "actions": [
+    "Microsoft.Network/*"
+   ]
+  },
+  {
+   "roleName": "Virtual Machine Contributor",
+   "actions": [
+    "Microsoft.Compute/virtualMachines/*"
+   ]
+  },
+  {
+   "roleName": "Reader",
+   "actions": [
+    "*/read"
+   ]
+  },
+  {
+   "roleName": "Monitoring Reader",
+   "actions": [
+    "*/read"
+   ]
+  }
+ ],
+ "roleAssignments": [
+  {
+   "id": "ra-02f1f8e36b57",
+   "principalId": "sp-deploy-payments",
+   "principalType": "ServicePrincipal",
+   "roleDefinitionName": "Contributor",
+   "scope": "/subscriptions/sub-main/resourceGroups/rg-payments",
+   "createdOn": "2025-03-11",
+   "endDateTime": null
+  },
+  {
+   "id": "ra-85e66734cd54",
+   "principalId": "grp-platform-automation",
+   "principalType": "Group",
+   "roleDefinitionName": "Contributor",
+   "scope": "/subscriptions/sub-main",
+   "createdOn": "2025-03-11",
+   "endDateTime": null
+  },
+  {
+   "id": "ra-1640ba5ee696",
+   "principalId": "mi-hr-system",
+   "principalType": "ServicePrincipal",
+   "roleDefinitionName": "Contributor",
+   "scope": "/subscriptions/sub-main/resourceGroups/rg-payments",
+   "createdOn": "2025-03-11",
+   "endDateTime": "2026-12-28"
+  },
+  {
+   "id": "ra-9ed45f586d53",
+   "principalId": "mi-wiki",
+   "principalType": "ServicePrincipal",
+   "roleDefinitionName": "Reader",
+   "scope": "/subscriptions/sub-main",
+   "createdOn": "2025-03-11",
+   "endDateTime": null
+  },
+  {
+   "id": "ra-f2579cd8130b",
+   "principalId": "mi-monitor",
+   "principalType": "ServicePrincipal",
+   "roleDefinitionName": "Monitoring Reader",
+   "scope": "/subscriptions/sub-main",
+   "createdOn": "2025-03-11",
+   "endDateTime": null
+  },
+  {
+   "id": "ra-f3af618519d7",
+   "principalId": "mi-installer-portal",
+   "principalType": "ServicePrincipal",
+   "roleDefinitionName": "Contributor",
+   "scope": "/subscriptions/sub-main/resourceGroups/rg-installer",
+   "createdOn": "2025-03-11",
+   "endDateTime": null
+  }
+ ],
+ "groups": [
+  {
+   "principalId": "grp-platform-automation",
+   "members": [
+    "mi-automation"
+   ]
+  }
+ ]
+}

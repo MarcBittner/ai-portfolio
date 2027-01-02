@@ -1,0 +1,858 @@
+{
+ "exportedOn": "2027-01-03",
+ "virtualNetworks": [
+  {
+   "name": "vnet-core",
+   "addressSpace": "10.1.0.0/16",
+   "peerings": [
+    "vnet-ops"
+   ],
+   "dnsServers": [
+    "10.2.4.4"
+   ]
+  },
+  {
+   "name": "vnet-ops",
+   "addressSpace": "10.2.0.0/16",
+   "peerings": [
+    "vnet-core"
+   ],
+   "dnsServers": [
+    "10.2.4.4"
+   ]
+  }
+ ],
+ "subnets": [
+  {
+   "name": "snet-payments",
+   "virtualNetwork": "vnet-core",
+   "addressPrefix": "10.1.1.0/24",
+   "networkSecurityGroup": "nsg-payments",
+   "routeTable": "rt-payments"
+  },
+  {
+   "name": "snet-data",
+   "virtualNetwork": "vnet-core",
+   "addressPrefix": "10.1.2.0/24",
+   "networkSecurityGroup": "nsg-data",
+   "routeTable": "rt-data"
+  },
+  {
+   "name": "snet-test",
+   "virtualNetwork": "vnet-core",
+   "addressPrefix": "10.1.3.0/24",
+   "networkSecurityGroup": "nsg-test",
+   "routeTable": null
+  },
+  {
+   "name": "snet-mail",
+   "virtualNetwork": "vnet-core",
+   "addressPrefix": "10.1.4.0/24",
+   "networkSecurityGroup": "nsg-mail",
+   "routeTable": null
+  },
+  {
+   "name": "snet-app",
+   "virtualNetwork": "vnet-core",
+   "addressPrefix": "10.1.5.0/24",
+   "networkSecurityGroup": "nsg-app",
+   "routeTable": null
+  },
+  {
+   "name": "snet-callcenter",
+   "virtualNetwork": "vnet-core",
+   "addressPrefix": "10.1.6.0/24",
+   "networkSecurityGroup": "nsg-callcenter",
+   "routeTable": null
+  },
+  {
+   "name": "snet-reporting",
+   "virtualNetwork": "vnet-core",
+   "addressPrefix": "10.1.7.0/24",
+   "networkSecurityGroup": "nsg-reporting",
+   "routeTable": null
+  },
+  {
+   "name": "snet-mgmt",
+   "virtualNetwork": "vnet-core",
+   "addressPrefix": "10.1.8.0/24",
+   "networkSecurityGroup": "nsg-mgmt",
+   "routeTable": null
+  },
+  {
+   "name": "snet-files",
+   "virtualNetwork": "vnet-core",
+   "addressPrefix": "10.1.9.0/24",
+   "networkSecurityGroup": "nsg-files",
+   "routeTable": null
+  },
+  {
+   "name": "AzureFirewallSubnet",
+   "virtualNetwork": "vnet-core",
+   "addressPrefix": "10.1.10.0/26",
+   "networkSecurityGroup": null,
+   "routeTable": null
+  },
+  {
+   "name": "snet-admins",
+   "virtualNetwork": "vnet-ops",
+   "addressPrefix": "10.2.1.0/24",
+   "networkSecurityGroup": "nsg-admins",
+   "routeTable": null
+  },
+  {
+   "name": "snet-dev",
+   "virtualNetwork": "vnet-ops",
+   "addressPrefix": "10.2.2.0/24",
+   "networkSecurityGroup": "nsg-dev",
+   "routeTable": null
+  },
+  {
+   "name": "snet-monitor",
+   "virtualNetwork": "vnet-ops",
+   "addressPrefix": "10.2.3.0/24",
+   "networkSecurityGroup": "nsg-monitor",
+   "routeTable": null
+  },
+  {
+   "name": "snet-infra",
+   "virtualNetwork": "vnet-ops",
+   "addressPrefix": "10.2.4.0/24",
+   "networkSecurityGroup": "nsg-infra",
+   "routeTable": null
+  },
+  {
+   "name": "snet-crm",
+   "virtualNetwork": "vnet-ops",
+   "addressPrefix": "10.2.6.0/24",
+   "networkSecurityGroup": "nsg-crm",
+   "routeTable": null
+  },
+  {
+   "name": "snet-jobs",
+   "virtualNetwork": "vnet-ops",
+   "addressPrefix": "10.2.9.0/24",
+   "networkSecurityGroup": "nsg-jobs",
+   "routeTable": null
+  },
+  {
+   "name": "snet-legal",
+   "virtualNetwork": "vnet-ops",
+   "addressPrefix": "10.2.10.0/24",
+   "networkSecurityGroup": "nsg-legal",
+   "routeTable": null
+  },
+  {
+   "name": "snet-web",
+   "virtualNetwork": "vnet-ops",
+   "addressPrefix": "10.2.20.0/24",
+   "networkSecurityGroup": "nsg-web",
+   "routeTable": null
+  }
+ ],
+ "networkInterfaces": [
+  {
+   "system": "mail-archive",
+   "privateIPAddress": "10.1.4.4",
+   "networkSecurityGroup": "nsg-nic-mail-archive"
+  }
+ ],
+ "routeTables": [
+  {
+   "name": "rt-payments",
+   "routes": [
+    {
+     "name": "default",
+     "addressPrefix": "0.0.0.0/0",
+     "nextHopType": "VirtualAppliance",
+     "nextHopIpAddress": "10.1.10.4"
+    }
+   ]
+  },
+  {
+   "name": "rt-data",
+   "routes": [
+    {
+     "name": "default",
+     "addressPrefix": "0.0.0.0/0",
+     "nextHopType": "VirtualAppliance",
+     "nextHopIpAddress": "10.1.10.4"
+    }
+   ]
+  }
+ ],
+ "systems": [
+  {
+   "name": "pay-api",
+   "label": "Deposit service",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-payments/providers/Microsoft.Compute/virtualMachines/pay-api",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-payments",
+   "subnet": "snet-payments",
+   "privateIPAddress": "10.1.1.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "pay-db",
+   "label": "Deposit database",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-payments/providers/Microsoft.Compute/virtualMachines/pay-db",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-payments",
+   "subnet": "snet-payments",
+   "privateIPAddress": "10.1.1.5",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "pay-page",
+   "label": "Deposit web page",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-payments/providers/Microsoft.Compute/virtualMachines/pay-page",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-payments",
+   "subnet": "snet-payments",
+   "privateIPAddress": "10.1.1.6",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "pay-queue",
+   "label": "Payment message queue",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-payments/providers/Microsoft.Compute/virtualMachines/pay-queue",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-payments",
+   "subnet": "snet-payments",
+   "privateIPAddress": "10.1.1.7",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "pay-worker",
+   "label": "Settlement worker",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-payments/providers/Microsoft.Compute/virtualMachines/pay-worker",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-payments",
+   "subnet": "snet-payments",
+   "privateIPAddress": "10.1.1.8",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "terminal-gateway",
+   "label": "Store card reader gateway",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-payments/providers/Microsoft.Compute/virtualMachines/terminal-gateway",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-payments",
+   "subnet": "snet-payments",
+   "privateIPAddress": "10.1.1.9",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "old-pay-server",
+   "label": "Old deposit server",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-payments/providers/Microsoft.Compute/virtualMachines/old-pay-server",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-payments",
+   "subnet": "snet-payments",
+   "privateIPAddress": "10.1.1.20",
+   "powerState": "deallocated",
+   "powerStateSince": "2026-10-02",
+   "identity": null
+  },
+  {
+   "name": "orders-db",
+   "label": "Order database",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-data/providers/Microsoft.Compute/virtualMachines/orders-db",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-data",
+   "subnet": "snet-data",
+   "privateIPAddress": "10.1.2.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "report-db",
+   "label": "Report database",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-data/providers/Microsoft.Compute/virtualMachines/report-db",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-data",
+   "subnet": "snet-data",
+   "privateIPAddress": "10.1.2.5",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "orders-cache",
+   "label": "Order lookup cache",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-data/providers/Microsoft.Compute/virtualMachines/orders-cache",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-data",
+   "subnet": "snet-data",
+   "privateIPAddress": "10.1.2.6",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "test-db",
+   "label": "Test copy of the order database",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-test/providers/Microsoft.Compute/virtualMachines/test-db",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-test",
+   "subnet": "snet-test",
+   "privateIPAddress": "10.1.3.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "test-web",
+   "label": "Test copy of the order app",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-test/providers/Microsoft.Compute/virtualMachines/test-web",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-test",
+   "subnet": "snet-test",
+   "privateIPAddress": "10.1.3.5",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "mail-archive",
+   "label": "Mail archive",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-office/providers/Microsoft.Compute/virtualMachines/mail-archive",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-office",
+   "subnet": "snet-mail",
+   "privateIPAddress": "10.1.4.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "store-files",
+   "label": "Monthly order files for stores",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-data/providers/Microsoft.Compute/virtualMachines/store-files",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-data",
+   "subnet": "snet-files",
+   "privateIPAddress": "10.1.9.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "backup-vault",
+   "label": "Backup vault",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-ops/providers/Microsoft.Resources/service/backup-vault",
+   "type": "Microsoft.Resources/service",
+   "resourceGroup": "rg-ops",
+   "subnet": null,
+   "privateIPAddress": null,
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "order-app",
+   "label": "Order app",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-app/providers/Microsoft.Compute/virtualMachines/order-app",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-app",
+   "subnet": "snet-app",
+   "privateIPAddress": "10.1.5.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "quote-wizard",
+   "label": "Quote builder",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-app/providers/Microsoft.Compute/virtualMachines/quote-wizard",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-app",
+   "subnet": "snet-app",
+   "privateIPAddress": "10.1.5.5",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "phone-desktops",
+   "label": "Phone agents' computers",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-office/providers/Microsoft.Compute/virtualMachines/phone-desktops",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-office",
+   "subnet": "snet-callcenter",
+   "privateIPAddress": "10.1.6.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "wallboard",
+   "label": "Call queue wall screen",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-office/providers/Microsoft.Compute/virtualMachines/wallboard",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-office",
+   "subnet": "snet-callcenter",
+   "privateIPAddress": "10.1.6.5",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "softphone-admin",
+   "label": "Headset and phone manager",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-office/providers/Microsoft.Compute/virtualMachines/softphone-admin",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-office",
+   "subnet": "snet-callcenter",
+   "privateIPAddress": "10.1.6.6",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "dashboards",
+   "label": "Sales dashboards",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-reporting/providers/Microsoft.Compute/virtualMachines/dashboards",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-reporting",
+   "subnet": "snet-reporting",
+   "privateIPAddress": "10.1.7.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "finance-recon",
+   "label": "Finance reconciliation",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-reporting/providers/Microsoft.Compute/virtualMachines/finance-recon",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-reporting",
+   "subnet": "snet-reporting",
+   "privateIPAddress": "10.1.7.5",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "recon-share",
+   "label": "Settlement file share",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-reporting/providers/Microsoft.Compute/virtualMachines/recon-share",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-reporting",
+   "subnet": "snet-reporting",
+   "privateIPAddress": "10.1.7.6",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "forecast",
+   "label": "Sales forecast server",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-reporting/providers/Microsoft.Compute/virtualMachines/forecast",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-reporting",
+   "subnet": "snet-reporting",
+   "privateIPAddress": "10.1.7.7",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "jump-server",
+   "label": "Jump server",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-ops/providers/Microsoft.Compute/virtualMachines/jump-server",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-ops",
+   "subnet": "snet-mgmt",
+   "privateIPAddress": "10.1.8.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "firewall",
+   "label": "Network firewall",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-network/providers/Microsoft.Compute/virtualMachines/firewall",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-network",
+   "subnet": "AzureFirewallSubnet",
+   "privateIPAddress": "10.1.10.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "admin-laptops",
+   "label": "Administrators' laptops",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-office/providers/Microsoft.Compute/virtualMachines/admin-laptops",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-office",
+   "subnet": "snet-admins",
+   "privateIPAddress": "10.2.1.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "dev-laptops",
+   "label": "Developers' laptops",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-office/providers/Microsoft.Compute/virtualMachines/dev-laptops",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-office",
+   "subnet": "snet-dev",
+   "privateIPAddress": "10.2.2.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "monitor",
+   "label": "Monitoring server",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-ops/providers/Microsoft.Compute/virtualMachines/monitor",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-ops",
+   "subnet": "snet-monitor",
+   "privateIPAddress": "10.2.3.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": {
+    "principalId": "mi-monitor"
+   }
+  },
+  {
+   "name": "name-server",
+   "label": "Name server",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-network/providers/Microsoft.Compute/virtualMachines/name-server",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-network",
+   "subnet": "snet-infra",
+   "privateIPAddress": "10.2.4.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "log-store",
+   "label": "Central log store",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-ops/providers/Microsoft.Resources/service/log-store",
+   "type": "Microsoft.Resources/service",
+   "resourceGroup": "rg-ops",
+   "subnet": null,
+   "privateIPAddress": null,
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "entra",
+   "label": "Sign-in service (Entra ID)",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-identity/providers/Microsoft.Resources/service/entra",
+   "type": "Microsoft.Resources/service",
+   "resourceGroup": "rg-identity",
+   "subnet": null,
+   "privateIPAddress": null,
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "devops",
+   "label": "Build pipelines (Azure DevOps)",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-devops/providers/Microsoft.Resources/service/devops",
+   "type": "Microsoft.Resources/service",
+   "resourceGroup": "rg-devops",
+   "subnet": null,
+   "privateIPAddress": null,
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "automation",
+   "label": "Patch automation account",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-ops/providers/Microsoft.Resources/service/automation",
+   "type": "Microsoft.Resources/service",
+   "resourceGroup": "rg-ops",
+   "subnet": null,
+   "privateIPAddress": null,
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": {
+    "principalId": "mi-automation"
+   }
+  },
+  {
+   "name": "data-sync",
+   "label": "Nightly data sync job",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-ops/providers/Microsoft.Compute/virtualMachines/data-sync",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-ops",
+   "subnet": "snet-jobs",
+   "privateIPAddress": "10.2.9.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "legal-search",
+   "label": "Legal mail search",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-office/providers/Microsoft.Compute/virtualMachines/legal-search",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-office",
+   "subnet": "snet-legal",
+   "privateIPAddress": "10.2.10.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "sales-crm",
+   "label": "Retailer contact records",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-sales/providers/Microsoft.Compute/virtualMachines/sales-crm",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-sales",
+   "subnet": "snet-crm",
+   "privateIPAddress": "10.2.6.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "installer-api",
+   "label": "Installer phone app service",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-installer/providers/Microsoft.Compute/virtualMachines/installer-api",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-installer",
+   "subnet": "snet-web",
+   "privateIPAddress": "10.2.20.4",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "installer-portal",
+   "label": "Installer web portal",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-installer/providers/Microsoft.Compute/virtualMachines/installer-portal",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-installer",
+   "subnet": "snet-web",
+   "privateIPAddress": "10.2.20.5",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": {
+    "principalId": "mi-installer-portal"
+   }
+  },
+  {
+   "name": "marketing-site",
+   "label": "Public marketing site",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-marketing/providers/Microsoft.Compute/virtualMachines/marketing-site",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-marketing",
+   "subnet": "snet-web",
+   "privateIPAddress": "10.2.20.6",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "scheduling",
+   "label": "Install scheduling",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-installer/providers/Microsoft.Compute/virtualMachines/scheduling",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-installer",
+   "subnet": "snet-web",
+   "privateIPAddress": "10.2.20.7",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "store-portal",
+   "label": "Store sign-up portal",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-sales/providers/Microsoft.Compute/virtualMachines/store-portal",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-sales",
+   "subnet": "snet-web",
+   "privateIPAddress": "10.2.20.8",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "training-site",
+   "label": "Installer training site",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-installer/providers/Microsoft.Compute/virtualMachines/training-site",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-installer",
+   "subnet": "snet-web",
+   "privateIPAddress": "10.2.20.9",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "ticket-desk",
+   "label": "Help desk tickets",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-office/providers/Microsoft.Compute/virtualMachines/ticket-desk",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-office",
+   "subnet": "snet-web",
+   "privateIPAddress": "10.2.20.10",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "e-sign",
+   "label": "Contract signing link service",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-app/providers/Microsoft.Compute/virtualMachines/e-sign",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-app",
+   "subnet": "snet-web",
+   "privateIPAddress": "10.2.20.11",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  },
+  {
+   "name": "hr-system",
+   "label": "HR system",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-office/providers/Microsoft.Compute/virtualMachines/hr-system",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-office",
+   "subnet": "snet-web",
+   "privateIPAddress": "10.2.20.12",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": {
+    "principalId": "mi-hr-system"
+   }
+  },
+  {
+   "name": "wiki",
+   "label": "Internal wiki",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-office/providers/Microsoft.Compute/virtualMachines/wiki",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-office",
+   "subnet": "snet-web",
+   "privateIPAddress": "10.2.20.13",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": {
+    "principalId": "mi-wiki"
+   }
+  },
+  {
+   "name": "photo-store",
+   "label": "Job photo storage",
+   "id": "/subscriptions/sub-main/resourceGroups/rg-installer/providers/Microsoft.Compute/virtualMachines/photo-store",
+   "type": "Microsoft.Compute/virtualMachines",
+   "resourceGroup": "rg-installer",
+   "subnet": "snet-web",
+   "privateIPAddress": "10.2.20.14",
+   "powerState": "running",
+   "powerStateSince": null,
+   "identity": null
+  }
+ ],
+ "outsideServices": [
+  {
+   "name": "Payment company",
+   "addressPrefix": "203.0.113.0/24"
+  },
+  {
+   "name": "Phone service",
+   "addressPrefix": "198.51.100.0/24"
+  }
+ ],
+ "diagnosticSettings": [
+  {
+   "resource": "pay-api",
+   "workspace": "log-store"
+  },
+  {
+   "resource": "pay-db",
+   "workspace": "log-store"
+  },
+  {
+   "resource": "pay-page",
+   "workspace": "log-store"
+  },
+  {
+   "resource": "pay-queue",
+   "workspace": "log-store"
+  },
+  {
+   "resource": "pay-worker",
+   "workspace": "log-store"
+  },
+  {
+   "resource": "terminal-gateway",
+   "workspace": "log-store"
+  },
+  {
+   "resource": "orders-db",
+   "workspace": "log-store"
+  },
+  {
+   "resource": "order-app",
+   "workspace": "log-store"
+  }
+ ],
+ "signInSettings": [
+  {
+   "resource": "pay-api",
+   "identityProvider": "entra"
+  },
+  {
+   "resource": "pay-db",
+   "identityProvider": "entra"
+  },
+  {
+   "resource": "pay-page",
+   "identityProvider": "entra"
+  },
+  {
+   "resource": "pay-queue",
+   "identityProvider": "entra"
+  },
+  {
+   "resource": "pay-worker",
+   "identityProvider": "entra"
+  },
+  {
+   "resource": "terminal-gateway",
+   "identityProvider": "entra"
+  },
+  {
+   "resource": "order-app",
+   "identityProvider": "entra"
+  },
+  {
+   "resource": "wiki",
+   "identityProvider": "entra"
+  }
+ ],
+ "backupItems": [
+  {
+   "vault": "backup-vault",
+   "protectedItem": "orders-db",
+   "retentionDays": 35,
+   "lastRecoveryPoint": "2027-01-03"
+  }
+ ]
+}
