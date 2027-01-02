@@ -20,10 +20,10 @@ Everything here is made up. Salesforce is played by a small stand-in.
 
 ## Try it
 
-1. Press **Show who gets a call**. Of 198 people, 16 get none and 10 get two. **Nobody calls them** shows the two requests side by side.
+1. Press **Show who gets a call**. Of 198 people, 16 get none and 10 two. **Nobody calls them** shows the two requests side by side.
 2. In **Count two requests as one person when**, choose **the name fits, and the email or the phone is the same; unclear ones go to a colleague**. Press the button again: nobody is left uncalled, 6 get two calls, and 2 pairs go to a colleague. The line **Before** keeps the old figures.
 3. Read **For a colleague**: "V. Holloway" on a shared email could be more than one person.
-4. Open **The plugin's code**, then press **Reset sample data**.
+4. Open **The plugin's code**, press **Reset sample data**.
 
 ## What it does
 
@@ -41,14 +41,14 @@ The demo shows a saved run of the plugin on WordPress with SQLite. It runs no PH
 - **Two questions, two classes.** "Same press of the button?" is answered by a random id made when the form opens (`PressIdentity`). "Same person?" is answered by the chosen rule, only for a new press (`PersonMatcher`).
 - **Stored before "Thank you".** One row holds the request and its sending job, so one insert keeps both.
 - **Sending twice changes nothing.** The worker uses update-or-create by External ID. The run loses answers, answers busy and over the limit, kills a worker after a send and runs two at once. Each request is in the list once.
-- **Unclear never overwrites.** The name rule keeps such a pair as two entries with a note. A double call is a nuisance; a missed one loses a customer.
+- **Unclear never overwrites.** The name rule keeps such a pair as two entries with a note. A missed call costs more than a double one.
 - **The page cannot drift from the plugin.** A test compares a fingerprint of the plugin's files with the one saved in the results.
 
 ![The pairs the name rule cannot tell apart](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/shared-email-lead-matching/docs/detail.png)
 
 ## The made-up week
 
-240 requests, 198 people to call. A person is the one the call is about, so a daughter asking for both parents counts as two. It holds 15 couples (6 sharing an email, 6 a phone, 3 both), parents, children, nicknames, typing mistakes and namesakes. The counts depend on this mix, and real weeks need not look like it.
+240 requests, 198 people: whoever the call is about, so a daughter asking for both parents makes two. It holds 15 couples (6 sharing an email, 6 a phone, 3 both), parents, children, nicknames, typing mistakes and namesakes. The counts depend on this mix, and real weeks need not look like it.
 
 Uncalled per rule: email 16, phone 14, either 22, name 0. A simpler rule sometimes beats the name rule, and the page names those people.
 
@@ -111,7 +111,7 @@ WP-Cron runs only when somebody visits, so a quiet night sends nothing. On a rea
 
 - **Privacy:** the demo takes no input but the menu, stores nothing and logs no requests.
 - **Limits:** 10 requests per address in 10 minutes; a robot trap field and a three-second minimum.
-- **Data:** `data/generate.php` makes both weeks; `data/cases.json` holds ten cases written before the matcher.
+- **Data:** `data/generate.php` makes both weeks; `data/cases.json` holds ten cases.
 - **Tests:** each case and fault, refused fields named, same id with other content.
 - **Assumption:** each entry gets one call, to the name it carries.
 - **Left out:** page speed and field mapping repair, each its own tool.
