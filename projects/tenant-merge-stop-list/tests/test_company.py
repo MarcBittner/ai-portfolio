@@ -31,7 +31,7 @@ def test_server_nobody_listed_is_found_and_called_an_inference():
     assert server[0]["notice_date"] == "2027-02-01"
     assert "inference" in server[0]["evidence"]
     later = find(build().dump(), "stafftools", saturday="2027-02-06")
-    assert [s for s in later["stops"] if s["unlisted"]][0]["notice_date"] == "2027-03-01"
+    assert next(s for s in later["stops"] if s["unlisted"])["notice_date"] == "2027-03-01"
 
 
 def test_a_kind_the_rules_do_not_know_is_never_passed_over():

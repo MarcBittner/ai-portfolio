@@ -211,7 +211,7 @@ def find(ex: dict, account: str, saturday: str = "2027-01-23") -> dict:
                 "matters": r["tags"]["matters"], "notice_date": day.isoformat(), "notice": "on Saturday night"}
 
     for flow in ex["flowLogs"]:
-        _ms, src, dst, _sp, port, _proto, _dir, state = flow["flowTuple"].split(",")[:8]
+        _ms, src, _dst, _sp, port, _proto, _dir, state = flow["flowTuple"].split(",")[:8]
         if state == "D":
             if ipaddress.ip_address(src) in ipaddress.ip_network("10.0.0.0/8"):
                 leave(f"A connection from {src} to port {port}", "it was refused, so nothing depends on it")

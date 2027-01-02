@@ -12,14 +12,14 @@ RULES = {
     "custom_roles": ("Custom roles are deleted and have to be made again.", TRANSFER),
     "managed_identity": (
         "Managed identities (sign-ins that Azure keeps for a program) are not made anew by themselves.", MI_FAQ),
-    "key_vault": ("A key vault (a locked store for passwords and keys) must be told its new directory and "
-                  "its access entries written again.", TRANSFER),
+    "key_vault": (("A key vault (a locked store for passwords and keys) must be told its new directory and "
+                  "its access entries written again."), TRANSFER),
     "policy": ("Azure Policy rules are not carried over and are brought in again by hand.", TRANSFER),
     "aks": ("A Kubernetes cluster cannot move to another directory.", TRANSFER),
     "postgres_entra": ("PostgreSQL with Microsoft sign-in: switch it off, move, switch it on again.", TRANSFER),
     "app_registration": (
-        "Our reading: an app registration lives in a directory, not in a subscription, so it stays behind. "
-        "The moved resource only knows programs that Main knows.", APPS),
+        ("Our reading: an app registration lives in a directory, not in a subscription, so it stays behind. "
+        "The moved resource only knows programs that Main knows."), APPS),
     "cmk": ("Storage locked with a key from a vault that moves with it can end in an unrecoverable scenario.",
             TRANSFER),
 }
