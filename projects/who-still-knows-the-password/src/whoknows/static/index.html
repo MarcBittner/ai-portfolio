@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Someone leaves today: close everything, and prove it</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17202b;--dim:#56616f;--line:#d9dee5;--paper:#f5f6f8;--card:#fff;--accent:#1f4fd8;
+  --open:#b3261e;--openbg:#fdecea;--wait:#7a4d00;--waitbg:#fff3d6;--ok:#146c3a;--okbg:#e4f5ea;--unsure:#5b2a86;--unsurebg:#f1e8fa}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--paper)}
+main{max-width:860px;margin:0 auto;padding:18px 16px 130px}
+h1{font-size:clamp(25px,5vw,34px);line-height:1.15;margin:0 0 8px}
+h2{font-size:19px;margin:28px 0 8px}
+p{margin:6px 0}
+.dim{color:var(--dim);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0;min-width:0}
+button,select,.btn{font:inherit;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 14px;max-width:100%}
+button,.btn{cursor:pointer;display:inline-block;text-decoration:none;text-align:left}
+.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button:disabled{cursor:not-allowed;opacity:.55}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.item{border:1px solid var(--line);border-left:6px solid var(--line);border-radius:8px;background:#fff;padding:10px 12px;margin:8px 0;overflow-wrap:anywhere}
+.item .head{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;justify-content:space-between}
+.word{font-weight:700;font-size:13px;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.open{border-left-color:var(--open)} .open .word{color:var(--open);background:var(--openbg)}
+.waiting{border-left-color:#c98a00} .waiting .word{color:var(--wait);background:var(--waitbg)}
+.closed{border-left-color:var(--ok)} .closed .word{color:var(--ok);background:var(--okbg)}
+.unsure{border-left-color:var(--unsure)} .unsure .word{color:var(--unsure);background:var(--unsurebg)}
+.choices{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.choices button[aria-pressed=true]{border:2px solid var(--accent);background:#eef2ff}
+.fits{display:block;font-size:13px;color:var(--ok)} .over{display:block;font-size:13px;color:var(--wait)}
+.costs{background:var(--paper);border-radius:8px;padding:10px;margin:8px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:var(--paper);padding:10px;border-radius:8px}
+.scroll{overflow-x:auto;max-height:420px;overflow-y:auto}
+table{border-collapse:collapse;font-size:13px;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;white-space:nowrap}
+summary{cursor:pointer;color:var(--accent);margin:6px 0}
+#tour{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;padding:12px 16px;display:none;z-index:5}
+#tour .row{max-width:860px;margin:0 auto;justify-content:space-between}
+.lit{outline:3px solid #f0a500;outline-offset:3px}
+a{color:var(--accent)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Someone leaves today: close everything, and prove it</h1>
+<p>For whoever runs IT: see each of the leaver's accounts and their laptop as closed, waiting or still open, then download the proof.</p>
+
+<div class="card">
+  <p><label for="who">Who is leaving</label></p>
+  <p><select id="who"></select></p>
+  <p id="lastday"></p>
+  <div class="row">
+    <button class="primary" id="offboard" disabled>Offboard Sofia</button>
+    <button id="start">Show me in 4 steps</button>
+    <button id="reset">Reset sample data</button>
+  </div>
+  <p class="dim">In: the files of a made-up clinic. Out: one list and one review file. Every person and figure is made up.</p>
+</div>
+<p id="error" role="alert" style="color:var(--open)"></p>
+
+<section id="result" hidden>
+  <h2 id="summary"></h2>
+  <p class="dim" id="when"></p>
+  <div id="rows"></div>
+  <h2>The proof</h2>
+  <div class="card">
+    <p>One file for the access review: each account, its owner, the decision, the note and the proof.</p>
+    <p class="row"><a class="btn primary" id="download" download hidden>Download the access review (CSV)</a>
+      <button id="nodownload" disabled>Download the access review (CSV)</button></p>
+    <p class="dim" id="why"></p>
+    <pre id="head" hidden></pre>
+  </div>
+</section>
+
+<h2>How often would today's list miss one?</h2>
+<div class="card">
+  <p id="countline"></p>
+  <p class="dim">A made-up year with 14 shared logins. "Today's list" means: change whatever the person can open in the vault on the day they leave or move.</p>
+  <details id="more"><summary>The full table and the cases</summary>
+    <div class="scroll"><table id="score"></table></div>
+    <p class="dim" id="scorenote"></p>
+    <div class="scroll"><table id="cases"></table></div>
+  </details>
+</div>
+
+<h2>What this follows</h2>
+<p class="dim">Shared login: one user name that a whole team uses. Rule: when someone leaves or changes team, change the shared passwords they knew
+(<a href="https://csf.tools/reference/nist-sp-800-53/r5/ac/ac-2/">NIST SP 800-53, control AC-2</a>).
+The clinic's own made-up limit: closed within 24 hours. The files have the form the vendors use. No vendor is connected, and no password value is read.</p>
+</main>
+
+<div id="tour" role="status"><div class="row"><span id="tourtext"></span><button id="tourclose">Close tour</button></div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+let S = null, preview = {}, openProof = {}, step = 0;
+const KIND = {"STILL OPEN": "open", "waiting": "waiting", "closed": "closed", "cannot tell": "unsure"};
+
+async function call(url, body) {
+  $("error").textContent = "";
+  try {
+    const r = await fetch(url, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {});
+    const data = await r.json();
+    if (!r.ok) { $("error").textContent = data.error; return null; }
+    return data;
+  } catch (e) { $("error").textContent = "The server did not answer. Try again."; return null; }
+}
+async function update(url, body) { const d = await call(url, body); if (d) { S = d; draw(); } return d; }
+
+function draw() {
+  const sel = $("who");
+  sel.replaceChildren(...S.leavers.map(p => { const o = el("option", `${p.name}, ${p.team} team`); o.value = p.id; return o; }));
+  sel.value = S.who;
+  const me = S.leavers.find(p => p.id === S.who);
+  $("lastday").textContent = `Last day: today, ${S.today}, 5:00 PM.`;
+  $("offboard").textContent = `Offboard ${me.name}`;
+  $("offboard").disabled = S.done;
+  $("offboard").title = S.done ? "Already done. Reset sample data to start again." : "";
+  $("result").hidden = !S.done;
+  if (S.done) { drawRows(); drawReview(); }
+  $("countline").textContent = S.count.line;
+  drawScore();
+  drawTour();
+}
+
+function drawRows() {
+  const n = w => S.rows.filter(r => r.word === w).length;
+  const parts = [[n("STILL OPEN"), "still open"], [n("cannot tell"), "cannot tell"], [n("waiting"), "waiting"], [n("closed"), "closed"]];
+  $("summary").textContent = parts.filter(p => p[0]).map(p => `${p[0]} ${p[1]}`).join(", ");
+  $("when").textContent = `It is ${S.clock}. "Closed" means the change was sent and the system was then read again.`;
+  $("rows").replaceChildren(...S.rows.map(drawRow));
+}
+
+function drawRow(r) {
+  const box = el("div", undefined, "item " + KIND[r.word]);
+  const head = el("div", undefined, "head");
+  head.append(el("strong", r.system), el("span", r.word, "word"));
+  box.append(head, el("div", r.account, "dim"), el("p", r.detail));
+  if (!r.login) return box;
+  if (r.detail !== r.sentence) box.append(el("p", r.sentence));
+  box.append(el("p", "A shared login is one user name that a whole team uses.", "dim"));
+  if (r.question) box.append(el("p", `Ask ${r.ask}: ${r.question}`));
+  const d = el("details"); d.className = "proof"; d.open = !!openProof[r.login];
+  d.append(el("summary", "The dates and the lines they come from"));
+  d.append(...r.evidence.map(e => el("pre", `${e.file}\n${e.line}`)));
+  d.ontoggle = () => { openProof[r.login] = d.open; if (d.open && step === 2) { step = 3; drawTour(); } };
+  box.append(d);
+  if (!r.options) return box;
+  const ask = el("div"); ask.className = "ask";
+  ask.append(el("p", "How do we close it?"));
+  const list = el("div", undefined, "choices");
+  const picked = preview[r.login] || r.chosen;
+  for (const o of r.options) {
+    const b = el("button", o.label); b.type = "button"; b.setAttribute("aria-pressed", o.id === picked);
+    b.append(el("span", o.within_limit ? `Fits the clinic's ${S.limit}-hour limit` : `Longer than the clinic's ${S.limit}-hour limit`, o.within_limit ? "fits" : "over"));
+    b.onclick = () => { preview[r.login] = o.id; drawRows(); drawTour(); };
+    list.append(b);
+  }
+  ask.append(list);
+  const now = r.options.find(o => o.id === picked);
+  ask.append(el("p", now ? now.line : "Pick one to see what it costs. Nothing is changed until you confirm.", "costs"));
+  const go = el("button", "Confirm this choice", "primary confirm"); go.type = "button";
+  go.disabled = !now || picked === r.chosen;
+  go.onclick = async () => {
+    go.disabled = true;
+    const ok = await update("/api/choose", {who: S.who, login: r.login, choice: picked});
+    if (ok && step === 3) { step = 4; drawTour(); }
+  };
+  ask.append(go);
+  box.append(ask);
+  return box;
+}
+
+function drawReview() {
+  const v = S.review, link = $("download");
+  link.hidden = !v.ready; $("nodownload").hidden = v.ready;
+  link.href = `/api/export.csv?who=${encodeURIComponent(S.who)}`;
+  $("why").textContent = v.ready ? "The first three lines of the file:" : v.why;
+  $("head").hidden = !v.ready; $("head").textContent = v.head.join("\n");
+}
+
+function table(id, head, rows) {
+  const tr = (cells, tag) => { const t = el("tr"); t.append(...cells.map(c => el(tag, String(c)))); return t; };
+  $(id).replaceChildren(tr(head, "th"), ...rows.map(r => tr(r, "td")));
+}
+function drawScore() {
+  const u = S.count.usual, h = S.count.history;
+  table("score", ["On the same cases", "Today's list", "With the history"], [
+    ["Still known and found", u.found, h.found],
+    ["Still known and missed", u.missed, h.missed],
+    ["Still known, answered cannot tell", u.cannot_known, h.cannot_known],
+    ["Called open without reason", u.false_open, h.false_open],
+    ["Cannot tell, all cases", u.cannot, h.cannot]]);
+  $("scorenote").textContent = `${S.count.pairs} pairs of a person and a login, ${S.count.still_known} passwords truly still known. The record of who saw what comes from the generator and is never given to the checker. "Called open without reason" includes people who could have read a password and never did.`;
+}
+$("more").ontoggle = async () => {
+  if (!$("more").open || $("cases").rows.length) return;
+  const d = await call("/api/count"); if (!d) return;
+  const said = {open: "change it", no: "nothing to do", cannot: "cannot tell"};
+  table("cases", ["Case", "Person", "Day", "Login", "Truly known", "Today's list", "With the history"],
+    d.cases.map(c => [c.case, c.event, c.day, `${c.team} ${c.login}`, c.known ? "yes" : "no", said[c.usual], said[c.history]]));
+};
+
+function drawTour() {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  $("tour").style.display = step ? "block" : "none";
+  if (!step) return;
+  const open = document.querySelector("#rows .ask");
+  const steps = [
+    ["Step 1 of 4: press Offboard Sofia.", $("offboard")],
+    ["Step 2 of 4: on the open shared login, open the dates and lines.", document.querySelector("#rows .proof")],
+    ["Step 3 of 4: pick a way to close it, read its cost, then confirm.", open],
+    ["Step 4 of 4: download the access review. The tour then closes.", $("download")]];
+  const [text, target] = steps[step - 1];
+  $("tourtext").textContent = text;
+  if (target) target.classList.add("lit");
+}
+const go = () => { const t = document.querySelector(".lit"); if (t) t.scrollIntoView({block: "center", behavior: "smooth"}); };
+
+$("offboard").onclick = async () => {
+  $("offboard").disabled = true;
+  const ok = await update("/api/offboard", {who: S.who});
+  if (!ok) { $("offboard").disabled = false; return; }
+  if (step === 1) { step = 2; drawTour(); go(); }
+};
+async function fresh(who) { preview = {}; openProof = {}; $("more").open = false; return update("/api/reset", {who}); }
+$("reset").onclick = () => { step = 0; fresh("p01"); };
+$("start").onclick = async () => { step = 0; if (await fresh("p01")) { step = 1; drawTour(); } };
+$("tourclose").onclick = () => { step = 0; drawTour(); };
+$("download").onclick = () => { if (step === 4) { step = 0; drawTour(); } };
+$("who").onchange = () => { step = 0; preview = {}; openProof = {}; update(`/api/state?who=${encodeURIComponent($("who").value)}`); };
+update("/api/state?who=p01");
+</script>
+</body>
+</html>
