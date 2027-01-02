@@ -1,0 +1,71 @@
+{
+ "differences": [
+  {
+   "lines": [
+    "bank 15",
+    "books 18"
+   ],
+   "causes": [
+    "old_price"
+   ],
+   "two_add_up": false,
+   "note": "The books still carry the LUMA price of November 30."
+  },
+  {
+   "lines": [
+    "books 15"
+   ],
+   "causes": [
+    "dividend_not_paid"
+   ],
+   "two_add_up": false,
+   "note": "LUMA dividend pays January 20."
+  },
+  {
+   "lines": [
+    "bank 14",
+    "bank 17",
+    "books 17",
+    "books 23"
+   ],
+   "causes": [
+    "split_one_side",
+    "trade_not_settled"
+   ],
+   "two_add_up": false,
+   "note": "HARK split 2-for-1 on December 31 (only the bank has it) and the fund bought more the same day which is not yet delivered."
+  },
+  {
+   "lines": [
+    "bank 12"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "two_add_up": true,
+   "note": "The bank took a corporate action processing fee equal to the accrued legal fee, which remains owed."
+  },
+  {
+   "lines": [
+    "bank 21",
+    "books 5",
+    "books 7",
+    "books 24"
+   ],
+   "causes": [
+    "booked_twice"
+   ],
+   "two_add_up": false,
+   "note": "The books entered the PIKE sale of December 9 twice."
+  },
+  {
+   "lines": [
+    "bank 7",
+    "books 10"
+   ],
+   "causes": [],
+   "two_add_up": false,
+   "note": "The bank paid more for NEX than the books' trade price, with no reason given."
+  }
+ ]
+}

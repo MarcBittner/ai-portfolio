@@ -1,0 +1,70 @@
+{
+ "differences": [
+  {
+   "lines": [
+    "bank 17",
+    "books 14",
+    "books 15",
+    "books 20"
+   ],
+   "causes": [
+    "trade_not_settled",
+    "split_one_side"
+   ],
+   "two_add_up": false,
+   "note": "VALE split 2-for-1 in the books only and a VALE sale of December 31 is not yet delivered."
+  },
+  {
+   "lines": [
+    "bank 6",
+    "books 11"
+   ],
+   "causes": [],
+   "two_add_up": false,
+   "note": "The ZOLA sale was delivered with fewer proceeds because the bank used a lower price; no reason is known."
+  },
+  {
+   "lines": [
+    "bank 4",
+    "books 2"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "two_add_up": false,
+   "note": "Tax withheld from the WISP dividend."
+  },
+  {
+   "lines": [
+    "books 7",
+    "books 8"
+   ],
+   "causes": [
+    "booked_twice"
+   ],
+   "two_add_up": true,
+   "note": "The books entered the YEW dividend twice; the extra entry carries a January pay day typed in error."
+  },
+  {
+   "lines": [
+    "bank 10",
+    "books 3"
+   ],
+   "causes": [
+    "set_aside_payment"
+   ],
+   "two_add_up": true,
+   "note": "The 4500 debit pays the accrued audit fee."
+  },
+  {
+   "lines": [
+    "bank 11"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "two_add_up": true,
+   "note": "A second 4500 debit is a separate unaccrued consulting bill."
+  }
+ ]
+}

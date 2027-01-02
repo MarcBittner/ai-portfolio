@@ -1,0 +1,20 @@
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,4100000.00,,,Opening balance
+2,2026-12-08,money,,,,-974.18,PM-46394,,Administrator invoice November
+3,2026-12-08,trade,TARO,850,25.34,-21539.00,TR-38218,,Securities delivered - Buy TARO
+4,2026-12-14,dividend,OAKS,,,2500.00,DV-55230,,Cash dividend OAKS
+5,2026-12-14,split,UMBR,3500,,,,,Corporate action UMBR - shares credited
+6,2026-12-14,dividend,OAKS,,,2500.00,DV-55230,,Cash dividend OAKS
+7,2026-12-18,money,,,,182500.00,PM-74103,,Incoming transfer - investor subscription
+8,2026-12-22,dividend,SEDG,,,6759.86,DV-53399,,Cash dividend SEDG
+9,2026-12-23,trade,TARO,350,27.46,-9611.00,TR-74197,,Securities delivered - Buy TARO
+10,2026-12-30,money,,,,-8000.00,PM-77572,,Payment Corvid Services inv 4470
+11,2026-12-31,money,,,,-1500.00,PM-43295,,Tax reclaim service bill - approved
+12,2026-12-31,holding,QUAY,8000,21.75,,,2026-12-31,Position QUAY
+13,2026-12-31,holding,SEDG,2000,118.00,,,2026-12-31,Position SEDG
+14,2026-12-31,holding,UMBR,7000,45.00,,,2026-12-31,Position UMBR
+15,2026-12-31,holding,RUSK,4000,59.20,,,2026-12-31,Position RUSK
+16,2026-12-31,holding,TARO,7700,26.40,,,2026-12-31,Position TARO
+17,2026-12-31,holding,OAKS,5000,38.00,,,2026-12-31,Position OAKS
+18,2026-12-31,holding,PYRE,3000,96.50,,,2026-12-31,Position PYRE
+19,2026-12-31,closing_cash,,,,4252635.68,,,Closing balance

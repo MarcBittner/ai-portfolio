@@ -1,0 +1,60 @@
+{
+ "differences": [
+  {
+   "lines": [
+    "bank 6",
+    "books 3"
+   ],
+   "causes": [
+    "set_aside_payment"
+   ],
+   "why": "The bank paid the 18,500.00 audit fee to Quillon and Partners that the books had set aside but have not booked as paid."
+  },
+  {
+   "lines": [
+    "bank 7"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "why": "The bank paid Harbin Reyes LLP 7,400.00 for a side letter review, which is a different firm and service from the Vantrell Law retainer set aside for the same amount."
+  },
+  {
+   "lines": [
+    "bank 10"
+   ],
+   "causes": [],
+   "why": "The bank received 3,125.40 with an unknown reference that the books do not have, and none of the listed causes explains it."
+  },
+  {
+   "lines": [
+    "books 8"
+   ],
+   "causes": [
+    "dividend_not_paid"
+   ],
+   "why": "The KLPT dividend of 2,700.00 is in the books but is not due until January 15, 2027."
+  },
+  {
+   "lines": [
+    "books 11",
+    "books 16",
+    "bank 16"
+   ],
+   "causes": [
+    "trade_not_settled"
+   ],
+   "why": "The December 31 purchase of 700 ORVA for 29,085.00 is not delivered until January 4, so the bank shows neither the shares nor the payment."
+  },
+  {
+   "lines": [
+    "bank 13",
+    "books 13"
+   ],
+   "causes": [
+    "old_price"
+   ],
+   "why": "The books still price BRIN at 16.90 from December 24, while the bank uses 17.35 from December 31."
+  }
+ ]
+}

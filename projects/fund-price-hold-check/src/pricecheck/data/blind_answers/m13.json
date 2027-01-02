@@ -1,0 +1,72 @@
+{
+ "differences": [
+  {
+   "lines": [
+    "bank 7",
+    "bank 8"
+   ],
+   "causes": [],
+   "why": "The bank paid out 1,738.16 and had it returned the same day; the books show neither entry, and the net cash effect is zero."
+  },
+  {
+   "lines": [
+    "bank 9",
+    "books 8",
+    "books 9"
+   ],
+   "causes": [
+    "booked_twice"
+   ],
+   "why": "The books entered the single 12,500.00 Dunmore wire twice."
+  },
+  {
+   "lines": [
+    "bank 11",
+    "bank 15",
+    "books 19"
+   ],
+   "causes": [
+    "split_one_side"
+   ],
+   "why": "The bank credited 4,500 JOLT shares from a split that the books have not entered."
+  },
+  {
+   "lines": [
+    "bank 12"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "why": "The bank took a 2,437.50 safekeeping charge that the books neither set aside nor booked."
+  },
+  {
+   "lines": [
+    "books 10"
+   ],
+   "causes": [
+    "dividend_not_paid"
+   ],
+   "why": "The KELP dividend of 2,437.50 is in the books but is not payable until January 11, 2027."
+  },
+  {
+   "lines": [
+    "books 11",
+    "books 20",
+    "bank 16"
+   ],
+   "causes": [],
+   "why": "The December 30 purchase of 800 HALO was due for delivery on December 31, but the bank shows neither the shares nor the payment, so it is late."
+  },
+  {
+   "lines": [
+    "books 13",
+    "books 18",
+    "bank 14"
+   ],
+   "causes": [
+    "trade_not_settled"
+   ],
+   "why": "The December 31 purchase of 600 IBEX is not due for delivery until January 4, 2027."
+  }
+ ]
+}

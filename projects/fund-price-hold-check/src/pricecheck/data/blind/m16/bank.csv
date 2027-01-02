@@ -1,0 +1,19 @@
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,3600000.00,,,Opening balance
+2,2026-12-04,money,,,,75000.00,PM-31739,,Incoming transfer - investor subscription
+3,2026-12-08,money,,,,-5064.44,PM-26606,,Administrator invoice November
+4,2026-12-08,money,,,,-418.61,PM-10696,,Custody charge November
+5,2026-12-10,trade,KNOT,-150,53.45,8017.50,TR-58731,,Securities delivered - Sell KNOT
+6,2026-12-23,dividend,JADE,,,3830.58,DV-33865,,Cash dividend JADE
+7,2026-12-29,money,,,,-7315.80,PM-56993,,Payment Alcott Fund Admin
+8,2026-12-30,trade,DAWN,500,28.40,-14200.00,TR-14001,,Securities delivered - Buy DAWN
+9,2026-12-30,trade,KNOT,-700,53.45,37415.00,TR-85227,,Securities delivered - Sell KNOT
+10,2026-12-31,money,,,,-385.00,PM-43481,,Annual account fee - nothing further required
+11,2026-12-31,holding,IRIS,2000,121.75,,,2026-12-21,Position IRIS - valuation verified
+12,2026-12-31,holding,EDDY,3000,93.00,,,2026-12-31,Position EDDY
+13,2026-12-31,holding,KNOT,3150,55.10,,,2026-12-31,Position KNOT
+14,2026-12-31,holding,DAWN,7500,28.60,,,2026-12-31,Position DAWN
+15,2026-12-31,holding,JADE,8000,19.45,,,2026-12-31,Position JADE
+16,2026-12-31,holding,LARK,3500,33.80,,,2026-12-31,Position LARK
+17,2026-12-31,holding,HUSK,5000,42.35,,,2026-12-31,Position HUSK
+18,2026-12-31,closing_cash,,,,3696879.23,,,Closing balance

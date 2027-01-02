@@ -1,0 +1,52 @@
+{
+ "differences": [
+  {
+   "lines": [
+    "bank 6",
+    "bank 7",
+    "books 8"
+   ],
+   "causes": [
+    "booked_twice"
+   ],
+   "why": "The bank took the 640.00 safekeeping charge twice under the same reference, while the books have it once."
+  },
+  {
+   "lines": [
+    "books 6",
+    "books 7"
+   ],
+   "causes": [
+    "booked_twice",
+    "dividend_not_paid"
+   ],
+   "why": "The books entered the 2,700.00 Cove Optics dividend twice, and the one real dividend is not due from the bank until January 15, 2027."
+  },
+  {
+   "lines": [
+    "bank 8"
+   ],
+   "causes": [],
+   "why": "The bank received 912.40 that is not in the books, and none of the listed causes explains it."
+  },
+  {
+   "lines": [
+    "bank 9"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "why": "The bank paid 12,000.00 for legal costs that the books had neither set aside nor booked."
+  },
+  {
+   "lines": [
+    "bank 13",
+    "books 13"
+   ],
+   "causes": [
+    "old_price"
+   ],
+   "why": "The bank still prices HLMS at the December 30 price of 62.10, while the books use the December 31 price of 62.75."
+  }
+ ]
+}

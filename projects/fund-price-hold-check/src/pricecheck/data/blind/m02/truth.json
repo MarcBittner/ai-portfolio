@@ -1,0 +1,73 @@
+{
+ "differences": [
+  {
+   "lines": [
+    "bank 7",
+    "bank 12",
+    "books 15"
+   ],
+   "causes": [
+    "split_one_side"
+   ],
+   "two_add_up": false,
+   "note": "The bank recorded a 2-for-1 PRN split that the books have not entered."
+  },
+  {
+   "lines": [
+    "bank 14",
+    "books 9",
+    "books 12",
+    "books 19"
+   ],
+   "causes": [
+    "trade_not_settled"
+   ],
+   "two_add_up": true,
+   "note": "Two genuine VEXA sales of the same size on December 30 and 31; the second is not yet delivered."
+  },
+  {
+   "lines": [
+    "bank 17",
+    "books 10",
+    "books 11",
+    "books 20"
+   ],
+   "causes": [
+    "booked_twice"
+   ],
+   "two_add_up": true,
+   "note": "The books entered one SALT purchase of December 31 twice; only one order was placed."
+  },
+  {
+   "lines": [
+    "books 8"
+   ],
+   "causes": [
+    "dividend_not_paid"
+   ],
+   "two_add_up": false,
+   "note": "GLIM and HOLT declared identical amounts; only HOLT's is still to be paid in January."
+  },
+  {
+   "lines": [
+    "bank 6",
+    "books 2"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "two_add_up": false,
+   "note": "The bank kept back tax from the GLIM dividend."
+  },
+  {
+   "lines": [
+    "bank 9"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "two_add_up": false,
+   "note": "An overdraft interest charge the books had not set aside."
+  }
+ ]
+}

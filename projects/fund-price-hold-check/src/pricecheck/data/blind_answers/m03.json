@@ -1,0 +1,60 @@
+{
+ "differences": [
+  {
+   "lines": [
+    "books 5",
+    "books 6",
+    "bank 4"
+   ],
+   "causes": [
+    "booked_twice"
+   ],
+   "why": "The books entered the TARN dividend DV-30418 of 5,400.00 twice, but the bank paid it once."
+  },
+  {
+   "lines": [
+    "bank 7",
+    "books 2",
+    "books 4"
+   ],
+   "causes": [
+    "set_aside_payment"
+   ],
+   "why": "The bank paid Ostler Group 9,600.00, which is the set-aside custody review (3,500.00) plus tax advice (6,100.00), and the books have not booked the payment."
+  },
+  {
+   "lines": [
+    "books 7"
+   ],
+   "causes": [],
+   "why": "The CRES dividend of 2,850.00 was due on December 18 but the bank does not show it, and none of the listed causes explains this."
+  },
+  {
+   "lines": [
+    "books 11"
+   ],
+   "causes": [
+    "dividend_not_paid"
+   ],
+   "why": "The OPUL dividend of 3,150.00 is not due until January 12, 2027, so the bank has not paid it yet."
+  },
+  {
+   "lines": [
+    "bank 15",
+    "books 17"
+   ],
+   "causes": [],
+   "why": "The bank holds 2,700 CRES shares while the books show 3,000, and nothing in either table explains the 300-share gap."
+  },
+  {
+   "lines": [
+    "bank 10",
+    "books 19"
+   ],
+   "causes": [
+    "old_price"
+   ],
+   "why": "The bank still prices SIV at the December 29 price of 95.85, while the books use the December 31 price of 97.30."
+  }
+ ]
+}

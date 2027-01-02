@@ -1,0 +1,66 @@
+A bank holds an investment fund's money and shares. The fund keeps its own books. Below are the bank statement and the books of one fund for the month ending Thursday, December 31, 2026. Find every difference between them and say what caused each.
+
+How these books are kept:
+- The books move the money and the shares of a trade on the day of the trade. The bank does it when the trade is delivered, one business day later. January 1 is a holiday, so a trade of December 31 is delivered on January 4. A trade of December 30 that the bank does not show on December 31 is late.
+- The books enter a dividend as money on its ex-dividend day, with the pay day in the column "due". The bank shows it when paid.
+- A "set_aside" line in the books is a cost that is owed and already lowers the fund price.
+- The bank and the books agreed at the end of November.
+
+The only causes you may use:
+- trade_not_settled: a trade in the books, to be delivered after month end, that the bank does not show yet.
+- dividend_not_paid: a dividend in the books with pay day after month end that the bank does not show.
+- set_aside_payment: the bank paid money that the books had set aside (same amount); the books have not booked the payment.
+- cost_not_set_aside: money the bank took that the books had not set aside and have not booked, including tax kept back from a dividend.
+- booked_twice: one side entered the same thing twice.
+- split_one_side: a share split entered on one side only.
+- old_price: one side still uses an older price for a holding.
+
+Answer with JSON only, no other text, in this form:
+{"differences":[{"lines":["bank 4","books 7"],"causes":["cost_not_set_aside"],"why":"one short plain sentence"}]}
+"lines" lists every line of both tables that the difference rests on. Give one entry in "causes" for each thing that happened; use an empty list if none of the causes explains the difference.
+
+BANK STATEMENT
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,3900000.00,,,Opening balance
+2,2026-12-04,trade,ODA,-550,11.41,6275.50,TR-74313,,Securities delivered - Sell ODA
+3,2026-12-08,money,,,,-4523.66,PM-56695,,Data vendor direct debit
+4,2026-12-11,trade,WIX,650,27.07,-17595.50,TR-96619,,Securities delivered - Buy WIX
+5,2026-12-16,dividend,GALE,,,3994.18,DV-95048,,Cash dividend GALE
+6,2026-12-17,money,,,,-2250.00,PM-81230,,Payment Registry Nine Ltd
+7,2026-12-21,money,,,,-1875.00,PM-80445,,Debit - adjustment
+8,2026-12-21,money,,,,1875.00,PM-62316,,Credit - adjustment in your favour
+9,2026-12-22,money,,,,32000.00,PM-44835,,Incoming transfer - investor subscription
+10,2026-12-28,money,,,,-6000.00,PM-92001,,Wire Ferrant Audit interim
+11,2026-12-30,trade,ODA,650,11.07,-7195.50,TR-74000,,Securities delivered - Buy ODA
+12,2026-12-31,holding,CALD,5000,14.90,,,2026-12-31,Position CALD
+13,2026-12-31,holding,TIRN,3000,81.50,,,2026-12-31,Position TIRN
+14,2026-12-31,holding,GALE,3600,49.90,,,2026-12-31,Position GALE
+15,2026-12-31,holding,EVRY,2400,132.00,,,2026-12-31,Position EVRY
+16,2026-12-31,holding,ODA,7600,11.30,,,2026-12-31,Position ODA
+17,2026-12-31,holding,MOSS,9500,16.75,,,2026-12-31,Position MOSS
+18,2026-12-31,holding,WIX,4850,28.20,,,2026-12-31,Position WIX
+19,2026-12-31,closing_cash,,,,3904705.02,,,Closing balance
+
+BOOKS
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,3900000.00,,,Opening balance
+2,2026-12-01,set_aside,,,,6000.00,,,Accrued interim audit fee - Ferrant Audit
+3,2026-12-03,trade,ODA,-550,11.41,6275.50,TR-74313,,Sell ODA
+4,2026-12-04,dividend,GALE,,,3994.18,DV-95048,2026-12-16,Dividend GALE ex-date
+5,2026-12-08,money,,,,-4523.66,PM-56695,,Market data subscription
+6,2026-12-10,trade,WIX,650,27.07,-17595.50,TR-96619,,Buy WIX
+7,2026-12-17,money,,,,-2250.00,PM-81230,,Transfer services invoice
+8,2026-12-17,money,,,,-2250.00,PM-81230,,Transfer services invoice
+9,2026-12-22,money,,,,32000.00,PM-44835,,Subscription received
+10,2026-12-29,trade,ODA,650,11.07,-7195.50,TR-74000,,Buy ODA
+11,2026-12-31,set_aside,,,,4704.55,,,Accrued custody fee December
+12,2026-12-31,split,CALD,10000,,,,,Share split CALD
+13,2026-12-31,trade,EVRY,-350,131.20,45920.00,TR-73322,,Sell EVRY
+14,2026-12-31,holding,CALD,15000,14.90,,,2026-12-31,Holding CALD at month end
+15,2026-12-31,holding,ODA,7600,11.30,,,2026-12-31,Holding ODA at month end
+16,2026-12-31,holding,TIRN,3000,81.50,,,2026-12-31,Holding TIRN at month end
+17,2026-12-31,holding,WIX,4850,28.20,,,2026-12-31,Holding WIX at month end
+18,2026-12-31,holding,GALE,3600,49.90,,,2026-12-31,Holding GALE at month end
+19,2026-12-31,holding,EVRY,2050,132.00,,,2026-12-31,Holding EVRY at month end
+20,2026-12-31,holding,MOSS,9500,16.75,,,2026-12-31,Holding MOSS at month end
+21,2026-12-31,closing_cash,,,,3954375.02,,,Closing balance

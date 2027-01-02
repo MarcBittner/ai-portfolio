@@ -1,0 +1,65 @@
+{
+ "differences": [
+  {
+   "lines": [
+    "bank 10",
+    "books 19"
+   ],
+   "causes": [
+    "old_price"
+   ],
+   "two_add_up": false,
+   "note": "The bank statement still carries the SIV price of December 29."
+  },
+  {
+   "lines": [
+    "books 5",
+    "books 6"
+   ],
+   "causes": [
+    "booked_twice"
+   ],
+   "two_add_up": false,
+   "note": "The books entered the TARN dividend twice."
+  },
+  {
+   "lines": [
+    "books 7"
+   ],
+   "causes": [],
+   "two_add_up": false,
+   "note": "The CRES dividend's pay day passed and the bank never paid it."
+  },
+  {
+   "lines": [
+    "books 11"
+   ],
+   "causes": [
+    "dividend_not_paid"
+   ],
+   "two_add_up": false,
+   "note": "OPUL dividend pays after month end."
+  },
+  {
+   "lines": [
+    "bank 7",
+    "books 2",
+    "books 4"
+   ],
+   "causes": [
+    "set_aside_payment"
+   ],
+   "two_add_up": true,
+   "note": "One payment settles both the accrued custody review and tax advice set-asides, and equals the audit set-aside by chance."
+  },
+  {
+   "lines": [
+    "bank 15",
+    "books 17"
+   ],
+   "causes": [],
+   "two_add_up": false,
+   "note": "The bank holds 300 fewer CRES shares than the books with no trade behind it."
+  }
+ ]
+}

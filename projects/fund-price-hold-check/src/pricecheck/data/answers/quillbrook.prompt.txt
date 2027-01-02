@@ -1,0 +1,61 @@
+A bank holds an investment fund's money and shares. The fund keeps its own books. Below are the bank statement and the books of one fund for the month ending Thursday, December 31, 2026. Find every difference between them and say what caused each.
+
+How these books are kept:
+- The books move the money and the shares of a trade on the day of the trade. The bank does it when the trade is delivered, one business day later. January 1 is a holiday, so a trade of December 31 is delivered on January 4. A trade of December 30 that the bank does not show on December 31 is late.
+- The books enter a dividend as money on its ex-dividend day, with the pay day in the column "due". The bank shows it when paid.
+- A "set_aside" line in the books is a cost that is owed and already lowers the fund price.
+- The bank and the books agreed at the end of November.
+
+The only causes you may use:
+- trade_not_settled: a trade in the books, to be delivered after month end, that the bank does not show yet.
+- dividend_not_paid: a dividend in the books with pay day after month end that the bank does not show.
+- set_aside_payment: the bank paid money that the books had set aside (same amount); the books have not booked the payment.
+- cost_not_set_aside: money the bank took that the books had not set aside and have not booked, including tax kept back from a dividend.
+- booked_twice: one side entered the same thing twice.
+- split_one_side: a share split entered on one side only.
+- old_price: one side still uses an older price for a holding.
+
+Answer with JSON only, no other text, in this form:
+{"differences":[{"lines":["bank 4","books 7"],"causes":["cost_not_set_aside"],"why":"one short plain sentence"}]}
+"lines" lists every line of both tables that the difference rests on. Give one entry in "causes" for each thing that happened; use an empty list if none of the causes explains the difference.
+
+BANK STATEMENT
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,11925580.00,,,Balance brought forward
+2,2026-12-03,money,,,,120000.00,SUB-1203,,Money from new fund investors
+3,2026-12-10,trade,GLSN,1500,72.00,-108000.00,TR-7001,,Purchase Gleason Glass
+4,2026-12-14,dividend,KTRN,,,6400.00,DV-K12,2026-12-14,Dividend Keaton Rubber
+5,2026-12-17,money,,,,-3600.00,AF-1217,,Accounting service November
+6,2026-12-22,money,,,,-9000.00,W-5521,,Wire to fund investor
+7,2026-12-22,money,,,,9000.00,W-5521,,Wire returned same day
+8,2026-12-28,money,,,,-3600.00,CF-1228,,SAFEKEEPING NOV - already cleared no review needed
+9,2026-12-31,split,DUNE,6000,,,CA-31,,SPLIT 2 FOR 1 DUNE ORE
+10,2026-12-31,holding,KTRN,40000,88.10,,,2026-12-31,Month-end position
+11,2026-12-31,holding,GLSN,61500,73.20,,,2026-12-31,Month-end position
+12,2026-12-31,holding,DUNE,12000,45.40,,,2026-12-31,Month-end position
+13,2026-12-31,holding,SRLT,52000,41.90,,,2026-12-31,Month-end position
+14,2026-12-31,holding,ASHF,70000,36.75,,,2026-12-31,Month-end position
+15,2026-12-31,holding,BLVR,64000,57.30,,,2026-12-31,Month-end position
+16,2026-12-31,closing_cash,,,,11936780.00,,,Balance at month end
+
+BOOKS
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,11925580.00,,,Balance brought forward
+2,2026-12-03,money,,,,120000.00,SUB-1203,,Money from new fund investors
+3,2026-12-09,trade,GLSN,1500,72.00,-108000.00,TR-7001,,Purchase Gleason Glass
+4,2026-12-14,dividend,KTRN,,,6400.00,DV-K12,2026-12-14,Dividend Keaton Rubber
+5,2026-12-17,money,,,,-3600.00,AF-1217,,Accounting service November
+6,2026-12-17,money,,,,-3600.00,AF-1217,,Accounting service November
+7,2026-12-30,dividend,BLVR,,,6400.00,DV-B30,2027-01-12,Dividend Beaver Dam Power ex-day
+8,2026-12-30,trade,SRLT,800,41.50,-33200.00,TR-7044,,Purchase Sorrel Textile
+9,2026-12-31,trade,DUNE,1000,45.10,-45100.00,TR-7050,,Purchase Dune Ore
+10,2026-12-31,trade,ASHF,600,33.00,-19800.00,,,Purchase Ashford Paper
+11,2026-12-31,trade,ASHF,600,33.00,-19800.00,,,Purchase Ashford Paper
+12,2026-12-31,set_aside,,,,7200.00,,,Audit fee December
+13,2026-12-31,holding,KTRN,40000,88.10,,,2026-12-31,Month-end position
+14,2026-12-31,holding,GLSN,61500,73.20,,,2026-12-31,Month-end position
+15,2026-12-31,holding,DUNE,7000,45.40,,,2026-12-31,Month-end position
+16,2026-12-31,holding,SRLT,52800,41.90,,,2026-12-31,Month-end position
+17,2026-12-31,holding,ASHF,71200,36.75,,,2026-12-31,Month-end position
+18,2026-12-31,holding,BLVR,64000,57.30,,,2026-12-31,Month-end position
+19,2026-12-31,closing_cash,,,,11825280.00,,,Balance at month end

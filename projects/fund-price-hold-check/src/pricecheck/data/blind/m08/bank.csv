@@ -1,0 +1,20 @@
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,1900000.00,,,Opening balance
+2,2026-12-09,trade,VOLT,-400,34.44,13776.00,TR-40148,,Securities delivered - Sell VOLT
+3,2026-12-09,trade,VOLT,-150,34.44,5166.00,TR-87568,,Securities delivered - Sell VOLT
+4,2026-12-09,money,,,,-5197.35,PM-83914,,Administrator invoice November
+5,2026-12-10,money,,,,-5125.00,PM-33871,,Payment Orrery Data
+6,2026-12-11,money,,,,192000.00,PM-63854,,Incoming transfer - investor subscription
+7,2026-12-15,trade,UNDA,-600,26.73,16038.00,TR-73593,,Securities delivered - Sell UNDA
+8,2026-12-15,money,,,,-1733.80,PM-67623,,Transfer agent invoice
+9,2026-12-17,dividend,UNDA,,,3247.91,DV-58801,,Cash dividend UNDA
+10,2026-12-18,dividend,VOLT,,,1985.30,DV-67534,,Cash dividend VOLT
+11,2026-12-30,money,,,,-45.00,PM-68340,,Wire charges December - as agreed
+12,2026-12-31,holding,UNDA,4400,27.00,,,2026-12-31,Position UNDA
+13,2026-12-31,holding,TESS,2800,53.30,,,2026-12-31,Position TESS
+14,2026-12-31,holding,XIL,6000,11.10,,,2026-12-31,Position XIL
+15,2026-12-31,holding,ZENT,2000,104.00,,,2026-12-31,Position ZENT
+16,2026-12-31,holding,VOLT,3450,35.50,,,2026-12-31,Position VOLT
+17,2026-12-31,holding,YARA,3500,48.90,,,2026-12-18,Position YARA
+18,2026-12-31,holding,WREN,1500,198.40,,,2026-12-31,Position WREN
+19,2026-12-31,closing_cash,,,,2120112.06,,,Closing balance

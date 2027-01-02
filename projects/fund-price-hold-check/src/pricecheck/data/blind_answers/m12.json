@@ -1,0 +1,64 @@
+{
+ "differences": [
+  {
+   "lines": [
+    "bank 5",
+    "books 6"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "why": "The bank paid 1,050.00 of the 1,400.00 CUSP dividend, apparently keeping back 350.00 (25%) as tax that the books had neither set aside nor booked."
+  },
+  {
+   "lines": [
+    "bank 6"
+   ],
+   "causes": [],
+   "why": "The bank received 1,275.00 from a third party that is not in the books, and none of the allowed causes explains it."
+  },
+  {
+   "lines": [
+    "bank 8",
+    "books 2"
+   ],
+   "causes": [
+    "set_aside_payment"
+   ],
+   "why": "The bank paid the 5,000.00 set aside for the Birchall tax return preparation, but the books have not booked the payment."
+  },
+  {
+   "lines": [
+    "books 8"
+   ],
+   "causes": [
+    "dividend_not_paid"
+   ],
+   "why": "The 1,125.00 DELL dividend is not due until January 29, 2027, so the bank has not paid it."
+  },
+  {
+   "lines": [
+    "bank 13",
+    "books 11",
+    "books 17"
+   ],
+   "causes": [
+    "split_one_side"
+   ],
+   "why": "The books added 10,000 ACRE shares for a split that the bank's holding does not include."
+  },
+  {
+   "lines": [
+    "bank 17",
+    "books 12",
+    "books 14",
+    "books 19"
+   ],
+   "causes": [
+    "trade_not_settled",
+    "booked_twice"
+   ],
+   "why": "One BIRK sale of 500 shares for 9,650.00 awaits delivery on January 4, and the second identical entry appears to be a duplicate, though neither has a reference, so confirm against the trade ticket."
+  }
+ ]
+}

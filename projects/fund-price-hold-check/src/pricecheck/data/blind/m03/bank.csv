@@ -1,0 +1,17 @@
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,5600000.00,,,Opening balance
+2,2026-12-08,money,,,,-408.88,PM-28362,,Transfer agent invoice
+3,2026-12-15,dividend,BOLA,,,7647.24,DV-39945,,Cash dividend BOLA
+4,2026-12-16,dividend,TARN,,,5400.00,DV-30418,,Cash dividend TARN
+5,2026-12-18,money,,,,107500.00,PM-14107,,Incoming transfer - investor subscription
+6,2026-12-24,trade,MELD,200,46.96,-9392.00,TR-69155,,Securities delivered - Buy MELD
+7,2026-12-28,money,,,,-9600.00,PM-57184,,Wire out - Ostler Group invoices 118 and 119
+8,2026-12-30,trade,RUNE,800,31.93,-25544.00,TR-62969,,Securities delivered - Buy RUNE
+9,2026-12-31,holding,RUNE,6300,31.00,,,2026-12-31,Position RUNE
+10,2026-12-31,holding,SIV,2000,95.85,,,2026-12-29,Position SIV
+11,2026-12-31,holding,TARN,10000,36.40,,,2026-12-31,Position TARN
+12,2026-12-31,holding,BOLA,9000,14.20,,,2026-12-31,Position BOLA
+13,2026-12-31,holding,OPUL,7000,22.90,,,2026-12-31,Position OPUL
+14,2026-12-31,holding,MELD,4700,45.15,,,2026-12-31,Position MELD
+15,2026-12-31,holding,CRES,2700,88.00,,,2026-12-31,Position CRES
+16,2026-12-31,closing_cash,,,,5675602.36,,,Closing balance

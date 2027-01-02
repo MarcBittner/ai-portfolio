@@ -1,0 +1,64 @@
+A bank holds an investment fund's money and shares. The fund keeps its own books. Below are the bank statement and the books of one fund for the month ending Thursday, December 31, 2026. Find every difference between them and say what caused each.
+
+How these books are kept:
+- The books move the money and the shares of a trade on the day of the trade. The bank does it when the trade is delivered, one business day later. January 1 is a holiday, so a trade of December 31 is delivered on January 4. A trade of December 30 that the bank does not show on December 31 is late.
+- The books enter a dividend as money on its ex-dividend day, with the pay day in the column "due". The bank shows it when paid.
+- A "set_aside" line in the books is a cost that is owed and already lowers the fund price.
+- The bank and the books agreed at the end of November.
+
+The only causes you may use:
+- trade_not_settled: a trade in the books, to be delivered after month end, that the bank does not show yet.
+- dividend_not_paid: a dividend in the books with pay day after month end that the bank does not show.
+- set_aside_payment: the bank paid money that the books had set aside (same amount); the books have not booked the payment.
+- cost_not_set_aside: money the bank took that the books had not set aside and have not booked, including tax kept back from a dividend.
+- booked_twice: one side entered the same thing twice.
+- split_one_side: a share split entered on one side only.
+- old_price: one side still uses an older price for a holding.
+
+Answer with JSON only, no other text, in this form:
+{"differences":[{"lines":["bank 4","books 7"],"causes":["cost_not_set_aside"],"why":"one short plain sentence"}]}
+"lines" lists every line of both tables that the difference rests on. Give one entry in "causes" for each thing that happened; use an empty list if none of the causes explains the difference.
+
+BANK STATEMENT
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,4200000.00,,,Opening balance
+2,2026-12-08,money,,,,-4655.19,PM-50188,,Outgoing payment
+3,2026-12-08,money,,,,4655.19,PM-50188,,Payment returned
+4,2026-12-10,money,,,,-1189.39,PM-81177,,Transfer agent invoice
+5,2026-12-11,trade,MIRA,-850,54.18,46053.00,TR-90155,,Securities delivered - Sell MIRA
+6,2026-12-18,money,,,,-18500.00,PM-35956,,Wire out - Quillon and Partners inv 2291
+7,2026-12-22,money,,,,-7400.00,PM-21963,,Wire out - Harbin Reyes LLP side letter review
+8,2026-12-22,money,,,,120000.00,PM-21700,,Incoming transfer - investor subscription
+9,2026-12-23,dividend,MIRA,,,8103.38,DV-26984,,Cash dividend MIRA
+10,2026-12-29,money,,,,3125.40,PM-59454,,Incoming payment ref unknown - credit advised correct
+11,2026-12-31,trade,TOLV,700,23.22,-16254.00,TR-89664,,Securities delivered - Buy TOLV
+12,2026-12-31,holding,DUSK,2500,64.00,,,2026-12-31,Position DUSK
+13,2026-12-31,holding,BRIN,12000,17.35,,,2026-12-31,Position BRIN
+14,2026-12-31,holding,TOLV,6700,23.45,,,2026-12-31,Position TOLV
+15,2026-12-31,holding,MIRA,3150,52.10,,,2026-12-31,Position MIRA
+16,2026-12-31,holding,ORVA,9000,41.20,,,2026-12-31,Position ORVA
+17,2026-12-31,holding,FENN,5000,29.80,,,2026-12-31,Position FENN
+18,2026-12-31,holding,KLPT,3000,118.50,,,2026-12-31,Position KLPT
+19,2026-12-31,closing_cash,,,,4333938.39,,,Closing balance
+
+BOOKS
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,4200000.00,,,Opening balance
+2,2026-12-01,set_aside,,,,7400.00,,,Accrued legal retainer Q4 - Vantrell Law
+3,2026-12-01,set_aside,,,,18500.00,,,Accrued audit fee FY2026 - Quillon and Partners
+4,2026-12-02,dividend,MIRA,,,8103.38,DV-26984,2026-12-23,Dividend MIRA ex-date
+5,2026-12-10,trade,MIRA,-850,54.18,46053.00,TR-90155,,Sell MIRA
+6,2026-12-10,money,,,,-1189.39,PM-81177,,Transfer agent fee
+7,2026-12-22,money,,,,120000.00,PM-21700,,Subscription received
+8,2026-12-28,dividend,KLPT,,,2700.00,DV-82822,2027-01-15,Dividend KLPT ex-date
+9,2026-12-30,trade,TOLV,700,23.22,-16254.00,TR-89664,,Buy TOLV
+10,2026-12-31,set_aside,,,,5691.86,,,Accrued fund administration fee December
+11,2026-12-31,trade,ORVA,700,41.55,-29085.00,TR-17684,,Buy ORVA
+12,2026-12-31,holding,TOLV,6700,23.45,,,2026-12-31,Holding TOLV at month end
+13,2026-12-31,holding,BRIN,12000,16.90,,,2026-12-24,Holding BRIN at month end
+14,2026-12-31,holding,FENN,5000,29.80,,,2026-12-31,Holding FENN at month end
+15,2026-12-31,holding,KLPT,3000,118.50,,,2026-12-31,Holding KLPT at month end
+16,2026-12-31,holding,ORVA,9700,41.20,,,2026-12-31,Holding ORVA at month end
+17,2026-12-31,holding,DUSK,2500,64.00,,,2026-12-31,Holding DUSK at month end
+18,2026-12-31,holding,MIRA,3150,52.10,,,2026-12-31,Holding MIRA at month end
+19,2026-12-31,closing_cash,,,,4330327.99,,,Closing balance

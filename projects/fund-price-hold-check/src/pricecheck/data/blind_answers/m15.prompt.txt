@@ -1,0 +1,71 @@
+A bank holds an investment fund's money and shares. The fund keeps its own books. Below are the bank statement and the books of one fund for the month ending Thursday, December 31, 2026. Find every difference between them and say what caused each.
+
+How these books are kept:
+- The books move the money and the shares of a trade on the day of the trade. The bank does it when the trade is delivered, one business day later. January 1 is a holiday, so a trade of December 31 is delivered on January 4. A trade of December 30 that the bank does not show on December 31 is late.
+- The books enter a dividend as money on its ex-dividend day, with the pay day in the column "due". The bank shows it when paid.
+- A "set_aside" line in the books is a cost that is owed and already lowers the fund price.
+- The bank and the books agreed at the end of November.
+
+The only causes you may use:
+- trade_not_settled: a trade in the books, to be delivered after month end, that the bank does not show yet.
+- dividend_not_paid: a dividend in the books with pay day after month end that the bank does not show.
+- set_aside_payment: the bank paid money that the books had set aside (same amount); the books have not booked the payment.
+- cost_not_set_aside: money the bank took that the books had not set aside and have not booked, including tax kept back from a dividend.
+- booked_twice: one side entered the same thing twice.
+- split_one_side: a share split entered on one side only.
+- old_price: one side still uses an older price for a holding.
+
+Answer with JSON only, no other text, in this form:
+{"differences":[{"lines":["bank 4","books 7"],"causes":["cost_not_set_aside"],"why":"one short plain sentence"}]}
+"lines" lists every line of both tables that the difference rests on. Give one entry in "causes" for each thing that happened; use an empty list if none of the causes explains the difference.
+
+BANK STATEMENT
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,2900000.00,,,Opening balance
+2,2026-12-04,money,,,,154500.00,PM-79551,,Incoming transfer - investor subscription
+3,2026-12-08,money,,,,-1517.61,PM-10109,,Data vendor direct debit
+4,2026-12-11,dividend,WISP,,,2550.00,DV-49445,,Cash dividend WISP
+5,2026-12-16,trade,BRAM,-450,22.94,10323.00,TR-40139,,Securities delivered - Sell BRAM
+6,2026-12-18,trade,ZOLA,-1500,17.03,25545.00,TR-66002,,Securities delivered - Sell ZOLA
+7,2026-12-21,dividend,YEW,,,1875.00,DV-91001,,Cash dividend YEW
+8,2026-12-21,dividend,CLOV,,,5362.02,DV-46876,,Cash dividend CLOV
+9,2026-12-21,dividend,ARLO,,,4474.72,DV-84751,,Cash dividend ARLO
+10,2026-12-23,money,,,,-4500.00,PM-73780,,Debit Holm and Vey
+11,2026-12-23,money,,,,-4500.00,PM-78616,,Debit Thistle Advisory
+12,2026-12-24,trade,CLOV,-750,36.72,27540.00,TR-75545,,Securities delivered - Sell CLOV
+13,2026-12-24,trade,BRAM,550,22.94,-12617.00,TR-86846,,Securities delivered - Buy BRAM
+14,2026-12-31,holding,BRAM,5100,23.90,,,2026-12-31,Position BRAM
+15,2026-12-31,holding,WISP,6000,31.50,,,2026-12-31,Position WISP
+16,2026-12-31,holding,YEW,2500,104.60,,,2026-12-31,Position YEW
+17,2026-12-31,holding,VALE,4000,36.00,,,2026-12-31,Position VALE
+18,2026-12-31,holding,CLOV,3250,36.00,,,2026-12-31,Position CLOV
+19,2026-12-31,holding,ZOLA,7500,17.10,,,2026-12-31,Position ZOLA
+20,2026-12-31,holding,ARLO,3000,49.00,,,2026-12-31,Position ARLO
+21,2026-12-31,closing_cash,,,,3109035.13,,,Closing balance
+
+BOOKS
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,2900000.00,,,Opening balance
+2,2026-12-01,dividend,WISP,,,3000.00,DV-49445,2026-12-11,Dividend WISP ex-date
+3,2026-12-01,set_aside,,,,4500.00,,,Accrued audit fee - Holm and Vey
+4,2026-12-02,dividend,CLOV,,,5362.02,DV-46876,2026-12-21,Dividend CLOV ex-date
+5,2026-12-04,money,,,,154500.00,PM-79551,,Subscription received
+6,2026-12-08,money,,,,-1517.61,PM-10109,,Market data subscription
+7,2026-12-08,dividend,YEW,,,1875.00,,2026-12-21,Dividend YEW ex-date
+8,2026-12-08,dividend,YEW,,,1875.00,,2027-01-21,Dividend YEW ex-date
+9,2026-12-10,dividend,ARLO,,,4474.72,DV-84751,2026-12-21,Dividend ARLO ex-date
+10,2026-12-15,trade,BRAM,-450,22.94,10323.00,TR-40139,,Sell BRAM
+11,2026-12-17,trade,ZOLA,-1500,17.30,25950.00,TR-66002,,Sell ZOLA
+12,2026-12-23,trade,CLOV,-750,36.72,27540.00,TR-75545,,Sell CLOV
+13,2026-12-23,trade,BRAM,550,22.94,-12617.00,TR-86846,,Buy BRAM
+14,2026-12-31,trade,VALE,-1000,36.15,36150.00,TR-23600,,Sell VALE
+15,2026-12-31,split,VALE,4000,,,,,Share split VALE
+16,2026-12-31,set_aside,,,,1556.89,,,Accrued custody fee December
+17,2026-12-31,holding,ARLO,3000,49.00,,,2026-12-31,Holding ARLO at month end
+18,2026-12-31,holding,ZOLA,7500,17.10,,,2026-12-31,Holding ZOLA at month end
+19,2026-12-31,holding,YEW,2500,104.60,,,2026-12-31,Holding YEW at month end
+20,2026-12-31,holding,VALE,7000,36.00,,,2026-12-31,Holding VALE at month end
+21,2026-12-31,holding,BRAM,5100,23.90,,,2026-12-31,Holding BRAM at month end
+22,2026-12-31,holding,WISP,6000,31.50,,,2026-12-31,Holding WISP at month end
+23,2026-12-31,holding,CLOV,3250,36.00,,,2026-12-31,Holding CLOV at month end
+24,2026-12-31,closing_cash,,,,3156915.13,,,Closing balance

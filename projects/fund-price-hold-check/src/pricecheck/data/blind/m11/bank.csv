@@ -1,0 +1,19 @@
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,6900000.00,,,Opening balance
+2,2026-12-07,money,,,,-3203.57,PM-79489,,Custody charge November
+3,2026-12-10,money,,,,-2040.30,PM-80158,,Data vendor direct debit
+4,2026-12-16,dividend,ZIMA,,,5409.62,DV-84592,,Cash dividend ZIMA
+5,2026-12-16,trade,YOKE,-800,170.34,136272.00,TR-90933,,Securities delivered - Sell YOKE
+6,2026-12-22,money,,,,62000.00,PM-22650,,Incoming transfer - investor subscription
+7,2026-12-23,trade,BASK,700,25.06,-17542.00,TR-43817,,Securities delivered - Buy BASK
+8,2026-12-24,dividend,VARO,,,4000.00,DV-14032,,Cash dividend VARO
+9,2026-12-28,money,,,,-11204.33,PM-64289,,Payment Sable Administration
+10,2026-12-31,money,,,,-2640.00,PM-58093,,Depositary oversight fee - charged per schedule
+11,2026-12-31,holding,VARO,8000,41.50,,,2026-12-31,Position VARO
+12,2026-12-31,holding,WYND,3000,58.80,,,2026-12-31,Position WYND
+13,2026-12-31,holding,ULTA,5000,92.00,,,2026-12-31,Position ULTA
+14,2026-12-31,holding,BASK,6700,24.10,,,2026-12-31,Position BASK
+15,2026-12-31,holding,XERA,12000,13.25,,,2026-12-31,Position XERA
+16,2026-12-31,holding,ZIMA,4500,36.90,,,2026-12-31,Position ZIMA
+17,2026-12-31,holding,YOKE,1200,167.00,,,2026-12-31,Position YOKE
+18,2026-12-31,closing_cash,,,,7071051.42,,,Closing balance

@@ -1,0 +1,20 @@
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,4700000.00,,,Opening balance
+2,2026-12-14,money,,,,-1847.30,PM-28381,,Transfer agent invoice
+3,2026-12-14,money,,,,50000.00,PM-64010,,Incoming subscription Larch Nominees
+4,2026-12-14,money,,,,50000.00,PM-64010,,Incoming subscription Larch Nominees
+5,2026-12-15,trade,GOLD,-400,28.71,11484.00,TR-14142,,Securities delivered - Sell GOLD
+6,2026-12-17,dividend,BRIO,,,4000.00,DV-11560,,Cash dividend BRIO
+7,2026-12-18,money,,,,75000.00,PM-66215,,Incoming transfer - investor subscription
+8,2026-12-23,dividend,DUNE,,,4250.00,DV-20170,,Cash dividend DUNE
+9,2026-12-24,trade,ELKS,-200,117.60,23520.00,TR-76921,,Securities delivered - Sell ELKS
+10,2026-12-28,dividend,GOLD,,,1056.56,DV-76939,,Cash dividend GOLD
+11,2026-12-30,money,,,,-3862.15,PM-72712,,Debit custody Q4
+12,2026-12-31,holding,GOLD,3100,29.60,,,2026-12-31,Position GOLD
+13,2026-12-31,holding,AMBR,8000,31.10,,,2026-12-31,Position AMBR
+14,2026-12-31,holding,DUNE,9000,18.90,,,2026-12-31,Position DUNE
+15,2026-12-31,holding,FABL,4000,44.80,,,2026-12-31,Position FABL
+16,2026-12-31,holding,CHIA,3000,73.40,,,2026-12-31,Position CHIA
+17,2026-12-31,holding,ELKS,2300,120.00,,,2026-12-31,Position ELKS
+18,2026-12-31,holding,BRIO,5000,55.00,,,2026-12-31,Position BRIO
+19,2026-12-31,closing_cash,,,,4913601.11,,,Closing balance

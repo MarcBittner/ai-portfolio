@@ -1,0 +1,23 @@
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,5600000.00,,,Opening balance
+2,2026-12-01,set_aside,,,,3500.00,,,Accrued custody review - Ostler Group
+3,2026-12-01,set_aside,,,,9600.00,,,Accrued audit fee - Penhallow
+4,2026-12-01,set_aside,,,,6100.00,,,Accrued tax advice - Ostler Group
+5,2026-12-03,dividend,TARN,,,5400.00,DV-30418,2026-12-16,Dividend TARN ex-date
+6,2026-12-03,dividend,TARN,,,5400.00,DV-30418,2026-12-16,Dividend TARN ex-date
+7,2026-12-04,dividend,CRES,,,2850.00,DV-83247,2026-12-18,Dividend CRES ex-date
+8,2026-12-08,dividend,BOLA,,,7647.24,DV-39945,2026-12-15,Dividend BOLA ex-date
+9,2026-12-08,money,,,,-408.88,PM-28362,,Transfer agent fee
+10,2026-12-18,money,,,,107500.00,PM-14107,,Subscription received
+11,2026-12-22,dividend,OPUL,,,3150.00,DV-75187,2027-01-12,Dividend OPUL ex-date
+12,2026-12-23,trade,MELD,200,46.96,-9392.00,TR-69155,,Buy MELD
+13,2026-12-29,trade,RUNE,800,31.93,-25544.00,TR-62969,,Buy RUNE
+14,2026-12-31,set_aside,,,,4022.54,,,Accrued custody fee December
+15,2026-12-31,holding,RUNE,6300,31.00,,,2026-12-31,Holding RUNE at month end
+16,2026-12-31,holding,OPUL,7000,22.90,,,2026-12-31,Holding OPUL at month end
+17,2026-12-31,holding,CRES,3000,88.00,,,2026-12-31,Holding CRES at month end
+18,2026-12-31,holding,BOLA,9000,14.20,,,2026-12-31,Holding BOLA at month end
+19,2026-12-31,holding,SIV,2000,97.30,,,2026-12-31,Holding SIV at month end
+20,2026-12-31,holding,MELD,4700,45.15,,,2026-12-31,Holding MELD at month end
+21,2026-12-31,holding,TARN,10000,36.40,,,2026-12-31,Holding TARN at month end
+22,2026-12-31,closing_cash,,,,5696602.36,,,Closing balance

@@ -1,0 +1,22 @@
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,2900000.00,,,Opening balance
+2,2026-12-04,money,,,,154500.00,PM-79551,,Incoming transfer - investor subscription
+3,2026-12-08,money,,,,-1517.61,PM-10109,,Data vendor direct debit
+4,2026-12-11,dividend,WISP,,,2550.00,DV-49445,,Cash dividend WISP
+5,2026-12-16,trade,BRAM,-450,22.94,10323.00,TR-40139,,Securities delivered - Sell BRAM
+6,2026-12-18,trade,ZOLA,-1500,17.03,25545.00,TR-66002,,Securities delivered - Sell ZOLA
+7,2026-12-21,dividend,YEW,,,1875.00,DV-91001,,Cash dividend YEW
+8,2026-12-21,dividend,CLOV,,,5362.02,DV-46876,,Cash dividend CLOV
+9,2026-12-21,dividend,ARLO,,,4474.72,DV-84751,,Cash dividend ARLO
+10,2026-12-23,money,,,,-4500.00,PM-73780,,Debit Holm and Vey
+11,2026-12-23,money,,,,-4500.00,PM-78616,,Debit Thistle Advisory
+12,2026-12-24,trade,CLOV,-750,36.72,27540.00,TR-75545,,Securities delivered - Sell CLOV
+13,2026-12-24,trade,BRAM,550,22.94,-12617.00,TR-86846,,Securities delivered - Buy BRAM
+14,2026-12-31,holding,BRAM,5100,23.90,,,2026-12-31,Position BRAM
+15,2026-12-31,holding,WISP,6000,31.50,,,2026-12-31,Position WISP
+16,2026-12-31,holding,YEW,2500,104.60,,,2026-12-31,Position YEW
+17,2026-12-31,holding,VALE,4000,36.00,,,2026-12-31,Position VALE
+18,2026-12-31,holding,CLOV,3250,36.00,,,2026-12-31,Position CLOV
+19,2026-12-31,holding,ZOLA,7500,17.10,,,2026-12-31,Position ZOLA
+20,2026-12-31,holding,ARLO,3000,49.00,,,2026-12-31,Position ARLO
+21,2026-12-31,closing_cash,,,,3109035.13,,,Closing balance

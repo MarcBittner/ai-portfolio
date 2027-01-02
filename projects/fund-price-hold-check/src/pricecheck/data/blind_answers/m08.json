@@ -1,0 +1,64 @@
+{
+ "differences": [
+  {
+   "lines": [
+    "books 12",
+    "books 18",
+    "bank 18"
+   ],
+   "causes": [],
+   "why": "The sale of 200 WREN on December 29 should have been delivered on December 30 but the bank does not show it, so it is late: the bank still holds 200 more shares and lacks 39,400.00."
+  },
+  {
+   "lines": [
+    "bank 5",
+    "books 7",
+    "books 9"
+   ],
+   "causes": [
+    "booked_twice"
+   ],
+   "why": "The books entered the 5,125.00 data licence payment PM-33871 twice, while the bank paid it once."
+  },
+  {
+   "lines": [
+    "bank 11"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "why": "The bank took 45.00 in wire charges that the books had neither set aside nor booked."
+  },
+  {
+   "lines": [
+    "books 13",
+    "books 20",
+    "bank 14"
+   ],
+   "causes": [
+    "split_one_side"
+   ],
+   "why": "The XIL share split is entered in the books but not at the bank, so the books show 12,000 shares against the bank's 6,000."
+  },
+  {
+   "lines": [
+    "bank 15",
+    "books 17"
+   ],
+   "causes": [
+    "old_price"
+   ],
+   "why": "The books still price ZENT at 108.75 from December 28, while the bank uses the December 31 price of 104.00."
+  },
+  {
+   "lines": [
+    "bank 17",
+    "books 19"
+   ],
+   "causes": [
+    "old_price"
+   ],
+   "why": "The bank still prices YARA at 48.90 from December 18, while the books use the December 31 price of 46.20."
+  }
+ ]
+}

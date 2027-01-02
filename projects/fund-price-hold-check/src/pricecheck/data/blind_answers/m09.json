@@ -1,0 +1,62 @@
+{
+ "differences": [
+  {
+   "lines": [
+    "bank 3",
+    "bank 4",
+    "books 9"
+   ],
+   "causes": [
+    "booked_twice"
+   ],
+   "why": "The bank entered the 50,000.00 Larch Nominees subscription (PM-64010) twice, while the books have it once."
+  },
+  {
+   "lines": [
+    "bank 8",
+    "books 7"
+   ],
+   "causes": [
+    "cost_not_set_aside"
+   ],
+   "why": "The bank paid 4,250.00 of the 5,000.00 DUNE dividend, apparently keeping back 750.00 (15%) as tax that the books had not set aside or booked."
+  },
+  {
+   "lines": [
+    "books 6"
+   ],
+   "causes": [],
+   "why": "The CHIA dividend of 4,000.00 was due on December 21, but the bank shows no payment, and none of the listed causes explains this."
+  },
+  {
+   "lines": [
+    "bank 11",
+    "books 2"
+   ],
+   "causes": [
+    "set_aside_payment"
+   ],
+   "why": "The bank paid the set-aside Q4 custody fee of 3,862.15, but the books have not booked the payment."
+  },
+  {
+   "lines": [
+    "books 11"
+   ],
+   "causes": [
+    "dividend_not_paid"
+   ],
+   "why": "The AMBR dividend of 4,000.00 is not due until January 7, 2027, so the bank has not paid it yet."
+  },
+  {
+   "lines": [
+    "books 14",
+    "books 20",
+    "bank 14"
+   ],
+   "causes": [
+    "trade_not_settled"
+   ],
+   "why": "The December 31 purchase of 1,200 DUNE for 22,860.00 is not delivered until January 4, so the bank shows neither the shares nor the payment yet."
+  }
+ ]
+}

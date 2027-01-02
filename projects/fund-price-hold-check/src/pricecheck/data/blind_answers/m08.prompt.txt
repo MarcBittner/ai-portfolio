@@ -1,0 +1,67 @@
+A bank holds an investment fund's money and shares. The fund keeps its own books. Below are the bank statement and the books of one fund for the month ending Thursday, December 31, 2026. Find every difference between them and say what caused each.
+
+How these books are kept:
+- The books move the money and the shares of a trade on the day of the trade. The bank does it when the trade is delivered, one business day later. January 1 is a holiday, so a trade of December 31 is delivered on January 4. A trade of December 30 that the bank does not show on December 31 is late.
+- The books enter a dividend as money on its ex-dividend day, with the pay day in the column "due". The bank shows it when paid.
+- A "set_aside" line in the books is a cost that is owed and already lowers the fund price.
+- The bank and the books agreed at the end of November.
+
+The only causes you may use:
+- trade_not_settled: a trade in the books, to be delivered after month end, that the bank does not show yet.
+- dividend_not_paid: a dividend in the books with pay day after month end that the bank does not show.
+- set_aside_payment: the bank paid money that the books had set aside (same amount); the books have not booked the payment.
+- cost_not_set_aside: money the bank took that the books had not set aside and have not booked, including tax kept back from a dividend.
+- booked_twice: one side entered the same thing twice.
+- split_one_side: a share split entered on one side only.
+- old_price: one side still uses an older price for a holding.
+
+Answer with JSON only, no other text, in this form:
+{"differences":[{"lines":["bank 4","books 7"],"causes":["cost_not_set_aside"],"why":"one short plain sentence"}]}
+"lines" lists every line of both tables that the difference rests on. Give one entry in "causes" for each thing that happened; use an empty list if none of the causes explains the difference.
+
+BANK STATEMENT
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,1900000.00,,,Opening balance
+2,2026-12-09,trade,VOLT,-400,34.44,13776.00,TR-40148,,Securities delivered - Sell VOLT
+3,2026-12-09,trade,VOLT,-150,34.44,5166.00,TR-87568,,Securities delivered - Sell VOLT
+4,2026-12-09,money,,,,-5197.35,PM-83914,,Administrator invoice November
+5,2026-12-10,money,,,,-5125.00,PM-33871,,Payment Orrery Data
+6,2026-12-11,money,,,,192000.00,PM-63854,,Incoming transfer - investor subscription
+7,2026-12-15,trade,UNDA,-600,26.73,16038.00,TR-73593,,Securities delivered - Sell UNDA
+8,2026-12-15,money,,,,-1733.80,PM-67623,,Transfer agent invoice
+9,2026-12-17,dividend,UNDA,,,3247.91,DV-58801,,Cash dividend UNDA
+10,2026-12-18,dividend,VOLT,,,1985.30,DV-67534,,Cash dividend VOLT
+11,2026-12-30,money,,,,-45.00,PM-68340,,Wire charges December - as agreed
+12,2026-12-31,holding,UNDA,4400,27.00,,,2026-12-31,Position UNDA
+13,2026-12-31,holding,TESS,2800,53.30,,,2026-12-31,Position TESS
+14,2026-12-31,holding,XIL,6000,11.10,,,2026-12-31,Position XIL
+15,2026-12-31,holding,ZENT,2000,104.00,,,2026-12-31,Position ZENT
+16,2026-12-31,holding,VOLT,3450,35.50,,,2026-12-31,Position VOLT
+17,2026-12-31,holding,YARA,3500,48.90,,,2026-12-18,Position YARA
+18,2026-12-31,holding,WREN,1500,198.40,,,2026-12-31,Position WREN
+19,2026-12-31,closing_cash,,,,2120112.06,,,Closing balance
+
+BOOKS
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,1900000.00,,,Opening balance
+2,2026-12-02,dividend,UNDA,,,3247.91,DV-58801,2026-12-17,Dividend UNDA ex-date
+3,2026-12-04,dividend,VOLT,,,1985.30,DV-67534,2026-12-18,Dividend VOLT ex-date
+4,2026-12-08,trade,VOLT,-150,34.44,5166.00,TR-87568,,Sell VOLT
+5,2026-12-08,trade,VOLT,-400,34.44,13776.00,TR-40148,,Sell VOLT
+6,2026-12-09,money,,,,-5197.35,PM-83914,,Fund admin fee Nov
+7,2026-12-10,money,,,,-5125.00,PM-33871,,Data licence
+8,2026-12-11,money,,,,192000.00,PM-63854,,Subscription received
+9,2026-12-11,money,,,,-5125.00,PM-33871,,Data licence
+10,2026-12-14,trade,UNDA,-600,26.73,16038.00,TR-73593,,Sell UNDA
+11,2026-12-15,money,,,,-1733.80,PM-67623,,Transfer agent fee
+12,2026-12-29,trade,WREN,-200,197.00,39400.00,TR-78134,,Sell WREN
+13,2026-12-29,split,XIL,6000,,,,,Share split XIL
+14,2026-12-31,set_aside,,,,5329.93,,,Accrued custody fee December
+15,2026-12-31,holding,VOLT,3450,35.50,,,2026-12-31,Holding VOLT at month end
+16,2026-12-31,holding,UNDA,4400,27.00,,,2026-12-31,Holding UNDA at month end
+17,2026-12-31,holding,ZENT,2000,108.75,,,2026-12-28,Holding ZENT at month end
+18,2026-12-31,holding,WREN,1300,198.40,,,2026-12-31,Holding WREN at month end
+19,2026-12-31,holding,YARA,3500,46.20,,,2026-12-31,Holding YARA at month end
+20,2026-12-31,holding,XIL,12000,11.10,,,2026-12-31,Holding XIL at month end
+21,2026-12-31,holding,TESS,2800,53.30,,,2026-12-31,Holding TESS at month end
+22,2026-12-31,closing_cash,,,,2154432.06,,,Closing balance

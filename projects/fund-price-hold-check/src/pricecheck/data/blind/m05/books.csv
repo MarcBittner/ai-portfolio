@@ -1,0 +1,22 @@
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,3900000.00,,,Opening balance
+2,2026-12-01,set_aside,,,,6000.00,,,Accrued interim audit fee - Ferrant Audit
+3,2026-12-03,trade,ODA,-550,11.41,6275.50,TR-74313,,Sell ODA
+4,2026-12-04,dividend,GALE,,,3994.18,DV-95048,2026-12-16,Dividend GALE ex-date
+5,2026-12-08,money,,,,-4523.66,PM-56695,,Market data subscription
+6,2026-12-10,trade,WIX,650,27.07,-17595.50,TR-96619,,Buy WIX
+7,2026-12-17,money,,,,-2250.00,PM-81230,,Transfer services invoice
+8,2026-12-17,money,,,,-2250.00,PM-81230,,Transfer services invoice
+9,2026-12-22,money,,,,32000.00,PM-44835,,Subscription received
+10,2026-12-29,trade,ODA,650,11.07,-7195.50,TR-74000,,Buy ODA
+11,2026-12-31,set_aside,,,,4704.55,,,Accrued custody fee December
+12,2026-12-31,split,CALD,10000,,,,,Share split CALD
+13,2026-12-31,trade,EVRY,-350,131.20,45920.00,TR-73322,,Sell EVRY
+14,2026-12-31,holding,CALD,15000,14.90,,,2026-12-31,Holding CALD at month end
+15,2026-12-31,holding,ODA,7600,11.30,,,2026-12-31,Holding ODA at month end
+16,2026-12-31,holding,TIRN,3000,81.50,,,2026-12-31,Holding TIRN at month end
+17,2026-12-31,holding,WIX,4850,28.20,,,2026-12-31,Holding WIX at month end
+18,2026-12-31,holding,GALE,3600,49.90,,,2026-12-31,Holding GALE at month end
+19,2026-12-31,holding,EVRY,2050,132.00,,,2026-12-31,Holding EVRY at month end
+20,2026-12-31,holding,MOSS,9500,16.75,,,2026-12-31,Holding MOSS at month end
+21,2026-12-31,closing_cash,,,,3954375.02,,,Closing balance

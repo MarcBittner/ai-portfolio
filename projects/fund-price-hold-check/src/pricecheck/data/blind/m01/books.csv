@@ -1,0 +1,20 @@
+line,date,kind,security,shares,price,amount,ref,due,text
+1,2026-12-01,opening_cash,,,,4200000.00,,,Opening balance
+2,2026-12-01,set_aside,,,,7400.00,,,Accrued legal retainer Q4 - Vantrell Law
+3,2026-12-01,set_aside,,,,18500.00,,,Accrued audit fee FY2026 - Quillon and Partners
+4,2026-12-02,dividend,MIRA,,,8103.38,DV-26984,2026-12-23,Dividend MIRA ex-date
+5,2026-12-10,trade,MIRA,-850,54.18,46053.00,TR-90155,,Sell MIRA
+6,2026-12-10,money,,,,-1189.39,PM-81177,,Transfer agent fee
+7,2026-12-22,money,,,,120000.00,PM-21700,,Subscription received
+8,2026-12-28,dividend,KLPT,,,2700.00,DV-82822,2027-01-15,Dividend KLPT ex-date
+9,2026-12-30,trade,TOLV,700,23.22,-16254.00,TR-89664,,Buy TOLV
+10,2026-12-31,set_aside,,,,5691.86,,,Accrued fund administration fee December
+11,2026-12-31,trade,ORVA,700,41.55,-29085.00,TR-17684,,Buy ORVA
+12,2026-12-31,holding,TOLV,6700,23.45,,,2026-12-31,Holding TOLV at month end
+13,2026-12-31,holding,BRIN,12000,16.90,,,2026-12-24,Holding BRIN at month end
+14,2026-12-31,holding,FENN,5000,29.80,,,2026-12-31,Holding FENN at month end
+15,2026-12-31,holding,KLPT,3000,118.50,,,2026-12-31,Holding KLPT at month end
+16,2026-12-31,holding,ORVA,9700,41.20,,,2026-12-31,Holding ORVA at month end
+17,2026-12-31,holding,DUSK,2500,64.00,,,2026-12-31,Holding DUSK at month end
+18,2026-12-31,holding,MIRA,3150,52.10,,,2026-12-31,Holding MIRA at month end
+19,2026-12-31,closing_cash,,,,4330327.99,,,Closing balance
