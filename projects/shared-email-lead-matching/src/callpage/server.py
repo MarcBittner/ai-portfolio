@@ -28,6 +28,9 @@ class Handler(BaseHTTPRequestHandler):
     sys_version = ""
     timeout = 20
 
+    def log_message(self, *args) -> None:
+        """No request log: visitors' addresses are not kept."""
+
     def _send(self, status: int, body: bytes, kind: str, head: bool) -> None:
         self.send_response(status)
         self.send_header("Content-Type", kind)
