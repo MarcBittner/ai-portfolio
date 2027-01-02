@@ -1,5 +1,6 @@
 """The routes a visitor can reach, and that one visitor's choice stays theirs."""
 from fastapi.testclient import TestClient
+
 from onejob.app import app
 
 client = TestClient(app)
