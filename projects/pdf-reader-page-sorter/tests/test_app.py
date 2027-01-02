@@ -19,7 +19,16 @@ def test_the_committed_page_data_is_what_pdfplumber_reads_from_the_files():
 
     sets = (("papers", "src/pagesorter/data/pages.json"), ("papers-practice", "tools/pages_practice.json"))
     for folder, stored in sets:
-        assert json.loads(json.dumps(read_folder(ROOT / folder))) == json.loads((ROOT / stored).read_text())
+        fresh = json.loads(json.dumps(read_folder(ROOT / folder)))
+        kept = json.loads((ROOT / stored).read_text())
+        for name, pages in fresh.items():
+            for page, old in zip(pages, kept[name], strict=True):
+                for image, was in zip(page["images"], old["images"], strict=True):
+                    # a JPEG decodes a shade differently from one machine to the next
+                    if image["ink"] is not None:
+                        assert abs(image["ink"] - was["ink"]) <= 4
+                        image["ink"] = was["ink"]
+        assert fresh == kept
 
 
 def operation():
