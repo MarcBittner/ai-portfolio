@@ -192,7 +192,7 @@ export function App() {
       )}
 
       {result && (
-        <section aria-label="Your next call" key={round}>
+        <section aria-label="Your next call" key={`result-${round}`}>
           <p className="opening">{result.opening}</p>
           {info && (
             <label className="change">
@@ -248,7 +248,7 @@ export function App() {
         </section>
       )}
 
-      <footer key={round}>
+      <footer key={`footer-${round}`}>
         <p>
           The clients, the coach, the calls, the client database (CRM) rows and all figures are made up. No CRM is
           connected.
