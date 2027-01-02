@@ -1,0 +1,29 @@
+{
+  "name": "lost-bid-release-repair",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p web/tsconfig.json --noEmit",
+    "build": "tsc -p tsconfig.build.json && vite build",
+    "stats": "tsc -p tsconfig.build.json && node dist/scripts/stats.js",
+    "start": "node dist/src/server/main.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "graphql": "^17.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,93 @@
+/** All times are whole milliseconds since midnight of the made-up day. Amounts are whole dollars. */
+export type Ms = number;
+
+export const START: Ms = 13 * 3_600_000;
+export const EXTEND: Ms = 3 * 60_000;
+export const CLOCK_MARGIN: Ms = 100;
+export const LOOK_EVERY: Ms = 10_000;
+export const SWITCH_TAKES: Ms = 20_000;
+
+export type Split = 'bidders' | 'houses';
+export type Fault = 'none' | 'late-time' | 'old-end' | 'stale-step';
+
+export interface House {
+  id: number;
+  address: string;
+  opening: number;
+  step: number;
+  reserve: number;
+  plannedEnd: Ms;
+}
+
+/** A bid as the generator knows it. `arrived` is the true time and never reaches the log. */
+export interface ScriptBid {
+  id: number;
+  house: number;
+  bidder: number;
+  amount: number;
+  arrived: Ms;
+  machine: number;
+}
+
+export interface Afternoon {
+  houses: House[];
+  bids: ScriptBid[];
+  /** Clock error of each front door machine, in ms. */
+  clocks: number[];
+  /** Extra time the front door takes to answer. */
+  doorSlow: Ms;
+}
+
+/** What the front door writes down. */
+export interface DoorEntry {
+  id: number;
+  house: number;
+  bidder: number;
+  amount: number;
+  stamp: Ms;
+  machine: number;
+}
+
+export type Reason = 'ok' | 'ended' | 'low';
+
+export interface Answer {
+  id: number;
+  accepted: boolean;
+  reason: Reason;
+  version: 1 | 2;
+  answeredAt: Ms;
+  latency: Ms;
+  error: boolean;
+}
+
+/** The state one house's sale keeps; both versions read and write it. */
+export interface SaleState {
+  plannedEnd: Ms;
+  opening: number;
+  step: number;
+  end: Ms;
+  highest: number | null;
+  leader: number | null;
+  leadBid: number | null;
+  history: { at: Ms; amount: number }[];
+}
+
+export interface BidRequest {
+  amount: number;
+  /** Time stamped by the front door. */
+  door: Ms;
+  /** Time a worker picked the bid up. Equals `door` for a service without a queue. */
+  worker: Ms;
+}
+
+export type Verdict = { accepted: true; end: Ms } | { accepted: false; reason: 'ended' | 'low' };
+
+export type BidService = (bid: BidRequest, sale: SaleState) => Verdict;
+
+export type Wrong = 'refused' | 'taken-late' | 'taken-low' | 'unsure';
+
+export interface Finding {
+  bid: number;
+  house: number;
+  kind: Wrong;
+}
