@@ -1,0 +1,8 @@
+.lm-form { max-width: 32rem; font-size: 1.125rem; }
+.lm-form label { display: block; font-weight: 600; }
+.lm-form input { box-sizing: border-box; width: 100%; max-width: 100%; font-size: 1.125rem; padding: .6rem; border: 2px solid #555; border-radius: 4px; }
+.lm-form input[aria-invalid="true"] { border-color: #a40000; }
+.lm-hint { display: block; color: #444; }
+.lm-error { display: block; color: #a40000; font-weight: 600; }
+.lm-form button { font-size: 1.125rem; padding: .7rem 1.4rem; min-height: 44px; }
+.lm-trap { position: absolute; left: -9999px; }

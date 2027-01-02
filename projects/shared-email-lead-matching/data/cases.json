@@ -1,0 +1,106 @@
+{
+  "note": "Written before the matcher. All people are made up. 'people' says, request by request, who the call is really about (same number, same person). 'unclear' lists requests that no rule can place: they must stay apart with a note. 'lost' says how many of these people nobody would call under each rule.",
+  "cases": [
+    {
+      "name": "couple with one email",
+      "people": [1, 2],
+      "unclear": [],
+      "lost": {"email": 1, "phone": 0, "either": 1, "name": 0},
+      "requests": [
+        {"first_name": "Walter", "last_name": "Keller", "email": "keller.home@example.com", "phone": "(312) 555-0101", "wearer": ""},
+        {"first_name": "Ruth", "last_name": "Keller", "email": "Keller.Home@example.com ", "phone": "312-555-0102", "wearer": ""}
+      ]
+    },
+    {
+      "name": "couple with one phone",
+      "people": [1, 2],
+      "unclear": [],
+      "lost": {"email": 0, "phone": 1, "either": 1, "name": 0},
+      "requests": [
+        {"first_name": "Harold", "last_name": "Ames", "email": "harold.ames@example.com", "phone": "(614) 555-0103", "wearer": ""},
+        {"first_name": "June", "last_name": "Ames", "email": "june.ames@example.net", "phone": "+1 614 555 0103", "wearer": ""}
+      ]
+    },
+    {
+      "name": "daughter asks for her mother, then for her father",
+      "people": [1, 2],
+      "unclear": [],
+      "lost": {"email": 1, "phone": 1, "either": 1, "name": 0},
+      "requests": [
+        {"first_name": "Karen", "last_name": "Doyle", "email": "karen.doyle@example.org", "phone": "505.555.0104", "wearer": "Eileen"},
+        {"first_name": "Karen", "last_name": "Doyle", "email": "karen.doyle@example.org", "phone": "505.555.0104", "wearer": "Francis"}
+      ]
+    },
+    {
+      "name": "father and son with one name at one address",
+      "people": [1, 2],
+      "unclear": [],
+      "lost": {"email": 1, "phone": 1, "either": 1, "name": 0},
+      "requests": [
+        {"first_name": "Robert", "last_name": "Novak Sr.", "email": "novaks@example.com", "phone": "208 555 0105", "wearer": ""},
+        {"first_name": "Robert", "last_name": "Novak Jr.", "email": "novaks@example.com", "phone": "208 555 0105", "wearer": ""}
+      ]
+    },
+    {
+      "name": "Bill is William",
+      "people": [1, 1],
+      "unclear": [],
+      "lost": {"email": 0, "phone": 0, "either": 0, "name": 0},
+      "requests": [
+        {"first_name": "William", "last_name": "Porter", "email": "wporter@example.com", "phone": "701-555-0106", "wearer": ""},
+        {"first_name": "Bill", "last_name": "porter", "email": "wporter@example.com", "phone": "701-555-0106", "wearer": ""}
+      ]
+    },
+    {
+      "name": "Peggy is Margaret",
+      "people": [1, 1],
+      "unclear": [],
+      "lost": {"email": 0, "phone": 0, "either": 0, "name": 0},
+      "requests": [
+        {"first_name": "Margaret", "last_name": "Lund", "email": "mlund@example.net", "phone": "406-555-0107", "wearer": ""},
+        {"first_name": "Peggy", "last_name": "Lund", "email": "peggy.lund@example.net", "phone": "(406) 5550107", "wearer": "me"}
+      ]
+    },
+    {
+      "name": "typing mistake in the last name",
+      "people": [1, 1],
+      "unclear": [],
+      "lost": {"email": 0, "phone": 0, "either": 0, "name": 0},
+      "requests": [
+        {"first_name": "Doris", "last_name": "Andersen", "email": "doris.a@example.com", "phone": "802-555-0108", "wearer": ""},
+        {"first_name": "Doris", "last_name": "Andresen", "email": "doris.a@example.com", "phone": "802-555-0108", "wearer": ""}
+      ]
+    },
+    {
+      "name": "back with a new email and the same phone",
+      "people": [1, 1],
+      "unclear": [],
+      "lost": {"email": 0, "phone": 0, "either": 0, "name": 0},
+      "requests": [
+        {"first_name": "Gene", "last_name": "Whitaker", "email": "gene.w@example.com", "phone": "907-555-0109", "wearer": ""},
+        {"first_name": "Gene", "last_name": "Whitaker", "email": "gwhitaker@example.org", "phone": "19075550109", "wearer": ""}
+      ]
+    },
+    {
+      "name": "two strangers with one common name",
+      "people": [1, 2],
+      "unclear": [],
+      "lost": {"email": 0, "phone": 0, "either": 0, "name": 0},
+      "requests": [
+        {"first_name": "James", "last_name": "Miller", "email": "jmiller1@example.com", "phone": "302-555-0110", "wearer": ""},
+        {"first_name": "James", "last_name": "Miller", "email": "jim.miller@example.net", "phone": "603-555-0111", "wearer": ""}
+      ]
+    },
+    {
+      "name": "B. Hayes on an email that two people use",
+      "people": [1, 2, 1],
+      "unclear": [2],
+      "lost": {"email": 1, "phone": 0, "either": 1, "name": 0},
+      "requests": [
+        {"first_name": "Barbara", "last_name": "Hayes", "email": "hayes@example.com", "phone": "775-555-0112", "wearer": ""},
+        {"first_name": "Robert", "last_name": "Hayes", "email": "hayes@example.com", "phone": "775-555-0113", "wearer": ""},
+        {"first_name": "B.", "last_name": "Hayes", "email": "hayes@example.com", "phone": "775-555-0114", "wearer": ""}
+      ]
+    }
+  ]
+}
