@@ -150,7 +150,20 @@ def find(records, proof_rows=True):
             "people": people}
 
 
+def cell(column, value):
+    text = str(value)
+    if column == "months":
+        return month_names([int(m) for m in text.split()])
+    if column in ("month", "ended") and text:
+        return f"{calendar.month_name[int(text[5:])]} {text[:4]}"
+    if column == "last_run" and text:
+        year, month, day = map(int, text.split("-"))
+        return f"{calendar.month_name[month]} {day}, {year}"
+    return text.replace("_", " ")
+
+
 def shown(title, table, columns, limit=6):
-    rows = [[str(v).replace("_", " ") for v in row] for row in table[columns].head(limit).values.tolist()]
-    return {"title": title, "columns": [c.replace("_", " ") for c in columns], "rows": rows,
+    rows = [[cell(c, v) for c, v in zip(columns, row)] for row in table[columns].head(limit).values.tolist()]
+    names = [c.replace("sign_ins", "sign-ins").replace("_", " ") for c in columns]
+    return {"title": title, "columns": names, "rows": rows,
             "more": max(0, len(table) - limit)}

@@ -34,11 +34,17 @@ function records(list) {
     "</tbody></table></div>" + (t.more ? `<p class="small">and ${t.more} earlier rows</p>` : "")).join("");
 }
 
+const SURE = {
+  sure: "The records are clear",
+  "fairly sure": "The records are thin",
+  "not sure": "The records do not settle it",
+};
+
 function pieceBlock(p, extra) {
   return `<details><summary><b>${esc(p.work)}</b>, ${esc(p.department)}, ${esc(p.when)}` +
     `<br><span class="small">${esc(extra || p.evidence)}</span></summary><div class="inner">` +
     (extra ? `<p>${esc(p.evidence)}</p>` : "") +
-    `<p>How sure: ${esc(p.sure)}. To confirm: ${esc(p.ask || p.confirm)}.</p>${records(p.records)}</div></details>`;
+    `<p>${SURE[p.sure]}. To be confirmed by: ${esc(p.ask || p.confirm)}.</p>${records(p.records)}</div></details>`;
 }
 
 function render(d) {
@@ -68,7 +74,7 @@ function render(d) {
     ${after}
 
     <h2 id="work">Work that would lose its place</h2>
-    <p class="small">${d.found_total} pieces of work were found in ${d.programs_total} programs. Open a piece to see the records that show it.</p>
+    <p class="small">${d.found_total} pieces of work were found in ${d.programs_total} programs.<span class="no-print"> Open a piece to see the records that show it.</span></p>
     <div id="losing">${losing}</div>
 
     <h2 id="steps" class="second-sheet">Steps</h2>
@@ -180,5 +186,5 @@ $("tour-next").onclick = () => {
     showTour(2);
   }
 };
-$("reset").onclick = reset;
+$("start-over").onclick = reset;
 start();

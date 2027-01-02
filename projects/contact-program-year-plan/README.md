@@ -1,6 +1,6 @@
 # Two contact programs, one plan for next year
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://contact-program-year-plan-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://contact-program-year-plan.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -10,7 +10,7 @@
 A college pays for two programs that both keep contacts. Which one stays, and what does next year
 then cost? The page answers with one plan: the money, the work that has to move, and who decides.
 
-**Live demo: [contact-program-year-plan-demo.tanglement.dev](https://contact-program-year-plan-demo.tanglement.dev)**
+**Live demo: [contact-program-year-plan.demo.tanglement.ai](https://contact-program-year-plan.demo.tanglement.ai)**
 
 The college, its programs, people and prices are made up.
 
@@ -46,7 +46,7 @@ The college, its programs, people and prices are made up.
 
 ## Who runs it this way
 
-Read on January 1, 2027, before the build. The build could not open them again.
+Read on January 1, 2027.
 
 - A university reviews all its programs by business value and technical fit: [University College Dublin](https://www.ucd.ie/itservices/ea/applicationportfoliomanagement/).
 - A university found that custom software development was spread over more than 30 departments, and a new catalog is meant to stop the same thing being bought twice: [University of Oregon](https://news.uoregon.edu/content/effort-consolidate-campus-software-set-begin-fall).
