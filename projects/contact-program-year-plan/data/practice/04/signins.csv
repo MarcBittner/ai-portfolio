@@ -1,0 +1,779 @@
+month,program,department,account,part_used,sign_ins
+2025-01,Accounts program,Finance,fin-01,Month-end close,3
+2025-01,Accounts program,Finance,fin-02,Month-end close,2
+2025-01,Accounts program,Finance,fin-02,Student fee bills,3
+2025-01,Accounts program,Finance,fin-02,Supplier payments,3
+2025-01,Accounts program,Finance,fin-03,Student fee bills,2
+2025-01,Accounts program,Finance,fin-03,Supplier payments,2
+2025-01,Admissions contacts program,,svc-nightly,,31
+2025-01,Admissions contacts program,Admissions,adm-01,Applicant records,1
+2025-01,Admissions contacts program,Admissions,adm-02,Applicant records,1
+2025-01,Admissions contacts program,Admissions,adm-02,Enquiry answers,1
+2025-01,Admissions contacts program,Admissions,adm-03,Applicant records,1
+2025-01,Admissions contacts program,Communications,mkt-01,Newsletter sending,3
+2025-01,Admissions contacts program,Communications,mkt-02,Newsletter sending,3
+2025-01,Admissions contacts program,Evening courses,eve-01,Evening course sign-ups,2
+2025-01,Admissions contacts program,Evening courses,eve-02,Evening course sign-ups,2
+2025-01,Bulk mail program,Communications,mkt-02,College news mailing,3
+2025-01,Bulk mail program,Communications,mkt-03,College news mailing,2
+2025-01,Card payment program,Finance,fin-02,Fee card payments,3
+2025-01,Card payment program,Finance,fin-03,Fee card payments,2
+2025-01,Fundraising contacts program,,svc-nightly,,31
+2025-01,Fundraising contacts program,Fundraising,fund-02,Gift records,1
+2025-01,Fundraising contacts program,Fundraising,fund-02,Grant deadlines,3
+2025-01,Fundraising contacts program,Fundraising,fund-02,Phone appeal list,2
+2025-01,Fundraising contacts program,Fundraising,fund-03,Gift receipts,3
+2025-01,Fundraising contacts program,Fundraising,fund-03,Gift records,1
+2025-01,Fundraising contacts program,Fundraising,fund-04,Gift receipts,3
+2025-01,Online classroom program,Evening courses,eve-01,Course pages,3
+2025-01,Online classroom program,Evening courses,eve-02,Course pages,2
+2025-01,Online classroom program,Registrar,reg-02,Course reading lists,3
+2025-01,Online classroom program,Registrar,reg-03,Course reading lists,2
+2025-01,Staff files program,Finance,fin-03,Shared department files,3
+2025-01,Staff files program,Finance,fin-04,Shared department files,2
+2025-01,Student records program,Registrar,reg-02,Term registration,3
+2025-01,Student records program,Registrar,reg-03,Term registration,2
+2025-01,Student records program,Registrar,reg-03,Transcripts,3
+2025-01,Student records program,Registrar,reg-04,Transcripts,2
+2025-02,Accounts program,Finance,fin-01,Month-end close,3
+2025-02,Accounts program,Finance,fin-02,Month-end close,2
+2025-02,Accounts program,Finance,fin-02,Supplier payments,3
+2025-02,Accounts program,Finance,fin-03,Supplier payments,2
+2025-02,Admissions contacts program,,svc-nightly,,28
+2025-02,Admissions contacts program,Admissions,adm-01,Applicant records,1
+2025-02,Admissions contacts program,Admissions,adm-02,Applicant records,1
+2025-02,Admissions contacts program,Admissions,adm-02,College visit sign-up,2
+2025-02,Admissions contacts program,Admissions,adm-02,Enquiry answers,1
+2025-02,Admissions contacts program,Admissions,adm-03,Applicant records,1
+2025-02,Admissions contacts program,Admissions,adm-03,College visit sign-up,2
+2025-02,Admissions contacts program,Communications,mkt-01,Newsletter sending,3
+2025-02,Admissions contacts program,Communications,mkt-02,Newsletter sending,3
+2025-02,Bulk mail program,Communications,mkt-02,College news mailing,3
+2025-02,Bulk mail program,Communications,mkt-03,College news mailing,2
+2025-02,Card payment program,Finance,fin-02,Fee card payments,3
+2025-02,Card payment program,Finance,fin-03,Fee card payments,2
+2025-02,Fundraising contacts program,,svc-nightly,,28
+2025-02,Fundraising contacts program,Fundraising,fund-02,Gift records,1
+2025-02,Fundraising contacts program,Fundraising,fund-02,Grant deadlines,3
+2025-02,Fundraising contacts program,Fundraising,fund-03,Donor mailing lists,2
+2025-02,Fundraising contacts program,Fundraising,fund-03,Gift records,1
+2025-02,Fundraising contacts program,Fundraising,fund-04,Donor mailing lists,1
+2025-02,Online classroom program,Evening courses,eve-01,Course pages,3
+2025-02,Online classroom program,Evening courses,eve-02,Course pages,2
+2025-02,Staff files program,Finance,fin-02,Board papers,3
+2025-02,Staff files program,Finance,fin-03,Board papers,2
+2025-02,Staff files program,Finance,fin-03,Shared department files,3
+2025-02,Staff files program,Finance,fin-04,Shared department files,2
+2025-02,Student records program,Registrar,reg-03,Transcripts,3
+2025-02,Student records program,Registrar,reg-04,Transcripts,2
+2025-03,Accounts program,Finance,fin-01,Month-end close,3
+2025-03,Accounts program,Finance,fin-02,Month-end close,2
+2025-03,Accounts program,Finance,fin-02,Supplier payments,3
+2025-03,Accounts program,Finance,fin-03,Supplier payments,2
+2025-03,Admissions contacts program,,svc-nightly,,31
+2025-03,Admissions contacts program,Admissions,adm-01,Applicant records,1
+2025-03,Admissions contacts program,Admissions,adm-02,Applicant records,1
+2025-03,Admissions contacts program,Admissions,adm-02,College visit sign-up,2
+2025-03,Admissions contacts program,Admissions,adm-02,Enquiry answers,1
+2025-03,Admissions contacts program,Admissions,adm-03,Applicant records,1
+2025-03,Admissions contacts program,Admissions,adm-03,College visit sign-up,2
+2025-03,Admissions contacts program,Communications,mkt-01,Newsletter sending,3
+2025-03,Admissions contacts program,Communications,mkt-02,Newsletter sending,3
+2025-03,Bulk mail program,Communications,mkt-02,College news mailing,3
+2025-03,Bulk mail program,Communications,mkt-03,College news mailing,2
+2025-03,Card payment program,Finance,fin-02,Fee card payments,3
+2025-03,Card payment program,Finance,fin-03,Fee card payments,2
+2025-03,Event ticketing program,Events,evt-01,Public lecture seats,3
+2025-03,Event ticketing program,Events,evt-02,Public lecture seats,2
+2025-03,Fundraising contacts program,,svc-nightly,,31
+2025-03,Fundraising contacts program,Fundraising,fund-02,Gift records,1
+2025-03,Fundraising contacts program,Fundraising,fund-02,Grant deadlines,3
+2025-03,Fundraising contacts program,Fundraising,fund-02,Pledge reminders,3
+2025-03,Fundraising contacts program,Fundraising,fund-03,Gift records,1
+2025-03,Fundraising contacts program,Fundraising,fund-03,Pledge reminders,2
+2025-03,Online classroom program,Evening courses,eve-01,Course pages,3
+2025-03,Online classroom program,Evening courses,eve-02,Course pages,2
+2025-03,Staff files program,Finance,fin-03,Shared department files,3
+2025-03,Staff files program,Finance,fin-04,Shared department files,2
+2025-03,Student records program,Registrar,reg-03,Transcripts,3
+2025-03,Student records program,Registrar,reg-04,Transcripts,2
+2025-04,Accounts program,Finance,fin-01,Month-end close,3
+2025-04,Accounts program,Finance,fin-02,Month-end close,2
+2025-04,Accounts program,Finance,fin-02,Supplier payments,3
+2025-04,Accounts program,Finance,fin-03,Supplier payments,2
+2025-04,Admissions contacts program,,svc-nightly,,30
+2025-04,Admissions contacts program,Admissions,adm-01,Applicant records,1
+2025-04,Admissions contacts program,Admissions,adm-02,Applicant records,1
+2025-04,Admissions contacts program,Admissions,adm-02,College visit sign-up,2
+2025-04,Admissions contacts program,Admissions,adm-02,Enquiry answers,1
+2025-04,Admissions contacts program,Admissions,adm-03,Applicant records,1
+2025-04,Admissions contacts program,Admissions,adm-03,College visit sign-up,2
+2025-04,Admissions contacts program,Communications,mkt-01,Newsletter sending,3
+2025-04,Admissions contacts program,Communications,mkt-02,Newsletter sending,3
+2025-04,Bulk mail program,Communications,mkt-02,College news mailing,3
+2025-04,Bulk mail program,Communications,mkt-03,College news mailing,2
+2025-04,Card payment program,Finance,fin-02,Fee card payments,3
+2025-04,Card payment program,Finance,fin-03,Fee card payments,2
+2025-04,Fundraising contacts program,,svc-nightly,,30
+2025-04,Fundraising contacts program,Fundraising,fund-02,Gift records,1
+2025-04,Fundraising contacts program,Fundraising,fund-02,Grant deadlines,3
+2025-04,Fundraising contacts program,Fundraising,fund-03,Donor mailing lists,2
+2025-04,Fundraising contacts program,Fundraising,fund-03,Gift records,1
+2025-04,Fundraising contacts program,Fundraising,fund-03,Named bench list,3
+2025-04,Fundraising contacts program,Fundraising,fund-04,Donor mailing lists,1
+2025-04,Fundraising contacts program,Fundraising,fund-04,Named bench list,3
+2025-04,Online classroom program,Evening courses,eve-01,Course pages,3
+2025-04,Online classroom program,Evening courses,eve-02,Course pages,2
+2025-04,Staff files program,Finance,fin-03,Shared department files,3
+2025-04,Staff files program,Finance,fin-04,Shared department files,2
+2025-04,Student records program,Registrar,reg-03,Transcripts,3
+2025-04,Student records program,Registrar,reg-04,Transcripts,2
+2025-05,Accounts program,Finance,fin-01,Month-end close,3
+2025-05,Accounts program,Finance,fin-02,Month-end close,2
+2025-05,Accounts program,Finance,fin-02,Supplier payments,3
+2025-05,Accounts program,Finance,fin-03,Supplier payments,2
+2025-05,Admissions contacts program,,svc-nightly,,31
+2025-05,Admissions contacts program,Admissions,adm-01,Applicant records,1
+2025-05,Admissions contacts program,Admissions,adm-02,Applicant records,1
+2025-05,Admissions contacts program,Admissions,adm-02,Enquiry answers,1
+2025-05,Admissions contacts program,Admissions,adm-03,Applicant records,1
+2025-05,Admissions contacts program,Communications,mkt-01,Newsletter sending,3
+2025-05,Admissions contacts program,Communications,mkt-02,Newsletter sending,3
+2025-05,Admissions contacts program,Events,evt-01,Summer music week registration,1
+2025-05,Bulk mail program,Communications,mkt-02,College news mailing,3
+2025-05,Bulk mail program,Communications,mkt-03,College news mailing,2
+2025-05,Card payment program,Finance,fin-02,Fee card payments,3
+2025-05,Card payment program,Finance,fin-03,Fee card payments,2
+2025-05,Forms and survey program,Admissions,adm-02,Applicant survey,3
+2025-05,Forms and survey program,Admissions,adm-03,Applicant survey,2
+2025-05,Forms and survey program,Evening courses,eve-02,Course feedback,3
+2025-05,Forms and survey program,Evening courses,eve-03,Course feedback,2
+2025-05,Fundraising contacts program,,svc-nightly,,31
+2025-05,Fundraising contacts program,Fundraising,fund-02,Gift records,1
+2025-05,Fundraising contacts program,Fundraising,fund-02,Grant deadlines,3
+2025-05,Fundraising contacts program,Fundraising,fund-03,Gift records,1
+2025-05,Online classroom program,Evening courses,eve-01,Course pages,3
+2025-05,Online classroom program,Evening courses,eve-02,Course pages,2
+2025-05,Staff files program,Finance,fin-02,Board papers,3
+2025-05,Staff files program,Finance,fin-03,Board papers,2
+2025-05,Staff files program,Finance,fin-03,Shared department files,3
+2025-05,Staff files program,Finance,fin-04,Shared department files,2
+2025-05,Student records program,Registrar,reg-01,Grade entry,3
+2025-05,Student records program,Registrar,reg-02,Grade entry,2
+2025-05,Student records program,Registrar,reg-03,Transcripts,3
+2025-05,Student records program,Registrar,reg-04,Transcripts,2
+2025-06,Accounts program,Finance,fin-01,Month-end close,3
+2025-06,Accounts program,Finance,fin-02,Month-end close,2
+2025-06,Accounts program,Finance,fin-02,Supplier payments,3
+2025-06,Accounts program,Finance,fin-03,Supplier payments,2
+2025-06,Admissions contacts program,,svc-nightly,,30
+2025-06,Admissions contacts program,Admissions,adm-01,Applicant records,1
+2025-06,Admissions contacts program,Admissions,adm-02,Applicant records,1
+2025-06,Admissions contacts program,Admissions,adm-02,Enquiry answers,1
+2025-06,Admissions contacts program,Admissions,adm-03,Applicant records,1
+2025-06,Admissions contacts program,Communications,mkt-01,Newsletter sending,3
+2025-06,Admissions contacts program,Communications,mkt-02,Newsletter sending,3
+2025-06,Admissions contacts program,Events,evt-01,Summer music week registration,1
+2025-06,Bulk mail program,Communications,mkt-02,College news mailing,3
+2025-06,Bulk mail program,Communications,mkt-03,College news mailing,2
+2025-06,Card payment program,Events,evt-03,Ticket card payments,3
+2025-06,Card payment program,Events,evt-04,Ticket card payments,2
+2025-06,Card payment program,Finance,fin-02,Fee card payments,3
+2025-06,Card payment program,Finance,fin-03,Fee card payments,2
+2025-06,Event ticketing program,Events,evt-01,Concert tickets,3
+2025-06,Event ticketing program,Events,evt-02,Concert tickets,2
+2025-06,Fundraising contacts program,,svc-nightly,,30
+2025-06,Fundraising contacts program,Fundraising,fund-02,Gift records,1
+2025-06,Fundraising contacts program,Fundraising,fund-02,Grant deadlines,3
+2025-06,Fundraising contacts program,Fundraising,fund-03,Donor mailing lists,2
+2025-06,Fundraising contacts program,Fundraising,fund-03,Gift records,1
+2025-06,Fundraising contacts program,Fundraising,fund-04,Donor mailing lists,1
+2025-06,Online classroom program,Evening courses,eve-01,Course pages,3
+2025-06,Online classroom program,Evening courses,eve-02,Course pages,2
+2025-06,Staff files program,Finance,fin-03,Shared department files,3
+2025-06,Staff files program,Finance,fin-04,Shared department files,2
+2025-06,Student records program,Registrar,reg-03,Transcripts,3
+2025-06,Student records program,Registrar,reg-04,Transcripts,2
+2025-07,Accounts program,Finance,fin-01,Month-end close,3
+2025-07,Accounts program,Finance,fin-02,Month-end close,2
+2025-07,Accounts program,Finance,fin-02,Supplier payments,3
+2025-07,Accounts program,Finance,fin-03,Supplier payments,2
+2025-07,Accounts program,Finance,fin-03,Year-end books,3
+2025-07,Accounts program,Finance,fin-04,Year-end books,2
+2025-07,Admissions contacts program,,svc-nightly,,31
+2025-07,Admissions contacts program,Admissions,adm-01,Applicant records,1
+2025-07,Admissions contacts program,Admissions,adm-02,Applicant records,1
+2025-07,Admissions contacts program,Admissions,adm-02,Enquiry answers,1
+2025-07,Admissions contacts program,Admissions,adm-03,Applicant records,1
+2025-07,Admissions contacts program,Communications,mkt-01,Newsletter sending,3
+2025-07,Admissions contacts program,Communications,mkt-02,Newsletter sending,3
+2025-07,Bulk mail program,Communications,mkt-02,College news mailing,3
+2025-07,Bulk mail program,Communications,mkt-03,College news mailing,2
+2025-07,Card payment program,Finance,fin-02,Fee card payments,3
+2025-07,Card payment program,Finance,fin-03,Fee card payments,2
+2025-07,Forms and survey program,Events,evt-02,Music week feedback,3
+2025-07,Forms and survey program,Events,evt-03,Music week feedback,2
+2025-07,Fundraising contacts program,,svc-nightly,,31
+2025-07,Fundraising contacts program,Fundraising,fund-02,Gift records,1
+2025-07,Fundraising contacts program,Fundraising,fund-02,Grant deadlines,3
+2025-07,Fundraising contacts program,Fundraising,fund-03,Gift records,1
+2025-07,Online classroom program,Evening courses,eve-01,Course pages,3
+2025-07,Online classroom program,Evening courses,eve-02,Course pages,2
+2025-07,Staff files program,Finance,fin-03,Shared department files,3
+2025-07,Staff files program,Finance,fin-04,Shared department files,2
+2025-07,Student records program,Registrar,reg-03,Transcripts,3
+2025-07,Student records program,Registrar,reg-04,Transcripts,2
+2025-08,Accounts program,Finance,fin-01,Month-end close,3
+2025-08,Accounts program,Finance,fin-02,Month-end close,2
+2025-08,Accounts program,Finance,fin-02,Student fee bills,3
+2025-08,Accounts program,Finance,fin-02,Supplier payments,3
+2025-08,Accounts program,Finance,fin-03,Student fee bills,2
+2025-08,Accounts program,Finance,fin-03,Supplier payments,2
+2025-08,Admissions contacts program,,svc-nightly,,31
+2025-08,Admissions contacts program,Admissions,adm-01,Applicant records,1
+2025-08,Admissions contacts program,Admissions,adm-02,Applicant records,1
+2025-08,Admissions contacts program,Admissions,adm-02,Enquiry answers,1
+2025-08,Admissions contacts program,Admissions,adm-03,Applicant records,1
+2025-08,Admissions contacts program,Communications,mkt-01,Newsletter sending,3
+2025-08,Admissions contacts program,Communications,mkt-02,Newsletter sending,3
+2025-08,Admissions contacts program,Evening courses,eve-01,Evening course sign-ups,2
+2025-08,Admissions contacts program,Evening courses,eve-02,Evening course sign-ups,2
+2025-08,Bulk mail program,Communications,mkt-02,College news mailing,3
+2025-08,Bulk mail program,Communications,mkt-03,College news mailing,2
+2025-08,Card payment program,Finance,fin-02,Fee card payments,3
+2025-08,Card payment program,Finance,fin-03,Fee card payments,2
+2025-08,Fundraising contacts program,,svc-nightly,,31
+2025-08,Fundraising contacts program,Fundraising,fund-02,Gift records,1
+2025-08,Fundraising contacts program,Fundraising,fund-02,Grant deadlines,3
+2025-08,Fundraising contacts program,Fundraising,fund-03,Gift records,1
+2025-08,Online classroom program,Evening courses,eve-01,Course pages,3
+2025-08,Online classroom program,Evening courses,eve-02,Course pages,2
+2025-08,Online classroom program,Registrar,reg-02,Course reading lists,3
+2025-08,Online classroom program,Registrar,reg-03,Course reading lists,2
+2025-08,Staff files program,Finance,fin-03,Shared department files,3
+2025-08,Staff files program,Finance,fin-04,Shared department files,2
+2025-08,Student records program,Registrar,reg-02,Term registration,3
+2025-08,Student records program,Registrar,reg-03,Term registration,2
+2025-08,Student records program,Registrar,reg-03,Transcripts,3
+2025-08,Student records program,Registrar,reg-04,Transcripts,2
+2025-09,Accounts program,Finance,fin-01,Month-end close,3
+2025-09,Accounts program,Finance,fin-02,Month-end close,2
+2025-09,Accounts program,Finance,fin-02,Supplier payments,3
+2025-09,Accounts program,Finance,fin-03,Supplier payments,2
+2025-09,Admissions contacts program,,svc-nightly,,30
+2025-09,Admissions contacts program,Admissions,adm-01,Applicant records,1
+2025-09,Admissions contacts program,Admissions,adm-02,Applicant records,1
+2025-09,Admissions contacts program,Admissions,adm-02,Enquiry answers,1
+2025-09,Admissions contacts program,Admissions,adm-03,Applicant records,1
+2025-09,Admissions contacts program,Communications,mkt-01,Newsletter sending,3
+2025-09,Admissions contacts program,Communications,mkt-02,Newsletter sending,3
+2025-09,Bulk mail program,Communications,mkt-02,College news mailing,3
+2025-09,Bulk mail program,Communications,mkt-03,College news mailing,2
+2025-09,Card payment program,Finance,fin-02,Fee card payments,3
+2025-09,Card payment program,Finance,fin-03,Fee card payments,2
+2025-09,Fundraising contacts program,,svc-nightly,,30
+2025-09,Fundraising contacts program,Fundraising,fund-01,Alumni vote,8
+2025-09,Fundraising contacts program,Fundraising,fund-02,Alumni vote,7
+2025-09,Fundraising contacts program,Fundraising,fund-02,Gift records,1
+2025-09,Fundraising contacts program,Fundraising,fund-02,Grant deadlines,3
+2025-09,Fundraising contacts program,Fundraising,fund-02,Pledge reminders,3
+2025-09,Fundraising contacts program,Fundraising,fund-03,Donor mailing lists,2
+2025-09,Fundraising contacts program,Fundraising,fund-03,Gift records,1
+2025-09,Fundraising contacts program,Fundraising,fund-03,Pledge reminders,2
+2025-09,Fundraising contacts program,Fundraising,fund-04,Donor mailing lists,1
+2025-09,Online classroom program,Evening courses,eve-01,Course pages,3
+2025-09,Online classroom program,Evening courses,eve-02,Course pages,2
+2025-09,Staff files program,Finance,fin-02,Board papers,3
+2025-09,Staff files program,Finance,fin-03,Board papers,2
+2025-09,Staff files program,Finance,fin-03,Shared department files,3
+2025-09,Staff files program,Finance,fin-04,Shared department files,2
+2025-09,Student records program,Registrar,reg-03,Transcripts,3
+2025-09,Student records program,Registrar,reg-04,Transcripts,2
+2025-10,Accounts program,Finance,fin-01,Month-end close,3
+2025-10,Accounts program,Finance,fin-02,Month-end close,2
+2025-10,Accounts program,Finance,fin-02,Supplier payments,3
+2025-10,Accounts program,Finance,fin-03,Supplier payments,2
+2025-10,Admissions contacts program,,svc-nightly,,31
+2025-10,Admissions contacts program,Admissions,adm-01,Applicant records,1
+2025-10,Admissions contacts program,Admissions,adm-02,Applicant records,1
+2025-10,Admissions contacts program,Admissions,adm-02,College visit sign-up,2
+2025-10,Admissions contacts program,Admissions,adm-02,Enquiry answers,1
+2025-10,Admissions contacts program,Admissions,adm-03,Applicant records,1
+2025-10,Admissions contacts program,Admissions,adm-03,College visit sign-up,2
+2025-10,Admissions contacts program,Communications,mkt-01,Newsletter sending,3
+2025-10,Admissions contacts program,Communications,mkt-02,Newsletter sending,3
+2025-10,Admissions contacts program,Communications,mkt-02,Open evening invitations,4
+2025-10,Admissions contacts program,Communications,mkt-03,Open evening invitations,3
+2025-10,Bulk mail program,Communications,mkt-02,College news mailing,3
+2025-10,Bulk mail program,Communications,mkt-03,College news mailing,2
+2025-10,Card payment program,Finance,fin-02,Fee card payments,3
+2025-10,Card payment program,Finance,fin-03,Fee card payments,2
+2025-10,Event ticketing program,Events,evt-01,Public lecture seats,3
+2025-10,Event ticketing program,Events,evt-02,Public lecture seats,2
+2025-10,Fundraising contacts program,,svc-nightly,,31
+2025-10,Fundraising contacts program,Events,evt-01,Alumni weekend sign-up,4
+2025-10,Fundraising contacts program,Events,evt-02,Alumni weekend sign-up,4
+2025-10,Fundraising contacts program,Fundraising,fund-02,Gift records,1
+2025-10,Fundraising contacts program,Fundraising,fund-02,Grant deadlines,3
+2025-10,Fundraising contacts program,Fundraising,fund-03,Gift records,1
+2025-10,Online classroom program,Evening courses,eve-01,Course pages,3
+2025-10,Online classroom program,Evening courses,eve-02,Course pages,2
+2025-10,Staff files program,Finance,fin-03,Shared department files,3
+2025-10,Staff files program,Finance,fin-04,Shared department files,2
+2025-10,Student records program,Registrar,reg-03,Transcripts,3
+2025-10,Student records program,Registrar,reg-04,Transcripts,2
+2025-11,Accounts program,Finance,fin-01,Month-end close,3
+2025-11,Accounts program,Finance,fin-02,Month-end close,2
+2025-11,Accounts program,Finance,fin-02,Supplier payments,3
+2025-11,Accounts program,Finance,fin-03,Supplier payments,2
+2025-11,Admissions contacts program,,svc-nightly,,30
+2025-11,Admissions contacts program,Admissions,adm-01,Applicant records,1
+2025-11,Admissions contacts program,Admissions,adm-02,Applicant records,1
+2025-11,Admissions contacts program,Admissions,adm-02,College visit sign-up,2
+2025-11,Admissions contacts program,Admissions,adm-02,Enquiry answers,1
+2025-11,Admissions contacts program,Admissions,adm-03,Applicant records,1
+2025-11,Admissions contacts program,Admissions,adm-03,College visit sign-up,2
+2025-11,Admissions contacts program,Communications,mkt-01,Newsletter sending,3
+2025-11,Admissions contacts program,Communications,mkt-02,Newsletter sending,3
+2025-11,Bulk mail program,Communications,mkt-02,College news mailing,3
+2025-11,Bulk mail program,Communications,mkt-03,College news mailing,2
+2025-11,Card payment program,Finance,fin-02,Fee card payments,3
+2025-11,Card payment program,Finance,fin-03,Fee card payments,2
+2025-11,Fundraising contacts program,,svc-nightly,,30
+2025-11,Fundraising contacts program,Fundraising,fund-02,Gift records,1
+2025-11,Fundraising contacts program,Fundraising,fund-02,Grant deadlines,3
+2025-11,Fundraising contacts program,Fundraising,fund-03,Donor mailing lists,2
+2025-11,Fundraising contacts program,Fundraising,fund-03,Gift records,1
+2025-11,Fundraising contacts program,Fundraising,fund-04,Donor mailing lists,1
+2025-11,Online classroom program,Evening courses,eve-01,Course pages,3
+2025-11,Online classroom program,Evening courses,eve-02,Course pages,2
+2025-11,Staff files program,Finance,fin-02,Board papers,3
+2025-11,Staff files program,Finance,fin-03,Board papers,2
+2025-11,Staff files program,Finance,fin-03,Shared department files,3
+2025-11,Staff files program,Finance,fin-04,Shared department files,2
+2025-11,Student records program,Registrar,reg-03,Transcripts,3
+2025-11,Student records program,Registrar,reg-04,Transcripts,2
+2025-12,Accounts program,Finance,fin-01,Month-end close,3
+2025-12,Accounts program,Finance,fin-02,Month-end close,2
+2025-12,Accounts program,Finance,fin-02,Supplier payments,3
+2025-12,Accounts program,Finance,fin-03,Supplier payments,2
+2025-12,Admissions contacts program,,svc-nightly,,31
+2025-12,Admissions contacts program,Admissions,adm-01,Applicant records,1
+2025-12,Admissions contacts program,Admissions,adm-02,Applicant records,1
+2025-12,Admissions contacts program,Admissions,adm-02,Enquiry answers,1
+2025-12,Admissions contacts program,Admissions,adm-03,Applicant records,1
+2025-12,Admissions contacts program,Communications,mkt-01,Newsletter sending,3
+2025-12,Admissions contacts program,Communications,mkt-02,Newsletter sending,3
+2025-12,Bulk mail program,Communications,mkt-02,College news mailing,3
+2025-12,Bulk mail program,Communications,mkt-03,College news mailing,2
+2025-12,Card payment program,Events,evt-03,Ticket card payments,3
+2025-12,Card payment program,Events,evt-04,Ticket card payments,2
+2025-12,Card payment program,Finance,fin-02,Fee card payments,3
+2025-12,Card payment program,Finance,fin-03,Fee card payments,2
+2025-12,Event ticketing program,Events,evt-01,Concert tickets,3
+2025-12,Event ticketing program,Events,evt-02,Concert tickets,2
+2025-12,Forms and survey program,Evening courses,eve-02,Course feedback,3
+2025-12,Forms and survey program,Evening courses,eve-03,Course feedback,2
+2025-12,Fundraising contacts program,,svc-nightly,,31
+2025-12,Fundraising contacts program,Fundraising,fund-02,Gift records,1
+2025-12,Fundraising contacts program,Fundraising,fund-02,Grant deadlines,3
+2025-12,Fundraising contacts program,Fundraising,fund-03,Gift records,1
+2025-12,Online classroom program,Evening courses,eve-01,Course pages,3
+2025-12,Online classroom program,Evening courses,eve-02,Course pages,2
+2025-12,Staff files program,Finance,fin-03,Shared department files,3
+2025-12,Staff files program,Finance,fin-04,Shared department files,2
+2025-12,Student records program,Registrar,reg-01,Grade entry,3
+2025-12,Student records program,Registrar,reg-02,Grade entry,2
+2025-12,Student records program,Registrar,reg-03,Transcripts,3
+2025-12,Student records program,Registrar,reg-04,Transcripts,2
+2026-01,Accounts program,Finance,fin-01,Month-end close,3
+2026-01,Accounts program,Finance,fin-02,Month-end close,2
+2026-01,Accounts program,Finance,fin-02,Student fee bills,3
+2026-01,Accounts program,Finance,fin-02,Supplier payments,3
+2026-01,Accounts program,Finance,fin-03,Student fee bills,2
+2026-01,Accounts program,Finance,fin-03,Supplier payments,2
+2026-01,Admissions contacts program,,svc-nightly,,31
+2026-01,Admissions contacts program,Admissions,adm-01,Applicant records,1
+2026-01,Admissions contacts program,Admissions,adm-02,Applicant records,1
+2026-01,Admissions contacts program,Admissions,adm-02,Enquiry answers,1
+2026-01,Admissions contacts program,Admissions,adm-03,Applicant records,1
+2026-01,Admissions contacts program,Evening courses,eve-01,Evening course sign-ups,2
+2026-01,Admissions contacts program,Evening courses,eve-02,Evening course sign-ups,2
+2026-01,Admissions contacts program,Marketing,mkt-01,Newsletter sending,3
+2026-01,Admissions contacts program,Marketing,mkt-02,Newsletter sending,3
+2026-01,Bulk mail program,Marketing,mkt-02,College news mailing,3
+2026-01,Bulk mail program,Marketing,mkt-03,College news mailing,2
+2026-01,Card payment program,Finance,fin-02,Fee card payments,3
+2026-01,Card payment program,Finance,fin-03,Fee card payments,2
+2026-01,Fundraising contacts program,,svc-nightly,,31
+2026-01,Fundraising contacts program,Fundraising,fund-02,Gift records,1
+2026-01,Fundraising contacts program,Fundraising,fund-02,Grant deadlines,3
+2026-01,Fundraising contacts program,Fundraising,fund-03,Gift receipts,3
+2026-01,Fundraising contacts program,Fundraising,fund-03,Gift records,1
+2026-01,Fundraising contacts program,Fundraising,fund-04,Gift receipts,3
+2026-01,Online classroom program,Evening courses,eve-01,Course pages,3
+2026-01,Online classroom program,Evening courses,eve-02,Course pages,2
+2026-01,Online classroom program,Registrar,reg-02,Course reading lists,3
+2026-01,Online classroom program,Registrar,reg-03,Course reading lists,2
+2026-01,Staff files program,Finance,fin-03,Shared department files,3
+2026-01,Staff files program,Finance,fin-04,Shared department files,2
+2026-01,Student records program,Registrar,reg-02,Term registration,3
+2026-01,Student records program,Registrar,reg-03,Term registration,2
+2026-01,Student records program,Registrar,reg-03,Transcripts,3
+2026-01,Student records program,Registrar,reg-04,Transcripts,2
+2026-02,Accounts program,Finance,fin-01,Month-end close,3
+2026-02,Accounts program,Finance,fin-02,Month-end close,2
+2026-02,Accounts program,Finance,fin-02,Supplier payments,3
+2026-02,Accounts program,Finance,fin-03,Supplier payments,2
+2026-02,Admissions contacts program,,svc-nightly,,28
+2026-02,Admissions contacts program,Admissions,adm-01,Applicant records,1
+2026-02,Admissions contacts program,Admissions,adm-02,Applicant records,1
+2026-02,Admissions contacts program,Admissions,adm-02,College visit sign-up,2
+2026-02,Admissions contacts program,Admissions,adm-02,Enquiry answers,1
+2026-02,Admissions contacts program,Admissions,adm-03,Applicant records,1
+2026-02,Admissions contacts program,Admissions,adm-03,College visit sign-up,2
+2026-02,Admissions contacts program,Admissions,evt-02,Applicant records,3
+2026-02,Admissions contacts program,Marketing,mkt-01,Newsletter sending,3
+2026-02,Admissions contacts program,Marketing,mkt-02,Newsletter sending,3
+2026-02,Bulk mail program,Marketing,mkt-02,College news mailing,3
+2026-02,Bulk mail program,Marketing,mkt-03,College news mailing,2
+2026-02,Card payment program,Finance,fin-02,Fee card payments,3
+2026-02,Card payment program,Finance,fin-03,Fee card payments,2
+2026-02,Fundraising contacts program,,svc-nightly,,28
+2026-02,Fundraising contacts program,Fundraising,fund-02,Gift records,1
+2026-02,Fundraising contacts program,Fundraising,fund-02,Grant deadlines,3
+2026-02,Fundraising contacts program,Fundraising,fund-03,Donor mailing lists,2
+2026-02,Fundraising contacts program,Fundraising,fund-03,Gift records,1
+2026-02,Fundraising contacts program,Fundraising,fund-04,Donor mailing lists,1
+2026-02,Online classroom program,Evening courses,eve-01,Course pages,3
+2026-02,Online classroom program,Evening courses,eve-02,Course pages,2
+2026-02,Staff files program,Finance,fin-02,Board papers,3
+2026-02,Staff files program,Finance,fin-03,Board papers,2
+2026-02,Staff files program,Finance,fin-03,Shared department files,3
+2026-02,Staff files program,Finance,fin-04,Shared department files,2
+2026-02,Student records program,Registrar,reg-03,Transcripts,3
+2026-02,Student records program,Registrar,reg-04,Transcripts,2
+2026-03,Accounts program,Finance,fin-01,Month-end close,3
+2026-03,Accounts program,Finance,fin-02,Month-end close,2
+2026-03,Accounts program,Finance,fin-02,Supplier payments,3
+2026-03,Accounts program,Finance,fin-03,Supplier payments,2
+2026-03,Admissions contacts program,,svc-nightly,,31
+2026-03,Admissions contacts program,Admissions,adm-01,Applicant records,1
+2026-03,Admissions contacts program,Admissions,adm-02,Applicant records,1
+2026-03,Admissions contacts program,Admissions,adm-02,College visit sign-up,2
+2026-03,Admissions contacts program,Admissions,adm-02,Enquiry answers,1
+2026-03,Admissions contacts program,Admissions,adm-03,Applicant records,1
+2026-03,Admissions contacts program,Admissions,adm-03,College visit sign-up,2
+2026-03,Admissions contacts program,Admissions,evt-02,Applicant records,3
+2026-03,Admissions contacts program,Marketing,mkt-01,Newsletter sending,3
+2026-03,Admissions contacts program,Marketing,mkt-02,Newsletter sending,3
+2026-03,Bulk mail program,Marketing,mkt-02,College news mailing,3
+2026-03,Bulk mail program,Marketing,mkt-03,College news mailing,2
+2026-03,Card payment program,Finance,fin-02,Fee card payments,3
+2026-03,Card payment program,Finance,fin-03,Fee card payments,2
+2026-03,Event ticketing program,Events,evt-01,Public lecture seats,3
+2026-03,Event ticketing program,Events,evt-02,Public lecture seats,2
+2026-03,Fundraising contacts program,,svc-nightly,,31
+2026-03,Fundraising contacts program,Finance,fin-10,password change,1
+2026-03,Fundraising contacts program,Fundraising,fund-02,Gift records,1
+2026-03,Fundraising contacts program,Fundraising,fund-02,Grant deadlines,3
+2026-03,Fundraising contacts program,Fundraising,fund-02,Pledge reminders,3
+2026-03,Fundraising contacts program,Fundraising,fund-03,Gift records,1
+2026-03,Fundraising contacts program,Fundraising,fund-03,Pledge reminders,2
+2026-03,Online classroom program,Evening courses,eve-01,Course pages,3
+2026-03,Online classroom program,Evening courses,eve-02,Course pages,2
+2026-03,Staff files program,Finance,fin-03,Shared department files,3
+2026-03,Staff files program,Finance,fin-04,Shared department files,2
+2026-03,Student records program,Registrar,reg-03,Transcripts,3
+2026-03,Student records program,Registrar,reg-04,Transcripts,2
+2026-04,Accounts program,Finance,fin-01,Month-end close,3
+2026-04,Accounts program,Finance,fin-02,Month-end close,2
+2026-04,Accounts program,Finance,fin-02,Supplier payments,3
+2026-04,Accounts program,Finance,fin-03,Supplier payments,2
+2026-04,Admissions contacts program,,svc-nightly,,30
+2026-04,Admissions contacts program,Admissions,adm-01,Applicant records,1
+2026-04,Admissions contacts program,Admissions,adm-02,Applicant records,1
+2026-04,Admissions contacts program,Admissions,adm-02,College visit sign-up,2
+2026-04,Admissions contacts program,Admissions,adm-02,Enquiry answers,1
+2026-04,Admissions contacts program,Admissions,adm-03,Applicant records,1
+2026-04,Admissions contacts program,Admissions,adm-03,College visit sign-up,2
+2026-04,Admissions contacts program,Admissions,evt-02,Applicant records,3
+2026-04,Admissions contacts program,Marketing,mkt-01,Newsletter sending,3
+2026-04,Admissions contacts program,Marketing,mkt-02,Newsletter sending,3
+2026-04,Bulk mail program,Marketing,mkt-02,College news mailing,3
+2026-04,Bulk mail program,Marketing,mkt-03,College news mailing,2
+2026-04,Card payment program,Finance,fin-02,Fee card payments,3
+2026-04,Card payment program,Finance,fin-03,Fee card payments,2
+2026-04,Fundraising contacts program,,svc-nightly,,30
+2026-04,Fundraising contacts program,Fundraising,fund-02,Gift records,1
+2026-04,Fundraising contacts program,Fundraising,fund-02,Grant deadlines,3
+2026-04,Fundraising contacts program,Fundraising,fund-03,Donor mailing lists,2
+2026-04,Fundraising contacts program,Fundraising,fund-03,Gift records,1
+2026-04,Fundraising contacts program,Fundraising,fund-03,Named bench list,3
+2026-04,Fundraising contacts program,Fundraising,fund-04,Donor mailing lists,1
+2026-04,Fundraising contacts program,Fundraising,fund-04,Named bench list,3
+2026-04,Online classroom program,Evening courses,eve-01,Course pages,3
+2026-04,Online classroom program,Evening courses,eve-02,Course pages,2
+2026-04,Staff files program,Finance,fin-03,Shared department files,3
+2026-04,Staff files program,Finance,fin-04,Shared department files,2
+2026-04,Student records program,Registrar,reg-03,Transcripts,3
+2026-04,Student records program,Registrar,reg-04,Transcripts,2
+2026-05,Accounts program,Finance,fin-01,Month-end close,3
+2026-05,Accounts program,Finance,fin-02,Month-end close,2
+2026-05,Accounts program,Finance,fin-02,Supplier payments,3
+2026-05,Accounts program,Finance,fin-03,Supplier payments,2
+2026-05,Admissions contacts program,,svc-nightly,,31
+2026-05,Admissions contacts program,Admissions,adm-01,Applicant records,1
+2026-05,Admissions contacts program,Admissions,adm-02,Applicant records,1
+2026-05,Admissions contacts program,Admissions,adm-02,Enquiry answers,1
+2026-05,Admissions contacts program,Admissions,adm-03,Applicant records,1
+2026-05,Admissions contacts program,Events,evt-01,Summer music week registration,1
+2026-05,Admissions contacts program,Marketing,mkt-01,Newsletter sending,3
+2026-05,Admissions contacts program,Marketing,mkt-02,Newsletter sending,3
+2026-05,Bulk mail program,Marketing,mkt-02,College news mailing,3
+2026-05,Bulk mail program,Marketing,mkt-03,College news mailing,2
+2026-05,Card payment program,Finance,fin-02,Fee card payments,3
+2026-05,Card payment program,Finance,fin-03,Fee card payments,2
+2026-05,Forms and survey program,Admissions,adm-02,Applicant survey,3
+2026-05,Forms and survey program,Admissions,adm-03,Applicant survey,2
+2026-05,Forms and survey program,Evening courses,eve-02,Course feedback,3
+2026-05,Forms and survey program,Evening courses,eve-03,Course feedback,2
+2026-05,Fundraising contacts program,,svc-nightly,,31
+2026-05,Fundraising contacts program,Fundraising,fund-02,Gift records,1
+2026-05,Fundraising contacts program,Fundraising,fund-02,Grant deadlines,3
+2026-05,Fundraising contacts program,Fundraising,fund-03,Gift records,1
+2026-05,Online classroom program,Evening courses,eve-01,Course pages,3
+2026-05,Online classroom program,Evening courses,eve-02,Course pages,2
+2026-05,Staff files program,Finance,fin-02,Board papers,3
+2026-05,Staff files program,Finance,fin-03,Board papers,2
+2026-05,Staff files program,Finance,fin-03,Shared department files,3
+2026-05,Staff files program,Finance,fin-04,Shared department files,2
+2026-05,Student records program,Registrar,reg-01,Grade entry,3
+2026-05,Student records program,Registrar,reg-02,Grade entry,2
+2026-05,Student records program,Registrar,reg-03,Transcripts,3
+2026-05,Student records program,Registrar,reg-04,Transcripts,2
+2026-06,Accounts program,Finance,fin-01,Month-end close,3
+2026-06,Accounts program,Finance,fin-02,Month-end close,2
+2026-06,Accounts program,Finance,fin-02,Supplier payments,3
+2026-06,Accounts program,Finance,fin-03,Supplier payments,2
+2026-06,Admissions contacts program,,svc-nightly,,30
+2026-06,Admissions contacts program,Admissions,adm-01,Applicant records,1
+2026-06,Admissions contacts program,Admissions,adm-02,Applicant records,1
+2026-06,Admissions contacts program,Admissions,adm-02,Enquiry answers,1
+2026-06,Admissions contacts program,Admissions,adm-03,Applicant records,1
+2026-06,Admissions contacts program,Events,evt-01,Summer music week registration,1
+2026-06,Admissions contacts program,Marketing,mkt-01,Newsletter sending,3
+2026-06,Admissions contacts program,Marketing,mkt-02,Newsletter sending,3
+2026-06,Admissions contacts program,Registrar,reg-15,password change,1
+2026-06,Bulk mail program,Marketing,mkt-02,College news mailing,3
+2026-06,Bulk mail program,Marketing,mkt-03,College news mailing,2
+2026-06,Card payment program,Events,evt-03,Ticket card payments,3
+2026-06,Card payment program,Events,evt-04,Ticket card payments,2
+2026-06,Card payment program,Finance,fin-02,Fee card payments,3
+2026-06,Card payment program,Finance,fin-03,Fee card payments,2
+2026-06,Event ticketing program,Events,evt-01,Concert tickets,3
+2026-06,Event ticketing program,Events,evt-02,Concert tickets,2
+2026-06,Fundraising contacts program,,svc-nightly,,30
+2026-06,Fundraising contacts program,Evening courses,eve-13,password change,1
+2026-06,Fundraising contacts program,Evening courses,eve-14,password change,1
+2026-06,Fundraising contacts program,Fundraising,fund-02,Gift records,1
+2026-06,Fundraising contacts program,Fundraising,fund-02,Grant deadlines,3
+2026-06,Fundraising contacts program,Fundraising,fund-03,Donor mailing lists,2
+2026-06,Fundraising contacts program,Fundraising,fund-03,Gift records,1
+2026-06,Fundraising contacts program,Fundraising,fund-04,Donor mailing lists,1
+2026-06,Online classroom program,Evening courses,eve-01,Course pages,3
+2026-06,Online classroom program,Evening courses,eve-02,Course pages,2
+2026-06,Staff files program,Finance,fin-03,Shared department files,3
+2026-06,Staff files program,Finance,fin-04,Shared department files,2
+2026-06,Student records program,Registrar,reg-03,Transcripts,3
+2026-06,Student records program,Registrar,reg-04,Transcripts,2
+2026-07,Accounts program,Finance,fin-01,Month-end close,3
+2026-07,Accounts program,Finance,fin-02,Month-end close,2
+2026-07,Accounts program,Finance,fin-02,Supplier payments,3
+2026-07,Accounts program,Finance,fin-03,Supplier payments,2
+2026-07,Accounts program,Finance,fin-03,Year-end books,3
+2026-07,Accounts program,Finance,fin-04,Year-end books,2
+2026-07,Admissions contacts program,,svc-nightly,,31
+2026-07,Admissions contacts program,Admissions,adm-01,Applicant records,1
+2026-07,Admissions contacts program,Admissions,adm-02,Applicant records,1
+2026-07,Admissions contacts program,Admissions,adm-02,Enquiry answers,1
+2026-07,Admissions contacts program,Admissions,adm-03,Applicant records,1
+2026-07,Admissions contacts program,Marketing,mkt-01,Newsletter sending,3
+2026-07,Admissions contacts program,Marketing,mkt-02,Newsletter sending,3
+2026-07,Bulk mail program,Marketing,mkt-02,College news mailing,3
+2026-07,Bulk mail program,Marketing,mkt-03,College news mailing,2
+2026-07,Card payment program,Finance,fin-02,Fee card payments,3
+2026-07,Card payment program,Finance,fin-03,Fee card payments,2
+2026-07,Forms and survey program,Events,evt-02,Music week feedback,3
+2026-07,Forms and survey program,Events,evt-03,Music week feedback,2
+2026-07,Fundraising contacts program,,svc-nightly,,31
+2026-07,Fundraising contacts program,Fundraising,fund-02,Gift records,1
+2026-07,Fundraising contacts program,Fundraising,fund-02,Grant deadlines,3
+2026-07,Fundraising contacts program,Fundraising,fund-03,Gift records,1
+2026-07,Online classroom program,Evening courses,eve-01,Course pages,3
+2026-07,Online classroom program,Evening courses,eve-02,Course pages,2
+2026-07,Staff files program,Finance,fin-03,Shared department files,3
+2026-07,Staff files program,Finance,fin-04,Shared department files,2
+2026-07,Student records program,Registrar,reg-03,Transcripts,3
+2026-07,Student records program,Registrar,reg-04,Transcripts,2
+2026-08,Accounts program,Finance,fin-01,Month-end close,3
+2026-08,Accounts program,Finance,fin-02,Month-end close,2
+2026-08,Accounts program,Finance,fin-02,Student fee bills,3
+2026-08,Accounts program,Finance,fin-02,Supplier payments,3
+2026-08,Accounts program,Finance,fin-03,Student fee bills,2
+2026-08,Accounts program,Finance,fin-03,Supplier payments,2
+2026-08,Admissions contacts program,,svc-nightly,,31
+2026-08,Admissions contacts program,Admissions,adm-01,Applicant records,1
+2026-08,Admissions contacts program,Admissions,adm-02,Applicant records,1
+2026-08,Admissions contacts program,Admissions,adm-02,Enquiry answers,1
+2026-08,Admissions contacts program,Admissions,adm-03,Applicant records,1
+2026-08,Admissions contacts program,Evening courses,eve-01,Evening course sign-ups,2
+2026-08,Admissions contacts program,Evening courses,eve-02,Evening course sign-ups,2
+2026-08,Admissions contacts program,Marketing,mkt-01,Newsletter sending,3
+2026-08,Admissions contacts program,Marketing,mkt-02,Newsletter sending,3
+2026-08,Bulk mail program,Marketing,mkt-02,College news mailing,3
+2026-08,Bulk mail program,Marketing,mkt-03,College news mailing,2
+2026-08,Card payment program,Finance,fin-02,Fee card payments,3
+2026-08,Card payment program,Finance,fin-03,Fee card payments,2
+2026-08,Fundraising contacts program,,svc-nightly,,31
+2026-08,Fundraising contacts program,Evening courses,eve-12,password change,1
+2026-08,Fundraising contacts program,Fundraising,fund-02,Gift records,1
+2026-08,Fundraising contacts program,Fundraising,fund-02,Grant deadlines,3
+2026-08,Fundraising contacts program,Fundraising,fund-03,Gift records,1
+2026-08,Online classroom program,Evening courses,eve-01,Course pages,3
+2026-08,Online classroom program,Evening courses,eve-02,Course pages,2
+2026-08,Online classroom program,Registrar,reg-02,Course reading lists,3
+2026-08,Online classroom program,Registrar,reg-03,Course reading lists,2
+2026-08,Staff files program,Finance,fin-03,Shared department files,3
+2026-08,Staff files program,Finance,fin-04,Shared department files,2
+2026-08,Student records program,Registrar,reg-02,Term registration,3
+2026-08,Student records program,Registrar,reg-03,Term registration,2
+2026-08,Student records program,Registrar,reg-03,Transcripts,3
+2026-08,Student records program,Registrar,reg-04,Transcripts,2
+2026-09,Accounts program,Finance,fin-01,Month-end close,3
+2026-09,Accounts program,Finance,fin-02,Month-end close,2
+2026-09,Accounts program,Finance,fin-02,Supplier payments,3
+2026-09,Accounts program,Finance,fin-03,Supplier payments,2
+2026-09,Admissions contacts program,,svc-nightly,,30
+2026-09,Admissions contacts program,Admissions,adm-01,Applicant records,1
+2026-09,Admissions contacts program,Admissions,adm-02,Applicant records,1
+2026-09,Admissions contacts program,Admissions,adm-02,Enquiry answers,1
+2026-09,Admissions contacts program,Admissions,adm-03,Applicant records,1
+2026-09,Admissions contacts program,Marketing,mkt-01,Newsletter sending,3
+2026-09,Admissions contacts program,Marketing,mkt-02,Newsletter sending,3
+2026-09,Bulk mail program,Marketing,mkt-02,College news mailing,3
+2026-09,Bulk mail program,Marketing,mkt-03,College news mailing,2
+2026-09,Card payment program,Finance,fin-02,Fee card payments,3
+2026-09,Card payment program,Finance,fin-03,Fee card payments,2
+2026-09,Fundraising contacts program,,svc-nightly,,30
+2026-09,Fundraising contacts program,Fundraising,fund-01,Alumni vote,8
+2026-09,Fundraising contacts program,Fundraising,fund-02,Alumni vote,7
+2026-09,Fundraising contacts program,Fundraising,fund-02,Gift records,1
+2026-09,Fundraising contacts program,Fundraising,fund-02,Grant deadlines,3
+2026-09,Fundraising contacts program,Fundraising,fund-02,Pledge reminders,3
+2026-09,Fundraising contacts program,Fundraising,fund-03,Donor mailing lists,2
+2026-09,Fundraising contacts program,Fundraising,fund-03,Gift records,1
+2026-09,Fundraising contacts program,Fundraising,fund-03,Pledge reminders,2
+2026-09,Fundraising contacts program,Fundraising,fund-04,Donor mailing lists,1
+2026-09,Online classroom program,Evening courses,eve-01,Course pages,3
+2026-09,Online classroom program,Evening courses,eve-02,Course pages,2
+2026-09,Staff files program,Finance,fin-02,Board papers,3
+2026-09,Staff files program,Finance,fin-03,Board papers,2
+2026-09,Staff files program,Finance,fin-03,Shared department files,3
+2026-09,Staff files program,Finance,fin-04,Shared department files,2
+2026-09,Student records program,Registrar,reg-03,Transcripts,3
+2026-09,Student records program,Registrar,reg-04,Transcripts,2
+2026-10,Accounts program,Finance,fin-01,Month-end close,3
+2026-10,Accounts program,Finance,fin-02,Month-end close,2
+2026-10,Accounts program,Finance,fin-02,Supplier payments,3
+2026-10,Accounts program,Finance,fin-03,Supplier payments,2
+2026-10,Admissions contacts program,,svc-nightly,,31
+2026-10,Admissions contacts program,Admissions,adm-01,Applicant records,1
+2026-10,Admissions contacts program,Admissions,adm-02,Applicant records,1
+2026-10,Admissions contacts program,Admissions,adm-02,College visit sign-up,2
+2026-10,Admissions contacts program,Admissions,adm-02,Enquiry answers,1
+2026-10,Admissions contacts program,Admissions,adm-03,Applicant records,1
+2026-10,Admissions contacts program,Admissions,adm-03,College visit sign-up,2
+2026-10,Admissions contacts program,Marketing,mkt-01,Newsletter sending,3
+2026-10,Admissions contacts program,Marketing,mkt-02,Newsletter sending,3
+2026-10,Bulk mail program,Marketing,mkt-02,College news mailing,3
+2026-10,Bulk mail program,Marketing,mkt-03,College news mailing,2
+2026-10,Card payment program,Finance,fin-02,Fee card payments,3
+2026-10,Card payment program,Finance,fin-03,Fee card payments,2
+2026-10,Event ticketing program,Events,evt-01,Public lecture seats,3
+2026-10,Event ticketing program,Events,evt-02,Public lecture seats,2
+2026-10,Fundraising contacts program,,svc-nightly,,31
+2026-10,Fundraising contacts program,Fundraising,fund-02,Gift records,1
+2026-10,Fundraising contacts program,Fundraising,fund-02,Grant deadlines,3
+2026-10,Fundraising contacts program,Fundraising,fund-03,Gift records,1
+2026-10,Online classroom program,Evening courses,eve-01,Course pages,3
+2026-10,Online classroom program,Evening courses,eve-02,Course pages,2
+2026-10,Staff files program,Finance,fin-03,Shared department files,3
+2026-10,Staff files program,Finance,fin-04,Shared department files,2
+2026-10,Student records program,Registrar,reg-03,Transcripts,3
+2026-10,Student records program,Registrar,reg-04,Transcripts,2
+2026-11,Accounts program,Finance,fin-01,Month-end close,3
+2026-11,Accounts program,Finance,fin-02,Month-end close,2
+2026-11,Accounts program,Finance,fin-02,Supplier payments,3
+2026-11,Accounts program,Finance,fin-03,Supplier payments,2
+2026-11,Admissions contacts program,,svc-nightly,,30
+2026-11,Admissions contacts program,Admissions,adm-01,Applicant records,1
+2026-11,Admissions contacts program,Admissions,adm-02,Applicant records,1
+2026-11,Admissions contacts program,Admissions,adm-02,College visit sign-up,2
+2026-11,Admissions contacts program,Admissions,adm-02,Enquiry answers,1
+2026-11,Admissions contacts program,Admissions,adm-03,Applicant records,1
+2026-11,Admissions contacts program,Admissions,adm-03,College visit sign-up,2
+2026-11,Admissions contacts program,Marketing,mkt-01,Newsletter sending,3
+2026-11,Admissions contacts program,Marketing,mkt-02,Newsletter sending,3
+2026-11,Admissions contacts program,Registrar,reg-11,password change,1
+2026-11,Bulk mail program,Marketing,mkt-02,College news mailing,3
+2026-11,Bulk mail program,Marketing,mkt-03,College news mailing,2
+2026-11,Card payment program,Finance,fin-02,Fee card payments,3
+2026-11,Card payment program,Finance,fin-03,Fee card payments,2
+2026-11,Fundraising contacts program,,svc-nightly,,30
+2026-11,Fundraising contacts program,Fundraising,fund-02,Gift records,1
+2026-11,Fundraising contacts program,Fundraising,fund-02,Grant deadlines,3
+2026-11,Fundraising contacts program,Fundraising,fund-03,Donor mailing lists,2
+2026-11,Fundraising contacts program,Fundraising,fund-03,Gift records,1
+2026-11,Fundraising contacts program,Fundraising,fund-04,Donor mailing lists,1
+2026-11,Online classroom program,Evening courses,eve-01,Course pages,3
+2026-11,Online classroom program,Evening courses,eve-02,Course pages,2
+2026-11,Staff files program,Finance,fin-02,Board papers,3
+2026-11,Staff files program,Finance,fin-03,Board papers,2
+2026-11,Staff files program,Finance,fin-03,Shared department files,3
+2026-11,Staff files program,Finance,fin-04,Shared department files,2
+2026-11,Student records program,Registrar,reg-03,Transcripts,3
+2026-11,Student records program,Registrar,reg-04,Transcripts,2
+2026-12,Accounts program,Finance,fin-01,Month-end close,3
+2026-12,Accounts program,Finance,fin-02,Month-end close,2
+2026-12,Accounts program,Finance,fin-02,Supplier payments,3
+2026-12,Accounts program,Finance,fin-03,Supplier payments,2
+2026-12,Admissions contacts program,,svc-nightly,,31
+2026-12,Admissions contacts program,Admissions,adm-01,Applicant records,1
+2026-12,Admissions contacts program,Admissions,adm-02,Applicant records,1
+2026-12,Admissions contacts program,Admissions,adm-02,Enquiry answers,1
+2026-12,Admissions contacts program,Admissions,adm-03,Applicant records,1
+2026-12,Admissions contacts program,Marketing,mkt-01,Newsletter sending,3
+2026-12,Admissions contacts program,Marketing,mkt-02,Newsletter sending,3
+2026-12,Bulk mail program,Marketing,mkt-02,College news mailing,3
+2026-12,Bulk mail program,Marketing,mkt-03,College news mailing,2
+2026-12,Card payment program,Events,evt-03,Ticket card payments,3
+2026-12,Card payment program,Events,evt-04,Ticket card payments,2
+2026-12,Card payment program,Finance,fin-02,Fee card payments,3
+2026-12,Card payment program,Finance,fin-03,Fee card payments,2
+2026-12,Event ticketing program,Events,evt-01,Concert tickets,3
+2026-12,Event ticketing program,Events,evt-02,Concert tickets,2
+2026-12,Forms and survey program,Evening courses,eve-02,Course feedback,3
+2026-12,Forms and survey program,Evening courses,eve-03,Course feedback,2
+2026-12,Fundraising contacts program,,svc-nightly,,31
+2026-12,Fundraising contacts program,Fundraising,fund-02,Gift records,1
+2026-12,Fundraising contacts program,Fundraising,fund-02,Grant deadlines,3
+2026-12,Fundraising contacts program,Fundraising,fund-03,Gift records,1
+2026-12,Online classroom program,Evening courses,eve-01,Course pages,3
+2026-12,Online classroom program,Evening courses,eve-02,Course pages,2
+2026-12,Staff files program,Finance,fin-03,Shared department files,3
+2026-12,Staff files program,Finance,fin-04,Shared department files,2
+2026-12,Student records program,Registrar,reg-01,Grade entry,3
+2026-12,Student records program,Registrar,reg-02,Grade entry,2
+2026-12,Student records program,Registrar,reg-03,Transcripts,3
+2026-12,Student records program,Registrar,reg-04,Transcripts,2

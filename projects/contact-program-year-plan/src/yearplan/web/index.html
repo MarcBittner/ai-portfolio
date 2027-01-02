@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which program do we keep?</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Two programs do the same work. Which one do we keep?</h1>
+    <p class="lead">In go the college's contracts and two years of use. Out comes next year's technology plan: the money, the steps, and who decides.</p>
+    <p class="madeup">Made-up college, made-up programs, people and prices.</p>
+  </header>
+
+  <form id="ask">
+    <fieldset>
+      <legend>Both programs keep contacts: names, addresses and what was said to whom.</legend>
+      <div id="choices"><p>Reading the records…</p></div>
+    </fieldset>
+    <button id="go" type="submit" disabled>Make next year's plan</button>
+    <p id="why" class="small">Choose one of the three first.</p>
+    <p class="small tools">
+      <button type="button" class="link" id="tour-start">Show me in 3 steps</button>
+      <button type="button" class="link" id="reset">Reset sample data</button>
+    </p>
+  </form>
+
+  <section id="result" hidden aria-live="polite"></section>
+</main>
+
+<aside id="tour" hidden>
+  <p id="tour-text"></p>
+  <button type="button" id="tour-next">Next</button>
+  <button type="button" class="link" id="tour-end">Close</button>
+</aside>
+<script src="app.js"></script>
+</body>
+</html>
