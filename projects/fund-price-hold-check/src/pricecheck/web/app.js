@@ -73,18 +73,22 @@ const COLUMNS = [["line", "Line"], ["date", "Date"], ["what", "What"], ["securit
   ["price", "Price"], ["amount", "Amount"], ["text", "Text"], ["ref", "Reference"], ["due", "Due / price day"]];
 const NUMBERS = new Set(["shares", "price", "amount"]);
 
+// The roles are spelled out because the narrow layout changes how the cells are displayed.
 function table(node, rows, marks) {
-  const head = el("tr", {}, ...COLUMNS.map(([, name]) => el("th", { scope: "col", text: name })));
+  node.setAttribute("role", "table");
+  const head = el("tr", { role: "row" },
+    ...COLUMNS.map(([, name]) => el("th", { scope: "col", role: "columnheader", text: name })));
   const body = rows.map((row) => {
     const numbers = marks[row.id] || [];
-    const tr = el("tr", { id: "row-" + row.id.replace(" ", "-"), class: numbers.length ? "marked" : false },
-      ...COLUMNS.map(([key]) => el("td", { class: NUMBERS.has(key) ? "num" : false, text: String(row[key]) })));
+    const tr = el("tr", { role: "row", id: "row-" + row.id.replace(" ", "-"), class: numbers.length ? "marked" : false },
+      ...COLUMNS.map(([key, name]) => el("td", { role: "cell", "data-key": key, "data-label": name,
+        class: NUMBERS.has(key) ? "num" : false, text: String(row[key]) })));
     for (const n of numbers) {
       tr.firstChild.append(el("span", { class: "badge", text: "D" + n, title: "Used by difference " + n }));
     }
     return tr;
   });
-  node.replaceChildren(el("thead", {}, head), el("tbody", {}, ...body));
+  node.replaceChildren(el("thead", { role: "rowgroup" }, head), el("tbody", { role: "rowgroup" }, ...body));
 }
 
 const STATUS = { explained: "Explained", asked: "Needs your choice", open: "Open: for the accountant" };
