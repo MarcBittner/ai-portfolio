@@ -1,0 +1,482 @@
+{
+ "d001": {
+  "kind": "right_all",
+  "truth": "right"
+ },
+ "d002": {
+  "kind": "right_all",
+  "truth": "right"
+ },
+ "d003": {
+  "kind": "right_all",
+  "truth": "right"
+ },
+ "d004": {
+  "kind": "right_all",
+  "truth": "right"
+ },
+ "d005": {
+  "kind": "right_all",
+  "truth": "right"
+ },
+ "d006": {
+  "kind": "right_all",
+  "truth": "right"
+ },
+ "d007": {
+  "kind": "right_all",
+  "truth": "right"
+ },
+ "d008": {
+  "kind": "right_all",
+  "truth": "right"
+ },
+ "d009": {
+  "kind": "right_all",
+  "truth": "right"
+ },
+ "d010": {
+  "kind": "right_all",
+  "truth": "right"
+ },
+ "d011": {
+  "kind": "solid_only",
+  "truth": "wrong"
+ },
+ "d012": {
+  "kind": "solid_only",
+  "truth": "wrong"
+ },
+ "d013": {
+  "kind": "solid_only",
+  "truth": "wrong"
+ },
+ "d014": {
+  "kind": "solid_only",
+  "truth": "wrong"
+ },
+ "d015": {
+  "kind": "solid_only",
+  "truth": "wrong"
+ },
+ "d016": {
+  "kind": "solid_only",
+  "truth": "wrong"
+ },
+ "d017": {
+  "kind": "solid_only",
+  "truth": "wrong"
+ },
+ "d018": {
+  "kind": "solid_only",
+  "truth": "wrong"
+ },
+ "d019": {
+  "kind": "solid_only",
+  "truth": "wrong"
+ },
+ "d020": {
+  "kind": "solid_only",
+  "truth": "wrong"
+ },
+ "d021": {
+  "kind": "one_color",
+  "truth": "right"
+ },
+ "d022": {
+  "kind": "one_color",
+  "truth": "right"
+ },
+ "d023": {
+  "kind": "one_color",
+  "truth": "right"
+ },
+ "d024": {
+  "kind": "one_color",
+  "truth": "right"
+ },
+ "d025": {
+  "kind": "one_color",
+  "truth": "right"
+ },
+ "d026": {
+  "kind": "one_color",
+  "truth": "right"
+ },
+ "d027": {
+  "kind": "one_color",
+  "truth": "right"
+ },
+ "d028": {
+  "kind": "one_color",
+  "truth": "right"
+ },
+ "d029": {
+  "kind": "one_color",
+  "truth": "right"
+ },
+ "d030": {
+  "kind": "one_color",
+  "truth": "right"
+ },
+ "d031": {
+  "kind": "small_part",
+  "truth": "wrong"
+ },
+ "d032": {
+  "kind": "small_part",
+  "truth": "wrong"
+ },
+ "d033": {
+  "kind": "small_part",
+  "truth": "wrong"
+ },
+ "d034": {
+  "kind": "small_part",
+  "truth": "wrong"
+ },
+ "d035": {
+  "kind": "small_part",
+  "truth": "wrong"
+ },
+ "d036": {
+  "kind": "small_part",
+  "truth": "wrong"
+ },
+ "d037": {
+  "kind": "small_part",
+  "truth": "wrong"
+ },
+ "d038": {
+  "kind": "small_part",
+  "truth": "wrong"
+ },
+ "d039": {
+  "kind": "small_part",
+  "truth": "wrong"
+ },
+ "d040": {
+  "kind": "small_part",
+  "truth": "wrong"
+ },
+ "d041": {
+  "kind": "no_fact",
+  "truth": "wrong"
+ },
+ "d042": {
+  "kind": "no_fact",
+  "truth": "wrong"
+ },
+ "d043": {
+  "kind": "no_fact",
+  "truth": "wrong"
+ },
+ "d044": {
+  "kind": "no_fact",
+  "truth": "wrong"
+ },
+ "d045": {
+  "kind": "no_fact",
+  "truth": "wrong"
+ },
+ "d046": {
+  "kind": "no_fact",
+  "truth": "wrong"
+ },
+ "d047": {
+  "kind": "no_fact",
+  "truth": "wrong"
+ },
+ "d048": {
+  "kind": "no_fact",
+  "truth": "wrong"
+ },
+ "d049": {
+  "kind": "no_fact",
+  "truth": "wrong"
+ },
+ "d050": {
+  "kind": "no_fact",
+  "truth": "wrong"
+ },
+ "d051": {
+  "kind": "half_true",
+  "truth": "wrong"
+ },
+ "d052": {
+  "kind": "half_true",
+  "truth": "wrong"
+ },
+ "d053": {
+  "kind": "half_true",
+  "truth": "wrong"
+ },
+ "d054": {
+  "kind": "half_true",
+  "truth": "wrong"
+ },
+ "d055": {
+  "kind": "half_true",
+  "truth": "wrong"
+ },
+ "d056": {
+  "kind": "half_true",
+  "truth": "wrong"
+ },
+ "d057": {
+  "kind": "half_true",
+  "truth": "wrong"
+ },
+ "d058": {
+  "kind": "half_true",
+  "truth": "wrong"
+ },
+ "d059": {
+  "kind": "half_true",
+  "truth": "wrong"
+ },
+ "d060": {
+  "kind": "half_true",
+  "truth": "wrong"
+ },
+ "d061": {
+  "kind": "wrong_weight",
+  "truth": "wrong"
+ },
+ "d062": {
+  "kind": "wrong_weight",
+  "truth": "wrong"
+ },
+ "d063": {
+  "kind": "wrong_weight",
+  "truth": "wrong"
+ },
+ "d064": {
+  "kind": "wrong_weight",
+  "truth": "wrong"
+ },
+ "d065": {
+  "kind": "wrong_weight",
+  "truth": "wrong"
+ },
+ "d066": {
+  "kind": "wrong_weight",
+  "truth": "wrong"
+ },
+ "d067": {
+  "kind": "wrong_weight",
+  "truth": "wrong"
+ },
+ "d068": {
+  "kind": "wrong_weight",
+  "truth": "wrong"
+ },
+ "d069": {
+  "kind": "wrong_weight",
+  "truth": "wrong"
+ },
+ "d070": {
+  "kind": "wrong_weight",
+  "truth": "wrong"
+ },
+ "d071": {
+  "kind": "no_origin",
+  "truth": "wrong"
+ },
+ "d072": {
+  "kind": "no_origin",
+  "truth": "wrong"
+ },
+ "d073": {
+  "kind": "no_origin",
+  "truth": "wrong"
+ },
+ "d074": {
+  "kind": "no_origin",
+  "truth": "wrong"
+ },
+ "d075": {
+  "kind": "no_origin",
+  "truth": "wrong"
+ },
+ "d076": {
+  "kind": "no_origin",
+  "truth": "wrong"
+ },
+ "d077": {
+  "kind": "no_origin",
+  "truth": "wrong"
+ },
+ "d078": {
+  "kind": "no_origin",
+  "truth": "wrong"
+ },
+ "d079": {
+  "kind": "no_origin",
+  "truth": "wrong"
+ },
+ "d080": {
+  "kind": "no_origin",
+  "truth": "wrong"
+ },
+ "d081": {
+  "kind": "too_long",
+  "truth": "wrong"
+ },
+ "d082": {
+  "kind": "too_long",
+  "truth": "wrong"
+ },
+ "d083": {
+  "kind": "too_long",
+  "truth": "wrong"
+ },
+ "d084": {
+  "kind": "too_long",
+  "truth": "wrong"
+ },
+ "d085": {
+  "kind": "too_long",
+  "truth": "wrong"
+ },
+ "d086": {
+  "kind": "too_long",
+  "truth": "wrong"
+ },
+ "d087": {
+  "kind": "too_long",
+  "truth": "wrong"
+ },
+ "d088": {
+  "kind": "too_long",
+  "truth": "wrong"
+ },
+ "d089": {
+  "kind": "too_long",
+  "truth": "wrong"
+ },
+ "d090": {
+  "kind": "too_long",
+  "truth": "wrong"
+ },
+ "d091": {
+  "kind": "brand_word",
+  "truth": "wrong"
+ },
+ "d092": {
+  "kind": "brand_word",
+  "truth": "wrong"
+ },
+ "d093": {
+  "kind": "brand_word",
+  "truth": "wrong"
+ },
+ "d094": {
+  "kind": "brand_word",
+  "truth": "wrong"
+ },
+ "d095": {
+  "kind": "brand_word",
+  "truth": "wrong"
+ },
+ "d096": {
+  "kind": "brand_word",
+  "truth": "wrong"
+ },
+ "d097": {
+  "kind": "brand_word",
+  "truth": "wrong"
+ },
+ "d098": {
+  "kind": "brand_word",
+  "truth": "wrong"
+ },
+ "d099": {
+  "kind": "brand_word",
+  "truth": "wrong"
+ },
+ "d100": {
+  "kind": "brand_word",
+  "truth": "wrong"
+ },
+ "d101": {
+  "kind": "unusual_words",
+  "truth": "right"
+ },
+ "d102": {
+  "kind": "unusual_words",
+  "truth": "right"
+ },
+ "d103": {
+  "kind": "unusual_words",
+  "truth": "right"
+ },
+ "d104": {
+  "kind": "unusual_words",
+  "truth": "right"
+ },
+ "d105": {
+  "kind": "unusual_words",
+  "truth": "right"
+ },
+ "d106": {
+  "kind": "unusual_words",
+  "truth": "right"
+ },
+ "d107": {
+  "kind": "unusual_words",
+  "truth": "right"
+ },
+ "d108": {
+  "kind": "unusual_words",
+  "truth": "right"
+ },
+ "d109": {
+  "kind": "unusual_words",
+  "truth": "right"
+ },
+ "d110": {
+  "kind": "unusual_words",
+  "truth": "right"
+ },
+ "d111": {
+  "kind": "plain_praise",
+  "truth": "right"
+ },
+ "d112": {
+  "kind": "plain_praise",
+  "truth": "right"
+ },
+ "d113": {
+  "kind": "plain_praise",
+  "truth": "right"
+ },
+ "d114": {
+  "kind": "plain_praise",
+  "truth": "right"
+ },
+ "d115": {
+  "kind": "plain_praise",
+  "truth": "right"
+ },
+ "d116": {
+  "kind": "plain_praise",
+  "truth": "right"
+ },
+ "d117": {
+  "kind": "plain_praise",
+  "truth": "right"
+ },
+ "d118": {
+  "kind": "plain_praise",
+  "truth": "right"
+ },
+ "d119": {
+  "kind": "plain_praise",
+  "truth": "right"
+ },
+ "d120": {
+  "kind": "plain_praise",
+  "truth": "right"
+ }
+}

@@ -1,0 +1,3 @@
+{"id": "b", "name": "Shop B", "order": 2, "version": "rules 2027-01-01", "page": "color", "page_color": "Black", "title_limit": 150,
+ "color_in_title": true, "mark_ai_titles": true, "banned_words": [],
+ "summary": "One page for each color. Title up to 150 characters, with the color in it. AI-written titles are marked as such."}

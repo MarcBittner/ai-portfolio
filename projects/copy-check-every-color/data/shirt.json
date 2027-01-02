@@ -1,0 +1,36 @@
+{
+  "id": "tee",
+  "kind": "t-shirt",
+  "name": "Classic crew neck T-shirt",
+  "version": "sheet 2026-12-18",
+  "colors": {
+    "Black": {"cotton": 100},
+    "White": {"cotton": 100},
+    "Navy": {"cotton": 100},
+    "Heather Grey": {"cotton": 90, "polyester": 10},
+    "Ash Grey": {"cotton": 99, "polyester": 1},
+    "Safety Green": {"cotton": 50, "polyester": 50}
+  },
+  "swatches": {
+    "Black": "#1d1d1f",
+    "White": "#ffffff",
+    "Navy": "#1f2f55",
+    "Heather Grey": "#a8abb0",
+    "Ash Grey": "#d4d5d1",
+    "Safety Green": "#c8f11e"
+  },
+  "always_on_sale": ["Black", "White", "Navy"],
+  "extra_colors": ["Heather Grey", "Ash Grey", "Safety Green"],
+  "default_extra": "Heather Grey",
+  "heathers": ["Heather Grey", "Ash Grey"],
+  "weight_oz": 5.3,
+  "weight_gsm": 180,
+  "preshrunk": true,
+  "shrink_length_pct": 5,
+  "shrink_width_pct": 3,
+  "see_through": false,
+  "collar": "ribbed crew neck, taped from shoulder to shoulder",
+  "label": "printed neck label, no sewn-in tag",
+  "origin": "Imported",
+  "sizes": "S to 3XL"
+}

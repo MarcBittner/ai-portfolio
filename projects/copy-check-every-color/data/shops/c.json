@@ -1,0 +1,3 @@
+{"id": "c", "name": "Shop C", "order": 3, "version": "rules 2027-01-01", "page": "all", "title_limit": 120,
+ "color_in_title": false, "mark_ai_titles": false, "banned_words": ["best", "sale", "free shipping"],
+ "summary": "One page for all colors. Title up to 120 characters. No sales words."}
