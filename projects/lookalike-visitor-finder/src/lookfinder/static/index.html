@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find website visitors who will do what this one does</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/page.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>Find website visitors who will do what this one does</h1>
+  <p class="lead">For building an advertising audience. In: the pages one website visitor read. Out: ten visitors
+    with similar reading found by counting shared words, ten found by a model trained on other visitors, and who then
+    did the same thing. All visitors, sites and figures are made up.</p>
+</header>
+
+<section class="ask" id="ask">
+  <label>Visitor <select id="visitor"></select></label>
+  <fieldset>
+    <legend>How many of their pages to use</legend>
+    <label><input type="radio" name="known" value="3" checked> last 3 pages</label>
+    <label><input type="radio" name="known" value="10"> last 10</label>
+    <label><input type="radio" name="known" value="all"> all</label>
+  </fieldset>
+  <button id="go" class="primary">Find the ten most alike</button>
+  <button id="tour-start" class="link">Show me how, in 4 steps</button>
+  <button id="reset" class="link">Start over</button>
+</section>
+
+<div id="tour" hidden role="dialog" aria-label="Tour">
+  <p id="tour-text"></p>
+  <button id="tour-next" class="primary">Next</button>
+</div>
+
+<p id="error" role="alert" hidden></p>
+
+<section id="answer" hidden aria-live="polite">
+  <p id="verdict"></p>
+  <p id="general"></p>
+  <p id="rule" class="small"></p>
+  <div class="lists">
+    <div id="list-count" class="list"></div>
+    <div id="list-model" class="list"></div>
+  </div>
+  <p class="small">Green "same" means that person did the same thing in the week after. Neither method was given that.
+    Press a visitor to see which pages made them alike.</p>
+</section>
+
+<section class="read">
+  <h2 id="read-title">Pages read</h2>
+  <p id="did"></p>
+  <ol id="pages"></ol>
+</section>
+
+<details id="how">
+  <summary>How this was tested</summary>
+  <p><b>Simple count:</b> counts the pages and title words, rare ones counting more and newer ones counting more.</p>
+  <p><b>Trained model:</b> a small network that learned, from other made-up visitors, which reading tends to follow
+    which. It turns the ordered pages into 64 numbers.</p>
+  <div class="scroll"><table id="table"></table></div>
+  <p id="rule-test"></p>
+  <p>Made-up visitors show how such a test is run, not which method wins on real ones. Health, children, faith,
+    politics and money trouble are left out on purpose.</p>
+</details>
+</main>
+<script src="/static/page.js"></script>
+</body>
+</html>
