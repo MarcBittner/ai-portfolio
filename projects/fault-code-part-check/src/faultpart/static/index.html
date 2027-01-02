@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fault code to part</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <h1>A machine shows a fault code. Which part goes on the truck?</h1>
+  <p class="lead">AI helpers ask the dealer's twelve systems, and code checks the part number before the technician sees it.</p>
+  <p class="small">The dealer, machines, fault codes, part numbers and manual pages are made up. Do not use this on a real machine.</p>
+  <p class="small">A fault code is the pair of numbers a broken machine shows: what is measured, and how it fails. The systems are asked through the Model Context Protocol (MCP), the common way for an AI program to ask other systems.</p>
+
+  <form id="form">
+    <label for="fault">In: the fault on the machine</label>
+    <select id="fault"></select>
+    <label for="reader">Who reads the manual pages</label>
+    <select id="reader">
+      <option value="small">the small model</option>
+      <option value="large">the large model</option>
+      <option value="cascade">the small model first, the large one when a check fails</option>
+    </select>
+    <button id="find" type="submit" disabled>Find the part</button>
+  </form>
+
+  <section id="out" aria-live="polite">
+    <p id="empty" class="empty">Out: one sentence that names the part to take, or says to take none yet, with the page it comes from.</p>
+    <div id="result" hidden>
+      <p id="for" class="small"></p>
+      <p id="headline"></p>
+      <p id="before" class="before" hidden></p>
+      <p id="who" class="small"></p>
+      <ol id="facts"></ol>
+      <p id="line"></p>
+      <div id="release">
+        <p id="counts"></p>
+        <p id="verdict"></p>
+        <p id="earlier" class="before" hidden></p>
+        <p class="small">No wrong part in 60 still allows about 1 wrong in 20 (the rule of three: 3 divided by 60).</p>
+      </div>
+      <details id="asked"><summary>What was asked</summary><div class="scroll"><table id="calls"></table></div></details>
+    </div>
+    <p id="error" class="error" hidden></p>
+  </section>
+
+  <details id="how">
+    <summary>How it is decided</summary>
+    <h2>The path of one fault</h2>
+    <ol class="graph">
+      <li><b>Read the code</b><span>plain code</span></li>
+      <li><b>Ask: machine register, fault code book</b><span>side by side; unknown machine or code ends here</span></li>
+      <li><b>Ask: manual, bulletins, history, warranty</b><span>side by side</span></li>
+      <li><b>Choose the pages</b><span>code filters by machine, serial range and controller, then ranks by words (BM25); no manual ends here</span></li>
+      <li><b>Ask: parts list, replaced numbers</b><span>for the numbers on those pages</span></li>
+      <li><b>Read</b><span>a model</span></li>
+      <li><b>Check</b><span>code; a failed check goes once to the large model (third choice), then to a person</span></li>
+      <li><b>Ask: this branch, truck; then other branches and supplier if the shelf is empty</b><span>only when a part passed</span></li>
+    </ol>
+    <p>Code, not a model, decides which systems are asked: the fault says which serial number, controller and part numbers matter, and the same fault then always asks the same systems.</p>
+    <h2>Search and reading, measured apart</h2>
+    <p id="retrieval"></p>
+    <h2>The six checks</h2>
+    <p class="small">How many of the 60 faults each check stopped at least once.</p>
+    <div class="scroll"><table id="checks"></table></div>
+    <p id="passed"></p>
+    <h2>The 60 test faults</h2>
+    <p class="small">Press a number to open that fault above. "Part missed": no part, though one was right.</p>
+    <div class="scroll tall"><table id="sixty"></table></div>
+    <p class="small" id="cost"></p>
+  </details>
+
+  <footer>
+    <button type="button" class="link" id="tourstart">4-step tour</button>
+    <button type="button" class="link" id="reset">Reset sample data</button>
+  </footer>
+</main>
+
+<div id="tour" hidden>
+  <p id="tourtext"></p>
+  <button type="button" id="tournext">Next</button>
+  <button type="button" class="link" id="tourclose">Close the tour</button>
+</div>
+
+<dialog id="source">
+  <h2 id="sourcetitle"></h2>
+  <ul id="sourcelines"></ul>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -25,9 +25,12 @@ where = ["src"]
 faultpart = ["data/*.json", "static/*"]
 
 [tool.ruff]
-line-length = 110
+line-length = 140
 target-version = "py311"
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

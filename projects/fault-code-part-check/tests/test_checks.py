@@ -43,7 +43,7 @@ def test_page_must_be_for_this_way_of_failing():
 
 
 def test_open_bulletin_wins():
-    bulletin = next(b for b in W.bulletins if b.bulletin_id == "B-27-01")
+    bulletin = next(b for b in W.bulletins if b.page_id == "B-27-01")
     page = next(p for p in W.pages if p.page_id == "SM-EX7B-411")
     sentence = next(s for s in page.sentences if "K-2611" in s)
     result = checks.run(
