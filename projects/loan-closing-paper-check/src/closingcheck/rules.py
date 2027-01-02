@@ -27,6 +27,8 @@ MUST_BE_SIGNED = {
     "capacity-contract", "construction-contract", "battery-supply", "county-permit", "engineer-report", "equity-letter",
 }
 NEEDS = {
+    "term-sheet": ["borrower", "lender", "mw", "mwh", "loan", "acres", "min_lease_years", "max_age_days",
+                   "planned_closing", "signed_on"],
     "grid-agreement": ["mw"], "grid-amendment": ["mw"], "capacity-contract": ["delivery_start"],
     "construction-contract": ["completion"], "county-permit": ["borrower_name"],
     "environmental-report": ["report_date"], "insurance-certificate": ["additional_insured", "loss_payee"],
@@ -129,12 +131,16 @@ class _Checker:
 
     def missing_values(self):
         for doc in self.folder.papers:
-            if doc == TERM_SHEET or self.folder.papers[doc].draft:
+            if self.folder.papers[doc].draft:
                 continue
             needs = NEEDS.get(doc, []) + (["signature"] if doc in MUST_BE_SIGNED else [])
             for field in needs:
                 if not self.one(doc, field):
-                    what = {"mw": "the megawatts", "delivery_start": "the delivery date", "mwh": "the megawatt-hours",
+                    what = {"borrower": "the borrower's name", "lender": "the lender's name", "mwh": "the megawatt-hours",
+                            "acres": "the acreage", "min_lease_years": "the years the lease must still run",
+                            "max_age_days": "the age limit of the site report",
+                            "planned_closing": "the planned closing date", "signed_on": "the signing date",
+                            "mw": "the megawatts", "delivery_start": "the delivery date",
                             "completion": "the completion date", "borrower_name": "the holder's name",
                             "report_date": "the report date", "additional_insured": "the additional insured",
                             "loss_payee": "the loss payee", "loan": "the loan amount",
@@ -236,6 +242,7 @@ class _Checker:
         if not start:
             return
         begins = date.fromisoformat(start.value)
+        begins = begins.replace(day=min(begins.day, 28))
         ends = begins.replace(year=begins.year + int(term.value))
         wanted = self.closing.replace(year=self.closing.year + int(need.value), day=min(self.closing.day, 28))
         if ends < wanted:
