@@ -109,6 +109,8 @@ class Env:
         if die_while_stopped:
             args.append("--die-while-stopped")
         environment = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "PYTHON": sys.executable, "LC_ALL": "C.UTF-8"}
+        # A Python that is not in the system folders cannot start without its library path.
+        environment |= {k: v for k, v in os.environ.items() if k == "LD_LIBRARY_PATH"}
         process = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=environment,
                                    start_new_session=True)
         try:
