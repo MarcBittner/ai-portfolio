@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delete a guest, keep the numbers right</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>A guest asks to be deleted. Do the ticket numbers stay right?</h1>
+    <p class="lead">For the person who answers for a venue's reports. One button deletes the guest, runs the next night's data load and answers: is the guest gone, and did a number move?</p>
+    <p class="fine">Guest, shows, sales and reports are made up. Not legal advice. <button type="button" class="link" id="tour-start">Show me around</button></p>
+  </header>
+
+  <section class="card" id="request" aria-labelledby="request-h">
+    <h2 id="request-h">The request</h2>
+    <p id="who">Loading the request.</p>
+    <div class="scroll"><table id="rows"></table></div>
+    <div class="controls">
+      <label for="choice">What happens to her sales rows?</label>
+      <select id="choice">
+        <option value="delete" selected>Delete the rows</option>
+        <option value="code">Put a code in place of her name and email</option>
+        <option value="cut">Keep the sale, cut the tie to the guest</option>
+      </select>
+      <p class="hint" id="hint"></p>
+      <div class="buttons">
+        <button type="button" id="go">Delete her and check</button>
+        <button type="button" id="reset" class="second">Reset sample data</button>
+      </div>
+      <p class="error" id="error" role="alert" hidden></p>
+    </div>
+  </section>
+
+  <section id="result" hidden aria-live="polite">
+    <p class="stale" id="stale" hidden>You changed the choice. Press “Delete her and check” again.</p>
+    <div class="answers" id="answers">
+      <div class="answer" id="gone"></div>
+      <div class="answer" id="number"></div>
+    </div>
+    <p class="all" id="all"></p>
+    <div id="missing"></div>
+    <div id="places-block">
+      <h2>Every place she stood, from the ticket shop's file to the Tableau report</h2>
+      <p class="fine">Bronze, silver and gold are the three stages of our tables. Gold tables are the finished ones that reports read.</p>
+      <ol id="places"></ol>
+      <h2>Kept on purpose</h2>
+      <ul id="kept"></ul>
+      <p class="fine">Tableau does not run here. The report's data source file (.tds) says which columns it uses, and a DuckDB table stands in for the extract, the report's own copy of the data, with both kinds of refresh: one that only adds new rows and a full one.</p>
+    </div>
+    <details id="record">
+      <summary>The record for Legal</summary>
+      <div class="scroll"><table id="record-table"></table></div>
+      <p><a id="csv" href="/api/record.csv?choice=delete">Download as CSV</a></p>
+      <p class="fine">Sources: <a href="https://www.law.cornell.edu/regulations/california/11-CCR-7021">45 calendar days to answer</a> and <a href="https://www.law.cornell.edu/regulations/california/11-CCR-7022">what deleting means, backups and who to tell</a> (California rules). <a href="https://cppa.ca.gov/regulations/pdf/ccpa_statute.pdf">The statute</a> names the “unique pseudonym” and the record of requests.</p>
+    </details>
+    <details id="sql">
+      <summary>The SQL that ran</summary>
+      <p class="fine">Each statement in order. A “?” stands for a value passed separately, so no name is written into the SQL.</p>
+      <div id="sql-list"></div>
+    </details>
+  </section>
+</main>
+<aside id="tour" hidden>
+  <p id="tour-text"></p>
+  <button type="button" id="tour-next">Next</button>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>

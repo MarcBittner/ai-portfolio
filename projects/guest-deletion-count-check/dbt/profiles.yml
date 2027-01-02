@@ -1,0 +1,7 @@
+guest_sales:
+  target: test
+  outputs:
+    test:
+      type: duckdb
+      path: "{{ env_var('GUEST_DB') }}"
+      threads: 1

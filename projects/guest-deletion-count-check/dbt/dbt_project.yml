@@ -1,0 +1,15 @@
+name: guest_sales
+version: "1.0"
+profile: guest_sales
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+vars:
+  list_key: "test-key"
+on-run-start:
+  - "{{ stop_at_the_door() }}"
+models:
+  guest_sales:
+    bronze: {+schema: bronze, +materialized: incremental}
+    silver: {+schema: silver, +materialized: table}
+    gold: {+schema: gold, +materialized: table}
