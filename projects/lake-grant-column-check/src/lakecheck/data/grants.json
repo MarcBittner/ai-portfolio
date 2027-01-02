@@ -1,0 +1,185 @@
+{
+ "PrincipalResourcePermissions": [
+  {
+   "Principal": {
+    "DataLakePrincipalIdentifier": "arn:aws:iam::111122223333:role/maintenance_planner"
+   },
+   "Resource": {
+    "LFTagPolicy": {
+     "CatalogId": "111122223333",
+     "ResourceType": "TABLE",
+     "Expression": [
+      {
+       "TagKey": "domain",
+       "TagValues": [
+        "maintenance"
+       ]
+      }
+     ]
+    }
+   },
+   "Permissions": [
+    "SELECT"
+   ],
+   "PermissionsWithGrantOption": []
+  },
+  {
+   "Principal": {
+    "DataLakePrincipalIdentifier": "arn:aws:iam::111122223333:role/field_analyst"
+   },
+   "Resource": {
+    "LFTagPolicy": {
+     "CatalogId": "111122223333",
+     "ResourceType": "TABLE",
+     "Expression": [
+      {
+       "TagKey": "domain",
+       "TagValues": [
+        "operations"
+       ]
+      }
+     ]
+    }
+   },
+   "Permissions": [
+    "SELECT"
+   ],
+   "PermissionsWithGrantOption": []
+  },
+  {
+   "Principal": {
+    "DataLakePrincipalIdentifier": "arn:aws:iam::111122223333:role/finance_analyst"
+   },
+   "Resource": {
+    "LFTagPolicy": {
+     "CatalogId": "111122223333",
+     "ResourceType": "TABLE",
+     "Expression": [
+      {
+       "TagKey": "domain",
+       "TagValues": [
+        "finance"
+       ]
+      }
+     ]
+    }
+   },
+   "Permissions": [
+    "SELECT"
+   ],
+   "PermissionsWithGrantOption": []
+  },
+  {
+   "Principal": {
+    "DataLakePrincipalIdentifier": "arn:aws:iam::111122223333:role/sales_desk"
+   },
+   "Resource": {
+    "LFTagPolicy": {
+     "CatalogId": "111122223333",
+     "ResourceType": "TABLE",
+     "Expression": [
+      {
+       "TagKey": "domain",
+       "TagValues": [
+        "sales"
+       ]
+      },
+      {
+       "TagKey": "sensitivity",
+       "TagValues": [
+        "open",
+        "internal"
+       ]
+      }
+     ]
+    }
+   },
+   "Permissions": [
+    "SELECT"
+   ],
+   "PermissionsWithGrantOption": []
+  },
+  {
+   "Principal": {
+    "DataLakePrincipalIdentifier": "arn:aws:iam::111122223333:role/support_desk"
+   },
+   "Resource": {
+    "LFTagPolicy": {
+     "CatalogId": "111122223333",
+     "ResourceType": "TABLE",
+     "Expression": [
+      {
+       "TagKey": "domain",
+       "TagValues": [
+        "customers"
+       ]
+      },
+      {
+       "TagKey": "sensitivity",
+       "TagValues": [
+        "internal"
+       ]
+      }
+     ]
+    }
+   },
+   "Permissions": [
+    "SELECT"
+   ],
+   "PermissionsWithGrantOption": []
+  },
+  {
+   "Principal": {
+    "DataLakePrincipalIdentifier": "arn:aws:iam::111122223333:role/payroll_clerk"
+   },
+   "Resource": {
+    "Table": {
+     "CatalogId": "111122223333",
+     "DatabaseName": "hr",
+     "Name": "payroll"
+    }
+   },
+   "Permissions": [
+    "SELECT"
+   ],
+   "PermissionsWithGrantOption": []
+  },
+  {
+   "Principal": {
+    "DataLakePrincipalIdentifier": "arn:aws:iam::111122223333:role/field_analyst"
+   },
+   "Resource": {
+    "Table": {
+     "CatalogId": "111122223333",
+     "DatabaseName": "maintenance",
+     "Name": "repair_orders"
+    }
+   },
+   "Permissions": [
+    "SELECT"
+   ],
+   "PermissionsWithGrantOption": []
+  },
+  {
+   "Principal": {
+    "DataLakePrincipalIdentifier": "arn:aws:iam::111122223333:role/support_desk"
+   },
+   "Resource": {
+    "TableWithColumns": {
+     "CatalogId": "111122223333",
+     "DatabaseName": "customers",
+     "Name": "contacts",
+     "ColumnWildcard": {
+      "ExcludedColumnNames": [
+       "birth_date"
+      ]
+     }
+    }
+   },
+   "Permissions": [
+    "SELECT"
+   ],
+   "PermissionsWithGrantOption": []
+  }
+ ]
+}

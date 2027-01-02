@@ -1,0 +1,6124 @@
+{
+ "format_version": "1.2",
+ "planned_values": {
+  "root_module": {
+   "resources": [
+    {
+     "address": "aws_lakeformation_lf_tag.domain",
+     "mode": "managed",
+     "type": "aws_lakeformation_lf_tag",
+     "name": "domain",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "key": "domain",
+      "values": [
+       "maintenance",
+       "customers",
+       "sales",
+       "finance",
+       "people",
+       "operations"
+      ]
+     }
+    },
+    {
+     "address": "aws_lakeformation_lf_tag.sensitivity",
+     "mode": "managed",
+     "type": "aws_lakeformation_lf_tag",
+     "name": "sensitivity",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "key": "sensitivity",
+      "values": [
+       "open",
+       "internal",
+       "personal"
+      ]
+     }
+    },
+    {
+     "address": "aws_lakeformation_lf_tag.sharing",
+     "mode": "managed",
+     "type": "aws_lakeformation_lf_tag",
+     "name": "sharing",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "key": "sharing",
+      "values": [
+       "platform"
+      ]
+     }
+    },
+    {
+     "address": "aws_lakeformation_resource_lf_tags.maintenance",
+     "mode": "managed",
+     "type": "aws_lakeformation_resource_lf_tags",
+     "name": "maintenance",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "database": [
+       {
+        "name": "maintenance"
+       }
+      ],
+      "lf_tag": [
+       {
+        "key": "domain",
+        "value": "maintenance"
+       },
+       {
+        "key": "sensitivity",
+        "value": "internal"
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_lakeformation_resource_lf_tags.maintenance_repair_orders_personal",
+     "mode": "managed",
+     "type": "aws_lakeformation_resource_lf_tags",
+     "name": "maintenance_repair_orders_personal",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "table_with_columns": [
+       {
+        "database_name": "maintenance",
+        "name": "repair_orders",
+        "column_names": [
+         "technician_name",
+         "technician_phone",
+         "site_contact"
+        ]
+       }
+      ],
+      "lf_tag": [
+       {
+        "key": "sensitivity",
+        "value": "personal"
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_lakeformation_resource_lf_tags.maintenance_fault_codes_open",
+     "mode": "managed",
+     "type": "aws_lakeformation_resource_lf_tags",
+     "name": "maintenance_fault_codes_open",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "table_with_columns": [
+       {
+        "database_name": "maintenance",
+        "name": "fault_codes",
+        "column_names": [
+         "fault_code",
+         "label",
+         "system",
+         "advice"
+        ]
+       }
+      ],
+      "lf_tag": [
+       {
+        "key": "sensitivity",
+        "value": "open"
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_lakeformation_resource_lf_tags.customers",
+     "mode": "managed",
+     "type": "aws_lakeformation_resource_lf_tags",
+     "name": "customers",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "database": [
+       {
+        "name": "customers"
+       }
+      ],
+      "lf_tag": [
+       {
+        "key": "domain",
+        "value": "customers"
+       },
+       {
+        "key": "sensitivity",
+        "value": "internal"
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_lakeformation_resource_lf_tags.customers_sites_personal",
+     "mode": "managed",
+     "type": "aws_lakeformation_resource_lf_tags",
+     "name": "customers_sites_personal",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "table_with_columns": [
+       {
+        "database_name": "customers",
+        "name": "sites",
+        "column_names": [
+         "site_manager_name",
+         "site_manager_phone"
+        ]
+       }
+      ],
+      "lf_tag": [
+       {
+        "key": "sensitivity",
+        "value": "personal"
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_lakeformation_resource_lf_tags.customers_contacts_personal",
+     "mode": "managed",
+     "type": "aws_lakeformation_resource_lf_tags",
+     "name": "customers_contacts_personal",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "table_with_columns": [
+       {
+        "database_name": "customers",
+        "name": "contacts",
+        "column_names": [
+         "contact_name",
+         "phone",
+         "email",
+         "birth_date"
+        ]
+       }
+      ],
+      "lf_tag": [
+       {
+        "key": "sensitivity",
+        "value": "personal"
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_lakeformation_resource_lf_tags.sales",
+     "mode": "managed",
+     "type": "aws_lakeformation_resource_lf_tags",
+     "name": "sales",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "database": [
+       {
+        "name": "sales"
+       }
+      ],
+      "lf_tag": [
+       {
+        "key": "domain",
+        "value": "sales"
+       },
+       {
+        "key": "sensitivity",
+        "value": "internal"
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_lakeformation_resource_lf_tags.sales_price_list_open",
+     "mode": "managed",
+     "type": "aws_lakeformation_resource_lf_tags",
+     "name": "sales_price_list_open",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "table_with_columns": [
+       {
+        "database_name": "sales",
+        "name": "price_list",
+        "column_names": [
+         "part_no",
+         "description",
+         "list_price",
+         "currency",
+         "valid_from",
+         "valid_to",
+         "family",
+         "unit"
+        ]
+       }
+      ],
+      "lf_tag": [
+       {
+        "key": "sensitivity",
+        "value": "open"
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_lakeformation_resource_lf_tags.sales_leads_personal",
+     "mode": "managed",
+     "type": "aws_lakeformation_resource_lf_tags",
+     "name": "sales_leads_personal",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "table_with_columns": [
+       {
+        "database_name": "sales",
+        "name": "leads",
+        "column_names": [
+         "lead_name",
+         "lead_phone",
+         "lead_email"
+        ]
+       }
+      ],
+      "lf_tag": [
+       {
+        "key": "sensitivity",
+        "value": "personal"
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_lakeformation_resource_lf_tags.finance",
+     "mode": "managed",
+     "type": "aws_lakeformation_resource_lf_tags",
+     "name": "finance",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "database": [
+       {
+        "name": "finance"
+       }
+      ],
+      "lf_tag": [
+       {
+        "key": "domain",
+        "value": "finance"
+       },
+       {
+        "key": "sensitivity",
+        "value": "internal"
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_lakeformation_resource_lf_tags.hr",
+     "mode": "managed",
+     "type": "aws_lakeformation_resource_lf_tags",
+     "name": "hr",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "database": [
+       {
+        "name": "hr"
+       }
+      ],
+      "lf_tag": [
+       {
+        "key": "domain",
+        "value": "people"
+       },
+       {
+        "key": "sensitivity",
+        "value": "internal"
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_lakeformation_resource_lf_tags.hr_employees_personal",
+     "mode": "managed",
+     "type": "aws_lakeformation_resource_lf_tags",
+     "name": "hr_employees_personal",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "table_with_columns": [
+       {
+        "database_name": "hr",
+        "name": "employees",
+        "column_names": [
+         "full_name",
+         "home_address",
+         "phone",
+         "birth_date"
+        ]
+       }
+      ],
+      "lf_tag": [
+       {
+        "key": "sensitivity",
+        "value": "personal"
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_lakeformation_resource_lf_tags.hr_payroll_personal",
+     "mode": "managed",
+     "type": "aws_lakeformation_resource_lf_tags",
+     "name": "hr_payroll_personal",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "table_with_columns": [
+       {
+        "database_name": "hr",
+        "name": "payroll",
+        "column_names": [
+         "iban",
+         "gross_pay",
+         "tax_number"
+        ]
+       }
+      ],
+      "lf_tag": [
+       {
+        "key": "sensitivity",
+        "value": "personal"
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_lakeformation_resource_lf_tags.hr_absences_personal",
+     "mode": "managed",
+     "type": "aws_lakeformation_resource_lf_tags",
+     "name": "hr_absences_personal",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "table_with_columns": [
+       {
+        "database_name": "hr",
+        "name": "absences",
+        "column_names": [
+         "reason_note"
+        ]
+       }
+      ],
+      "lf_tag": [
+       {
+        "key": "sensitivity",
+        "value": "personal"
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_lakeformation_resource_lf_tags.hr_certifications_personal",
+     "mode": "managed",
+     "type": "aws_lakeformation_resource_lf_tags",
+     "name": "hr_certifications_personal",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "table_with_columns": [
+       {
+        "database_name": "hr",
+        "name": "certifications",
+        "column_names": [
+         "holder_name"
+        ]
+       }
+      ],
+      "lf_tag": [
+       {
+        "key": "sensitivity",
+        "value": "personal"
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_lakeformation_resource_lf_tags.operations",
+     "mode": "managed",
+     "type": "aws_lakeformation_resource_lf_tags",
+     "name": "operations",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "database": [
+       {
+        "name": "operations"
+       }
+      ],
+      "lf_tag": [
+       {
+        "key": "domain",
+        "value": "operations"
+       },
+       {
+        "key": "sensitivity",
+        "value": "internal"
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_glue_catalog_database.maintenance",
+     "mode": "managed",
+     "type": "aws_glue_catalog_database",
+     "name": "maintenance",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "name": "maintenance"
+     }
+    },
+    {
+     "address": "aws_glue_catalog_table.maintenance_repair_orders",
+     "mode": "managed",
+     "type": "aws_glue_catalog_table",
+     "name": "maintenance_repair_orders",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "database_name": "maintenance",
+      "name": "repair_orders",
+      "storage_descriptor": [
+       {
+        "location": "s3://pump-lake-example/maintenance/repair_orders/",
+        "columns": [
+         {
+          "name": "order_id",
+          "type": "int"
+         },
+         {
+          "name": "pump_id",
+          "type": "int"
+         },
+         {
+          "name": "site_id",
+          "type": "int"
+         },
+         {
+          "name": "opened_on",
+          "type": "date"
+         },
+         {
+          "name": "due_on",
+          "type": "date"
+         },
+         {
+          "name": "status",
+          "type": "string"
+         },
+         {
+          "name": "priority",
+          "type": "string"
+         },
+         {
+          "name": "fault_code",
+          "type": "string"
+         },
+         {
+          "name": "labour_hours",
+          "type": "double"
+         },
+         {
+          "name": "parts_cost",
+          "type": "double"
+         },
+         {
+          "name": "next_service_on",
+          "type": "date"
+         },
+         {
+          "name": "technician_name",
+          "type": "string"
+         },
+         {
+          "name": "technician_phone",
+          "type": "string"
+         },
+         {
+          "name": "site_contact",
+          "type": "string"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_glue_catalog_table.maintenance_pump_assets",
+     "mode": "managed",
+     "type": "aws_glue_catalog_table",
+     "name": "maintenance_pump_assets",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "database_name": "maintenance",
+      "name": "pump_assets",
+      "storage_descriptor": [
+       {
+        "location": "s3://pump-lake-example/maintenance/pump_assets/",
+        "columns": [
+         {
+          "name": "pump_id",
+          "type": "int"
+         },
+         {
+          "name": "site_id",
+          "type": "int"
+         },
+         {
+          "name": "model",
+          "type": "string"
+         },
+         {
+          "name": "serial_number",
+          "type": "string"
+         },
+         {
+          "name": "installed_on",
+          "type": "date"
+         },
+         {
+          "name": "rated_flow",
+          "type": "double"
+         },
+         {
+          "name": "rated_head",
+          "type": "double"
+         },
+         {
+          "name": "motor_kw",
+          "type": "double"
+         },
+         {
+          "name": "warranty_until",
+          "type": "date"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_glue_catalog_table.maintenance_service_intervals",
+     "mode": "managed",
+     "type": "aws_glue_catalog_table",
+     "name": "maintenance_service_intervals",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "database_name": "maintenance",
+      "name": "service_intervals",
+      "storage_descriptor": [
+       {
+        "location": "s3://pump-lake-example/maintenance/service_intervals/",
+        "columns": [
+         {
+          "name": "model",
+          "type": "string"
+         },
+         {
+          "name": "interval_months",
+          "type": "int"
+         },
+         {
+          "name": "checklist_code",
+          "type": "string"
+         },
+         {
+          "name": "parts_kit",
+          "type": "string"
+         },
+         {
+          "name": "estimated_hours",
+          "type": "double"
+         },
+         {
+          "name": "valid_from",
+          "type": "date"
+         },
+         {
+          "name": "valid_to",
+          "type": "date"
+         },
+         {
+          "name": "approved_rev",
+          "type": "string"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_glue_catalog_table.maintenance_parts_used",
+     "mode": "managed",
+     "type": "aws_glue_catalog_table",
+     "name": "maintenance_parts_used",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "database_name": "maintenance",
+      "name": "parts_used",
+      "storage_descriptor": [
+       {
+        "location": "s3://pump-lake-example/maintenance/parts_used/",
+        "columns": [
+         {
+          "name": "order_id",
+          "type": "int"
+         },
+         {
+          "name": "part_no",
+          "type": "string"
+         },
+         {
+          "name": "description",
+          "type": "string"
+         },
+         {
+          "name": "quantity",
+          "type": "int"
+         },
+         {
+          "name": "unit_cost",
+          "type": "double"
+         },
+         {
+          "name": "van_id",
+          "type": "int"
+         },
+         {
+          "name": "batch",
+          "type": "string"
+         },
+         {
+          "name": "used_on",
+          "type": "date"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_glue_catalog_table.maintenance_fault_codes",
+     "mode": "managed",
+     "type": "aws_glue_catalog_table",
+     "name": "maintenance_fault_codes",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "database_name": "maintenance",
+      "name": "fault_codes",
+      "storage_descriptor": [
+       {
+        "location": "s3://pump-lake-example/maintenance/fault_codes/",
+        "columns": [
+         {
+          "name": "fault_code",
+          "type": "string"
+         },
+         {
+          "name": "label",
+          "type": "string"
+         },
+         {
+          "name": "severity",
+          "type": "int"
+         },
+         {
+          "name": "system",
+          "type": "string"
+         },
+         {
+          "name": "advice",
+          "type": "string"
+         },
+         {
+          "name": "updated_on",
+          "type": "date"
+         },
+         {
+          "name": "retired",
+          "type": "int"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_glue_catalog_database.customers",
+     "mode": "managed",
+     "type": "aws_glue_catalog_database",
+     "name": "customers",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "name": "customers"
+     }
+    },
+    {
+     "address": "aws_glue_catalog_table.customers_accounts",
+     "mode": "managed",
+     "type": "aws_glue_catalog_table",
+     "name": "customers_accounts",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "database_name": "customers",
+      "name": "accounts",
+      "storage_descriptor": [
+       {
+        "location": "s3://pump-lake-example/customers/accounts/",
+        "columns": [
+         {
+          "name": "account_id",
+          "type": "int"
+         },
+         {
+          "name": "account_name",
+          "type": "string"
+         },
+         {
+          "name": "segment",
+          "type": "string"
+         },
+         {
+          "name": "region",
+          "type": "string"
+         },
+         {
+          "name": "opened_on",
+          "type": "date"
+         },
+         {
+          "name": "credit_band",
+          "type": "string"
+         },
+         {
+          "name": "status",
+          "type": "string"
+         },
+         {
+          "name": "owner_team",
+          "type": "string"
+         },
+         {
+          "name": "currency",
+          "type": "string"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_glue_catalog_table.customers_sites",
+     "mode": "managed",
+     "type": "aws_glue_catalog_table",
+     "name": "customers_sites",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "database_name": "customers",
+      "name": "sites",
+      "storage_descriptor": [
+       {
+        "location": "s3://pump-lake-example/customers/sites/",
+        "columns": [
+         {
+          "name": "site_id",
+          "type": "int"
+         },
+         {
+          "name": "account_id",
+          "type": "int"
+         },
+         {
+          "name": "town",
+          "type": "string"
+         },
+         {
+          "name": "postcode_area",
+          "type": "string"
+         },
+         {
+          "name": "pump_count",
+          "type": "int"
+         },
+         {
+          "name": "access_note",
+          "type": "string"
+         },
+         {
+          "name": "site_manager_name",
+          "type": "string"
+         },
+         {
+          "name": "site_manager_phone",
+          "type": "string"
+         },
+         {
+          "name": "visit_window",
+          "type": "string"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_glue_catalog_table.customers_contacts",
+     "mode": "managed",
+     "type": "aws_glue_catalog_table",
+     "name": "customers_contacts",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "database_name": "customers",
+      "name": "contacts",
+      "storage_descriptor": [
+       {
+        "location": "s3://pump-lake-example/customers/contacts/",
+        "columns": [
+         {
+          "name": "contact_id",
+          "type": "int"
+         },
+         {
+          "name": "account_id",
+          "type": "int"
+         },
+         {
+          "name": "contact_name",
+          "type": "string"
+         },
+         {
+          "name": "phone",
+          "type": "string"
+         },
+         {
+          "name": "email",
+          "type": "string"
+         },
+         {
+          "name": "birth_date",
+          "type": "string"
+         },
+         {
+          "name": "role_title",
+          "type": "string"
+         },
+         {
+          "name": "preferred_channel",
+          "type": "string"
+         },
+         {
+          "name": "consent_on",
+          "type": "date"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_glue_catalog_table.customers_contracts",
+     "mode": "managed",
+     "type": "aws_glue_catalog_table",
+     "name": "customers_contracts",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "database_name": "customers",
+      "name": "contracts",
+      "storage_descriptor": [
+       {
+        "location": "s3://pump-lake-example/customers/contracts/",
+        "columns": [
+         {
+          "name": "contract_id",
+          "type": "int"
+         },
+         {
+          "name": "account_id",
+          "type": "int"
+         },
+         {
+          "name": "starts_on",
+          "type": "date"
+         },
+         {
+          "name": "ends_on",
+          "type": "date"
+         },
+         {
+          "name": "tier",
+          "type": "string"
+         },
+         {
+          "name": "annual_value",
+          "type": "double"
+         },
+         {
+          "name": "response_hours",
+          "type": "int"
+         },
+         {
+          "name": "renewal_state",
+          "type": "string"
+         },
+         {
+          "name": "signed_on",
+          "type": "date"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_glue_catalog_database.sales",
+     "mode": "managed",
+     "type": "aws_glue_catalog_database",
+     "name": "sales",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "name": "sales"
+     }
+    },
+    {
+     "address": "aws_glue_catalog_table.sales_quotes",
+     "mode": "managed",
+     "type": "aws_glue_catalog_table",
+     "name": "sales_quotes",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "database_name": "sales",
+      "name": "quotes",
+      "storage_descriptor": [
+       {
+        "location": "s3://pump-lake-example/sales/quotes/",
+        "columns": [
+         {
+          "name": "quote_id",
+          "type": "int"
+         },
+         {
+          "name": "account_id",
+          "type": "int"
+         },
+         {
+          "name": "quoted_on",
+          "type": "date"
+         },
+         {
+          "name": "amount",
+          "type": "double"
+         },
+         {
+          "name": "margin",
+          "type": "double"
+         },
+         {
+          "name": "status",
+          "type": "string"
+         },
+         {
+          "name": "valid_until",
+          "type": "date"
+         },
+         {
+          "name": "channel",
+          "type": "string"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_glue_catalog_table.sales_orders",
+     "mode": "managed",
+     "type": "aws_glue_catalog_table",
+     "name": "sales_orders",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "database_name": "sales",
+      "name": "orders",
+      "storage_descriptor": [
+       {
+        "location": "s3://pump-lake-example/sales/orders/",
+        "columns": [
+         {
+          "name": "order_id",
+          "type": "int"
+         },
+         {
+          "name": "quote_id",
+          "type": "int"
+         },
+         {
+          "name": "placed_on",
+          "type": "date"
+         },
+         {
+          "name": "amount",
+          "type": "double"
+         },
+         {
+          "name": "ship_state",
+          "type": "string"
+         },
+         {
+          "name": "region",
+          "type": "string"
+         },
+         {
+          "name": "channel",
+          "type": "string"
+         },
+         {
+          "name": "closed_on",
+          "type": "date"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_glue_catalog_table.sales_price_list",
+     "mode": "managed",
+     "type": "aws_glue_catalog_table",
+     "name": "sales_price_list",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "database_name": "sales",
+      "name": "price_list",
+      "storage_descriptor": [
+       {
+        "location": "s3://pump-lake-example/sales/price_list/",
+        "columns": [
+         {
+          "name": "part_no",
+          "type": "string"
+         },
+         {
+          "name": "description",
+          "type": "string"
+         },
+         {
+          "name": "list_price",
+          "type": "double"
+         },
+         {
+          "name": "currency",
+          "type": "string"
+         },
+         {
+          "name": "valid_from",
+          "type": "date"
+         },
+         {
+          "name": "valid_to",
+          "type": "date"
+         },
+         {
+          "name": "family",
+          "type": "string"
+         },
+         {
+          "name": "unit",
+          "type": "string"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_glue_catalog_table.sales_leads",
+     "mode": "managed",
+     "type": "aws_glue_catalog_table",
+     "name": "sales_leads",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "database_name": "sales",
+      "name": "leads",
+      "storage_descriptor": [
+       {
+        "location": "s3://pump-lake-example/sales/leads/",
+        "columns": [
+         {
+          "name": "lead_id",
+          "type": "int"
+         },
+         {
+          "name": "lead_name",
+          "type": "string"
+         },
+         {
+          "name": "lead_phone",
+          "type": "string"
+         },
+         {
+          "name": "lead_email",
+          "type": "string"
+         },
+         {
+          "name": "source",
+          "type": "string"
+         },
+         {
+          "name": "interest",
+          "type": "string"
+         },
+         {
+          "name": "stage",
+          "type": "string"
+         },
+         {
+          "name": "created_on",
+          "type": "date"
+         },
+         {
+          "name": "score",
+          "type": "int"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_glue_catalog_database.finance",
+     "mode": "managed",
+     "type": "aws_glue_catalog_database",
+     "name": "finance",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "name": "finance"
+     }
+    },
+    {
+     "address": "aws_glue_catalog_table.finance_invoices",
+     "mode": "managed",
+     "type": "aws_glue_catalog_table",
+     "name": "finance_invoices",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "database_name": "finance",
+      "name": "invoices",
+      "storage_descriptor": [
+       {
+        "location": "s3://pump-lake-example/finance/invoices/",
+        "columns": [
+         {
+          "name": "invoice_id",
+          "type": "int"
+         },
+         {
+          "name": "account_id",
+          "type": "int"
+         },
+         {
+          "name": "issued_on",
+          "type": "date"
+         },
+         {
+          "name": "due_on",
+          "type": "date"
+         },
+         {
+          "name": "amount",
+          "type": "double"
+         },
+         {
+          "name": "tax",
+          "type": "double"
+         },
+         {
+          "name": "status",
+          "type": "string"
+         },
+         {
+          "name": "currency",
+          "type": "string"
+         },
+         {
+          "name": "paid_on",
+          "type": "date"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_glue_catalog_table.finance_payments",
+     "mode": "managed",
+     "type": "aws_glue_catalog_table",
+     "name": "finance_payments",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "database_name": "finance",
+      "name": "payments",
+      "storage_descriptor": [
+       {
+        "location": "s3://pump-lake-example/finance/payments/",
+        "columns": [
+         {
+          "name": "payment_id",
+          "type": "int"
+         },
+         {
+          "name": "invoice_id",
+          "type": "int"
+         },
+         {
+          "name": "received_on",
+          "type": "date"
+         },
+         {
+          "name": "amount",
+          "type": "double"
+         },
+         {
+          "name": "method",
+          "type": "string"
+         },
+         {
+          "name": "bank_batch",
+          "type": "string"
+         },
+         {
+          "name": "reversed",
+          "type": "int"
+         },
+         {
+          "name": "currency",
+          "type": "string"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_glue_catalog_table.finance_ledger",
+     "mode": "managed",
+     "type": "aws_glue_catalog_table",
+     "name": "finance_ledger",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "database_name": "finance",
+      "name": "ledger",
+      "storage_descriptor": [
+       {
+        "location": "s3://pump-lake-example/finance/ledger/",
+        "columns": [
+         {
+          "name": "entry_id",
+          "type": "int"
+         },
+         {
+          "name": "booked_on",
+          "type": "date"
+         },
+         {
+          "name": "account_code",
+          "type": "string"
+         },
+         {
+          "name": "debit",
+          "type": "double"
+         },
+         {
+          "name": "credit",
+          "type": "double"
+         },
+         {
+          "name": "cost_center",
+          "type": "string"
+         },
+         {
+          "name": "period",
+          "type": "string"
+         },
+         {
+          "name": "source_doc",
+          "type": "string"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_glue_catalog_table.finance_cost_centers",
+     "mode": "managed",
+     "type": "aws_glue_catalog_table",
+     "name": "finance_cost_centers",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "database_name": "finance",
+      "name": "cost_centers",
+      "storage_descriptor": [
+       {
+        "location": "s3://pump-lake-example/finance/cost_centers/",
+        "columns": [
+         {
+          "name": "cost_center",
+          "type": "string"
+         },
+         {
+          "name": "label",
+          "type": "string"
+         },
+         {
+          "name": "manager_role",
+          "type": "string"
+         },
+         {
+          "name": "budget",
+          "type": "double"
+         },
+         {
+          "name": "year",
+          "type": "int"
+         },
+         {
+          "name": "region",
+          "type": "string"
+         },
+         {
+          "name": "active",
+          "type": "int"
+         },
+         {
+          "name": "code_group",
+          "type": "string"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_glue_catalog_database.hr",
+     "mode": "managed",
+     "type": "aws_glue_catalog_database",
+     "name": "hr",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "name": "hr"
+     }
+    },
+    {
+     "address": "aws_glue_catalog_table.hr_employees",
+     "mode": "managed",
+     "type": "aws_glue_catalog_table",
+     "name": "hr_employees",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "database_name": "hr",
+      "name": "employees",
+      "storage_descriptor": [
+       {
+        "location": "s3://pump-lake-example/hr/employees/",
+        "columns": [
+         {
+          "name": "employee_id",
+          "type": "int"
+         },
+         {
+          "name": "full_name",
+          "type": "string"
+         },
+         {
+          "name": "home_address",
+          "type": "string"
+         },
+         {
+          "name": "phone",
+          "type": "string"
+         },
+         {
+          "name": "birth_date",
+          "type": "string"
+         },
+         {
+          "name": "team",
+          "type": "string"
+         },
+         {
+          "name": "job_grade",
+          "type": "string"
+         },
+         {
+          "name": "hired_on",
+          "type": "date"
+         },
+         {
+          "name": "depot",
+          "type": "string"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_glue_catalog_table.hr_payroll",
+     "mode": "managed",
+     "type": "aws_glue_catalog_table",
+     "name": "hr_payroll",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "database_name": "hr",
+      "name": "payroll",
+      "storage_descriptor": [
+       {
+        "location": "s3://pump-lake-example/hr/payroll/",
+        "columns": [
+         {
+          "name": "employee_id",
+          "type": "int"
+         },
+         {
+          "name": "period",
+          "type": "string"
+         },
+         {
+          "name": "iban",
+          "type": "string"
+         },
+         {
+          "name": "gross_pay",
+          "type": "double"
+         },
+         {
+          "name": "tax_number",
+          "type": "string"
+         },
+         {
+          "name": "overtime_hours",
+          "type": "double"
+         },
+         {
+          "name": "currency",
+          "type": "string"
+         },
+         {
+          "name": "run_on",
+          "type": "date"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_glue_catalog_table.hr_absences",
+     "mode": "managed",
+     "type": "aws_glue_catalog_table",
+     "name": "hr_absences",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "database_name": "hr",
+      "name": "absences",
+      "storage_descriptor": [
+       {
+        "location": "s3://pump-lake-example/hr/absences/",
+        "columns": [
+         {
+          "name": "employee_id",
+          "type": "int"
+         },
+         {
+          "name": "from_day",
+          "type": "date"
+         },
+         {
+          "name": "to_day",
+          "type": "date"
+         },
+         {
+          "name": "kind",
+          "type": "string"
+         },
+         {
+          "name": "reason_note",
+          "type": "string"
+         },
+         {
+          "name": "approved",
+          "type": "int"
+         },
+         {
+          "name": "hours",
+          "type": "double"
+         },
+         {
+          "name": "cover_team",
+          "type": "string"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_glue_catalog_table.hr_certifications",
+     "mode": "managed",
+     "type": "aws_glue_catalog_table",
+     "name": "hr_certifications",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "database_name": "hr",
+      "name": "certifications",
+      "storage_descriptor": [
+       {
+        "location": "s3://pump-lake-example/hr/certifications/",
+        "columns": [
+         {
+          "name": "employee_id",
+          "type": "int"
+         },
+         {
+          "name": "holder_name",
+          "type": "string"
+         },
+         {
+          "name": "course",
+          "type": "string"
+         },
+         {
+          "name": "passed_on",
+          "type": "date"
+         },
+         {
+          "name": "valid_until",
+          "type": "date"
+         },
+         {
+          "name": "provider_code",
+          "type": "string"
+         },
+         {
+          "name": "level",
+          "type": "int"
+         },
+         {
+          "name": "renewal_due",
+          "type": "int"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_glue_catalog_database.operations",
+     "mode": "managed",
+     "type": "aws_glue_catalog_database",
+     "name": "operations",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "name": "operations"
+     }
+    },
+    {
+     "address": "aws_glue_catalog_table.operations_pump_readings",
+     "mode": "managed",
+     "type": "aws_glue_catalog_table",
+     "name": "operations_pump_readings",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "database_name": "operations",
+      "name": "pump_readings",
+      "storage_descriptor": [
+       {
+        "location": "s3://pump-lake-example/operations/pump_readings/",
+        "columns": [
+         {
+          "name": "pump_id",
+          "type": "int"
+         },
+         {
+          "name": "read_at",
+          "type": "timestamp"
+         },
+         {
+          "name": "flow",
+          "type": "double"
+         },
+         {
+          "name": "head",
+          "type": "double"
+         },
+         {
+          "name": "power_kw",
+          "type": "double"
+         },
+         {
+          "name": "vibration",
+          "type": "double"
+         },
+         {
+          "name": "temperature",
+          "type": "double"
+         },
+         {
+          "name": "run_hours",
+          "type": "double"
+         },
+         {
+          "name": "state",
+          "type": "string"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_glue_catalog_table.operations_vibration_alerts",
+     "mode": "managed",
+     "type": "aws_glue_catalog_table",
+     "name": "operations_vibration_alerts",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "database_name": "operations",
+      "name": "vibration_alerts",
+      "storage_descriptor": [
+       {
+        "location": "s3://pump-lake-example/operations/vibration_alerts/",
+        "columns": [
+         {
+          "name": "alert_id",
+          "type": "int"
+         },
+         {
+          "name": "pump_id",
+          "type": "int"
+         },
+         {
+          "name": "raised_at",
+          "type": "timestamp"
+         },
+         {
+          "name": "peak",
+          "type": "double"
+         },
+         {
+          "name": "band",
+          "type": "string"
+         },
+         {
+          "name": "cleared_at",
+          "type": "timestamp"
+         },
+         {
+          "name": "action_code",
+          "type": "string"
+         },
+         {
+          "name": "severity",
+          "type": "int"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_glue_catalog_table.operations_van_stock",
+     "mode": "managed",
+     "type": "aws_glue_catalog_table",
+     "name": "operations_van_stock",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "database_name": "operations",
+      "name": "van_stock",
+      "storage_descriptor": [
+       {
+        "location": "s3://pump-lake-example/operations/van_stock/",
+        "columns": [
+         {
+          "name": "van_id",
+          "type": "int"
+         },
+         {
+          "name": "part_no",
+          "type": "string"
+         },
+         {
+          "name": "on_hand",
+          "type": "int"
+         },
+         {
+          "name": "minimum",
+          "type": "int"
+         },
+         {
+          "name": "last_count_on",
+          "type": "date"
+         },
+         {
+          "name": "depot",
+          "type": "string"
+         },
+         {
+          "name": "bin",
+          "type": "string"
+         },
+         {
+          "name": "reorder",
+          "type": "int"
+         },
+         {
+          "name": "reserved",
+          "type": "int"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_iam_role_policy.platform_sync",
+     "mode": "managed",
+     "type": "aws_iam_role_policy",
+     "name": "platform_sync",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "name": "platform_sync_lake",
+      "role": "platform_sync",
+      "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"glue:GetDatabase\", \"glue:GetTable\", \"glue:GetPartitions\", \"lakeformation:GetDataAccess\"], \"Resource\": \"*\"}, {\"Effect\": \"Allow\", \"Action\": [\"s3:GetObject\", \"s3:PutObject\"], \"Resource\": \"arn:aws:s3:::pump-platform-staging-example/*\"}]}"
+     }
+    },
+    {
+     "address": "aws_iam_role_policy.maintenance_planner",
+     "mode": "managed",
+     "type": "aws_iam_role_policy",
+     "name": "maintenance_planner",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "name": "maintenance_planner_lake",
+      "role": "maintenance_planner",
+      "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"glue:GetDatabase\", \"glue:GetTable\", \"glue:GetPartitions\", \"lakeformation:GetDataAccess\"], \"Resource\": \"*\"}]}"
+     }
+    },
+    {
+     "address": "aws_iam_role_policy.field_analyst",
+     "mode": "managed",
+     "type": "aws_iam_role_policy",
+     "name": "field_analyst",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "name": "field_analyst_lake",
+      "role": "field_analyst",
+      "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"glue:GetDatabase\", \"glue:GetTable\", \"glue:GetPartitions\", \"lakeformation:GetDataAccess\"], \"Resource\": \"*\"}]}"
+     }
+    },
+    {
+     "address": "aws_iam_role_policy.finance_analyst",
+     "mode": "managed",
+     "type": "aws_iam_role_policy",
+     "name": "finance_analyst",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "name": "finance_analyst_lake",
+      "role": "finance_analyst",
+      "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"glue:GetDatabase\", \"glue:GetTable\", \"glue:GetPartitions\", \"lakeformation:GetDataAccess\"], \"Resource\": \"*\"}]}"
+     }
+    },
+    {
+     "address": "aws_iam_role_policy.sales_desk",
+     "mode": "managed",
+     "type": "aws_iam_role_policy",
+     "name": "sales_desk",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "name": "sales_desk_lake",
+      "role": "sales_desk",
+      "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"glue:GetDatabase\", \"glue:GetTable\", \"glue:GetPartitions\", \"lakeformation:GetDataAccess\"], \"Resource\": \"*\"}]}"
+     }
+    },
+    {
+     "address": "aws_iam_role_policy.support_desk",
+     "mode": "managed",
+     "type": "aws_iam_role_policy",
+     "name": "support_desk",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "name": "support_desk_lake",
+      "role": "support_desk",
+      "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"glue:GetDatabase\", \"glue:GetTable\", \"glue:GetPartitions\", \"lakeformation:GetDataAccess\"], \"Resource\": \"*\"}]}"
+     }
+    },
+    {
+     "address": "aws_iam_role_policy.payroll_clerk",
+     "mode": "managed",
+     "type": "aws_iam_role_policy",
+     "name": "payroll_clerk",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "name": "payroll_clerk_lake",
+      "role": "payroll_clerk",
+      "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"glue:GetDatabase\", \"glue:GetTable\", \"glue:GetPartitions\", \"lakeformation:GetDataAccess\"], \"Resource\": \"*\"}]}"
+     }
+    },
+    {
+     "address": "aws_iam_role_policy.pipeline_engineer",
+     "mode": "managed",
+     "type": "aws_iam_role_policy",
+     "name": "pipeline_engineer",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "name": "pipeline_engineer_lake",
+      "role": "pipeline_engineer",
+      "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"glue:GetDatabase\", \"glue:GetTable\", \"glue:GetPartitions\", \"lakeformation:GetDataAccess\"], \"Resource\": \"*\"}, {\"Effect\": \"Allow\", \"Action\": [\"s3:GetObject\", \"s3:PutObject\"], \"Resource\": \"arn:aws:s3:::pump-lake-example/*\"}]}"
+     }
+    },
+    {
+     "address": "aws_lakeformation_permissions.planner_maintenance",
+     "mode": "managed",
+     "type": "aws_lakeformation_permissions",
+     "name": "planner_maintenance",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "principal": "arn:aws:iam::111122223333:role/maintenance_planner",
+      "permissions": [
+       "SELECT"
+      ],
+      "lf_tag_policy": [
+       {
+        "resource_type": "TABLE",
+        "expression": [
+         {
+          "key": "domain",
+          "values": [
+           "maintenance"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_lakeformation_permissions.analyst_operations",
+     "mode": "managed",
+     "type": "aws_lakeformation_permissions",
+     "name": "analyst_operations",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "principal": "arn:aws:iam::111122223333:role/field_analyst",
+      "permissions": [
+       "SELECT"
+      ],
+      "lf_tag_policy": [
+       {
+        "resource_type": "TABLE",
+        "expression": [
+         {
+          "key": "domain",
+          "values": [
+           "operations"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_lakeformation_permissions.finance",
+     "mode": "managed",
+     "type": "aws_lakeformation_permissions",
+     "name": "finance",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "principal": "arn:aws:iam::111122223333:role/finance_analyst",
+      "permissions": [
+       "SELECT"
+      ],
+      "lf_tag_policy": [
+       {
+        "resource_type": "TABLE",
+        "expression": [
+         {
+          "key": "domain",
+          "values": [
+           "finance"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_lakeformation_permissions.sales",
+     "mode": "managed",
+     "type": "aws_lakeformation_permissions",
+     "name": "sales",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "principal": "arn:aws:iam::111122223333:role/sales_desk",
+      "permissions": [
+       "SELECT"
+      ],
+      "lf_tag_policy": [
+       {
+        "resource_type": "TABLE",
+        "expression": [
+         {
+          "key": "domain",
+          "values": [
+           "sales"
+          ]
+         },
+         {
+          "key": "sensitivity",
+          "values": [
+           "open",
+           "internal"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_lakeformation_permissions.support",
+     "mode": "managed",
+     "type": "aws_lakeformation_permissions",
+     "name": "support",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "principal": "arn:aws:iam::111122223333:role/support_desk",
+      "permissions": [
+       "SELECT"
+      ],
+      "lf_tag_policy": [
+       {
+        "resource_type": "TABLE",
+        "expression": [
+         {
+          "key": "domain",
+          "values": [
+           "customers"
+          ]
+         },
+         {
+          "key": "sensitivity",
+          "values": [
+           "internal"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_lakeformation_permissions.payroll",
+     "mode": "managed",
+     "type": "aws_lakeformation_permissions",
+     "name": "payroll",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "principal": "arn:aws:iam::111122223333:role/payroll_clerk",
+      "permissions": [
+       "SELECT"
+      ],
+      "table": [
+       {
+        "database_name": "hr",
+        "name": "payroll"
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_lakeformation_data_lake_settings.lake",
+     "mode": "managed",
+     "type": "aws_lakeformation_data_lake_settings",
+     "name": "lake",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "admins": [
+       "arn:aws:iam::111122223333:role/lake_admin"
+      ],
+      "allow_full_table_external_data_access": true
+     }
+    },
+    {
+     "address": "aws_lakeformation_permissions.platform_repair_orders",
+     "mode": "managed",
+     "type": "aws_lakeformation_permissions",
+     "name": "platform_repair_orders",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "values": {
+      "principal": "arn:aws:iam::111122223333:role/platform_sync",
+      "permissions": [
+       "SELECT"
+      ],
+      "table": [
+       {
+        "database_name": "maintenance",
+        "name": "repair_orders"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "resource_changes": [
+  {
+   "address": "aws_lakeformation_lf_tag.domain",
+   "mode": "managed",
+   "type": "aws_lakeformation_lf_tag",
+   "name": "domain",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "key": "domain",
+     "values": [
+      "maintenance",
+      "customers",
+      "sales",
+      "finance",
+      "people",
+      "operations"
+     ]
+    },
+    "after": {
+     "key": "domain",
+     "values": [
+      "maintenance",
+      "customers",
+      "sales",
+      "finance",
+      "people",
+      "operations"
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_lakeformation_lf_tag.sensitivity",
+   "mode": "managed",
+   "type": "aws_lakeformation_lf_tag",
+   "name": "sensitivity",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "key": "sensitivity",
+     "values": [
+      "open",
+      "internal",
+      "personal"
+     ]
+    },
+    "after": {
+     "key": "sensitivity",
+     "values": [
+      "open",
+      "internal",
+      "personal"
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_lakeformation_lf_tag.sharing",
+   "mode": "managed",
+   "type": "aws_lakeformation_lf_tag",
+   "name": "sharing",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "key": "sharing",
+     "values": [
+      "platform"
+     ]
+    },
+    "after": {
+     "key": "sharing",
+     "values": [
+      "platform"
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_lakeformation_resource_lf_tags.maintenance",
+   "mode": "managed",
+   "type": "aws_lakeformation_resource_lf_tags",
+   "name": "maintenance",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "database": [
+      {
+       "name": "maintenance"
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "domain",
+       "value": "maintenance"
+      },
+      {
+       "key": "sensitivity",
+       "value": "internal"
+      }
+     ]
+    },
+    "after": {
+     "database": [
+      {
+       "name": "maintenance"
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "domain",
+       "value": "maintenance"
+      },
+      {
+       "key": "sensitivity",
+       "value": "internal"
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_lakeformation_resource_lf_tags.maintenance_repair_orders_personal",
+   "mode": "managed",
+   "type": "aws_lakeformation_resource_lf_tags",
+   "name": "maintenance_repair_orders_personal",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "table_with_columns": [
+      {
+       "database_name": "maintenance",
+       "name": "repair_orders",
+       "column_names": [
+        "technician_name",
+        "technician_phone",
+        "site_contact"
+       ]
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "sensitivity",
+       "value": "personal"
+      }
+     ]
+    },
+    "after": {
+     "table_with_columns": [
+      {
+       "database_name": "maintenance",
+       "name": "repair_orders",
+       "column_names": [
+        "technician_name",
+        "technician_phone",
+        "site_contact"
+       ]
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "sensitivity",
+       "value": "personal"
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_lakeformation_resource_lf_tags.maintenance_fault_codes_open",
+   "mode": "managed",
+   "type": "aws_lakeformation_resource_lf_tags",
+   "name": "maintenance_fault_codes_open",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "table_with_columns": [
+      {
+       "database_name": "maintenance",
+       "name": "fault_codes",
+       "column_names": [
+        "fault_code",
+        "label",
+        "system",
+        "advice"
+       ]
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "sensitivity",
+       "value": "open"
+      }
+     ]
+    },
+    "after": {
+     "table_with_columns": [
+      {
+       "database_name": "maintenance",
+       "name": "fault_codes",
+       "column_names": [
+        "fault_code",
+        "label",
+        "system",
+        "advice"
+       ]
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "sensitivity",
+       "value": "open"
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_lakeformation_resource_lf_tags.customers",
+   "mode": "managed",
+   "type": "aws_lakeformation_resource_lf_tags",
+   "name": "customers",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "database": [
+      {
+       "name": "customers"
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "domain",
+       "value": "customers"
+      },
+      {
+       "key": "sensitivity",
+       "value": "internal"
+      }
+     ]
+    },
+    "after": {
+     "database": [
+      {
+       "name": "customers"
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "domain",
+       "value": "customers"
+      },
+      {
+       "key": "sensitivity",
+       "value": "internal"
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_lakeformation_resource_lf_tags.customers_sites_personal",
+   "mode": "managed",
+   "type": "aws_lakeformation_resource_lf_tags",
+   "name": "customers_sites_personal",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "table_with_columns": [
+      {
+       "database_name": "customers",
+       "name": "sites",
+       "column_names": [
+        "site_manager_name",
+        "site_manager_phone"
+       ]
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "sensitivity",
+       "value": "personal"
+      }
+     ]
+    },
+    "after": {
+     "table_with_columns": [
+      {
+       "database_name": "customers",
+       "name": "sites",
+       "column_names": [
+        "site_manager_name",
+        "site_manager_phone"
+       ]
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "sensitivity",
+       "value": "personal"
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_lakeformation_resource_lf_tags.customers_contacts_personal",
+   "mode": "managed",
+   "type": "aws_lakeformation_resource_lf_tags",
+   "name": "customers_contacts_personal",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "table_with_columns": [
+      {
+       "database_name": "customers",
+       "name": "contacts",
+       "column_names": [
+        "contact_name",
+        "phone",
+        "email",
+        "birth_date"
+       ]
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "sensitivity",
+       "value": "personal"
+      }
+     ]
+    },
+    "after": {
+     "table_with_columns": [
+      {
+       "database_name": "customers",
+       "name": "contacts",
+       "column_names": [
+        "contact_name",
+        "phone",
+        "email",
+        "birth_date"
+       ]
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "sensitivity",
+       "value": "personal"
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_lakeformation_resource_lf_tags.sales",
+   "mode": "managed",
+   "type": "aws_lakeformation_resource_lf_tags",
+   "name": "sales",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "database": [
+      {
+       "name": "sales"
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "domain",
+       "value": "sales"
+      },
+      {
+       "key": "sensitivity",
+       "value": "internal"
+      }
+     ]
+    },
+    "after": {
+     "database": [
+      {
+       "name": "sales"
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "domain",
+       "value": "sales"
+      },
+      {
+       "key": "sensitivity",
+       "value": "internal"
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_lakeformation_resource_lf_tags.sales_price_list_open",
+   "mode": "managed",
+   "type": "aws_lakeformation_resource_lf_tags",
+   "name": "sales_price_list_open",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "table_with_columns": [
+      {
+       "database_name": "sales",
+       "name": "price_list",
+       "column_names": [
+        "part_no",
+        "description",
+        "list_price",
+        "currency",
+        "valid_from",
+        "valid_to",
+        "family",
+        "unit"
+       ]
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "sensitivity",
+       "value": "open"
+      }
+     ]
+    },
+    "after": {
+     "table_with_columns": [
+      {
+       "database_name": "sales",
+       "name": "price_list",
+       "column_names": [
+        "part_no",
+        "description",
+        "list_price",
+        "currency",
+        "valid_from",
+        "valid_to",
+        "family",
+        "unit"
+       ]
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "sensitivity",
+       "value": "open"
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_lakeformation_resource_lf_tags.sales_leads_personal",
+   "mode": "managed",
+   "type": "aws_lakeformation_resource_lf_tags",
+   "name": "sales_leads_personal",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "table_with_columns": [
+      {
+       "database_name": "sales",
+       "name": "leads",
+       "column_names": [
+        "lead_name",
+        "lead_phone",
+        "lead_email"
+       ]
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "sensitivity",
+       "value": "personal"
+      }
+     ]
+    },
+    "after": {
+     "table_with_columns": [
+      {
+       "database_name": "sales",
+       "name": "leads",
+       "column_names": [
+        "lead_name",
+        "lead_phone",
+        "lead_email"
+       ]
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "sensitivity",
+       "value": "personal"
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_lakeformation_resource_lf_tags.finance",
+   "mode": "managed",
+   "type": "aws_lakeformation_resource_lf_tags",
+   "name": "finance",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "database": [
+      {
+       "name": "finance"
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "domain",
+       "value": "finance"
+      },
+      {
+       "key": "sensitivity",
+       "value": "internal"
+      }
+     ]
+    },
+    "after": {
+     "database": [
+      {
+       "name": "finance"
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "domain",
+       "value": "finance"
+      },
+      {
+       "key": "sensitivity",
+       "value": "internal"
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_lakeformation_resource_lf_tags.hr",
+   "mode": "managed",
+   "type": "aws_lakeformation_resource_lf_tags",
+   "name": "hr",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "database": [
+      {
+       "name": "hr"
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "domain",
+       "value": "people"
+      },
+      {
+       "key": "sensitivity",
+       "value": "internal"
+      }
+     ]
+    },
+    "after": {
+     "database": [
+      {
+       "name": "hr"
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "domain",
+       "value": "people"
+      },
+      {
+       "key": "sensitivity",
+       "value": "internal"
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_lakeformation_resource_lf_tags.hr_employees_personal",
+   "mode": "managed",
+   "type": "aws_lakeformation_resource_lf_tags",
+   "name": "hr_employees_personal",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "table_with_columns": [
+      {
+       "database_name": "hr",
+       "name": "employees",
+       "column_names": [
+        "full_name",
+        "home_address",
+        "phone",
+        "birth_date"
+       ]
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "sensitivity",
+       "value": "personal"
+      }
+     ]
+    },
+    "after": {
+     "table_with_columns": [
+      {
+       "database_name": "hr",
+       "name": "employees",
+       "column_names": [
+        "full_name",
+        "home_address",
+        "phone",
+        "birth_date"
+       ]
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "sensitivity",
+       "value": "personal"
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_lakeformation_resource_lf_tags.hr_payroll_personal",
+   "mode": "managed",
+   "type": "aws_lakeformation_resource_lf_tags",
+   "name": "hr_payroll_personal",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "table_with_columns": [
+      {
+       "database_name": "hr",
+       "name": "payroll",
+       "column_names": [
+        "iban",
+        "gross_pay",
+        "tax_number"
+       ]
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "sensitivity",
+       "value": "personal"
+      }
+     ]
+    },
+    "after": {
+     "table_with_columns": [
+      {
+       "database_name": "hr",
+       "name": "payroll",
+       "column_names": [
+        "iban",
+        "gross_pay",
+        "tax_number"
+       ]
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "sensitivity",
+       "value": "personal"
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_lakeformation_resource_lf_tags.hr_absences_personal",
+   "mode": "managed",
+   "type": "aws_lakeformation_resource_lf_tags",
+   "name": "hr_absences_personal",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "table_with_columns": [
+      {
+       "database_name": "hr",
+       "name": "absences",
+       "column_names": [
+        "reason_note"
+       ]
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "sensitivity",
+       "value": "personal"
+      }
+     ]
+    },
+    "after": {
+     "table_with_columns": [
+      {
+       "database_name": "hr",
+       "name": "absences",
+       "column_names": [
+        "reason_note"
+       ]
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "sensitivity",
+       "value": "personal"
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_lakeformation_resource_lf_tags.hr_certifications_personal",
+   "mode": "managed",
+   "type": "aws_lakeformation_resource_lf_tags",
+   "name": "hr_certifications_personal",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "table_with_columns": [
+      {
+       "database_name": "hr",
+       "name": "certifications",
+       "column_names": [
+        "holder_name"
+       ]
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "sensitivity",
+       "value": "personal"
+      }
+     ]
+    },
+    "after": {
+     "table_with_columns": [
+      {
+       "database_name": "hr",
+       "name": "certifications",
+       "column_names": [
+        "holder_name"
+       ]
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "sensitivity",
+       "value": "personal"
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_lakeformation_resource_lf_tags.operations",
+   "mode": "managed",
+   "type": "aws_lakeformation_resource_lf_tags",
+   "name": "operations",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "database": [
+      {
+       "name": "operations"
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "domain",
+       "value": "operations"
+      },
+      {
+       "key": "sensitivity",
+       "value": "internal"
+      }
+     ]
+    },
+    "after": {
+     "database": [
+      {
+       "name": "operations"
+      }
+     ],
+     "lf_tag": [
+      {
+       "key": "domain",
+       "value": "operations"
+      },
+      {
+       "key": "sensitivity",
+       "value": "internal"
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_glue_catalog_database.maintenance",
+   "mode": "managed",
+   "type": "aws_glue_catalog_database",
+   "name": "maintenance",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "name": "maintenance"
+    },
+    "after": {
+     "name": "maintenance"
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_glue_catalog_table.maintenance_repair_orders",
+   "mode": "managed",
+   "type": "aws_glue_catalog_table",
+   "name": "maintenance_repair_orders",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "database_name": "maintenance",
+     "name": "repair_orders",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/maintenance/repair_orders/",
+       "columns": [
+        {
+         "name": "order_id",
+         "type": "int"
+        },
+        {
+         "name": "pump_id",
+         "type": "int"
+        },
+        {
+         "name": "site_id",
+         "type": "int"
+        },
+        {
+         "name": "opened_on",
+         "type": "date"
+        },
+        {
+         "name": "due_on",
+         "type": "date"
+        },
+        {
+         "name": "status",
+         "type": "string"
+        },
+        {
+         "name": "priority",
+         "type": "string"
+        },
+        {
+         "name": "fault_code",
+         "type": "string"
+        },
+        {
+         "name": "labour_hours",
+         "type": "double"
+        },
+        {
+         "name": "parts_cost",
+         "type": "double"
+        },
+        {
+         "name": "next_service_on",
+         "type": "date"
+        },
+        {
+         "name": "technician_name",
+         "type": "string"
+        },
+        {
+         "name": "technician_phone",
+         "type": "string"
+        },
+        {
+         "name": "site_contact",
+         "type": "string"
+        }
+       ]
+      }
+     ]
+    },
+    "after": {
+     "database_name": "maintenance",
+     "name": "repair_orders",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/maintenance/repair_orders/",
+       "columns": [
+        {
+         "name": "order_id",
+         "type": "int"
+        },
+        {
+         "name": "pump_id",
+         "type": "int"
+        },
+        {
+         "name": "site_id",
+         "type": "int"
+        },
+        {
+         "name": "opened_on",
+         "type": "date"
+        },
+        {
+         "name": "due_on",
+         "type": "date"
+        },
+        {
+         "name": "status",
+         "type": "string"
+        },
+        {
+         "name": "priority",
+         "type": "string"
+        },
+        {
+         "name": "fault_code",
+         "type": "string"
+        },
+        {
+         "name": "labour_hours",
+         "type": "double"
+        },
+        {
+         "name": "parts_cost",
+         "type": "double"
+        },
+        {
+         "name": "next_service_on",
+         "type": "date"
+        },
+        {
+         "name": "technician_name",
+         "type": "string"
+        },
+        {
+         "name": "technician_phone",
+         "type": "string"
+        },
+        {
+         "name": "site_contact",
+         "type": "string"
+        }
+       ]
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_glue_catalog_table.maintenance_pump_assets",
+   "mode": "managed",
+   "type": "aws_glue_catalog_table",
+   "name": "maintenance_pump_assets",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "database_name": "maintenance",
+     "name": "pump_assets",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/maintenance/pump_assets/",
+       "columns": [
+        {
+         "name": "pump_id",
+         "type": "int"
+        },
+        {
+         "name": "site_id",
+         "type": "int"
+        },
+        {
+         "name": "model",
+         "type": "string"
+        },
+        {
+         "name": "serial_number",
+         "type": "string"
+        },
+        {
+         "name": "installed_on",
+         "type": "date"
+        },
+        {
+         "name": "rated_flow",
+         "type": "double"
+        },
+        {
+         "name": "rated_head",
+         "type": "double"
+        },
+        {
+         "name": "motor_kw",
+         "type": "double"
+        },
+        {
+         "name": "warranty_until",
+         "type": "date"
+        }
+       ]
+      }
+     ]
+    },
+    "after": {
+     "database_name": "maintenance",
+     "name": "pump_assets",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/maintenance/pump_assets/",
+       "columns": [
+        {
+         "name": "pump_id",
+         "type": "int"
+        },
+        {
+         "name": "site_id",
+         "type": "int"
+        },
+        {
+         "name": "model",
+         "type": "string"
+        },
+        {
+         "name": "serial_number",
+         "type": "string"
+        },
+        {
+         "name": "installed_on",
+         "type": "date"
+        },
+        {
+         "name": "rated_flow",
+         "type": "double"
+        },
+        {
+         "name": "rated_head",
+         "type": "double"
+        },
+        {
+         "name": "motor_kw",
+         "type": "double"
+        },
+        {
+         "name": "warranty_until",
+         "type": "date"
+        }
+       ]
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_glue_catalog_table.maintenance_service_intervals",
+   "mode": "managed",
+   "type": "aws_glue_catalog_table",
+   "name": "maintenance_service_intervals",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "database_name": "maintenance",
+     "name": "service_intervals",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/maintenance/service_intervals/",
+       "columns": [
+        {
+         "name": "model",
+         "type": "string"
+        },
+        {
+         "name": "interval_months",
+         "type": "int"
+        },
+        {
+         "name": "checklist_code",
+         "type": "string"
+        },
+        {
+         "name": "parts_kit",
+         "type": "string"
+        },
+        {
+         "name": "estimated_hours",
+         "type": "double"
+        },
+        {
+         "name": "valid_from",
+         "type": "date"
+        },
+        {
+         "name": "valid_to",
+         "type": "date"
+        },
+        {
+         "name": "approved_rev",
+         "type": "string"
+        }
+       ]
+      }
+     ]
+    },
+    "after": {
+     "database_name": "maintenance",
+     "name": "service_intervals",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/maintenance/service_intervals/",
+       "columns": [
+        {
+         "name": "model",
+         "type": "string"
+        },
+        {
+         "name": "interval_months",
+         "type": "int"
+        },
+        {
+         "name": "checklist_code",
+         "type": "string"
+        },
+        {
+         "name": "parts_kit",
+         "type": "string"
+        },
+        {
+         "name": "estimated_hours",
+         "type": "double"
+        },
+        {
+         "name": "valid_from",
+         "type": "date"
+        },
+        {
+         "name": "valid_to",
+         "type": "date"
+        },
+        {
+         "name": "approved_rev",
+         "type": "string"
+        }
+       ]
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_glue_catalog_table.maintenance_parts_used",
+   "mode": "managed",
+   "type": "aws_glue_catalog_table",
+   "name": "maintenance_parts_used",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "database_name": "maintenance",
+     "name": "parts_used",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/maintenance/parts_used/",
+       "columns": [
+        {
+         "name": "order_id",
+         "type": "int"
+        },
+        {
+         "name": "part_no",
+         "type": "string"
+        },
+        {
+         "name": "description",
+         "type": "string"
+        },
+        {
+         "name": "quantity",
+         "type": "int"
+        },
+        {
+         "name": "unit_cost",
+         "type": "double"
+        },
+        {
+         "name": "van_id",
+         "type": "int"
+        },
+        {
+         "name": "batch",
+         "type": "string"
+        },
+        {
+         "name": "used_on",
+         "type": "date"
+        }
+       ]
+      }
+     ]
+    },
+    "after": {
+     "database_name": "maintenance",
+     "name": "parts_used",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/maintenance/parts_used/",
+       "columns": [
+        {
+         "name": "order_id",
+         "type": "int"
+        },
+        {
+         "name": "part_no",
+         "type": "string"
+        },
+        {
+         "name": "description",
+         "type": "string"
+        },
+        {
+         "name": "quantity",
+         "type": "int"
+        },
+        {
+         "name": "unit_cost",
+         "type": "double"
+        },
+        {
+         "name": "van_id",
+         "type": "int"
+        },
+        {
+         "name": "batch",
+         "type": "string"
+        },
+        {
+         "name": "used_on",
+         "type": "date"
+        }
+       ]
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_glue_catalog_table.maintenance_fault_codes",
+   "mode": "managed",
+   "type": "aws_glue_catalog_table",
+   "name": "maintenance_fault_codes",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "database_name": "maintenance",
+     "name": "fault_codes",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/maintenance/fault_codes/",
+       "columns": [
+        {
+         "name": "fault_code",
+         "type": "string"
+        },
+        {
+         "name": "label",
+         "type": "string"
+        },
+        {
+         "name": "severity",
+         "type": "int"
+        },
+        {
+         "name": "system",
+         "type": "string"
+        },
+        {
+         "name": "advice",
+         "type": "string"
+        },
+        {
+         "name": "updated_on",
+         "type": "date"
+        },
+        {
+         "name": "retired",
+         "type": "int"
+        }
+       ]
+      }
+     ]
+    },
+    "after": {
+     "database_name": "maintenance",
+     "name": "fault_codes",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/maintenance/fault_codes/",
+       "columns": [
+        {
+         "name": "fault_code",
+         "type": "string"
+        },
+        {
+         "name": "label",
+         "type": "string"
+        },
+        {
+         "name": "severity",
+         "type": "int"
+        },
+        {
+         "name": "system",
+         "type": "string"
+        },
+        {
+         "name": "advice",
+         "type": "string"
+        },
+        {
+         "name": "updated_on",
+         "type": "date"
+        },
+        {
+         "name": "retired",
+         "type": "int"
+        }
+       ]
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_glue_catalog_database.customers",
+   "mode": "managed",
+   "type": "aws_glue_catalog_database",
+   "name": "customers",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "name": "customers"
+    },
+    "after": {
+     "name": "customers"
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_glue_catalog_table.customers_accounts",
+   "mode": "managed",
+   "type": "aws_glue_catalog_table",
+   "name": "customers_accounts",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "database_name": "customers",
+     "name": "accounts",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/customers/accounts/",
+       "columns": [
+        {
+         "name": "account_id",
+         "type": "int"
+        },
+        {
+         "name": "account_name",
+         "type": "string"
+        },
+        {
+         "name": "segment",
+         "type": "string"
+        },
+        {
+         "name": "region",
+         "type": "string"
+        },
+        {
+         "name": "opened_on",
+         "type": "date"
+        },
+        {
+         "name": "credit_band",
+         "type": "string"
+        },
+        {
+         "name": "status",
+         "type": "string"
+        },
+        {
+         "name": "owner_team",
+         "type": "string"
+        },
+        {
+         "name": "currency",
+         "type": "string"
+        }
+       ]
+      }
+     ]
+    },
+    "after": {
+     "database_name": "customers",
+     "name": "accounts",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/customers/accounts/",
+       "columns": [
+        {
+         "name": "account_id",
+         "type": "int"
+        },
+        {
+         "name": "account_name",
+         "type": "string"
+        },
+        {
+         "name": "segment",
+         "type": "string"
+        },
+        {
+         "name": "region",
+         "type": "string"
+        },
+        {
+         "name": "opened_on",
+         "type": "date"
+        },
+        {
+         "name": "credit_band",
+         "type": "string"
+        },
+        {
+         "name": "status",
+         "type": "string"
+        },
+        {
+         "name": "owner_team",
+         "type": "string"
+        },
+        {
+         "name": "currency",
+         "type": "string"
+        }
+       ]
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_glue_catalog_table.customers_sites",
+   "mode": "managed",
+   "type": "aws_glue_catalog_table",
+   "name": "customers_sites",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "database_name": "customers",
+     "name": "sites",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/customers/sites/",
+       "columns": [
+        {
+         "name": "site_id",
+         "type": "int"
+        },
+        {
+         "name": "account_id",
+         "type": "int"
+        },
+        {
+         "name": "town",
+         "type": "string"
+        },
+        {
+         "name": "postcode_area",
+         "type": "string"
+        },
+        {
+         "name": "pump_count",
+         "type": "int"
+        },
+        {
+         "name": "access_note",
+         "type": "string"
+        },
+        {
+         "name": "site_manager_name",
+         "type": "string"
+        },
+        {
+         "name": "site_manager_phone",
+         "type": "string"
+        },
+        {
+         "name": "visit_window",
+         "type": "string"
+        }
+       ]
+      }
+     ]
+    },
+    "after": {
+     "database_name": "customers",
+     "name": "sites",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/customers/sites/",
+       "columns": [
+        {
+         "name": "site_id",
+         "type": "int"
+        },
+        {
+         "name": "account_id",
+         "type": "int"
+        },
+        {
+         "name": "town",
+         "type": "string"
+        },
+        {
+         "name": "postcode_area",
+         "type": "string"
+        },
+        {
+         "name": "pump_count",
+         "type": "int"
+        },
+        {
+         "name": "access_note",
+         "type": "string"
+        },
+        {
+         "name": "site_manager_name",
+         "type": "string"
+        },
+        {
+         "name": "site_manager_phone",
+         "type": "string"
+        },
+        {
+         "name": "visit_window",
+         "type": "string"
+        }
+       ]
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_glue_catalog_table.customers_contacts",
+   "mode": "managed",
+   "type": "aws_glue_catalog_table",
+   "name": "customers_contacts",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "database_name": "customers",
+     "name": "contacts",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/customers/contacts/",
+       "columns": [
+        {
+         "name": "contact_id",
+         "type": "int"
+        },
+        {
+         "name": "account_id",
+         "type": "int"
+        },
+        {
+         "name": "contact_name",
+         "type": "string"
+        },
+        {
+         "name": "phone",
+         "type": "string"
+        },
+        {
+         "name": "email",
+         "type": "string"
+        },
+        {
+         "name": "birth_date",
+         "type": "string"
+        },
+        {
+         "name": "role_title",
+         "type": "string"
+        },
+        {
+         "name": "preferred_channel",
+         "type": "string"
+        },
+        {
+         "name": "consent_on",
+         "type": "date"
+        }
+       ]
+      }
+     ]
+    },
+    "after": {
+     "database_name": "customers",
+     "name": "contacts",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/customers/contacts/",
+       "columns": [
+        {
+         "name": "contact_id",
+         "type": "int"
+        },
+        {
+         "name": "account_id",
+         "type": "int"
+        },
+        {
+         "name": "contact_name",
+         "type": "string"
+        },
+        {
+         "name": "phone",
+         "type": "string"
+        },
+        {
+         "name": "email",
+         "type": "string"
+        },
+        {
+         "name": "birth_date",
+         "type": "string"
+        },
+        {
+         "name": "role_title",
+         "type": "string"
+        },
+        {
+         "name": "preferred_channel",
+         "type": "string"
+        },
+        {
+         "name": "consent_on",
+         "type": "date"
+        }
+       ]
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_glue_catalog_table.customers_contracts",
+   "mode": "managed",
+   "type": "aws_glue_catalog_table",
+   "name": "customers_contracts",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "database_name": "customers",
+     "name": "contracts",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/customers/contracts/",
+       "columns": [
+        {
+         "name": "contract_id",
+         "type": "int"
+        },
+        {
+         "name": "account_id",
+         "type": "int"
+        },
+        {
+         "name": "starts_on",
+         "type": "date"
+        },
+        {
+         "name": "ends_on",
+         "type": "date"
+        },
+        {
+         "name": "tier",
+         "type": "string"
+        },
+        {
+         "name": "annual_value",
+         "type": "double"
+        },
+        {
+         "name": "response_hours",
+         "type": "int"
+        },
+        {
+         "name": "renewal_state",
+         "type": "string"
+        },
+        {
+         "name": "signed_on",
+         "type": "date"
+        }
+       ]
+      }
+     ]
+    },
+    "after": {
+     "database_name": "customers",
+     "name": "contracts",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/customers/contracts/",
+       "columns": [
+        {
+         "name": "contract_id",
+         "type": "int"
+        },
+        {
+         "name": "account_id",
+         "type": "int"
+        },
+        {
+         "name": "starts_on",
+         "type": "date"
+        },
+        {
+         "name": "ends_on",
+         "type": "date"
+        },
+        {
+         "name": "tier",
+         "type": "string"
+        },
+        {
+         "name": "annual_value",
+         "type": "double"
+        },
+        {
+         "name": "response_hours",
+         "type": "int"
+        },
+        {
+         "name": "renewal_state",
+         "type": "string"
+        },
+        {
+         "name": "signed_on",
+         "type": "date"
+        }
+       ]
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_glue_catalog_database.sales",
+   "mode": "managed",
+   "type": "aws_glue_catalog_database",
+   "name": "sales",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "name": "sales"
+    },
+    "after": {
+     "name": "sales"
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_glue_catalog_table.sales_quotes",
+   "mode": "managed",
+   "type": "aws_glue_catalog_table",
+   "name": "sales_quotes",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "database_name": "sales",
+     "name": "quotes",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/sales/quotes/",
+       "columns": [
+        {
+         "name": "quote_id",
+         "type": "int"
+        },
+        {
+         "name": "account_id",
+         "type": "int"
+        },
+        {
+         "name": "quoted_on",
+         "type": "date"
+        },
+        {
+         "name": "amount",
+         "type": "double"
+        },
+        {
+         "name": "margin",
+         "type": "double"
+        },
+        {
+         "name": "status",
+         "type": "string"
+        },
+        {
+         "name": "valid_until",
+         "type": "date"
+        },
+        {
+         "name": "channel",
+         "type": "string"
+        }
+       ]
+      }
+     ]
+    },
+    "after": {
+     "database_name": "sales",
+     "name": "quotes",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/sales/quotes/",
+       "columns": [
+        {
+         "name": "quote_id",
+         "type": "int"
+        },
+        {
+         "name": "account_id",
+         "type": "int"
+        },
+        {
+         "name": "quoted_on",
+         "type": "date"
+        },
+        {
+         "name": "amount",
+         "type": "double"
+        },
+        {
+         "name": "margin",
+         "type": "double"
+        },
+        {
+         "name": "status",
+         "type": "string"
+        },
+        {
+         "name": "valid_until",
+         "type": "date"
+        },
+        {
+         "name": "channel",
+         "type": "string"
+        }
+       ]
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_glue_catalog_table.sales_orders",
+   "mode": "managed",
+   "type": "aws_glue_catalog_table",
+   "name": "sales_orders",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "database_name": "sales",
+     "name": "orders",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/sales/orders/",
+       "columns": [
+        {
+         "name": "order_id",
+         "type": "int"
+        },
+        {
+         "name": "quote_id",
+         "type": "int"
+        },
+        {
+         "name": "placed_on",
+         "type": "date"
+        },
+        {
+         "name": "amount",
+         "type": "double"
+        },
+        {
+         "name": "ship_state",
+         "type": "string"
+        },
+        {
+         "name": "region",
+         "type": "string"
+        },
+        {
+         "name": "channel",
+         "type": "string"
+        },
+        {
+         "name": "closed_on",
+         "type": "date"
+        }
+       ]
+      }
+     ]
+    },
+    "after": {
+     "database_name": "sales",
+     "name": "orders",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/sales/orders/",
+       "columns": [
+        {
+         "name": "order_id",
+         "type": "int"
+        },
+        {
+         "name": "quote_id",
+         "type": "int"
+        },
+        {
+         "name": "placed_on",
+         "type": "date"
+        },
+        {
+         "name": "amount",
+         "type": "double"
+        },
+        {
+         "name": "ship_state",
+         "type": "string"
+        },
+        {
+         "name": "region",
+         "type": "string"
+        },
+        {
+         "name": "channel",
+         "type": "string"
+        },
+        {
+         "name": "closed_on",
+         "type": "date"
+        }
+       ]
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_glue_catalog_table.sales_price_list",
+   "mode": "managed",
+   "type": "aws_glue_catalog_table",
+   "name": "sales_price_list",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "database_name": "sales",
+     "name": "price_list",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/sales/price_list/",
+       "columns": [
+        {
+         "name": "part_no",
+         "type": "string"
+        },
+        {
+         "name": "description",
+         "type": "string"
+        },
+        {
+         "name": "list_price",
+         "type": "double"
+        },
+        {
+         "name": "currency",
+         "type": "string"
+        },
+        {
+         "name": "valid_from",
+         "type": "date"
+        },
+        {
+         "name": "valid_to",
+         "type": "date"
+        },
+        {
+         "name": "family",
+         "type": "string"
+        },
+        {
+         "name": "unit",
+         "type": "string"
+        }
+       ]
+      }
+     ]
+    },
+    "after": {
+     "database_name": "sales",
+     "name": "price_list",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/sales/price_list/",
+       "columns": [
+        {
+         "name": "part_no",
+         "type": "string"
+        },
+        {
+         "name": "description",
+         "type": "string"
+        },
+        {
+         "name": "list_price",
+         "type": "double"
+        },
+        {
+         "name": "currency",
+         "type": "string"
+        },
+        {
+         "name": "valid_from",
+         "type": "date"
+        },
+        {
+         "name": "valid_to",
+         "type": "date"
+        },
+        {
+         "name": "family",
+         "type": "string"
+        },
+        {
+         "name": "unit",
+         "type": "string"
+        }
+       ]
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_glue_catalog_table.sales_leads",
+   "mode": "managed",
+   "type": "aws_glue_catalog_table",
+   "name": "sales_leads",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "database_name": "sales",
+     "name": "leads",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/sales/leads/",
+       "columns": [
+        {
+         "name": "lead_id",
+         "type": "int"
+        },
+        {
+         "name": "lead_name",
+         "type": "string"
+        },
+        {
+         "name": "lead_phone",
+         "type": "string"
+        },
+        {
+         "name": "lead_email",
+         "type": "string"
+        },
+        {
+         "name": "source",
+         "type": "string"
+        },
+        {
+         "name": "interest",
+         "type": "string"
+        },
+        {
+         "name": "stage",
+         "type": "string"
+        },
+        {
+         "name": "created_on",
+         "type": "date"
+        },
+        {
+         "name": "score",
+         "type": "int"
+        }
+       ]
+      }
+     ]
+    },
+    "after": {
+     "database_name": "sales",
+     "name": "leads",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/sales/leads/",
+       "columns": [
+        {
+         "name": "lead_id",
+         "type": "int"
+        },
+        {
+         "name": "lead_name",
+         "type": "string"
+        },
+        {
+         "name": "lead_phone",
+         "type": "string"
+        },
+        {
+         "name": "lead_email",
+         "type": "string"
+        },
+        {
+         "name": "source",
+         "type": "string"
+        },
+        {
+         "name": "interest",
+         "type": "string"
+        },
+        {
+         "name": "stage",
+         "type": "string"
+        },
+        {
+         "name": "created_on",
+         "type": "date"
+        },
+        {
+         "name": "score",
+         "type": "int"
+        }
+       ]
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_glue_catalog_database.finance",
+   "mode": "managed",
+   "type": "aws_glue_catalog_database",
+   "name": "finance",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "name": "finance"
+    },
+    "after": {
+     "name": "finance"
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_glue_catalog_table.finance_invoices",
+   "mode": "managed",
+   "type": "aws_glue_catalog_table",
+   "name": "finance_invoices",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "database_name": "finance",
+     "name": "invoices",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/finance/invoices/",
+       "columns": [
+        {
+         "name": "invoice_id",
+         "type": "int"
+        },
+        {
+         "name": "account_id",
+         "type": "int"
+        },
+        {
+         "name": "issued_on",
+         "type": "date"
+        },
+        {
+         "name": "due_on",
+         "type": "date"
+        },
+        {
+         "name": "amount",
+         "type": "double"
+        },
+        {
+         "name": "tax",
+         "type": "double"
+        },
+        {
+         "name": "status",
+         "type": "string"
+        },
+        {
+         "name": "currency",
+         "type": "string"
+        },
+        {
+         "name": "paid_on",
+         "type": "date"
+        }
+       ]
+      }
+     ]
+    },
+    "after": {
+     "database_name": "finance",
+     "name": "invoices",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/finance/invoices/",
+       "columns": [
+        {
+         "name": "invoice_id",
+         "type": "int"
+        },
+        {
+         "name": "account_id",
+         "type": "int"
+        },
+        {
+         "name": "issued_on",
+         "type": "date"
+        },
+        {
+         "name": "due_on",
+         "type": "date"
+        },
+        {
+         "name": "amount",
+         "type": "double"
+        },
+        {
+         "name": "tax",
+         "type": "double"
+        },
+        {
+         "name": "status",
+         "type": "string"
+        },
+        {
+         "name": "currency",
+         "type": "string"
+        },
+        {
+         "name": "paid_on",
+         "type": "date"
+        }
+       ]
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_glue_catalog_table.finance_payments",
+   "mode": "managed",
+   "type": "aws_glue_catalog_table",
+   "name": "finance_payments",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "database_name": "finance",
+     "name": "payments",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/finance/payments/",
+       "columns": [
+        {
+         "name": "payment_id",
+         "type": "int"
+        },
+        {
+         "name": "invoice_id",
+         "type": "int"
+        },
+        {
+         "name": "received_on",
+         "type": "date"
+        },
+        {
+         "name": "amount",
+         "type": "double"
+        },
+        {
+         "name": "method",
+         "type": "string"
+        },
+        {
+         "name": "bank_batch",
+         "type": "string"
+        },
+        {
+         "name": "reversed",
+         "type": "int"
+        },
+        {
+         "name": "currency",
+         "type": "string"
+        }
+       ]
+      }
+     ]
+    },
+    "after": {
+     "database_name": "finance",
+     "name": "payments",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/finance/payments/",
+       "columns": [
+        {
+         "name": "payment_id",
+         "type": "int"
+        },
+        {
+         "name": "invoice_id",
+         "type": "int"
+        },
+        {
+         "name": "received_on",
+         "type": "date"
+        },
+        {
+         "name": "amount",
+         "type": "double"
+        },
+        {
+         "name": "method",
+         "type": "string"
+        },
+        {
+         "name": "bank_batch",
+         "type": "string"
+        },
+        {
+         "name": "reversed",
+         "type": "int"
+        },
+        {
+         "name": "currency",
+         "type": "string"
+        }
+       ]
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_glue_catalog_table.finance_ledger",
+   "mode": "managed",
+   "type": "aws_glue_catalog_table",
+   "name": "finance_ledger",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "database_name": "finance",
+     "name": "ledger",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/finance/ledger/",
+       "columns": [
+        {
+         "name": "entry_id",
+         "type": "int"
+        },
+        {
+         "name": "booked_on",
+         "type": "date"
+        },
+        {
+         "name": "account_code",
+         "type": "string"
+        },
+        {
+         "name": "debit",
+         "type": "double"
+        },
+        {
+         "name": "credit",
+         "type": "double"
+        },
+        {
+         "name": "cost_center",
+         "type": "string"
+        },
+        {
+         "name": "period",
+         "type": "string"
+        },
+        {
+         "name": "source_doc",
+         "type": "string"
+        }
+       ]
+      }
+     ]
+    },
+    "after": {
+     "database_name": "finance",
+     "name": "ledger",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/finance/ledger/",
+       "columns": [
+        {
+         "name": "entry_id",
+         "type": "int"
+        },
+        {
+         "name": "booked_on",
+         "type": "date"
+        },
+        {
+         "name": "account_code",
+         "type": "string"
+        },
+        {
+         "name": "debit",
+         "type": "double"
+        },
+        {
+         "name": "credit",
+         "type": "double"
+        },
+        {
+         "name": "cost_center",
+         "type": "string"
+        },
+        {
+         "name": "period",
+         "type": "string"
+        },
+        {
+         "name": "source_doc",
+         "type": "string"
+        }
+       ]
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_glue_catalog_table.finance_cost_centers",
+   "mode": "managed",
+   "type": "aws_glue_catalog_table",
+   "name": "finance_cost_centers",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "database_name": "finance",
+     "name": "cost_centers",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/finance/cost_centers/",
+       "columns": [
+        {
+         "name": "cost_center",
+         "type": "string"
+        },
+        {
+         "name": "label",
+         "type": "string"
+        },
+        {
+         "name": "manager_role",
+         "type": "string"
+        },
+        {
+         "name": "budget",
+         "type": "double"
+        },
+        {
+         "name": "year",
+         "type": "int"
+        },
+        {
+         "name": "region",
+         "type": "string"
+        },
+        {
+         "name": "active",
+         "type": "int"
+        },
+        {
+         "name": "code_group",
+         "type": "string"
+        }
+       ]
+      }
+     ]
+    },
+    "after": {
+     "database_name": "finance",
+     "name": "cost_centers",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/finance/cost_centers/",
+       "columns": [
+        {
+         "name": "cost_center",
+         "type": "string"
+        },
+        {
+         "name": "label",
+         "type": "string"
+        },
+        {
+         "name": "manager_role",
+         "type": "string"
+        },
+        {
+         "name": "budget",
+         "type": "double"
+        },
+        {
+         "name": "year",
+         "type": "int"
+        },
+        {
+         "name": "region",
+         "type": "string"
+        },
+        {
+         "name": "active",
+         "type": "int"
+        },
+        {
+         "name": "code_group",
+         "type": "string"
+        }
+       ]
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_glue_catalog_database.hr",
+   "mode": "managed",
+   "type": "aws_glue_catalog_database",
+   "name": "hr",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "name": "hr"
+    },
+    "after": {
+     "name": "hr"
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_glue_catalog_table.hr_employees",
+   "mode": "managed",
+   "type": "aws_glue_catalog_table",
+   "name": "hr_employees",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "database_name": "hr",
+     "name": "employees",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/hr/employees/",
+       "columns": [
+        {
+         "name": "employee_id",
+         "type": "int"
+        },
+        {
+         "name": "full_name",
+         "type": "string"
+        },
+        {
+         "name": "home_address",
+         "type": "string"
+        },
+        {
+         "name": "phone",
+         "type": "string"
+        },
+        {
+         "name": "birth_date",
+         "type": "string"
+        },
+        {
+         "name": "team",
+         "type": "string"
+        },
+        {
+         "name": "job_grade",
+         "type": "string"
+        },
+        {
+         "name": "hired_on",
+         "type": "date"
+        },
+        {
+         "name": "depot",
+         "type": "string"
+        }
+       ]
+      }
+     ]
+    },
+    "after": {
+     "database_name": "hr",
+     "name": "employees",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/hr/employees/",
+       "columns": [
+        {
+         "name": "employee_id",
+         "type": "int"
+        },
+        {
+         "name": "full_name",
+         "type": "string"
+        },
+        {
+         "name": "home_address",
+         "type": "string"
+        },
+        {
+         "name": "phone",
+         "type": "string"
+        },
+        {
+         "name": "birth_date",
+         "type": "string"
+        },
+        {
+         "name": "team",
+         "type": "string"
+        },
+        {
+         "name": "job_grade",
+         "type": "string"
+        },
+        {
+         "name": "hired_on",
+         "type": "date"
+        },
+        {
+         "name": "depot",
+         "type": "string"
+        }
+       ]
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_glue_catalog_table.hr_payroll",
+   "mode": "managed",
+   "type": "aws_glue_catalog_table",
+   "name": "hr_payroll",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "database_name": "hr",
+     "name": "payroll",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/hr/payroll/",
+       "columns": [
+        {
+         "name": "employee_id",
+         "type": "int"
+        },
+        {
+         "name": "period",
+         "type": "string"
+        },
+        {
+         "name": "iban",
+         "type": "string"
+        },
+        {
+         "name": "gross_pay",
+         "type": "double"
+        },
+        {
+         "name": "tax_number",
+         "type": "string"
+        },
+        {
+         "name": "overtime_hours",
+         "type": "double"
+        },
+        {
+         "name": "currency",
+         "type": "string"
+        },
+        {
+         "name": "run_on",
+         "type": "date"
+        }
+       ]
+      }
+     ]
+    },
+    "after": {
+     "database_name": "hr",
+     "name": "payroll",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/hr/payroll/",
+       "columns": [
+        {
+         "name": "employee_id",
+         "type": "int"
+        },
+        {
+         "name": "period",
+         "type": "string"
+        },
+        {
+         "name": "iban",
+         "type": "string"
+        },
+        {
+         "name": "gross_pay",
+         "type": "double"
+        },
+        {
+         "name": "tax_number",
+         "type": "string"
+        },
+        {
+         "name": "overtime_hours",
+         "type": "double"
+        },
+        {
+         "name": "currency",
+         "type": "string"
+        },
+        {
+         "name": "run_on",
+         "type": "date"
+        }
+       ]
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_glue_catalog_table.hr_absences",
+   "mode": "managed",
+   "type": "aws_glue_catalog_table",
+   "name": "hr_absences",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "database_name": "hr",
+     "name": "absences",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/hr/absences/",
+       "columns": [
+        {
+         "name": "employee_id",
+         "type": "int"
+        },
+        {
+         "name": "from_day",
+         "type": "date"
+        },
+        {
+         "name": "to_day",
+         "type": "date"
+        },
+        {
+         "name": "kind",
+         "type": "string"
+        },
+        {
+         "name": "reason_note",
+         "type": "string"
+        },
+        {
+         "name": "approved",
+         "type": "int"
+        },
+        {
+         "name": "hours",
+         "type": "double"
+        },
+        {
+         "name": "cover_team",
+         "type": "string"
+        }
+       ]
+      }
+     ]
+    },
+    "after": {
+     "database_name": "hr",
+     "name": "absences",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/hr/absences/",
+       "columns": [
+        {
+         "name": "employee_id",
+         "type": "int"
+        },
+        {
+         "name": "from_day",
+         "type": "date"
+        },
+        {
+         "name": "to_day",
+         "type": "date"
+        },
+        {
+         "name": "kind",
+         "type": "string"
+        },
+        {
+         "name": "reason_note",
+         "type": "string"
+        },
+        {
+         "name": "approved",
+         "type": "int"
+        },
+        {
+         "name": "hours",
+         "type": "double"
+        },
+        {
+         "name": "cover_team",
+         "type": "string"
+        }
+       ]
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_glue_catalog_table.hr_certifications",
+   "mode": "managed",
+   "type": "aws_glue_catalog_table",
+   "name": "hr_certifications",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "database_name": "hr",
+     "name": "certifications",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/hr/certifications/",
+       "columns": [
+        {
+         "name": "employee_id",
+         "type": "int"
+        },
+        {
+         "name": "holder_name",
+         "type": "string"
+        },
+        {
+         "name": "course",
+         "type": "string"
+        },
+        {
+         "name": "passed_on",
+         "type": "date"
+        },
+        {
+         "name": "valid_until",
+         "type": "date"
+        },
+        {
+         "name": "provider_code",
+         "type": "string"
+        },
+        {
+         "name": "level",
+         "type": "int"
+        },
+        {
+         "name": "renewal_due",
+         "type": "int"
+        }
+       ]
+      }
+     ]
+    },
+    "after": {
+     "database_name": "hr",
+     "name": "certifications",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/hr/certifications/",
+       "columns": [
+        {
+         "name": "employee_id",
+         "type": "int"
+        },
+        {
+         "name": "holder_name",
+         "type": "string"
+        },
+        {
+         "name": "course",
+         "type": "string"
+        },
+        {
+         "name": "passed_on",
+         "type": "date"
+        },
+        {
+         "name": "valid_until",
+         "type": "date"
+        },
+        {
+         "name": "provider_code",
+         "type": "string"
+        },
+        {
+         "name": "level",
+         "type": "int"
+        },
+        {
+         "name": "renewal_due",
+         "type": "int"
+        }
+       ]
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_glue_catalog_database.operations",
+   "mode": "managed",
+   "type": "aws_glue_catalog_database",
+   "name": "operations",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "name": "operations"
+    },
+    "after": {
+     "name": "operations"
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_glue_catalog_table.operations_pump_readings",
+   "mode": "managed",
+   "type": "aws_glue_catalog_table",
+   "name": "operations_pump_readings",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "database_name": "operations",
+     "name": "pump_readings",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/operations/pump_readings/",
+       "columns": [
+        {
+         "name": "pump_id",
+         "type": "int"
+        },
+        {
+         "name": "read_at",
+         "type": "timestamp"
+        },
+        {
+         "name": "flow",
+         "type": "double"
+        },
+        {
+         "name": "head",
+         "type": "double"
+        },
+        {
+         "name": "power_kw",
+         "type": "double"
+        },
+        {
+         "name": "vibration",
+         "type": "double"
+        },
+        {
+         "name": "temperature",
+         "type": "double"
+        },
+        {
+         "name": "run_hours",
+         "type": "double"
+        },
+        {
+         "name": "state",
+         "type": "string"
+        }
+       ]
+      }
+     ]
+    },
+    "after": {
+     "database_name": "operations",
+     "name": "pump_readings",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/operations/pump_readings/",
+       "columns": [
+        {
+         "name": "pump_id",
+         "type": "int"
+        },
+        {
+         "name": "read_at",
+         "type": "timestamp"
+        },
+        {
+         "name": "flow",
+         "type": "double"
+        },
+        {
+         "name": "head",
+         "type": "double"
+        },
+        {
+         "name": "power_kw",
+         "type": "double"
+        },
+        {
+         "name": "vibration",
+         "type": "double"
+        },
+        {
+         "name": "temperature",
+         "type": "double"
+        },
+        {
+         "name": "run_hours",
+         "type": "double"
+        },
+        {
+         "name": "state",
+         "type": "string"
+        }
+       ]
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_glue_catalog_table.operations_vibration_alerts",
+   "mode": "managed",
+   "type": "aws_glue_catalog_table",
+   "name": "operations_vibration_alerts",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "database_name": "operations",
+     "name": "vibration_alerts",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/operations/vibration_alerts/",
+       "columns": [
+        {
+         "name": "alert_id",
+         "type": "int"
+        },
+        {
+         "name": "pump_id",
+         "type": "int"
+        },
+        {
+         "name": "raised_at",
+         "type": "timestamp"
+        },
+        {
+         "name": "peak",
+         "type": "double"
+        },
+        {
+         "name": "band",
+         "type": "string"
+        },
+        {
+         "name": "cleared_at",
+         "type": "timestamp"
+        },
+        {
+         "name": "action_code",
+         "type": "string"
+        },
+        {
+         "name": "severity",
+         "type": "int"
+        }
+       ]
+      }
+     ]
+    },
+    "after": {
+     "database_name": "operations",
+     "name": "vibration_alerts",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/operations/vibration_alerts/",
+       "columns": [
+        {
+         "name": "alert_id",
+         "type": "int"
+        },
+        {
+         "name": "pump_id",
+         "type": "int"
+        },
+        {
+         "name": "raised_at",
+         "type": "timestamp"
+        },
+        {
+         "name": "peak",
+         "type": "double"
+        },
+        {
+         "name": "band",
+         "type": "string"
+        },
+        {
+         "name": "cleared_at",
+         "type": "timestamp"
+        },
+        {
+         "name": "action_code",
+         "type": "string"
+        },
+        {
+         "name": "severity",
+         "type": "int"
+        }
+       ]
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_glue_catalog_table.operations_van_stock",
+   "mode": "managed",
+   "type": "aws_glue_catalog_table",
+   "name": "operations_van_stock",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "database_name": "operations",
+     "name": "van_stock",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/operations/van_stock/",
+       "columns": [
+        {
+         "name": "van_id",
+         "type": "int"
+        },
+        {
+         "name": "part_no",
+         "type": "string"
+        },
+        {
+         "name": "on_hand",
+         "type": "int"
+        },
+        {
+         "name": "minimum",
+         "type": "int"
+        },
+        {
+         "name": "last_count_on",
+         "type": "date"
+        },
+        {
+         "name": "depot",
+         "type": "string"
+        },
+        {
+         "name": "bin",
+         "type": "string"
+        },
+        {
+         "name": "reorder",
+         "type": "int"
+        },
+        {
+         "name": "reserved",
+         "type": "int"
+        }
+       ]
+      }
+     ]
+    },
+    "after": {
+     "database_name": "operations",
+     "name": "van_stock",
+     "storage_descriptor": [
+      {
+       "location": "s3://pump-lake-example/operations/van_stock/",
+       "columns": [
+        {
+         "name": "van_id",
+         "type": "int"
+        },
+        {
+         "name": "part_no",
+         "type": "string"
+        },
+        {
+         "name": "on_hand",
+         "type": "int"
+        },
+        {
+         "name": "minimum",
+         "type": "int"
+        },
+        {
+         "name": "last_count_on",
+         "type": "date"
+        },
+        {
+         "name": "depot",
+         "type": "string"
+        },
+        {
+         "name": "bin",
+         "type": "string"
+        },
+        {
+         "name": "reorder",
+         "type": "int"
+        },
+        {
+         "name": "reserved",
+         "type": "int"
+        }
+       ]
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_iam_role_policy.platform_sync",
+   "mode": "managed",
+   "type": "aws_iam_role_policy",
+   "name": "platform_sync",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "name": "platform_sync_lake",
+     "role": "platform_sync",
+     "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"glue:GetDatabase\", \"glue:GetTable\", \"glue:GetPartitions\", \"lakeformation:GetDataAccess\"], \"Resource\": \"*\"}, {\"Effect\": \"Allow\", \"Action\": [\"s3:GetObject\", \"s3:PutObject\"], \"Resource\": \"arn:aws:s3:::pump-platform-staging-example/*\"}]}"
+    },
+    "after": {
+     "name": "platform_sync_lake",
+     "role": "platform_sync",
+     "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"glue:GetDatabase\", \"glue:GetTable\", \"glue:GetPartitions\", \"lakeformation:GetDataAccess\"], \"Resource\": \"*\"}, {\"Effect\": \"Allow\", \"Action\": [\"s3:GetObject\", \"s3:PutObject\"], \"Resource\": \"arn:aws:s3:::pump-platform-staging-example/*\"}]}"
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_iam_role_policy.maintenance_planner",
+   "mode": "managed",
+   "type": "aws_iam_role_policy",
+   "name": "maintenance_planner",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "name": "maintenance_planner_lake",
+     "role": "maintenance_planner",
+     "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"glue:GetDatabase\", \"glue:GetTable\", \"glue:GetPartitions\", \"lakeformation:GetDataAccess\"], \"Resource\": \"*\"}]}"
+    },
+    "after": {
+     "name": "maintenance_planner_lake",
+     "role": "maintenance_planner",
+     "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"glue:GetDatabase\", \"glue:GetTable\", \"glue:GetPartitions\", \"lakeformation:GetDataAccess\"], \"Resource\": \"*\"}]}"
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_iam_role_policy.field_analyst",
+   "mode": "managed",
+   "type": "aws_iam_role_policy",
+   "name": "field_analyst",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "name": "field_analyst_lake",
+     "role": "field_analyst",
+     "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"glue:GetDatabase\", \"glue:GetTable\", \"glue:GetPartitions\", \"lakeformation:GetDataAccess\"], \"Resource\": \"*\"}]}"
+    },
+    "after": {
+     "name": "field_analyst_lake",
+     "role": "field_analyst",
+     "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"glue:GetDatabase\", \"glue:GetTable\", \"glue:GetPartitions\", \"lakeformation:GetDataAccess\"], \"Resource\": \"*\"}]}"
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_iam_role_policy.finance_analyst",
+   "mode": "managed",
+   "type": "aws_iam_role_policy",
+   "name": "finance_analyst",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "name": "finance_analyst_lake",
+     "role": "finance_analyst",
+     "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"glue:GetDatabase\", \"glue:GetTable\", \"glue:GetPartitions\", \"lakeformation:GetDataAccess\"], \"Resource\": \"*\"}]}"
+    },
+    "after": {
+     "name": "finance_analyst_lake",
+     "role": "finance_analyst",
+     "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"glue:GetDatabase\", \"glue:GetTable\", \"glue:GetPartitions\", \"lakeformation:GetDataAccess\"], \"Resource\": \"*\"}]}"
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_iam_role_policy.sales_desk",
+   "mode": "managed",
+   "type": "aws_iam_role_policy",
+   "name": "sales_desk",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "name": "sales_desk_lake",
+     "role": "sales_desk",
+     "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"glue:GetDatabase\", \"glue:GetTable\", \"glue:GetPartitions\", \"lakeformation:GetDataAccess\"], \"Resource\": \"*\"}]}"
+    },
+    "after": {
+     "name": "sales_desk_lake",
+     "role": "sales_desk",
+     "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"glue:GetDatabase\", \"glue:GetTable\", \"glue:GetPartitions\", \"lakeformation:GetDataAccess\"], \"Resource\": \"*\"}]}"
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_iam_role_policy.support_desk",
+   "mode": "managed",
+   "type": "aws_iam_role_policy",
+   "name": "support_desk",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "name": "support_desk_lake",
+     "role": "support_desk",
+     "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"glue:GetDatabase\", \"glue:GetTable\", \"glue:GetPartitions\", \"lakeformation:GetDataAccess\"], \"Resource\": \"*\"}]}"
+    },
+    "after": {
+     "name": "support_desk_lake",
+     "role": "support_desk",
+     "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"glue:GetDatabase\", \"glue:GetTable\", \"glue:GetPartitions\", \"lakeformation:GetDataAccess\"], \"Resource\": \"*\"}]}"
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_iam_role_policy.payroll_clerk",
+   "mode": "managed",
+   "type": "aws_iam_role_policy",
+   "name": "payroll_clerk",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "name": "payroll_clerk_lake",
+     "role": "payroll_clerk",
+     "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"glue:GetDatabase\", \"glue:GetTable\", \"glue:GetPartitions\", \"lakeformation:GetDataAccess\"], \"Resource\": \"*\"}]}"
+    },
+    "after": {
+     "name": "payroll_clerk_lake",
+     "role": "payroll_clerk",
+     "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"glue:GetDatabase\", \"glue:GetTable\", \"glue:GetPartitions\", \"lakeformation:GetDataAccess\"], \"Resource\": \"*\"}]}"
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_iam_role_policy.pipeline_engineer",
+   "mode": "managed",
+   "type": "aws_iam_role_policy",
+   "name": "pipeline_engineer",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "name": "pipeline_engineer_lake",
+     "role": "pipeline_engineer",
+     "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"glue:GetDatabase\", \"glue:GetTable\", \"glue:GetPartitions\", \"lakeformation:GetDataAccess\"], \"Resource\": \"*\"}, {\"Effect\": \"Allow\", \"Action\": [\"s3:GetObject\", \"s3:PutObject\"], \"Resource\": \"arn:aws:s3:::pump-lake-example/*\"}]}"
+    },
+    "after": {
+     "name": "pipeline_engineer_lake",
+     "role": "pipeline_engineer",
+     "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"glue:GetDatabase\", \"glue:GetTable\", \"glue:GetPartitions\", \"lakeformation:GetDataAccess\"], \"Resource\": \"*\"}, {\"Effect\": \"Allow\", \"Action\": [\"s3:GetObject\", \"s3:PutObject\"], \"Resource\": \"arn:aws:s3:::pump-lake-example/*\"}]}"
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_lakeformation_permissions.planner_maintenance",
+   "mode": "managed",
+   "type": "aws_lakeformation_permissions",
+   "name": "planner_maintenance",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "principal": "arn:aws:iam::111122223333:role/maintenance_planner",
+     "permissions": [
+      "SELECT"
+     ],
+     "lf_tag_policy": [
+      {
+       "resource_type": "TABLE",
+       "expression": [
+        {
+         "key": "domain",
+         "values": [
+          "maintenance"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "after": {
+     "principal": "arn:aws:iam::111122223333:role/maintenance_planner",
+     "permissions": [
+      "SELECT"
+     ],
+     "lf_tag_policy": [
+      {
+       "resource_type": "TABLE",
+       "expression": [
+        {
+         "key": "domain",
+         "values": [
+          "maintenance"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_lakeformation_permissions.analyst_operations",
+   "mode": "managed",
+   "type": "aws_lakeformation_permissions",
+   "name": "analyst_operations",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "principal": "arn:aws:iam::111122223333:role/field_analyst",
+     "permissions": [
+      "SELECT"
+     ],
+     "lf_tag_policy": [
+      {
+       "resource_type": "TABLE",
+       "expression": [
+        {
+         "key": "domain",
+         "values": [
+          "operations"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "after": {
+     "principal": "arn:aws:iam::111122223333:role/field_analyst",
+     "permissions": [
+      "SELECT"
+     ],
+     "lf_tag_policy": [
+      {
+       "resource_type": "TABLE",
+       "expression": [
+        {
+         "key": "domain",
+         "values": [
+          "operations"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_lakeformation_permissions.finance",
+   "mode": "managed",
+   "type": "aws_lakeformation_permissions",
+   "name": "finance",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "principal": "arn:aws:iam::111122223333:role/finance_analyst",
+     "permissions": [
+      "SELECT"
+     ],
+     "lf_tag_policy": [
+      {
+       "resource_type": "TABLE",
+       "expression": [
+        {
+         "key": "domain",
+         "values": [
+          "finance"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "after": {
+     "principal": "arn:aws:iam::111122223333:role/finance_analyst",
+     "permissions": [
+      "SELECT"
+     ],
+     "lf_tag_policy": [
+      {
+       "resource_type": "TABLE",
+       "expression": [
+        {
+         "key": "domain",
+         "values": [
+          "finance"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_lakeformation_permissions.sales",
+   "mode": "managed",
+   "type": "aws_lakeformation_permissions",
+   "name": "sales",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "principal": "arn:aws:iam::111122223333:role/sales_desk",
+     "permissions": [
+      "SELECT"
+     ],
+     "lf_tag_policy": [
+      {
+       "resource_type": "TABLE",
+       "expression": [
+        {
+         "key": "domain",
+         "values": [
+          "sales"
+         ]
+        },
+        {
+         "key": "sensitivity",
+         "values": [
+          "open",
+          "internal"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "after": {
+     "principal": "arn:aws:iam::111122223333:role/sales_desk",
+     "permissions": [
+      "SELECT"
+     ],
+     "lf_tag_policy": [
+      {
+       "resource_type": "TABLE",
+       "expression": [
+        {
+         "key": "domain",
+         "values": [
+          "sales"
+         ]
+        },
+        {
+         "key": "sensitivity",
+         "values": [
+          "open",
+          "internal"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_lakeformation_permissions.support",
+   "mode": "managed",
+   "type": "aws_lakeformation_permissions",
+   "name": "support",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "principal": "arn:aws:iam::111122223333:role/support_desk",
+     "permissions": [
+      "SELECT"
+     ],
+     "lf_tag_policy": [
+      {
+       "resource_type": "TABLE",
+       "expression": [
+        {
+         "key": "domain",
+         "values": [
+          "customers"
+         ]
+        },
+        {
+         "key": "sensitivity",
+         "values": [
+          "internal"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "after": {
+     "principal": "arn:aws:iam::111122223333:role/support_desk",
+     "permissions": [
+      "SELECT"
+     ],
+     "lf_tag_policy": [
+      {
+       "resource_type": "TABLE",
+       "expression": [
+        {
+         "key": "domain",
+         "values": [
+          "customers"
+         ]
+        },
+        {
+         "key": "sensitivity",
+         "values": [
+          "internal"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_lakeformation_permissions.payroll",
+   "mode": "managed",
+   "type": "aws_lakeformation_permissions",
+   "name": "payroll",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "principal": "arn:aws:iam::111122223333:role/payroll_clerk",
+     "permissions": [
+      "SELECT"
+     ],
+     "table": [
+      {
+       "database_name": "hr",
+       "name": "payroll"
+      }
+     ]
+    },
+    "after": {
+     "principal": "arn:aws:iam::111122223333:role/payroll_clerk",
+     "permissions": [
+      "SELECT"
+     ],
+     "table": [
+      {
+       "database_name": "hr",
+       "name": "payroll"
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_lakeformation_data_lake_settings.lake",
+   "mode": "managed",
+   "type": "aws_lakeformation_data_lake_settings",
+   "name": "lake",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "admins": [
+      "arn:aws:iam::111122223333:role/lake_admin"
+     ],
+     "allow_full_table_external_data_access": true
+    },
+    "after": {
+     "admins": [
+      "arn:aws:iam::111122223333:role/lake_admin"
+     ],
+     "allow_full_table_external_data_access": true
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_lakeformation_permissions.platform_repair_orders",
+   "mode": "managed",
+   "type": "aws_lakeformation_permissions",
+   "name": "platform_repair_orders",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "principal": "arn:aws:iam::111122223333:role/platform_sync",
+     "permissions": [
+      "SELECT"
+     ],
+     "table": [
+      {
+       "database_name": "maintenance",
+       "name": "repair_orders"
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  }
+ ]
+}
