@@ -16,7 +16,7 @@ dev = ["price-model-ship-check[train]", "pytest>=8", "ruff>=0.6", "httpx>=0.27"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-shipcheck = ["*.sql", "static/*", "data/*.sqlite"]
+shipcheck = ["queries/*.sql", "static/*", "data/*.sqlite"]
 
 [tool.ruff]
 line-length = 120
