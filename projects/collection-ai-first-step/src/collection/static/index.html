@@ -126,7 +126,7 @@ function drawPath(path, ai, long, before) {
     const li = el('li');
     li.append(el('b', (i + 1) + '. ' + s.name));
     li.append(el('div', s.hours ? s.hours + ' hours of work' : "the factory's work"));
-    li.append(el('div', s.waiting + ' days of waiting'));
+    li.append(el('div', days(s.waiting) + ' of waiting'));
     if (s.key === ai) {
       li.classList.add('ai');
       if (before) li.append(el('div', 'before AI: ' + before[i].hours + ' hours', 'small'));

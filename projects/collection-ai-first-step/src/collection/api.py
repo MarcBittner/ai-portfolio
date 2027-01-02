@@ -1,6 +1,8 @@
 """The web side: one page, one run, one playbook. Nothing a visitor sends is kept."""
 
 import html
+import threading
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
@@ -10,7 +12,17 @@ from . import service
 from .model import AI_STEPS
 
 STATIC = Path(__file__).parent / "static"
-app = FastAPI(title="Which step should AI take first", docs_url=None, redoc_url=None, openapi_url=None)
+
+
+@asynccontextmanager
+async def lifespan(_):
+    # the comparison of the four steps takes seconds on a small server; do it before the first press needs it
+    threading.Thread(target=service.compared, daemon=True).start()
+    yield
+
+
+app = FastAPI(title="Which step should AI take first", docs_url=None, redoc_url=None, openapi_url=None,
+              lifespan=lifespan)
 
 
 def _step(step: str) -> str:

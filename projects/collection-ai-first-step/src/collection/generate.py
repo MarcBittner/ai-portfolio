@@ -94,7 +94,7 @@ def to_csv(rows):
     return out.getvalue()
 
 
-# The brand shown on the page: ordinary by construction, see the README.
+# Seed of the record on the page.
 SHOWN = 7
 
 

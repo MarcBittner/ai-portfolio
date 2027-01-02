@@ -6,15 +6,15 @@
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A fashion brand wants AI in its daily work and must pick one step to start with. Saving the most hours is not
-the same as having more styles (garment designs) ready for the store buyers. This app runs one whole collection
-through the team, before and after, and shows the difference.
+A fashion brand must pick the first step for AI. Saving the most hours is not the same as having more styles
+(garment designs) ready for the store buyers. This app runs one whole collection through the team, before and
+after.
 
 **Live demo: [collection-ai-first-step-demo.tanglement.dev](https://collection-ai-first-step-demo.tanglement.dev)**
 
 The brand, its people and all figures are made up.
 
-![The result for the tech pack: 33 to 39 styles ready, and the eight steps](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/collection-ai-first-step/docs/screenshot.webp)
+![The result for the tech pack: 33 to 39 styles ready, and the eight steps](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/collection-ai-first-step/docs/screenshot.png)
 
 ## Try it
 
@@ -33,21 +33,21 @@ The brand, its people and all figures are made up.
 | Eight steps | Hours of work and days of waiting for each, with the chosen step and the longest wait marked |
 | What changes for people | Who checks the draft, who is trained, what stays with people |
 | Playbook | The decision, the draft and its check, training weeks, the figure to watch, when to stop, rights |
-| Reset sample data | Brings back the first visit. **Show me (4 steps)** gives a short tour |
+| Reset sample data | Brings back the first visit |
 
 ## Why it is built this way
 
 - **Hours are not days.** The eight steps share people, so a queue engine runs all 48 styles by working day. Styles get sent back, and the factory takes its weeks whatever AI does.
-- **AI makes work too.** Every draft is checked by a named role, and that time is in the run. More concept drawings also mean more work for the head of design.
+- **AI makes work too.** A named role checks every draft, and that time is in the run.
 - **It can say no.** Two steps less than 2 styles apart give "Too close to call". A gain under 2 styles gives "No step brings more styles", with the reason. These margins are fixed in `verdict.py`.
 - **The method sees only the record.** It estimates working times and each person's pace from last season's CSV. A test stops it from importing the generator, which holds the true values.
 - **It was counted, and it is often wrong.** On 40 made-up brands it names the right answer in 27. The rule "take the step that saves the most hours" does in 16. Where the biggest step really is best, the rule wins: 9 of 10 against 4.
 
-![The count on 40 made-up brands and one case where the page was wrong](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/collection-ai-first-step/docs/detail.webp)
+![The count on 40 made-up brands and one case where the page was wrong](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/collection-ai-first-step/docs/detail.png)
 
 ## Who runs it this way
 
-Teams commonly draw the current path, then a future one, and measure work time against waiting. Starting points:
+Current path, future path, work time against waiting. Starting points:
 
 - [Lean Enterprise Institute: value stream mapping](https://www.lean.org/lexicon-terms/value-stream-mapping/)
 - [EPA: Lean and Environment Toolkit, chapter 3](https://www.epa.gov/sustainability/lean-environment-toolkit-chapter-3)
@@ -103,6 +103,6 @@ PYTHONPATH=src uvicorn collection.api:app --port 8080
 - **Fair count:** the 40 brands start at seed 5000. Earlier seeds were used while building.
 - **Left out:** upload of a real record, several steps at once, money and a picture generator.
 - **Main choice:** a run through queues. Not taken: adding up saved hours, which misses where styles wait.
-- **Ten times the size:** 480 styles would need fewer plays or a stored result.
+- **Ten times the size:** fewer plays or stored results.
 - **Real data:** a brand's record of who did what is personal data, so data protection and staff consultation rules would apply.
-- **Rights notes:** the playbook links its sources. This is no legal advice.
+- **Rights:** the playbook links its sources; no legal advice.
