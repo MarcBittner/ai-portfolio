@@ -20,30 +20,40 @@ def ten(db):
     return replay.run(db, 2)
 
 
-def test_warranty_gets_worse_and_the_overall_average_hardly_moves(ten, db):
-    assert ten["alarm"]["kind"] == "warranty"
-    before, after = db.execute(
-        "SELECT avg(CASE WHEN t < 28800 THEN wrong END), avg(CASE WHEN t >= 28800 THEN wrong END) FROM served WHERE wrong IS NOT NULL"
-    ).fetchone()
+@pytest.fixture(scope="module")
+def four(db):
+    return replay.run(db, 5)
+
+
+def test_a_day_the_alarm_misses_is_said_to_be_missed(ten):
+    assert ten["alarm"] is None and ten["worse_kind"]["kind"] == "warranty" and ten["customers"] > 0
+    row = next(r for r in ten["kinds"] if r["kind"] == "warranty")
+    assert row["word"] == "Too few scores to tell" and row["hidden"] > 15
+
+
+def test_warranty_gets_worse_and_the_overall_average_hardly_moves(four, db):
+    assert four["alarm"]["kind"] == "warranty"
+    averages = "avg(CASE WHEN t < 28800 THEN wrong END), avg(CASE WHEN t >= 28800 THEN wrong END)"
+    before, after = db.execute(f"SELECT {averages} FROM served").fetchone()
     assert after - before < 0.04
-    assert [r["word"] for r in ten["kinds"]].count("Worse") == 1
+    assert [r["word"] for r in four["kinds"]].count("Worse") == 1
 
 
 def test_same_press_same_result(db, ten):
     assert replay.run(db, 2) == ten
 
 
-def test_share_changes_which_answers_are_scored_and_nothing_else(db, ten):
-    four = replay.run(db, 5)
+def test_share_changes_which_answers_are_scored_and_nothing_else(db, ten, four):
     assert four["scored"] > ten["scored"]
     assert four["monitor"]["before"] == ten["monitor"]["before"]
     assert set(replay.scored_ids(db, 2)) < set(replay.scored_ids(db, 5))
 
 
-def test_customers_counted_stop_at_the_change_back(ten):
-    back = ten["alarm"]["t"] + 600
-    assert ten["changed_back_at"] == back
-    assert ten["customers"] == len(ten["customer_times"]) and max(ten["customer_times"]) < back
+def test_customers_counted_stop_at_the_change_back(four, ten):
+    back = four["alarm"]["t"] + 600
+    assert four["changed_back_at"] == back
+    assert four["customers"] == len(four["customer_times"]) and max(four["customer_times"]) < back
+    assert four["customers"] < ten["customers"]
 
 
 def test_missing_scores_are_left_out_and_counted(ten, db):
@@ -65,23 +75,24 @@ def test_cost_is_tokens_times_the_made_up_price(db, ten):
     assert ten["cost"]["answers"] == pytest.approx(total, abs=0.01)
 
 
-def test_figures_on_the_page_equal_the_queries(db, ten):
-    for row in ten["kinds"]:
-        end = ten["changed_back_at"] if row["word"] == "Worse" else 86400
+def test_figures_on_the_page_equal_the_queries(db, four):
+    for row in four["kinds"]:
+        end = four["changed_back_at"] if row["word"] == "Worse" else 86400
         for key, low, high in (("before", 0, 28800), ("after", 28800, end)):
             n, wrong = db.execute(
-                "SELECT count(*), sum(wrong) FROM served WHERE kind=? AND draw < 2 AND wrong IS NOT NULL AND t >= ? AND t < ?",
+                "SELECT count(*), sum(wrong) FROM served WHERE kind=? AND draw < 5 AND wrong IS NOT NULL AND t >= ? AND t < ?",
                 (row["kind"], low, high),
             ).fetchone()
             assert (row[key]["scored"], row[key]["right"]) == (n, n - wrong)
 
 
-def test_the_alarm_cannot_read_the_other_model_or_the_true_verdict(db, ten, monkeypatch):
+def test_the_alarm_cannot_read_the_other_model_or_the_true_verdict(db, four, monkeypatch):
     def refuse(*_):
         raise AssertionError("read the answer key")
 
     monkeypatch.setattr(replay.truth, "load", refuse)
-    assert replay.alarms(db, 2).alarms == {"warranty": ten["alarm"]["t"]}
+    monkeypatch.setattr(replay.store, "load_other_model", refuse)
+    assert replay.alarms(db, 5).alarms == {"warranty": four["alarm"]["t"]}
     columns = {c[1] for c in db.execute("PRAGMA table_info(served)")}
     assert not {c for c in columns if "true" in c or "old" in c}
     imports = [n for n in ast.walk(ast.parse(Path(detector.__file__).read_text())) if isinstance(n, ast.Import | ast.ImportFrom)]
@@ -103,7 +114,7 @@ def test_limits_keep_the_promise_on_the_days_used_to_set_them():
 
 def test_trace_files_read_back():
     with gzip.open(SRC / "data" / "day.otlp.jsonl.gz", "rt") as f:
-        first = json.loads(f.readline())
+        first = json.loads(f.readlines()[1])
     spans = first["resourceSpans"][0]["scopeSpans"][0]["spans"]
     model = next(s for s in spans if s["name"].startswith("chat"))
     assert len(model["traceId"]) == 32 and len(model["spanId"]) == 16 and int(model["traceId"], 16)

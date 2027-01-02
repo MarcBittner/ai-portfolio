@@ -8,7 +8,7 @@ import random
 
 KINDS = ["order", "returns", "setup", "warranty", "billing"]
 MIX = [0.35, 0.22, 0.22, 0.09, 0.12]
-USUAL = {"order": 0.04, "returns": 0.06, "setup": 0.06, "warranty": 0.09, "billing": 0.05}
+USUAL = {"order": 0.03, "returns": 0.04, "setup": 0.04, "warranty": 0.06, "billing": 0.03}
 PER_HOUR = 300
 HOURS = 24
 CHANGE_HOUR = 8  # 2 PM, counted from 6 AM
@@ -62,13 +62,13 @@ def checks(seed, stricter_scorer_from=None):
 
 def shown_day():
     # The seed is the first one and was not chosen for its result.
-    return day(1, drop=("warranty", 0.21, CHANGE_HOUR))
+    return day(1, drop=("warranty", 0.24, CHANGE_HOUR))
 
 
 SPECIAL = {
     "mailing": {"mix_after": [0.25, 0.17, 0.17, 0.30, 0.11]},
     "scorer": {"stricter_scorer_from": 11},
-    "timeouts": {"drop": ("warranty", 0.21, CHANGE_HOUR), "timeouts": 0.25},
+    "timeouts": {"drop": ("warranty", 0.24, CHANGE_HOUR), "timeouts": 0.25},
 }
 
 

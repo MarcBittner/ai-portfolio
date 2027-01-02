@@ -4,9 +4,9 @@ import json
 from pathlib import Path
 
 import pytest
-from world import special_day
 
 from swapalarm import detector, replay
+from world import special_day
 
 EXPECTED = json.loads((Path(__file__).parent / "expected_days.json").read_text())
 
@@ -16,7 +16,7 @@ def watch(name, per_20=2):
     rows = special_day(name)
     scored, missing = [], 0
     for r in rows:
-        if r["i"] % 20 < per_20:
+        if replay.draw(r["i"]) < per_20:
             if r["timeout"]:
                 missing += 1
             else:
@@ -42,4 +42,4 @@ def test_days_that_look_like_a_worse_model(name):
     if want.get("overall_average_falls"):
         assert share_wrong(scored, True) > share_wrong(scored, False)
     if want.get("missing_scores_counted"):
-        assert missing > 100 and len(scored) + missing == 24 * 300 // 4
+        assert missing > 100 and len(scored) + missing == sum(replay.draw(i) < 5 for i in range(24 * 300))
