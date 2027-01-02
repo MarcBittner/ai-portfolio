@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which pages need the expensive reader?</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#16242b;--dim:#52646d;--line:#d8e0e3;--free:#2f6f4f;--ai:#6a3fb5;--person:#b4531a;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:#f6f8f8}
+main{max-width:1240px;margin:0 auto;padding:14px 14px 90px}
+h1{font-size:clamp(21px,3.2vw,30px);line-height:1.15;margin:0 0 6px}
+h2{font-size:17px;margin:0 0 6px}
+p{margin:0 0 8px}
+.dim{color:var(--dim);font-size:13.5px}
+button,.btn{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;padding:8px 13px;cursor:pointer;text-decoration:none;display:inline-block}
+button.main{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600;font-size:17px;padding:10px 22px}
+button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid #e0a100}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px}
+#explain{display:flex;gap:12px;align-items:flex-start}
+#explain>a{flex:0 0 min(30%,250px)}
+#explain img{width:100%;border:1px solid var(--line);display:block}
+#explain>div{flex:1;min-width:0}
+.tag{display:inline-block;color:#fff;border-radius:4px;padding:0 6px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.free{background:var(--free)}.ai{background:var(--ai)}.person{background:var(--person)}
+fieldset{border:0;padding:0;margin:0 0 8px;min-width:0}
+legend{font-weight:600;padding:0;margin-bottom:4px}
+fieldset label{border:1px solid var(--line);border-radius:7px;padding:6px 10px;cursor:pointer;background:#fff}
+fieldset label:has(:checked){border-color:var(--ai);box-shadow:inset 0 0 0 1px var(--ai)}
+.line{font-size:18px;font-weight:600;margin:4px 0}
+.counts{display:flex;flex-wrap:wrap;gap:4px 18px}
+.before{color:var(--dim);font-size:14px;border-left:3px solid var(--line);padding-left:8px}
+#tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:12px}
+.tile{padding:3px;display:flex;flex-direction:column;gap:3px;align-items:stretch;border-radius:6px}
+.tile img{width:100%;aspect-ratio:210/297;display:block;background:#fff}
+.tile .tag{font-size:11px;text-align:center}
+.tile .lost{font-size:11px;color:var(--bad);font-weight:600;min-height:15px}
+.tile[aria-pressed=true]{outline:3px solid var(--ink)}
+.scroll{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;font-size:13.5px;margin:4px 0 8px}
+td,th{border:1px solid var(--line);padding:3px 8px;text-align:left}
+.wrong,.missing{color:var(--bad);font-weight:600}
+pre{background:#f1f4f5;border-radius:6px;padding:8px;overflow-x:auto;font-size:12px;margin:4px 0 8px;max-height:220px;max-width:100%}
+summary{cursor:pointer;font-weight:600}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;background:var(--ink);color:#fff;border-radius:10px;padding:10px 12px}
+#tour p{margin:0 0 6px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Which pages need the expensive reader?</h1>
+<p><b>In:</b> 20 made-up PDFs, 60 pages, of a firm that services hospital equipment. <b>Out:</b> who reads each page before it can be searched, what that costs and which facts get lost. A <i>reader</i> turns a page into text: one is free, the AI reader costs 1 cent a page.</p>
+<div class="row">
+  <button class="main" id="go">Sort these pages</button>
+  <button id="reset">Reset sample data</button>
+  <button id="start-tour">Show me around</button>
+</div>
+
+<section class="card" id="explain" aria-live="polite"></section>
+
+<section id="result" hidden>
+  <div class="card">
+    <fieldset>
+      <legend>What gets sent to the AI reader</legend>
+      <div class="row">
+        <label><input type="radio" name="mode" value="every"> Every page</label>
+        <label><input type="radio" name="mode" value="documents"> Whole documents that need it</label>
+        <label><input type="radio" name="mode" value="pages" checked> Single pages that need it</label>
+      </div>
+    </fieldset>
+    <p class="line" id="line" aria-live="polite"></p>
+    <p class="counts" id="counts"></p>
+    <p class="before" id="before"></p>
+    <p class="dim" id="faults"></p>
+    <p class="dim">A million pages "like these" means this mix of made-up pages. Your own mix decides; sort a sample of it first. Embedding and search index cost the same all three ways and are left out.</p>
+    <details id="alone"><summary>What the free reader alone would lose</summary><p id="alone-line"></p></details>
+    <p class="row"><a class="btn" id="requests" href="/api/requests?mode=pages">Download the two AWS requests</a>
+      <a class="btn" id="decision" href="/decision" target="_blank" rel="noopener">The decision, one page</a></p>
+  </div>
+  <div id="tiles"></div>
+</section>
+<p class="dim" style="margin-top:12px">Nothing runs on AWS here. The sorting is real, the AI readings are recorded readings of a Claude model, the prices are AWS's list prices of January 1, 2027. The client, its papers and figures are made up.</p>
+</main>
+
+<div id="tour" role="dialog" aria-label="Tour" hidden>
+  <p id="tour-text"></p>
+  <div class="row"><button id="tour-next">Next</button><button id="tour-close">Close tour</button></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const READER = {free: "Free text reader", ai: "AI reader", person: "A person"};
+const SAID = {through: "came through", missing: "missing", wrong: "wrong"};
+const EXAMPLE = "agreement-06-p3";
+const WAY = {every: "every page", documents: "whole documents", pages: "single pages"};
+let data = null, shown = null, chosen = EXAMPLE;
+
+const esc = t => String(t).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const money = n => "$" + n.toLocaleString("en-US");
+const mode = () => document.querySelector("input[name=mode]:checked").value;
+const title = p => p.doc.replace("-", " ") + ", page " + p.page;
+const lost = facts => facts.filter(f => f.outcome !== "through").length;
+
+async function load(m) {
+  const answer = await fetch("/api/run?mode=" + m);
+  if (!answer.ok) throw new Error("The server answered " + answer.status);
+  return answer.json();
+}
+
+function factTable(p) {
+  if (!p.facts.length) return "<p class='dim'>No fact was written down for this page.</p>";
+  const rows = p.facts.map((f, i) => `<tr><td>${esc(f.row)}</td><td>${esc(f.col)}</td><td>${esc(f.value)}</td>
+    <td class="${p.plain_facts[i].outcome}">${SAID[p.plain_facts[i].outcome]}</td>
+    ${shown ? `<td class="${f.outcome}">${SAID[f.outcome]}</td>` : ""}</tr>`).join("");
+  return `<div class="scroll"><table><tr><th>Row</th><th>Column</th><th>Value</th><th>Free reader alone</th>
+    ${shown ? `<th>Your choice: ${WAY[shown.mode]}</th>` : ""}</tr>${rows}</table></div>`;
+}
+
+function explain(id) {
+  chosen = id;
+  const p = (shown || data).pages.find(x => x.id === id);
+  const wrong = p.plain_facts.filter(f => f.outcome === "wrong").length;
+  const note = [
+    p.refused ? `<p class="wrong">Not loaded, sent to a person. ${esc(p.refused)}</p>` : "",
+    p.planted ? `<p class="person tag">Planted mistake</p> <span class="dim">${esc(p.planted)}</span>` : "",
+    wrong ? `<p><b>Read by the free reader alone, ${wrong} fact${wrong > 1 ? "s are" : " is"} wrong:</b> the value is there, under another column.</p>` : ""
+  ].join("");
+  $("explain").innerHTML = `<a href="/tiles/${p.id}.webp" target="_blank" rel="noopener" title="Open the picture of the page">
+    <img src="/tiles/${p.id}.webp" alt="Picture of ${esc(title(p))}"></a>
+    <div><h2>${esc(title(p))} <span class="tag ${shown ? p.to : "ai"}">${READER[shown ? p.to : "ai"]}</span></h2>
+    <p>${esc(p.reason)}</p><p class="dim">Measured: ${esc(p.measure)}</p>${note}${factTable(p)}
+    <details><summary>The text the free reader gets</summary><pre>${esc(p.plain || "Nothing: the file holds no text for this page.")}</pre></details></div>`;
+  document.querySelectorAll(".tile").forEach(t => t.setAttribute("aria-pressed", t.dataset.id === id));
+}
+
+const sentence = r => `AI reader: ${r.sent} of ${r.total} pages. At a million pages like these: ${money(r.at_million)} instead of ${money(r.all_at_million)}.`;
+const counts = r => [`Facts missing: ${r.missing} of ${r.facts}`, `Facts wrong: ${r.wrong} of ${r.facts}`, `Pages to a person: ${r.person}`];
+
+function draw(before) {
+  const r = shown, f = r.free_only;
+  $("result").hidden = false;
+  $("line").textContent = sentence(r);
+  $("counts").innerHTML = counts(r).map(t => `<span>${t}</span>`).join("");
+  $("before").textContent = before ? `Before (${WAY[before.mode]}): ${sentence(before)} ${counts(before).join(". ")}.` : "";
+  $("faults").textContent = `Where the sorting was at fault: ${r.missed_ai} pages needed the AI reader and did not get it, ${r.needless_ai} were sent without need.`;
+  $("alone-line").textContent = `Free reader for all ${r.total} pages, $0. ${counts(f).join(". ")}. Pages that needed the AI reader and did not get it: ${f.missed_ai}.`;
+  $("requests").href = "/api/requests?mode=" + r.mode;
+  $("tiles").innerHTML = r.pages.map(p => {
+    const n = lost(p.facts);
+    return `<button class="tile" data-id="${p.id}" aria-label="${esc(title(p))}: ${READER[p.to]}">
+      <img src="/tiles/${p.id}.webp" alt="" loading="lazy"><span class="tag ${p.to}">${READER[p.to]}</span>
+      <span class="lost">${n ? n + " lost" : ""}</span></button>`;
+  }).join("");
+  document.querySelectorAll(".tile").forEach(t => t.onclick = () => {
+    explain(t.dataset.id);
+    $("explain").scrollIntoView({behavior: "smooth"});
+  });
+  explain(chosen);
+}
+
+async function sort() {
+  const before = shown;
+  $("go").disabled = true;
+  try {
+    const next = await load(mode());
+    shown = next;
+    draw(before && before.mode !== next.mode ? before : null);
+  } catch (error) {
+    $("result").hidden = false;
+    $("line").textContent = "Sorting failed. " + error.message + ". Press the button again.";
+  }
+  $("go").disabled = false;
+}
+
+function first() {
+  shown = null;
+  chosen = EXAMPLE;
+  document.querySelector("input[value=pages]").checked = true;
+  $("result").hidden = true;
+  $("alone").open = false;
+  $("tour").hidden = true;
+  explain(EXAMPLE);
+  scrollTo(0, 0);
+}
+
+const TOUR = [
+  "Press \"Sort these pages\". Every page gets a mark: free reader, AI reader or a person.",
+  "Press a page picture to see why it got its mark and which facts came through.",
+  "Change \"What gets sent to the AI reader\". The line moves, and the line before stays below it.",
+  "\"The decision, one page\" says which way to take and what would change it."
+];
+let step = 0;
+function tour(n) {
+  step = n;
+  $("tour").hidden = n >= TOUR.length;
+  if (n >= TOUR.length) return;
+  $("tour-text").textContent = `${n + 1} of ${TOUR.length}. ${TOUR[n]}`;
+  $("tour-next").textContent = n === TOUR.length - 1 ? "Finish" : "Next";
+}
+
+$("go").onclick = sort;
+$("reset").onclick = first;
+$("start-tour").onclick = () => tour(0);
+$("tour-next").onclick = async () => { if (step === 0 && !shown) await sort(); tour(step + 1); };
+$("tour-close").onclick = () => tour(TOUR.length);
+document.querySelectorAll("input[name=mode]").forEach(i => i.onchange = sort);
+load("pages").then(d => { data = d; first(); })
+  .catch(error => { $("explain").textContent = "The pages did not load. " + error.message; });
+</script>
+</body>
+</html>

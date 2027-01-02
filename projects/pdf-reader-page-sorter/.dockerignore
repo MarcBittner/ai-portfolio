@@ -1,0 +1,5 @@
+**
+!src
+!web
+!docs/adr-0001.md
+**/__pycache__
