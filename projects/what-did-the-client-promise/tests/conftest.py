@@ -11,3 +11,5 @@ def database():
     from callprep import db
 
     db.reset()
+    yield
+    db.close()
