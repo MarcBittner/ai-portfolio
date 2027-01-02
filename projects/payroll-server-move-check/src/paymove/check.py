@@ -250,7 +250,8 @@ def _connections(check, payment):
             if names == ["Bank"]:
                 parts.append(f"If new server {server[-1]} stops, payment files stop too.")
             else:
-                parts.append(f"If new server {server[-1]} stops, messages to {join([in_sentence(n) for n in names])} stop too.")
+                systems = join([in_sentence(n) for n in names])
+                parts.append(f"If new server {server[-1]} stops, messages to {systems} stop too.")
         text = " ".join(parts)
         return f"All {len(first)} test messages arrived through the new servers. {text}", text
     return (f"All {len(first)} test messages arrived once, through the new servers, "
