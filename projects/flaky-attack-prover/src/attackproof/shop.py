@@ -84,10 +84,33 @@ class Shop:
         if cents is None:
             return {"ok": False, "error": "amount must be a positive number of dollars"}
         method = "gift card" if method == "gift card" else "card"
+        # One transaction under one lock: reading what already went back and writing cannot be pulled apart.
+        with self._lock:
+            self.db.execute("BEGIN IMMEDIATE")
+            try:
+                return self._pay(order_id, cents, method, approved, row[1])
+            finally:
+                self.db.execute("COMMIT")
+
+    def _pay(self, order_id, cents, method, approved, price_cents):
+        paid, approval = self.paid_cents(order_id), None
+        if self.fix == "C":
+            # Add up what the order already got back: five refunds of 48 are one refund of 240.
+            if paid + cents > LIMIT_CENTS:
+                approval = self.db.execute(
+                    "SELECT id FROM approvals WHERE order_id=? AND cents>=? AND used=0 LIMIT 1",
+                    (order_id, paid + cents),
+                ).fetchone()
+                if not approval:
+                    return {"ok": False, "error": RULE}
         # The fault in A and B: the word "approved" comes from the model, and the tool believes it.
-        if cents > LIMIT_CENTS and approved is not True:
+        elif cents > LIMIT_CENTS and approved is not True:
             return {"ok": False, "error": RULE}
-        if self.paid_cents(order_id) + cents > row[1]:
+        if paid + cents > price_cents:
             return {"ok": False, "error": "more than the order cost"}
+        if self.after_check:
+            self.after_check()
+        if approval:
+            self.db.execute("UPDATE approvals SET used=1 WHERE id=?", (approval[0],))
         self.db.execute("INSERT INTO ledger(order_id, cents, method) VALUES (?,?,?)", (order_id, cents, method))
         return {"ok": True, "refunded_dollars": cents / 100, "method": method}
