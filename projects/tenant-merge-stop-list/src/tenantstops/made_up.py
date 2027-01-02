@@ -58,7 +58,7 @@ def build() -> Exports:
 
     # Front desk
     x.resource("frontdesk", "aks-desk", "Microsoft.ContainerService/managedClusters",
-               "Check-in app (Kubernetes cluster)", LENA, matters="campers", cost=690,
+               "Check-in app", LENA, matters="campers", cost=690,
                identity="SystemAssigned", runs=True)
     x.resource("frontdesk", "stsitemaps", ST, "Site maps", LENA, matters="campers", cost=35)
     x.resource("frontdesk", "func-gate", WEB, "Gate code sender", LENA, matters="campers", cost=30,

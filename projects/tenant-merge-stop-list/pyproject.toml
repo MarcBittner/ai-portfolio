@@ -15,7 +15,7 @@ dev = ["pytest>=8", "ruff>=0.6", "httpx>=0.27"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-tenantstops = ["static/*", "company/*", "checked/*"]
+tenantstops = ["static/*", "checked/*"]
 
 [tool.ruff]
 line-length = 120

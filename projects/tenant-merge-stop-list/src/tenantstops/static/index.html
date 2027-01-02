@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five Azure accounts become one</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/page.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Five Azure accounts become one. What stops on the first Saturday?</h1>
+    <p class="lead">An account here is an Azure tenant: a company's own list of the people and programs that may sign in.</p>
+  </header>
+  <div class="ask" id="ask">
+    <label for="first">Which account moves first?</label>
+    <select id="first"></select>
+    <button id="go" type="button">Show what stops</button>
+  </div>
+  <p class="small">In: the accounts' sign-in and rights lists, loaded. Out: what stops, and the repair.
+    Made-up company and figures. Nothing here is connected to Azure.</p>
+
+  <section id="result" aria-live="polite">
+    <p id="stale" class="stale" hidden>The menu has changed. Press “Show what stops” for the new list.</p>
+    <p id="refusal" class="refusal" hidden></p>
+    <h2 id="headline">Loading the list…</h2>
+    <p id="compare" class="compare" hidden></p>
+    <p id="order" class="order"></p>
+    <ol id="stops"></ol>
+    <p id="count" class="small"></p>
+    <p class="small">The sign-in list goes back 30 days at most, so a job that runs once a quarter would not show.</p>
+  </section>
+
+  <section class="tools">
+    <button id="tour-start" type="button" class="plain">Take the 4-step tour</button>
+    <button id="reset" type="button" class="plain">Reset sample data</button>
+  </section>
+
+  <section id="saturday">
+    <h2 id="plan-title">The plan for the Saturday</h2>
+    <dl id="plan"></dl>
+    <button id="approve" type="button">Approve this Saturday</button>
+    <p id="approval" role="status"></p>
+  </section>
+
+  <details id="files-fold"><summary>The change, as files</summary>
+    <p id="checked" class="small"></p>
+    <div id="files"></div>
+  </details>
+  <details><summary>What is in this account</summary>
+    <p id="total"></p>
+    <div class="scroll"><table>
+      <thead><tr><th>Service</th><th>Owner</th><th>Who signs in</th><th>Depends on</th><th>Per month</th></tr></thead>
+      <tbody id="inside"></tbody>
+    </table></div>
+  </details>
+  <details><summary>Also removed by the move</summary><ul id="again"></ul></details>
+  <details id="unknown-fold" open><summary>Not known, a person must look</summary><ul id="unknown"></ul></details>
+  <details><summary>Looked at and left out</summary><ul id="left"></ul></details>
+  <details><summary>The rules used, with their sources</summary><ul id="rules"></ul></details>
+</main>
+<aside id="tour" hidden>
+  <p id="tour-text"></p>
+  <button id="tour-next" type="button"></button>
+</aside>
+<script src="/static/page.js"></script>
+</body>
+</html>
