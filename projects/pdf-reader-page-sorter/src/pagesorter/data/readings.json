@@ -1,0 +1,2960 @@
+{
+ "agreement-01-p1": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Service agreement SA-101: north district hospital"
+   },
+   {
+    "type": "text",
+    "text": "This agreement covers planned maintenance and repair of the equipment listed in the annex. The service company is called the provider and the hospital is called the customer."
+   },
+   {
+    "type": "text",
+    "text": "For a priority 1 fault the response time is 4 hours, counted from the call."
+   },
+   {
+    "type": "text",
+    "text": "The agreement runs for an initial term of 36 months and then by the year."
+   }
+  ]
+ },
+ "agreement-01-p2": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "General terms"
+   },
+   {
+    "type": "text",
+    "text": "Payment is due within a payment period of 30 days after the invoice arrives. The customer may hold back a disputed part until the dispute is settled."
+   },
+   {
+    "type": "text",
+    "text": "The provider keeps a log of every visit and hands a copy to the ward that called. Logs are kept for the life of the device."
+   },
+   {
+    "type": "text",
+    "text": "Each side may end the agreement with a notice period of 6 months before the term ends. The notice must be in writing and must name the devices concerned."
+   },
+   {
+    "type": "text",
+    "text": "Parts taken out of a device belong to the provider unless the customer asks for them on the day of the repair."
+   }
+  ]
+ },
+ "agreement-01-p3": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Annex: equipment and fees"
+   },
+   {
+    "type": "text",
+    "text": "Fees are in euros, without tax."
+   },
+   {
+    "type": "text",
+    "text": "Table A: devices under contract"
+   },
+   {
+    "type": "table",
+    "header": [
+     "Device",
+     "Units",
+     "Visits a year",
+     "Yearly fee"
+    ],
+    "rows": [
+     [
+      "Infusion pump",
+      "40",
+      "1",
+      "3,200"
+     ],
+     [
+      "Patient monitor",
+      "25",
+      "2",
+      "4,750"
+     ],
+     [
+      "Defibrillator",
+      "12",
+      "2",
+      "2,640"
+     ],
+     [
+      "Ventilator",
+      "8",
+      "4",
+      "6,100"
+     ],
+     [
+      "Ultrasound scanner",
+      "3",
+      "2",
+      "5,400"
+     ]
+    ]
+   }
+  ]
+ },
+ "agreement-01-p4": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Closing clauses"
+   },
+   {
+    "type": "text",
+    "text": "Changes to this agreement need the written consent of both sides. If one clause is void, the other clauses stay in force."
+   },
+   {
+    "type": "text",
+    "text": "The total liability of the provider is capped at a liability limit of 250,000 euros."
+   },
+   {
+    "type": "text",
+    "text": "Signed for the customer: ______________ Signed for the provider: ______________"
+   },
+   {
+    "type": "text",
+    "text": "RECEIVED"
+   }
+  ]
+ },
+ "agreement-02-p1": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Service agreement SA-114: harbour clinic"
+   },
+   {
+    "type": "text",
+    "text": "This agreement covers planned maintenance and repair of the equipment listed in the annex. The service company is called the provider and the hospital is called the customer."
+   },
+   {
+    "type": "text",
+    "text": "For an urgent breakdown the arrival time is 6 hours on working days."
+   },
+   {
+    "type": "text",
+    "text": "Spare parts below a parts allowance of 500 euros per repair are included in the fee."
+   }
+  ]
+ },
+ "agreement-02-p2": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "General terms"
+   },
+   {
+    "type": "text",
+    "text": "The customer gives access to the devices during the agreed service window of 10 hours a day. Work outside that window is billed by the hour."
+   },
+   {
+    "type": "text",
+    "text": "The provider may use a subcontractor for radiation devices and stays responsible for the work."
+   },
+   {
+    "type": "text",
+    "text": "An hour outside the window costs an overtime rate of 145 euros. Travel is not billed again."
+   },
+   {
+    "type": "text",
+    "text": "Both sides keep patient data out of service records. A screen with patient names is covered before a photograph is taken."
+   }
+  ]
+ },
+ "agreement-02-p3": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Annex: equipment and fees"
+   },
+   {
+    "type": "text",
+    "text": "Fees are in euros, without tax."
+   },
+   {
+    "type": "text",
+    "text": "Table A: fees by device group"
+   },
+   {
+    "type": "table",
+    "header": [
+     "Device group",
+     "Full cover",
+     "Labour only",
+     "Loan unit"
+    ],
+    "rows": [
+     [
+      "Anaesthesia units",
+      "7,800",
+      "4,100",
+      ""
+     ],
+     [
+      "Dialysis machines",
+      "9,250",
+      "",
+      "600"
+     ],
+     [
+      "Sterilisers",
+      "3,400",
+      "1,900",
+      ""
+     ],
+     [
+      "Endoscopes",
+      "",
+      "2,300",
+      "450"
+     ],
+     [
+      "Syringe drivers",
+      "1,150",
+      "700",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ "agreement-02-p4": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Closing clauses"
+   },
+   {
+    "type": "text",
+    "text": "Changes to this agreement need the written consent of both sides. If one clause is void, the other clauses stay in force."
+   },
+   {
+    "type": "text",
+    "text": "Disputes go to a mediation period of 45 days before either side goes to court."
+   },
+   {
+    "type": "text",
+    "text": "Signed for the customer: ______________ Signed for the provider: ______________"
+   }
+  ]
+ },
+ "agreement-03-p1": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Service agreement SA-127: lakeside care centre"
+   },
+   {
+    "type": "text",
+    "text": "This agreement covers planned maintenance and repair of the equipment listed in the annex. The service company is called the provider and the hospital is called the customer."
+   },
+   {
+    "type": "text",
+    "text": "The first visit takes place within a start period of 14 days after signature."
+   },
+   {
+    "type": "text",
+    "text": "Every device gets an uptime target of 97% measured over a quarter."
+   }
+  ]
+ },
+ "agreement-03-p2": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "General terms"
+   },
+   {
+    "type": "text",
+    "text": "If the target is missed the customer receives a fee credit of 5% for that quarter. The credit is set off against the next invoice."
+   },
+   {
+    "type": "text",
+    "text": "Software updates that the maker releases for safety reasons are installed without charge."
+   },
+   {
+    "type": "text",
+    "text": "The provider holds an insurance sum of 2,000,000 euros and shows the certificate on request."
+   },
+   {
+    "type": "text",
+    "text": "The customer names one contact for each ward and tells the provider when the contact changes."
+   }
+  ]
+ },
+ "agreement-03-p3": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Annex: equipment and fees"
+   },
+   {
+    "type": "text",
+    "text": "Fees are in euros, without tax."
+   },
+   {
+    "type": "text",
+    "text": "Table A: planned visits"
+   },
+   {
+    "type": "table",
+    "header": [
+     "Device",
+     "Spring visit",
+     "Autumn visit",
+     "Hours"
+    ],
+    "rows": [
+     [
+      "X-ray table",
+      "March",
+      "September",
+      "6"
+     ],
+     [
+      "Blood gas analyser",
+      "April",
+      "October",
+      "2"
+     ],
+     [
+      "Operating light",
+      "May",
+      "November",
+      "1"
+     ],
+     [
+      "Incubator",
+      "March",
+      "September",
+      "3"
+     ]
+    ]
+   }
+  ]
+ },
+ "agreement-03-p4": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Closing clauses"
+   },
+   {
+    "type": "text",
+    "text": "Changes to this agreement need the written consent of both sides. If one clause is void, the other clauses stay in force."
+   },
+   {
+    "type": "text",
+    "text": "Invoices are sent at a billing interval of 3 months in advance."
+   },
+   {
+    "type": "text",
+    "text": "Signed for the customer: ______________ Signed for the provider: ______________"
+   },
+   {
+    "type": "text",
+    "text": "COPY"
+   }
+  ]
+ },
+ "agreement-04-p1": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Service agreement SA-138: east valley hospital"
+   },
+   {
+    "type": "text",
+    "text": "This agreement covers planned maintenance and repair of the equipment listed in the annex. The service company is called the provider and the hospital is called the customer."
+   },
+   {
+    "type": "text",
+    "text": "For a life support fault the response time is 2 hours at any time of day."
+   },
+   {
+    "type": "text",
+    "text": "The yearly fee rises by an annual increase of 3.5% on the first day of each year."
+   }
+  ]
+ },
+ "agreement-04-p2": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "General terms"
+   },
+   {
+    "type": "text",
+    "text": "A repair that needs more than a repair ceiling of 4,000 euros in parts needs a written order from the customer before the work goes on."
+   },
+   {
+    "type": "text",
+    "text": "The provider returns every tool it brought and leaves the room as it found it."
+   },
+   {
+    "type": "text",
+    "text": "Warranty on a fitted part lasts a warranty period of 12 months from the day it was fitted."
+   },
+   {
+    "type": "text",
+    "text": "Devices older than fifteen years are repaired as long as parts can be bought."
+   }
+  ]
+ },
+ "agreement-04-p3": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Annex: equipment and fees"
+   },
+   {
+    "type": "text",
+    "text": "Fees are in euros, without tax."
+   },
+   {
+    "type": "text",
+    "text": "Table A: call-out charges for devices not listed"
+   },
+   {
+    "type": "table",
+    "header": [
+     "Call type",
+     "Weekday fee",
+     "Weekend fee",
+     "Night fee"
+    ],
+    "rows": [
+     [
+      "Standard call",
+      "120",
+      "190",
+      ""
+     ],
+     [
+      "Urgent call",
+      "180",
+      "260",
+      "310"
+     ],
+     [
+      "Remote support",
+      "45",
+      "",
+      ""
+     ],
+     [
+      "Safety check",
+      "95",
+      "",
+      ""
+     ],
+     [
+      "Move and reinstall",
+      "240",
+      "380",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ "agreement-04-p4": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Closing clauses"
+   },
+   {
+    "type": "text",
+    "text": "Changes to this agreement need the written consent of both sides. If one clause is void, the other clauses stay in force."
+   },
+   {
+    "type": "text",
+    "text": "Either side may ask for a review meeting once in every review cycle of 6 months."
+   },
+   {
+    "type": "text",
+    "text": "Signed for the customer: ______________ Signed for the provider: ______________"
+   }
+  ]
+ },
+ "agreement-05-p1": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Service agreement SA-142: west road surgery"
+   },
+   {
+    "type": "text",
+    "text": "This agreement covers planned maintenance and repair of the equipment listed in the annex. The service company is called the provider and the hospital is called the customer."
+   },
+   {
+    "type": "text",
+    "text": "A loan device is delivered within a delivery time of 24 hours when a repair takes longer."
+   },
+   {
+    "type": "text",
+    "text": "The provider trains staff on a training allowance of 8 hours a year at no extra cost."
+   }
+  ]
+ },
+ "agreement-05-p2": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "General terms"
+   },
+   {
+    "type": "text",
+    "text": "The customer reports a fault by telephone or by the portal. A report by portal is answered within a confirmation time of 30 minutes."
+   },
+   {
+    "type": "text",
+    "text": "Calibration certificates are stored for a storage period of 10 years."
+   },
+   {
+    "type": "text",
+    "text": "Neither side hires staff of the other side during the agreement and for one year after it."
+   },
+   {
+    "type": "text",
+    "text": "Notices go to the registered address. A notice sent by electronic mail counts when it is confirmed."
+   }
+  ]
+ },
+ "agreement-05-p3": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Annex: equipment and fees"
+   },
+   {
+    "type": "text",
+    "text": "Fees are in euros, without tax."
+   },
+   {
+    "type": "text",
+    "text": "Table A: sterilisation and washing equipment"
+   },
+   {
+    "type": "table",
+    "header": [
+     "Unit",
+     "Serial group",
+     "Checks a year",
+     "Fee"
+    ],
+    "rows": [
+     [
+      "Washer disinfector",
+      "W-2",
+      "2",
+      "2,150"
+     ],
+     [
+      "Small steam unit",
+      "S-4",
+      "4",
+      "1,780"
+     ],
+     [
+      "Large steam unit",
+      "S-7",
+      "4",
+      "3,960"
+     ],
+     [
+      "Drying cabinet",
+      "D-1",
+      "1",
+      "420"
+     ]
+    ]
+   }
+  ]
+ },
+ "agreement-05-p4": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Closing clauses"
+   },
+   {
+    "type": "text",
+    "text": "Changes to this agreement need the written consent of both sides. If one clause is void, the other clauses stay in force."
+   },
+   {
+    "type": "text",
+    "text": "A late payment carries a late interest of 4% a year."
+   },
+   {
+    "type": "text",
+    "text": "Signed for the customer: ______________ Signed for the provider: ______________"
+   },
+   {
+    "type": "text",
+    "text": "RECEIVED"
+   }
+  ]
+ },
+ "agreement-06-p1": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Service agreement SA-155: south gate hospital"
+   },
+   {
+    "type": "text",
+    "text": "This agreement covers planned maintenance and repair of the equipment listed in the annex. The service company is called the provider and the hospital is called the customer."
+   },
+   {
+    "type": "text",
+    "text": "For imaging faults the remote answer time is 1 hour during the service day."
+   },
+   {
+    "type": "text",
+    "text": "The customer pays a setup fee of 900 euros once."
+   }
+  ]
+ },
+ "agreement-06-p2": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "General terms"
+   },
+   {
+    "type": "text",
+    "text": "Where a fault returns within a repeat window of 21 days the second visit is free."
+   },
+   {
+    "type": "text",
+    "text": "The provider may refuse work on a device that is not cleaned and will note the refusal."
+   },
+   {
+    "type": "text",
+    "text": "A stock of common parts is held at the customer site with a stock value of 12,000 euros."
+   },
+   {
+    "type": "text",
+    "text": "The stock stays the property of the provider until a part is fitted."
+   }
+  ]
+ },
+ "agreement-06-p3": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Annex: equipment and fees"
+   },
+   {
+    "type": "text",
+    "text": "Fees are in euros, without tax."
+   },
+   {
+    "type": "text",
+    "text": "Table A: imaging equipment"
+   },
+   {
+    "type": "table",
+    "header": [
+     "System",
+     "Remote cover",
+     "On site cover",
+     "Tube cover"
+    ],
+    "rows": [
+     [
+      "CT scanner",
+      "3,900",
+      "14,500",
+      "22,000"
+     ],
+     [
+      "Mobile C-arm",
+      "1,100",
+      "4,800",
+      ""
+     ],
+     [
+      "Mammography unit",
+      "1,600",
+      "",
+      "5,200"
+     ],
+     [
+      "Bone densitometer",
+      "",
+      "1,450",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ "agreement-06-p4": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Closing clauses"
+   },
+   {
+    "type": "text",
+    "text": "Changes to this agreement need the written consent of both sides. If one clause is void, the other clauses stay in force."
+   },
+   {
+    "type": "text",
+    "text": "The agreement may be passed to another owner only with an approval time of 60 days of notice."
+   },
+   {
+    "type": "text",
+    "text": "Signed for the customer: ______________ Signed for the provider: ______________"
+   }
+  ]
+ },
+ "amendment-01-p1": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Signed amendment AM-7: north district hospital"
+   },
+   {
+    "type": "text",
+    "text": "The fees of the annex are changed as follows from the first of April."
+   },
+   {
+    "type": "table",
+    "header": [
+     "Device",
+     "Old fee",
+     "New fee"
+    ],
+    "rows": [
+     [
+      "Infusion pump",
+      "3,200",
+      "3,450"
+     ],
+     [
+      "Ventilator",
+      "6,100",
+      "6,480"
+     ],
+     [
+      "Defibrillator",
+      "2,640",
+      "2,800"
+     ]
+    ]
+   }
+  ]
+ },
+ "amendment-01-p2": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Agreed in writing"
+   },
+   {
+    "type": "text",
+    "text": "From the same day the response time for a priority 1 fault is 3 hours."
+   },
+   {
+    "type": "text",
+    "text": "The initial term of the agreement is extended to 48 months."
+   },
+   {
+    "type": "text",
+    "text": "Signed for the customer: ______________"
+   },
+   {
+    "type": "text",
+    "text": "Signed for the provider: ______________"
+   }
+  ]
+ },
+ "amendment-02-p1": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Signed amendment AM-9: harbour clinic"
+   },
+   {
+    "type": "text",
+    "text": "The loan unit prices are replaced by the prices below."
+   },
+   {
+    "type": "table",
+    "header": [
+     "Device group",
+     "Full cover",
+     "Loan unit"
+    ],
+    "rows": [
+     [
+      "Anaesthesia units",
+      "8,150",
+      "800"
+     ],
+     [
+      "Dialysis machines",
+      "9,700",
+      "650"
+     ],
+     [
+      "Sterilisers",
+      "6,900 (replaces 3,600)",
+      "300"
+     ]
+    ]
+   }
+  ]
+ },
+ "amendment-02-p2": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Agreed in writing"
+   },
+   {
+    "type": "text",
+    "text": "The parts allowance per repair is raised to 700 euros."
+   },
+   {
+    "type": "text",
+    "text": "Each hour outside the window now has an overtime rate of 160 euros."
+   },
+   {
+    "type": "text",
+    "text": "Signed for the customer: ______________"
+   },
+   {
+    "type": "text",
+    "text": "Signed for the provider: ______________"
+   }
+  ]
+ },
+ "amendment-03-p1": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Signed amendment AM-12: lakeside care centre"
+   },
+   {
+    "type": "text",
+    "text": "The price crossed out by hand replaces the printed price. Both sides initialled the change."
+   },
+   {
+    "type": "table",
+    "header": [
+     "Visit",
+     "Hours",
+     "Fee"
+    ],
+    "rows": [
+     [
+      "Spring visit",
+      "6",
+      "1,200"
+     ],
+     [
+      "Autumn visit",
+      "5",
+      "1,350 (replaces 1,050)"
+     ],
+     [
+      "Extra visit",
+      "3",
+      "640"
+     ]
+    ]
+   }
+  ]
+ },
+ "amendment-03-p2": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Agreed in writing"
+   },
+   {
+    "type": "text",
+    "text": "Every device now has an uptime target of 98% measured over a month."
+   },
+   {
+    "type": "text",
+    "text": "If it is missed the customer receives a fee credit of 8%."
+   },
+   {
+    "type": "text",
+    "text": "Signed for the customer: ______________"
+   },
+   {
+    "type": "text",
+    "text": "Signed for the provider: ______________"
+   }
+  ]
+ },
+ "amendment-04-p1": {
+  "legible": false,
+  "blocks": []
+ },
+ "amendment-04-p2": {
+  "legible": false,
+  "blocks": []
+ },
+ "prices-01-p1": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Price schedule: pumps and drivers"
+   },
+   {
+    "type": "text",
+    "text": "Prices in this schedule apply to orders placed under a service agreement. They are in euros and do not include tax."
+   },
+   {
+    "type": "text",
+    "text": "A small order carries a handling charge of 18 euros."
+   },
+   {
+    "type": "text",
+    "text": "Parts that are not listed are quoted on request. A quote is valid until the date printed on it."
+   },
+   {
+    "type": "text",
+    "text": "Returned parts are credited when they arrive unused and in their sealed packing."
+   }
+  ]
+ },
+ "prices-01-p2": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Spare parts for pumps"
+   },
+   {
+    "type": "table",
+    "header": [
+     "Part",
+     "List price",
+     "Agreement price",
+     "Lead days"
+    ],
+    "rows": [
+     [
+      "Pump part 01",
+      "210",
+      "189",
+      "2"
+     ],
+     [
+      "Pump part 02",
+      "245",
+      "220",
+      "3"
+     ],
+     [
+      "Pump part 03",
+      "280",
+      "252",
+      "4"
+     ],
+     [
+      "Pump part 04",
+      "315",
+      "283",
+      "5"
+     ],
+     [
+      "Pump part 05",
+      "350",
+      "315",
+      "6"
+     ],
+     [
+      "Pump part 06",
+      "385",
+      "346",
+      "2"
+     ],
+     [
+      "Pump part 07",
+      "420",
+      "378",
+      "3"
+     ],
+     [
+      "Pump part 08",
+      "455",
+      "409",
+      "4"
+     ],
+     [
+      "Pump part 09",
+      "490",
+      "441",
+      "5"
+     ],
+     [
+      "Pump part 10",
+      "525",
+      "472",
+      "6"
+     ],
+     [
+      "Pump part 11",
+      "560",
+      "504",
+      "2"
+     ],
+     [
+      "Pump part 12",
+      "595",
+      "535",
+      "3"
+     ],
+     [
+      "Pump part 13",
+      "630",
+      "567",
+      "4"
+     ],
+     [
+      "Pump part 14",
+      "665",
+      "598",
+      "5"
+     ],
+     [
+      "Pump part 15",
+      "700",
+      "630",
+      "6"
+     ],
+     [
+      "Pump part 16",
+      "735",
+      "661",
+      "2"
+     ],
+     [
+      "Pump part 17",
+      "770",
+      "693",
+      "3"
+     ],
+     [
+      "Pump part 18",
+      "805",
+      "724",
+      "4"
+     ],
+     [
+      "Pump part 19",
+      "840",
+      "756",
+      "5"
+     ],
+     [
+      "Pump part 20",
+      "875",
+      "787",
+      "6"
+     ],
+     [
+      "Pump part 21",
+      "910",
+      "819",
+      "2"
+     ],
+     [
+      "Pump part 22",
+      "945",
+      "850",
+      "3"
+     ],
+     [
+      "Pump part 23",
+      "980",
+      "882",
+      "4"
+     ],
+     [
+      "Pump part 24",
+      "1,015",
+      "913",
+      "5"
+     ]
+    ]
+   }
+  ]
+ },
+ "prices-01-p3": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "table",
+    "header": [],
+    "rows": [
+     [
+      "Pump part 25",
+      "1,050",
+      "945",
+      "2"
+     ],
+     [
+      "Pump part 26",
+      "1,095",
+      "985",
+      "3"
+     ],
+     [
+      "Pump part 27",
+      "1,140",
+      "1,026",
+      "4"
+     ],
+     [
+      "Pump part 28",
+      "1,185",
+      "1,066",
+      "5"
+     ],
+     [
+      "Pump part 29",
+      "1,230",
+      "1,107",
+      "6"
+     ],
+     [
+      "Pump part 30",
+      "1,275",
+      "1,147",
+      "2"
+     ],
+     [
+      "Pump part 31",
+      "1,320",
+      "1,188",
+      "3"
+     ],
+     [
+      "Pump part 32",
+      "1,365",
+      "1,228",
+      "4"
+     ],
+     [
+      "Pump part 33",
+      "1,410",
+      "1,269",
+      "5"
+     ],
+     [
+      "Pump part 34",
+      "1,455",
+      "1,309",
+      "6"
+     ],
+     [
+      "Pump part 35",
+      "1,500",
+      "1,350",
+      "2"
+     ],
+     [
+      "Pump part 36",
+      "1,545",
+      "1,390",
+      "3"
+     ]
+    ]
+   },
+   {
+    "type": "text",
+    "text": "End of the pump list."
+   }
+  ]
+ },
+ "prices-01-p2+3": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Spare parts for pumps"
+   },
+   {
+    "type": "table",
+    "header": [
+     "Part",
+     "List price",
+     "Agreement price",
+     "Lead days"
+    ],
+    "rows": [
+     [
+      "Pump part 01",
+      "210",
+      "189",
+      "2"
+     ],
+     [
+      "Pump part 02",
+      "245",
+      "220",
+      "3"
+     ],
+     [
+      "Pump part 03",
+      "280",
+      "252",
+      "4"
+     ],
+     [
+      "Pump part 04",
+      "315",
+      "283",
+      "5"
+     ],
+     [
+      "Pump part 05",
+      "350",
+      "315",
+      "6"
+     ],
+     [
+      "Pump part 06",
+      "385",
+      "346",
+      "2"
+     ],
+     [
+      "Pump part 07",
+      "420",
+      "378",
+      "3"
+     ],
+     [
+      "Pump part 08",
+      "455",
+      "409",
+      "4"
+     ],
+     [
+      "Pump part 09",
+      "490",
+      "441",
+      "5"
+     ],
+     [
+      "Pump part 10",
+      "525",
+      "472",
+      "6"
+     ],
+     [
+      "Pump part 11",
+      "560",
+      "504",
+      "2"
+     ],
+     [
+      "Pump part 12",
+      "595",
+      "535",
+      "3"
+     ],
+     [
+      "Pump part 13",
+      "630",
+      "567",
+      "4"
+     ],
+     [
+      "Pump part 14",
+      "665",
+      "598",
+      "5"
+     ],
+     [
+      "Pump part 15",
+      "700",
+      "630",
+      "6"
+     ],
+     [
+      "Pump part 16",
+      "735",
+      "661",
+      "2"
+     ],
+     [
+      "Pump part 17",
+      "770",
+      "693",
+      "3"
+     ],
+     [
+      "Pump part 18",
+      "805",
+      "724",
+      "4"
+     ],
+     [
+      "Pump part 19",
+      "840",
+      "756",
+      "5"
+     ],
+     [
+      "Pump part 20",
+      "875",
+      "787",
+      "6"
+     ],
+     [
+      "Pump part 21",
+      "910",
+      "819",
+      "2"
+     ],
+     [
+      "Pump part 22",
+      "945",
+      "850",
+      "3"
+     ],
+     [
+      "Pump part 23",
+      "980",
+      "882",
+      "4"
+     ],
+     [
+      "Pump part 24",
+      "1,015",
+      "913",
+      "5"
+     ],
+     [
+      "Pump part 25",
+      "1,050",
+      "945",
+      "2"
+     ],
+     [
+      "Pump part 26",
+      "1,095",
+      "985",
+      "3"
+     ],
+     [
+      "Pump part 27",
+      "1,140",
+      "1,026",
+      "4"
+     ],
+     [
+      "Pump part 28",
+      "1,185",
+      "1,066",
+      "5"
+     ],
+     [
+      "Pump part 29",
+      "1,230",
+      "1,107",
+      "6"
+     ],
+     [
+      "Pump part 30",
+      "1,275",
+      "1,147",
+      "2"
+     ],
+     [
+      "Pump part 31",
+      "1,320",
+      "1,188",
+      "3"
+     ],
+     [
+      "Pump part 32",
+      "1,365",
+      "1,228",
+      "4"
+     ],
+     [
+      "Pump part 33",
+      "1,410",
+      "1,269",
+      "5"
+     ],
+     [
+      "Pump part 34",
+      "1,455",
+      "1,309",
+      "6"
+     ],
+     [
+      "Pump part 35",
+      "1,500",
+      "1,350",
+      "2"
+     ],
+     [
+      "Pump part 36",
+      "1,545",
+      "1,390",
+      "3"
+     ]
+    ]
+   },
+   {
+    "type": "text",
+    "text": "End of the pump list."
+   }
+  ]
+ },
+ "prices-02-p1": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Price schedule: monitor accessories"
+   },
+   {
+    "type": "text",
+    "text": "Prices in this schedule apply to orders placed under a service agreement. They are in euros and do not include tax."
+   },
+   {
+    "type": "text",
+    "text": "Orders over a free shipping limit of 750 euros are sent free."
+   },
+   {
+    "type": "text",
+    "text": "Parts that are not listed are quoted on request. A quote is valid until the date printed on it."
+   },
+   {
+    "type": "text",
+    "text": "Returned parts are credited when they arrive unused and in their sealed packing."
+   }
+  ]
+ },
+ "prices-02-p2": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Cables and consumables"
+   },
+   {
+    "type": "text",
+    "text": "Both lists are valid together."
+   },
+   {
+    "type": "table",
+    "header": [
+     "Cable",
+     "Price"
+    ],
+    "rows": [
+     [
+      "ECG lead set",
+      "86"
+     ],
+     [
+      "SpO2 sensor",
+      "132"
+     ],
+     [
+      "Pressure hose",
+      "41"
+     ],
+     [
+      "Temperature probe",
+      "67"
+     ],
+     [
+      "Docking cable",
+      "38"
+     ]
+    ]
+   },
+   {
+    "type": "table",
+    "header": [
+     "Consumable",
+     "Pack price"
+    ],
+    "rows": [
+     [
+      "Electrode pack",
+      "14"
+     ],
+     [
+      "Cuff, adult",
+      "22"
+     ],
+     [
+      "Cuff, child",
+      "19"
+     ]
+    ]
+   }
+  ]
+ },
+ "prices-02-p3": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Repair flat rates"
+   },
+   {
+    "type": "table",
+    "header": [
+     "Repair",
+     "Bench",
+     "On site",
+     "Swap"
+    ],
+    "rows": [
+     [
+      "Screen replacement",
+      "190",
+      "",
+      "420"
+     ],
+     [
+      "Battery replacement",
+      "75",
+      "130",
+      ""
+     ],
+     [
+      "Mainboard repair",
+      "480",
+      "",
+      "950"
+     ],
+     [
+      "Casing repair",
+      "110",
+      "",
+      ""
+     ],
+     [
+      "Printer module",
+      "140",
+      "215",
+      "260"
+     ]
+    ]
+   }
+  ]
+ },
+ "prices-03-p1": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Price schedule: ventilator parts"
+   },
+   {
+    "type": "text",
+    "text": "Prices in this schedule apply to orders placed under a service agreement. They are in euros and do not include tax."
+   },
+   {
+    "type": "text",
+    "text": "An express order adds an express surcharge of 55 euros."
+   },
+   {
+    "type": "text",
+    "text": "Parts that are not listed are quoted on request. A quote is valid until the date printed on it."
+   },
+   {
+    "type": "text",
+    "text": "Returned parts are credited when they arrive unused and in their sealed packing."
+   }
+  ]
+ },
+ "prices-03-p2": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Spare parts for ventilators"
+   },
+   {
+    "type": "table",
+    "header": [
+     "Part",
+     "List price",
+     "Agreement price",
+     "Lead days"
+    ],
+    "rows": [
+     [
+      "Vent part 01",
+      "95",
+      "85",
+      "2"
+     ],
+     [
+      "Vent part 02",
+      "115",
+      "103",
+      "3"
+     ],
+     [
+      "Vent part 03",
+      "135",
+      "121",
+      "4"
+     ],
+     [
+      "Vent part 04",
+      "155",
+      "139",
+      "5"
+     ],
+     [
+      "Vent part 05",
+      "175",
+      "157",
+      "6"
+     ],
+     [
+      "Vent part 06",
+      "195",
+      "175",
+      "2"
+     ],
+     [
+      "Vent part 07",
+      "215",
+      "193",
+      "3"
+     ],
+     [
+      "Vent part 08",
+      "235",
+      "211",
+      "4"
+     ],
+     [
+      "Vent part 09",
+      "255",
+      "229",
+      "5"
+     ],
+     [
+      "Vent part 10",
+      "275",
+      "247",
+      "6"
+     ],
+     [
+      "Vent part 11",
+      "295",
+      "265",
+      "2"
+     ],
+     [
+      "Vent part 12",
+      "315",
+      "283",
+      "3"
+     ],
+     [
+      "Vent part 13",
+      "335",
+      "301",
+      "4"
+     ],
+     [
+      "Vent part 14",
+      "355",
+      "319",
+      "5"
+     ],
+     [
+      "Vent part 15",
+      "375",
+      "337",
+      "6"
+     ],
+     [
+      "Vent part 16",
+      "395",
+      "355",
+      "2"
+     ],
+     [
+      "Vent part 17",
+      "415",
+      "373",
+      "3"
+     ],
+     [
+      "Vent part 18",
+      "435",
+      "391",
+      "4"
+     ],
+     [
+      "Vent part 19",
+      "455",
+      "409",
+      "5"
+     ],
+     [
+      "Vent part 20",
+      "475",
+      "427",
+      "6"
+     ],
+     [
+      "Vent part 21",
+      "495",
+      "445",
+      "2"
+     ],
+     [
+      "Vent part 22",
+      "515",
+      "463",
+      "3"
+     ],
+     [
+      "Vent part 23",
+      "535",
+      "481",
+      "4"
+     ],
+     [
+      "Vent part 24",
+      "555",
+      "499",
+      "5"
+     ],
+     [
+      "Vent part 25",
+      "575",
+      "517",
+      "6"
+     ]
+    ]
+   }
+  ]
+ },
+ "prices-03-p3": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "table",
+    "header": [],
+    "rows": [
+     [
+      "Vent part 26",
+      "610",
+      "549",
+      "2"
+     ],
+     [
+      "Vent part 27",
+      "640",
+      "576",
+      "3"
+     ],
+     [
+      "Vent part 28",
+      "670",
+      "603",
+      "4"
+     ],
+     [
+      "Vent part 29",
+      "700",
+      "630",
+      "5"
+     ],
+     [
+      "Vent part 30",
+      "730",
+      "657",
+      "6"
+     ],
+     [
+      "Vent part 31",
+      "760",
+      "684",
+      "2"
+     ],
+     [
+      "Vent part 32",
+      "790",
+      "711",
+      "3"
+     ],
+     [
+      "Vent part 33",
+      "820",
+      "738",
+      "4"
+     ],
+     [
+      "Vent part 34",
+      "850",
+      "765",
+      "5"
+     ],
+     [
+      "Vent part 35",
+      "880",
+      "792",
+      "6"
+     ]
+    ]
+   },
+   {
+    "type": "text",
+    "text": "Seals and filters are in the consumables list."
+   }
+  ]
+ },
+ "prices-03-p2+3": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Spare parts for ventilators"
+   },
+   {
+    "type": "table",
+    "header": [
+     "Part",
+     "List price",
+     "Agreement price",
+     "Lead days"
+    ],
+    "rows": [
+     [
+      "Vent part 01",
+      "95",
+      "85",
+      "2"
+     ],
+     [
+      "Vent part 02",
+      "115",
+      "103",
+      "3"
+     ],
+     [
+      "Vent part 03",
+      "135",
+      "121",
+      "4"
+     ],
+     [
+      "Vent part 04",
+      "155",
+      "139",
+      "5"
+     ],
+     [
+      "Vent part 05",
+      "175",
+      "157",
+      "6"
+     ],
+     [
+      "Vent part 06",
+      "195",
+      "175",
+      "2"
+     ],
+     [
+      "Vent part 07",
+      "215",
+      "193",
+      "3"
+     ],
+     [
+      "Vent part 08",
+      "235",
+      "211",
+      "4"
+     ],
+     [
+      "Vent part 09",
+      "255",
+      "229",
+      "5"
+     ],
+     [
+      "Vent part 10",
+      "275",
+      "247",
+      "6"
+     ],
+     [
+      "Vent part 11",
+      "295",
+      "265",
+      "2"
+     ],
+     [
+      "Vent part 12",
+      "315",
+      "283",
+      "3"
+     ],
+     [
+      "Vent part 13",
+      "335",
+      "301",
+      "4"
+     ],
+     [
+      "Vent part 14",
+      "355",
+      "319",
+      "5"
+     ],
+     [
+      "Vent part 15",
+      "375",
+      "337",
+      "6"
+     ],
+     [
+      "Vent part 16",
+      "395",
+      "355",
+      "2"
+     ],
+     [
+      "Vent part 17",
+      "415",
+      "373",
+      "3"
+     ],
+     [
+      "Vent part 18",
+      "435",
+      "391",
+      "4"
+     ],
+     [
+      "Vent part 19",
+      "455",
+      "409",
+      "5"
+     ],
+     [
+      "Vent part 20",
+      "475",
+      "427",
+      "6"
+     ],
+     [
+      "Vent part 21",
+      "495",
+      "445",
+      "2"
+     ],
+     [
+      "Vent part 22",
+      "515",
+      "463",
+      "3"
+     ],
+     [
+      "Vent part 23",
+      "535",
+      "481",
+      "4"
+     ],
+     [
+      "Vent part 24",
+      "555",
+      "499",
+      "5"
+     ],
+     [
+      "Vent part 25",
+      "575",
+      "517",
+      "6"
+     ],
+     [
+      "Vent part 26",
+      "610",
+      "549",
+      "2"
+     ],
+     [
+      "Vent part 27",
+      "640",
+      "576",
+      "3"
+     ],
+     [
+      "Vent part 28",
+      "670",
+      "603",
+      "4"
+     ],
+     [
+      "Vent part 29",
+      "700",
+      "630",
+      "5"
+     ],
+     [
+      "Vent part 30",
+      "730",
+      "657",
+      "6"
+     ],
+     [
+      "Vent part 31",
+      "760",
+      "684",
+      "2"
+     ],
+     [
+      "Vent part 32",
+      "790",
+      "711",
+      "3"
+     ],
+     [
+      "Vent part 33",
+      "820",
+      "738",
+      "4"
+     ],
+     [
+      "Vent part 34",
+      "850",
+      "765",
+      "5"
+     ],
+     [
+      "Vent part 35",
+      "880",
+      "792",
+      "6"
+     ]
+    ]
+   },
+   {
+    "type": "text",
+    "text": "Seals and filters are in the consumables list."
+   }
+  ]
+ },
+ "prices-04-p1": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Price schedule: labour"
+   },
+   {
+    "type": "text",
+    "text": "Prices in this schedule apply to orders placed under a service agreement. They are in euros and do not include tax."
+   },
+   {
+    "type": "text",
+    "text": "A visit cancelled late costs a cancellation fee of 80 euros."
+   },
+   {
+    "type": "text",
+    "text": "Parts that are not listed are quoted on request. A quote is valid until the date printed on it."
+   },
+   {
+    "type": "text",
+    "text": "Returned parts are credited when they arrive unused and in their sealed packing."
+   }
+  ]
+ },
+ "prices-04-p2": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Hourly rates"
+   },
+   {
+    "type": "table",
+    "header": [
+     "Role",
+     "Weekday",
+     "Saturday",
+     "Sunday"
+    ],
+    "rows": [
+     [
+      "Technician",
+      "88",
+      "112",
+      "140"
+     ],
+     [
+      "Senior technician",
+      "104",
+      "133",
+      "166"
+     ],
+     [
+      "Imaging engineer",
+      "138",
+      "176",
+      "220"
+     ],
+     [
+      "Apprentice",
+      "46",
+      "58",
+      "72"
+     ]
+    ]
+   },
+   {
+    "type": "text",
+    "text": "Travel time counts at half the rate."
+   }
+  ]
+ },
+ "prices-04-p3": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Travel flat rates"
+   },
+   {
+    "type": "table",
+    "header": [
+     "Zone",
+     "One technician",
+     "Two technicians"
+    ],
+    "rows": [
+     [
+      "Zone A, up to 20 km",
+      "35",
+      "60"
+     ],
+     [
+      "Zone B, up to 60 km",
+      "70",
+      "120"
+     ],
+     [
+      "Zone C, up to 120 km",
+      "125",
+      "215"
+     ],
+     [
+      "Islands",
+      "210",
+      "360"
+     ]
+    ]
+   },
+   {
+    "type": "text",
+    "text": "Zones are measured from the nearest service base."
+   }
+  ]
+ },
+ "prices-05-p1": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Price schedule: sterilisers"
+   },
+   {
+    "type": "text",
+    "text": "Prices in this schedule apply to orders placed under a service agreement. They are in euros and do not include tax."
+   },
+   {
+    "type": "text",
+    "text": "A yearly order of seals earns a volume discount of 7%."
+   },
+   {
+    "type": "text",
+    "text": "Parts that are not listed are quoted on request. A quote is valid until the date printed on it."
+   },
+   {
+    "type": "text",
+    "text": "Returned parts are credited when they arrive unused and in their sealed packing."
+   }
+  ]
+ },
+ "prices-05-p2": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Seals and valves"
+   },
+   {
+    "type": "table",
+    "header": [
+     "Part",
+     "List price",
+     "Agreement price",
+     "Lead days"
+    ],
+    "rows": [
+     [
+      "Seal kit 01",
+      "40",
+      "36",
+      "2"
+     ],
+     [
+      "Seal kit 02",
+      "48",
+      "43",
+      "3"
+     ],
+     [
+      "Seal kit 03",
+      "56",
+      "50",
+      "4"
+     ],
+     [
+      "Seal kit 04",
+      "64",
+      "57",
+      "5"
+     ],
+     [
+      "Seal kit 05",
+      "72",
+      "64",
+      "6"
+     ],
+     [
+      "Seal kit 06",
+      "80",
+      "72",
+      "2"
+     ],
+     [
+      "Seal kit 07",
+      "88",
+      "79",
+      "3"
+     ],
+     [
+      "Seal kit 08",
+      "96",
+      "86",
+      "4"
+     ],
+     [
+      "Seal kit 09",
+      "104",
+      "93",
+      "5"
+     ],
+     [
+      "Seal kit 10",
+      "112",
+      "100",
+      "6"
+     ],
+     [
+      "Seal kit 11",
+      "120",
+      "108",
+      "2"
+     ],
+     [
+      "Seal kit 12",
+      "128",
+      "115",
+      "3"
+     ],
+     [
+      "Seal kit 13",
+      "136",
+      "122",
+      "4"
+     ],
+     [
+      "Seal kit 14",
+      "144",
+      "129",
+      "5"
+     ],
+     [
+      "Seal kit 15",
+      "152",
+      "136",
+      "6"
+     ],
+     [
+      "Seal kit 16",
+      "160",
+      "144",
+      "2"
+     ],
+     [
+      "Seal kit 17",
+      "168",
+      "151",
+      "3"
+     ],
+     [
+      "Seal kit 18",
+      "176",
+      "158",
+      "4"
+     ],
+     [
+      "Seal kit 19",
+      "184",
+      "165",
+      "5"
+     ],
+     [
+      "Seal kit 20",
+      "192",
+      "172",
+      "6"
+     ],
+     [
+      "Seal kit 21",
+      "200",
+      "180",
+      "2"
+     ],
+     [
+      "Seal kit 22",
+      "208",
+      "187",
+      "3"
+     ],
+     [
+      "Seal kit 23",
+      "216",
+      "194",
+      "4"
+     ]
+    ]
+   }
+  ]
+ },
+ "prices-05-p3": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "table",
+    "header": [],
+    "rows": [
+     [
+      "Seal kit 24",
+      "230",
+      "207",
+      "2"
+     ],
+     [
+      "Seal kit 25",
+      "242",
+      "217",
+      "3"
+     ],
+     [
+      "Seal kit 26",
+      "254",
+      "228",
+      "4"
+     ],
+     [
+      "Seal kit 27",
+      "266",
+      "239",
+      "5"
+     ],
+     [
+      "Seal kit 28",
+      "278",
+      "250",
+      "6"
+     ],
+     [
+      "Seal kit 29",
+      "290",
+      "261",
+      "2"
+     ],
+     [
+      "Seal kit 30",
+      "302",
+      "271",
+      "3"
+     ],
+     [
+      "Seal kit 31",
+      "314",
+      "282",
+      "4"
+     ],
+     [
+      "Seal kit 32",
+      "326",
+      "293",
+      "5"
+     ],
+     [
+      "Seal kit 33",
+      "338",
+      "304",
+      "6"
+     ],
+     [
+      "Seal kit 34",
+      "350",
+      "315",
+      "2"
+     ]
+    ]
+   }
+  ]
+ },
+ "prices-05-p2+3": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Seals and valves"
+   },
+   {
+    "type": "table",
+    "header": [
+     "Part",
+     "List price",
+     "Agreement price",
+     "Lead days"
+    ],
+    "rows": [
+     [
+      "Seal kit 01",
+      "40",
+      "36",
+      "2"
+     ],
+     [
+      "Seal kit 02",
+      "48",
+      "43",
+      "3"
+     ],
+     [
+      "Seal kit 03",
+      "56",
+      "50",
+      "4"
+     ],
+     [
+      "Seal kit 04",
+      "64",
+      "57",
+      "5"
+     ],
+     [
+      "Seal kit 05",
+      "72",
+      "64",
+      "6"
+     ],
+     [
+      "Seal kit 06",
+      "80",
+      "72",
+      "2"
+     ],
+     [
+      "Seal kit 07",
+      "88",
+      "79",
+      "3"
+     ],
+     [
+      "Seal kit 08",
+      "96",
+      "86",
+      "4"
+     ],
+     [
+      "Seal kit 09",
+      "104",
+      "93",
+      "5"
+     ],
+     [
+      "Seal kit 10",
+      "112",
+      "100",
+      "6"
+     ],
+     [
+      "Seal kit 11",
+      "120",
+      "108",
+      "2"
+     ],
+     [
+      "Seal kit 12",
+      "128",
+      "115",
+      "3"
+     ],
+     [
+      "Seal kit 13",
+      "136",
+      "122",
+      "4"
+     ],
+     [
+      "Seal kit 14",
+      "144",
+      "129",
+      "5"
+     ],
+     [
+      "Seal kit 15",
+      "152",
+      "136",
+      "6"
+     ],
+     [
+      "Seal kit 16",
+      "160",
+      "144",
+      "2"
+     ],
+     [
+      "Seal kit 17",
+      "168",
+      "151",
+      "3"
+     ],
+     [
+      "Seal kit 18",
+      "176",
+      "158",
+      "4"
+     ],
+     [
+      "Seal kit 19",
+      "184",
+      "165",
+      "5"
+     ],
+     [
+      "Seal kit 20",
+      "192",
+      "172",
+      "6"
+     ],
+     [
+      "Seal kit 21",
+      "200",
+      "180",
+      "2"
+     ],
+     [
+      "Seal kit 22",
+      "208",
+      "187",
+      "3"
+     ],
+     [
+      "Seal kit 23",
+      "216",
+      "194",
+      "4"
+     ],
+     [
+      "Seal kit 24",
+      "230",
+      "207",
+      "2"
+     ],
+     [
+      "Seal kit 25",
+      "242",
+      "217",
+      "3"
+     ],
+     [
+      "Seal kit 26",
+      "254",
+      "228",
+      "4"
+     ],
+     [
+      "Seal kit 27",
+      "266",
+      "239",
+      "5"
+     ],
+     [
+      "Seal kit 28",
+      "278",
+      "250",
+      "6"
+     ],
+     [
+      "Seal kit 29",
+      "290",
+      "261",
+      "2"
+     ],
+     [
+      "Seal kit 30",
+      "302",
+      "271",
+      "3"
+     ],
+     [
+      "Seal kit 31",
+      "314",
+      "282",
+      "4"
+     ],
+     [
+      "Seal kit 32",
+      "326",
+      "293",
+      "5"
+     ],
+     [
+      "Seal kit 33",
+      "338",
+      "304",
+      "6"
+     ],
+     [
+      "Seal kit 34",
+      "350",
+      "315",
+      "2"
+     ]
+    ]
+   }
+  ]
+ },
+ "report-01-p1": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Service report SR-2201: north district hospital"
+   },
+   {
+    "type": "text",
+    "text": "The visit covered the pumps on ward 3. The battery count at the pump bay was 14 units."
+   },
+   {
+    "type": "text",
+    "text": "All pumps passed the flow check. One door latch was loose and was tightened."
+   }
+  ]
+ },
+ "report-01-p2": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Measured values"
+   },
+   {
+    "type": "table",
+    "header": [
+     "Check",
+     "Limit",
+     "Measured",
+     "Result"
+    ],
+    "rows": [
+     [
+      "Flow accuracy",
+      "5%",
+      "2%",
+      "pass"
+     ],
+     [
+      "Occlusion alarm",
+      "900",
+      "640",
+      "pass"
+     ],
+     [
+      "Leak current",
+      "100",
+      "38",
+      "pass"
+     ]
+    ]
+   }
+  ]
+ },
+ "report-01-p3": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Follow up"
+   },
+   {
+    "type": "text",
+    "text": "The ward asked for a spare charger. A charger can be lent from stock until the order arrives."
+   },
+   {
+    "type": "text",
+    "text": "The next visit is due after an interval of 26 weeks."
+   }
+  ]
+ },
+ "report-02-p1": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Service report SR-2214: harbour clinic"
+   },
+   {
+    "type": "text",
+    "text": "The dialysis room was checked after an alarm. The water pressure in the dialysis room was 3.1 bar."
+   },
+   {
+    "type": "text",
+    "text": "The alarm came from a kinked hose. The hose was replaced and the alarm did not return."
+   }
+  ]
+ },
+ "report-02-p2": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Parts used"
+   },
+   {
+    "type": "text",
+    "text": "The hose was taken from the site stock. Its stock number is recorded in the log."
+   },
+   {
+    "type": "text",
+    "text": "The repair time for the hose was 35 minutes."
+   }
+  ]
+ },
+ "report-02-p3": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Advice to the ward"
+   },
+   {
+    "type": "text",
+    "text": "Keep the hoses clear of the door. Report a second alarm at once and do not reset it twice."
+   },
+   {
+    "type": "text",
+    "text": "The follow up call is set for a waiting period of 5 days."
+   }
+  ]
+ },
+ "report-03-p1": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Service report SR-2230: lakeside care centre"
+   },
+   {
+    "type": "text",
+    "text": "Two incubators were serviced. Each incubator held its set temperature of 36.5 degrees."
+   },
+   {
+    "type": "text",
+    "text": "Filters were changed on both. The old filters were grey but not blocked."
+   }
+  ]
+ },
+ "report-03-p2": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Parts and charges"
+   },
+   {
+    "type": "text",
+    "text": "The price of the fan was corrected on site and initialled by the ward lead."
+   },
+   {
+    "type": "table",
+    "header": [
+     "Item",
+     "Count",
+     "Charge"
+    ],
+    "rows": [
+     [
+      "Air filter",
+      "2",
+      "36"
+     ],
+     [
+      "Fan assembly",
+      "1",
+      "245 (replaces 280)"
+     ],
+     [
+      "Door seal",
+      "2",
+      "54"
+     ]
+    ]
+   }
+  ]
+ },
+ "report-03-p3": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Sign off"
+   },
+   {
+    "type": "text",
+    "text": "Work was finished the same day. The ward lead accepted both incubators for use."
+   }
+  ]
+ },
+ "report-04-p1": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Service report SR-2247: east valley hospital"
+   },
+   {
+    "type": "text",
+    "text": "The large sterilisation unit stopped in the drying step. After the repair its cycle time was 42 minutes."
+   },
+   {
+    "type": "text",
+    "text": "The drain filter was full of label residue. The ward was asked to remove labels before loading."
+   }
+  ]
+ },
+ "report-04-p2": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Test run"
+   },
+   {
+    "type": "text",
+    "text": "Three empty runs and one loaded run were made."
+   },
+   {
+    "type": "text",
+    "text": "The holding temperature was 134 degrees."
+   },
+   {
+    "type": "text",
+    "text": "CHECKED"
+   }
+  ]
+ },
+ "report-05-p1": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Service report SR-2260: south gate hospital"
+   },
+   {
+    "type": "text",
+    "text": "The mobile C-arm was checked for a noisy brake. The image counter of the C-arm read 18,450."
+   },
+   {
+    "type": "text",
+    "text": "The brake pad was worn and has been ordered. The unit may be moved with care until then."
+   }
+  ]
+ },
+ "report-05-p2": {
+  "legible": true,
+  "blocks": [
+   {
+    "type": "text",
+    "text": "Next steps"
+   },
+   {
+    "type": "text",
+    "text": "The pad arrives with the next delivery. A technician fits it on the following visit."
+   }
+  ]
+ }
+}
