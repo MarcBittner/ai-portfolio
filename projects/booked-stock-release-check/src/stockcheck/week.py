@@ -69,7 +69,10 @@ def week():
         return f"PO-{rng.randint(4100, 4199)}"
 
     def picks(count, numbers, low, high, places=0, unit=None):
-        return [_picking(rng, order(), rng.choice(numbers), _number(rng, low, high, places), unit) for _ in range(count)]
+        made = []
+        for _ in range(count):
+            made.append(_picking(rng, order(), rng.choice(numbers), _number(rng, low, high, places), unit))
+        return made
 
     body = []
     body += picks(37, ("OIL-46", "OIL-68"), 4, 60)

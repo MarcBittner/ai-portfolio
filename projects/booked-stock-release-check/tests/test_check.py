@@ -120,7 +120,7 @@ def test_a_third_decimal_of_rounding_is_never_a_finding():
 
 def test_two_changes_harmless_alone_and_wrong_together():
     whole = change(1, ("round", "seal", 0))
-    boxes = change(2, ("list_unit_group", "seal", "box"))
+    boxes = change(2, ("list_unit", "seal", "box"))
     messages = [pick("m", "SEAL-90", 4, "ea")]
     assert check.analyse([whole], ITEMS, messages)["unexplained"] == []
     assert check.analyse([boxes], ITEMS, messages)["unexplained"] == []
@@ -139,3 +139,8 @@ def test_a_refused_message_is_counted_and_books_nothing():
     result = check.analyse([must], ITEMS, [pick("m", "SEAL-90", 2)])
     assert result["refused"] == 1 and result["status"][1] == "held"
     assert system.book_all(system.configure([must], ITEMS), [pick("m", "SEAL-90", 2)])[0].refused
+
+
+def test_a_change_that_another_needs_is_counted_by_its_own_bookings():
+    four = plan.run("units")["changes"][3]
+    assert four["status"] == "go" and four["wanted_messages"] == 0
