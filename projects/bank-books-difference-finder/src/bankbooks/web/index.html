@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which payments explain the difference?</title>
+<link rel="icon" href="data:,">
+<style>
+:root { --ink:#1d2320; --soft:#55605a; --paper:#f6f4ee; --card:#fff; --rule:#d9d4c6; --green:#17563f; --red:#a23b1e; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.45 system-ui, sans-serif; }
+main { max-width:1040px; margin:0 auto; padding:12px 16px 120px; }
+h1 { font:700 clamp(22px, 3.4vw, 34px)/1.15 Georgia, serif; margin:6px 0; }
+h2 { font:700 18px Georgia, serif; margin:22px 0 8px; }
+p { margin:6px 0; }
+.top { display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; }
+button, select { font:inherit; max-width:100%; }
+button { border:1px solid var(--green); border-radius:6px; padding:6px 12px; background:var(--card); color:var(--green); cursor:pointer; }
+button.go { background:var(--green); color:#fff; font-weight:700; font-size:18px; padding:12px 20px; }
+button:disabled { opacity:.6; cursor:wait; }
+select { padding:8px; border:1px solid var(--rule); border-radius:6px; background:var(--card); width:100%; }
+.flow { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:10px 0; }
+.box { background:var(--card); border:1px solid var(--rule); border-radius:8px; padding:10px 12px; }
+.box b.tag { display:block; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--soft); }
+.stopped { border-left:5px solid var(--red); }
+.ran { border-left:5px solid var(--green); }
+.small { font-size:13px; color:var(--soft); }
+.control { margin:10px 0; max-width:620px; }
+.control label { display:block; font-weight:600; margin-bottom:4px; }
+.control .go { margin-top:8px; }
+.sentence { font:700 clamp(21px, 3vw, 30px)/1.25 Georgia, serif; margin:10px 0 14px; }
+.before { background:#efeadb; border-radius:6px; padding:8px 12px; }
+ul.lines { list-style:none; padding:0; margin:0; }
+ul.lines li { background:var(--card); border:1px solid var(--rule); border-radius:6px; padding:9px 12px; margin-bottom:6px; }
+ul.lines li span { display:block; font-weight:700; color:var(--green); }
+ul.lines li.choose, ul.lines li.not_explained { border-left:5px solid var(--red); }
+.scroll { overflow-x:auto; }
+table { border-collapse:collapse; background:var(--card); font-variant-numeric:tabular-nums; }
+td { padding:5px 10px; border-bottom:1px solid var(--rule); }
+td + td { text-align:right; white-space:nowrap; }
+tr.sum td { font-weight:700; border-top:2px solid var(--ink); }
+details { margin-top:22px; background:var(--card); border:1px solid var(--rule); border-radius:8px; padding:10px 12px; }
+summary { cursor:pointer; font-weight:700; }
+pre { background:#f1efe8; padding:10px; overflow:auto; max-height:260px; font-size:12px; border-radius:6px; }
+#tour { position:fixed; left:12px; right:12px; bottom:12px; max-width:520px; margin:0 auto; background:var(--ink); color:#fff; border-radius:10px; padding:12px 14px; }
+#tour button { margin-top:8px; }
+.mark { outline:3px solid #e0a100; outline-offset:3px; }
+#rule-text { display:none; }
+[hidden] { display:none !important; }
+@media (max-width:600px) { .flow { grid-template-columns:1fr; gap:6px; } main { padding-top:8px; } .box { padding:7px 10px; } body { font-size:15px; } #rule-text { display:block; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <button id="tour-start" type="button">Show me how</button>
+    <button id="reset" type="button">Reset sample data</button>
+  </div>
+  <h1>Bank and books disagree for December. Which payments explain it?</h1>
+  <p>Every month a shop compares the bank's list of payments with its own books.</p>
+  <div class="flow">
+    <div class="box"><b class="tag">Goes in, loaded already</b>
+      <span id="files">The bank's file and the shop's books for December.</span></div>
+    <div class="box"><b class="tag">Comes out</b>
+      The difference in one sentence, and the payments that cause it, with what to do.</div>
+  </div>
+  <div class="box stopped" id="state" aria-live="polite">Loading the state of last night's run…</div>
+  <div class="control" id="control">
+    <div id="rule-box" hidden>
+      <label for="rule">Pair a payment in the books with a line at the bank when</label>
+      <select id="rule"></select>
+      <p class="small" id="rule-text"></p>
+    </div>
+    <button class="go" id="go" type="button" disabled>Read the day first and run again</button>
+  </div>
+  <p class="small">The shop, its bank, suppliers and all amounts are made up. The steps run here in SQL and Python, not in Alteryx, a program for building such steps.</p>
+
+  <div id="why"></div>
+
+  <section id="result" hidden>
+    <p class="before" id="before"></p>
+    <p class="sentence" id="sentence"></p>
+    <ul class="lines" id="lines"></ul>
+    <p class="small" id="second"></p>
+    <h2>The sum, as an accountant writes it</h2>
+    <div class="scroll"><table id="tie"></table></div>
+  </section>
+
+  <details id="how">
+    <summary>How the run went</summary>
+    <div id="steps"></div>
+  </details>
+</main>
+
+<div id="tour" role="dialog" aria-label="Tour" hidden>
+  <div id="tour-text"></div>
+  <button id="tour-next" type="button">Next</button>
+</div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const el = (tag, text, cls) => {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+};
+const money = (cents) => (cents < 0 ? "−$" : "$") +
+  (Math.abs(cents) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const many = (n, one, more) => `${n} ${n === 1 ? one : more}`;
+
+let repaired = false;
+let last = null;
+
+function showSteps(data) {
+  const box = $("steps");
+  box.replaceChildren();
+  data.steps.forEach((step, i) => {
+    box.append(el("h2", `${i + 1}. ${step.name}`));
+    box.append(el("p", step.ms === null ? step.text : `${step.text}, ${step.ms} ms`));
+    if (step.sql) box.append(el("pre", step.sql));
+  });
+  if (data.status === "done") {
+    box.append(el("p", "The result is stored once for these two files, this setting and this rule. " +
+      "Running the same again adds nothing.", "small"));
+  }
+}
+
+function showStop(data) {
+  const s = data.stop;
+  const state = $("state");
+  state.className = "box stopped";
+  state.replaceChildren(el("b", s.title), el("p", s.short));
+  const why = $("why");
+  const box = el("div", undefined, "box");
+  box.append(el("b", "Why it stopped"), el("p", s.counts));
+  const list = el("ul");
+  s.examples.forEach((text) => list.append(el("li", text)));
+  box.append(list, el("p", s.evidence),
+    el("p", "The button changes one setting, for this bank from December 1: read the day first. No step changes."));
+  why.replaceChildren(box);
+  $("result").hidden = true;
+  $("rule-box").hidden = true;
+  $("go").textContent = "Read the day first and run again";
+}
+
+function total(table, label, cents, cls) {
+  const row = el("tr", undefined, cls);
+  row.append(el("td", label), el("td", money(cents)));
+  table.append(row);
+}
+
+function shortCounts(data) {
+  const c = data.counts;
+  return `rule ${data.rule}: ${many(data.lines.length, "line", "lines")} on the list, ` +
+    `${many(c.wrong, "payment", "payments")} paired wrongly, ${c.left_open} left open`;
+}
+
+function compare(data) {
+  const box = $("before");
+  box.replaceChildren();
+  box.hidden = !last;
+  if (!last) return;
+  box.append(el("div", `Before, ${shortCounts(last)}.`), el("div", `Now, ${shortCounts(data)}.`));
+  const cashed = new Set(data.cashed);
+  last.lines.filter((l) => l.cause === "not_cashed" && cashed.has(l.check_no)).forEach((l) => {
+    box.append(el("div", `Rule ${last.rule} had named check ${l.check_no} as not cashed. That was wrong: ` +
+      `a line at the bank carries the number ${l.check_no}.`));
+  });
+  const now = new Set(data.right);
+  const worse = last.right.filter((id) => !now.has(id));
+  if (!worse.length) {
+    box.append(el("div", "Nothing that was right before is wrong or open now."));
+    return;
+  }
+  const names = worse.slice(0, 5).map((id) => data.names[id]).join("; ");
+  const more = worse.length > 5 ? `; and ${worse.length - 5} more` : "";
+  box.append(el("div", `Worse than before for ${many(worse.length, "entry", "entries")}: ${names}${more}.`));
+}
+
+function showDone(data) {
+  const state = $("state");
+  state.className = "box ran";
+  state.replaceChildren(el("b", "The comparison went through all six steps."),
+    el("p", `December is read day first. Rule ${data.rule}: ${data.rules[data.rule]}.`));
+  $("why").replaceChildren();
+  $("rule-box").hidden = false;
+  $("go").textContent = "Run again";
+  compare(data);
+  $("sentence").textContent = data.sentence;
+  const list = $("lines");
+  list.replaceChildren();
+  data.lines.forEach((line) => {
+    const item = el("li", line.text, line.cause);
+    item.append(el("span", line.todo));
+    list.append(item);
+  });
+  const c = data.counts;
+  let text = "Checked against the answer key written with the made-up data. Of the entries in the books: " +
+    `${c.left_open} left open although their line is at the bank, ${c.wrong} paired with the wrong line, ` +
+    `${c.unclear} that nobody could tell apart.`;
+  if (data.second && data.second.counts) {
+    const s = data.second.counts;
+    text += ` A second month, November, made from another seed, same rule: ${s.left_open} left open, ` +
+      `${s.wrong} wrong, ${s.unclear} not to be told apart.`;
+  }
+  $("second").textContent = text;
+  const t = data.tie;
+  const table = $("tie");
+  table.replaceChildren();
+  total(table, "Bank balance, December 31", t.bank);
+  total(table, "less checks and payments not yet at the bank", -t.not_cashed);
+  total(table, "Bank, corrected", t.bank - t.not_cashed, "sum");
+  total(table, "Books balance, December 31", t.books);
+  total(table, "corrections to the books", t.corrections);
+  total(table, "Books after corrections", t.books + t.corrections, "sum");
+  total(table, "Left unexplained", t.unexplained, "sum");
+  $("result").hidden = false;
+  last = data;
+}
+
+function render(data) {
+  const select = $("rule");
+  if (!select.options.length) {
+    Object.entries(data.rules).forEach(([key, text]) => {
+      const option = el("option", `${key}. ${text.charAt(0).toUpperCase()}${text.slice(1)}`);
+      option.value = key;
+      select.append(option);
+    });
+  }
+  select.value = String(data.rule);
+  ruleText();
+  $("files").textContent = `The bank's file for December (${data.files.bank_lines} lines) and the shop's books, ` +
+    `its own record of money in and out (${data.files.entries} entries).`;
+  showSteps(data);
+  if (data.status === "stopped") showStop(data); else showDone(data);
+}
+
+function ruleText() {
+  const select = $("rule");
+  $("rule-text").textContent = select.selectedOptions[0].textContent;
+}
+
+async function call(url, options) {
+  const go = $("go");
+  go.disabled = true;
+  $("reset").disabled = true;
+  try {
+    const answer = await fetch(url, options);
+    if (!answer.ok) throw new Error(String(answer.status));
+    render(await answer.json());
+    return true;
+  } catch {
+    const state = $("state");
+    state.className = "box stopped";
+    state.textContent = "The run could not be reached. Press the button to try again.";
+    return false;
+  } finally {
+    go.disabled = false;
+    $("reset").disabled = false;
+  }
+}
+
+async function run() {
+  const first = !repaired;
+  const rule = first ? 2 : Number($("rule").value);
+  const ok = await call("/api/run", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ month: "2026-12", repaired: true, rule }),
+  });
+  if (ok) {
+    repaired = true;
+    $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+$("go").addEventListener("click", run);
+$("rule").addEventListener("change", ruleText);
+$("reset").addEventListener("click", async () => {
+  repaired = false;
+  last = null;
+  $("how").open = false;
+  endTour();
+  await call("/api/reset", { method: "POST" });
+  window.scrollTo(0, 0);
+});
+
+const TOUR = [
+  ["go", "Step 1 of 4. The run stopped on the bank's new way of writing dates. Press the green button."],
+  ["lines", "Step 2 of 4. Read the sentence and the list. Note which check, a paper payment, is named as not cashed, which means the bank has not paid it out."],
+  ["rule-box", "Step 3 of 4. In the menu pick rule 3, then press Run again. The total stays. Look which check is named now."],
+  ["how", "Step 4 of 4. Open How the run went to see each step and the SQL that ran."],
+];
+let step = 0;
+
+function showTour() {
+  document.querySelectorAll(".mark").forEach((node) => node.classList.remove("mark"));
+  const [target, text] = TOUR[step];
+  const node = $(target);
+  node.classList.add("mark");
+  if (node.offsetParent !== null) node.scrollIntoView({ behavior: "smooth", block: "center" });
+  $("tour-text").textContent = text;
+  $("tour-next").textContent = step === TOUR.length - 1 ? "Close" : "Next";
+  $("tour").hidden = false;
+}
+
+function endTour() {
+  document.querySelectorAll(".mark").forEach((node) => node.classList.remove("mark"));
+  $("tour").hidden = true;
+  step = 0;
+}
+
+$("tour-start").addEventListener("click", () => { step = 0; showTour(); });
+$("tour-next").addEventListener("click", () => {
+  if (step === TOUR.length - 1) { endTour(); return; }
+  step += 1;
+  showTour();
+});
+
+call("/api/first");
+</script>
+</body>
+</html>
