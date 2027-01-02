@@ -9,7 +9,7 @@ from pydantic import BaseModel
 
 from .check import check
 from .files import CHANGES, load
-from .score import score
+from .score import first_run, score
 
 WEB = pathlib.Path(__file__).resolve().parents[2] / "web"
 HEADERS = {
@@ -45,7 +45,7 @@ def changes():
 def run(ask: Ask):
     result = check(load(ask.change))
     hand, helper = score("hand.json"), score("helper20.json")
-    result["count"] = {"hand": hand, "helper": helper if helper["total"] else None}
+    result["count"] = {"hand": hand, "helper": helper, "helper_first": first_run("helper20-first-run.json")}
     return result
 
 

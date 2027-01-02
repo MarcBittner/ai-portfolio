@@ -10,7 +10,7 @@ sub=11111111-2222-3333-4444-555555555555
 for change in changes/first-draft changes/closed-in-a-hurry changes/closed-properly; do
   work=$(mktemp -d)
   cp -r "$change"/sign-in "$change"/platform "$work"/
-  (cd "$work/sign-in" && "$TERRAFORM" init -input=false -test-directory=checks >/dev/null &&
+  (cd "$work/sign-in" && "$TERRAFORM" init -backend=false -input=false -test-directory=checks >/dev/null &&
     "$TERRAFORM" test -test-directory=checks -json -verbose >"$work/test.jsonl")
   (cd "$work/platform" && "$BICEP" snapshot main.bicepparam --mode overwrite \
     --subscription-id $sub --resource-group rg-hub-prod --location westeurope)

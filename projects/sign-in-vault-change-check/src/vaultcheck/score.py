@@ -38,3 +38,8 @@ def score(name):
         if got != truth:
             misses.append({"id": case["id"], "why": case["why"], "right": truth, "got": got})
     return {"total": len(cases), "right": right, "let_through": let_through, "stopped": stopped, "misses": misses}
+
+
+def first_run(name):
+    """The figure recorded the first time the checker met the helper's cases, before any repair."""
+    return json.loads((CASES / name).read_text(encoding="utf-8"))

@@ -35,6 +35,11 @@ def test_a_broken_plan_is_never_fine(broken):
     assert all(s["state"] == "unknown" for s in result["services"])
 
 
+def test_an_agent_pool_without_a_network_has_no_private_way():
+    result = run("closed-properly", ["bicep", "pool-signin-release", {"properties.fabricProfile.networkProfile": None}])
+    assert answer(result) == ("0", "FFFFC")
+
+
 def test_the_live_answer_says_what_putting_the_code_back_does():
     result = run("live")
     assert result["headline"] == (

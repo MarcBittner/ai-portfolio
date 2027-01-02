@@ -12,7 +12,7 @@ const WORDS = [
   [/Contributor|b24988ac/, "Contributor", "may build and change things, but may not give permissions."],
   [/Role Based Access Control Administrator|f58310d9/, "Role Based Access Control Administrator", "may give out permissions; a condition can limit which ones."],
   [/condition:/, "Condition", "a rule on a role that limits what it may hand out."],
-  [/subscription/, "Subscription", "the whole Azure account, above every group of resources."],
+  [/subscription/, "Subscription", "a unit of an Azure account that holds the resource groups."],
   [/resource group|resourceGroup/, "Resource group", "a folder of related Azure resources."],
   [/pipeline|vmImage/i, "Pipeline", "the automated job that releases changes."],
   [/vmImage|pool/, "Agent pool", "the machines on which the pipeline runs."],
@@ -138,11 +138,12 @@ function counted(count) {
   const h = count.hand;
   $("count").textContent = `Checked against ${h.total} changes with answers written by hand first: ${h.right} right. ` +
     `Dangerous ones let through: ${h.let_through}. Good ones stopped: ${h.stopped}.`;
-  const x = count.helper;
-  $("count-helper").textContent = x
-    ? `And ${x.total} more, written by a helper that never saw the checker: ${x.right} right. ` +
-      `Dangerous ones let through: ${x.let_through}. Good ones stopped: ${x.stopped}.`
-    : "";
+  const x = count.helper_first;
+  const now = count.helper;
+  $("count-helper").textContent =
+    `And ${x.total} more, written by a helper that never saw the checker, first run: ${x.right} right. ` +
+    `Dangerous ones let through: ${x.let_through}. Good ones stopped: ${x.stopped}. ` +
+    (now.right > x.right ? `After a repair: ${now.right} right.` : "");
 }
 
 function show(result) {

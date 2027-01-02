@@ -52,6 +52,7 @@ def _door_row(change, vault, live):
         )
         removed = [] if not written else ["  public_network_access_enabled = true"]
         fix = _diff("sign-in/vault.tf", removed, ["  public_network_access_enabled = false"])
+        fix["diff"].insert(0, ' resource "azurerm_key_vault" "signin" {')
         fix["caution"] = "Close it only after every own service has its private way. Check again after the edit."
     return {
         "state": "way",
@@ -88,7 +89,7 @@ def _rights_fix(change):
         if file.endswith("main.bicep"):
             here = [line for line in here if line.strip().startswith("scope: ")]
             there = [line for line in there if line.strip() == "scope: resourceGroup('rg-signin-prod')"]
-        delta = difflib.unified_diff(here, there, n=1, lineterm="")
+        delta = difflib.unified_diff(here, there, n=100, lineterm="")
         changed = [line for line in list(delta)[2:] if not line.startswith("@@")]
         if changed:
             out += [f"@@ {file}", *changed]

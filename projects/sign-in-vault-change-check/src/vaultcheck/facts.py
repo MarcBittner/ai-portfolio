@@ -244,7 +244,8 @@ def read(bundle, *, live_vault=False, live_places=False):
         elif "pipeline" in service:
             how, name = _pool(bundle["yml"])
             subnet = facts.pools.get(name) if how == "pool" else None
-            if how == UNKNOWN or (how == "pool" and not subnet):
+            # A declared pool without a network of its own runs in Microsoft's; an undeclared one is a guess.
+            if how == UNKNOWN or (how == "pool" and name not in facts.pools):
                 place = UNKNOWN
         if live_places and service.get("azure_id") and _live(bundle, service["azure_id"]) is not None:
             subnet, place = _live(bundle, service["azure_id"]).get("virtualNetworkSubnetId"), "subnet"

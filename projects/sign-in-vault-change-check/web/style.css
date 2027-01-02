@@ -33,7 +33,7 @@ li.row { background: var(--card); border: 1px solid var(--line); border-radius: 
 .more { display: block; margin-top: 3px; font-size: .8rem; color: var(--blue); }
 .detail { border-top: 1px solid var(--line); padding: 10px 12px; font-size: .9rem; }
 .where { font-weight: 600; font-size: .82rem; overflow-wrap: anywhere; }
-pre { margin: 2px 0 6px; padding: 8px 10px; background: #f0f2f5; border-radius: 6px; overflow-x: auto; font-size: .78rem; line-height: 1.5; max-width: 100%; }
+pre { margin: 2px 0 6px; padding: 8px 10px; background: #f0f2f5; border-radius: 6px; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .78rem; line-height: 1.5; max-width: 100%; }
 pre .del { color: var(--bad); display: block; } pre .add { color: var(--good); display: block; } pre .at { color: var(--soft); display: block; } pre .same { display: block; }
 .words { margin: 8px 0 0; padding: 8px 10px; background: #fbf7ea; border-radius: 6px; font-size: .83rem; }
 .box { overflow-x: auto; }
