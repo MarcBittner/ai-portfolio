@@ -46,6 +46,8 @@ def title(d: Difference) -> str:
     if d.kind == "dividend":
         bank = sum((x.amount for x in d.events if x.side == "bank"), Decimal(0))
         books = sum((x.amount for x in d.events if x.side == "books"), Decimal(0))
+        if not bank:
+            return f"{d.security} dividend: the books show {money(books)}, the bank shows nothing"
         return f"{d.security} dividend: the bank has {money(bank)}, the books have {money(books)}"
     amount = sum((x.amount for x in d.events), Decimal(0))
     verb = "paid" if amount < 0 else "received"
