@@ -10,7 +10,7 @@
   --red:#a62b1f; --redbg:#fdecea; --green:#1d6b3a; --greenbg:#e7f4ea; --amber:#8a5a00; --amberbg:#fff3d6; }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui, sans-serif; }
-main { max-width:1180px; margin:0 auto; padding:14px 16px 40px; }
+main { max-width:1180px; margin:0 auto; padding:14px 16px 110px; }
 h1 { font-size:24px; line-height:1.15; margin:4px 0 8px; }
 h2 { font-size:18px; margin:22px 0 8px; }
 p { margin:6px 0; }
@@ -31,7 +31,7 @@ button { font:inherit; cursor:pointer; max-width:100%; }
 .scroll { overflow-x:auto; max-width:100%; }
 pre { margin:4px 0 0; padding:8px 10px; background:#1d2630; color:#e6edf3; border-radius:6px; font:12px/1.45 ui-monospace, monospace; overflow-x:auto; max-width:100%; }
 pre .add { color:#7ee787; display:block; } pre .del { color:#ff9b93; display:block; } pre .same { display:block; color:#b9c4cf; }
-#tour { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px; background:var(--amberbg); border:1px solid #e9cf8f; border-radius:8px; padding:6px 10px; font-size:14px; }
+#tour { position:fixed; z-index:5; left:50%; transform:translateX(-50%); bottom:8px; width:min(640px, calc(100% - 16px)); box-shadow:0 4px 16px rgba(0,0,0,.18); display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:var(--amberbg); border:1px solid #e9cf8f; border-radius:8px; padding:6px 10px; font-size:14px; }
 #tour span { flex:1 1 180px; }
 #tour button, .plain { background:none; border:1px solid currentColor; border-radius:6px; padding:2px 10px; color:var(--amber); font-size:14px; }
 #result { margin-top:20px; scroll-margin-top:8px; }
@@ -61,6 +61,9 @@ details { margin-top:12px; background:var(--card); border:1px solid var(--line);
 summary { cursor:pointer; font-weight:600; }
 footer { margin-top:28px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; color:var(--soft); font-size:13px; }
 footer button { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:6px 12px; color:var(--ink); }
+@media (max-width:600px) { .counts thead { display:none; } .counts tr { display:block; padding:6px 0; border-bottom:2px solid var(--line); }
+  .counts td { display:flex; justify-content:space-between; gap:12px; border:0; padding:1px 10px; }
+  .counts td[data-l]::before { content:attr(data-l); color:var(--soft); } .counts td:first-child { font-weight:600; } }
 [hidden] { display:none !important; }
 </style>
 </head>
@@ -69,11 +72,11 @@ footer button { background:var(--card); border:1px solid var(--line); border-rad
 <div class="top">
 <div>
   <h1>Will the bank's assistant still give right figures after this change?</h1>
-  <p>A bank's AI assistant answers questions about its loans. One file tells it how the loan data fits together.
-    <b>In:</b> one change to that file. <b>Out:</b> Released or Stopped, and the question that decided it.</p>
+  <p>A bank's AI assistant answers questions about its loans, and you answer for what it says. One file tells it how the loan data fits together.
+    <b>In:</b> one change to that file. <b>Out:</b> Released (it may go to the bank) or Stopped, and the question that decided it.</p>
   <div class="question">A new kind of question the bank wants answered:
     <b id="question">What share of our property loans in Ashby County is late?</b>
-    <small>Late: 30 days or more behind, or no longer earning interest. A loan can be secured by several properties, in several counties.</small>
+    <small>Late: 30 days or more behind, or no longer earning interest. Share: by money owed. A loan can be secured by several properties, in several counties; the bank marks one as the main one.</small>
   </div>
   <p class="made">The bank, its loans, borrowers and all figures are made up.</p>
 </div>
@@ -116,15 +119,15 @@ function drawTour() {
   $("#tour").hidden = closed;
   $("#step").textContent = STEPS[tour];
   const next = $("#next");
-  next.hidden = !(tour === 2 || tour === 5);
-  next.textContent = tour === 2 ? "Show me" : "Finish";
+  next.hidden = !(tour === 2 || tour === 3 || tour === 5);
+  next.textContent = {2: "Show me", 3: "Take me there", 5: "Finish"}[tour] || "";
   $("#close").hidden = tour === 5;
 }
 
 function drawFile() {
   if (!files) return;
   const f = files[chosen()];
-  const head = {today: "The property table in the bank’s file, as it is:", one_property: "One word changes, in the property table:",
+  const head = {today: "The property table in the bank’s file, as it is:", one_property: "One word changes in the property table, “foreign” to “unique”:",
     main_property: "A new block in the file, for a table with one row for each loan:"}[chosen()];
   const lines = f.lines.map((l) => `<span class="${l[0] === "+" ? "add" : l[0] === "-" ? "del" : "same"}">${esc(l) || " "}</span>`).join("");
   let html = `${esc(head)} <code>${esc(f.file)}</code><pre>${lines}</pre>`;
@@ -135,14 +138,14 @@ function drawFile() {
 function verdictText(run) {
   if (run.verdict === "stopped") return "Do not send it to the bank. The assistant would state a wrong figure as fact, and no program reports an error.";
   if (run.change === "today") return "Nothing changes. The assistant still says it cannot answer by county. That is honest, so there is nothing to stop.";
-  return "This change may go to the bank. Every figure it states on the test questions matches the second count.";
+  return "This change may go to the bank. On every test question that has a right figure, its figure matches the second count.";
 }
 
 function line(run) {
   const sum = (key) => Object.values(run.counts).reduce((n, c) => n + c[key], 0);
   const parts = [`${sum("right")} right`, `${sum("wrong")} with a wrong figure`, `${sum("unanswered")} rightly unanswered`];
   if (sum("could_not")) parts.push(`${sum("could_not")} not answered though there is an answer`);
-  if (run.wrong_picks.length) parts.push(`${run.wrong_picks.length} answered that should not be`);
+  if (run.wrong_picks.length) parts.push(`${run.wrong_picks.length} answered that should not be (the same with every change)`);
   return `<p><b>Test questions:</b> ${parts.join(" · ")}.</p>`;
 }
 
@@ -150,20 +153,20 @@ function answers(d) {
   const right = `<div class="answer good"><div>The right figure, counted loan by loan</div><div class="big">${pct(d.right)}</div>
     <div>${money(d.right[0])} late of ${money(d.right[1])}</div></div>`;
   if (!d.given) {
-    return `<div class="answer"><div>The assistant says</div><div class="cannot">“I cannot answer that by county.”</div>
+    return `<div class="answer"><div>The assistant says <span class="made">(AI reading recorded earlier)</span></div><div class="cannot">“I cannot answer that by county.”</div>
       <div class="made">Reason, in the words of MetricFlow (the tool that turns the file into database queries): ${esc(d.reason.replaceAll(" * ", " • "))}</div></div>${right}`;
   }
   const ok = d.given[0] === d.right[0] && d.given[1] === d.right[1];
-  return `<div class="answer ${ok ? "good" : "bad"}"><div>The assistant says</div><div class="big">${pct(d.given)}</div>
+  return `<div class="answer ${ok ? "good" : "bad"}"><div>The assistant says <span class="made">(AI reading recorded earlier)</span></div><div class="big">${pct(d.given)}</div>
     <div>${money(d.given[0])} late of ${money(d.given[1])}</div></div>${right}`;
 }
 
 function counts(run) {
   const picks = run.wrong_picks.length;
   const names = {today: "Figures it gives today", county: "New: by county", unanswerable: "Must stay unanswered"};
-  const rows = Object.entries(run.counts).map(([g, c]) => `<tr><td>${names[g]}</td><td class="n">${c.right}</td><td class="n">${c.wrong}</td>
-    <td class="n">${c.unanswered}</td><td class="n">${c.could_not}</td><td class="n">${g === "unanswerable" ? picks : 0}</td></tr>`).join("");
-  return `<h2>The 72 test questions</h2><div class="scroll"><table><thead><tr><th>Questions</th><th class="n">Right</th><th class="n">Wrong figure</th>
+  const rows = Object.entries(run.counts).map(([g, c]) => `<tr><td>${names[g]}</td><td class="n" data-l="Right">${c.right}</td><td class="n" data-l="Wrong figure">${c.wrong}</td>
+    <td class="n" data-l="Rightly unanswered">${c.unanswered}</td><td class="n" data-l="No answer, though there is one">${c.could_not}</td><td class="n" data-l="Answered, should not">${g === "unanswerable" ? picks : 0}</td></tr>`).join("");
+  return `<h2>The 72 test questions</h2><div class="scroll"><table class="counts"><thead><tr><th>Questions</th><th class="n">Right</th><th class="n">Wrong figure</th>
     <th class="n">Rightly unanswered</th><th class="n">No answer, though there is one</th><th class="n">Answered, should not</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="made">One wrong figure is enough to stop, however many are right.
     ${picks ? `The ${picks} in the last column are vague questions where the model picked a figure anyway. It does so with every version of the file, so they do not decide this change: ${run.wrong_picks.map((q) => "“" + esc(q.question) + "”").join(" ")}` : ""}</p>`;
@@ -209,7 +212,7 @@ function loans(d) {
     : `Both figures come from the same ${L.total} loans: each has its main property in ${county} County and is counted once.`;
   return `<h2>The loans behind the figures</h2><p>${head}</p>${spotHtml}
     <div class="loans"><table><thead><tr><th>Loan</th><th class="n">Balance</th><th class="n">Days<br>late</th><th>Counties (main property in bold)</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <p class="made">${L.shown} of ${L.total} loans shown, the marked ones first. ${monthName(d.period)}.</p>`;
+    <p class="made">${L.shown} of ${L.total} loans shown${wrong ? ", the marked ones first" : ""}. ${monthName(d.period)}.</p>`;
 }
 
 function folds(run) {
@@ -218,7 +221,7 @@ function folds(run) {
     {wrong: "wrong figure", could_not: "no answer, though there is one", wrong_pick: "answered, should not"}[q.outcome]}</span></li>`).join("") : "";
   const picked = `measure: late share, month: ${esc(monthName(d.period))}, county: ${esc(d.county)}`;
   return `<details><summary>How the question was read</summary><p>The model never writes a query and never does a sum. It picks a measure, a month and a county: ${picked}.
-    These are recorded answers of a Claude model, one for each test question, made from the question and the tool list alone before the check was written.</p></details>
+    These are recorded answers of a Claude model, one for each test question, made from the question and the tool list alone.</p></details>
     <details><summary>The query that ran</summary>${d.sql ? `<p class="made">SQL (the database query) that MetricFlow printed for this version of the file while building, run in DuckDB just now:</p><pre>${esc(d.sql)}</pre>
     <p class="made">Printed by:</p><pre>${esc(d.command)}</pre>` : `<p>MetricFlow refused, so no query ran for this question.</p>`}</details>
     ${pick ? `<details><summary>Every question that did not go as it should (${run.questions.length})</summary><ul>${pick}</ul></details>` : ""}
@@ -270,6 +273,7 @@ document.querySelectorAll("input[name=change]").forEach((radio) => radio.addEven
 
 $("#next").addEventListener("click", () => {
   if (tour === 5) { closed = true; drawTour(); return; }
+  if (tour === 3) { $("fieldset").scrollIntoView({behavior: "smooth", block: "start"}); return; }
   if (!document.querySelector("#spot")) {
     $("#result").innerHTML = "";
     tour = 1;
