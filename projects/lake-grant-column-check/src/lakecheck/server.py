@@ -101,7 +101,8 @@ def change_view(choice, answer):
             marks.append(found[1])
     others = sorted(p.name for p in folder.glob("*.tf") if p.name != "change.tf")
     return {"lines": lines, "marks": marks,
-            "also": "The pull request also adds table.tf: the second table, 11 columns, filled by a nightly job."
+            "also": ("The pull request also adds table.tf: the second table, 11 columns. The price: one more nightly job "
+                     "to fill it, and the platform sees yesterday's state.")
             if others else ""}
 
 
@@ -134,7 +135,7 @@ def answer_for(choice):
         "preview": preview(sample, shared, table, visible, personal),
         "checked": "Checked: the platform's own cloud role may read these files in S3 (AWS file storage) directly."
         if may_read_files else
-        "Checked: the platform's own cloud role may not read these files in S3 (AWS file storage) directly, "
+        "Checked: the platform's own cloud role (its sign-in to AWS) may not read these files in S3 (AWS file storage) directly, "
         "so only the grants decide.",
         "unchanged": sorted(old),
         "change": change_view(choice, answer),
