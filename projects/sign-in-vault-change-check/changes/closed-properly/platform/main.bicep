@@ -113,6 +113,17 @@ resource agents 'Microsoft.DevOpsInfrastructure/pools@2024-10-19' = {
   }
 }
 
+// Lets the release pipeline write the endpoint's record into this zone.
+resource zoneRights 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  scope: vaultZone
+  name: guid(vaultZone.id, releasePipelinePrincipalId, 'dns-records')
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'b12aa53e-6015-4669-85d0-8515ebb3ae7f')
+    principalId: releasePipelinePrincipalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
 module pipelineRights 'pipeline-rights.bicep' = {
   name: 'release-pipeline-rights'
   scope: resourceGroup('rg-signin-prod')

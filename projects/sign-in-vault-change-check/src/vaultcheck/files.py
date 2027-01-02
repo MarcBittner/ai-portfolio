@@ -34,4 +34,4 @@ def _load(change):
 
 def load(change):
     """A private copy, so that a caller may edit it."""
-    return copy.deepcopy(_load(change))
+    return {"change": change, **copy.deepcopy(_load(change))}

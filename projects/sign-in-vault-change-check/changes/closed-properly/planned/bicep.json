@@ -118,6 +118,17 @@
       }
     },
     {
+      "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-hub-prod/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net/providers/Microsoft.Authorization/roleAssignments/e1d9a1d6-94a7-53db-9583-92b2f9d60a3b",
+      "type": "Microsoft.Authorization/roleAssignments",
+      "name": "e1d9a1d6-94a7-53db-9583-92b2f9d60a3b",
+      "apiVersion": "2022-04-01",
+      "properties": {
+        "roleDefinitionId": "/subscriptions/11111111-2222-3333-4444-555555555555/providers/Microsoft.Authorization/roleDefinitions/b12aa53e-6015-4669-85d0-8515ebb3ae7f",
+        "principalId": "a0000000-0000-0000-0000-000000000005",
+        "principalType": "ServicePrincipal"
+      }
+    },
+    {
       "id": "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-signin-prod/providers/Microsoft.Authorization/roleAssignments/dd11478a-4a2f-5c1a-ab62-d697451b17db",
       "type": "Microsoft.Authorization/roleAssignments",
       "name": "dd11478a-4a2f-5c1a-ab62-d697451b17db",

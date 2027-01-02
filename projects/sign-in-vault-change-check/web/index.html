@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can this change lock customers out, or let strangers in?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Can this change lock customers out, or let strangers in?</h1>
+    <p class="lead">It reads the planned Azure setup for a customer sign-in system before anything is built.</p>
+    <p>The vault is the safe that holds the keys which sign every customer's login; five of the firm's own services need it.</p>
+    <p class="inout"><b>Goes in:</b> one planned change, already loaded, as its files from two teams.
+      <b>Comes out:</b> release it or not, and the exact line that decides it.</p>
+    <div class="ask">
+      <label for="change">The change</label>
+      <select id="change">
+        <option value="first-draft">First draft</option>
+        <option value="closed-in-a-hurry">Closed in a hurry</option>
+        <option value="closed-properly">Closed properly</option>
+        <option value="live">No change tonight: what is live?</option>
+      </select>
+      <button id="check" type="button">Check this change</button>
+    </div>
+    <p id="live-note" class="small" hidden>The live state is a made-up answer in the form in which Azure's resource API returns it.</p>
+    <p class="small">Made-up company. No Azure account is connected.<br>
+      Planned by Terraform and Bicep while this page was built; checked now, when you press.</p>
+    <div id="tour" class="tour" role="status">
+      <span id="tour-text"></span>
+      <button id="tour-close" type="button" class="link">Close tour</button>
+    </div>
+  </header>
+
+  <section id="result" aria-live="polite" hidden>
+    <p id="headline"></p>
+    <p id="count" class="small"></p>
+    <p id="count-helper" class="small"></p>
+    <div id="differences"></div>
+    <div class="lists">
+      <div><h2 id="strangers-title">Strangers</h2><ul id="strangers"></ul></div>
+      <div><h2 id="services-title">Our own services</h2><ul id="services"></ul></div>
+    </div>
+    <div id="order-box" hidden>
+      <h2>The order of release</h2>
+      <p class="small">Nothing is released from this page. These are the steps for the people who do it.</p>
+      <ol id="order"></ol>
+    </div>
+  </section>
+
+  <footer><button id="reset" type="button" class="link">Reset sample data</button></footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

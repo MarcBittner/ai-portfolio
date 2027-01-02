@@ -28,7 +28,7 @@
       "properties": {
         "state": "Running",
         "httpsOnly": true,
-        "virtualNetworkSubnetId": null
+        "virtualNetworkSubnetId": ""
       }
     }
   ]

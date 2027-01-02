@@ -6,18 +6,11 @@ import pathlib
 import pytest
 
 from vaultcheck.check import check
+from vaultcheck.score import answer
 from vaultcheck.vary import variant
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CASES = json.loads((ROOT / "cases" / "hand.json").read_text())["cases"]
-LETTER = {"fine": "F", "cut": "C", "unknown": "U"}
-
-
-def answer(result):
-    strangers = f"{len(result['strangers'])}{'?' if result['strangers_unknown'] else ''}"
-    return strangers, "".join(LETTER[s["state"]] for s in result["services"])
-
-
 @pytest.mark.parametrize("case", CASES, ids=[f"{c['id']}-{c['why']}" for c in CASES])
 def test_case(case):
     assert answer(check(variant(case))) == (case["strangers"], case["services"]), case["why"]
