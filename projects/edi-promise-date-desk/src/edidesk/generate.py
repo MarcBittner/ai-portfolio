@@ -232,7 +232,48 @@ def count_set(seed):
     return files, answers
 
 
-if __name__ == "__main__":
+# The seven promises on the page. key, client, insurer, kind, promised, hours on the ticket, developer,
+# value of claims waiting per working day in cents, sender's reply time in working days, claims, fault, claims hit.
+TICKETS = [
+    ("cedar", "Cedar Point Hospital", "Lakemont Mutual", "institutional", "2027-01-06", 15, "Ana", 1800000, 4, 12, None, 0),
+    ("alder", "Alder Creek Hospital", "Northbank Health Plan", "institutional", "2027-01-07", 6, "Ana", 4200000, 3, 40,
+     "T3-TOTAL", 14),
+    ("granite", "Granite Falls Health", "Summit Cross Plan", "professional", "2027-01-15", 8, "Ana", 900000, 3, 9, None, 0),
+    ("birch", "Birch Valley Medical Center", "Redfield Care", "institutional", "2027-01-08", 27, "Ben", 6500000, 2, 22,
+     "INS-MEMBER-PREFIX", 18),
+    ("dogwood", "Dogwood Regional Clinic", "Summit Cross Plan", "professional", "2027-01-13", 4, "Chi", 700000, 4, 8,
+     "T4-POINTER", 3),
+    ("elm", "Elm Harbor Clinic", "Lakemont Mutual", "professional", "2027-01-05", 5, "Dee", 1100000, 2, 6, "INS-TEST-FLAG", 0),
+    ("fir", "Fir Ridge Hospital", "Northbank Health Plan", "institutional", "2027-01-08", 4, "Dee", 600000, 9, 20,
+     "T1-CUTOFF", 0),
+]
+
+
+def tickets(seed=104):
+    rng = random.Random(seed)
+    rows, files = [], {}
+    for key, client, insurer, kind, promised, hours, owner, value, reply, claims, fault, hit in TICKETS:
+        spec = base_spec(rng, claims, kind, client)
+        spec["insurer"] = insurer
+        if fault:
+            plant(rng, spec, fault, hit or 1)
+        files[f"{key}.edi"] = build(spec)
+        rows.append({"key": key, "client": client, "insurer": insurer, "kind": kind, "promised": promised, "hours": hours,
+                     "owner": owner, "centsPerDay": value, "replyDays": reply, "file": f"{key}.edi", "rules": spec["rules"]})
+    return rows, files
+
+
+def write_tickets(target):
+    rows, files = tickets()
+    (target / "files").mkdir(parents=True, exist_ok=True)
+    (target / "tickets.json").write_text(json.dumps(rows, indent=1) + "\n")
+    for name, text in files.items():
+        (target / "files" / name).write_bytes(text.encode("ascii"))
+
+
+if __name__ == "__main__" and sys.argv[1] == "tickets":
+    write_tickets(Path(sys.argv[2]))
+elif __name__ == "__main__":
     seed, target = int(sys.argv[1]), Path(sys.argv[2])
     files, answers = count_set(seed)
     target.mkdir(parents=True, exist_ok=True)

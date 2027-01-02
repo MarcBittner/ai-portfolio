@@ -43,3 +43,7 @@ def test_the_answers_are_56_faulty_and_24_clean():
         assert sum(1 for f in faults if f) == 56
         assert faults.count(None) == 24
         assert set(faults) - {None} == set(generate.FAULTS)
+
+
+def test_the_dates():
+    node_test("plan.test.js")
