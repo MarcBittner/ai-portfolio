@@ -10,7 +10,7 @@ from .records import load as load_files
 from .replay import CHANGES, medians, replay
 from .statuses import MEANING, STEPS, TABLE
 
-DATA = Path(__file__).parent / "data" / "set_a"
+DATA = Path(__file__).parent / "data" / "set_b"
 MINUTES_A_CHECK = 15  # made up, and said so on the page
 OFFICE = {"us": "United States", "uk": "United Kingdom", "nl": "Netherlands"}
 STEP_LABEL = {"form": "Applied", "interview": "Interview", "license": "License checked",
