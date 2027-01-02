@@ -34,7 +34,7 @@ Made-up agency, solicitation and people. Nothing is sent.
 | Covered requirement | Up to three experts, most recent work first, with the proving words marked |
 | Read these yourself | Jobs the search puts high where nothing proves the work |
 | How often is it wrong? | A check against answers written by hand |
-| Read the solicitation | The full text, with the change marked |
+| Read the solicitation | The full text |
 | Reset sample data | Brings back the first visit |
 
 ## Why it is built this way
@@ -43,7 +43,7 @@ Made-up agency, solicitation and people. Nothing is sent.
 - **The graph answers "a health agency".** People, jobs, offices, departments and kinds of work are nodes and links in SQLite. A recursive query walks from an office to its department, and from a narrow kind of work to a broader one, never the other way.
 - **"Nobody" needs proof.** Keyword and meaning search only order jobs. The decision looks up the facts of all 210.
 - **Every quote is checked by code.** A Claude model read the texts beforehand. A fact or requirement whose sentence does not stand letter by letter in its source is thrown out.
-- **An amendment needs no new reading of the jobs.** Facts are kept per job, so only the changed requirement differs.
+- **An amendment needs no new reading of the jobs.** Facts are kept per job.
 
 ![An amendment changes one requirement and marks old and new words](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/one-job-expert-match/docs/detail.png)
 
@@ -51,14 +51,14 @@ Made-up agency, solicitation and people. Nothing is sent.
 
 Right answers for 40 requirements from 8 made-up solicitations were committed in `2d2ca0ae4`, before the reading and matching code. Rules and word lists were written against the first four. On the other four (20 requirements) the run names nobody wrongly and misses nobody. With the same facts looked up across a whole profile, 8 of the 20 would name someone who never did it. Of 34 right jobs, the first 30 search results hold 34 by keywords, 33 by meaning and 34 by both.
 
-Read that result with care: one author wrote the texts, the answers and the rules, and the texts are clean. Trap tests also name some people in the held-out four; they passed on the first run and no decision rule changed after.
+Read this with care: one author wrote texts, answers and rules. Trap tests name some people in the held-out four; no decision rule changed after they first ran.
 
 ## Who runs it this way
 
 - [pgvector](https://github.com/pgvector/pgvector) searches exactly by default, and says an approximate index trades some recall for speed. It also names combining full-text search by reciprocal rank fusion.
 - [Citations in the Claude API](https://platform.claude.com/docs/en/build-with-claude/citations) return the exact passage behind a claim. Here our own code does that check.
 
-Named as further reading, not opened while building: [OpenSearch nested fields](https://docs.opensearch.org/latest/mappings/supported-field-types/nested/), [OpenSearch rank fusion](https://docs.opensearch.org/latest/search-plugins/search-pipelines/score-ranker-processor/), [PostgreSQL recursive queries](https://www.postgresql.org/docs/current/queries-with.html), [SQLite FTS5](https://www.sqlite.org/fts5.html), [FAR 15.206](https://www.acquisition.gov/far/15.206), [FAR 3.104-3](https://www.acquisition.gov/far/3.104-3). The page gives no legal advice.
+Further reading, not opened while building: [OpenSearch nested fields](https://docs.opensearch.org/latest/mappings/supported-field-types/nested/), [OpenSearch rank fusion](https://docs.opensearch.org/latest/search-plugins/search-pipelines/score-ranker-processor/), [PostgreSQL recursive queries](https://www.postgresql.org/docs/current/queries-with.html), [SQLite FTS5](https://www.sqlite.org/fts5.html), [FAR 15.206](https://www.acquisition.gov/far/15.206), [FAR 3.104-3](https://www.acquisition.gov/far/3.104-3). The page gives no legal advice.
 
 ## Architecture
 
@@ -107,8 +107,8 @@ Then open http://localhost:8080.
 - **Data:** all made up. The prompts and answers are in `data/`.
 - **PostgreSQL:** `production/schema.sql` holds one row and one vector per job. With pgvector on PostgreSQL 16, the 20 held-out requirements gave the same people. That test is skipped where no such database is given.
 - **OpenSearch:** the mapping with nested jobs and the example query in `production/` were not run.
-- **Assumptions:** "present" means January 2027; both end months count.
+- **Assumptions:** "present" is January 2027; both end months count.
 - **Left out on purpose:** pasting your own solicitation, sending mail, booking or paying a call, a score for a person, sign-in, writing the bid, a search box, a dashboard, a comparison with a real product.
 - **Main choice:** facts read once, decisions by code. Not taken: asking a model at every press.
 - **At ten times the size:** a database server, facts indexed by kind, and an approximate index for ordering only.
-- **People's data:** a real network would hold job histories, so consent, access, correction, deletion and place of storage would need legal review. None is done here.
+- **People's data:** real job histories would need legal review on consent, access, correction, deletion and storage place. None is done here.
