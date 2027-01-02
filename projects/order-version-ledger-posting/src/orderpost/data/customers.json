@@ -1,0 +1,9 @@
+[
+ {"id": "C-101", "name": "Harbor Street Clinic", "tax_bp": 700},
+ {"id": "C-102", "name": "Bluebird Bakery", "tax_bp": 700},
+ {"id": "C-103", "name": "Corner Gym", "tax_bp": 700},
+ {"id": "C-104", "name": "Hillside School District (pays no sales tax)", "tax_bp": 0},
+ {"id": "C-201", "name": "Lakeview Hotel", "tax_bp": 650},
+ {"id": "C-202", "name": "Maple Diner", "tax_bp": 650},
+ {"id": "C-203", "name": "Riverside Offices", "tax_bp": 650}
+]
