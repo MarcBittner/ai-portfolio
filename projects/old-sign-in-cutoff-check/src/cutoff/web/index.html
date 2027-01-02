@@ -31,6 +31,7 @@
   .scroll { overflow-x:auto; }
   table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); }
   th, td { text-align:left; vertical-align:top; padding:10px; border-bottom:1px solid var(--line); }
+  tr.client { cursor:pointer; }
   th { font-size:.8rem; color:var(--soft); font-weight:600; }
   ul { margin:0; padding-left:18px; } li { margin-bottom:3px; }
   td ul { list-style:none; padding:0; }
@@ -140,7 +141,7 @@ function proof(item) {
   const p = item.proof;
   const facts = el("dl", null, ...p.facts.flatMap(([k, v]) => [el("dt", null, k), el("dd", null, v)]));
   const commands = p.powershell.join("\n");
-  return el("section", null,
+  return el("section", { "data-account": item.account },
     el("strong", null, item.account + ": " + item.sentence),
     facts,
     ...p.notes.map((n) => el("p", null, n)),
@@ -198,6 +199,9 @@ function render() {
       more.hidden = !more.hidden;
       name.setAttribute("aria-expanded", String(!more.hidden));
     });
+    tr.addEventListener("click", (event) => {
+      if (!event.target.closest("button, a") && !String(getSelection())) name.click();
+    });
     $("rows").append(tr, more);
   }
   $("take").disabled = !run.plan.length;
@@ -251,20 +255,21 @@ function reset() {
   window.scrollTo(0, 0);
 }
 
-function open_(client) {
+function openProof(client, account) {
   const button = document.querySelector('[data-client="' + client + '"]');
   if (button.getAttribute("aria-expanded") === "false") button.click();
-  button.scrollIntoView();
+  const found = account && document.querySelector('[data-account="' + account + '"]');
+  (found || button).scrollIntoView();
 }
 
 const TOUR = [
   ["Check what happens if the update is simply installed.", "Check all six clients",
    async () => { $("choice").value = "1"; await check(); $("headline").scrollIntoView(); }],
-  ["One failure that no log announced: open a lab whose scanner nobody can vouch for.",
-   "Open Riverside Veterinary", async () => open_("Riverside Veterinary")],
+  ["The silent one: a file store that looks right in the directory and may still fail.",
+   "Open Riverside Veterinary", async () => openProof("Riverside Veterinary", "RV-FILESTORE")],
   ["Renew the old passwords and try each device first. One client still cannot go: see why.",
    "Choose it and check again",
-   async () => { $("choice").value = "3"; await check(); open_("Summit Print and Sign"); }],
+   async () => { $("choice").value = "3"; await check(); openProof("Summit Print and Sign"); }],
   ["Hand the nights to the service desk.", "Take the plan and close the tour",
    async () => { if (run.choice !== 3) { $("choice").value = "3"; await check(); } takePlan(); }],
 ];

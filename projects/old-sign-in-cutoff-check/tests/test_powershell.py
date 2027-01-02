@@ -33,6 +33,10 @@ def test_only_accounts_named_in_the_table_are_written_to():
         assert set(re.findall(r"sAMAccountName=([^)$]+\$?)\)", change)) - {"$_"} <= allowed
         if change:
             assert "$WhatIfPreference = $true" in change
+    stopping = {a["account"] for c in engine.check(1)["clients"].values() for a in c["stops"]}
+    renewed = {a["account"] for c in run["clients"].values() for a in c["accounts"]
+               if a["renewed"]}
+    assert renewed and renewed <= stopping
     assert not scripts(run["clients"]["summit"], 1)
     assert "svc-web" not in scripts(run["clients"]["oakline"], 3)["change"]
     assert "=36}" in scripts(run["clients"]["riverside"], 3)["change"]

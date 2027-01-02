@@ -50,8 +50,7 @@ def changed(client: dict, choice: int) -> list:
             out.append((item, "new"))
         elif choice == 3 and item["trial"] == "fails":
             out.append((item, "exception"))
-    # Accounts that never stop today are left alone, even when their password is old.
-    return [(i, kind) for i, kind in out if kind != "renew" or i["seen_old"] or not i["lines"]]
+    return out
 
 
 def _header(client: dict, title: str) -> list:

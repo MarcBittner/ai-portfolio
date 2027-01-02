@@ -77,11 +77,14 @@ def _assess(account: dict, client: dict, accounts: dict, choice: int) -> dict:
     system = account["operatingSystem"]
     device = bool(system) and "Windows" not in system
     old_password = account["pwdLastSet"] < client["aes_since"]
-    renewed = choice > 1 and account["ObjectClass"] == "user" and old_password
+    hand = client["domain_controllers"][0]["DefaultDomainSupportedEncTypes"]
+    # Only where the old password is what would stop it: not where the account or a person by
+    # hand has already said which encryption to use.
+    renewed = (choice > 1 and account["ObjectClass"] == "user" and old_password
+               and not says and not hand)
     keys, keys_from = _keys(account, client, renewed)
     lines = [u for u in client["usage"] if u["Target"] == name]
     askers = sorted({u["Source"] for u in lines})
-    hand = client["domain_controllers"][0]["DefaultDomainSupportedEncTypes"]
 
     failing, new_ticket, outcome = [], False, None
     for source in askers or [""]:
