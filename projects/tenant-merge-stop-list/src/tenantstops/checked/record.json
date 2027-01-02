@@ -1,0 +1,30 @@
+{
+ "date": "2027-01-01",
+ "providers": {
+  "azurerm": "5.16.0",
+  "azuread": "3.10.0"
+ },
+ "terraform": "Terraform v1.17.3",
+ "ansible": "ansible-playbook [core 2.19.15]",
+ "files": {
+  "bookings/main.tf": "fb6967ef9e3a88887641cbfdf04dc44da300df8a54f6af07ad565ec1551ec1f7",
+  "bookings/database.sql": "cc15b7bdb2c9b5b66d0e71b9f7a46e8c70f44d0a040d94a915a28977dda24a17",
+  "bookings/move-to-main.yml": "b08d22f16717ab831fc6b9ec4dda4ba9972c419c5284dbd3a74db0d4efd0898f",
+  "payments/main.tf": "8c4fc92aaff2f83c752acbd32ddb4cd7c6fd5041dc02acb92c33684b6ae0262c",
+  "payments/move-to-main.yml": "0562dcb9ff395c901b7b8f8df5221e967160861345683d797f71e69ebc8417b3",
+  "frontdesk/main.tf": "b32c03c7202f5990eff2ea2f35e060463212612f485a9b35ea460e6902783446",
+  "frontdesk/move-to-main.yml": "a4b6b5271da90c467453719e69d6f6b22bb49f4b3178ed86e2614259fe593e9a",
+  "reports/main.tf": "4baaa884d7eefb26bf2bdf856d8c976e338e345aef5c05717011e8e899c6742e",
+  "reports/move-to-main.yml": "0883b99ac1eb483e309a1edc5f43020eaec787ff39816aa692bde6ed8c5f4ef4",
+  "stafftools/main.tf": "48e46d698d79e364ab48a644c9c2938c0eedb97159417c03815f0d230daff4eb",
+  "stafftools/play.yml": "a93ccd5fff49890d2f73bcd480bee4c6d9e748294e2df77523a11994ab9ffbc4",
+  "stafftools/move-to-main.yml": "5de96bfff65df675a66707c364bac710e33764cf6cbb71e0744eeec2102b15e6"
+ },
+ "output": {
+  "bookings": "terraform fmt -check: no change\nSuccess! The configuration is valid.\nplan.tftest.hcl... in progress\n  run \"plan\"... pass\nplan.tftest.hcl... tearing down\nplan.tftest.hcl... pass\n\nSuccess! 1 passed, 0 failed.\nmove-to-main.yml: read by a YAML reader only",
+  "payments": "terraform fmt -check: no change\nSuccess! The configuration is valid.\nplan.tftest.hcl... in progress\n  run \"plan\"... pass\nplan.tftest.hcl... tearing down\nplan.tftest.hcl... pass\n\nSuccess! 1 passed, 0 failed.\nmove-to-main.yml: read by a YAML reader only",
+  "frontdesk": "terraform fmt -check: no change\nSuccess! The configuration is valid.\nplan.tftest.hcl... in progress\n  run \"plan\"... pass\nplan.tftest.hcl... tearing down\nplan.tftest.hcl... pass\n\nSuccess! 1 passed, 0 failed.\nmove-to-main.yml: read by a YAML reader only",
+  "reports": "terraform fmt -check: no change\nSuccess! The configuration is valid.\nplan.tftest.hcl... in progress\n  run \"plan\"... pass\nplan.tftest.hcl... tearing down\nplan.tftest.hcl... pass\n\nSuccess! 1 passed, 0 failed.\nmove-to-main.yml: read by a YAML reader only",
+  "stafftools": "terraform fmt -check: no change\nSuccess! The configuration is valid.\nplan.tftest.hcl... in progress\n  run \"plan\"... pass\nplan.tftest.hcl... tearing down\nplan.tftest.hcl... pass\n\nSuccess! 1 passed, 0 failed.\nansible-playbook --syntax-check: passed\nmove-to-main.yml: read by a YAML reader only"
+ }
+}

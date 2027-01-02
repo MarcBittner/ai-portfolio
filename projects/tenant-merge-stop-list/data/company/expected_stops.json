@@ -1,0 +1,194 @@
+[
+ {
+  "account": "bookings",
+  "who": "mi:app-booking",
+  "opens": "redis-avail",
+  "why": "its own sign-in is made anew and its right is deleted"
+ },
+ {
+  "account": "bookings",
+  "who": "mi:app-bookingapi",
+  "opens": "psql-bookings",
+  "why": "Microsoft sign-in to the database is switched off for the move"
+ },
+ {
+  "account": "bookings",
+  "who": "mi:func-mail",
+  "opens": "psql-bookings",
+  "why": "same database, own sign-in made anew"
+ },
+ {
+  "account": "bookings",
+  "who": "app:refund-export",
+  "opens": "psql-bookings",
+  "why": "a Payments program the moved database no longer knows"
+ },
+ {
+  "account": "bookings",
+  "who": "app:report-loader",
+  "opens": "psql-bookings",
+  "why": "a Reports program the moved database no longer knows"
+ },
+ {
+  "account": "bookings",
+  "who": "app:backup",
+  "opens": "psql-bookings",
+  "why": "a Staff tools program the moved database no longer knows"
+ },
+ {
+  "account": "bookings",
+  "who": "app:check-in",
+  "opens": "psql-bookings",
+  "why": "a Front desk program the moved database no longer knows"
+ },
+ {
+  "account": "bookings",
+  "who": "repo:campsite/booking-web",
+  "opens": "app-booking",
+  "why": "the release's right on the site is deleted"
+ },
+ {
+  "account": "bookings",
+  "who": "repo:campsite/booking-service",
+  "opens": "app-bookingapi",
+  "why": "the release's right on the service is deleted"
+ },
+ {
+  "account": "bookings",
+  "who": "group:Campsite support",
+  "opens": "app-booking",
+  "why": "people's rights are deleted with all others"
+ },
+ {
+  "account": "payments",
+  "who": "mi:app-pay",
+  "opens": "kv-pay",
+  "why": "the vault still trusts the old directory"
+ },
+ {
+  "account": "payments",
+  "who": "mi:func-refund",
+  "opens": "kv-pay",
+  "why": "its own sign-in is made anew"
+ },
+ {
+  "account": "payments",
+  "who": "mi:func-cards",
+  "opens": "sql-ledger",
+  "why": "its own sign-in is made anew"
+ },
+ {
+  "account": "payments",
+  "who": "app:booking-service",
+  "opens": "kv-pay",
+  "why": "a Bookings program the moved vault no longer knows"
+ },
+ {
+  "account": "payments",
+  "who": "app:booking-service",
+  "opens": "sql-ledger",
+  "why": "a Bookings program whose right is deleted"
+ },
+ {
+  "account": "payments",
+  "who": "app:gate-codes",
+  "opens": "kv-pay",
+  "why": "a Front desk program the moved vault no longer knows"
+ },
+ {
+  "account": "payments",
+  "who": "app:report-loader",
+  "opens": "sql-ledger",
+  "why": "a Reports program whose right is deleted"
+ },
+ {
+  "account": "payments",
+  "who": "repo:campsite/payment-service",
+  "opens": "app-pay",
+  "why": "the release's right is deleted"
+ },
+ {
+  "account": "payments",
+  "who": "group:Finance",
+  "opens": "sql-ledger",
+  "why": "people's rights are deleted"
+ },
+ {
+  "account": "frontdesk",
+  "who": "cluster:aks-desk",
+  "opens": "aks-desk",
+  "why": "a Kubernetes cluster cannot change directory"
+ },
+ {
+  "account": "frontdesk",
+  "who": "mi:aks-desk",
+  "opens": "stsitemaps",
+  "why": "the cluster's own sign-in is lost"
+ },
+ {
+  "account": "frontdesk",
+  "who": "app:dashboard",
+  "opens": "sql-desk",
+  "why": "a Reports program whose right is deleted"
+ },
+ {
+  "account": "frontdesk",
+  "who": "app:chat-helper",
+  "opens": "sql-desk",
+  "why": "a Staff tools program whose right is deleted"
+ },
+ {
+  "account": "reports",
+  "who": "mi:func-night",
+  "opens": "streports",
+  "why": "its own sign-in is made anew"
+ },
+ {
+  "account": "reports",
+  "who": "mi:app-dash",
+  "opens": "streports",
+  "why": "its own sign-in is made anew"
+ },
+ {
+  "account": "stafftools",
+  "who": "mi:func-backup",
+  "opens": "stshared",
+  "why": "its own sign-in is made anew"
+ },
+ {
+  "account": "stafftools",
+  "who": "mi:app-wiki",
+  "opens": "stshared",
+  "why": "its own sign-in is made anew"
+ },
+ {
+  "account": "stafftools",
+  "who": "app:mail-templates",
+  "opens": "stshared",
+  "why": "a Bookings program the moved store no longer knows"
+ },
+ {
+  "account": "stafftools",
+  "who": "app:refund-export",
+  "opens": "stshared",
+  "why": "a Payments program the moved store no longer knows"
+ },
+ {
+  "account": "stafftools",
+  "who": "app:report-loader",
+  "opens": "stshared",
+  "why": "a Reports program the moved store no longer knows"
+ },
+ {
+  "account": "stafftools",
+  "who": "app:dashboard",
+  "opens": "stshared",
+  "why": "a Reports program the moved store no longer knows"
+ },
+ {
+  "account": "stafftools",
+  "who": "app:invoice-export",
+  "opens": "stshared",
+  "why": "the server nobody listed, seen in two logs only"
+ }
+]
