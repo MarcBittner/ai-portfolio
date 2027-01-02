@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "properties": {
+    "tool": {"type": "string", "enum": ["query_measure", "none"]},
+    "measure": {"type": ["string", "null"], "enum": ["balance", "late_balance", "late_share", null]},
+    "split": {"type": ["string", "null"], "enum": ["none", "month", "branch", "county", null]},
+    "period": {"type": ["string", "null"], "pattern": "^2026(-(0[1-9]|1[0-2]))?$"},
+    "county": {"type": ["string", "null"], "enum": ["Ashby", "Birchfield", "Carrow", "Dunmore", "Elkton", "Fairview", null]},
+    "branch": {"type": ["string", "null"], "enum": ["Depot Square", "Hillcrest", "Main Street", "Riverside", null]}
+  },
+  "required": ["tool", "measure", "split", "period", "county", "branch"],
+  "additionalProperties": false
+}
