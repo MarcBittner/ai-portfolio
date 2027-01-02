@@ -21,7 +21,7 @@ TEXT, NUMBER, COUNT, FLAG = {"type": "string"}, {"type": "number"}, {"type": "in
 FACT = {"record": TEXT, "source": TEXT, "date": TEXT, "text": TEXT, "written": TEXT}
 BLOCK = _obj(says=TEXT, facts=_list(_obj(**FACT)))
 UNUSED = _obj(**FACT, reason=TEXT)
-ROW = _obj(record=TEXT, pair=TEXT, kind=TEXT, who={"enum": ["code", "small", "large", "nobody"]}, model=TEXT,
+ROW = _obj(record=TEXT, written=TEXT, pair=TEXT, kind=TEXT, who={"enum": ["code", "small", "large", "nobody"]}, model=TEXT,
            verdict=TEXT, proof=TEXT, tokens_in=COUNT, tokens_out=COUNT, cents=NUMBER, code_ms=NUMBER)
 ENTRY = {"type": ["object", "null"]}
 

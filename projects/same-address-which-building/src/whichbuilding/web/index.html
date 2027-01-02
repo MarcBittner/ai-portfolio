@@ -200,8 +200,8 @@ function render(a) {
   $("openbox").hidden = !a.open.length;
   $("notbox").hidden = !a.not_used.length;
   const who = { code: "code", nobody: "nobody", ...Object.fromEntries(Object.entries(start.models)) };
-  table("rows", ["Record", "Pair", "Kind", "Settled by", "Said", "Proof relied on", "Tokens in / out", "Cents", "Code, ms"],
-    a.how.rows.map((r) => [r.record, r.pair, start.kinds[r.kind] || "no model needed", who[r.who],
+  table("rows", ["Record", "Address in the record", "Kind of difference", "Settled by", "Said", "Proof relied on", "Tokens in / out", "Cents", "Code, ms"],
+    a.how.rows.map((r) => [r.record, r.written, start.kinds[r.kind] || "no model needed", who[r.who],
       r.verdict.replace("_", " "), r.proof || "none needed", `${r.tokens_in} / ${r.tokens_out}`, cents(r.cents),
       String(r.code_ms)]));
   $("sum").textContent = `This question: ${a.how.tokens_in} tokens in, ${a.how.tokens_out} out, ` +

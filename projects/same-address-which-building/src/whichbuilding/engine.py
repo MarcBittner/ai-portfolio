@@ -134,7 +134,7 @@ def proof_table(bar: int) -> list:
 
 
 def _rows(r: Record, d: dict) -> list:
-    base = {"record": r.number, "pair": d["pair"], "kind": d["kind"] or "none", "code_ms": d["code_ms"]}
+    base = {"record": r.number, "written": r.address, "pair": d["pair"], "kind": d["kind"] or "none", "code_ms": d["code_ms"]}
     if not d["calls"]:
         return [{**base, "who": d["who"], "model": "", "verdict": d["verdict"] or "left open", "proof": "",
                  "tokens_in": 0, "tokens_out": 0, "cents": 0.0}]
