@@ -151,8 +151,8 @@ def compare_line(estate):
     parts = []
     for choice, label in CHOICE_WORDS.items():
         lost, unknown = totals(engine.work_out(estate, choice))
-        parts.append(f"{label}: {lost} fail" + (f", {unknown} not known" if unknown else "") + ".")
-    return " ".join(parts)
+        parts.append(f"{label}: {lost}" + (f", and {unknown} we cannot tell" if unknown else "") + ".")
+    return "Files lost in 30 nights if we switch. " + " ".join(parts)
 
 
 def proof(estate):

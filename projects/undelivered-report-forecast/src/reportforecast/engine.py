@@ -248,7 +248,7 @@ def attempt(estate, partner_key, when, switched_at):
     ours = estate.ours("new" if new else "old")
     if not usable(ours, when):
         which = "new" if new else "old"
-        return "fails", "ours-ended", f"Our {which} certificate ended {time_words(window_of(ours)[1])}."
+        return "fails", "ours-ended", f"Our {which} certificate ended {time_words(window_of(ours)[1])} New York time."
 
     theirs = attached(estate, partner_key)
     if not any(usable(c, when) for c in theirs):
@@ -278,7 +278,7 @@ def attempt(estate, partner_key, when, switched_at):
     elif partner.holds == 1 and partner.loads is not None and when >= partner.loads:
         return "fails", "holds-one", (
             f"Partner {partner.name} can hold only one of our certificates and took the new one on "
-            f"{time_words(partner.loads)}."
+            f"{time_words(partner.loads)} New York time."
         )
     return "arrives", "", (
         f"Signed with our {'new' if new else 'old'} certificate, which Partner {partner.name} holds and which is "

@@ -45,14 +45,14 @@ function jobCard(job) {
   job.todo.forEach((todo) => card.append(el("p", todo, "todo")));
   const more = el("details");
   more.append(el("summary", "Each night, and the same day"));
-  const nights = el("ul", undefined, "nights");
-  job.nights.forEach((d) => nights.append(night(d)));
-  more.append(nights);
   if (job.same_day.length) {
     const others = el("ul", undefined, "nights");
     job.same_day.forEach((d) => others.append(night(d)));
     more.append(el("p", `The same day, other files to Partner ${job.partner}:`), others);
   }
+  const nights = el("ul", undefined, "nights");
+  job.nights.forEach((d) => nights.append(night(d)));
+  more.append(el("p", "Each night that does not arrive, or that we cannot tell:"), nights);
   card.append(more);
   return card;
 }
