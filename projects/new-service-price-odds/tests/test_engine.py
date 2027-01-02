@@ -2,8 +2,8 @@ import math
 import random
 
 import pytest
-from every_way import CHANCE, every_way, one_quarter, queue_order
 
+from every_way import CHANCE, every_way, one_quarter, queue_order
 from price_odds.buyers import BUYERS, PRICES, Buyer
 from price_odds.engine import quarter, weighted_pipeline
 
@@ -80,3 +80,9 @@ def test_a_price_equal_to_the_highest_yes_counts_as_in():
 def test_chances_a_third_lower():
     one = (Buyer("A", "software firms", "standard", 30_000, "proposal sent", 1),)
     close(quarter(one, 30_000, target=30_000, scale=2 / 3)["chance"], 1 / 3)
+
+
+def test_no_buyer_decides_so_late_that_only_the_calendar_keeps_the_study_waiting():
+    # So every waiting study waits because the expert was busy, which is what the page says.
+    for b in BUYERS:
+        assert quarter((b,), 18_000)["studies_waiting"] == 0, b.name

@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What should the new research service charge?</title>
+<style>
+  :root { --bg:#fbfbf9; --card:#fff; --ink:#1b1d21; --soft:#575c66; --line:#d9d9d3; --accent:#1f5f99; --on:#fff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#14161a; --card:#1c1f25; --ink:#ebecee; --soft:#a8adb8; --line:#353a44; --accent:#7db8ef; --on:#0d1622; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui, sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.5rem; line-height:1.2; margin:0 0 8px; }
+  h2 { font-size:1.5rem; line-height:1.25; margin:16px 0 8px; }
+  h3 { font-size:1rem; margin:20px 0 6px; }
+  p { margin:0 0 8px; }
+  .soft { color:var(--soft); font-size:.9rem; }
+  fieldset { border:0; padding:0; margin:10px 0; min-width:0; }
+  legend { font-weight:600; padding:0; margin-bottom:6px; }
+  .prices { display:flex; flex-wrap:wrap; gap:6px; }
+  .prices label { position:relative; }
+  .prices input { position:absolute; opacity:0; max-width:100%; }
+  .prices span { display:block; padding:9px 12px; border:1px solid var(--line); border-radius:8px; background:var(--card); cursor:pointer; }
+  .prices input:checked + span { border:2px solid var(--accent); padding:8px 11px; font-weight:700; }
+  .prices input:checked + span::before { content:"\2713  "; }
+  .prices input:focus-visible + span { outline:3px solid var(--accent); outline-offset:2px; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  button { font:inherit; border-radius:8px; border:1px solid var(--accent); background:transparent; color:var(--accent); padding:8px 14px; cursor:pointer; }
+  button.main { background:var(--accent); color:var(--on); font-weight:700; padding:11px 18px; }
+  button.quiet { border:0; padding:8px 2px; text-decoration:underline; }
+  button:focus-visible, summary:focus-visible, a:focus-visible, textarea:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  a { color:var(--accent); }
+  .bar { display:flex; align-items:center; gap:10px; margin:6px 0 10px; }
+  .track { flex:1; height:14px; border:1px solid var(--accent); border-radius:7px; overflow:hidden; }
+  .fill { height:100%; background:var(--accent); width:0; }
+  .cards { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+  .card { flex:1 1 180px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .card b { display:block; font-size:1.35rem; }
+  .card span { color:var(--soft); font-size:.9rem; }
+  #holds { border-left:4px solid var(--accent); padding:6px 0 6px 12px; }
+  .box { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:.9rem; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  tr.chosen { background:var(--card); font-weight:700; }
+  .mark { display:block; font-size:.75rem; font-weight:700; color:var(--accent); }
+  details { margin-top:18px; }
+  summary { cursor:pointer; font-weight:700; padding:6px 0; }
+  textarea { width:100%; max-width:100%; font:.85rem/1.4 ui-monospace, monospace; background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:8px; margin-top:8px; }
+  #tour { border:2px solid var(--accent); border-radius:10px; padding:10px 12px; margin:10px 0; background:var(--card); }
+  .spot { outline:3px dashed var(--accent); outline-offset:4px; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>What should the new research service charge in its first quarter?</h1>
+  <p>24 possible buyers told us the highest price they would pay for a study. Choose a price and see the chance of reaching the quarter's $150,000, and what is left after delivery.</p>
+  <p class="soft">Made-up buyers, prices and hours. Nothing is sent to anyone.</p>
+
+  <div id="tour" hidden role="region" aria-label="Tour">
+    <p id="tourText"></p>
+    <div class="row"><button type="button" id="tourNext">Next</button><button type="button" class="quiet" id="tourClose">Leave the tour</button></div>
+  </div>
+
+  <fieldset id="choose">
+    <legend>Price of a Standard study (one research project for one company)</legend>
+    <div class="prices">
+      <label><input type="radio" name="price" value="18000"><span>$18,000</span></label>
+      <label><input type="radio" name="price" value="24000"><span>$24,000</span></label>
+      <label><input type="radio" name="price" value="30000" checked><span>$30,000</span></label>
+      <label><input type="radio" name="price" value="36000"><span>$36,000</span></label>
+      <label><input type="radio" name="price" value="42000"><span>$42,000</span></label>
+    </div>
+  </fieldset>
+  <div class="row">
+    <button type="button" class="main" id="go">Work out the quarter</button>
+    <button type="button" class="quiet" id="tourStart">Show me around</button>
+  </div>
+  <p id="note" class="soft" role="status"></p>
+  <div class="sr" aria-live="polite" id="announce"></div>
+
+  <p id="before" class="soft">Here will stand: the chance of reaching $150,000, the money delivered and waiting, what holds the price back, and all five prices side by side.</p>
+
+  <section id="result" hidden>
+    <h2 id="headline"></h2>
+    <div class="bar"><div class="track" aria-hidden="true"><div class="fill" id="fill"></div></div><strong id="barText"></strong></div>
+    <p id="whyZero"></p>
+    <p id="lower"></p>
+    <p class="soft">The quarter is 13 weeks. Only studies finished by then count towards the $150,000. One expert (the researcher who designs each study and writes the findings) has 32 hours a week for them.</p>
+
+    <div class="cards">
+      <div class="card"><b id="delivered"></b><span>from studies delivered this quarter (average)</span></div>
+      <div class="card"><b id="waiting"></b><span>from studies sold but not finished by week 13 (average)</span></div>
+      <div class="card"><b id="left"></b><span>left after participants, software and the expert's pay (average)</span></div>
+    </div>
+    <p>The usual weighted pipeline at this price: <strong id="pipeline"></strong>. It is the average of what is sold. It does not say how likely the target is, and it does not know the expert's hours.</p>
+    <p class="soft">Weighted pipeline: each possible sale times its assumed chance, added up.</p>
+
+    <h3>What holds this price back</h3>
+    <p id="holds"></p>
+
+    <h3>The five prices side by side</h3>
+    <div class="box" tabindex="0" role="region" aria-label="The five prices">
+      <table>
+        <thead><tr><th>Standard price</th><th>Buyers still in</th><th>Chance</th><th>Delivered</th><th>Left after delivery</th></tr></thead>
+        <tbody id="prices"></tbody>
+      </table>
+    </div>
+    <p id="verdict"></p>
+
+    <details id="buyers">
+      <summary>The 24 buyers at this price</summary>
+      <p>Every one of the 16,777,216 ways the 24 answers can fall is in this chance. A buyer out at this price counts as a certain no.</p>
+      <div class="box" tabindex="0" role="region" aria-label="The 24 buyers">
+        <table>
+          <thead><tr><th>Buyer</th><th>Group</th><th>Study</th><th>Highest Standard price</th><th>Talks stand at</th><th>Decides in week</th><th>In or out</th></tr></thead>
+          <tbody id="buyerRows"></tbody>
+        </table>
+      </div>
+
+      <h3>What was assumed</h3>
+      <p>Chance of a sale by where the talks stand: first talk 10 %, needs agreed 30 %, proposal sent 50 %, said yes but not signed 80 %. A new service has no history, so these are guesses. The $150,000 target is also our own.</p>
+      <div class="box" tabindex="0" role="region" aria-label="The three studies">
+        <table>
+          <thead><tr><th>Study</th><th>Price now</th><th>Expert hours</th><th>Participants and software</th><th>Shortest time in the field</th></tr></thead>
+          <tbody id="studies"></tbody>
+        </table>
+      </div>
+      <p class="soft">Field: the time in which participants are found and interviewed. It starts when the expert starts the study. The expert starts in the week after the yes, or when the study before is done, in the order the buyers decide. The expert costs $95 an hour for 416 hours, <span id="pay"></span>, paid even if nothing is sold.</p>
+
+      <h3>What this does not know</h3>
+      <ul>
+        <li>24 talks are leads, not a survey. A <a href="https://www.surveymonkey.com/learn/product-development/gabor-granger/">public guide to this way of asking</a> wants at least 100 answers per group.</li>
+        <li>People say yes to a price more easily than they pay it.</li>
+        <li>Each answer is treated as independent, so one bad season that hits all banks is not in the chance.</li>
+        <li>A buyer above its highest price counts as a no, though in life some would bargain.</li>
+      </ul>
+
+      <button type="button" id="copy">Copy the plan</button>
+      <p id="copied" class="soft" role="status"></p>
+      <textarea id="plan" rows="12" readonly hidden aria-label="The plan as text"></textarea>
+    </details>
+  </section>
+
+  <p style="margin-top:28px"><button type="button" class="quiet" id="reset">Reset sample data</button></p>
+</main>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const radios = [...document.querySelectorAll('input[name="price"]')];
+  const dollars = (n) => "$" + Number(n).toLocaleString("en-US");
+  const chosen = () => Number(radios.find((r) => r.checked).value);
+  let shown = null, plan = "", run = 0;
+
+  function cell(row, text, mark) {
+    const td = document.createElement("td");
+    td.textContent = text;
+    if (mark) {
+      const m = document.createElement("span");
+      m.className = "mark";
+      m.textContent = mark;
+      td.append(m);
+    }
+    row.append(td);
+  }
+
+  function fill(body, rows, write) {
+    $(body).replaceChildren(...rows.map((item) => {
+      const tr = document.createElement("tr");
+      write(tr, item);
+      return tr;
+    }));
+  }
+
+  function show(d) {
+    for (const [id, key] of [["headline", "headline"], ["whyZero", "why_zero"], ["lower", "lower"], ["delivered", "delivered"],
+      ["waiting", "waiting"], ["left", "left"], ["pipeline", "pipeline"], ["holds", "holds"], ["verdict", "verdict"], ["barText", "chance"]]) {
+      $(id).textContent = d[key];
+    }
+    $("fill").style.width = (d.chance_fraction * 100) + "%";
+    fill("prices", d.prices, (tr, p) => {
+      if (p.chosen) tr.className = "chosen";
+      cell(tr, p.label, p.chosen ? "chosen" : "");
+      cell(tr, p.buyers_in + " of 24");
+      cell(tr, p.chance, p.best_chance ? "best chance" : "");
+      cell(tr, p.delivered);
+      cell(tr, p.left, p.most_left ? "most left" : "");
+    });
+    fill("buyerRows", d.buyers, (tr, b) => {
+      [b.name, b.group, b.study, b.highest, b.stage, String(b.week), b.reason].forEach((t) => cell(tr, t));
+    });
+    fill("studies", d.assumptions.studies, (tr, s) => {
+      [s.study, s.price, String(s.hours), s.cost, s.field_weeks + (s.field_weeks === 1 ? " week" : " weeks")].forEach((t) => cell(tr, t));
+    });
+    $("pay").textContent = d.assumptions.pay;
+    plan = d.plan;
+    $("plan").value = plan;
+    $("plan").hidden = true;
+    $("copied").textContent = "";
+    $("before").hidden = true;
+    $("result").hidden = false;
+    $("announce").textContent = d.headline + " " + d.lower;
+    shown = d.price;
+    stale();
+  }
+
+  function stale() {
+    $("note").textContent = shown !== null && shown !== chosen()
+      ? "You chose " + dollars(chosen()) + ". Press Work out the quarter; the figures below are still for " + dollars(shown) + "."
+      : "";
+  }
+
+  async function work() {
+    const mine = ++run;
+    $("note").textContent = "Working out every way the answers can fall…";
+    try {
+      const res = await fetch("api/quarter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ price: chosen() }),
+      });
+      const data = await res.json();
+      if (mine !== run) return;
+      if (!res.ok) { $("note").textContent = data.error; return; }
+      show(data);
+    } catch {
+      if (mine === run) $("note").textContent = "The server did not answer. Press Work out the quarter to try again.";
+    }
+  }
+
+  const pick = (price) => { radios.forEach((r) => { r.checked = Number(r.value) === price; }); stale(); };
+
+  const steps = [
+    { text: "Step 1 of 4. Press Work out the quarter at $30,000.", spot: "go" },
+    { text: "Step 2 of 4. Read what holds this price back: buyers or the expert's hours.", spot: "holds" },
+    { text: "Step 3 of 4. Choose $18,000 and press Work out the quarter.", spot: "choose" },
+    { text: "Step 4 of 4. Open The 24 buyers at this price to see who is in and why.", spot: "buyers" },
+  ];
+  let step = -1;
+
+  function tour(i) {
+    document.querySelectorAll(".spot").forEach((e) => e.classList.remove("spot"));
+    step = i;
+    $("tour").hidden = i < 0;
+    if (i < 0) return;
+    $("tourText").textContent = steps[i].text;
+    $("tourNext").textContent = i === steps.length - 1 ? "Close the tour" : "Next";
+    $("tourClose").hidden = i === steps.length - 1;
+    const spot = $(steps[i].spot);
+    spot.classList.add("spot");
+    (i === 0 ? $("tour") : spot).scrollIntoView({ block: "nearest" });
+  }
+
+  // "Next" does the step for a visitor who has not done it, so no step can be stuck.
+  $("tourNext").addEventListener("click", async () => {
+    if (step === steps.length - 1) { tour(-1); return; }
+    if (step === 0 && shown !== 30000) { pick(30000); await work(); }
+    if (step === 2 && shown !== 18000) { pick(18000); await work(); }
+    if (step >= 0) tour(step + 1);
+  });
+  $("tourStart").addEventListener("click", () => tour(0));
+  $("tourClose").addEventListener("click", () => tour(-1));
+  $("go").addEventListener("click", work);
+  radios.forEach((r) => r.addEventListener("change", stale));
+
+  $("copy").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(plan);
+      $("copied").textContent = "Copied. " + plan.split("\n").length + " lines.";
+    } catch {
+      $("plan").hidden = false;
+      $("plan").select();
+      $("copied").textContent = "This browser would not copy. The text is selected below: copy it by hand.";
+    }
+  });
+
+  $("reset").addEventListener("click", () => {
+    run++;
+    shown = null;
+    pick(30000);
+    tour(-1);
+    $("result").hidden = true;
+    $("before").hidden = false;
+    $("buyers").open = false;
+    $("announce").textContent = "Back to the first visit.";
+    window.scrollTo(0, 0);
+  });
+})();
+</script>
+</body>
+</html>
