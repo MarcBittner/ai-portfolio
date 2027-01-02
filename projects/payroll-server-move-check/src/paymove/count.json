@@ -1,0 +1,609 @@
+{
+ "seed": 2027,
+ "copies": 40,
+ "faults": 30,
+ "right": 30,
+ "wrong_reason": 0,
+ "missed": 0,
+ "clean": 10,
+ "clean_stopped": 0,
+ "connection_faults": 15,
+ "ping_alone_success": 12,
+ "cases": [
+  {
+   "number": 1,
+   "kind": "old_outside",
+   "label": "Old address left in the gateway for partners outside",
+   "expected": {
+    "check": "connections",
+    "result": "old_server",
+    "nodes": [
+     "BW_BANK"
+    ]
+   },
+   "verdict": "NO-GO",
+   "reason": "All six test messages were answered. The one to the bank was answered through the old server. That server is switched off on Monday; the next payment file goes out on Thursday, January 14.",
+   "outcome": "right",
+   "ping_said_success": true
+  },
+  {
+   "number": 2,
+   "kind": "old_inside",
+   "label": "Old address left in the gateway for systems inside",
+   "expected": {
+    "check": "connections",
+    "result": "old_server",
+    "nodes": [
+     "BW_BENEFITS",
+     "BW_DIRECTORY",
+     "BW_LEDGER",
+     "BW_TAXFILE",
+     "BW_TIMECLOCK"
+    ]
+   },
+   "verdict": "NO-GO",
+   "reason": "All six test messages were answered. The ones to the benefits system, the sign-in directory, the finance ledger, the tax filing system and the time clocks were answered through the old server. That server is switched off on Monday.",
+   "outcome": "right",
+   "ping_said_success": true
+  },
+  {
+   "number": 3,
+   "kind": "direct",
+   "label": "Address of one new server instead of the shared one",
+   "expected": {
+    "check": "connections",
+    "open_server": "new1",
+    "nodes": [
+     "BW_BENEFITS",
+     "BW_DIRECTORY",
+     "BW_LEDGER",
+     "BW_TAXFILE",
+     "BW_TIMECLOCK"
+    ]
+   },
+   "verdict": "GO WITH ONE OPEN POINT",
+   "reason": "If new server 1 stops, messages to the benefits system, the sign-in directory, the finance ledger, the tax filing system and the time clocks stop too.",
+   "outcome": "right",
+   "ping_said_success": true
+  },
+  {
+   "number": 4,
+   "kind": "refused",
+   "label": "A partner that refuses the new servers' addresses",
+   "expected": {
+    "check": "connections",
+    "result": "refused",
+    "nodes": [
+     "BW_BENEFITS"
+    ]
+   },
+   "verdict": "NO-GO",
+   "reason": "The benefits system refused the test message from the new servers.",
+   "outcome": "right",
+   "ping_said_success": false
+  },
+  {
+   "number": 5,
+   "kind": "twice",
+   "label": "The same message delivered twice",
+   "expected": {
+    "check": "connections",
+    "result": "twice",
+    "nodes": [
+     "BW_TIMECLOCK"
+    ]
+   },
+   "verdict": "NO-GO",
+   "reason": "The test message to the time clocks arrived twice: two active routes send it. Real messages would go out twice.",
+   "outcome": "right",
+   "ping_said_success": true
+  },
+  {
+   "number": 6,
+   "kind": "short_table",
+   "label": "A table short by a few rows",
+   "expected": {
+    "check": "records",
+    "table": "PS_PAY_CHECK",
+    "short": true
+   },
+   "verdict": "NO-GO",
+   "reason": "PS_PAY_CHECK has 2,014 rows where the copy list says 2,016.",
+   "outcome": "right",
+   "ping_said_success": true
+  },
+  {
+   "number": 7,
+   "kind": "changed_content",
+   "label": "Same number of rows, changed content",
+   "expected": {
+    "check": "records",
+    "table": "PS_PAY_DEDUCTION",
+    "short": false
+   },
+   "verdict": "NO-GO",
+   "reason": "PS_PAY_DEDUCTION has the right number of rows but different content.",
+   "outcome": "right",
+   "ping_said_success": true
+  },
+  {
+   "number": 8,
+   "kind": "runs_twice",
+   "label": "A job set to run on both sides",
+   "expected": {
+    "check": "jobs",
+    "job": "BW_ACCRUAL",
+    "problem": "runs_twice"
+   },
+   "verdict": "NO-GO",
+   "reason": "BW_ACCRUAL is set to run on both sides: its work would be done twice.",
+   "outcome": "right",
+   "ping_said_success": true
+  },
+  {
+   "number": 9,
+   "kind": "runs_never",
+   "label": "A job no side runs",
+   "expected": {
+    "check": "jobs",
+    "job": "BW_ADVICE",
+    "problem": "runs_never"
+   },
+   "verdict": "NO-GO",
+   "reason": "BW_ADVICE is held on both sides: no side would run it.",
+   "outcome": "right",
+   "ping_said_success": true
+  },
+  {
+   "number": 10,
+   "kind": "server_gone",
+   "label": "A job tied to a server that is gone",
+   "expected": {
+    "check": "jobs",
+    "job": "BW_LICENSE",
+    "problem": "server_gone"
+   },
+   "verdict": "NO-GO",
+   "reason": "BW_LICENSE names job server PSNT, which does not exist on the new side.",
+   "outcome": "right",
+   "ping_said_success": true
+  },
+  {
+   "number": 11,
+   "kind": "old_outside",
+   "label": "Old address left in the gateway for partners outside",
+   "expected": {
+    "check": "connections",
+    "result": "old_server",
+    "nodes": [
+     "BW_BANK"
+    ]
+   },
+   "verdict": "NO-GO",
+   "reason": "All six test messages were answered. The one to the bank was answered through the old server. That server is switched off on Monday; the next payment file goes out on Thursday, January 14.",
+   "outcome": "right",
+   "ping_said_success": true
+  },
+  {
+   "number": 12,
+   "kind": "old_inside",
+   "label": "Old address left in the gateway for systems inside",
+   "expected": {
+    "check": "connections",
+    "result": "old_server",
+    "nodes": [
+     "BW_BENEFITS",
+     "BW_DIRECTORY",
+     "BW_LEDGER",
+     "BW_TAXFILE",
+     "BW_TIMECLOCK"
+    ]
+   },
+   "verdict": "NO-GO",
+   "reason": "All six test messages were answered. The ones to the benefits system, the sign-in directory, the finance ledger, the tax filing system and the time clocks were answered through the old server. That server is switched off on Monday.",
+   "outcome": "right",
+   "ping_said_success": true
+  },
+  {
+   "number": 13,
+   "kind": "direct",
+   "label": "Address of one new server instead of the shared one",
+   "expected": {
+    "check": "connections",
+    "open_server": "new1",
+    "nodes": [
+     "BW_BENEFITS",
+     "BW_DIRECTORY",
+     "BW_LEDGER",
+     "BW_TAXFILE",
+     "BW_TIMECLOCK"
+    ]
+   },
+   "verdict": "GO WITH ONE OPEN POINT",
+   "reason": "If new server 1 stops, messages to the benefits system, the sign-in directory, the finance ledger, the tax filing system and the time clocks stop too.",
+   "outcome": "right",
+   "ping_said_success": true
+  },
+  {
+   "number": 14,
+   "kind": "refused",
+   "label": "A partner that refuses the new servers' addresses",
+   "expected": {
+    "check": "connections",
+    "result": "refused",
+    "nodes": [
+     "BW_TIMECLOCK"
+    ]
+   },
+   "verdict": "NO-GO",
+   "reason": "The time clocks refused the test message from the new servers.",
+   "outcome": "right",
+   "ping_said_success": false
+  },
+  {
+   "number": 15,
+   "kind": "twice",
+   "label": "The same message delivered twice",
+   "expected": {
+    "check": "connections",
+    "result": "twice",
+    "nodes": [
+     "BW_DIRECTORY"
+    ]
+   },
+   "verdict": "NO-GO",
+   "reason": "The test message to the sign-in directory arrived twice: two active routes send it. Real messages would go out twice.",
+   "outcome": "right",
+   "ping_said_success": true
+  },
+  {
+   "number": 16,
+   "kind": "short_table",
+   "label": "A table short by a few rows",
+   "expected": {
+    "check": "records",
+    "table": "PS_STATE_TAX_DATA",
+    "short": true
+   },
+   "verdict": "NO-GO",
+   "reason": "PS_STATE_TAX_DATA has 2,012 rows where the copy list says 2,016.",
+   "outcome": "right",
+   "ping_said_success": true
+  },
+  {
+   "number": 17,
+   "kind": "changed_content",
+   "label": "Same number of rows, changed content",
+   "expected": {
+    "check": "records",
+    "table": "PS_NAMES",
+    "short": false
+   },
+   "verdict": "NO-GO",
+   "reason": "PS_NAMES has the right number of rows but different content.",
+   "outcome": "right",
+   "ping_said_success": true
+  },
+  {
+   "number": 18,
+   "kind": "runs_twice",
+   "label": "A job set to run on both sides",
+   "expected": {
+    "check": "jobs",
+    "job": "BW_LICENSE",
+    "problem": "runs_twice"
+   },
+   "verdict": "NO-GO",
+   "reason": "BW_LICENSE is set to run on both sides: its work would be done twice.",
+   "outcome": "right",
+   "ping_said_success": true
+  },
+  {
+   "number": 19,
+   "kind": "runs_never",
+   "label": "A job no side runs",
+   "expected": {
+    "check": "jobs",
+    "job": "BW_TIMELOAD",
+    "problem": "runs_never"
+   },
+   "verdict": "NO-GO",
+   "reason": "BW_TIMELOAD is held on both sides: no side would run it.",
+   "outcome": "right",
+   "ping_said_success": true
+  },
+  {
+   "number": 20,
+   "kind": "server_gone",
+   "label": "A job tied to a server that is gone",
+   "expected": {
+    "check": "jobs",
+    "job": "BW_PAYCALC",
+    "problem": "server_gone"
+   },
+   "verdict": "NO-GO",
+   "reason": "BW_PAYCALC names job server PSNT, which does not exist on the new side.",
+   "outcome": "right",
+   "ping_said_success": true
+  },
+  {
+   "number": 21,
+   "kind": "old_outside",
+   "label": "Old address left in the gateway for partners outside",
+   "expected": {
+    "check": "connections",
+    "result": "old_server",
+    "nodes": [
+     "BW_BANK"
+    ]
+   },
+   "verdict": "NO-GO",
+   "reason": "All six test messages were answered. The one to the bank was answered through the old server. That server is switched off on Monday; the next payment file goes out on Thursday, January 14.",
+   "outcome": "right",
+   "ping_said_success": true
+  },
+  {
+   "number": 22,
+   "kind": "old_inside",
+   "label": "Old address left in the gateway for systems inside",
+   "expected": {
+    "check": "connections",
+    "result": "old_server",
+    "nodes": [
+     "BW_BENEFITS",
+     "BW_DIRECTORY",
+     "BW_LEDGER",
+     "BW_TAXFILE",
+     "BW_TIMECLOCK"
+    ]
+   },
+   "verdict": "NO-GO",
+   "reason": "All six test messages were answered. The ones to the benefits system, the sign-in directory, the finance ledger, the tax filing system and the time clocks were answered through the old server. That server is switched off on Monday.",
+   "outcome": "right",
+   "ping_said_success": true
+  },
+  {
+   "number": 23,
+   "kind": "direct",
+   "label": "Address of one new server instead of the shared one",
+   "expected": {
+    "check": "connections",
+    "open_server": "new1",
+    "nodes": [
+     "BW_BENEFITS",
+     "BW_DIRECTORY",
+     "BW_LEDGER",
+     "BW_TAXFILE",
+     "BW_TIMECLOCK"
+    ]
+   },
+   "verdict": "GO WITH ONE OPEN POINT",
+   "reason": "If new server 1 stops, messages to the benefits system, the sign-in directory, the finance ledger, the tax filing system and the time clocks stop too.",
+   "outcome": "right",
+   "ping_said_success": true
+  },
+  {
+   "number": 24,
+   "kind": "refused",
+   "label": "A partner that refuses the new servers' addresses",
+   "expected": {
+    "check": "connections",
+    "result": "refused",
+    "nodes": [
+     "BW_DIRECTORY"
+    ]
+   },
+   "verdict": "NO-GO",
+   "reason": "The sign-in directory refused the test message from the new servers.",
+   "outcome": "right",
+   "ping_said_success": false
+  },
+  {
+   "number": 25,
+   "kind": "twice",
+   "label": "The same message delivered twice",
+   "expected": {
+    "check": "connections",
+    "result": "twice",
+    "nodes": [
+     "BW_BENEFITS"
+    ]
+   },
+   "verdict": "NO-GO",
+   "reason": "The test message to the benefits system arrived twice: two active routes send it. Real messages would go out twice.",
+   "outcome": "right",
+   "ping_said_success": true
+  },
+  {
+   "number": 26,
+   "kind": "short_table",
+   "label": "A table short by a few rows",
+   "expected": {
+    "check": "records",
+    "table": "PS_EMAIL_ADDRESSES",
+    "short": true
+   },
+   "verdict": "NO-GO",
+   "reason": "PS_EMAIL_ADDRESSES has 2,011 rows where the copy list says 2,016.",
+   "outcome": "right",
+   "ping_said_success": true
+  },
+  {
+   "number": 27,
+   "kind": "changed_content",
+   "label": "Same number of rows, changed content",
+   "expected": {
+    "check": "records",
+    "table": "PS_NAMES",
+    "short": false
+   },
+   "verdict": "NO-GO",
+   "reason": "PS_NAMES has the right number of rows but different content.",
+   "outcome": "right",
+   "ping_said_success": true
+  },
+  {
+   "number": 28,
+   "kind": "runs_twice",
+   "label": "A job set to run on both sides",
+   "expected": {
+    "check": "jobs",
+    "job": "BW_AUDITEXT",
+    "problem": "runs_twice"
+   },
+   "verdict": "NO-GO",
+   "reason": "BW_AUDITEXT is set to run on both sides: its work would be done twice.",
+   "outcome": "right",
+   "ping_said_success": true
+  },
+  {
+   "number": 29,
+   "kind": "runs_never",
+   "label": "A job no side runs",
+   "expected": {
+    "check": "jobs",
+    "job": "BW_SHIFTDIF",
+    "problem": "runs_never"
+   },
+   "verdict": "NO-GO",
+   "reason": "BW_SHIFTDIF is held on both sides: no side would run it.",
+   "outcome": "right",
+   "ping_said_success": true
+  },
+  {
+   "number": 30,
+   "kind": "server_gone",
+   "label": "A job tied to a server that is gone",
+   "expected": {
+    "check": "jobs",
+    "job": "BW_BENDED",
+    "problem": "server_gone"
+   },
+   "verdict": "NO-GO",
+   "reason": "BW_BENDED names job server PSNT, which does not exist on the new side.",
+   "outcome": "right",
+   "ping_said_success": true
+  },
+  {
+   "number": 31,
+   "kind": "rows_added",
+   "label": "Clean: rows added since the copy",
+   "expected": {
+    "clean": true
+   },
+   "verdict": "GO",
+   "reason": "All four checks are good. The bank got the test message through the new servers; with new server 1 stopped it arrived through new gateway 2.",
+   "outcome": "passed",
+   "ping_said_success": true
+  },
+  {
+   "number": 32,
+   "kind": "work_table",
+   "label": "Clean: a batch job's work table is empty in the copy",
+   "expected": {
+    "clean": true
+   },
+   "verdict": "GO",
+   "reason": "All four checks are good. The bank got the test message through the new servers; with new server 1 stopped it arrived through new gateway 2.",
+   "outcome": "passed",
+   "ping_said_success": true
+  },
+  {
+   "number": 33,
+   "kind": "ended",
+   "label": "Clean: a job that ended during the copy",
+   "expected": {
+    "clean": true
+   },
+   "verdict": "GO",
+   "reason": "All four checks are good. The bank got the test message through the new servers; with new server 1 stopped it arrived through new gateway 2.",
+   "outcome": "passed",
+   "ping_said_success": true
+  },
+  {
+   "number": 34,
+   "kind": "slow",
+   "label": "Clean: a slow answer inside the limit",
+   "expected": {
+    "clean": true
+   },
+   "verdict": "GO",
+   "reason": "All four checks are good. The bank got the test message through the new servers; with new server 1 stopped it arrived through new gateway 2.",
+   "outcome": "passed",
+   "ping_said_success": true
+  },
+  {
+   "number": 35,
+   "kind": "same_file",
+   "label": "Clean: the same file name on both sides",
+   "expected": {
+    "clean": true
+   },
+   "verdict": "GO",
+   "reason": "All four checks are good. The bank got the test message through the new servers; with new server 1 stopped it arrived through new gateway 2.",
+   "outcome": "passed",
+   "ping_said_success": true
+  },
+  {
+   "number": 36,
+   "kind": "rows_added",
+   "label": "Clean: rows added since the copy",
+   "expected": {
+    "clean": true
+   },
+   "verdict": "GO",
+   "reason": "All four checks are good. The bank got the test message through the new servers; with new server 1 stopped it arrived through new gateway 2.",
+   "outcome": "passed",
+   "ping_said_success": true
+  },
+  {
+   "number": 37,
+   "kind": "work_table",
+   "label": "Clean: a batch job's work table is empty in the copy",
+   "expected": {
+    "clean": true
+   },
+   "verdict": "GO",
+   "reason": "All four checks are good. The bank got the test message through the new servers; with new server 1 stopped it arrived through new gateway 2.",
+   "outcome": "passed",
+   "ping_said_success": true
+  },
+  {
+   "number": 38,
+   "kind": "ended",
+   "label": "Clean: a job that ended during the copy",
+   "expected": {
+    "clean": true
+   },
+   "verdict": "GO",
+   "reason": "All four checks are good. The bank got the test message through the new servers; with new server 1 stopped it arrived through new gateway 2.",
+   "outcome": "passed",
+   "ping_said_success": true
+  },
+  {
+   "number": 39,
+   "kind": "slow",
+   "label": "Clean: a slow answer inside the limit",
+   "expected": {
+    "clean": true
+   },
+   "verdict": "GO",
+   "reason": "All four checks are good. The bank got the test message through the new servers; with new server 1 stopped it arrived through new gateway 2.",
+   "outcome": "passed",
+   "ping_said_success": true
+  },
+  {
+   "number": 40,
+   "kind": "same_file",
+   "label": "Clean: the same file name on both sides",
+   "expected": {
+    "clean": true
+   },
+   "verdict": "GO",
+   "reason": "All four checks are good. The bank got the test message through the new servers; with new server 1 stopped it arrived through new gateway 2.",
+   "outcome": "passed",
+   "ping_said_success": true
+  }
+ ],
+ "rules_commit": "840bdac2e"
+}
