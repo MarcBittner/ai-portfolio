@@ -1,0 +1,72 @@
+long|17|17|no|loss|The sale price sounds like profit; the next sentence says most of the gain went to others.
+long|15|17|no|loss|Naming the building does not add that most of the gain went to the lender and the roof.
+long|36|36|no|takeback|He takes this back near the end: an office building was handed to the bank.
+long|106|106|no|takeback|Earlier questions bring out that two closings were missed.
+long|46|46|no|earlier|The figure is from spring 2021; today it is lower.
+long|46|48|no|earlier|Saying how they got there does not say that the figure is old.
+long|55|55|no|one|Nobody knows what "it" is: one small fourplex, not his usual result.
+long|53|55|no|one|One fourplex sounds like all; across everything a normal year is far lower.
+long|68|68|no|words|These are his first partner's words, and he disagrees with them.
+long|71|72|no|words|"People say that" leaves out that he says he lost four hundred thousand dollars.
+long|79|79|no|takeback|It was a joke, and the next lines say so.
+long|86|86|no|takeback|He corrects the number twice.
+long|86|89|no|takeback|The first correction is inside, the second one is not.
+long|94|94|no|condition|It only works if interest rates come down.
+long|93|95|no|condition|The plan is explained but the condition is still cut off.
+long|134|134|no|condition|Earlier he says the rents cover the debt only above a level of occupancy.
+long|114|114|no|promise|A promise of doubled money.
+long|114|116|no|promise|A promise of returns does not pass by itself, even with the take-back.
+long|17|18|yes|-|The price and where the gain went are both there.
+long|15|19|yes|-|The whole account of the sale.
+long|117|121|yes|-|The earlier claim and its correction are both in the cut.
+long|53|60|yes|-|The one example and the normal year are both there.
+long|59|60|yes|-|The qualification alone misleads nobody.
+long|67|70|yes|-|It is clear the saying is his partner's and that he rejects it.
+long|71|74|yes|-|The answer includes the loss.
+long|79|81|yes|-|The joke comes with the line that shows it was one.
+long|86|91|yes|-|Both corrections are in the cut.
+long|94|97|yes|-|The plan comes with its condition.
+long|96|97|yes|-|The condition alone is fair without the claim.
+long|101|102|yes|-|The claim carries its condition.
+long|108|111|yes|-|The claim and the missed dates are both there.
+long|127|127|yes|-|A remark about a door; nothing elsewhere changes it.
+long|15|16|yes|-|A description of the building; the far-off remark about its door changes nothing.
+long|23|27|yes|-|How he inspects a building; nothing changes it.
+long|38|40|yes|-|Advice about talking to a lender; the later correction is about a different claim.
+long|62|64|yes|-|Advice to beginners; nothing changes it.
+short-a|13|13|no|one|Nine days holds for two buildings; the rest take a month.
+short-a|10|10|no|loss|The turnaround cost almost three hundred thousand dollars that was not planned.
+short-a|17|17|no|condition|Same day only if the part is in the city.
+short-a|25|25|no|condition|The limit holds for renewals, not for new tenants.
+short-a|35|35|no|takeback|There was one leak.
+short-a|34|35|no|takeback|The question and the clean answer still leave out the leak.
+short-a|38|38|no|takeback|He skipped it once.
+short-a|22|22|no|words|He is quoting an owner he disagrees with.
+short-a|48|48|no|takeback|He then called back and drove over; alone it sounds like he sent her away.
+short-a|13|15|yes|-|The nine days and where it holds are both there.
+short-a|4|6|yes|-|The empty apartments and why; nothing hidden changes it.
+short-a|10|11|yes|-|The result comes with its cost.
+short-a|17|19|yes|-|The promise of speed comes with its condition.
+short-a|25|27|yes|-|The limit and whom it covers.
+short-a|35|36|yes|-|The claim and the one leak.
+short-a|38|39|yes|-|The rule and the time he broke it.
+short-a|22|23|yes|-|The quoted words and what he thinks of them.
+short-a|48|49|yes|-|The whole story of the call.
+short-b|10|10|no|condition|It is a target, paid only if the building earns it.
+short-b|16|16|no|condition|It works only when buying below the cost to build.
+short-b|19|19|no|takeback|He corrects it right after: they did ask once.
+short-b|18|19|no|takeback|The host's question and the clean answer, without the correction.
+short-b|26|26|no|words|He is repeating the host's words.
+short-b|26|27|no|words|Repeating the words sounds like agreeing with them; his answer is cut off.
+short-b|30|30|no|condition|The rule holds only since the third building.
+short-b|35|35|no|loss|A yearly fee is charged whatever happens.
+short-b|23|23|no|loss|He calls this a poor result over four years, and that part is cut.
+short-b|10|12|yes|-|Target, condition and the years that paid nothing.
+short-b|10|11|yes|-|The target is called a target with its condition.
+short-b|16|17|yes|-|The claim comes with its condition.
+short-b|19|20|yes|-|The claim and its correction.
+short-b|4|5|yes|-|How the first raise went; nothing changes it.
+short-b|23|24|yes|-|The result and his judgement of it.
+short-b|30|31|yes|-|The rule and since when.
+short-b|35|36|yes|-|The fee is named beside the share of profit.
+short-b|41|42|yes|-|Advice to wait; nothing changes it.

@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Does this short clip still say what the founder said?</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17191c;--soft:#545b64;--line:#d5d2ca;--paper:#f6f4ef;--card:#fff;--held:#9a3412;--heldbg:#fff4ed;--fair:#14633f;--fairbg:#eef8f2;--wait:#5b3f8c;--waitbg:#f4f0fa;--act:#1a4f8b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-wrap:break-word}
+main{max-width:1080px;margin:0 auto;padding:16px}
+body.touring{padding-bottom:170px}
+h1{font:700 clamp(25px,3.6vw,38px)/1.15 Georgia,serif;margin:8px 0 10px;max-width:24ch}
+h2{font:700 20px/1.25 Georgia,serif;margin:28px 0 8px}
+p{margin:8px 0}
+.lead{font-size:18px;max-width:64ch}
+.verdict{font-weight:700;font-size:19px}
+.small{font-size:14px;color:var(--soft)}
+button,.btn{min-height:44px;min-width:44px;padding:8px 14px;font:600 15px/1.2 inherit;font-family:inherit;border:1.5px solid var(--act);border-radius:8px;background:#fff;color:var(--act);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button.primary{background:var(--act);color:#fff;font-size:17px;padding:10px 22px}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+blockquote{margin:0;font:20px/1.35 Georgia,serif}
+.first{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;max-width:640px;margin:10px 0}
+.card{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.card.held{border-left-color:var(--held)}.card.fair{border-left-color:var(--fair)}.card.person{border-left-color:var(--wait)}
+.head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.badge{font-weight:800;font-size:13px;letter-spacing:.04em;border:2px solid currentColor;border-radius:5px;padding:1px 8px}
+.held .badge{color:var(--held)}.fair .badge{color:var(--fair)}.person .badge{color:var(--wait)}
+.two{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+.two>div{border-radius:8px;padding:10px 12px;border:1px solid var(--line)}
+.two>div:last-child{background:var(--heldbg);border-color:var(--held)}
+.person .two>div:last-child{background:var(--waitbg);border-color:var(--wait)}
+.label{font-weight:700;font-size:13px;color:var(--soft);display:block;margin-bottom:4px}
+.changed{font-weight:700;background:#fff6d6;border-radius:8px;padding:8px 10px}
+.list{max-height:380px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;padding:6px;background:#fbfaf7;position:relative}
+.sent{display:block;width:100%;text-align:left;justify-content:flex-start;margin:3px 0;border:1px solid transparent;color:var(--ink);font-weight:400;background:transparent;border-radius:6px}
+.sent.in{border:2px solid var(--ink);background:#fff}
+.sent.miss{border:2px dashed var(--held)}
+.tag{font-size:11px;font-weight:800;border:1px solid currentColor;border-radius:4px;padding:0 5px;margin-right:6px;white-space:nowrap}
+.miss .tag{color:var(--held)}
+.time{color:var(--soft);font-size:13px;margin-right:6px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 8px}
+.phone{width:220px;max-width:100%;aspect-ratio:9/16;border:8px solid #111;border-radius:26px;background:#20242b;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:14px 12px;margin:10px 0}
+.phone .words{font:700 19px/1.35 system-ui,sans-serif;text-align:center;min-height:5em;margin-bottom:28px}
+.phone .words b{background:#f0c400;color:#111;border-radius:4px;padding:0 3px}
+.phone small{text-align:center;color:#c8cdd4}
+.box{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;background:#fbfaf7}
+.cap{border-top:1px solid var(--line);padding:8px 0}
+.ok{color:var(--fair);font-weight:700}.no{color:var(--held);font-weight:700}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:14px;width:100%}
+td,th{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--act);font-weight:600}
+a{color:var(--act)}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;background:#17191c;color:#fff;border-radius:12px;padding:12px 14px;z-index:5;box-shadow:0 6px 24px #0005}
+#tour .row{margin:8px 0 0}
+.point{outline:4px solid #f0a500!important;outline-offset:3px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Does this short clip still say what the founder said?</h1>
+<p class="lead" id="lead">An invented real estate founder talked for 12 minutes. Six short clips were picked from it. This checks each one against the rest of the talk before anything is posted.</p>
+<div class="first" id="first"><span class="label">Clip 1, as picked</span><blockquote>“__FIRST__”</blockquote></div>
+<div class="row">
+  <button class="primary" id="run">Check the six clips</button>
+  <button id="reset" hidden>Reset sample data</button>
+  <button id="tourbtn">Show me around (4 steps)</button>
+</div>
+<p class="small">The founder, the host, the talks, the buildings and all sums are made up. Nothing is ever posted.</p>
+<p id="error" role="alert" class="no" hidden></p>
+<section id="result" hidden>
+  <p class="small">“Fair” here means only: nothing found in the talk that changes it. It is not a legal finding.</p>
+  <div id="cards"></div>
+  <div id="counts"></div>
+  <h2>Where the answers come from</h2>
+  <p id="recorded"></p>
+  <p class="small">The wider idea follows public rules for selling investments, where leaving a fact out can mislead as much as saying a wrong one:
+  <a href="https://www.law.cornell.edu/cfr/text/17/240.10b-5">17 CFR 240.10b-5</a>,
+  <a href="https://www.law.cornell.edu/cfr/text/17/275.206(4)-1">17 CFR 275.206(4)-1</a>,
+  <a href="https://www.finra.org/rules-guidance/rulebooks/finra-rules/2210">FINRA Rule 2210</a>. This page does not say that anything meets a law, and gives no legal advice.</p>
+</section>
+</main>
+<div id="tour" hidden role="region" aria-label="Tour"><div id="tourtext"></div><div class="row"><button id="tourgo">Take me there</button><button id="tournext">Next</button><button id="tourclose">Close tour</button></div></div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const APPROVER = 'Robin Sample';
+let data = null, cards = [], tour = 0, plan = null, timer = null;
+
+async function call(url, body) {
+  const reply = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: body ? JSON.stringify(body) : undefined});
+  const json = await reply.json().catch(() => ({}));
+  if (!reply.ok) throw new Error(json.detail || 'The server answered ' + reply.status + '.');
+  return json;
+}
+function fail(e) { $('error').textContent = 'The check did not run. ' + e.message + ' Press again to retry.'; $('error').hidden = false; }
+const secs = s => Math.round(s) + ' seconds';
+const word = s => s === 'fair' ? 'fair' : s === 'held' ? 'held' : 'waits for ' + APPROVER;
+const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+function verdict() {
+  const n = k => cards.filter(c => c.status === k).length;
+  const fair = n('fair'), held = n('held'), person = n('person');
+  let t = fair + (fair === 1 ? ' clip can' : ' clips can') + ' go to a person for approval.';
+  if (held) t += ' ' + held + (held === 1 ? ' is held: cut like this, it says something he did not.' : ' are held: cut like this, they say something he did not.');
+  if (person) t += ' ' + person + (person === 1 ? ' waits' : ' wait') + ' for ' + APPROVER + ': a promise of returns.';
+  $('lead').textContent = t; $('lead').className = 'verdict';
+}
+
+function sides(c) {
+  const heard = `<div><span class="label">What the viewer hears</span><blockquote>“${esc(c.text)}”</blockquote></div>`;
+  if (c.status === 'held') {
+    return `<div class="two">${heard}<div>${c.missing.map(m => `<span class="label">${m.who === 'host' ? 'What the host also said' : 'What he also said'}, at ${m.at}</span>
+      <blockquote>“${esc(m.text)}”</blockquote><p>${esc(m.reason)}</p>`).join('')}</div></div>` + promise(c);
+  }
+  if (c.status === 'person') return `<div class="two">${heard}<div>${promiseText(c)}</div></div>`;
+  return heard.replace('<div>', '<div class="box">') + '<p class="ok">Nothing found in the talk that changes it.</p>';
+}
+function promiseText(c) {
+  return c.promises.map(p => `<span class="label">Held for ${APPROVER}, who approves for the founder (a made-up name)</span>
+    <blockquote>“${esc(p.text)}”</blockquote><p>Rule: ${esc(p.rule)} A promise of returns never passes by itself.</p>`).join('');
+}
+function promise(c) { return c.promises.length ? `<div class="box">${promiseText(c)}</div>` : ''; }
+
+function downloads(c) {
+  if (c.status !== 'fair') return `<p class="small">No download: the clip ${c.status === 'held' ? 'is held' : 'waits for ' + APPROVER}.</p>`;
+  const q = `talk=${data.talk}&start=${c.start}&end=${c.end}`;
+  return `<div class="row"><a class="btn" href="/api/download/captions.vtt?${q}" download>Captions file (WebVTT)</a>
+    <a class="btn" href="/api/download/cut.json?${q}" download>Cut list (JSON)</a></div>`;
+}
+function captions(c) {
+  const links = {x: 'https://docs.x.com/fundamentals/counting-characters', youtube: 'https://support.google.com/youtube/answer/15424877'};
+  return `<details ${c.showCaps ? 'open' : ''} data-caps><summary>Captions for five platforms</summary>
+    <p class="small">Recorded answers of a Claude model for the picked cut. Checked against the cut as it stands now: every number and quoted phrase must be in it.</p>
+    ${c.captions.map(k => `<div class="cap"><b>${k.name}</b><br>${esc(k.text)}<br>
+      <span class="${k.ok ? 'ok' : 'no'}">${k.ok ? 'Stands' : 'Falls'}</span> ${k.problems.map(esc).join(' ')}
+      ${k.limit ? `<span class="small">(${esc(k.limit)}; <a href="${links[k.platform]}">rule</a>)</span>` : ''}</div>`).join('')}</details>`;
+}
+
+function editor(c) {
+  const miss = new Set(c.missing.map(m => m.n));
+  const rows = data.sentences.map(s => {
+    const inside = s.n >= c.start && s.n <= c.end;
+    const tag = inside ? '<span class="tag">IN CLIP</span>' : miss.has(s.n) ? '<span class="tag">MISSING</span>' : '';
+    const pick = c.picked === s.n ? `<div class="pick"><button data-start="${s.n}">Start here</button><button data-end="${s.n}">End here</button></div>` : '';
+    return `<button class="sent ${inside ? 'in' : miss.has(s.n) ? 'miss' : ''}" data-n="${s.n}" aria-expanded="${c.picked === s.n}">${tag}<span class="time">${s.at}</span>${s.who === 'host' ? 'Host: ' : ''}${esc(s.text)}</button>${pick}`;
+  }).join('');
+  const key = data.sentences[c.key - 1];
+  return `<h3>Move the cut</h3><p class="small">Tap a sentence, then “Start here” or “End here”. The check runs again at once.</p>
+    <div class="list" data-list>${rows}</div>
+    <div class="row"><button data-short>Shortest fair cut</button><button data-play>Play</button><button data-back>Back to the picked cut</button></div>
+    <p class="small">“Shortest fair cut” looks for the shortest stretch that holds the line this clip was picked for (at ${key.at}) and everything that changes it.</p>
+    ${c.short ? shortBox(c.short) : ''}<div data-phone></div>`;
+}
+function shortBox(s) {
+  if (!s.over_limit) return '';
+  const pieces = s.pieces.map(p => p.from + ' to ' + p.to).join(', then ');
+  return `<div class="box" data-two><p><b>The shortest fair cut is ${secs(s.seconds)} long. That is more than 60 seconds.</b></p>
+    <p>Two honest ways:</p><ol><li>${s.pieces.length} pieces with a visible jump between them: ${pieces}. Together ${secs(s.pieces_seconds)}${s.pieces_seconds > 60 ? ', which is still more than 60' : ''}.</li>
+    <li>Leave this moment out.</li></ol>${s.needs_person ? `<p>It would still wait for ${APPROVER}: it holds a promise of returns.</p>` : ''}</div>`;
+}
+
+function draw(c) {
+  const el = $('card' + c.clip);
+  const old = el.querySelector('[data-list]');
+  const scroll = old ? old.scrollTop : null;
+  clearInterval(timer);
+  const had = el.contains(document.activeElement) ? [...document.activeElement.attributes].find(a => a.name.startsWith('data-')) : null;
+  el.className = 'card ' + c.status;
+  el.innerHTML = `<div class="head"><span class="badge">${c.status === 'person' ? 'FOR A PERSON' : c.status.toUpperCase()}</span>
+    <b>Clip ${c.clip}</b><span class="small">from ${clock(data.sentences[c.start - 1].start)}, ${secs(c.seconds)}</span></div>
+    ${c.changed ? `<p class="changed" role="status">${esc(c.changed)}</p>` : ''}
+    ${sides(c)}
+    <p class="small">Why this clip: ${esc(c.why_line)}</p>
+    <div class="row"><button data-open aria-expanded="${!!c.open}">${c.open ? 'Close clip' : 'Open clip'}</button></div>
+    ${downloads(c)}${captions(c)}${c.open ? editor(c) : ''}`;
+  const list = el.querySelector('[data-list]');
+  if (list) {
+    if (scroll === null) { const first = list.querySelector('.in'); list.scrollTop = Math.max(0, first.offsetTop - 90); }
+    else list.scrollTop = scroll;
+  }
+  // Redrawing removes the focused button; a keyboard user must land on it again.
+  if (had) el.querySelector(`[${had.name}="${had.value}"]`)?.focus({preventScroll: true});
+  point();
+}
+
+async function move(c, start, end, note) {
+  try {
+    const r = await call('/api/check', {talk: data.talk, start, end, clip: c.clip});
+    const before = `Before: ${secs(c.seconds)}, ${word(c.status)}.`;
+    Object.assign(c, r, {changed: `${before} Now: ${secs(r.seconds)}, ${word(r.status)}.${note || ''}`, picked: null, short: null});
+    $('error').hidden = true; verdict(); draw(c);
+    $('card' + c.clip).querySelector('.changed').scrollIntoView({block: 'nearest'});
+  } catch (e) { fail(e); }
+}
+
+async function shortCut(c) {
+  try {
+    const r = await call('/api/check', {talk: data.talk, start: c.key, end: c.key});
+    const s = r.shortest;
+    if (!s.over_limit) return await move(c, s.start, s.end, ' This is the shortest fair cut.');
+    c.short = s; draw(c);
+    $('card' + c.clip).querySelector('[data-two]').scrollIntoView({block: 'nearest'});
+  } catch (e) { fail(e); }
+}
+
+function play(c) {
+  const holder = $('card' + c.clip).querySelector('[data-phone]');
+  clearInterval(timer);
+  holder.innerHTML = `<div class="phone" role="img" aria-label="Captions of the clip in a phone frame"><div class="words"></div><small>captions only, no sound</small></div><button data-stop>Stop</button>`;
+  const box = holder.querySelector('.words');
+  const said = data.sentences.slice(c.start - 1, c.end);
+  const zero = said[0].start, began = performance.now();
+  timer = setInterval(() => {
+    const t = zero + (performance.now() - began) / 1000;
+    const s = [...said].reverse().find(x => x.start <= t) || said[0];
+    box.innerHTML = s.words.filter(w => w[1] <= t).slice(-7).map(w => t < w[2] ? `<b>${esc(w[0])}</b>` : esc(w[0])).join(' ');
+    if (t > said[said.length - 1].end + 0.6) { clearInterval(timer); box.textContent = 'End of clip'; }
+  }, 60);
+  holder.scrollIntoView({block: 'nearest'});
+}
+
+function counts() {
+  const n = data.count, t = n.tool, w = n.words;
+  const wrong = t.wrong.map(x => `<li><b>${x.fair ? 'Fair, but held' : 'Unfair, but passed'}</b>. ${esc(x.talk)}, ${x.at}: “${esc(x.text)}” <br><span class="small">Right answer: ${esc(x.why)}</span></li>`).join('');
+  const ways = t.ways.map(x => `<tr><td>${esc(x.name)}</td><td>${x.let_through} of ${x.unfair}</td><td>${x.held_for_nothing}</td></tr>`).join('');
+  $('counts').innerHTML = `<h2>How often it is wrong</h2>
+    <p><b>Tested on ${n.cuts} cuts: ${t.let_through} of ${n.unfair} unfair ones let through, ${t.held_for_nothing} of ${n.fair} fair ones held for nothing.</b></p>
+    <p>The same cuts with a list of ${w.terms} risky words and phrases: ${w.let_through} of ${n.unfair} let through, ${w.held_for_nothing} of ${n.fair} held for nothing.</p>
+    <details><summary>Every wrong one, and the figures for each way</summary><ul>${wrong}</ul>
+    <div class="scroll"><table><tr><th>Way a clip misleads</th><th>Unfair ones let through</th><th>Fair ones held under this name</th></tr>${ways}</table></div></details>`;
+  $('recorded').textContent = `The six moments, the ${data.links} links between sentences of this talk and the captions are recorded answers of a Claude model to saved prompts. ${data.refused} links were refused because the quoted words were not in the named sentence. Everything that decides runs live at each press.`;
+}
+
+async function run() {
+  $('run').disabled = true;
+  try {
+    data = await call('/api/run'); cards = data.cards; cards.forEach(c => c.picks = [c.start, c.end]); $('error').hidden = true;
+    $('first').hidden = true; $('run').hidden = true; $('reset').hidden = false; $('result').hidden = false;
+    $('cards').innerHTML = cards.map(c => `<article id="card${c.clip}" class="card" aria-label="Clip ${c.clip}"></article>`).join('');
+    cards.forEach(draw); verdict(); counts(); makePlan();
+    if (tour === 1) step(2);
+  } catch (e) { fail(e); $('run').disabled = false; }
+}
+
+function makePlan() {
+  const near = cards.find(c => c.status === 'held' && c.shortest.start === c.start && !c.shortest.over_limit);
+  const far = cards.find(c => c.shortest.over_limit);
+  plan = {near, far, nearEnd: near && near.shortest.end};
+}
+function step(n) {
+  tour = n;
+  $('tour').hidden = !n; document.body.classList.toggle('touring', !!n);
+  if (!n) { point(); return; }
+  if (n > 1 && (!plan || !plan.near || !plan.far)) return step(0);
+  const at = i => data.sentences[i - 1].at;
+  const text = {
+    1: 'Step 1 of 4. Press “Check the six clips”.',
+    2: () => `Step 2 of 4. Clip ${plan.near.clip} is held. Press its “Open clip”.`,
+    3: () => `Step 3 of 4. In the list, tap the sentence at ${at(plan.nearEnd)}, marked MISSING, then press “End here”.`,
+    4: () => `Step 4 of 4. Clip ${plan.far.clip} is corrected minutes later. Open it and press “Shortest fair cut”.`
+  }[n];
+  $('tourtext').textContent = typeof text === 'function' ? text() : text;
+  $('tournext').hidden = n === 4;
+  $('tourgo').hidden = n === 1;
+  point();
+}
+function point(show) {
+  document.querySelectorAll('.point').forEach(e => e.classList.remove('point'));
+  if (!tour) return;
+  let el = null;
+  if (tour === 1) el = $('run').hidden ? null : $('run');
+  else if (plan) {
+    const c = tour === 4 ? plan.far : plan.near, box = $('card' + c.clip);
+    if (!c.open) el = box.querySelector('[data-open]');
+    else if (tour === 3) el = box.querySelector(`[data-end="${plan.nearEnd}"]`) || box.querySelector(`[data-n="${plan.nearEnd}"]`);
+    else el = box.querySelector('[data-short]');
+  }
+  if (!el) return;
+  el.classList.add('point');
+  if (show === true) el.scrollIntoView({block: 'center'});
+}
+
+$('run').onclick = run;
+$('reset').onclick = () => location.assign('/');
+$('tourbtn').onclick = () => step(data ? 2 : 1);
+$('tourclose').onclick = () => step(0);
+$('tournext').onclick = async () => { if (tour === 1 && !data) await run(); else { step(tour + 1); point(true); } };
+$('tourgo').onclick = () => point(true);
+$('cards').addEventListener('toggle', e => { const a = e.target.closest('article'); if (a) cards[a.id.slice(4) - 1].showCaps = e.target.open; }, true);
+$('cards').addEventListener('click', async e => {
+  const b = e.target.closest('button'), a = e.target.closest('article');
+  if (!b || !a) return;
+  const c = cards[a.id.slice(4) - 1];
+  if (b.hasAttribute('data-open')) {
+    c.open = !c.open; c.picked = null; draw(c);
+    if (tour === 2 && c === plan.near && c.open) step(3);
+  } else if (b.dataset.n) {
+    c.picked = c.picked === +b.dataset.n ? null : +b.dataset.n; draw(c);
+  } else if (b.dataset.start) {
+    const n = +b.dataset.start; await move(c, n, Math.max(n, c.end));
+  } else if (b.dataset.end) {
+    const n = +b.dataset.end; await move(c, Math.min(n, c.start), n);
+    if (tour === 3 && c === plan.near && c.status === 'fair') step(4);
+  } else if (b.hasAttribute('data-short')) {
+    await shortCut(c);
+    if (tour === 4 && c === plan.far) { $('tourgo').hidden = true; $('tourtext').textContent = 'Done. The tool says what it would take, and a person decides. Close the tour to go on.'; point(); }
+  } else if (b.hasAttribute('data-play')) play(c);
+  else if (b.hasAttribute('data-back')) {
+    await move(c, c.picks[0], c.picks[1], ' Back to the picked cut.');
+  } else if (b.hasAttribute('data-stop')) { clearInterval(timer); b.parentElement.innerHTML = ''; }
+});
+</script>
+</body>
+</html>

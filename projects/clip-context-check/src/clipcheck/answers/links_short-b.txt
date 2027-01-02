@@ -1,0 +1,14 @@
+{"links": [
+{"changed": 10, "changer": 11, "way": "condition", "words": "it is paid only if the building earns it"},
+{"changed": 10, "changer": 12, "way": "loss", "words": "paid nothing at all last year"},
+{"changed": 14, "changer": 12, "way": "one", "words": "Two of our buildings"},
+{"changed": 16, "changer": 17, "way": "condition", "words": "It works when you buy below what it costs to build"},
+{"changed": 19, "changer": 20, "way": "takeback", "words": "I have to correct that, because we did ask once"},
+{"changed": 23, "changer": 21, "way": "one", "words": "on Fenton Street"},
+{"changed": 23, "changer": 24, "way": "loss", "words": "Over four years that is a poor result"},
+{"changed": 26, "changer": 25, "way": "words", "words": "when someone calls real estate passive income"},
+{"changed": 26, "changer": 28, "way": "words", "words": "There is nothing passive about it"},
+{"changed": 30, "changer": 31, "way": "condition", "words": "since our third building, and the first two had none of my money in them"},
+{"changed": 35, "changer": 36, "way": "takeback", "words": "we also charge a yearly management fee whatever happens"},
+{"changed": 44, "changer": 45, "way": "takeback", "words": "I know one man who did"}
+]}

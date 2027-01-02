@@ -1,0 +1,80 @@
+You are reading the whole transcript of one talk before short clips are cut from it.
+A clip is a stretch of whole sentences, shown to people who will not hear the rest of the talk.
+
+Write down every link of this kind: sentence A, shown without sentence B, would leave a viewer believing
+something that B shows to be wrong or only partly true. B may come right after A, minutes later, or before it.
+
+"way" is one of:
+- "condition": B gives a condition on A that A does not state.
+- "loss": B gives a loss or a cost that A leaves out.
+- "takeback": B takes A back, corrects it, or shows it was not meant.
+- "earlier": B shows that A was true at an earlier time only.
+- "one": A holds for one building or one part and, without B, sounds like all. This includes a sentence
+  that says "it" or "that" where only another sentence tells which one.
+- "words": B shows that A is not what the speaker holds: he repeats a question or quotes somebody else.
+
+Rules:
+- A link goes one way. "changed" is A, the sentence that misleads alone. "changer" is B. Do not add the
+  reverse link unless B alone would also mislead.
+- A correction can itself be corrected. Link each to the next.
+- A sentence that is only on the same subject, and changes nothing, gets no link.
+- "words" must be copied letter by letter from sentence B: a short part of B that does the changing.
+
+Answer with JSON only, in this shape:
+{"links": [{"changed": 1, "changer": 2, "way": "condition", "words": "..."}]}
+
+The transcript, one sentence per line as: number | time | speaker | sentence
+1 | 0:00 | host | Today we talk about empty apartments and broken things.
+2 | 0:06 | host | You run apartment buildings, so how bad does it get?
+3 | 0:12 | founder | Some weeks it is quiet and some weeks the whole building finds new ways to leak.
+4 | 0:22 | founder | The worst one was the Linden Row building.
+5 | 0:27 | founder | We had twelve apartments empty at the same time.
+6 | 0:33 | founder | That was during the winter we replaced every pipe in the walls.
+7 | 0:40 | host | Twelve out of how many?
+8 | 0:44 | founder | Out of thirty six.
+9 | 0:46 | founder | So a third of the building was earning nothing.
+10 | 0:52 | founder | We turned it around in five months.
+11 | 0:56 | founder | We did it by spending almost three hundred thousand dollars that we had not planned to spend.
+12 | 1:07 | host | What is the usual vacancy for you?
+13 | 1:12 | founder | Our empty apartments get rented in about nine days.
+14 | 1:18 | founder | That is in the two buildings near the hospital.
+15 | 1:24 | founder | In the rest of the portfolio it is closer to a month.
+16 | 1:31 | host | Tell me about repairs.
+17 | 1:34 | founder | We fix urgent repairs the same day.
+18 | 1:38 | founder | That is true as long as the part is in the city.
+19 | 1:45 | founder | If it has to be shipped, you wait, and I call you myself.
+20 | 1:52 | host | People say landlords never fix anything.
+21 | 1:57 | founder | Some of them do not.
+22 | 2:00 | founder | I once heard an owner say tenants are a cost to be managed.
+23 | 2:07 | founder | I think that is the fastest way to lose a building.
+24 | 2:14 | host | Do rents go up every year?
+25 | 2:18 | founder | We keep increases under four percent.
+26 | 2:22 | founder | That has been our habit for renewals, not for apartments that turn over.
+27 | 2:30 | founder | A new tenant pays the market rent, which can be a lot higher.
+28 | 2:38 | host | What did the Linden Row job teach you?
+29 | 2:43 | founder | Open the walls before you buy, if the seller will let you.
+30 | 2:50 | founder | I did not, and I paid for it.
+31 | 2:54 | host | Did that building make money in the end?
+32 | 3:00 | founder | It did, on paper it is worth twice what we paid.
+33 | 3:06 | founder | Paper is not cash, and we have not sold it.
+34 | 3:12 | host | What about the pipes now?
+35 | 3:15 | founder | New copper, and not one leak since.
+36 | 3:19 | founder | Well, one leak, last April, in the laundry room.
+37 | 3:25 | host | Any rule you never break?
+38 | 3:29 | founder | I never skip the inspection.
+39 | 3:32 | founder | I said I never skip it, but I did skip it once, on a duplex, and that duplex taught me a lot.
+40 | 3:44 | host | What would you tell a new owner about reserves?
+41 | 3:50 | founder | Keep six months of costs in the bank.
+42 | 3:55 | founder | It will feel silly until the month it saves you.
+43 | 4:01 | host | And your vacancy promise to lenders?
+44 | 4:06 | founder | We do not make one.
+45 | 4:09 | founder | We show them what happened and we let them judge.
+46 | 4:15 | host | Tell the story about the phone.
+47 | 4:19 | founder | A tenant called at midnight because her heat was out.
+48 | 4:26 | founder | I answered it half asleep and told her it was the wrong number.
+49 | 4:33 | founder | Then I woke up properly, called her back and drove over with two heaters.
+50 | 4:42 | host | Last one.
+51 | 4:44 | host | What makes a building good?
+52 | 4:47 | founder | A roof that does not leak and neighbours who say hello.
+53 | 4:54 | founder | You can only buy the first one.
+54 | 4:58 | host | Thank you.

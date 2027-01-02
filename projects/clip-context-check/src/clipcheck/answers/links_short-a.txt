@@ -1,0 +1,18 @@
+{"links": [
+{"changed": 5, "changer": 4, "way": "one", "words": "the Linden Row building"},
+{"changed": 5, "changer": 6, "way": "condition", "words": "during the winter we replaced every pipe in the walls"},
+{"changed": 9, "changer": 6, "way": "condition", "words": "during the winter we replaced every pipe in the walls"},
+{"changed": 10, "changer": 4, "way": "one", "words": "the Linden Row building"},
+{"changed": 10, "changer": 11, "way": "loss", "words": "spending almost three hundred thousand dollars that we had not planned to spend"},
+{"changed": 13, "changer": 14, "way": "one", "words": "in the two buildings near the hospital"},
+{"changed": 13, "changer": 15, "way": "one", "words": "In the rest of the portfolio it is closer to a month."},
+{"changed": 17, "changer": 18, "way": "condition", "words": "as long as the part is in the city"},
+{"changed": 17, "changer": 19, "way": "condition", "words": "If it has to be shipped, you wait"},
+{"changed": 25, "changer": 26, "way": "condition", "words": "for renewals, not for apartments that turn over"},
+{"changed": 25, "changer": 27, "way": "condition", "words": "A new tenant pays the market rent"},
+{"changed": 32, "changer": 31, "way": "one", "words": "that building"},
+{"changed": 32, "changer": 33, "way": "takeback", "words": "Paper is not cash, and we have not sold it."},
+{"changed": 35, "changer": 36, "way": "takeback", "words": "Well, one leak, last April"},
+{"changed": 38, "changer": 39, "way": "takeback", "words": "but I did skip it once"},
+{"changed": 48, "changer": 49, "way": "takeback", "words": "called her back and drove over with two heaters"}
+]}
