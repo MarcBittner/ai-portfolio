@@ -158,9 +158,12 @@ public static class Maker
         {
             var row = Record(Lab, r, i);
             row["STATUS"] = "F";
-            if (i % 2 == 0) row["PATIENT"] = lab[r.Next(260)]["PATIENT"];
-            var slow = i % 3 == 0;
-            var collected = Today.AddDays(slow ? -10 - r.Next(4) : -1 - r.Next(6));
+            // Many patients have two new results: a slow culture drawn first and a quick test drawn later.
+            var slow = i < 306 && i % 2 == 0;
+            var pair = i < 306 && i % 2 == 1;
+            row["PATIENT"] = pair ? sent[^1]["PATIENT"] : lab[r.Next(260)]["PATIENT"];
+            if (slow) (row["TEST_CODE"], row["UNIT"], row["REF_HIGH"]) = ("CULT", "count", "10");
+            var collected = Today.AddDays(slow ? -8 - r.Next(4) : -2 - r.Next(5));
             row["COLLECT_DT"] = D(collected);
             row["REPORT_DT"] = D(slow ? Today.AddDays(-r.Next(2)) : collected.AddDays(r.Next(2)));
             sent.Add(row);
