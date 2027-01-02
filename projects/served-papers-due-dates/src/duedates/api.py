@@ -21,6 +21,7 @@ STATIC = Path(__file__).parent / "static"
 LABELS = {"email": "The email", "statements": "Attachment 1: fourteen statements",
           "order": "Attachment 2: the court's order", "trial_moved": "A new order from the court",
           "extension": "A second email", "june_may_slip": "A third email"}
+FIRM_B_LABELS = {"statements": "The fourteen statements you served", "order": "The court's order"}
 
 
 class Body(BaseModel):
@@ -116,7 +117,7 @@ async def guard(request: Request, call_next):
         return JSONResponse({"detail": "That request is too large."}, status_code=413)
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["Content-Security-Policy"] = "default-src 'self'; style-src 'self' 'unsafe-inline'"
+    response.headers["Content-Security-Policy"] = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'"
     response.headers["Referrer-Policy"] = "no-referrer"
     if request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store"
@@ -172,7 +173,7 @@ def show(db, firm: str, matter_id: str, entry_id: str | None = None) -> Matter:
     added = added_up_to(db, seq)
     ids = {key: pid for pid, key in db.execute("SELECT id, key FROM paper")}
     line_ids = {event: lid for lid, event in db.execute("SELECT id, event FROM line")}
-    shown = [PaperRef(id=ids[k], key=k, label=LABELS[k]) for k in (*OWN_PAPERS[firm], *added)]
+    shown = [PaperRef(id=ids[k], key=k, label=(FIRM_B_LABELS if firm == "B" else LABELS)[k]) for k in (*OWN_PAPERS[firm], *added)]
     lines, change, notes = [], None, []
     if firm == "B":
         lines = [waiting_line()]
