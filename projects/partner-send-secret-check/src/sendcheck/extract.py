@@ -11,7 +11,7 @@ from xml.etree import ElementTree as ET
 from .files import A, P, R, S, W
 
 EMU_SCAN = 5_400_000  # a picture taller than 15 cm is taken for a scanned page
-UNIT_IN_HEADER = re.compile(r"^(.*?)\s*\(([^()]{1,8})\)$")
+UNIT_IN_HEADER = re.compile(r"^(.*?)\s*[(\[]([^()\[\]]{1,8})[)\]]$")
 NUMBER = re.compile(r"^\d+(?:[.,]\d+)?$")
 
 
@@ -176,9 +176,8 @@ def read(filename, data):
     if kind == "csv":
         rows = list(csv.reader(io.StringIO(data.decode("utf-8-sig"))))
         if rows:
-            doc.blocks.append(Block(" | ".join(rows[0]), "line 1, the column names"))
-            doc.blocks += [Block(" | ".join(f"{h}: {v}" for h, v in zip(rows[0], row)), f"line {n}",
-                                 " ".join(row), True) for n, row in enumerate(rows[1:], 2)]
+            doc.blocks += table_blocks(list(enumerate(rows, 1)), "",
+                                       lambda n: "line 1, the column names" if n == 1 else f"line {n}")
     else:
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             doc.label = _label(z)

@@ -64,7 +64,7 @@ def test_scanned_page_is_never_passed_as_clean():
 
 
 def test_table_header_far_above_the_number():
-    rows = [["Run", "Firing temperature (°C)"]] + [[f"R{i}", "7%02d" % i] for i in range(45)]
+    rows = [["Run", "Firing temperature (°C)"]] + [[f"R{i}", str(700 + i)] for i in range(45)]
     spec = {"kind": "xlsx", "title": "t", "label": "General",
             "content": [{"name": "Velorite trials", "hidden": False, "rows": rows}]}
     result = run(spec)
@@ -133,3 +133,12 @@ def test_export_reader_goes_to_a_named_person_without_a_decision():
     spec = doc("Soup on Monday.")
     result = check_send(spec, build(spec), "kai", "j.sorvino@brightcoat.example", "coating trial", "Larkfield", "named")
     assert result.verdict == "person" and "Marta Ilves" in " ".join(result.notes)
+
+
+def test_we_and_our_mean_us_when_the_material_is_not_named():
+    assert run(doc("In production we hold it at 765 °C.")).verdict == "stop"
+
+
+def test_unit_in_square_brackets_in_a_column_header():
+    rows = [["run", "T_set [K]", "note"], ["1", "1053", "our trial, peak"]]
+    assert run({"kind": "csv", "title": "t", "content": rows}).verdict == "stop"

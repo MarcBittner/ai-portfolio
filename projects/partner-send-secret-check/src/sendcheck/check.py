@@ -17,10 +17,10 @@ SETTINGS = {
     "label": "Only what somebody has labeled Confidential",
     "near": "Also every process word with a number near it",
     "named": "Also a process word and a number with its unit near our own material or plant names, "
-             "but not values we have published",
+             "or near “we” or “our”, but not values we have published",
 }
-PROCESS_OF = (("Firing", r"fir|calcin|sinter|hold|held|dwell|ramp|oxygen"), ("Milling", r"mill"),
-              ("Coating", r"coat|dried|dryer|drum"), ("Mixing", r"precursor|slurry|mix|ratio|lithium|feed"))
+PROCESS_OF = (("Firing", r"fir|calcin|sinter|hold|held|dwell|ramp|oxygen|hot zone|soak|peak|heat-up|muffle"), ("Milling", r"mill|grind|rotor|tip speed|beads"),
+              ("Coating", r"coat|dried|dry at|dryer|drum|slot die|pump"), ("Mixing", r"precursor|slurry|mix|ratio|lithium|feed|blend|dosing|wash|stir|recipe"))
 PROCESS_OF_PROJECT = {"kiln upgrade": "Firing", "coating trial": "Coating", "powder analysis": "Mixing",
                       "cell testing": "Milling"}
 COUNT = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
@@ -85,12 +85,12 @@ def sentence_around(text, at):
 def published_only(sentence):
     """True when every value in the sentence is one we have published for the published process."""
     values = [pair for m in VALUE_WITH_UNIT.finditer(sentence) for pair in canonical(m.group())]
-    return bool(values) and all(v in PUBLISHED for v in values) and bool(re.search(PROCESS_OF[0][1], sentence, re.I))
+    return bool(values) and all(v in PUBLISHED for v in values) and bool(re.search(PROCESS_OF[0][1], sentence, re.IGNORECASE))
 
 
 def process_of(words):
     for name, pattern in PROCESS_OF:
-        if re.search(pattern, words, re.I):
+        if re.search(pattern, words, re.IGNORECASE):
             return name
     return None
 
@@ -102,9 +102,12 @@ def reason_for(match, text):
     if not word:
         tag = match["value"]
         return f"{tag} is a secret sensor: {FIRM['secret_tags'][tag.upper()]}", "Pilot plant data"
-    together = all(s.group().lower() in sentence.lower() for s in (word, name) if s)
+    together = all(re.search(rf"\b{re.escape(s.group())}\b", sentence, re.IGNORECASE) for s in (word, name) if s)
     where = "in one sentence with" if together else "within 300 characters of"
-    said = f"“{word.group()}”" + (f" and our own name “{name.group()}”" if name else "")
+    said = f"“{word.group()}”"
+    if name:
+        ours = name.group().lower() in ("we", "our")
+        said += f" and “{name.group()}”, so it is about us" if ours else f" and our own name “{name.group()}”"
     return f"{match['value']} {where} {said}", process_of(word.group()) or "Firing"
 
 

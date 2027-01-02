@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>May this file go?</title>
+<style>
+:root{--ink:#1c2430;--soft:#5b6575;--line:#d9dee7;--bg:#f6f5f1;--card:#fff;--accent:#14532d;--stop:#a61b1b;--stopbg:#fdecea;--ask:#8a5a00;--askbg:#fff4d6;--go:#14653a;--gobg:#e6f4ea;--mark:#ffe08a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1120px;margin:0 auto;padding:16px}
+h1{font:700 clamp(1.5rem,5.5vw,2.3rem)/1.15 Georgia,serif;margin:.2em 0}
+h2{font:700 1.15rem Georgia,serif;margin:0 0 .5em}
+p{margin:.4em 0}
+.top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;font-size:.85rem;color:var(--soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px;min-width:0}
+select,input{max-width:100%;font:inherit}
+select{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:#fff}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:#fff;padding:7px 12px;color:var(--ink)}
+button.main{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;font-size:1.1rem;padding:12px 22px;width:100%;margin-top:10px}
+button:disabled{opacity:.55;cursor:wait}
+a{color:#1d4f91}
+.route{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px;font-size:.92rem}
+.route b{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}
+.route div{min-width:0;overflow-wrap:anywhere}
+.answer{border-radius:12px;padding:14px;margin-top:12px;font:700 1.25rem/1.35 Georgia,serif;border:2px solid}
+.stop{background:var(--stopbg);border-color:var(--stop);color:var(--stop)}
+.person{background:var(--askbg);border-color:var(--ask);color:var(--ask)}
+.go{background:var(--gobg);border-color:var(--go);color:var(--go)}
+.cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;align-items:start}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}.text{order:2}}
+.scroll{max-height:560px;overflow:auto;position:relative;border-top:1px solid var(--line)}
+.block{padding:5px 0;border-bottom:1px dotted var(--line);overflow-wrap:anywhere}
+.where{font-size:.72rem;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.hit .words{background:var(--mark);box-decoration-break:clone}
+.why{border-left:4px solid var(--stop);padding:2px 0 2px 8px;margin-top:4px;font-size:.88rem;color:var(--stop)}
+fieldset{border:0;padding:0;margin:0}
+legend{font:700 1.15rem Georgia,serif;padding:0;margin-bottom:6px}
+label.choice{display:flex;gap:8px;align-items:flex-start;padding:7px 0}
+.count{font-size:1.1rem;font-weight:700;margin-top:6px}
+.small{font-size:.86rem;color:var(--soft)}
+blockquote{margin:0;padding:8px 12px;background:var(--bg);border-radius:8px}
+.tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:var(--ink);color:#fff;border-radius:12px;padding:12px 14px;z-index:5;font-size:.95rem}
+.tour button{margin-top:6px;margin-right:6px}
+.lit{outline:3px solid #e8a100;outline-offset:3px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><span>Made-up firm, people, partners, files and numbers.</span>
+    <span><button id="tourStart">Show me around</button> <button id="reset">Reset sample data</button></span></div>
+  <h1 id="question">May this test report go to the supplier?</h1>
+  <p>In: a file an engineer wants to send outside. Out: yes, no or ask someone, with the passages that must stay.</p>
+  <div class="card" id="pick">
+    <label for="case" class="small">The file to be sent</label>
+    <select id="case"></select>
+    <div class="route" id="route"></div>
+    <button class="main" id="check">Check this file</button>
+    <p class="small" id="error" role="alert"></p>
+  </div>
+
+  <div id="result" hidden aria-live="polite">
+    <div class="answer" id="line"></div>
+    <div class="cols">
+      <section class="card text">
+        <h2 id="textTitle">The text of the file</h2>
+        <p class="small" id="textNote"></p>
+        <div class="scroll" id="blocks"></div>
+      </section>
+      <div>
+        <section class="card" id="who"><h2>Who can say yes</h2><div id="whoBody"></div></section>
+        <section class="card"><h2>What the engineer reads</h2><blockquote id="message"></blockquote></section>
+      </div>
+    </div>
+  </div>
+
+  <section class="card" id="rule">
+    <fieldset><legend>What counts as a process secret?</legend><div id="settings"></div></fieldset>
+    <p class="small">A process secret is how we make our product: a temperature, a time, a flow. Choose, then press “Check this file” again.</p>
+    <div id="countBox" hidden>
+      <div class="count" id="count"></div>
+      <p class="small" id="countNote"></p>
+      <details id="missedBox"><summary id="missedTitle"></summary><ul id="missed" class="small"></ul></details>
+    </div>
+  </section>
+
+  <section class="card" id="take">
+    <h2>Take it with you</h2>
+    <p><a id="fileLink" href="/files/furnace-report">Download the chosen file</a> ·
+       <a href="/rule-package.xml">Download the rule package</a> ·
+       <a href="/policy.ps1">Download the PowerShell for the third setting</a></p>
+    <p class="small">The rule package is the XML file that Microsoft Purview, the data protection service of Microsoft 365, takes for a custom “sensitive information type”: a main item, such as a number with its unit, and words that must stand within 300 characters of it. A label is the “Confidential” or “General” mark somebody put on a file.</p>
+    <p class="small"><b>What is not Microsoft’s:</b> a small evaluator of our own reads the package here. No Microsoft 365 tenant is connected, and Purview may give different results; compare with Test-DataClassification before use. The owner by site, the agreement by project, the published values and the repeating of column headers beside each value are our own steps. No AI model decides anything. This is not legal advice.</p>
+  </section>
+</main>
+<div class="tour" id="tour" hidden><div id="tourText"></div><button id="tourNext">Next</button><button id="tourClose">Close</button></div>
+<script>
+const $ = id => document.getElementById(id);
+const QUESTIONS = {"furnace-report":"May this test report go to the supplier?","plant-export":"May these sensor readings go to the partner?","trial-results":"May these trial results go to the lab?","public-slides":"May these “public” slides be sent?","kiln-notes":"May these kiln notes go to a colleague?","scanned-page":"May this delivery note go to the customer?","lunch-menu":"May this lunch menu go to the supplier?","web-assistant":"May this report go to a web assistant?"};
+let cases = [], settings = {}, shown = "label", ticket = 0, step = 0;
+
+function el(tag, text, cls) { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
+const chosen = () => cases.find(c => c.id === $("case").value);
+const setting = () => document.querySelector("input[name=setting]:checked").value;
+
+function route() {
+  const c = chosen();
+  $("question").textContent = QUESTIONS[c.id];
+  $("route").replaceChildren(...[["File", c.file], ["From", `${c.from}, ${c.role}, ${c.site}`], ["To", `${c.to} (${c.recipient})`]]
+    .map(([k, v]) => { const d = el("div"); d.append(el("b", k), document.createTextNode(v)); return d; }));
+  $("fileLink").href = "/files/" + c.id;
+}
+
+function clear() { ticket++; $("result").hidden = true; $("countBox").hidden = true; $("error").textContent = ""; $("check").disabled = false; $("check").textContent = "Check this file"; }
+
+function render(a) {
+  $("result").hidden = false;
+  $("line").textContent = a.line;
+  $("line").className = "answer " + a.verdict;
+  $("message").textContent = a.message;
+  const marked = a.blocks.filter(b => b.reason).length;
+  $("textNote").textContent = `Label on the file: ${a.label}. ${marked ? marked + " marked." : "Nothing marked."}`
+    + (a.unread.length ? ` Could not read: ${a.unread.join(", ")}.` : "")
+    + (a.plain_rule_misses ? ` In tables the column header can be far above the number, so each value is read with its header. Reading the table as plain running text would miss ${a.plain_rule_misses} of the marked lines.` : "");
+  $("blocks").replaceChildren(...a.blocks.map(b => {
+    const d = el("div", "", "block" + (b.reason ? " hit" : ""));
+    d.append(el("div", b.where, "where"), el("span", b.text, "words"));
+    if (b.reason) d.append(el("div", b.reason, "why"));
+    return d;
+  }));
+  const first = $("blocks").querySelector(".hit");
+  $("blocks").scrollTop = first ? Math.max(0, first.offsetTop - 60) : 0;
+  const who = [];
+  if (a.approver) who.push(el("p", `${a.approver.name}, ${a.approver.role}: owner for ${a.approver.process.toLowerCase()} at ${a.approver.site}.`));
+  else who.push(el("p", a.verdict === "go" ? "No yes is needed." : "Nobody can say yes to this address. Fix the address or the agreement first."));
+  if (a.open_account) who.push(el("p", a.open_account, "why"));
+  a.notes.forEach(n => who.push(el("p", n, "why")));
+  who.push(el("p", "Nobody confirms a file they send themselves.", "small"));
+  $("whoBody").replaceChildren(...who);
+
+  const c = a.count, now = c.now, before = c.before;
+  $("countBox").hidden = false;
+  $("count").textContent = `Of ${c.files} files: secrets that would have left: ${now.leaked}, before ${before.leaked}. Normal files stopped: ${now.stopped_normal}, before ${before.stopped_normal}.`;
+  $("countNote").textContent = `Counted just now on a second set of ${c.files} made-up files, ${c.secrets} of them holding a secret, written without sight of the rule. “Before” is: ${settings[c.previous]}. Sent to a person, counted apart: ${now.person}. Only content and label count here, not the receiver.`;
+  $("missedTitle").textContent = c.missed.length ? `What this setting still lets out (${c.missed.length})` : "This setting let no secret out in this set";
+  $("missed").replaceChildren(...c.missed.map(m => el("li", `${m.title}: ${m.why}`)));
+}
+
+async function check() {
+  const mine = ++ticket, now = setting();
+  $("check").disabled = true; $("check").textContent = "Checking…"; $("error").textContent = "";
+  try {
+    const reply = await fetch("/api/check", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({case: $("case").value, setting: now, previous: shown === now ? "label" : shown})});
+    if (!reply.ok) throw new Error();
+    const answer = await reply.json();
+    if (mine !== ticket) return;
+    render(answer); shown = now;
+    $("line").scrollIntoView({behavior: "smooth", block: "nearest"});
+  } catch (e) {
+    if (mine === ticket) $("error").textContent = "The check did not run. Press the button again.";
+  }
+  if (mine === ticket) { $("check").disabled = false; $("check").textContent = "Check this file"; }
+}
+
+const TOUR = [
+  ["pick", "Step 1 of 4: press “Check this file”. The answer appears below, with the passages marked."],
+  ["rule", "Step 2 of 4: choose “Only what somebody has labeled Confidential” and press “Check this file” again. Watch the two counts."],
+  ["pick", "Step 3 of 4: choose “Sensor readings for the coating partner”, pick the third setting and check. The first owner has left."],
+  ["take", "Step 4 of 4: the rule you just judged can be downloaded and tried in your own tenant."]];
+function tour(n) {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  step = n;
+  $("tour").hidden = n < 0;
+  if (n < 0) return;
+  const [id, text] = TOUR[n];
+  $("tourText").textContent = text;
+  $("tourNext").hidden = n === TOUR.length - 1;
+  $("tourClose").textContent = n === TOUR.length - 1 ? "Done" : "Close";
+  $(id).classList.add("lit");
+  $(id).scrollIntoView({behavior: "smooth", block: "start"});
+}
+
+function reset() {
+  $("case").value = cases[0].id;
+  document.querySelector("input[value=named]").checked = true;
+  shown = "label"; clear(); route(); tour(-1); window.scrollTo(0, 0);
+}
+
+async function start() {
+  $("check").disabled = true;
+  const data = await (await fetch("/api/start")).json();
+  cases = data.cases; settings = data.settings;
+  $("case").replaceChildren(...cases.map(c => { const o = el("option", c.short); o.value = c.id; return o; }));
+  $("settings").replaceChildren(...Object.entries(settings).map(([key, text]) => {
+    const l = el("label", "", "choice"), i = el("input");
+    i.type = "radio"; i.name = "setting"; i.value = key;
+    l.append(i, el("span", text)); return l;
+  }));
+  $("case").onchange = () => { clear(); route(); };
+  $("check").onclick = check;
+  $("reset").onclick = reset;
+  $("tourStart").onclick = () => tour(0);
+  $("tourNext").onclick = () => tour(step + 1);
+  $("tourClose").onclick = () => tour(-1);
+  reset();
+  $("check").disabled = false;
+}
+start().catch(() => { $("error").textContent = "The page could not load its files. Reload it."; });
+</script>
+</body>
+</html>

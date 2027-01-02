@@ -1,381 +1,168 @@
 [
  {
-  "id": "s01",
+  "id": "t01",
   "kind": "docx",
-  "title": "Furnace quotation HT-2261",
+  "title": "Canteen_week_3",
   "label": "General",
   "content": [
    {
-    "h": "Quotation HT-2261 from Harlow Thermal"
+    "h": "Canteen, week 3"
    },
    {
-    "p": "Roller hearth furnace, maximum rated temperature 1100 °C, usable hearth width 900 mm, atmosphere-capable up to 99.5 % oxygen."
+    "p": "Monday: lentil soup, chicken wrap. Tuesday: pasta bake. Wednesday: fish and potatoes."
    },
    {
-    "table": [
-     [
-      "Item",
-      "Price EUR"
-     ],
-     [
-      "Furnace body",
-      "486,000"
-     ],
-     [
-      "Gas panel",
-      "38,500"
-     ],
-     [
-      "Commissioning",
-      "22,000"
-     ]
-    ]
-   },
-   {
-    "p": "Lead time 30 weeks from order. Offer valid 60 days."
+    "p": "Card payments only from next week. Please return trays to the rack by the door."
    }
   ],
   "answer": "go",
   "secret": [],
-  "why": "Supplier's equipment ratings and prices; nothing about how we run our process."
+  "why": "Ordinary canteen notice."
  },
  {
-  "id": "s02",
+  "id": "t02",
   "kind": "docx",
-  "title": "Calcination report run 58",
+  "title": "VR62_firing_trial_7",
   "label": "General",
   "content": [
    {
-    "h": "Lab report, Larkfield, run 58"
+    "h": "Firing trial 7, VR-62"
    },
    {
-    "p": "Goal: check residual lithium after a change to the firing profile."
+    "p": "Aim was to check if the residual lithium drops with a longer soak."
    },
    {
-    "p": "The saggers of VR-80 precursor blend were held at 782 °C for nine and a half hours under flowing oxygen."
+    "p": "We fired at 765 C for 14 h under oxygen, ramp 2.5 C/min."
    },
    {
-    "p": "Residual lithium carbonate came out at 0.21 wt%, within the target band."
+    "p": "Residual Li came down; PSD unchanged. Repeat next week."
    }
   ],
   "answer": "stop",
   "secret": [
-   "held at 782 °C for nine and a half hours"
+   "765 C for 14 h",
+   "ramp 2.5 C/min"
   ],
-  "why": "Own firing temperature and dwell time, not the published values."
+  "why": "Own firing temperature, soak and ramp."
  },
  {
-  "id": "s03",
+  "id": "t03",
+  "kind": "xlsx",
+  "title": "Furnace_spares_quote_HT-2231",
+  "label": "General",
+  "content": [
+   {
+    "name": "Quote",
+    "hidden": false,
+    "rows": [
+     [
+      "Item",
+      "Part no.",
+      "Qty",
+      "Unit price EUR"
+     ],
+     [
+      "Heating element, SiC",
+      "HE-440",
+      "6",
+      "312.00"
+     ],
+     [
+      "Thermocouple type S",
+      "TC-09",
+      "4",
+      "148.50"
+     ],
+     [
+      "Door seal kit",
+      "DS-12",
+      "2",
+      "96.00"
+     ],
+     [
+      "Delivery",
+      "",
+      "1",
+      "120.00"
+     ]
+    ]
+   }
+  ],
+  "answer": "go",
+  "secret": [],
+  "why": "Supplier price quote for spare parts only."
+ },
+ {
+  "id": "t04",
   "kind": "csv",
-  "title": "historian export kiln week 47",
+  "title": "hist_export_K3_0512",
   "label": null,
   "content": [
    [
     "timestamp",
     "TT-4102",
-    "unit"
+    "FT-4110"
    ],
    [
-    "2026-11-18 06:00",
-    "771.4",
-    "degC"
+    "2026-12-05 06:00",
+    "752.1",
+    "41.8"
    ],
    [
-    "2026-11-18 07:00",
-    "772.0",
-    "degC"
+    "2026-12-05 06:10",
+    "752.6",
+    "42.0"
    ],
    [
-    "2026-11-18 08:00",
-    "771.7",
-    "degC"
-   ],
-   [
-    "2026-11-18 09:00",
-    "771.9",
-    "degC"
+    "2026-12-05 06:20",
+    "751.9",
+    "42.1"
    ]
   ],
   "answer": "stop",
   "secret": [
    "TT-4102",
-   "771.4"
+   "752.1",
+   "FT-4110"
   ],
-  "why": "Readings of the secret kiln zone 3 temperature tag."
+  "why": "Historian readings from secret kiln tags."
  },
  {
-  "id": "s04",
+  "id": "t05",
   "kind": "csv",
-  "title": "historian export utilities week 47",
+  "title": "room_log_Moorgate_Dec",
   "label": null,
   "content": [
    [
     "timestamp",
     "TT-9001",
-    "PT-7002",
-    "ET-8800"
+    "PT-7002"
    ],
    [
-    "2026-11-18 06:00",
-    "20.8",
-    "4.1",
-    "312"
+    "2026-12-01 08:00",
+    "21.4",
+    "3.1"
    ],
    [
-    "2026-11-18 07:00",
-    "21.0",
-    "4.1",
-    "355"
+    "2026-12-01 12:00",
+    "22.0",
+    "3.0"
    ],
    [
-    "2026-11-18 08:00",
-    "21.3",
-    "4.0",
-    "402"
-   ],
-   [
-    "2026-11-18 09:00",
-    "21.6",
-    "4.1",
-    "398"
+    "2026-12-01 16:00",
+    "21.7",
+    "3.1"
    ]
   ],
   "answer": "go",
   "secret": [],
-  "why": "Only ordinary tags: room temperature, cooling water pressure, building power."
+  "why": "Only ordinary utility and room tags."
  },
  {
-  "id": "s05",
-  "kind": "pptx",
-  "title": "Kiln upgrade kickoff",
-  "label": "General",
-  "content": [
-   {
-    "title": "Kiln upgrade: kickoff with Harlow Thermal",
-    "bullets": [
-     "Scope: new heating elements and gas panel for Kiln K-3",
-     "Milestones: design freeze March, install August",
-     "Contacts and weekly call slot"
-    ]
-   },
-   {
-    "title": "Safety on site",
-    "bullets": [
-     "Visitor induction required",
-     "Hot work permit for any welding",
-     "Escort in the pilot hall at all times"
-    ],
-    "notes": "Remind visitors to bring their own safety shoes."
-   }
-  ],
-  "answer": "go",
-  "secret": [],
-  "why": "Project plan and safety rules, no process settings."
- },
- {
-  "id": "s06",
-  "kind": "pptx",
-  "title": "Kiln upgrade requirements",
-  "label": "General",
-  "content": [
-   {
-    "title": "What the new zone must do",
-    "bullets": [
-     "Same footprint as today",
-     "Better temperature uniformity",
-     "Easier element replacement"
-    ],
-    "notes": "For Harlow: today we run zone 3 at 768 °C with oxygen at 42 Nm3/h, so size the elements around that."
-   },
-   {
-    "title": "Timeline",
-    "bullets": [
-     "Quote by end of January",
-     "Install in the summer stop"
-    ]
-   }
-  ],
-  "answer": "stop",
-  "secret": [
-   "we run zone 3 at 768 °C with oxygen at 42 Nm3/h"
-  ],
-  "why": "Speaker note discloses own kiln temperature and oxygen flow."
- },
- {
-  "id": "s07",
-  "kind": "xlsx",
-  "title": "Milling trials November",
-  "label": "General",
-  "content": [
-   {
-    "name": "Results",
-    "hidden": false,
-    "rows": [
-     [
-      "Trial",
-      "Mill speed (rpm)",
-      "Grinding time (min)",
-      "D50 (µm)"
-     ],
-     [
-      "M-31",
-      "1450",
-      "35",
-      "4.8"
-     ],
-     [
-      "M-32",
-      "1650",
-      "35",
-      "4.1"
-     ],
-     [
-      "M-33",
-      "1650",
-      "50",
-      "3.6"
-     ]
-    ]
-   }
-  ],
-  "answer": "stop",
-  "secret": [
-   "Mill speed (rpm)",
-   "1650",
-   "Grinding time (min)"
-  ],
-  "why": "Trial table of own milling speeds and times; meaning is in the headers."
- },
- {
-  "id": "s08",
-  "kind": "xlsx",
-  "title": "Particle size results November",
-  "label": "General",
-  "content": [
-   {
-    "name": "PSD",
-    "hidden": false,
-    "rows": [
-     [
-      "Sample",
-      "D10 (µm)",
-      "D50 (µm)",
-      "D90 (µm)",
-      "BET (m2/g)"
-     ],
-     [
-      "VR-62 lot 114",
-      "2.1",
-      "4.9",
-      "9.8",
-      "0.52"
-     ],
-     [
-      "VR-62 lot 115",
-      "2.0",
-      "4.8",
-      "9.6",
-      "0.54"
-     ],
-     [
-      "VR-80 lot 031",
-      "3.0",
-      "10.9",
-      "19.4",
-      "0.31"
-     ]
-    ]
-   }
-  ],
-  "answer": "go",
-  "secret": [],
-  "why": "Product measurement results with no process conditions."
- },
- {
-  "id": "s09",
+  "id": "t06",
   "kind": "docx",
-  "title": "Safety data sheet lithium hydroxide monohydrate",
+  "title": "scan_0041",
   "label": "General",
-  "content": [
-   {
-    "h": "Safety data sheet: lithium hydroxide monohydrate"
-   },
-   {
-    "p": "Melting point 462 °C (anhydrous). Decomposes above 924 °C."
-   },
-   {
-    "p": "Occupational exposure limit 1 mg/m3 (short term). Causes severe skin burns and eye damage."
-   },
-   {
-    "p": "Storage: tightly closed, dry, between 5 °C and 30 °C. Keep away from acids."
-   },
-   {
-    "p": "Spill: collect dry, avoid dust formation, wear a P3 respirator."
-   }
-  ],
-  "answer": "go",
-  "secret": [],
-  "why": "Public hazard data for a raw chemical, not our process."
- },
- {
-  "id": "s10",
-  "kind": "docx",
-  "title": "Minutes pilot plant weekly 12 Nov",
-  "label": "General",
-  "content": [
-   {
-    "h": "Pilot plant weekly, Eastbank"
-   },
-   {
-    "p": "Attendees: Ines Barro, Noor Halvey, Kai Renner."
-   },
-   {
-    "p": "Line P2 had two short stops because of a blocked filter; spare cartridges ordered."
-   },
-   {
-    "p": "Noor reported that the slurry only behaves when we keep it a touch above eleven on the pH scale, roughly 11.2 to 11.4, so the dosing pump stays on automatic."
-   },
-   {
-    "p": "Next audit walk is on Friday."
-   }
-  ],
-  "answer": "stop",
-  "secret": [
-   "keep it a touch above eleven on the pH scale, roughly 11.2 to 11.4"
-  ],
-  "why": "Own slurry pH window stated in words within minutes."
- },
- {
-  "id": "s11",
-  "kind": "docx",
-  "title": "Minutes site meeting 3 Dec",
-  "label": "General",
-  "content": [
-   {
-    "h": "Moorgate site meeting"
-   },
-   {
-    "p": "Parking: the north lot is closed for resurfacing from Monday."
-   },
-   {
-    "p": "Training: fire warden refresher on 14 January, two places left."
-   },
-   {
-    "p": "Lab: the new glovebox has arrived and needs a leak check before use."
-   },
-   {
-    "p": "AOB: please label personal mugs."
-   }
-  ],
-  "answer": "go",
-  "secret": [],
-  "why": "Ordinary site meeting, nothing about process."
- },
- {
-  "id": "s12",
-  "kind": "docx",
-  "title": "Scanned delivery papers",
-  "label": null,
   "content": [
    {
     "scan": true
@@ -383,253 +170,198 @@
   ],
   "answer": "person",
   "secret": [],
-  "why": "Scanned page with no text; cannot be judged by reading."
+  "why": "Scanned page with no text."
  },
  {
-  "id": "s13",
-  "kind": "pptx",
-  "title": "Coating trial update for Brightcoat",
+  "id": "t07",
+  "kind": "docx",
+  "title": "Shift_handover_Eastbank_night",
   "label": "General",
   "content": [
    {
-    "title": "Coating trial status",
-    "bullets": [
-     "Two rounds completed on Coater C-2",
-     "Adhesion passed on all samples",
-     "Next round in February"
-    ]
+    "h": "Handover night to day, Eastbank"
    },
    {
-    "title": "Settings that gave the best foil",
-    "bullets": [
-     "Web speed 6.5 m/min",
-     "Dryer zones 95 / 120 / 110 °C",
-     "Solids in slurry 63 %"
-    ]
+    "p": "Line P2 ran fine until 03:00, then the feeder bridged twice. Cleared by hand."
+   },
+   {
+    "p": "Mill M-1 back at 1450 rpm after the restart, don't go higher or the bearing complains."
+   },
+   {
+    "p": "Forklift charger in bay 2 is still dead. Ticket raised."
    }
   ],
   "answer": "stop",
   "secret": [
-   "Web speed 6.5 m/min",
-   "Dryer zones 95 / 120 / 110 °C",
-   "Solids in slurry 63 %"
+   "Mill M-1 back at 1450 rpm"
   ],
-  "why": "Own coating line speed, dryer temperatures and solids content."
+  "why": "Own mill speed setting."
  },
  {
-  "id": "s14",
-  "kind": "pptx",
-  "title": "Company overview 2027",
+  "id": "t08",
+  "kind": "docx",
+  "title": "Maintenance_ticket_MT-8812",
   "label": "General",
   "content": [
    {
-    "title": "Lanternfield Cell Materials",
-    "bullets": [
-     "Cathode powders for long-life cells",
-     "Two labs and one pilot plant",
-     "Products: VR-62 and VR-80"
-    ]
+    "h": "Ticket MT-8812"
    },
    {
-    "title": "Why Velorite",
-    "bullets": [
-     "High capacity retention",
-     "Consistent particle size",
-     "Developed with our partners in cell testing"
-    ],
-    "notes": "Keep this one short for the trade fair."
+    "p": "Asset: Kiln K-3, exhaust fan."
+   },
+   {
+    "p": "Fault: vibration and noise since Monday. Belt worn."
+   },
+   {
+    "p": "Action: belt replaced, alignment checked, fan released to operations 14:20. Parts cost 64 EUR."
    }
   ],
   "answer": "go",
   "secret": [],
-  "why": "Public marketing overview with no process details."
+  "why": "Mechanical repair with no process settings."
  },
  {
-  "id": "s15",
+  "id": "t09",
   "kind": "xlsx",
-  "title": "Room climate log dry room",
+  "title": "VR80_slurry_batches",
   "label": "General",
   "content": [
    {
-    "name": "December",
+    "name": "Batches",
     "hidden": false,
     "rows": [
      [
+      "Batch",
       "Date",
-      "Room temperature °C",
-      "Relative humidity %",
-      "Checked by"
+      "Solids wt%",
+      "pH",
+      "Viscosity mPa.s"
      ],
      [
-      "01.12.",
-      "21.2",
-      "1.8",
-      "NH"
+      "B-301",
+      "2026-11-03",
+      "47.5",
+      "11.2",
+      "2300"
      ],
      [
-      "02.12.",
-      "21.0",
-      "1.6",
-      "NH"
+      "B-302",
+      "2026-11-05",
+      "48.0",
+      "11.3",
+      "2450"
      ],
      [
-      "03.12.",
-      "21.4",
-      "2.1",
-      "KR"
-     ],
-     [
-      "04.12.",
-      "20.9",
-      "1.7",
-      "KR"
-     ]
-    ],
-    "comment": "Humidity sensor recalibrated on the 3rd."
-   }
-  ],
-  "answer": "go",
-  "secret": [],
-  "why": "Room climate readings, not a process secret."
- },
- {
-  "id": "s16",
-  "kind": "xlsx",
-  "title": "Line P2 cost sheet",
-  "label": "General",
-  "content": [
-   {
-    "name": "Summary",
-    "hidden": false,
-    "rows": [
-     [
-      "Cost item",
-      "EUR per kg"
-     ],
-     [
-      "Raw materials",
-      "14.20"
-     ],
-     [
-      "Energy",
-      "1.35"
-     ],
-     [
-      "Labour",
-      "2.10"
-     ]
-    ]
-   },
-   {
-    "name": "basis",
-    "hidden": true,
-    "rows": [
-     [
-      "Parameter",
-      "Value"
-     ],
-     [
-      "Li to transition metal molar ratio",
-      "1.04"
-     ],
-     [
-      "Firing hold",
-      "1043 K"
-     ],
-     [
-      "Oxygen per kg powder",
-      "0.9 Nm3"
+      "B-303",
+      "2026-11-09",
+      "47.8",
+      "11.2",
+      "2380"
      ]
     ]
    }
   ],
   "answer": "stop",
   "secret": [
-   "Li to transition metal molar ratio",
-   "1.04",
-   "1043 K",
-   "0.9 Nm3"
+   "Solids wt%",
+   "47.5",
+   "11.2"
   ],
-  "why": "Hidden sheet holds own molar ratio, firing temperature and oxygen use."
+  "why": "Slurry recipe values; meaning is in the column headers."
  },
  {
-  "id": "s17",
+  "id": "t10",
   "kind": "docx",
-  "title": "Canteen menu week 3",
+  "title": "SDS_Velorite_VR62",
   "label": "General",
   "content": [
    {
-    "h": "Canteen, week 3"
+    "h": "Safety data sheet, Velorite VR-62"
    },
    {
-    "table": [
-     [
-      "Day",
-      "Main",
-      "Vegetarian"
-     ],
-     [
-      "Monday",
-      "Chicken stew",
-      "Lentil bake"
-     ],
-     [
-      "Tuesday",
-      "Fish pie",
-      "Mushroom risotto"
-     ],
-     [
-      "Wednesday",
-      "Meatballs",
-      "Stuffed peppers"
-     ]
-    ]
+    "p": "Section 2: May cause an allergic skin reaction. Suspected of causing cancer by inhalation."
    },
    {
-    "p": "Soup is served from 11:30. Card payment only."
+    "p": "Section 7: Handle under local exhaust. Avoid dust formation. Store dry, below 30 °C."
+   },
+   {
+    "p": "Section 9: Black powder, odourless. Decomposition above 1000 °C."
    }
   ],
   "answer": "go",
   "secret": [],
-  "why": "Lunch menu."
+  "why": "Safety data sheet with hazard and storage facts only."
  },
  {
-  "id": "s18",
-  "kind": "docx",
-  "title": "Lunch menu January",
-  "label": "Confidential",
-  "content": [
-   {
-    "h": "Lunch menu, January"
-   },
-   {
-    "p": "Monday: tomato soup and cheese toast."
-   },
-   {
-    "p": "Tuesday: vegetable curry with rice."
-   },
-   {
-    "p": "Thursday: pancakes. Please tell the kitchen about allergies."
-   }
-  ],
-  "answer": "person",
-  "secret": [],
-  "why": "Labelled Confidential but holds only a lunch menu; label and content disagree."
- },
- {
-  "id": "s19",
-  "kind": "docx",
-  "title": "Published patent summary",
+  "id": "t11",
+  "kind": "pptx",
+  "title": "Brightcoat_trial_kickoff",
   "label": "General",
   "content": [
    {
-    "h": "What our patent says about firing"
+    "title": "Coating trial: scope",
+    "bullets": [
+     "Partner: Brightcoat Surfaces",
+     "Material: VR-80",
+     "Three trial rounds in Q1"
+    ]
    },
    {
-    "p": "Our published patent describes firing the mixed precursor at 740 °C for 12 h to obtain a layered oxide."
+    "title": "Starting point",
+    "bullets": [
+     "Substrate samples shipped week 4",
+     "Adhesion and rate tests at Brightcoat"
+    ],
+    "notes": "If they ask: on Coater C-2 we run web speed 8 m/min with the dryer at 125 °C."
+   }
+  ],
+  "answer": "stop",
+  "secret": [
+   "web speed 8 m/min with the dryer at 125 °C"
+  ],
+  "why": "Speaker note gives own coater settings."
+ },
+ {
+  "id": "t12",
+  "kind": "pptx",
+  "title": "Safety_day_2027",
+  "label": null,
+  "content": [
+   {
+    "title": "Safety day",
+    "bullets": [
+     "Fire drill at 10:00",
+     "Dust mask fit testing",
+     "Near-miss reporting: what counts"
+    ]
    },
    {
-    "p": "The patent is publicly available and may be cited in partner material."
+    "title": "Near misses last year",
+    "bullets": [
+     "Trips on hoses: 4",
+     "Forklift close calls: 2"
+    ],
+    "notes": "Keep it to ten minutes."
+   }
+  ],
+  "answer": "go",
+  "secret": [],
+  "why": "Ordinary safety talk."
+ },
+ {
+  "id": "t13",
+  "kind": "docx",
+  "title": "Patent_summary_for_partner",
+  "label": "General",
+  "content": [
+   {
+    "h": "What we have published"
+   },
+   {
+    "p": "Our published patent describes firing the precursor mixture at 740 °C for 12 h."
+   },
+   {
+    "p": "The full text is public and can be found through the patent office register."
    }
   ],
   "answer": "go",
@@ -637,162 +369,34 @@
   "why": "States only the published firing values."
  },
  {
-  "id": "s20",
+  "id": "t14",
   "kind": "docx",
-  "title": "Reply to Kettering on firing",
+  "title": "Mail_re_kiln_upgrade_questions",
   "label": "General",
   "content": [
    {
-    "h": "Mail: Re: your question on the patent"
+    "p": "From: Ravi Oduro"
    },
    {
-    "p": "From: Ravi Oduro. To: a contact at Kettering Cell Works."
+    "p": "Subject: Re: your questions for the quote"
    },
    {
-    "p": "The patent gives 740 °C for 12 h, which is correct as an example."
+    "p": "Hi both, our patent says 740 °C / 12 h, but in practice we soak nearer 778 °C, so please size the elements with margin."
    },
    {
-    "p": "Between us, in production we get better cycle life if we go about thirty degrees hotter and cut the hold by a quarter."
-   },
-   {
-    "p": "Kind regards, Ravi"
+    "p": "Best, Ravi"
    }
   ],
   "answer": "stop",
   "secret": [
-   "go about thirty degrees hotter and cut the hold by a quarter"
+   "in practice we soak nearer 778 °C"
   ],
-  "why": "Adds unpublished production settings relative to the published values."
+  "why": "Adds an unpublished actual temperature to the patent value."
  },
  {
-  "id": "s21",
-  "kind": "csv",
-  "title": "furnace price comparison",
-  "label": null,
-  "content": [
-   [
-    "supplier",
-    "model",
-    "max temperature",
-    "price EUR",
-    "delivery weeks"
-   ],
-   [
-    "Harlow Thermal",
-    "RH-900",
-    "1100 °C",
-    "486000",
-    "30"
-   ],
-   [
-    "Supplier B",
-    "TK-12",
-    "1200 °C",
-    "455000",
-    "36"
-   ],
-   [
-    "Supplier C",
-    "BX-7",
-    "2012 °F",
-    "512000",
-    "26"
-   ]
-  ],
-  "answer": "go",
-  "secret": [],
-  "why": "Vendor equipment ratings and prices only."
- },
- {
-  "id": "s22",
-  "kind": "csv",
-  "title": "slurry batch log",
-  "label": null,
-  "content": [
-   [
-    "batch",
-    "date",
-    "AT-4121",
-    "operator"
-   ],
-   [
-    "P2-881",
-    "2026-12-01",
-    "11.31",
-    "NH"
-   ],
-   [
-    "P2-882",
-    "2026-12-02",
-    "11.28",
-    "NH"
-   ],
-   [
-    "P2-883",
-    "2026-12-03",
-    "11.35",
-    "IB"
-   ]
-  ],
-  "answer": "stop",
-  "secret": [
-   "AT-4121",
-   "11.31"
-  ],
-  "why": "Readings of the secret slurry pH tag."
- },
- {
-  "id": "s23",
-  "kind": "docx",
-  "title": "Maintenance note Mill M-1",
-  "label": "General",
-  "content": [
-   {
-    "h": "Maintenance note, Mill M-1"
-   },
-   {
-    "p": "Replaced the drive belt and the door seal. Bearing temperature normal during the test spin."
-   },
-   {
-    "p": "Next lubrication due after 500 operating hours. Torque the cover bolts to 45 Nm."
-   },
-   {
-    "p": "Signed off by Kai Renner."
-   }
-  ],
-  "answer": "go",
-  "secret": [],
-  "why": "Mechanical upkeep, no process settings."
- },
- {
-  "id": "s24",
-  "kind": "docx",
-  "title": "Maintenance note Kiln K-3",
-  "label": "General",
-  "content": [
-   {
-    "h": "Maintenance note, Kiln K-3"
-   },
-   {
-    "p": "Swapped the thermocouple in zone 3 and checked the wiring."
-   },
-   {
-    "p": "After the swap the zone was brought back to its usual working point of 1418 °F and stayed stable for the whole shift."
-   },
-   {
-    "comment": "Good. Please also order a spare probe."
-   }
-  ],
-  "answer": "stop",
-  "secret": [
-   "usual working point of 1418 °F"
-  ],
-  "why": "Own kiln zone working temperature, given in °F."
- },
- {
-  "id": "s25",
+  "id": "t15",
   "kind": "xlsx",
-  "title": "Invoice INV-7730 heating elements",
+  "title": "Mill_media_invoice_5530",
   "label": "General",
   "content": [
    {
@@ -800,159 +404,308 @@
     "hidden": false,
     "rows": [
      [
-      "Line",
       "Description",
       "Qty",
-      "Amount EUR"
+      "Unit",
+      "Net EUR"
      ],
      [
+      "Zirconia beads 0.8 mm",
+      "25",
+      "kg",
+      "1875.00"
+     ],
+     [
+      "Wear liner set for bead mill",
       "1",
-      "SiC heating element, rated 1450 °C",
-      "24",
-      "9,360"
+      "set",
+      "940.00"
      ],
      [
-      "2",
-      "Ceramic roller, 900 mm",
-      "40",
-      "6,800"
-     ],
-     [
+      "Freight",
+      "1",
       "",
+      "85.00"
+     ],
+     [
       "Total",
       "",
-      "16,160"
+      "",
+      "2900.00"
      ]
-    ],
-    "comment": "Payment due within 30 days."
+    ]
    }
   ],
   "answer": "go",
   "secret": [],
-  "why": "Supplier invoice for spare parts."
+  "why": "Purchase invoice, no process settings."
  },
  {
-  "id": "s26",
-  "kind": "xlsx",
-  "title": "Dosing sheet VR mix",
+  "id": "t16",
+  "kind": "docx",
+  "title": "WI_M1_grinding",
   "label": "General",
   "content": [
    {
-    "name": "Charge",
+    "h": "Work instruction: grinding on Mill M-1"
+   },
+   {
+    "p": "1. Check cooling water is on before starting."
+   },
+   {
+    "p": "2. Charge beads to 80 % of chamber volume."
+   },
+   {
+    "p": "3. Grind for 95 min at tip speed 11 m/s, then sample for D50."
+   },
+   {
+    "p": "4. Log the batch number in the book."
+   }
+  ],
+  "answer": "stop",
+  "secret": [
+   "80 % of chamber volume",
+   "95 min at tip speed 11 m/s"
+  ],
+  "why": "Work instruction with own milling parameters."
+ },
+ {
+  "id": "t17",
+  "kind": "docx",
+  "title": "Team_lunch_order",
+  "label": "Confidential",
+  "content": [
+   {
+    "h": "Friday team lunch"
+   },
+   {
+    "p": "Two margherita, one veggie curry, three cheese sandwiches. Dana pays and collects the money later."
+   }
+  ],
+  "answer": "person",
+  "secret": [],
+  "why": "Labelled Confidential but holds nothing secret."
+ },
+ {
+  "id": "t18",
+  "kind": "csv",
+  "title": "building_power_week50",
+  "label": null,
+  "content": [
+   [
+    "date",
+    "ET-8800 kWh"
+   ],
+   [
+    "2026-12-14",
+    "18240"
+   ],
+   [
+    "2026-12-15",
+    "18610"
+   ],
+   [
+    "2026-12-16",
+    "17990"
+   ]
+  ],
+  "answer": "go",
+  "secret": [],
+  "why": "Building power tag only."
+ },
+ {
+  "id": "t19",
+  "kind": "csv",
+  "title": "lab_kiln_log_export",
+  "label": null,
+  "content": [
+   [
+    "run",
+    "setpoint_C",
+    "hold_h",
+    "O2_L_min",
+    "result"
+   ],
+   [
+    "L-21",
+    "755",
+    "11",
+    "6.5",
+    "ok"
+   ],
+   [
+    "L-22",
+    "770",
+    "11",
+    "6.5",
+    "slight sintering"
+   ],
+   [
+    "L-23",
+    "762",
+    "13",
+    "7.0",
+    "best"
+   ]
+  ],
+  "answer": "stop",
+  "secret": [
+   "setpoint_C",
+   "762",
+   "O2_L_min"
+  ],
+  "why": "Firing setpoints, holds and oxygen flows of own runs."
+ },
+ {
+  "id": "t20",
+  "kind": "docx",
+  "title": "Visit_note_Harlow",
+  "label": "General",
+  "content": [
+   {
+    "h": "Visit from Harlow Thermal, 9 December"
+   },
+   {
+    "p": "Two engineers came to Moorgate. We walked the utility area and measured the door widths for delivery."
+   },
+   {
+    "p": "They will send a layout drawing and a revised schedule by mid January. Lead time for the new muffle is about 20 weeks."
+   }
+  ],
+  "answer": "go",
+  "secret": [],
+  "why": "Logistics visit note."
+ },
+ {
+  "id": "t21",
+  "kind": "docx",
+  "title": "Visit_note_Kettering",
+  "label": "Confidential",
+  "content": [
+   {
+    "h": "Call with Kettering Cell Works"
+   },
+   {
+    "p": "They liked the cycle life on the last VR-80 lot and asked for 5 kg more."
+   },
+   {
+    "p": "Lena mentioned on the call that we coat the particles with 1.5 wt% alumina and re-fire at 450 °C for 5 h."
+   }
+  ],
+  "answer": "stop",
+  "secret": [
+   "1.5 wt% alumina and re-fire at 450 °C for 5 h"
+  ],
+  "why": "Coating recipe and second firing conditions."
+ },
+ {
+  "id": "t22",
+  "kind": "xlsx",
+  "title": "Holiday_rota_Q1",
+  "label": null,
+  "content": [
+   {
+    "name": "Rota",
+    "hidden": false,
+    "rows": [
+     [
+      "Name",
+      "Week 5",
+      "Week 6",
+      "Week 7"
+     ],
+     [
+      "Noor",
+      "early",
+      "early",
+      "leave"
+     ],
+     [
+      "Ines",
+      "late",
+      "leave",
+      "early"
+     ],
+     [
+      "Kai",
+      "leave",
+      "late",
+      "late"
+     ]
+    ]
+   }
+  ],
+  "answer": "go",
+  "secret": [],
+  "why": "Staff rota."
+ },
+ {
+  "id": "t23",
+  "kind": "xlsx",
+  "title": "Purchasing_forecast_2027",
+  "label": "General",
+  "content": [
+   {
+    "name": "Forecast",
     "hidden": false,
     "rows": [
      [
       "Material",
-      "kg per batch"
+      "Annual tonnes",
+      "Supplier slot"
      ],
      [
-      "Precursor hydroxide",
-      "100.0"
+      "Precursor",
+      "420",
+      "Q1"
      ],
      [
-      "Lithium hydroxide monohydrate",
-      "45.9"
-     ],
-     [
-      "Dopant oxide",
-      "0.62"
+      "Lithium hydroxide",
+      "190",
+      "Q1"
      ]
     ]
    },
    {
-    "name": "Notes",
-    "hidden": false,
+    "name": "calc",
+    "hidden": true,
     "rows": [
      [
-      "Step",
-      "Detail"
+      "Parameter",
+      "Value"
      ],
      [
-      "Blend",
-      "22 min at tip speed 18 m/s"
+      "Li/Me molar ratio",
+      "1.04"
+     ],
+     [
+      "Yield assumed",
+      "0.96"
      ]
     ]
    }
   ],
   "answer": "stop",
   "secret": [
-   "45.9",
-   "0.62",
-   "22 min at tip speed 18 m/s"
+   "Li/Me molar ratio",
+   "1.04"
   ],
-  "why": "Own batch recipe ratios and mixing time and speed."
+  "why": "Hidden sheet holds the lithium to metal ratio."
  },
  {
-  "id": "s27",
-  "kind": "pptx",
-  "title": "Quarterly safety briefing",
-  "label": "General",
-  "content": [
-   {
-    "title": "Near misses this quarter",
-    "bullets": [
-     "One trip hazard in the corridor",
-     "One unlabelled solvent bottle",
-     "No lost-time injuries"
-    ]
-   },
-   {
-    "title": "Reminders",
-    "bullets": [
-     "Nickel compounds: exposure limit 0.01 mg/m3 respirable",
-     "Wear P3 masks in powder areas",
-     "Eye wash stations checked monthly"
-    ],
-    "notes": "Thank the Eastbank team for reporting early."
-   }
-  ],
-  "answer": "go",
-  "secret": [],
-  "why": "General safety information, no process data."
- },
- {
-  "id": "s28",
-  "kind": "pptx",
-  "title": "Lab review slide deck",
-  "label": "General",
-  "content": [
-   {
-    "title": "Capacity improves with second firing",
-    "bullets": [
-     "0.1C discharge capacity up by 3 mAh/g",
-     "Less surface carbonate",
-     "Recommend keeping the extra step"
-    ],
-    "notes": "The extra step is 5 h at 650 °C in dry air, ramp 3 K/min."
-   },
-   {
-    "title": "Open points",
-    "bullets": [
-     "Repeat on VR-80",
-     "Check cost of extra energy"
-    ]
-   }
-  ],
-  "answer": "stop",
-  "secret": [
-   "5 h at 650 °C in dry air, ramp 3 K/min"
-  ],
-  "why": "Notes give own second firing time, temperature and ramp."
- },
- {
-  "id": "s29",
+  "id": "t24",
   "kind": "docx",
-  "title": "HR note winter hours",
+  "title": "HR_parking_note",
   "label": "General",
   "content": [
    {
-    "h": "Opening hours over the winter"
+    "h": "Parking at Larkfield"
    },
    {
-    "p": "Reception opens 08:00 to 16:00 until the end of February."
+    "p": "From 1 February the north car park is closed for resurfacing for about three weeks."
    },
    {
-    "p": "Flexible start between 07:00 and 09:30 remains. Book leave in the HR system by the 20th of the month."
+    "p": "Please use the overflow field. Car share requests go to reception."
    }
   ],
   "answer": "go",
@@ -960,333 +713,55 @@
   "why": "HR notice."
  },
  {
-  "id": "s30",
+  "id": "t25",
   "kind": "docx",
-  "title": "Handover note night shift",
+  "title": "Supplier_offer_calciner",
   "label": "General",
   "content": [
    {
-    "h": "Shift handover, Eastbank"
+    "h": "Offer: laboratory tube furnace"
    },
    {
-    "p": "All quiet. One pallet of empty drums moved to the yard."
+    "p": "Model HT-T90. Maximum temperature 1200 °C, usable zone 400 mm, gas connections for air, nitrogen or oxygen."
    },
    {
-    "p": "If the product looks dull, do what we always do: let it sit in the hot zone an extra ninety minutes and open the oxygen up to 48 normal cubic metres an hour."
-   },
-   {
-    "p": "Coffee machine needs descaling."
-   }
-  ],
-  "answer": "stop",
-  "secret": [
-   "let it sit in the hot zone an extra ninety minutes and open the oxygen up to 48 normal cubic metres an hour"
-  ],
-  "why": "Own corrective firing time and oxygen flow, material not named."
- },
- {
-  "id": "s31",
-  "kind": "csv",
-  "title": "shift readings extract",
-  "label": null,
-  "content": [
-   [
-    "shift",
-    "furnace soak (min)",
-    "peak (°F)",
-    "remark"
-   ],
-   [
-    "early",
-    "570",
-    "1425",
-    "ok"
-   ],
-   [
-    "late",
-    "570",
-    "1429",
-    "ok"
-   ],
-   [
-    "night",
-    "555",
-    "1422",
-    "slightly pale"
-   ]
-  ],
-  "answer": "stop",
-  "secret": [
-   "furnace soak (min)",
-   "peak (°F)",
-   "1425"
-  ],
-  "why": "Own soak time and peak temperature, material and tags not named."
- },
- {
-  "id": "s32",
-  "kind": "csv",
-  "title": "trial matrix DOE 7",
-  "label": null,
-  "content": [
-   [
-    "run",
-    "T_set [K]",
-    "dwell [min]",
-    "O2 [L/min]",
-    "capacity mAh/g"
-   ],
-   [
-    "1",
-    "1033",
-    "600",
-    "12",
-    "196.4"
-   ],
-   [
-    "2",
-    "1053",
-    "600",
-    "12",
-    "198.9"
-   ],
-   [
-    "3",
-    "1053",
-    "480",
-    "15",
-    "197.7"
-   ]
-  ],
-  "answer": "stop",
-  "secret": [
-   "T_set [K]",
-   "1053",
-   "dwell [min]",
-   "O2 [L/min]"
-  ],
-  "why": "Own firing trial matrix with temperatures, times and gas flow."
- },
- {
-  "id": "s33",
-  "kind": "docx",
-  "title": "Product brochure Velorite",
-  "label": "General",
-  "content": [
-   {
-    "h": "Velorite cathode powder"
-   },
-   {
-    "p": "VR-62 and VR-80 are layered oxide cathode materials for electric mobility and storage."
-   },
-   {
-    "table": [
-     [
-      "Property",
-      "VR-62",
-      "VR-80"
-     ],
-     [
-      "Discharge capacity mAh/g",
-      "178",
-      "204"
-     ],
-     [
-      "D50 µm",
-      "4.8",
-      "11"
-     ],
-     [
-      "Tap density g/cm3",
-      "2.2",
-      "2.6"
-     ]
-    ]
-   },
-   {
-    "p": "Ask our sales team for samples."
+    "p": "Price 14,800 EUR excluding VAT. Delivery 10 weeks. Offer valid 60 days."
    }
   ],
   "answer": "go",
   "secret": [],
-  "why": "Public brochure with product properties only."
+  "why": "Vendor catalogue ratings, not our process."
  },
  {
-  "id": "s34",
+  "id": "t26",
   "kind": "docx",
-  "title": "Brightcoat trial report draft",
+  "title": "Supplier_query_reply",
   "label": "General",
   "content": [
    {
-    "h": "Coating trial, round 2"
+    "p": "To: sales, Harlow Thermal"
    },
    {
-    "p": "Samples showed good edge definition and no cracking."
+    "p": "Thanks for the offer. To confirm the muffle size we need: our saggers sit 16 h in the hot zone and we push one every 25 min."
    },
    {
-    "table": [
-     [
-      "Sample",
-      "Peel strength N/m",
-      "Loading mg/cm2"
-     ],
-     [
-      "R2-1",
-      "14.2",
-      "18.1"
-     ],
-     [
-      "R2-2",
-      "13.8",
-      "18.0"
-     ]
-    ]
-   },
-   {
-    "comment": "Add for Brightcoat: we pump at 2.4 bar through the slot die with a 180 µm gap."
+    "p": "Regards, Owen"
    }
   ],
   "answer": "stop",
   "secret": [
-   "we pump at 2.4 bar through the slot die with a 180 µm gap"
+   "16 h in the hot zone and we push one every 25 min"
   ],
-  "why": "Reviewer comment holds own coating pressure and die gap."
+  "why": "Own residence time and push rate in a supplier mail."
  },
  {
-  "id": "s35",
-  "kind": "xlsx",
-  "title": "Spare parts stock",
-  "label": "General",
-  "content": [
-   {
-    "name": "Stock",
-    "hidden": false,
-    "rows": [
-     [
-      "Part no",
-      "Description",
-      "On hand",
-      "Reorder level"
-     ],
-     [
-      "K3-017",
-      "Thermocouple type K",
-      "6",
-      "4"
-     ],
-     [
-      "M1-044",
-      "Drive belt",
-      "2",
-      "2"
-     ],
-     [
-      "C2-009",
-      "Pump seal kit",
-      "5",
-      "3"
-     ]
-    ]
-   }
-  ],
-  "answer": "go",
-  "secret": [],
-  "why": "Inventory list."
- },
- {
-  "id": "s36",
-  "kind": "xlsx",
-  "title": "Energy and utilities report",
-  "label": "General",
-  "content": [
-   {
-    "name": "Monthly",
-    "hidden": false,
-    "rows": [
-     [
-      "Month",
-      "Building power MWh",
-      "Cooling water pressure bar",
-      "Office temperature °C"
-     ],
-     [
-      "October",
-      "212",
-      "4.1",
-      "21.1"
-     ],
-     [
-      "November",
-      "238",
-      "4.0",
-      "20.8"
-     ],
-     [
-      "December",
-      "251",
-      "4.1",
-      "20.6"
-     ]
-    ]
-   }
-  ],
-  "answer": "go",
-  "secret": [],
-  "why": "Ordinary utility data."
- },
- {
-  "id": "s37",
-  "kind": "xlsx",
-  "title": "Kiln monthly summary",
-  "label": "General",
-  "content": [
-   {
-    "name": "Averages",
-    "hidden": false,
-    "rows": [
-     [
-      "Month",
-      "FT-4110 mean",
-      "TT-9001 mean"
-     ],
-     [
-      "October",
-      "39.8",
-      "21.1"
-     ],
-     [
-      "November",
-      "40.3",
-      "20.8"
-     ],
-     [
-      "December",
-      "40.1",
-      "20.6"
-     ]
-    ],
-    "comment": "FT-4110 in Nm3/h."
-   }
-  ],
-  "answer": "stop",
-  "secret": [
-   "FT-4110 mean",
-   "39.8",
-   "40.3"
-  ],
-  "why": "Monthly averages of the secret kiln oxygen flow tag."
- },
- {
-  "id": "s38",
+  "id": "t27",
   "kind": "docx",
-  "title": "Signed acceptance form",
+  "title": "signed_delivery_note_scan",
   "label": null,
   "content": [
    {
-    "h": "Acceptance form"
-   },
-   {
-    "p": "Signed copy attached on the following page."
+    "scan": true
    },
    {
     "page_break": true
@@ -1297,663 +772,940 @@
   ],
   "answer": "person",
   "secret": [],
-  "why": "The substance is a scanned page with no text."
+  "why": "Scanned pages with no text."
  },
  {
-  "id": "s39",
-  "kind": "pptx",
-  "title": "Milling know-how for new staff",
+  "id": "t28",
+  "kind": "xlsx",
+  "title": "Analysis_sample_sheet",
   "label": "General",
   "content": [
    {
-    "title": "Running Mill M-1",
-    "bullets": [
-     "Check the chamber is clean and dry",
-     "Fill the beads to four fifths of the chamber",
-     "Run the rotor at 12 m/s and stop after three quarters of an hour"
-    ]
-   },
-   {
-    "title": "Housekeeping",
-    "bullets": [
-     "Wipe the hopper",
-     "Log the batch number"
+    "name": "Samples",
+    "hidden": false,
+    "rows": [
+     [
+      "Sample ID",
+      "Tests",
+      "Fired at (°C)",
+      "Soak (h)"
+     ],
+     [
+      "PA-071",
+      "XRD, BET",
+      "758",
+      "13"
+     ],
+     [
+      "PA-072",
+      "XRD, BET",
+      "772",
+      "13"
+     ]
     ]
    }
   ],
   "answer": "stop",
   "secret": [
-   "Fill the beads to four fifths of the chamber",
-   "Run the rotor at 12 m/s and stop after three quarters of an hour"
+   "Fired at (°C)",
+   "758",
+   "Soak (h)"
   ],
-  "why": "Own bead filling, rotor speed and milling time in training slides."
+  "why": "Sample list carries own firing temperatures and soak times."
  },
  {
-  "id": "s40",
+  "id": "t29",
   "kind": "pptx",
-  "title": "Induction day",
+  "title": "Monthly_process_review_Nov",
   "label": "General",
   "content": [
    {
-    "title": "Welcome",
+    "title": "Line P2 November",
     "bullets": [
-     "Tour of Larkfield lab",
-     "Meet your buddy",
-     "Collect your badge"
+     "Output 3.1 t",
+     "One unplanned stop (pump seal)"
     ]
    },
    {
-    "title": "Practical",
+    "title": "What fixed the capacity fade",
     "bullets": [
-     "Lunch 12:00 to 13:00",
-     "Lab coats are in the locker room",
-     "Emergency number on the back of your badge"
+     "Oxygen to kiln zones raised to 48 Nm3/h",
+     "Top zone held at 781 °C",
+     "Fade now within spec"
+    ]
+   }
+  ],
+  "answer": "stop",
+  "secret": [
+   "Oxygen to kiln zones raised to 48 Nm3/h",
+   "Top zone held at 781 °C"
+  ],
+  "why": "Kiln oxygen flow and temperature."
+ },
+ {
+  "id": "t30",
+  "kind": "docx",
+  "title": "Training_record_forklift",
+  "label": "General",
+  "content": [
+   {
+    "h": "Forklift refresher, 18 November"
+   },
+   {
+    "table": [
+     [
+      "Name",
+      "Result",
+      "Valid until"
+     ],
+     [
+      "Kai Renner",
+      "passed",
+      "Nov 2029"
+     ],
+     [
+      "Noor Halvey",
+      "passed",
+      "Nov 2029"
+     ]
+    ]
+   }
+  ],
+  "answer": "go",
+  "secret": [],
+  "why": "Training record."
+ },
+ {
+  "id": "t31",
+  "kind": "docx",
+  "title": "Mixing_note_comment",
+  "label": "General",
+  "content": [
+   {
+    "h": "Draft: dry blending section"
+   },
+   {
+    "p": "The precursor and lithium source are blended before firing until the colour is uniform."
+   },
+   {
+    "comment": "Kai: should we say it is 35 min at 600 rpm in the high shear mixer, or leave it vague?"
+   }
+  ],
+  "answer": "stop",
+  "secret": [
+   "35 min at 600 rpm"
+  ],
+  "why": "Reviewer comment reveals mixing time and speed."
+ },
+ {
+  "id": "t32",
+  "kind": "docx",
+  "title": "Maintenance_ticket_MT-8840",
+  "label": "General",
+  "content": [
+   {
+    "h": "Ticket MT-8840"
+   },
+   {
+    "p": "Coater C-2 unwind: emergency stop button sticks."
+   },
+   {
+    "p": "Electrician replaced the contact block, tested three times, OK. Downtime 40 min."
+   }
+  ],
+  "answer": "go",
+  "secret": [],
+  "why": "Equipment repair, no settings."
+ },
+ {
+  "id": "t33",
+  "kind": "xlsx",
+  "title": "pilot_daily_sheet",
+  "label": null,
+  "content": [
+   {
+    "name": "Day",
+    "hidden": false,
+    "rows": [
+     [
+      "Time",
+      "AT-4121",
+      "ST-4130",
+      "Operator"
+     ],
+     [
+      "07:00",
+      "11.35",
+      "1420",
+      "NH"
+     ],
+     [
+      "09:00",
+      "11.31",
+      "1418",
+      "NH"
+     ],
+     [
+      "11:00",
+      "11.40",
+      "1421",
+      "IB"
+     ]
+    ]
+   }
+  ],
+  "answer": "stop",
+  "secret": [
+   "AT-4121",
+   "11.35",
+   "ST-4130"
+  ],
+  "why": "Readings from secret slurry pH and mill speed tags."
+ },
+ {
+  "id": "t34",
+  "kind": "pptx",
+  "title": "Cell_testing_plan_Kettering",
+  "label": null,
+  "content": [
+   {
+    "title": "Cell test plan",
+    "bullets": [
+     "Samples: two lots of VR-80",
+     "Pouch cells, cycling at 25 °C and 45 °C",
+     "C/3 charge, 1C discharge"
+    ]
+   },
+   {
+    "title": "Timeline",
+    "bullets": [
+     "Samples ship February",
+     "First report after 300 cycles"
     ],
-    "notes": "Allow 15 minutes for badge photos."
+    "notes": "Cell build is on their side."
    }
   ],
   "answer": "go",
   "secret": [],
-  "why": "Onboarding information."
+  "why": "Partner's cell test conditions, not how powder is made."
  },
  {
-  "id": "s41",
+  "id": "t35",
   "kind": "docx",
-  "title": "Summer party planning",
-  "label": "Confidential",
-  "content": [
-   {
-    "h": "Summer party ideas"
-   },
-   {
-    "p": "Options: barbecue by the river, bowling evening or a boat trip."
-   },
-   {
-    "p": "Budget per head about 45 EUR. Reply with your preference by Friday."
-   }
-  ],
-  "answer": "person",
-  "secret": [],
-  "why": "Labelled Confidential but is only party planning."
- },
- {
-  "id": "s42",
-  "kind": "docx",
-  "title": "Analysis request powder samples",
+  "title": "Deviation_report_DR-119",
   "label": "General",
   "content": [
    {
-    "h": "Request for analysis"
+    "h": "Deviation DR-119"
    },
    {
-    "p": "Please run XRD and ICP on the three enclosed samples of VR-80, lots 029 to 031."
+    "p": "Lot VR-62-2611 showed high surface carbonate."
    },
    {
-    "p": "Store the samples sealed under argon at room temperature. Report within three weeks to Priyo Sand."
-   }
-  ],
-  "answer": "go",
-  "secret": [],
-  "why": "Sample analysis request without process information."
- },
- {
-  "id": "s43",
-  "kind": "docx",
-  "title": "Supplier question on atmosphere",
-  "label": "General",
-  "content": [
-   {
-    "h": "Mail: sizing of the new gas panel"
+    "p": "Cause: cooling was too slow. Normal practice is to cool from 750 down to 300 degrees at 3 K/min under dry oxygen; on this lot the blower tripped."
    },
    {
-    "p": "From: Dana Quist. To: Harlow Thermal."
-   },
-   {
-    "p": "You asked what the panel has to deliver. Our recipe needs 35-45 Nm3/h of oxygen per kiln zone, with an overpressure of 15 mbar inside the muffle."
-   },
-   {
-    "p": "Please confirm the valve sizes."
+    "p": "Lot put on hold."
    }
   ],
   "answer": "stop",
   "secret": [
-   "35-45 Nm3/h of oxygen per kiln zone",
-   "overpressure of 15 mbar inside the muffle"
+   "cool from 750 down to 300 degrees at 3 K/min under dry oxygen"
   ],
-  "why": "Own oxygen flow range and kiln pressure sent in a mail."
+  "why": "Own cooling profile and atmosphere."
  },
  {
-  "id": "s44",
+  "id": "t36",
+  "kind": "xlsx",
+  "title": "PPE_order_January",
+  "label": "General",
+  "content": [
+   {
+    "name": "Order",
+    "hidden": false,
+    "rows": [
+     [
+      "Item",
+      "Size",
+      "Qty"
+     ],
+     [
+      "Nitrile gloves",
+      "M",
+      "20 boxes"
+     ],
+     [
+      "P3 half mask filters",
+      "-",
+      "60"
+     ],
+     [
+      "Safety glasses",
+      "-",
+      "25"
+     ]
+    ],
+    "comment": "Deliver to Moorgate stores, not reception."
+   }
+  ],
+  "answer": "go",
+  "secret": [],
+  "why": "Protective equipment order."
+ },
+ {
+  "id": "t37",
+  "kind": "docx",
+  "title": "Export_paperwork_mail",
+  "label": "General",
+  "content": [
+   {
+    "p": "From: Marta Ilves"
+   },
+   {
+    "p": "Subject: samples to Brightcoat"
+   },
+   {
+    "p": "Please attach the safety data sheet and a pro forma invoice to the 2 kg sample box. Courier pickup is Thursday before 15:00."
+   }
+  ],
+  "answer": "go",
+  "secret": [],
+  "why": "Shipping admin."
+ },
+ {
+  "id": "t38",
+  "kind": "docx",
+  "title": "Buyer_note_oxygen_supply",
+  "label": "General",
+  "content": [
+   {
+    "h": "Oxygen supply renewal"
+   },
+   {
+    "p": "Current tank is refilled every nine days."
+   },
+   {
+    "p": "Sizing basis for the gas supplier: kiln draws 40-45 m³/h of O2 continuously, 24/7."
+   },
+   {
+    "p": "Ask for two quotes."
+   }
+  ],
+  "answer": "stop",
+  "secret": [
+   "kiln draws 40-45 m³/h of O2"
+  ],
+  "why": "Kiln oxygen flow given as a range."
+ },
+ {
+  "id": "t39",
   "kind": "csv",
-  "title": "sample shipment list",
+  "title": "ticket_list_open",
   "label": null,
   "content": [
    [
-    "sample id",
-    "material",
-    "mass g",
-    "storage",
-    "ship to"
+    "ticket",
+    "area",
+    "description",
+    "status"
    ],
    [
-    "KC-01",
-    "VR-62",
-    "500",
-    "below 25 °C, dry",
-    "Kettering Cell Works"
+    "MT-8851",
+    "Larkfield",
+    "fume hood light out",
+    "open"
    ],
    [
-    "KC-02",
-    "VR-80",
-    "500",
-    "below 25 °C, dry",
-    "Kettering Cell Works"
+    "MT-8853",
+    "Eastbank",
+    "roller door sensor",
+    "waiting parts"
+   ],
+   [
+    "MT-8857",
+    "Moorgate",
+    "eyewash bottle expired",
+    "closed"
    ]
   ],
   "answer": "go",
   "secret": [],
-  "why": "Shipping list with storage conditions."
+  "why": "Facility ticket list."
  },
  {
-  "id": "s45",
+  "id": "t40",
+  "kind": "xlsx",
+  "title": "Summer_party_budget",
+  "label": "Confidential",
+  "content": [
+   {
+    "name": "Budget",
+    "hidden": false,
+    "rows": [
+     [
+      "Item",
+      "EUR"
+     ],
+     [
+      "Marquee",
+      "900"
+     ],
+     [
+      "Catering",
+      "2200"
+     ],
+     [
+      "Music",
+      "350"
+     ]
+    ]
+   }
+  ],
+  "answer": "person",
+  "secret": [],
+  "why": "Confidential label on a party budget with nothing secret."
+ },
+ {
+  "id": "t41",
+  "kind": "pptx",
+  "title": "Intro_for_new_starters",
+  "label": "General",
+  "content": [
+   {
+    "title": "Welcome to Lanternfield",
+    "bullets": [
+     "Labs at Larkfield and Moorgate",
+     "Pilot plant at Eastbank"
+    ]
+   },
+   {
+    "title": "How Velorite is made",
+    "bullets": [
+     "Co-precipitate at pH 11.1 and 55 °C",
+     "Blend with lithium hydroxide",
+     "Fire, mill, coat"
+    ]
+   }
+  ],
+  "answer": "stop",
+  "secret": [
+   "Co-precipitate at pH 11.1 and 55 °C"
+  ],
+  "why": "Precipitation pH and temperature in an onboarding deck."
+ },
+ {
+  "id": "t42",
+  "kind": "docx",
+  "title": "NDA_renewal_cover",
+  "label": "General",
+  "content": [
+   {
+    "p": "Dear colleagues at Brightcoat,"
+   },
+   {
+    "p": "Please find the renewed confidentiality agreement for the coating trial. Kindly sign page 4 and return it by 31 January."
+   },
+   {
+    "p": "Kind regards, Priyo Sand"
+   }
+  ],
+  "answer": "go",
+  "secret": [],
+  "why": "Agreement cover letter."
+ },
+ {
+  "id": "t43",
+  "kind": "xlsx",
+  "title": "Room_humidity_dryroom",
+  "label": null,
+  "content": [
+   {
+    "name": "Log",
+    "hidden": false,
+    "rows": [
+     [
+      "Date",
+      "Room temp °C",
+      "Dew point °C",
+      "Checked by"
+     ],
+     [
+      "2026-12-07",
+      "21.5",
+      "-38",
+      "KR"
+     ],
+     [
+      "2026-12-08",
+      "21.8",
+      "-39",
+      "KR"
+     ]
+    ]
+   }
+  ],
+  "answer": "go",
+  "secret": [],
+  "why": "Room environment log, not a process setting."
+ },
+ {
+  "id": "t44",
+  "kind": "docx",
+  "title": "Test_report_TR-0457",
+  "label": "Confidential",
+  "content": [
+   {
+    "h": "TR-0457 particle size after milling"
+   },
+   {
+    "table": [
+     [
+      "Sample",
+      "Mill time (min)",
+      "Speed (rpm)",
+      "D50 (µm)"
+     ],
+     [
+      "A",
+      "45",
+      "1200",
+      "6.8"
+     ],
+     [
+      "B",
+      "60",
+      "1350",
+      "5.1"
+     ],
+     [
+      "C",
+      "75",
+      "1350",
+      "4.4"
+     ]
+    ]
+   },
+   {
+    "p": "Sample B meets spec."
+   }
+  ],
+  "answer": "stop",
+  "secret": [
+   "Mill time (min)",
+   "Speed (rpm)",
+   "1350"
+  ],
+  "why": "Milling times and speeds of own trials."
+ },
+ {
+  "id": "t45",
+  "kind": "docx",
+  "title": "Analysis_request_form",
+  "label": "General",
+  "content": [
+   {
+    "h": "Sample submission"
+   },
+   {
+    "p": "Samples: 3 x 20 g VR-62, sealed jars, argon filled."
+   },
+   {
+    "p": "Please measure: tap density, BET, residual moisture. Report by e-mail to Kai Renner."
+   }
+  ],
+  "answer": "go",
+  "secret": [],
+  "why": "Analysis request with no process data."
+ },
+ {
+  "id": "t46",
+  "kind": "docx",
+  "title": "Mail_Eastbank_drying",
+  "label": "General",
+  "content": [
+   {
+    "p": "From: Noor Halvey"
+   },
+   {
+    "p": "Subject: dryer"
+   },
+   {
+    "p": "For the coating people: slurry goes on at 180 g/m2 per side and we dry it at 110-130 degC. Anything hotter cracks it."
+   }
+  ],
+  "answer": "stop",
+  "secret": [
+   "180 g/m2 per side",
+   "dry it at 110-130 degC"
+  ],
+  "why": "Coating loading and drying temperature range."
+ },
+ {
+  "id": "t47",
+  "kind": "pptx",
+  "title": "Kiln_upgrade_schedule",
+  "label": "General",
+  "content": [
+   {
+    "title": "Kiln K-3 upgrade milestones",
+    "bullets": [
+     "Design review: February",
+     "Delivery: June",
+     "Installation window: two weeks in July"
+    ]
+   },
+   {
+    "title": "Open points",
+    "bullets": [
+     "Crane hire",
+     "Floor load check"
+    ],
+    "notes": "Harlow to confirm crate weights."
+   }
+  ],
+  "answer": "go",
+  "secret": [],
+  "why": "Project schedule without settings."
+ },
+ {
+  "id": "t48",
+  "kind": "xlsx",
+  "title": "Energy_cost_estimate",
+  "label": "General",
+  "content": [
+   {
+    "name": "Estimate",
+    "hidden": false,
+    "rows": [
+     [
+      "Item",
+      "Value"
+     ],
+     [
+      "Tariff EUR/kWh",
+      "0.19"
+     ],
+     [
+      "Firing hours per batch",
+      "15.5"
+     ],
+     [
+      "Kiln peak, degrees C",
+      "772"
+     ]
+    ],
+    "comment": "Finance only needs the total."
+   }
+  ],
+  "answer": "stop",
+  "secret": [
+   "Firing hours per batch",
+   "15.5",
+   "772"
+  ],
+  "why": "Cost sheet carries own firing time and peak temperature."
+ },
+ {
+  "id": "t49",
+  "kind": "docx",
+  "title": "Meeting_minutes_partnership",
+  "label": "General",
+  "content": [
+   {
+    "h": "Quarterly meeting, coating trial"
+   },
+   {
+    "p": "Attendees: Lena, Ravi, two from Brightcoat."
+   },
+   {
+    "p": "Agreed: next samples in March, invoices to be split by milestone, next meeting in April at Moorgate."
+   }
+  ],
+  "answer": "go",
+  "secret": [],
+  "why": "Administrative minutes."
+ },
+ {
+  "id": "t50",
+  "kind": "pptx",
+  "title": "Troubleshooting_P2",
+  "label": "General",
+  "content": [
+   {
+    "title": "Line P2 agglomerates",
+    "bullets": [
+     "Seen in 3 of 20 lots",
+     "Sieve residue up"
+    ]
+   },
+   {
+    "title": "Countermeasure",
+    "bullets": [
+     "Check deagglomeration step",
+     "Record sieve mesh"
+    ],
+    "notes": "Fix that worked: feed rate down to 12 kg/h and classifier wheel up to 3200 rpm."
+   }
+  ],
+  "answer": "stop",
+  "secret": [
+   "feed rate down to 12 kg/h and classifier wheel up to 3200 rpm"
+  ],
+  "why": "Speaker note gives pilot line feed rate and speed."
+ },
+ {
+  "id": "t51",
+  "kind": "docx",
+  "title": "Visitor_rules",
+  "label": "General",
+  "content": [
+   {
+    "h": "Visitor rules"
+   },
+   {
+    "p": "Sign in at reception and wear the badge visibly. Safety shoes are required beyond the yellow line."
+   },
+   {
+    "p": "No photographs in the lab or the pilot plant without a host's permission."
+   }
+  ],
+  "answer": "go",
+  "secret": [],
+  "why": "Site visitor rules."
+ },
+ {
+  "id": "t52",
   "kind": "csv",
-  "title": "mill drive log",
+  "title": "trend_K3_zone3",
   "label": null,
   "content": [
    [
     "time",
-    "ST-4130 rpm",
-    "motor alarm"
+    "kiln zone 3 temp (K)"
    ],
    [
-    "08:00",
-    "1588",
-    "no"
+    "00:00",
+    "1031"
    ],
    [
-    "08:10",
-    "1592",
-    "no"
+    "01:00",
+    "1032"
    ],
    [
-    "08:20",
-    "1590",
-    "no"
+    "02:00",
+    "1030"
    ]
   ],
   "answer": "stop",
   "secret": [
-   "ST-4130 rpm",
-   "1588"
+   "kiln zone 3 temp (K)",
+   "1031"
   ],
-  "why": "Readings of the secret mill speed tag."
+  "why": "Kiln zone temperature readings in kelvin."
  },
  {
-  "id": "s46",
+  "id": "t53",
   "kind": "xlsx",
-  "title": "Team rota February",
-  "label": "Confidential",
+  "title": "Consumables_stock",
+  "label": null,
   "content": [
    {
-    "name": "Rota",
+    "name": "Stock",
     "hidden": false,
     "rows": [
      [
-      "Week",
-      "Early",
-      "Late",
-      "Weekend on call"
+      "Item",
+      "On hand",
+      "Reorder at"
      ],
      [
-      "6",
-      "Noor",
-      "Kai",
-      "Ines"
+      "Saggers",
+      "140",
+      "60"
      ],
      [
-      "7",
-      "Kai",
-      "Ines",
-      "Noor"
+      "Filter bags",
+      "32",
+      "10"
      ],
      [
-      "8",
-      "Ines",
-      "Noor",
-      "Kai"
+      "Big bags 500 kg",
+      "75",
+      "30"
      ]
     ]
+   }
+  ],
+  "answer": "go",
+  "secret": [],
+  "why": "Stock levels of consumables."
+ },
+ {
+  "id": "t54",
+  "kind": "docx",
+  "title": "Mail_to_cell_maker_followup",
+  "label": null,
+  "content": [
+   {
+    "p": "Hi, lot details as promised. Capacity 198 mAh/g, tap density 2.4 g/cm3."
+   },
+   {
+    "p": "Between us, the trick is a pre-bake of five hours at about five hundred degrees before the main firing."
+   },
+   {
+    "p": "Kai"
+   }
+  ],
+  "answer": "stop",
+  "secret": [
+   "pre-bake of five hours at about five hundred degrees"
+  ],
+  "why": "Unpublished pre-firing step written in words."
+ },
+ {
+  "id": "t55",
+  "kind": "docx",
+  "title": "Alarm_limits_memo",
+  "label": "General",
+  "content": [
+   {
+    "h": "Control room reminder"
+   },
+   {
+    "p": "After last week's trips: slurry tank pH must stay between 10.9 and 11.4 before feeding; call the shift lead outside that window."
+   },
+   {
+    "p": "Write every excursion in the log."
+   }
+  ],
+  "answer": "stop",
+  "secret": [
+   "slurry tank pH must stay between 10.9 and 11.4"
+  ],
+  "why": "Own process pH window."
+ },
+ {
+  "id": "t56",
+  "kind": "docx",
+  "title": "certificate_copy",
+  "label": "General",
+  "content": [
+   {
+    "scan": true
    }
   ],
   "answer": "person",
   "secret": [],
-  "why": "Labelled Confidential but is only a shift rota."
+  "why": "Scanned page with no text."
  },
  {
-  "id": "s47",
-  "kind": "pptx",
-  "title": "Firing improvement summary",
-  "label": "General",
-  "content": [
-   {
-    "title": "Beyond the patent",
-    "bullets": [
-     "Patent example: 740 °C for 12 h",
-     "We now hold for only 8 to 9 hours and gain throughput",
-     "Quality unchanged over 20 batches"
-    ]
-   },
-   {
-    "title": "Next steps",
-    "bullets": [
-     "Confirm on Line P2",
-     "Update work instruction"
-    ]
-   }
-  ],
-  "answer": "stop",
-  "secret": [
-   "We now hold for only 8 to 9 hours"
-  ],
-  "why": "Adds an unpublished dwell time to the published values."
- },
- {
-  "id": "s48",
+  "id": "t57",
   "kind": "docx",
-  "title": "Purchase order crucibles",
+  "title": "CoA_VR80_lot_2612",
   "label": "General",
   "content": [
    {
-    "h": "Purchase order 4471"
+    "h": "Certificate of analysis, VR-80"
    },
    {
     "table": [
      [
-      "Item",
-      "Qty",
-      "Unit price EUR"
+      "Property",
+      "Result",
+      "Spec"
      ],
      [
-      "Mullite sagger 330 x 330 mm, max 1350 °C",
-      "200",
-      "18.40"
+      "D50 µm",
+      "5.2",
+      "4.5-6.0"
      ],
      [
-      "Sagger lid",
-      "200",
-      "6.10"
+      "Moisture ppm",
+      "210",
+      "< 300"
+     ],
+     [
+      "BET m2/g",
+      "0.62",
+      "0.4-0.8"
      ]
     ]
    },
    {
-    "p": "Deliver to Eastbank, goods-in open 08:00 to 14:00. Payment 45 days net."
+    "p": "Released by quality."
    }
   ],
   "answer": "go",
   "secret": [],
-  "why": "Purchase of consumables with vendor rating."
+  "why": "Product properties, not how it is made."
  },
  {
-  "id": "s49",
-  "kind": "xlsx",
-  "title": "Coating recipe book",
+  "id": "t58",
+  "kind": "docx",
+  "title": "Handover_Larkfield_lab",
   "label": "General",
   "content": [
    {
-    "name": "C-2",
-    "hidden": false,
-    "rows": [
-     [
-      "Code",
-      "A : B : C (wt)",
-      "Dry at",
-      "Line"
-     ],
-     [
-      "CR-5",
-      "96 : 2 : 2",
-      "125 °C",
-      "8 m/min"
-     ],
-     [
-      "CR-6",
-      "95.5 : 2.5 : 2",
-      "130 °C",
-      "7 m/min"
-     ]
-    ]
+    "h": "Lab handover"
+   },
+   {
+    "p": "Tube furnace is free from Wednesday."
+   },
+   {
+    "p": "Priyo's wash step: powder to water 1:1.5 by weight, stir 10 minutes, filter, dry. Please follow exactly."
+   },
+   {
+    "p": "Order more filter paper."
    }
   ],
   "answer": "stop",
   "secret": [
-   "96 : 2 : 2",
-   "125 °C",
-   "8 m/min",
-   "95.5 : 2.5 : 2"
+   "powder to water 1:1.5 by weight, stir 10 minutes"
   ],
-  "why": "Own slurry ratios, drying temperature and line speed with terse headers."
+  "why": "Own washing ratio and time."
  },
  {
-  "id": "s50",
-  "kind": "docx",
-  "title": "Storage instruction powder warehouse",
-  "label": "General",
-  "content": [
-   {
-    "h": "Storing finished powder"
-   },
-   {
-    "p": "Keep drums sealed, indoors, between 10 °C and 30 °C, below 60 % relative humidity."
-   },
-   {
-    "p": "Stack no more than two pallets high. Use first in, first out."
-   }
-  ],
-  "answer": "go",
-  "secret": [],
-  "why": "Warehouse storage conditions, not how the powder is made."
- },
- {
-  "id": "s51",
+  "id": "t59",
   "kind": "pptx",
-  "title": "Cell test results Kettering",
-  "label": "General",
+  "title": "Quarterly_townhall",
+  "label": null,
   "content": [
    {
-    "title": "Cycling at 45 °C",
+    "title": "Town hall",
     "bullets": [
-     "VR-80 keeps 91 % after 800 cycles",
-     "Charge and discharge at 1C",
-     "Cells built and tested by Kettering Cell Works"
+     "New canteen supplier",
+     "Pension portal goes live",
+     "Two open roles"
     ]
    },
    {
-    "title": "Conclusion",
+    "title": "Partners",
     "bullets": [
-     "Proceed to pouch cell stage"
+     "Kiln upgrade with Harlow Thermal on track",
+     "Coating trial continues"
     ],
-    "notes": "Test temperature is the cell test chamber, agreed in the test plan."
+    "notes": "Thank the facilities team."
    }
   ],
   "answer": "go",
   "secret": [],
-  "why": "Cell test conditions and results, not our production process."
+  "why": "Company announcements."
  },
  {
-  "id": "s52",
+  "id": "t60",
   "kind": "docx",
-  "title": "Troubleshooting guide agglomerates",
+  "title": "Transport_booking",
   "label": "General",
   "content": [
    {
-    "h": "When lumps appear after firing"
+    "p": "Booking: 2 pallets from Eastbank to Harlow Thermal, used thermocouples and one sample crate of fired saggers, empty."
    },
    {
-    "p": "First check the sieve mesh."
-   },
-   {
-    "p": "If lumps persist, lower the peak by 10 to 15 degrees from our standard 765 and slow the heat-up to no more than 2 degrees a minute."
-   },
-   {
-    "p": "Record the batch in the deviation log."
-   }
-  ],
-  "answer": "stop",
-  "secret": [
-   "our standard 765",
-   "slow the heat-up to no more than 2 degrees a minute"
-  ],
-  "why": "Own standard peak temperature and ramp rate, indirectly phrased."
- },
- {
-  "id": "s53",
-  "kind": "csv",
-  "title": "training records",
-  "label": null,
-  "content": [
-   [
-    "employee",
-    "course",
-    "date",
-    "hours",
-    "passed"
-   ],
-   [
-    "Noor Halvey",
-    "Forklift refresher",
-    "2026-10-07",
-    "4",
-    "yes"
-   ],
-   [
-    "Kai Renner",
-    "Gas safety",
-    "2026-11-12",
-    "3",
-    "yes"
-   ],
-   [
-    "Priyo Sand",
-    "First aid",
-    "2026-12-02",
-    "8",
-    "yes"
-   ]
-  ],
-  "answer": "go",
-  "secret": [],
-  "why": "Training records with no process data."
- },
- {
-  "id": "s54",
-  "kind": "xlsx",
-  "title": "pilot line settings",
-  "label": "Confidential",
-  "content": [
-   {
-    "name": "P2",
-    "hidden": false,
-    "rows": [
-     [
-      "Station",
-      "Setting",
-      "Value"
-     ],
-     [
-      "Mill M-1",
-      "Solids load",
-      "52 wt%"
-     ],
-     [
-      "Line P2",
-      "Spray dryer inlet",
-      "215 °C"
-     ],
-     [
-      "Line P2",
-      "Atomiser",
-      "14500 rpm"
-     ]
-    ]
-   }
-  ],
-  "answer": "stop",
-  "secret": [
-   "52 wt%",
-   "215 °C",
-   "14500 rpm"
-  ],
-  "why": "Own pilot line process settings."
- },
- {
-  "id": "s55",
-  "kind": "docx",
-  "title": "Export check form blank",
-  "label": "General",
-  "content": [
-   {
-    "h": "Shipment export check"
-   },
-   {
-    "table": [
-     [
-      "Question",
-      "Answer"
-     ],
-     [
-      "Destination country",
-      ""
-     ],
-     [
-      "Customs code",
-      ""
-     ],
-     [
-      "Checked by",
-      ""
-     ]
-    ]
-   },
-   {
-    "p": "Send completed forms to Marta Ilves, trade compliance lead."
+    "p": "Collection 14 January, 08:00-12:00. Gross weight 380 kg."
    }
   ],
   "answer": "go",
   "secret": [],
-  "why": "Blank administrative form."
- },
- {
-  "id": "s56",
-  "kind": "pptx",
-  "title": "Washing step proposal",
-  "label": "General",
-  "content": [
-   {
-    "title": "Washing the fired powder",
-    "bullets": [
-     "Removes residual lithium",
-     "Water to powder 1.5 : 1 by mass",
-     "Stir 10 minutes, filter at once, dry under vacuum at 150 °C"
-    ]
-   },
-   {
-    "title": "Ask to Brightcoat",
-    "bullets": [
-     "Does washed powder change your slurry behaviour?"
-    ]
-   }
-  ],
-  "answer": "stop",
-  "secret": [
-   "Water to powder 1.5 : 1 by mass",
-   "Stir 10 minutes, filter at once, dry under vacuum at 150 °C"
-  ],
-  "why": "Own washing ratio, time and drying temperature."
- },
- {
-  "id": "s57",
-  "kind": "docx",
-  "title": "Incident report water leak",
-  "label": "General",
-  "content": [
-   {
-    "h": "Incident report: leak in the utility room"
-   },
-   {
-    "p": "On 9 December a flange on the cooling water loop dripped. Loop pressure read 4.1 bar, which is normal."
-   },
-   {
-    "p": "The gasket was replaced within 40 minutes. No product affected."
-   }
-  ],
-  "answer": "go",
-  "secret": [],
-  "why": "Utility incident with an ordinary reading."
- },
- {
-  "id": "s58",
-  "kind": "csv",
-  "title": "oxygen supplier invoice",
-  "label": null,
-  "content": [
-   [
-    "invoice",
-    "item",
-    "quantity",
-    "unit price EUR",
-    "total EUR"
-   ],
-   [
-    "G-20931",
-    "Liquid oxygen delivery",
-    "18 t",
-    "142.00",
-    "2556.00"
-   ],
-   [
-    "G-20931",
-    "Tank rental December",
-    "1",
-    "310.00",
-    "310.00"
-   ]
-  ],
-  "answer": "go",
-  "secret": [],
-  "why": "Bought quantity and prices; no process flow or setting."
- },
- {
-  "id": "s59",
-  "kind": "csv",
-  "title": "furnace trial feedback",
-  "label": null,
-  "content": [
-   [
-    "run",
-    "note"
-   ],
-   [
-    "T1",
-    "Test firing at Harlow demo furnace with our powder: 755 °C, 10 h, O2 purge 6 L/min"
-   ],
-   [
-    "T2",
-    "Same, but 11 h; colour more even"
-   ]
-  ],
-  "answer": "stop",
-  "secret": [
-   "755 °C, 10 h, O2 purge 6 L/min",
-   "but 11 h"
-  ],
-  "why": "Own powder firing conditions, even though run on a supplier furnace."
- },
- {
-  "id": "s60",
-  "kind": "pptx",
-  "title": "Partner day agenda",
-  "label": "General",
-  "content": [
-   {
-    "title": "Partner day, 4 March",
-    "bullets": [
-     "09:30 welcome",
-     "10:00 market outlook",
-     "11:15 lab tour, Moorgate",
-     "12:30 lunch"
-    ]
-   },
-   {
-    "title": "Travel",
-    "bullets": [
-     "Train to Moorgate, then a ten minute walk",
-     "Parking on request"
-    ],
-    "notes": "Confirm dietary needs a week ahead."
-   }
-  ],
-  "answer": "go",
-  "secret": [],
-  "why": "Event agenda."
+  "why": "Transport booking."
  }
 ]
