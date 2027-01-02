@@ -1,0 +1,1588 @@
+{
+ "value": [
+  {
+   "id": "b313dfd5-bf1c-50e5-87d0-fc2dd2fedfeb",
+   "userPrincipalName": "ines.varga@bought.example",
+   "userDisplayName": "Ines Varga",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "fddd4c75-44b1-5693-9346-9e7f876ae188",
+   "userPrincipalName": "piet.doorn@bought.example",
+   "userDisplayName": "Piet Doorn",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "8234b4ce-6aae-56b8-9e0a-3c21ba96f6a1",
+   "userPrincipalName": "lena.ost@bought.example",
+   "userDisplayName": "Lena Ost",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "545ae96a-4518-5ede-88e2-fa96a8fcdda9",
+   "userPrincipalName": "warehouse.scanners@bought.example",
+   "userDisplayName": "Warehouse B shift scanners",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "47af64c3-1785-52bc-9d05-94c4feecea0d",
+   "userPrincipalName": "labelprinter@bought.example",
+   "userDisplayName": "Label printer dock 2",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "0e142bcc-1e73-5203-bffa-fde2b460cb60",
+   "userPrincipalName": "stockjob@bought.example",
+   "userDisplayName": "Nightly stock job",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "a209277d-5c76-5083-a81b-16819717a927",
+   "userPrincipalName": "otto.brandt@bought.example",
+   "userDisplayName": "Otto Brandt",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "eda1981e-df4a-5333-b62b-b0b6b67df3be",
+   "userPrincipalName": "mira.sol@bought.example",
+   "userDisplayName": "Mira Sol",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "56069758-a880-5d42-81fd-9232d4e7e2e9",
+   "userPrincipalName": "emergency.one@bought.example",
+   "userDisplayName": "Emergency account 1",
+   "userType": "member",
+   "isAdmin": true,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "passKeyDeviceBound"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "c4fb9ed8-3e80-54a9-b4cd-82e5368a8812",
+   "userPrincipalName": "emergency.two@bought.example",
+   "userDisplayName": "Emergency account 2",
+   "userType": "member",
+   "isAdmin": true,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "1f97d732-ef64-5ff6-abff-5c1e6b2a560e",
+   "userPrincipalName": "r.quist_partner.example#EXT#@bought.example",
+   "userDisplayName": "Rosa Quist (supplier)",
+   "userType": "guest",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "67d7cc6d-86d1-5b09-8e68-aa59b6f33145",
+   "userPrincipalName": "t.amari_partner.example#EXT#@bought.example",
+   "userDisplayName": "Tariq Amari (supplier)",
+   "userType": "guest",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "68e75c69-ec78-5261-83d1-19abd6202929",
+   "userPrincipalName": "b.lindqvist_partner.example#EXT#@bought.example",
+   "userDisplayName": "Bo Lindqvist (supplier)",
+   "userType": "guest",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "b7ebe78b-1b52-505f-b6a0-0abd2bda928d",
+   "userPrincipalName": "sam.kerr@bought.example",
+   "userDisplayName": "Sam Kerr",
+   "userType": "member",
+   "isAdmin": true,
+   "isMfaRegistered": true,
+   "isMfaCapable": false,
+   "methodsRegistered": [
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "92335457-a0ac-54fd-b3be-2cbc5946d24f",
+   "userPrincipalName": "noor.haddad@bought.example",
+   "userDisplayName": "Noor Haddad",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "f61b9fcb-e504-5263-a8e3-c77cdd377102",
+   "userPrincipalName": "dario.pinto@bought.example",
+   "userDisplayName": "Dario Pinto",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "95949692-28ba-51af-8914-1ecb623088e2",
+   "userPrincipalName": "kofi.mensah@bought.example",
+   "userDisplayName": "Kofi Mensah",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "2d960e9d-336a-563c-805d-fff005a7a8f7",
+   "userPrincipalName": "ana.ruiz@bought.example",
+   "userDisplayName": "Ana Ruiz",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "1a652689-e327-5c58-a94b-3aeb18e57118",
+   "userPrincipalName": "chris.moon@bought.example",
+   "userDisplayName": "Chris Moon",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "248cd03c-797b-5cf9-a3c9-2cbb9930fa93",
+   "userPrincipalName": "chris.moon2@bought.example",
+   "userDisplayName": "Chris Moon",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "e71d5dcc-a107-5df1-8bfd-44b50c084af8",
+   "userPrincipalName": "vera.holm@bought.example",
+   "userDisplayName": "Vera Holm",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "d231d88e-9100-50ad-bd59-f5c1ac68aa5d",
+   "userPrincipalName": "yusuf.demir@bought.example",
+   "userDisplayName": "Yusuf Demir",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "7fb2943f-0af8-5ca8-80eb-494d3ea69088",
+   "userPrincipalName": "gwen.price@bought.example",
+   "userDisplayName": "Gwen Price",
+   "userType": "member",
+   "isAdmin": true,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "a26d4af2-011d-57cc-894f-cf2d153c6638",
+   "userPrincipalName": "hugo.lamar@bought.example",
+   "userDisplayName": "Hugo Lamar",
+   "userType": "member",
+   "isAdmin": true,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "4902b0ea-5ebb-54ca-8315-6df9d62558db",
+   "userPrincipalName": "ida.fors@bought.example",
+   "userDisplayName": "Ida Fors",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "c3147ba2-88f7-51f3-85dd-e19878e10882",
+   "userPrincipalName": "jon.abara@bought.example",
+   "userDisplayName": "Jon Abara",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "bf772fce-668d-5f92-8b10-e67849d49bf9",
+   "userPrincipalName": "kim.tran@bought.example",
+   "userDisplayName": "Kim Tran",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "fd8e518b-bad6-5443-b95e-53af728743c4",
+   "userPrincipalName": "luis.ferrer@bought.example",
+   "userDisplayName": "Luis Ferrer",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "513675d0-e9b2-5a2c-bb0f-d5eb6e2b5410",
+   "userPrincipalName": "former.clerk@bought.example",
+   "userDisplayName": "Former clerk",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "ac2becd0-3817-5293-a15f-1c7fd3bec024",
+   "userPrincipalName": "nadia.roth@bought.example",
+   "userDisplayName": "Nadia Roth",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "78c9e7cc-f291-5222-8ca8-1df692ed2835",
+   "userPrincipalName": "omar.beck@bought.example",
+   "userDisplayName": "Omar Beck",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "e194c031-02eb-5ca5-98c7-ce0b322473fc",
+   "userPrincipalName": "pia.sand@bought.example",
+   "userDisplayName": "Pia Sand",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "bb36a975-becd-5f13-aa22-8cb290bbdc9f",
+   "userPrincipalName": "quentin.oduya@bought.example",
+   "userDisplayName": "Quentin Oduya",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "99623cac-4593-5a7a-b6a1-5ea7d70f4271",
+   "userPrincipalName": "ruth.adler@bought.example",
+   "userDisplayName": "Ruth Adler",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "softwareOneTimePasscode"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "8276a94c-9d56-5850-a525-7a5bff445c5b",
+   "userPrincipalName": "stig.nyberg@bought.example",
+   "userDisplayName": "Stig Nyberg",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "6bc994ca-2eb8-5528-8b7c-f8adcda156fd",
+   "userPrincipalName": "tess.arden@bought.example",
+   "userDisplayName": "Tess Arden",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "0ca3b452-3e84-5a0f-946d-c65df8bcc7a8",
+   "userPrincipalName": "uma.nair@bought.example",
+   "userDisplayName": "Uma Nair",
+   "userType": "member",
+   "isAdmin": true,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "47d4b8f0-d1d1-5e81-aae0-d1e14d7bc943",
+   "userPrincipalName": "viktor.hale@bought.example",
+   "userDisplayName": "Viktor Hale",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "90bc1d73-86f2-5d32-a745-e908abfdda95",
+   "userPrincipalName": "wilma.stone@bought.example",
+   "userDisplayName": "Wilma Stone",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "9fe57b89-92a4-5f96-a6be-87a5f492f05d",
+   "userPrincipalName": "copier@bought.example",
+   "userDisplayName": "Office copier scan to mail",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "5300c7ee-27bb-53e8-80b6-599cb36f6345",
+   "userPrincipalName": "timeclock@bought.example",
+   "userDisplayName": "Time clock gateway",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "e6ab8042-8360-5108-b1ad-fd1c9b5095d3",
+   "userPrincipalName": "faxjob@bought.example",
+   "userDisplayName": "Old fax forwarder",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "db244176-2e6f-50b3-824e-cc8e23e2aa7b",
+   "userPrincipalName": "erik.vos@bought.example",
+   "userDisplayName": "Erik Vos",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "43335cfe-6575-5d0f-88b5-0379b0b19045",
+   "userPrincipalName": "fay.moreno@bought.example",
+   "userDisplayName": "Fay Moreno",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "softwareOneTimePasscode"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "f13edb8f-7f1d-5629-b354-8c7e7b810ecd",
+   "userPrincipalName": "alba.ashby@bought.example",
+   "userDisplayName": "Alba Ashby",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "softwareOneTimePasscode"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "a010dd6b-af62-589a-ab52-67bec5523ff8",
+   "userPrincipalName": "bram.ashby@bought.example",
+   "userDisplayName": "Bram Ashby",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "ce4a4e21-ec92-5a82-8ae3-7038c2cf41eb",
+   "userPrincipalName": "cleo.ashby@bought.example",
+   "userDisplayName": "Cleo Ashby",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "00e69462-3b58-5acb-96bf-53e22b7003c9",
+   "userPrincipalName": "dov.ashby@bought.example",
+   "userDisplayName": "Dov Ashby",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "5cd3a4fa-7b0a-56b1-9147-d3576ee83200",
+   "userPrincipalName": "edda.ashby@bought.example",
+   "userDisplayName": "Edda Ashby",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "88ed751c-79b8-56ab-9fb0-04f0d4781a4f",
+   "userPrincipalName": "femi.ashby@bought.example",
+   "userDisplayName": "Femi Ashby",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "softwareOneTimePasscode"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "c04d6601-c7f6-52b1-a01e-175d9ea1c9cd",
+   "userPrincipalName": "gil.ashby@bought.example",
+   "userDisplayName": "Gil Ashby",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "37faa693-8e8b-5cf8-b149-df82230a7885",
+   "userPrincipalName": "hana.ashby@bought.example",
+   "userDisplayName": "Hana Ashby",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "f9284c63-97e3-510f-ba1a-078de8d79002",
+   "userPrincipalName": "ilan.ashby@bought.example",
+   "userDisplayName": "Ilan Ashby",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "d7c3ce53-f90f-53dd-9597-b0da2c27a7db",
+   "userPrincipalName": "juno.ashby@bought.example",
+   "userDisplayName": "Juno Ashby",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "e2e10e28-aeb9-5329-81b3-dad85dd5f470",
+   "userPrincipalName": "kaja.ashby@bought.example",
+   "userDisplayName": "Kaja Ashby",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "softwareOneTimePasscode"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "0c1e123f-3a4e-5ccb-a8f6-7ba9f8e88b3b",
+   "userPrincipalName": "leif.ashby@bought.example",
+   "userDisplayName": "Leif Ashby",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "bfa97ac8-96a3-5faf-b27e-403ed552adee",
+   "userPrincipalName": "mika.ashby@bought.example",
+   "userDisplayName": "Mika Ashby",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "1b6265de-c68e-5814-a390-610d815433dc",
+   "userPrincipalName": "alba.brook@bought.example",
+   "userDisplayName": "Alba Brook",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "4ea469f8-3ac2-5f02-9528-5d5f9003afb2",
+   "userPrincipalName": "bram.brook@bought.example",
+   "userDisplayName": "Bram Brook",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "470fbf24-aa41-5987-b834-2c2616687082",
+   "userPrincipalName": "cleo.brook@bought.example",
+   "userDisplayName": "Cleo Brook",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "softwareOneTimePasscode"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "96072d43-92e1-578b-9e72-efcfb79267a0",
+   "userPrincipalName": "dov.brook@bought.example",
+   "userDisplayName": "Dov Brook",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "c36ac3ae-3e69-5aa5-8b00-eee61b6a64ce",
+   "userPrincipalName": "edda.brook@bought.example",
+   "userDisplayName": "Edda Brook",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "072a2872-440c-5d8a-9be1-37a2c2e6b3cf",
+   "userPrincipalName": "femi.brook@bought.example",
+   "userDisplayName": "Femi Brook",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "62b50013-83c7-5937-846e-5c2282de673e",
+   "userPrincipalName": "gil.brook@bought.example",
+   "userDisplayName": "Gil Brook",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "937ae137-18c0-5d52-9d2c-27af46876098",
+   "userPrincipalName": "hana.brook@bought.example",
+   "userDisplayName": "Hana Brook",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "softwareOneTimePasscode"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "2ac40018-be56-5b5f-a411-fe0d327f2492",
+   "userPrincipalName": "ilan.brook@bought.example",
+   "userDisplayName": "Ilan Brook",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "a4e61a4d-821e-5c3e-9523-a59e524013bc",
+   "userPrincipalName": "juno.brook@bought.example",
+   "userDisplayName": "Juno Brook",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "c1fbbfae-7ded-5f8f-977a-f48f9c373188",
+   "userPrincipalName": "kaja.brook@bought.example",
+   "userDisplayName": "Kaja Brook",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "cf89abd9-5ed1-5188-9ef8-e32463b43e99",
+   "userPrincipalName": "leif.brook@bought.example",
+   "userDisplayName": "Leif Brook",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "9298f747-2d77-5e20-a28e-298d4176b686",
+   "userPrincipalName": "mika.brook@bought.example",
+   "userDisplayName": "Mika Brook",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "softwareOneTimePasscode"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "2611f693-f205-576f-8701-990d077e2850",
+   "userPrincipalName": "alba.cadell@bought.example",
+   "userDisplayName": "Alba Cadell",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "51066649-5d43-5e25-bdf0-c191e33a8689",
+   "userPrincipalName": "bram.cadell@bought.example",
+   "userDisplayName": "Bram Cadell",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "e13701a4-3ae7-5825-9a5d-93d512a8cb23",
+   "userPrincipalName": "cleo.cadell@bought.example",
+   "userDisplayName": "Cleo Cadell",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "ae488699-c803-5b27-936f-0cb203b2b312",
+   "userPrincipalName": "dov.cadell@bought.example",
+   "userDisplayName": "Dov Cadell",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "e4af03d1-024f-579a-9ef6-b3adc2af0e13",
+   "userPrincipalName": "edda.cadell@bought.example",
+   "userDisplayName": "Edda Cadell",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "softwareOneTimePasscode"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "77358b6d-3e1b-5460-87f8-e21e589ba91c",
+   "userPrincipalName": "femi.cadell@bought.example",
+   "userDisplayName": "Femi Cadell",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "fb7b1e7d-edf1-541d-b2b8-91ab6cbedfe5",
+   "userPrincipalName": "gil.cadell@bought.example",
+   "userDisplayName": "Gil Cadell",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "ba7edca7-5f6c-5971-8611-fef7cda2ab49",
+   "userPrincipalName": "hana.cadell@bought.example",
+   "userDisplayName": "Hana Cadell",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "e889a842-2686-597f-8c31-6d1279c800b4",
+   "userPrincipalName": "ilan.cadell@bought.example",
+   "userDisplayName": "Ilan Cadell",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "14814351-88eb-54b1-bfdb-435739a2e888",
+   "userPrincipalName": "juno.cadell@bought.example",
+   "userDisplayName": "Juno Cadell",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "softwareOneTimePasscode"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "12ce05cc-97c4-5f34-8adb-40d6338ebe72",
+   "userPrincipalName": "kaja.cadell@bought.example",
+   "userDisplayName": "Kaja Cadell",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "ce5c3a34-3999-54b6-b76a-6cefbbd6475a",
+   "userPrincipalName": "leif.cadell@bought.example",
+   "userDisplayName": "Leif Cadell",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "9ef0cbb7-223a-5614-9640-ea12bcec9d1e",
+   "userPrincipalName": "mika.cadell@bought.example",
+   "userDisplayName": "Mika Cadell",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "04978ee6-345c-5230-830d-093087b8896e",
+   "userPrincipalName": "alba.dunn@bought.example",
+   "userDisplayName": "Alba Dunn",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "f5fbc9a1-0cf4-5a91-b7fc-b91eae157688",
+   "userPrincipalName": "bram.dunn@bought.example",
+   "userDisplayName": "Bram Dunn",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "848e76fe-73b9-5b77-936b-b7896a7a2d82",
+   "userPrincipalName": "cleo.dunn@bought.example",
+   "userDisplayName": "Cleo Dunn",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "bb68bfa6-5466-5d5e-83de-88a7e300ac3f",
+   "userPrincipalName": "dov.dunn@bought.example",
+   "userDisplayName": "Dov Dunn",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "0757d6f4-3cc2-5b75-b761-ff8fc209f879",
+   "userPrincipalName": "edda.dunn@bought.example",
+   "userDisplayName": "Edda Dunn",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "d81aa9e8-0ab8-5e96-bf9a-6ae693016cab",
+   "userPrincipalName": "femi.dunn@bought.example",
+   "userDisplayName": "Femi Dunn",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "d34b49e3-aa00-541e-b707-f1f4c12a9e0b",
+   "userPrincipalName": "gil.dunn@bought.example",
+   "userDisplayName": "Gil Dunn",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "softwareOneTimePasscode"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "c915ecf5-8c22-5728-996c-0e60cfdaeb41",
+   "userPrincipalName": "hana.dunn@bought.example",
+   "userDisplayName": "Hana Dunn",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "5d9f8fa3-eb74-516d-a4d0-c462dc6b2814",
+   "userPrincipalName": "ilan.dunn@bought.example",
+   "userDisplayName": "Ilan Dunn",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "177a4555-5f17-58cc-9c08-01ac30542b45",
+   "userPrincipalName": "juno.dunn@bought.example",
+   "userDisplayName": "Juno Dunn",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "a31be5a3-b653-5e09-9d3a-a53b361b14f5",
+   "userPrincipalName": "kaja.dunn@bought.example",
+   "userDisplayName": "Kaja Dunn",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "5a46d30d-b3ee-5cb3-b305-34220ad47be1",
+   "userPrincipalName": "leif.dunn@bought.example",
+   "userDisplayName": "Leif Dunn",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "softwareOneTimePasscode"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "cefde8be-b876-54ed-bead-c21ccfb4515a",
+   "userPrincipalName": "mika.dunn@bought.example",
+   "userDisplayName": "Mika Dunn",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "9446769b-e62a-56d7-9260-cdbc52026560",
+   "userPrincipalName": "alba.ekwall@bought.example",
+   "userDisplayName": "Alba Ekwall",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "9c49b1a2-b8ce-52ca-8174-6be64f574d80",
+   "userPrincipalName": "bram.ekwall@bought.example",
+   "userDisplayName": "Bram Ekwall",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "8c032ec7-ca97-5c04-8641-aca108ae6444",
+   "userPrincipalName": "cleo.ekwall@bought.example",
+   "userDisplayName": "Cleo Ekwall",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "189beb6d-26c4-5888-947e-9be1e9afdba4",
+   "userPrincipalName": "dov.ekwall@bought.example",
+   "userDisplayName": "Dov Ekwall",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "softwareOneTimePasscode"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "682b61be-3b12-5614-ad79-9f3c06ad0c56",
+   "userPrincipalName": "edda.ekwall@bought.example",
+   "userDisplayName": "Edda Ekwall",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "5b97dbe6-04e8-54b4-8f46-523bdfcc4e0f",
+   "userPrincipalName": "femi.ekwall@bought.example",
+   "userDisplayName": "Femi Ekwall",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "56daa5c1-fef2-5633-8f29-de51892a052f",
+   "userPrincipalName": "gil.ekwall@bought.example",
+   "userDisplayName": "Gil Ekwall",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "a62d9e8b-ba10-52a2-b181-f7b7fee6fa3e",
+   "userPrincipalName": "hana.ekwall@bought.example",
+   "userDisplayName": "Hana Ekwall",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "1c4e7874-b00f-533e-8c67-11833d26da86",
+   "userPrincipalName": "ilan.ekwall@bought.example",
+   "userDisplayName": "Ilan Ekwall",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "softwareOneTimePasscode"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "b1ff6201-f092-5e49-a6dc-ff5b7b93f9b1",
+   "userPrincipalName": "juno.ekwall@bought.example",
+   "userDisplayName": "Juno Ekwall",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "2a5f349b-2251-5462-a492-6703072636b7",
+   "userPrincipalName": "kaja.ekwall@bought.example",
+   "userDisplayName": "Kaja Ekwall",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "5a697459-1c69-57bd-93db-d6590e5ab438",
+   "userPrincipalName": "leif.ekwall@bought.example",
+   "userDisplayName": "Leif Ekwall",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "02294faa-3465-57b8-8ab1-1b7522a553cc",
+   "userPrincipalName": "mika.ekwall@bought.example",
+   "userDisplayName": "Mika Ekwall",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "75618657-af47-5a6b-9a57-b45273476eb0",
+   "userPrincipalName": "alba.falk@bought.example",
+   "userDisplayName": "Alba Falk",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "softwareOneTimePasscode"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "a117d51d-4133-5e99-aecd-7dfae12dd849",
+   "userPrincipalName": "bram.falk@bought.example",
+   "userDisplayName": "Bram Falk",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "88bc27e3-dc05-5cd1-b87c-2329ab3dd258",
+   "userPrincipalName": "cleo.falk@bought.example",
+   "userDisplayName": "Cleo Falk",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "0e0e8e01-42ce-5e7c-b63b-45351e50975c",
+   "userPrincipalName": "dov.falk@bought.example",
+   "userDisplayName": "Dov Falk",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "f22218f7-efad-543a-b6ac-1c3328618e4b",
+   "userPrincipalName": "edda.falk@bought.example",
+   "userDisplayName": "Edda Falk",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "3b11bf44-17af-5bff-8afa-27a34040a231",
+   "userPrincipalName": "femi.falk@bought.example",
+   "userDisplayName": "Femi Falk",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "softwareOneTimePasscode"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "b5db0034-14b2-5f06-8f3b-76b933bad50b",
+   "userPrincipalName": "gil.falk@bought.example",
+   "userDisplayName": "Gil Falk",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "442bcbc3-9a21-525e-844c-bb88b9b2b645",
+   "userPrincipalName": "hana.falk@bought.example",
+   "userDisplayName": "Hana Falk",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "8eee0211-5732-5c23-8678-9c655cdb709a",
+   "userPrincipalName": "ilan.falk@bought.example",
+   "userDisplayName": "Ilan Falk",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "c0f71770-b5e7-55da-86fd-bf08a1724cf1",
+   "userPrincipalName": "juno.falk@bought.example",
+   "userDisplayName": "Juno Falk",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "42f4cbca-a4ad-5e6d-b05e-fb77c5f2668f",
+   "userPrincipalName": "kaja.falk@bought.example",
+   "userDisplayName": "Kaja Falk",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "softwareOneTimePasscode"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "27b306db-d3e8-5442-a644-58fa90c506a0",
+   "userPrincipalName": "leif.falk@bought.example",
+   "userDisplayName": "Leif Falk",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": false,
+   "isMfaCapable": false,
+   "methodsRegistered": [],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  },
+  {
+   "id": "906acd12-bef5-5bf0-85a9-269be4e1d21a",
+   "userPrincipalName": "mika.falk@bought.example",
+   "userDisplayName": "Mika Falk",
+   "userType": "member",
+   "isAdmin": false,
+   "isMfaRegistered": true,
+   "isMfaCapable": true,
+   "methodsRegistered": [
+    "microsoftAuthenticatorPush",
+    "mobilePhone"
+   ],
+   "lastUpdatedDateTime": "2027-01-04T02:00:00Z"
+  }
+ ]
+}

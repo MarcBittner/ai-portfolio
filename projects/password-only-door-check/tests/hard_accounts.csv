@@ -1,0 +1,41 @@
+no,account,everyone_stranger,everyone_user,site_stranger,site_user,ready_stranger,ready_user,why
+1,ines.varga,y,y,y,y,y,y,phone set up but left out by a group two levels down
+2,piet.doorn,y,y,y,y,y,y,manager left out and never set up
+3,lena.ost,n,y,n,y,n,y,plain account with a phone
+4,warehouse.scanners,y,n,n,n,y,y,one account on 12 hand scanners with no phone
+5,labelprinter,y,n,n,n,y,y,printer sends mail with name and password
+6,stockjob,y,n,n,n,y,y,nightly job signs in as a user
+7,otto.brandt,y,u,n,u,y,u,left the firm and never set up
+8,mira.sol,y,u,n,u,y,u,seasonal worker who looks the same
+9,emergency.one,n,y,n,y,n,y,emergency account with a key
+10,emergency.two,y,u,y,u,y,u,emergency account without a key
+11,r.quist_partner,y,y,n,n,y,y,guest never at a site
+12,t.amari_partner,n,y,n,y,n,y,guest with a phone
+13,b.lindqvist_partner,y,y,n,y,y,y,guest who comes to a site
+14,sam.kerr,u,n,n,n,y,y,administrator whose only method is no longer allowed
+15,noor.haddad,y,y,n,u,y,y,seen at a site on one day only
+16,dario.pinto,y,y,n,y,y,y,never set up and often at a site
+17,kofi.mensah,y,y,n,n,y,y,never set up and never at a site
+18,ana.ruiz,y,y,n,y,y,y,never set up and sometimes at a site
+19,temp.picker,u,u,u,u,u,u,in the sign-ins but not in the accounts export
+20,chris.moon,n,y,n,y,n,y,same name as 21 with a phone
+21,chris.moon2,y,y,n,n,y,y,same name as 20 never set up
+22,vera.holm,n,n,n,n,n,n,phone set up but also an old mail program
+23,yusuf.demir,y,n,n,n,y,y,never set up and uses an old mail program
+24,gwen.price,n,y,n,y,n,y,administrator with a phone
+25,hugo.lamar,y,y,n,y,y,y,administrator never set up under a rule for modern programs only
+26,ida.fors,n,y,n,y,n,y,finance with a phone
+27,jon.abara,y,y,n,n,y,y,finance never set up and away
+28,kim.tran,y,y,n,n,y,y,left out of one rule but not the other
+29,luis.ferrer,y,y,y,y,y,y,phone set up and left out directly
+30,former.clerk,n,n,n,n,n,n,account switched off
+31,nadia.roth,n,u,n,u,n,u,rule about managed PCs that the exports cannot judge
+32,omar.beck,u,u,n,n,u,u,the same rule and never set up
+33,pia.sand,n,y,n,y,n,y,sales with a phone
+34,quentin.oduya,y,y,n,n,y,y,sales never set up and away
+35,ruth.adler,n,y,n,y,n,y,code from an app is a second step
+36,stig.nyberg,n,y,n,y,n,y,not seen for 90 days but set up
+37,tess.arden,y,u,y,u,y,u,left out and never used or set up
+38,uma.nair,y,y,n,y,y,y,administrator through a group inside a group
+39,viktor.hale,n,y,n,y,n,y,phone set up and away
+40,wilma.stone,n,y,n,y,n,y,left out of one rule and still asked by another

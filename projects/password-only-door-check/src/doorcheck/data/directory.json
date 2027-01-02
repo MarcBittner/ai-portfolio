@@ -1,0 +1,1909 @@
+{
+ "taken": "2027-01-04",
+ "users": [
+  {
+   "id": "b313dfd5-bf1c-50e5-87d0-fc2dd2fedfeb",
+   "displayName": "Ines Varga",
+   "userPrincipalName": "ines.varga@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "fddd4c75-44b1-5693-9346-9e7f876ae188",
+   "displayName": "Piet Doorn",
+   "userPrincipalName": "piet.doorn@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "8234b4ce-6aae-56b8-9e0a-3c21ba96f6a1",
+   "displayName": "Lena Ost",
+   "userPrincipalName": "lena.ost@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "545ae96a-4518-5ede-88e2-fa96a8fcdda9",
+   "displayName": "Warehouse B shift scanners",
+   "userPrincipalName": "warehouse.scanners@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "47af64c3-1785-52bc-9d05-94c4feecea0d",
+   "displayName": "Label printer dock 2",
+   "userPrincipalName": "labelprinter@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "0e142bcc-1e73-5203-bffa-fde2b460cb60",
+   "displayName": "Nightly stock job",
+   "userPrincipalName": "stockjob@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "a209277d-5c76-5083-a81b-16819717a927",
+   "displayName": "Otto Brandt",
+   "userPrincipalName": "otto.brandt@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2026-08-14T07:00:00Z"
+   }
+  },
+  {
+   "id": "eda1981e-df4a-5333-b62b-b0b6b67df3be",
+   "displayName": "Mira Sol",
+   "userPrincipalName": "mira.sol@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2026-09-02T07:00:00Z"
+   }
+  },
+  {
+   "id": "56069758-a880-5d42-81fd-9232d4e7e2e9",
+   "displayName": "Emergency account 1",
+   "userPrincipalName": "emergency.one@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": null
+   }
+  },
+  {
+   "id": "c4fb9ed8-3e80-54a9-b4cd-82e5368a8812",
+   "displayName": "Emergency account 2",
+   "userPrincipalName": "emergency.two@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": null
+   }
+  },
+  {
+   "id": "1f97d732-ef64-5ff6-abff-5c1e6b2a560e",
+   "displayName": "Rosa Quist (supplier)",
+   "userPrincipalName": "r.quist_partner.example#EXT#@bought.example",
+   "userType": "Guest",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "67d7cc6d-86d1-5b09-8e68-aa59b6f33145",
+   "displayName": "Tariq Amari (supplier)",
+   "userPrincipalName": "t.amari_partner.example#EXT#@bought.example",
+   "userType": "Guest",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "68e75c69-ec78-5261-83d1-19abd6202929",
+   "displayName": "Bo Lindqvist (supplier)",
+   "userPrincipalName": "b.lindqvist_partner.example#EXT#@bought.example",
+   "userType": "Guest",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "b7ebe78b-1b52-505f-b6a0-0abd2bda928d",
+   "displayName": "Sam Kerr",
+   "userPrincipalName": "sam.kerr@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "92335457-a0ac-54fd-b3be-2cbc5946d24f",
+   "displayName": "Noor Haddad",
+   "userPrincipalName": "noor.haddad@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "f61b9fcb-e504-5263-a8e3-c77cdd377102",
+   "displayName": "Dario Pinto",
+   "userPrincipalName": "dario.pinto@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "95949692-28ba-51af-8914-1ecb623088e2",
+   "displayName": "Kofi Mensah",
+   "userPrincipalName": "kofi.mensah@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "2d960e9d-336a-563c-805d-fff005a7a8f7",
+   "displayName": "Ana Ruiz",
+   "userPrincipalName": "ana.ruiz@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "1a652689-e327-5c58-a94b-3aeb18e57118",
+   "displayName": "Chris Moon",
+   "userPrincipalName": "chris.moon@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "248cd03c-797b-5cf9-a3c9-2cbb9930fa93",
+   "displayName": "Chris Moon",
+   "userPrincipalName": "chris.moon2@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "e71d5dcc-a107-5df1-8bfd-44b50c084af8",
+   "displayName": "Vera Holm",
+   "userPrincipalName": "vera.holm@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "d231d88e-9100-50ad-bd59-f5c1ac68aa5d",
+   "displayName": "Yusuf Demir",
+   "userPrincipalName": "yusuf.demir@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "7fb2943f-0af8-5ca8-80eb-494d3ea69088",
+   "displayName": "Gwen Price",
+   "userPrincipalName": "gwen.price@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "a26d4af2-011d-57cc-894f-cf2d153c6638",
+   "displayName": "Hugo Lamar",
+   "userPrincipalName": "hugo.lamar@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "4902b0ea-5ebb-54ca-8315-6df9d62558db",
+   "displayName": "Ida Fors",
+   "userPrincipalName": "ida.fors@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "c3147ba2-88f7-51f3-85dd-e19878e10882",
+   "displayName": "Jon Abara",
+   "userPrincipalName": "jon.abara@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "bf772fce-668d-5f92-8b10-e67849d49bf9",
+   "displayName": "Kim Tran",
+   "userPrincipalName": "kim.tran@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "fd8e518b-bad6-5443-b95e-53af728743c4",
+   "displayName": "Luis Ferrer",
+   "userPrincipalName": "luis.ferrer@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "513675d0-e9b2-5a2c-bb0f-d5eb6e2b5410",
+   "displayName": "Former clerk",
+   "userPrincipalName": "former.clerk@bought.example",
+   "userType": "Member",
+   "accountEnabled": false,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": null
+   }
+  },
+  {
+   "id": "ac2becd0-3817-5293-a15f-1c7fd3bec024",
+   "displayName": "Nadia Roth",
+   "userPrincipalName": "nadia.roth@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "78c9e7cc-f291-5222-8ca8-1df692ed2835",
+   "displayName": "Omar Beck",
+   "userPrincipalName": "omar.beck@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "e194c031-02eb-5ca5-98c7-ce0b322473fc",
+   "displayName": "Pia Sand",
+   "userPrincipalName": "pia.sand@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "bb36a975-becd-5f13-aa22-8cb290bbdc9f",
+   "displayName": "Quentin Oduya",
+   "userPrincipalName": "quentin.oduya@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "99623cac-4593-5a7a-b6a1-5ea7d70f4271",
+   "displayName": "Ruth Adler",
+   "userPrincipalName": "ruth.adler@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "8276a94c-9d56-5850-a525-7a5bff445c5b",
+   "displayName": "Stig Nyberg",
+   "userPrincipalName": "stig.nyberg@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2026-08-30T07:00:00Z"
+   }
+  },
+  {
+   "id": "6bc994ca-2eb8-5528-8b7c-f8adcda156fd",
+   "displayName": "Tess Arden",
+   "userPrincipalName": "tess.arden@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2026-07-19T07:00:00Z"
+   }
+  },
+  {
+   "id": "0ca3b452-3e84-5a0f-946d-c65df8bcc7a8",
+   "displayName": "Uma Nair",
+   "userPrincipalName": "uma.nair@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "47d4b8f0-d1d1-5e81-aae0-d1e14d7bc943",
+   "displayName": "Viktor Hale",
+   "userPrincipalName": "viktor.hale@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "90bc1d73-86f2-5d32-a745-e908abfdda95",
+   "displayName": "Wilma Stone",
+   "userPrincipalName": "wilma.stone@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "9fe57b89-92a4-5f96-a6be-87a5f492f05d",
+   "displayName": "Office copier scan to mail",
+   "userPrincipalName": "copier@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "5300c7ee-27bb-53e8-80b6-599cb36f6345",
+   "displayName": "Time clock gateway",
+   "userPrincipalName": "timeclock@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "e6ab8042-8360-5108-b1ad-fd1c9b5095d3",
+   "displayName": "Old fax forwarder",
+   "userPrincipalName": "faxjob@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "db244176-2e6f-50b3-824e-cc8e23e2aa7b",
+   "displayName": "Erik Vos",
+   "userPrincipalName": "erik.vos@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "43335cfe-6575-5d0f-88b5-0379b0b19045",
+   "displayName": "Fay Moreno",
+   "userPrincipalName": "fay.moreno@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "f13edb8f-7f1d-5629-b354-8c7e7b810ecd",
+   "displayName": "Alba Ashby",
+   "userPrincipalName": "alba.ashby@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "a010dd6b-af62-589a-ab52-67bec5523ff8",
+   "displayName": "Bram Ashby",
+   "userPrincipalName": "bram.ashby@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "ce4a4e21-ec92-5a82-8ae3-7038c2cf41eb",
+   "displayName": "Cleo Ashby",
+   "userPrincipalName": "cleo.ashby@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "00e69462-3b58-5acb-96bf-53e22b7003c9",
+   "displayName": "Dov Ashby",
+   "userPrincipalName": "dov.ashby@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "5cd3a4fa-7b0a-56b1-9147-d3576ee83200",
+   "displayName": "Edda Ashby",
+   "userPrincipalName": "edda.ashby@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "88ed751c-79b8-56ab-9fb0-04f0d4781a4f",
+   "displayName": "Femi Ashby",
+   "userPrincipalName": "femi.ashby@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "c04d6601-c7f6-52b1-a01e-175d9ea1c9cd",
+   "displayName": "Gil Ashby",
+   "userPrincipalName": "gil.ashby@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "37faa693-8e8b-5cf8-b149-df82230a7885",
+   "displayName": "Hana Ashby",
+   "userPrincipalName": "hana.ashby@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "f9284c63-97e3-510f-ba1a-078de8d79002",
+   "displayName": "Ilan Ashby",
+   "userPrincipalName": "ilan.ashby@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "d7c3ce53-f90f-53dd-9597-b0da2c27a7db",
+   "displayName": "Juno Ashby",
+   "userPrincipalName": "juno.ashby@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "e2e10e28-aeb9-5329-81b3-dad85dd5f470",
+   "displayName": "Kaja Ashby",
+   "userPrincipalName": "kaja.ashby@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "0c1e123f-3a4e-5ccb-a8f6-7ba9f8e88b3b",
+   "displayName": "Leif Ashby",
+   "userPrincipalName": "leif.ashby@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "bfa97ac8-96a3-5faf-b27e-403ed552adee",
+   "displayName": "Mika Ashby",
+   "userPrincipalName": "mika.ashby@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "1b6265de-c68e-5814-a390-610d815433dc",
+   "displayName": "Alba Brook",
+   "userPrincipalName": "alba.brook@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "4ea469f8-3ac2-5f02-9528-5d5f9003afb2",
+   "displayName": "Bram Brook",
+   "userPrincipalName": "bram.brook@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "470fbf24-aa41-5987-b834-2c2616687082",
+   "displayName": "Cleo Brook",
+   "userPrincipalName": "cleo.brook@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "96072d43-92e1-578b-9e72-efcfb79267a0",
+   "displayName": "Dov Brook",
+   "userPrincipalName": "dov.brook@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "c36ac3ae-3e69-5aa5-8b00-eee61b6a64ce",
+   "displayName": "Edda Brook",
+   "userPrincipalName": "edda.brook@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "072a2872-440c-5d8a-9be1-37a2c2e6b3cf",
+   "displayName": "Femi Brook",
+   "userPrincipalName": "femi.brook@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "62b50013-83c7-5937-846e-5c2282de673e",
+   "displayName": "Gil Brook",
+   "userPrincipalName": "gil.brook@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "937ae137-18c0-5d52-9d2c-27af46876098",
+   "displayName": "Hana Brook",
+   "userPrincipalName": "hana.brook@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "2ac40018-be56-5b5f-a411-fe0d327f2492",
+   "displayName": "Ilan Brook",
+   "userPrincipalName": "ilan.brook@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "a4e61a4d-821e-5c3e-9523-a59e524013bc",
+   "displayName": "Juno Brook",
+   "userPrincipalName": "juno.brook@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "c1fbbfae-7ded-5f8f-977a-f48f9c373188",
+   "displayName": "Kaja Brook",
+   "userPrincipalName": "kaja.brook@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "cf89abd9-5ed1-5188-9ef8-e32463b43e99",
+   "displayName": "Leif Brook",
+   "userPrincipalName": "leif.brook@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "9298f747-2d77-5e20-a28e-298d4176b686",
+   "displayName": "Mika Brook",
+   "userPrincipalName": "mika.brook@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "2611f693-f205-576f-8701-990d077e2850",
+   "displayName": "Alba Cadell",
+   "userPrincipalName": "alba.cadell@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "51066649-5d43-5e25-bdf0-c191e33a8689",
+   "displayName": "Bram Cadell",
+   "userPrincipalName": "bram.cadell@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "e13701a4-3ae7-5825-9a5d-93d512a8cb23",
+   "displayName": "Cleo Cadell",
+   "userPrincipalName": "cleo.cadell@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "ae488699-c803-5b27-936f-0cb203b2b312",
+   "displayName": "Dov Cadell",
+   "userPrincipalName": "dov.cadell@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "e4af03d1-024f-579a-9ef6-b3adc2af0e13",
+   "displayName": "Edda Cadell",
+   "userPrincipalName": "edda.cadell@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "77358b6d-3e1b-5460-87f8-e21e589ba91c",
+   "displayName": "Femi Cadell",
+   "userPrincipalName": "femi.cadell@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "fb7b1e7d-edf1-541d-b2b8-91ab6cbedfe5",
+   "displayName": "Gil Cadell",
+   "userPrincipalName": "gil.cadell@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "ba7edca7-5f6c-5971-8611-fef7cda2ab49",
+   "displayName": "Hana Cadell",
+   "userPrincipalName": "hana.cadell@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "e889a842-2686-597f-8c31-6d1279c800b4",
+   "displayName": "Ilan Cadell",
+   "userPrincipalName": "ilan.cadell@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "14814351-88eb-54b1-bfdb-435739a2e888",
+   "displayName": "Juno Cadell",
+   "userPrincipalName": "juno.cadell@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "12ce05cc-97c4-5f34-8adb-40d6338ebe72",
+   "displayName": "Kaja Cadell",
+   "userPrincipalName": "kaja.cadell@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "ce5c3a34-3999-54b6-b76a-6cefbbd6475a",
+   "displayName": "Leif Cadell",
+   "userPrincipalName": "leif.cadell@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "9ef0cbb7-223a-5614-9640-ea12bcec9d1e",
+   "displayName": "Mika Cadell",
+   "userPrincipalName": "mika.cadell@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "04978ee6-345c-5230-830d-093087b8896e",
+   "displayName": "Alba Dunn",
+   "userPrincipalName": "alba.dunn@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "f5fbc9a1-0cf4-5a91-b7fc-b91eae157688",
+   "displayName": "Bram Dunn",
+   "userPrincipalName": "bram.dunn@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "848e76fe-73b9-5b77-936b-b7896a7a2d82",
+   "displayName": "Cleo Dunn",
+   "userPrincipalName": "cleo.dunn@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "bb68bfa6-5466-5d5e-83de-88a7e300ac3f",
+   "displayName": "Dov Dunn",
+   "userPrincipalName": "dov.dunn@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "0757d6f4-3cc2-5b75-b761-ff8fc209f879",
+   "displayName": "Edda Dunn",
+   "userPrincipalName": "edda.dunn@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "d81aa9e8-0ab8-5e96-bf9a-6ae693016cab",
+   "displayName": "Femi Dunn",
+   "userPrincipalName": "femi.dunn@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "d34b49e3-aa00-541e-b707-f1f4c12a9e0b",
+   "displayName": "Gil Dunn",
+   "userPrincipalName": "gil.dunn@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "c915ecf5-8c22-5728-996c-0e60cfdaeb41",
+   "displayName": "Hana Dunn",
+   "userPrincipalName": "hana.dunn@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "5d9f8fa3-eb74-516d-a4d0-c462dc6b2814",
+   "displayName": "Ilan Dunn",
+   "userPrincipalName": "ilan.dunn@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "177a4555-5f17-58cc-9c08-01ac30542b45",
+   "displayName": "Juno Dunn",
+   "userPrincipalName": "juno.dunn@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "a31be5a3-b653-5e09-9d3a-a53b361b14f5",
+   "displayName": "Kaja Dunn",
+   "userPrincipalName": "kaja.dunn@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "5a46d30d-b3ee-5cb3-b305-34220ad47be1",
+   "displayName": "Leif Dunn",
+   "userPrincipalName": "leif.dunn@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "cefde8be-b876-54ed-bead-c21ccfb4515a",
+   "displayName": "Mika Dunn",
+   "userPrincipalName": "mika.dunn@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "9446769b-e62a-56d7-9260-cdbc52026560",
+   "displayName": "Alba Ekwall",
+   "userPrincipalName": "alba.ekwall@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "9c49b1a2-b8ce-52ca-8174-6be64f574d80",
+   "displayName": "Bram Ekwall",
+   "userPrincipalName": "bram.ekwall@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "8c032ec7-ca97-5c04-8641-aca108ae6444",
+   "displayName": "Cleo Ekwall",
+   "userPrincipalName": "cleo.ekwall@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "189beb6d-26c4-5888-947e-9be1e9afdba4",
+   "displayName": "Dov Ekwall",
+   "userPrincipalName": "dov.ekwall@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "682b61be-3b12-5614-ad79-9f3c06ad0c56",
+   "displayName": "Edda Ekwall",
+   "userPrincipalName": "edda.ekwall@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "5b97dbe6-04e8-54b4-8f46-523bdfcc4e0f",
+   "displayName": "Femi Ekwall",
+   "userPrincipalName": "femi.ekwall@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "56daa5c1-fef2-5633-8f29-de51892a052f",
+   "displayName": "Gil Ekwall",
+   "userPrincipalName": "gil.ekwall@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "a62d9e8b-ba10-52a2-b181-f7b7fee6fa3e",
+   "displayName": "Hana Ekwall",
+   "userPrincipalName": "hana.ekwall@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "1c4e7874-b00f-533e-8c67-11833d26da86",
+   "displayName": "Ilan Ekwall",
+   "userPrincipalName": "ilan.ekwall@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "b1ff6201-f092-5e49-a6dc-ff5b7b93f9b1",
+   "displayName": "Juno Ekwall",
+   "userPrincipalName": "juno.ekwall@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "2a5f349b-2251-5462-a492-6703072636b7",
+   "displayName": "Kaja Ekwall",
+   "userPrincipalName": "kaja.ekwall@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "5a697459-1c69-57bd-93db-d6590e5ab438",
+   "displayName": "Leif Ekwall",
+   "userPrincipalName": "leif.ekwall@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "02294faa-3465-57b8-8ab1-1b7522a553cc",
+   "displayName": "Mika Ekwall",
+   "userPrincipalName": "mika.ekwall@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "75618657-af47-5a6b-9a57-b45273476eb0",
+   "displayName": "Alba Falk",
+   "userPrincipalName": "alba.falk@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "a117d51d-4133-5e99-aecd-7dfae12dd849",
+   "displayName": "Bram Falk",
+   "userPrincipalName": "bram.falk@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "88bc27e3-dc05-5cd1-b87c-2329ab3dd258",
+   "displayName": "Cleo Falk",
+   "userPrincipalName": "cleo.falk@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "0e0e8e01-42ce-5e7c-b63b-45351e50975c",
+   "displayName": "Dov Falk",
+   "userPrincipalName": "dov.falk@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "f22218f7-efad-543a-b6ac-1c3328618e4b",
+   "displayName": "Edda Falk",
+   "userPrincipalName": "edda.falk@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "3b11bf44-17af-5bff-8afa-27a34040a231",
+   "displayName": "Femi Falk",
+   "userPrincipalName": "femi.falk@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "b5db0034-14b2-5f06-8f3b-76b933bad50b",
+   "displayName": "Gil Falk",
+   "userPrincipalName": "gil.falk@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "442bcbc3-9a21-525e-844c-bb88b9b2b645",
+   "displayName": "Hana Falk",
+   "userPrincipalName": "hana.falk@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "8eee0211-5732-5c23-8678-9c655cdb709a",
+   "displayName": "Ilan Falk",
+   "userPrincipalName": "ilan.falk@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "c0f71770-b5e7-55da-86fd-bf08a1724cf1",
+   "displayName": "Juno Falk",
+   "userPrincipalName": "juno.falk@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "42f4cbca-a4ad-5e6d-b05e-fb77c5f2668f",
+   "displayName": "Kaja Falk",
+   "userPrincipalName": "kaja.falk@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "27b306db-d3e8-5442-a644-58fa90c506a0",
+   "displayName": "Leif Falk",
+   "userPrincipalName": "leif.falk@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  },
+  {
+   "id": "906acd12-bef5-5bf0-85a9-269be4e1d21a",
+   "displayName": "Mika Falk",
+   "userPrincipalName": "mika.falk@bought.example",
+   "userType": "Member",
+   "accountEnabled": true,
+   "createdDateTime": "2024-03-01T08:00:00Z",
+   "signInActivity": {
+    "lastSignInDateTime": "2027-01-03T07:00:00Z"
+   }
+  }
+ ],
+ "groups": [
+  {
+   "id": "797a7afb-37b9-5857-bdb8-d228988e0a64",
+   "displayName": "Exceptions: travelling managers",
+   "members": [
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "b313dfd5-bf1c-50e5-87d0-fc2dd2fedfeb"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "fddd4c75-44b1-5693-9346-9e7f876ae188"
+    }
+   ]
+  },
+  {
+   "id": "655d3c9c-1d49-5b5b-a1f5-4345bbe47b40",
+   "displayName": "Office",
+   "members": [
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "b313dfd5-bf1c-50e5-87d0-fc2dd2fedfeb"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "fddd4c75-44b1-5693-9346-9e7f876ae188"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "8234b4ce-6aae-56b8-9e0a-3c21ba96f6a1"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "b7ebe78b-1b52-505f-b6a0-0abd2bda928d"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "1a652689-e327-5c58-a94b-3aeb18e57118"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "e71d5dcc-a107-5df1-8bfd-44b50c084af8"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "d231d88e-9100-50ad-bd59-f5c1ac68aa5d"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "513675d0-e9b2-5a2c-bb0f-d5eb6e2b5410"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "99623cac-4593-5a7a-b6a1-5ea7d70f4271"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "db244176-2e6f-50b3-824e-cc8e23e2aa7b"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "ce4a4e21-ec92-5a82-8ae3-7038c2cf41eb"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "d7c3ce53-f90f-53dd-9597-b0da2c27a7db"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "96072d43-92e1-578b-9e72-efcfb79267a0"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "c1fbbfae-7ded-5f8f-977a-f48f9c373188"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "e4af03d1-024f-579a-9ef6-b3adc2af0e13"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "ce5c3a34-3999-54b6-b76a-6cefbbd6475a"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "d81aa9e8-0ab8-5e96-bf9a-6ae693016cab"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "cefde8be-b876-54ed-bead-c21ccfb4515a"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "56daa5c1-fef2-5633-8f29-de51892a052f"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "75618657-af47-5a6b-9a57-b45273476eb0"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "442bcbc3-9a21-525e-844c-bb88b9b2b645"
+    }
+   ]
+  },
+  {
+   "id": "84d9f854-91b9-5b7b-9ab1-51f36ca4d5b5",
+   "displayName": "Warehouse",
+   "members": [
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "545ae96a-4518-5ede-88e2-fa96a8fcdda9"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "a209277d-5c76-5083-a81b-16819717a927"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "eda1981e-df4a-5333-b62b-b0b6b67df3be"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "92335457-a0ac-54fd-b3be-2cbc5946d24f"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "f61b9fcb-e504-5263-a8e3-c77cdd377102"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "8276a94c-9d56-5850-a525-7a5bff445c5b"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "f13edb8f-7f1d-5629-b354-8c7e7b810ecd"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "88ed751c-79b8-56ab-9fb0-04f0d4781a4f"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "37faa693-8e8b-5cf8-b149-df82230a7885"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "bfa97ac8-96a3-5faf-b27e-403ed552adee"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "4ea469f8-3ac2-5f02-9528-5d5f9003afb2"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "62b50013-83c7-5937-846e-5c2282de673e"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "2ac40018-be56-5b5f-a411-fe0d327f2492"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "2611f693-f205-576f-8701-990d077e2850"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "e13701a4-3ae7-5825-9a5d-93d512a8cb23"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "ba7edca7-5f6c-5971-8611-fef7cda2ab49"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "14814351-88eb-54b1-bfdb-435739a2e888"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "f5fbc9a1-0cf4-5a91-b7fc-b91eae157688"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "bb68bfa6-5466-5d5e-83de-88a7e300ac3f"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "5d9f8fa3-eb74-516d-a4d0-c462dc6b2814"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "a31be5a3-b653-5e09-9d3a-a53b361b14f5"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "8c032ec7-ca97-5c04-8641-aca108ae6444"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "682b61be-3b12-5614-ad79-9f3c06ad0c56"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "b1ff6201-f092-5e49-a6dc-ff5b7b93f9b1"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "5a697459-1c69-57bd-93db-d6590e5ab438"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "0e0e8e01-42ce-5e7c-b63b-45351e50975c"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "3b11bf44-17af-5bff-8afa-27a34040a231"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "42f4cbca-a4ad-5e6d-b05e-fb77c5f2668f"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "906acd12-bef5-5bf0-85a9-269be4e1d21a"
+    }
+   ]
+  },
+  {
+   "id": "d4403d1b-d672-5589-90f0-949a0a578a43",
+   "displayName": "Emergency access accounts",
+   "members": [
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "56069758-a880-5d42-81fd-9232d4e7e2e9"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "c4fb9ed8-3e80-54a9-b4cd-82e5368a8812"
+    }
+   ]
+  },
+  {
+   "id": "d24ea2ff-f5b6-59ee-890e-b468f5cfb0dd",
+   "displayName": "Field crews",
+   "members": [
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "95949692-28ba-51af-8914-1ecb623088e2"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "2d960e9d-336a-563c-805d-fff005a7a8f7"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "248cd03c-797b-5cf9-a3c9-2cbb9930fa93"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "47d4b8f0-d1d1-5e81-aae0-d1e14d7bc943"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "a010dd6b-af62-589a-ab52-67bec5523ff8"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "c04d6601-c7f6-52b1-a01e-175d9ea1c9cd"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "f9284c63-97e3-510f-ba1a-078de8d79002"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "1b6265de-c68e-5814-a390-610d815433dc"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "470fbf24-aa41-5987-b834-2c2616687082"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "937ae137-18c0-5d52-9d2c-27af46876098"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "a4e61a4d-821e-5c3e-9523-a59e524013bc"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "51066649-5d43-5e25-bdf0-c191e33a8689"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "ae488699-c803-5b27-936f-0cb203b2b312"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "e889a842-2686-597f-8c31-6d1279c800b4"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "12ce05cc-97c4-5f34-8adb-40d6338ebe72"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "848e76fe-73b9-5b77-936b-b7896a7a2d82"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "0757d6f4-3cc2-5b75-b761-ff8fc209f879"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "177a4555-5f17-58cc-9c08-01ac30542b45"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "5a46d30d-b3ee-5cb3-b305-34220ad47be1"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "189beb6d-26c4-5888-947e-9be1e9afdba4"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "5b97dbe6-04e8-54b4-8f46-523bdfcc4e0f"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "2a5f349b-2251-5462-a492-6703072636b7"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "02294faa-3465-57b8-8ab1-1b7522a553cc"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "f22218f7-efad-543a-b6ac-1c3328618e4b"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "b5db0034-14b2-5f06-8f3b-76b933bad50b"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "27b306db-d3e8-5442-a644-58fa90c506a0"
+    }
+   ]
+  },
+  {
+   "id": "e788a4b2-14da-570c-9fbf-b53e96d18000",
+   "displayName": "IT administrators",
+   "members": [
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "7fb2943f-0af8-5ca8-80eb-494d3ea69088"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "a26d4af2-011d-57cc-894f-cf2d153c6638"
+    },
+    {
+     "@odata.type": "#microsoft.graph.group",
+     "id": "906e7312-e575-5c62-8667-168bdba93003"
+    }
+   ]
+  },
+  {
+   "id": "a83d4b6f-cbc6-5a03-8cd3-14743e9633d2",
+   "displayName": "Finance",
+   "members": [
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "4902b0ea-5ebb-54ca-8315-6df9d62558db"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "c3147ba2-88f7-51f3-85dd-e19878e10882"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "bf772fce-668d-5f92-8b10-e67849d49bf9"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "90bc1d73-86f2-5d32-a745-e908abfdda95"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "5cd3a4fa-7b0a-56b1-9147-d3576ee83200"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "0c1e123f-3a4e-5ccb-a8f6-7ba9f8e88b3b"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "072a2872-440c-5d8a-9be1-37a2c2e6b3cf"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "9298f747-2d77-5e20-a28e-298d4176b686"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "fb7b1e7d-edf1-541d-b2b8-91ab6cbedfe5"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "04978ee6-345c-5230-830d-093087b8896e"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "c915ecf5-8c22-5728-996c-0e60cfdaeb41"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "9c49b1a2-b8ce-52ca-8174-6be64f574d80"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "1c4e7874-b00f-533e-8c67-11833d26da86"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "88bc27e3-dc05-5cd1-b87c-2329ab3dd258"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "c0f71770-b5e7-55da-86fd-bf08a1724cf1"
+    }
+   ]
+  },
+  {
+   "id": "9bff1e34-bb2a-5308-b4f2-dccd1454fbcb",
+   "displayName": "Second step exceptions",
+   "members": [
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "bf772fce-668d-5f92-8b10-e67849d49bf9"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "fd8e518b-bad6-5443-b95e-53af728743c4"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "6bc994ca-2eb8-5528-8b7c-f8adcda156fd"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "e6ab8042-8360-5108-b1ad-fd1c9b5095d3"
+    },
+    {
+     "@odata.type": "#microsoft.graph.group",
+     "id": "a5116186-05d7-5ff9-83d1-20c3cf347371"
+    }
+   ]
+  },
+  {
+   "id": "b0923253-3966-521a-a691-7e3e00a02200",
+   "displayName": "Buying team",
+   "members": [
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "ac2becd0-3817-5293-a15f-1c7fd3bec024"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "78c9e7cc-f291-5222-8ca8-1df692ed2835"
+    }
+   ]
+  },
+  {
+   "id": "421b23d8-b310-5d41-992b-9dc74ed3b467",
+   "displayName": "Sales",
+   "members": [
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "e194c031-02eb-5ca5-98c7-ce0b322473fc"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "bb36a975-becd-5f13-aa22-8cb290bbdc9f"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "43335cfe-6575-5d0f-88b5-0379b0b19045"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "00e69462-3b58-5acb-96bf-53e22b7003c9"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "e2e10e28-aeb9-5329-81b3-dad85dd5f470"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "c36ac3ae-3e69-5aa5-8b00-eee61b6a64ce"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "cf89abd9-5ed1-5188-9ef8-e32463b43e99"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "77358b6d-3e1b-5460-87f8-e21e589ba91c"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "9ef0cbb7-223a-5614-9640-ea12bcec9d1e"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "d34b49e3-aa00-541e-b707-f1f4c12a9e0b"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "9446769b-e62a-56d7-9260-cdbc52026560"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "a62d9e8b-ba10-52a2-b181-f7b7fee6fa3e"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "a117d51d-4133-5e99-aecd-7dfae12dd849"
+    },
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "8eee0211-5732-5c23-8678-9c655cdb709a"
+    }
+   ]
+  },
+  {
+   "id": "906e7312-e575-5c62-8667-168bdba93003",
+   "displayName": "Server team",
+   "members": [
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "0ca3b452-3e84-5a0f-946d-c65df8bcc7a8"
+    }
+   ]
+  },
+  {
+   "id": "a5116186-05d7-5ff9-83d1-20c3cf347371",
+   "displayName": "Exceptions: management",
+   "members": [
+    {
+     "@odata.type": "#microsoft.graph.user",
+     "id": "90bc1d73-86f2-5d32-a745-e908abfdda95"
+    },
+    {
+     "@odata.type": "#microsoft.graph.group",
+     "id": "797a7afb-37b9-5857-bdb8-d228988e0a64"
+    }
+   ]
+  }
+ ]
+}

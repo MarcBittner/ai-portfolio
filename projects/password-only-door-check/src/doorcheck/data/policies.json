@@ -1,0 +1,220 @@
+{
+ "value": [
+  {
+   "id": "73b9d234-840d-5f07-97ad-2eb1fc1b0eb2",
+   "displayName": "Second step for administrators",
+   "state": "enabled",
+   "conditions": {
+    "users": {
+     "includeUsers": [],
+     "excludeUsers": [],
+     "includeGroups": [
+      "e788a4b2-14da-570c-9fbf-b53e96d18000"
+     ],
+     "excludeGroups": []
+    },
+    "applications": {
+     "includeApplications": [
+      "All"
+     ],
+     "excludeApplications": [],
+     "includeUserActions": []
+    },
+    "clientAppTypes": [
+     "browser",
+     "mobileAppsAndDesktopClients"
+    ]
+   },
+   "grantControls": {
+    "operator": "OR",
+    "builtInControls": [
+     "mfa"
+    ]
+   }
+  },
+  {
+   "id": "8efaa6b9-6954-562b-a7df-44ec67278cb7",
+   "displayName": "Second step for finance and sales away from sites",
+   "state": "enabled",
+   "conditions": {
+    "users": {
+     "includeUsers": [],
+     "excludeUsers": [],
+     "includeGroups": [
+      "a83d4b6f-cbc6-5a03-8cd3-14743e9633d2",
+      "421b23d8-b310-5d41-992b-9dc74ed3b467"
+     ],
+     "excludeGroups": []
+    },
+    "applications": {
+     "includeApplications": [
+      "All"
+     ],
+     "excludeApplications": [],
+     "includeUserActions": []
+    },
+    "clientAppTypes": [
+     "all"
+    ],
+    "locations": {
+     "includeLocations": [
+      "All"
+     ],
+     "excludeLocations": [
+      "AllTrusted"
+     ]
+    }
+   },
+   "grantControls": {
+    "operator": "OR",
+    "builtInControls": [
+     "mfa"
+    ]
+   }
+  },
+  {
+   "id": "4fad043c-c24f-5334-a71d-5399da7e3307",
+   "displayName": "Second step for all staff",
+   "state": "enabledForReportingButNotEnforced",
+   "conditions": {
+    "users": {
+     "includeUsers": [
+      "All"
+     ],
+     "excludeUsers": [],
+     "includeGroups": [],
+     "excludeGroups": [
+      "d4403d1b-d672-5589-90f0-949a0a578a43",
+      "9bff1e34-bb2a-5308-b4f2-dccd1454fbcb"
+     ]
+    },
+    "applications": {
+     "includeApplications": [
+      "All"
+     ],
+     "excludeApplications": [],
+     "includeUserActions": []
+    },
+    "clientAppTypes": [
+     "all"
+    ]
+   },
+   "grantControls": {
+    "operator": "OR",
+    "builtInControls": [
+     "mfa"
+    ]
+   }
+  },
+  {
+   "id": "71ad2eef-3d7f-57fd-bcc3-b9ec72e158bf",
+   "displayName": "Emergency accounts sign in with a key",
+   "state": "enabled",
+   "conditions": {
+    "users": {
+     "includeUsers": [],
+     "excludeUsers": [],
+     "includeGroups": [
+      "d4403d1b-d672-5589-90f0-949a0a578a43"
+     ],
+     "excludeGroups": []
+    },
+    "applications": {
+     "includeApplications": [
+      "All"
+     ],
+     "excludeApplications": [],
+     "includeUserActions": []
+    },
+    "clientAppTypes": [
+     "all"
+    ]
+   },
+   "grantControls": {
+    "operator": "OR",
+    "builtInControls": [],
+    "authenticationStrength": {
+     "id": "00000000-0000-0000-0000-000000000004",
+     "displayName": "Phishing-resistant MFA"
+    }
+   }
+  },
+  {
+   "id": "750227a7-09c5-589f-bf3c-a048f8c1f8b5",
+   "displayName": "Managed PCs for the buying team",
+   "state": "enabled",
+   "conditions": {
+    "users": {
+     "includeUsers": [],
+     "excludeUsers": [],
+     "includeGroups": [
+      "b0923253-3966-521a-a691-7e3e00a02200"
+     ],
+     "excludeGroups": []
+    },
+    "applications": {
+     "includeApplications": [
+      "All"
+     ],
+     "excludeApplications": [],
+     "includeUserActions": []
+    },
+    "clientAppTypes": [
+     "all"
+    ]
+   },
+   "grantControls": {
+    "operator": "OR",
+    "builtInControls": [
+     "compliantDevice"
+    ]
+   }
+  },
+  {
+   "id": "6946df2c-cadf-5676-b61e-6b5056ec31b9",
+   "displayName": "Block old mail programs",
+   "state": "disabled",
+   "conditions": {
+    "users": {
+     "includeUsers": [
+      "All"
+     ],
+     "excludeUsers": [],
+     "includeGroups": [],
+     "excludeGroups": []
+    },
+    "applications": {
+     "includeApplications": [
+      "All"
+     ],
+     "excludeApplications": [],
+     "includeUserActions": []
+    },
+    "clientAppTypes": [
+     "exchangeActiveSync",
+     "other"
+    ]
+   },
+   "grantControls": {
+    "operator": "OR",
+    "builtInControls": [
+     "block"
+    ]
+   }
+  }
+ ],
+ "namedLocations": [
+  {
+   "@odata.type": "#microsoft.graph.ipNamedLocation",
+   "id": "a5005e28-6663-5ac2-ab48-025db6633bc9",
+   "displayName": "Company sites",
+   "isTrusted": true,
+   "ipRanges": [
+    {
+     "@odata.type": "#microsoft.graph.iPv4CidrRange",
+     "cidrAddress": "203.0.113.0/24"
+    }
+   ]
+  }
+ ]
+}
