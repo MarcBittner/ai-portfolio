@@ -251,6 +251,8 @@ def test_approval(tables, problems):
             continue
         faults.setdefault(fault, []).append(row["id"])
     for fault, ids in faults.items():
+        if len(ids) > 1:
+            fault = fault.replace("was ", "were ", 1)
         reasons.append(f"{len(ids)} large payout{'s' if len(ids) > 1 else ''} {fault} (first: {ids[0]}).")
     table = [{"month": date(2026, m, 1).strftime("%B"), **v,
               "days_off": sum(1 for d in days_off if d.month == m and d.year == 2026)} for m, v in months.items()]
@@ -272,8 +274,8 @@ def test_use(tables, problems, accounts):
         rows = tables[name]
         stated = manifest.get(name, {}).get("covers_from")
         first = min((r["at"].date() for r in rows), default=None)
-        start = max(stated, first - timedelta(days=1)) if stated and first else None
-        reaches.append({"log": records.LABEL[name], "from": start, "reaches": bool(start and start <= last)})
+        start = max(stated, first) if stated and first else None
+        reaches.append({"log": records.LABEL[name], "from": start, "reaches": bool(start and start <= last + timedelta(days=1))})
         broken += [p["text"] for p in problems if p["file"] == name]
     for name in ("signin_company.csv", "signin_payout.csv"):
         for row in tables[name]:
@@ -294,7 +296,7 @@ def test_use(tables, problems, accounts):
     elif broken or not all(r["reaches"] for r in reaches):
         state = "cannot"
         short_log = next((r for r in reaches if not r["reaches"]), reaches[0])
-        from_text = f"starts {short(short_log['from'] + timedelta(days=1))}" if short_log["from"] else "is unusable"
+        from_text = f"starts {short(short_log['from'])}" if short_log["from"] else "is unusable"
         text = (f"Cannot be proven: {short_log['log']} {from_text}, and it is {days} days since the last day."
                 + ledger + note)
     else:
@@ -423,8 +425,10 @@ def decision(result):
             return f"{unchanged}. The reply is not true: an account was used after the last day."
         if all(s == "proven" for s in states):
             return f"{unchanged}. No use is proven, but the rating is about what the access could do."
-        return (f"{unchanged}. No use is proven for {states.count('proven')} of {len(states)} and cannot be proven "
-                f"for the rest. Either way the rating is about what the access could do.")
+        proven = " and ".join(p["name"] for p in people if p["use"]["state"] == "proven") or "nobody"
+        open_ = " and ".join(p["name"] for p in people if p["use"]["state"] == "cannot")
+        return (f"{unchanged}. 'Not used' is proven for {proven} and cannot be proven for {open_}. "
+                "Either way the rating is about what the access could do.")
     if reply == "B":
         control = result["control"]
         if not control["holds"]:

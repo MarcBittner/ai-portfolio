@@ -63,7 +63,7 @@ class Company:
         self.t["approvers.csv"].append({"worker_no": "W2", "from_date": "2025-01-01"})
         # Every list needs a row, and every log must reach back as far as it says it does.
         for name, account in (("signin_company.csv", "c-W1"), ("signin_payout.csv", "p-W1")):
-            self.t[name].append({"at": _at(LOG_FROM[name] + timedelta(1), "08:00:00"), "account": account,
+            self.t[name].append({"at": _at(LOG_FROM[name], "08:00:00"), "account": account,
                                  "app": "payout", "client": "browser"})
         self.t["closing_runs.csv"].append({"run_date": "2026-07-01", "worker_no": "W0"})
         self.t["account_history.csv"] = []

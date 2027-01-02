@@ -78,14 +78,14 @@ def load(files):
         tables[name] = []
         label = LABEL[name][0].upper() + LABEL[name][1:]
         if name not in files or not files[name].strip():
-            bad(name, f"{label} is missing or empty.")
+            bad(name, f"Missing or empty: {LABEL[name]}.")
             continue
         header, *rows = parse(files[name])
         if header != columns:
             bad(name, f"{label} does not have the expected columns.")
             continue
         if not rows and name not in EMPTY_OK:
-            bad(name, f"{label} is empty.")
+            bad(name, f"No rows at all in {LABEL[name]}.")
         for line, values in enumerate(rows, start=2):
             if len(values) != len(columns):
                 bad(name, f"{label} has a broken row at line {line}.")
@@ -136,6 +136,12 @@ def _completeness(files, tables, bad):
                     "approval_setting.csv"):
             if not stated["covers_from"] or stated["covers_from"] > PERIOD_FROM:
                 bad(name, f"{label} starts after July 1.")
+    for name in ("signin_company.csv", "signin_payout.csv"):
+        stated = manifest.get(name, {}).get("covers_from")
+        first = min((row["at"].date() for row in tables[name]), default=None)
+        if stated and first and first > stated + timedelta(days=7):
+            bad(name, f"{LABEL[name][0].upper()}{LABEL[name][1:]} starts on {first:%B} {first.day}, "
+                      "later than the system said when it was exported.")
     if not tables["holidays.csv"]:
         bad("holidays.csv", "The holiday list is missing, so no deadline is certain.")
     _identities(tables, bad)

@@ -116,7 +116,7 @@ def test_two_small_gaps_together_send_money():
 def test_reply_true_for_one_and_false_for_the_other_is_said_for_each():
     files = engine.sample()
     files["accounts_today.csv"] = "\n".join(
-        line.replace("closed,2027-01-04T08:10", "open,") for line in files["accounts_today.csv"].splitlines()) + "\n"
+        line.replace("closed,2027-01-04T08:10:00", "open,") for line in files["accounts_today.csv"].splitlines()) + "\n"
     said = {p["name"]: p["closed_today"]["state"] for p in engine.run(files, "C")["people"]}
     assert said == {"Petra Lindqvist": "true", "Owen Tadesse": "false"}
 
