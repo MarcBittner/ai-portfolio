@@ -13,7 +13,7 @@ def test_worse_whatever_the_unlabelled_turn_out_to_be():
 
 
 def test_fine_whatever_they_are():
-    r = judge(OLD, ["a", "b", "c", "d", "z"], LABELS)
+    r = judge(OLD, ["a", "b", "c", "d", "z"], LABELS | {"e": "irrelevant"})
     assert r["verdict"] == "fine"
 
 
