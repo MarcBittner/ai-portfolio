@@ -6,7 +6,8 @@ from pricecheck import engine
 
 
 def two_causes(amount="-2500.00"):
-    return run([money(amount)], [aside(amount[1:]), "2026-12-31,holding,AAA,1000000,1.00,,,2026-12-31,p"])
+    held = "2026-12-31,holding,AAA,1000000,1.00,,,2026-12-31,p"
+    return run([money(amount), held], [aside(amount[1:]), held])
 
 
 def test_price_is_held_while_a_choice_could_move_it_a_cent():

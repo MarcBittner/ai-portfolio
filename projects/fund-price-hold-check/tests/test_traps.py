@@ -45,7 +45,7 @@ def test_trade_of_december_30_is_late_and_of_december_31_is_under_way():
 def test_split_on_the_day_of_a_trade():
     (d,) = run([split("AAA", 1000), hold("AAA", 2000, "20.00")],
                [trade("AAA", 100, "20.00", "2026-12-31"), hold("AAA", 1100, "20.00")]).differences
-    assert d.gap_shares == 900 and causes(d) == [("split_one_side", "trade_not_settled")]
+    assert d.gap_shares == 900 and causes(d) == [("trade_not_settled", "split_one_side")]
     assert d.candidates[0].effect == D("0.2")
 
 
