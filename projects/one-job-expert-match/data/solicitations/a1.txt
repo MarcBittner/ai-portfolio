@@ -1,0 +1,7 @@
+AMENDMENT 0001 to WBA-27-R-0004
+Made-up amendment for a demonstration.
+Effective January 4, 2027. The proposal due date is unchanged. All other terms remain unchanged. Offerors shall acknowledge receipt of this amendment.
+
+Change 1. Section L.3.2 is revised.
+REPLACE: The Security Lead must have personally led a system categorized as high impact through to a granted authorization to operate for a health agency.
+WITH: The Security Lead must have personally led a system categorized as moderate or high impact through to a granted authorization to operate for a health agency.

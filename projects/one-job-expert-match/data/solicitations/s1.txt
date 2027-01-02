@@ -1,0 +1,73 @@
+REQUEST FOR PROPOSALS WBA-27-R-0004
+Made-up solicitation for a demonstration. Nothing here is a real procurement.
+
+Issued by: Wellness Benefits Administration, Department of Public Wellness
+Title: Move of the Benefits Records System from the Mainframe to a Government Cloud
+Date issued: December 7, 2026
+Proposals due: January 28, 2027
+
+SECTION C. THE WORK
+
+C.1 Background. The Wellness Benefits Administration keeps the benefit records of about nine million people. The records live in a hierarchical database on a mainframe that is more than thirty years old. Nightly batch cycles calculate entitlements, produce notices and send payment files. The people who wrote these programs have retired, and the hardware support contract ends in 2029. The agency will move the system to a government cloud without interrupting payments.
+
+C.2 Scope. The contractor shall move the benefits records application, its batch cycles and its online screens from the mainframe to an approved government cloud. The contractor shall convert every benefits record and reconcile the counts before any cycle runs in the new environment. The contractor shall keep the old system able to run until the agency accepts three consecutive monthly payment cycles. The contractor shall support about 4,000 agency users and 61,000 partner users after the move.
+
+C.3 Security. The system holds health and financial information. The agency has categorized it as high impact, which means that a failure would do severe harm. The new environment must receive an authorization to operate before any real record enters it. The contractor shall prepare the evidence and support the agency's authorizing official.
+
+C.4 Help desk. The contractor shall run a help desk for agency and partner users from the first day of parallel operation. The help desk shall answer 80 percent of calls within two minutes and shall report its figures weekly.
+
+C.5 Accessibility. All public and staff screens must work with a keyboard alone and with a screen reader. The contractor shall fix each accessibility barrier found in testing before that screen is released.
+
+C.6 Schedule. The base period is 24 months. Parallel operation starts no later than month 18. The contractor shall deliver a transition plan within 30 days of award and shall update it each quarter.
+
+C.7 Deliverables. The contractor shall deliver a conversion plan, a reconciliation report for each trial load, a security package, a test report for each release and a monthly status report. Each deliverable shall be accepted in writing by the contracting officer's representative.
+
+C.8 Places and hours. Work may be performed remotely. The help desk shall be staffed on federal business days from 7 a.m. to 7 p.m. Eastern time.
+
+C.9 Records. The contractor shall keep all project records for the period set by the agency's retention schedule and shall return them at the end of the contract.
+
+C.10 Meetings. The contractor shall hold a weekly status meeting and a monthly program review. Minutes shall be delivered within three business days.
+
+SECTION L. INSTRUCTIONS TO OFFERORS
+
+L.1 General. Offerors shall submit a technical volume, a staffing volume and a price volume as separate files. The technical volume shall not exceed 40 pages. Proposals shall be submitted by 2 p.m. Eastern time on the due date. Late proposals will not be considered.
+
+L.2 Technical volume. The offeror shall describe its approach to the move, the conversion, security approval, the help desk and accessibility. The offeror shall identify the three largest risks and how each will be watched.
+
+L.3 Key personnel. The offeror shall name one person for each of the five key positions below and shall include a resume of no more than three pages for each. One person may hold only one key position.
+
+L.3.1 Migration Lead. The Migration Lead must have led the move of a mainframe application to a cloud platform that was completed within the five years before the proposal due date.
+
+L.3.2 Security Lead. The Security Lead must have personally led a system categorized as high impact through to a granted authorization to operate for a health agency.
+
+L.3.3 Help Desk Manager. The Help Desk Manager shall have, at a minimum, five years in all of managing a help desk that served at least 50,000 users.
+
+L.3.4 Data Conversion Lead. The Data Conversion Lead must have led the conversion of benefits records out of a legacy database and seen it completed.
+
+L.3.5 Accessibility Specialist. The Accessibility Specialist shall have performed or led accessibility testing of web applications.
+
+L.4 Resumes. Each resume shall state, for each position held, the employer, the agency served, the role and the months worked. The offeror shall not count the same months twice when it adds up years of experience.
+
+L.5 Letters of commitment. The offeror shall include a signed letter of commitment for each key person who is not yet an employee. Each letter must state that the person will be available from the date of award.
+
+L.6 Past performance. The offeror shall describe up to three contracts of similar size performed in the last six years and shall give a contact for each.
+
+L.7 Questions. Questions must be sent to the contracting officer in writing no later than December 22, 2026. Answers will be published to all offerors.
+
+L.8 Amendments. Offerors shall acknowledge receipt of each amendment in the cover letter of the proposal.
+
+L.9 Price volume. The price volume shall give labor categories, hours and rates for the base period and each option period. Offerors shall state their assumptions.
+
+SECTION M. HOW PROPOSALS ARE JUDGED
+
+M.1 Basis of award. The agency will award to the offeror whose proposal gives the best value to the government. Technical merit, staffing and past performance, taken together, are more important than price.
+
+M.2 Technical approach. Evaluators will judge whether the approach can move the system without missing a payment cycle, and how well the risks are understood.
+
+M.3 Key personnel. A key person who does not meet the requirement in section L.3 makes the staffing volume unacceptable. Beyond the minimum, evaluators will give more weight to recent and relevant experience.
+
+M.4 Past performance. Evaluators will consider how current and how relevant each described contract is.
+
+M.5 Price. Price will be judged for reasonableness and for consistency with the staffing volume.
+
+M.6 Discussions. The agency intends to award without discussions but may hold them. An offeror shall be prepared to present its Migration Lead for a one hour interview if the agency asks.

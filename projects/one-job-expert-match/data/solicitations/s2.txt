@@ -1,0 +1,28 @@
+REQUEST FOR PROPOSALS RCS-27-R-0011
+Made-up solicitation for a demonstration. Nothing here is a real procurement.
+
+Issued by: Rural Care Service, Department of Public Wellness
+Title: Clinic Platform Support
+Proposals due: January 22, 2027
+
+SECTION C. THE WORK
+
+C.1 The contractor shall run the shared platform used by rural clinics. The contractor shall release changes every two weeks and shall keep patient data inside approved systems. Each release shall be recorded.
+
+SECTION L. INSTRUCTIONS TO OFFERORS
+
+L.1 The offeror shall name one person for each key position and include a resume for each.
+
+L.2.1 Security Assessor. The Security Assessor must have performed or led a security assessment of a system within the three years before the proposal due date.
+
+L.2.2 DevOps Lead. The DevOps Lead shall have led a build and release pipeline.
+
+L.2.3 Training Lead. The Training Lead must have led user training that reached at least 3,000 users.
+
+L.2.4 Identity Lead. The Identity Lead must have led identity and access management work for a health agency.
+
+L.2.5 Analytics Lead. The Analytics Lead shall have led data analytics work for a health agency.
+
+SECTION M. HOW PROPOSALS ARE JUDGED
+
+M.1 The agency will judge the technical approach, the key personnel and the price. Recent experience carries more weight.

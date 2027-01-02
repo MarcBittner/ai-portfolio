@@ -1,0 +1,28 @@
+REQUEST FOR PROPOSALS WBA-27-R-0009
+Made-up solicitation for a demonstration. Nothing here is a real procurement.
+
+Issued by: Wellness Benefits Administration, Department of Public Wellness
+Title: Benefit Office Support Services
+Proposals due: February 5, 2027
+
+SECTION C. THE WORK
+
+C.1 The contractor shall support the benefit offices with systems, records and training. The contractor shall protect personal information at all times.
+
+SECTION L. INSTRUCTIONS TO OFFERORS
+
+L.1 The offeror shall name one person for each key position.
+
+L.2.1 Conversion Lead. The Conversion Lead must have led a data conversion for a health agency that was completed.
+
+L.2.2 Identity Lead. The Identity Lead must have led identity and access management serving at least 50,000 users.
+
+L.2.3 Records Specialist. The Records Specialist shall have performed or led records management for a health agency.
+
+L.2.4 Training Lead. The Training Lead must have led user training for a health agency.
+
+L.2.5 Release Lead. The Release Lead must have led a build and release pipeline for a health agency.
+
+SECTION M. HOW PROPOSALS ARE JUDGED
+
+M.1 The agency will judge the technical approach, the key personnel and the price. Recent experience carries more weight.

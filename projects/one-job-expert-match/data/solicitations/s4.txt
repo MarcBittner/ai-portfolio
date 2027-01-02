@@ -1,0 +1,28 @@
+REQUEST FOR PROPOSALS JLC-27-R-0019
+Made-up solicitation for a demonstration. Nothing here is a real procurement.
+
+Issued by: Joint Logistics Command, Department of Territorial Defense
+Title: Logistics Network Sustainment
+Proposals due: January 25, 2027
+
+SECTION C. THE WORK
+
+C.1 The contractor shall sustain the logistics network and its supporting systems. The contractor shall restore priority services first after any failure. All changes shall pass the command's change board.
+
+SECTION L. INSTRUCTIONS TO OFFERORS
+
+L.1 The offeror shall name one person for each key position.
+
+L.2.1 Security Lead. The Security Lead must have led a system categorized as high impact to a granted authorization to operate for a defense agency.
+
+L.2.2 Identity Manager. The Identity Manager must have led identity and access management serving at least 100,000 users.
+
+L.2.3 Network Lead. The Network Lead shall have led network operations.
+
+L.2.4 Continuity Lead. The Continuity Lead must have led disaster recovery for a defense agency.
+
+L.2.5 Modernization Lead. The Modernization Lead must have led the move of a mainframe application to a cloud platform for a defense agency and seen it completed.
+
+SECTION M. HOW PROPOSALS ARE JUDGED
+
+M.1 The agency will judge the technical approach, the key personnel and the price. Recent experience carries more weight.
