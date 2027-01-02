@@ -136,9 +136,9 @@ function detail(d) {
   if (first.also) box.append(table(["Read together with", "Attribute", "Value"], [[first.also.address, first.also.attribute, String(first.also.value)]]));
   if (first.note) box.append(el("p", {}, "Read from the plan's references: " + first.note));
   if (d.deciding.length > 1) {
-    box.append(el("h4", {}, "Also open"), el("ul", {}, ...d.deciding.slice(1).map((f) => el("li", {}, f.reason + " (" + f.address + ", " + f.attribute + ")"))));
+    box.append(el("h4", {}, "Also in the way"), el("ul", {}, ...d.deciding.slice(1).map((f) => el("li", {}, f.reason + " (" + f.address + ", " + f.attribute + ")"))));
   }
-  box.append(el("h4", {}, "The way out"), el("p", {}, first.way_out));
+  box.append(el("h4", {}, "The way out"), ...[...new Set(d.deciding.map((f) => f.way_out))].map((w) => el("p", {}, w)));
   if (d.fix) {
     box.append(el("h4", {}, "The team's Terraform, before and after"), ...d.fix.files.map(diff));
     const n = d.fix.lines.length;
@@ -146,7 +146,7 @@ function detail(d) {
       ? "Terraform planned the fixed version: it passes, and only " + (n === 1 ? "this 1 line" : "these " + n + " lines") + " of the plan " + (n === 1 ? "differs." : "differ.")
       : "Terraform planned the fixed version: it does not pass yet."));
     box.append(table(["Address", "Attribute", "Before", "After"],
-      d.fix.lines.map((l) => [l.address, l.attribute, l.old === null ? "not set" : pretty(l.old), l.new === null ? "gone" : pretty(l.new)])));
+      d.fix.lines.map((l) => [l.address, l.attribute, l.old === null ? (l.attribute === "policy" ? "no such statement" : "not set") : pretty(l.old), l.new === null ? (l.attribute === "policy" ? "that statement is removed" : "gone") : pretty(l.new)])));
   }
   if (d.note) {
     const text = el("p", { class: "note" }, d.note);

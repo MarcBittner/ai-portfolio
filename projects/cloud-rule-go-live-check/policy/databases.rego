@@ -13,7 +13,7 @@ unread_findings(s) := {f |
 	c.type in unread_databases
 	f := {
 		"state": "open", "order": 5, "address": c.address, "attribute": "type", "value": c.type,
-		"reason": sprintf("This rule does not read %s, so it cannot vouch for %s.", [c.type, s.holds]),
+		"reason": sprintf("This rule does not read %s, so it cannot vouch for this database.", [c.type]),
 		"way_out": "Check this database by hand.",
 	}
 }
@@ -45,13 +45,13 @@ rds_findings(s, c) := short_findings(s, c) | gone_findings(s, c)
 short_findings(s, c) := {{
 	"state": "bad", "order": 1, "address": c.address, "attribute": "backup_retention_period",
 	"value": sprintf("%v", [object.get(c.change.after, "backup_retention_period", 0)]),
-	"reason": sprintf("Only %s of backups are kept, so an older mistake in %s stays.", [day_count(object.get(c.change.after, "backup_retention_period", 0)), s.holds]),
+	"reason": sprintf("Backups are kept for only %s, so an older mistake stays.", [day_count(object.get(c.change.after, "backup_retention_period", 0))]),
 	"way_out": "Set backup_retention_period to 7 or more.",
 }} if {
 	retention(c) == "no"
 } else := {{
 	"state": "open", "order": 3, "address": c.address, "attribute": "backup_retention_period", "value": "known only after apply",
-	"reason": sprintf("Nobody set how many days of backups are kept for %s.", [s.holds]),
+	"reason": "Nobody set how many days of backups are kept.",
 	"way_out": "Set backup_retention_period to 7 or more.",
 }} if {
 	retention(c) == "open"
@@ -59,13 +59,13 @@ short_findings(s, c) := {{
 
 gone_findings(s, c) := {{
 	"state": "bad", "order": 2, "address": c.address, "attribute": "delete_automated_backups", "value": "true",
-	"reason": sprintf("Deleting the database of %s would delete its backups with it.", [s.holds]),
+	"reason": "Deleting the database would delete its backups with it.",
 	"way_out": "Turn on deletion_protection, or set delete_automated_backups to false.",
 }} if {
 	survives(c) == "no"
 } else := {{
 	"state": "open", "order": 4, "address": c.address, "attribute": "deletion_protection", "value": "known only after apply",
-	"reason": sprintf("The plan cannot show whether the backups of %s survive a deletion.", [s.holds]),
+	"reason": "The plan cannot show whether the backups survive a deletion.",
 	"way_out": "Set deletion_protection to a fixed value.",
 }} if {
 	survives(c) == "open"
@@ -119,53 +119,51 @@ log_path := "settings.backup_configuration."
 
 recovery_findings(s, c) := {{
 	"state": "bad", "order": 1, "address": c.address, "attribute": concat("", [log_path, "enabled"]), "value": "false",
-	"reason": sprintf("No backups are switched on for %s.", [s.holds]),
+	"reason": "No backups are switched on.",
 	"way_out": "Turn on backups and point-in-time recovery.",
 }} if {
 	backup_flag(c, "enabled") == "no"
 } else := {{
 	"state": "bad", "order": 1, "address": c.address, "attribute": concat("", [log_path, log_switch(c)]),
 	"value": sprintf("%v", [object.get(backup_of(c), log_switch(c), null) == true]),
-	"reason": sprintf("%s could only go back to last night's copy, not to the minute before a mistake.", [capital(s.holds)]),
+	"reason": "The database could only go back to last night's copy, not to the minute before a mistake.",
 	"way_out": sprintf("Set %s to true.", [log_switch(c)]),
 }} if {
 	backup_flag(c, log_switch(c)) == "no"
 } else := {{
 	"state": "bad", "order": 1, "address": c.address, "attribute": concat("", [log_path, "transaction_log_retention_days"]),
 	"value": sprintf("%v", [backup_of(c).transaction_log_retention_days]),
-	"reason": sprintf("Too few days of logs are kept to repair an older mistake in %s.", [s.holds]),
+	"reason": "Too few days of logs are kept to repair an older mistake.",
 	"way_out": "Set transaction_log_retention_days to 7.",
 }} if {
 	log_days(c) == "no"
 } else := {{
 	"state": "open", "order": 3, "address": c.address, "attribute": concat("", [log_path, "transaction_log_retention_days"]),
 	"value": "known only after apply",
-	"reason": sprintf("Nobody set how many days of recovery logs are kept for %s.", [s.holds]),
+	"reason": "Nobody set how many days of recovery logs are kept.",
 	"way_out": "Set transaction_log_retention_days to 7.",
 }} if {
 	log_days(c) == "open"
 } else := {{
 	"state": "open", "order": 3, "address": c.address, "attribute": concat("", [log_path, "enabled"]), "value": "known only after apply",
-	"reason": sprintf("The plan cannot show how %s are backed up.", [s.holds]),
+	"reason": "The plan cannot show how the database is backed up.",
 	"way_out": "Write the backup settings as fixed values.",
 }} if {
 	and3(backup_flag(c, "enabled"), backup_flag(c, log_switch(c))) == "open"
 } else := set()
-
-capital(text) := concat("", [upper(substring(text, 0, 1)), substring(text, 1, -1)])
 
 # The top-level deletion_protection only stops Terraform. The one inside settings stops everybody.
 kept_after_delete(c) := or3(setting_flag(c, "deletion_protection_enabled"), setting_flag(c, "retain_backups_on_delete"))
 
 delete_findings(s, c) := {{
 	"state": "bad", "order": 2, "address": c.address, "attribute": "settings.deletion_protection_enabled", "value": "false",
-	"reason": sprintf("Anyone with the console could delete the database of %s and its backups: only Terraform is stopped.", [s.holds]),
+	"reason": "Anyone with the console could delete the database and its backups: only Terraform is stopped.",
 	"way_out": "Set deletion_protection_enabled to true inside settings.",
 }} if {
 	kept_after_delete(c) == "no"
 } else := {{
 	"state": "open", "order": 4, "address": c.address, "attribute": "settings.deletion_protection_enabled", "value": "known only after apply",
-	"reason": sprintf("The plan cannot show whether the database of %s can be deleted.", [s.holds]),
+	"reason": "The plan cannot show whether the database can be deleted.",
 	"way_out": "Set deletion_protection_enabled to a fixed value.",
 }} if {
 	kept_after_delete(c) == "open"

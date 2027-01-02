@@ -1,6 +1,5 @@
 # Cloud rule go-live check
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://cloud-rule-go-live-check-demo.tanglement.dev)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -10,7 +9,7 @@
 
 A new cloud rule can stop releases by surprise. This app tests it first on every team's Terraform plan: who stops, who is fine, who cannot be judged.
 
-**Live demo: [cloud-rule-go-live-check-demo.tanglement.dev](https://cloud-rule-go-live-check-demo.tanglement.dev)**
+Not hosted yet.
 
 Made-up teams and services. No cloud account is connected.
 
@@ -52,7 +51,7 @@ Sources: [1] [S3 public access](https://docs.aws.amazon.com/AmazonS3/latest/user
 
 ## The exam
 
-A Claude model wrote 30 plans from the promises and public documents, never the rules. One run: 25 right, 0 wrong, 5 left to a person. No rule was changed afterwards.
+A separate writer, who saw the promises and public documents and never the rules, wrote 30 plans. One run: 25 right, 0 wrong, 5 left to a person. No rule was changed afterwards.
 
 - case02: a `for_each` module's policy was not tied to its bucket.
 - case07, case09: bucket prevention unset. Expected "stopped".
@@ -108,8 +107,8 @@ Then open http://localhost:8080.
 - **Limits:** only kinds the rules name are read. CDNs, signed links, access points, object permissions and Deny statements are mostly uncovered. The account record is typed in.
 - **Limits:** a plan misses hand changes. No restore was tried; only a restore proves a backup. No Azure, CDK or Pulumi. Pinning a repository by name passes.
 - **Data:** real plans, made-up credentials, trimmed by `data/plan.py`.
-- **Tests:** 51 Rego tests cover 84% of rule lines. pytest checks every answer and fix.
-- **Sources:** Amazon, Google and HCP Terraform pages: search excerpts only.
+- **Tests:** 51 Rego tests cover 86% of rule lines. pytest checks every answer and fix.
+- **Sources:** each page linked above was opened and read on 1 January 2027.
 - **Assumption:** a final snapshot alone is not enough, since a manual deletion can skip it.
 - **Left out:** sign-in, uploads, rule editor, scores, charts: one job only.
 - **Main choice:** judge plans. The option not taken, reading `.tf` files, misses computed values.

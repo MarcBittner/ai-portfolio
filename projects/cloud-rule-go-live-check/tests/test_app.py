@@ -100,3 +100,9 @@ def test_routes_refuse_what_is_not_there():
 def test_whole_plans_stay_on_the_server():
     body = json.dumps([press(1), client.get("/api/row/1/invoice-files").json()])
     assert "resource_changes" not in body and "after_unknown" not in body
+
+
+def test_note_names_every_line_and_change_the_team_needs():
+    note = report.row(2, "support-attachments")["note"]
+    for needed in ("backup_retention_period", "delete_automated_backups", "deletion_protection"):
+        assert needed in note

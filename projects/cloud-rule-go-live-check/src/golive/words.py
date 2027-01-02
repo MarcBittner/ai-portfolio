@@ -35,14 +35,10 @@ NEEDS = {
 
 FINE = {
     1: "Strangers cannot read {holds}.",
-    2: "{Holds} can be brought back after a mistake.",
+    2: "The database can be brought back after a mistake.",
     3: "Only its own repository can release it.",
 }
 NONE = {1: "Has no stored files.", 2: "Has no database.", 3: "Has no release sign-in."}
-
-
-def capital(text):
-    return text[:1].upper() + text[1:]
 
 
 def row_reason(rule, service, result):
@@ -50,22 +46,26 @@ def row_reason(rule, service, result):
         return result["findings"][0]["reason"]
     if result["none"]:
         return NONE[rule]
-    return FINE[rule].format(holds=service["holds"], Holds=capital(service["holds"]))
+    return FINE[rule].format(holds=service["holds"])
 
 
 def note(rule, service, result, fixed_files):
-    finding = result["findings"][0]
+    findings = result["findings"]
+    decides = list(dict.fromkeys(f"{f['attribute']} in {f['address']}" for f in findings))
+    ways = list(dict.fromkeys(f["way_out"].rstrip(".") for f in findings))
+    fix = "; also ".join([ways[0]] + [w[:1].lower() + w[1:] for w in ways[1:]])
+    several = len(decides) > 1
     name = service["name"].lower()
     if result["verdict"] == "stopped":
         first = f"today the {name} service would be stopped"
-        line = f"The line that decides is {finding['attribute']} in {finding['address']}."
+        line = f"{'The lines that decide are' if several else 'The line that decides is'} {' and '.join(decides)}."
     else:
         first = f"we cannot yet tell from the plan of the {name} service whether it keeps it"
-        line = f"The open point is {finding['attribute']} in {finding['address']}."
+        line = f"{'The open points are' if several else 'The open point is'} {' and '.join(decides)}."
     files = " and ".join(fixed_files)
     return " ".join([
         f"Hi {service['team']} team, we want to make the rule \"{engine.RULES[rule]}\" binding, and {first}.",
         line,
-        f"{finding['way_out'].rstrip('.')}; we planned that change in {files} and it passes.",
+        f"{fix}; our fixed {files} does this and passes a second plan.",
         "Nothing is blocked yet, so tell us if it does not fit how you work and we will sort it out together.",
     ])

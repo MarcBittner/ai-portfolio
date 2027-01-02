@@ -78,6 +78,13 @@ def evidence(rule, plan):
     return lines
 
 
+def account_record(service):
+    key = "restrict_public_buckets" if service["cloud"] == "aws" else "public_access_prevention_enforced"
+    value = (service["account"] or {}).get(key)
+    return [{"address": "account record (typed in, not in the plan)", "attribute": key,
+             "value": "not on record" if value is None else str(value).lower()}]
+
+
 def row(rule, service_id):
     service = next((s for s in engine.services() if s["id"] == service_id), None)
     if service is None:
@@ -93,6 +100,8 @@ def row(rule, service_id):
     }
     if result["verdict"] == "fine":
         out["evidence"] = evidence(rule, before["plan"])
+        if rule == 1 and not result["none"]:
+            out["evidence"] += account_record(service)
         return out
     after = case(rule, service, folder)
     if after["plan"] is None:
