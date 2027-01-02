@@ -3,7 +3,8 @@
 import re
 from datetime import date
 
-MONTHS = ("January February March April May June July August September October November December").split()
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+          "November", "December"]
 DATE = re.compile(rf"\b({'|'.join(MONTHS)}) (\d{{1,2}}), (\d{{4}})|\b(\d{{1,2}})/(\d{{1,2}})/(\d{{4}})")
 ENTITY = re.compile(r"(?:[A-Z][A-Za-z'&-]*,? )+?(?:LLC|L\.L\.C\.|LP\b|Inc\.|Trust\b)")
 

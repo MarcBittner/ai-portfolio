@@ -9,7 +9,7 @@ from collections import OrderedDict
 from dataclasses import dataclass, field
 from datetime import date
 from functools import cache
-from http.cookies import SimpleCookie
+from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -89,11 +89,11 @@ def verdict():
 def strip_view():
     s = strip()
     if s.longest.number == s.holding.number:
-        note = [f"The longest step is also what holds the closing: {s.longest.name}, {s.longest.days} days. "
-                f"Without it a typical deal closes {s.holding.saved} days earlier."]
+        note = [(f"The longest step is also what holds the closing: {s.longest.name}, {s.longest.days} days. "
+                 f"Without it a typical deal closes {s.holding.saved} days earlier.")]
     else:
-        note = [f"Longest step: {s.longest.name}, {s.longest.days} days. It runs beside others; without it a typical "
-                f"deal closes only {s.longest.saved} days earlier.",
+        note = [(f"Longest step: {s.longest.name}, {s.longest.days} days. It runs beside others; without it a "
+                 f"typical deal closes only {s.longest.saved} days earlier."),
                 f"What holds the closing: {s.holding.name}, {s.holding.saved} days."]
     return {"steps": [{"name": x.name, "days": x.days, "saved": x.saved, "holds": x.number == s.holding.number}
                       for x in s.steps], "note": note}
@@ -198,7 +198,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Content-Security-Policy", "default-src 'self'")
+        self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' data:")
         if cookie:
             self.send_header("Set-Cookie", f"visitor={cookie}; Path=/; HttpOnly; SameSite=Lax")
         self.end_headers()
@@ -208,7 +208,7 @@ class Handler(BaseHTTPRequestHandler):
         jar = SimpleCookie()
         try:
             jar.load(self.headers.get("Cookie", ""))
-        except Exception:
+        except CookieError:
             jar = SimpleCookie()
         value = jar["visitor"].value if "visitor" in jar else ""
         if re.fullmatch(r"[A-Za-z0-9_-]{16,64}", value):
@@ -250,8 +250,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             body = json.loads(raw or b"{}")
             if not isinstance(body, dict):
-                raise ValueError
-        except (ValueError, RecursionError):
+                raise TypeError
+        except (ValueError, TypeError, RecursionError):
             return self.send(422, {"error": "The request could not be understood."})
         key, cookie = self.visitor_key()
         store = self.server.store

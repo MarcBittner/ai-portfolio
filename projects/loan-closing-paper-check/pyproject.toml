@@ -15,7 +15,7 @@ dev = ["pytest>=8", "ruff>=0.6"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-closingcheck = ["data/*.json", "data/papers/*.txt", "data/templates/*.txt", "*.sql", "web/*"]
+closingcheck = ["data/*.json", "data/papers/*.txt", "*.sql", "web/*"]
 
 [tool.ruff]
 line-length = 120

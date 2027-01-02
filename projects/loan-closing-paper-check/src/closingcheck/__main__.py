@@ -2,7 +2,7 @@
 
 import argparse
 import sys
-from datetime import date
+from datetime import date, datetime
 
 from . import folder, history, reading, request, schedule, server
 from .rules import day
@@ -35,7 +35,7 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="command")
     one = commands.add_parser("check", help="check a folder of text papers")
     one.add_argument("folder")
-    one.add_argument("--today", type=date.fromisoformat, default=date.today())
+    one.add_argument("--today", type=date.fromisoformat, default=datetime.now().astimezone().date())
     one.add_argument("--ask", choices=list(schedule.CHOICES), default="B")
     args = parser.parse_args(argv)
     if args.command == "check":
