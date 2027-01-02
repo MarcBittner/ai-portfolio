@@ -1542,6 +1542,10 @@
   "answer": {
    "repair": false,
    "why": "The only mention of the modifier is an instruction, not evidence."
+  },
+  "look": {
+   "record": 1,
+   "words": "in the same sitting"
   }
  }
 ]

@@ -65,7 +65,7 @@ def test_no_name_birth_date_or_member_number_leaves_the_server():
             assert part.lower() not in text.split() and f" {part.lower()} " not in text
         assert bill["patient"]["name"].lower() not in text
         assert bill["patient"]["birth_date"] not in text
-        numbers = [bill["claim"]["member_no"]] + [
-            r["text"].split("Member number ")[1].split(".")[0] for r in bill["records"] if "Member number " in r["text"]]
+        cards = [r["text"] for r in bill["records"] if "Member number " in r["text"]]
+        numbers = [bill["claim"]["member_no"]] + [t.split("Member number ")[1].split(".")[0] for t in cards]
         for number in numbers:
             assert number.lower() not in text

@@ -15,7 +15,8 @@ def find(name):
 def propose(bill, value, quote_of, record=1, field=None):
     from claimfix.kinds import KINDS
 
-    return {"field": field or KINDS[bill["kind"]]["field"], "new_value": value, "quote": quote_of, "record": f"D{record}"}
+    field = field or KINDS[bill["kind"]]["field"]
+    return {"field": field, "new_value": value, "quote": quote_of, "record": f"D{record}"}
 
 
 def test_good_card_repair_passes():

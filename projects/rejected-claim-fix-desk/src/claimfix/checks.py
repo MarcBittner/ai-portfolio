@@ -10,7 +10,8 @@ def held(reason):
 
 
 def _covers(record, day):
-    return bool(record.get("valid_from") and record.get("valid_to")) and record["valid_from"] <= day <= record["valid_to"]
+    start, end = record.get("valid_from"), record.get("valid_to")
+    return bool(start and end) and start <= day <= end
 
 
 def _stands_in(value, text):
