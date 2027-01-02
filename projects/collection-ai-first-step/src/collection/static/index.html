@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which step of making a collection should AI take first?</title>
+<style>
+:root{--ink:#1d1b18;--soft:#5d5850;--line:#ddd6ca;--paper:#faf7f2;--card:#fff;--mark:#1f5f99;--wait:#a14d00}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.4 system-ui,-apple-system,sans-serif;background:var(--paper);color:var(--ink)}
+main{max-width:1200px;margin:0 auto;padding:12px 16px 110px}
+h1{font-size:22px;line-height:1.2;margin:2px 0 6px;max-width:32ch}
+h2{font-size:17px;margin:18px 0 8px}
+p{margin:6px 0}
+.small{font-size:12.5px;color:var(--soft)}
+fieldset{border:0;padding:0;margin:8px 0 0}
+legend{font-weight:600;padding:0;margin-bottom:4px}
+.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.choice{display:flex;gap:8px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer}
+.choice:has(input:checked){border-color:var(--mark);box-shadow:inset 0 0 0 1px var(--mark)}
+.choice input{margin:3px 0 0}
+.choice span{display:block;font-size:12px;color:var(--soft);line-height:1.25}
+.choice b{display:block;font-size:15px}
+.actions{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0 4px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:6px 12px;color:var(--ink)}
+button.go{background:var(--mark);border-color:var(--mark);color:#fff;font-weight:600;padding:9px 22px}
+button:disabled{opacity:.6;cursor:default}
+.plain{border:0;background:none;text-decoration:underline;padding:6px 2px;color:var(--soft);font-size:13px}
+a{color:var(--mark)}
+#out{display:none}
+#headline{font-size:19px;font-weight:600;line-height:1.35;margin:14px 0 10px}
+.figures{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.figure{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.figure strong{display:block;font-size:26px;line-height:1.15}
+.figure small{color:var(--soft)}
+#answer{border-left:4px solid var(--mark);padding:4px 10px;margin:12px 0}
+.path{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;list-style:none;padding:0;margin:8px 0}
+.path li{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 8px;overflow-wrap:break-word;font-size:13px}
+.path li b{display:block;line-height:1.2;min-height:2.4em}
+.path li.ai{border:2px solid var(--mark);background:#eef5fb}
+.path li.long{border:2px solid var(--wait)}
+.tag{display:inline-block;font-size:11px;font-weight:600;border-radius:4px;padding:1px 5px;margin-top:4px;color:#fff;background:var(--mark)}
+.tag.w{background:var(--wait)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-top:12px}
+.card dt{font-weight:600;margin-top:8px}.card dd{margin:0}
+details{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+summary{cursor:pointer;font-weight:600}
+.box{overflow-x:auto}
+table{border-collapse:collapse;font-size:13.5px;min-width:100%}
+th,td{border-bottom:1px solid var(--line);text-align:left;padding:5px 8px;vertical-align:top}
+#tour{display:none;position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:var(--ink);color:#fff;border-radius:10px;padding:10px 14px;z-index:5}
+#tour button{margin-right:8px}
+.lit{outline:3px solid var(--wait);outline-offset:2px}
+@media(max-width:1000px){.path{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){
+ main{padding:8px 12px 130px}h1{font-size:20px}body{font-size:14px}
+ .choices{grid-template-columns:1fr;gap:5px}.choice{padding:5px 9px}
+ .figures,.path{grid-template-columns:1fr}.path li b{min-height:0}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Which step of making a collection should AI take first?</h1>
+<p>A brand has 48 styles (garment designs) to show to store buyers on March 9. Choose one step for AI to draft, and see how many styles are ready that day and how many hours the team gets back.</p>
+<form id="form">
+<fieldset id="choices">
+<legend>The step AI drafts</legend>
+<div class="choices">
+<label class="choice"><input type="radio" name="step" value="concept" checked><div><b>Concept drawings</b><span>first drawings of each style</span></div></label>
+<label class="choice"><input type="radio" name="step" value="tech"><div><b>Tech pack</b><span>the sheet with measurements and materials that the factory sews from</span></div></label>
+<label class="choice"><input type="radio" name="step" value="pictures"><div><b>Selling pictures</b><span>pictures that show each garment to buyers</span></div></label>
+<label class="choice"><input type="radio" name="step" value="linesheet"><div><b>Line sheet</b><span>the sales page with pictures, sizes and prices for store buyers</span></div></label>
+</div>
+</fieldset>
+<p class="small">Reviews and the factory's first sample cannot be chosen: a person decides there, or a factory sews.</p>
+<div class="actions">
+<button class="go" id="go" type="submit">Run the collection</button>
+<button class="plain" id="tourStart" type="button">Show me (4 steps)</button>
+<button class="plain" id="reset" type="button">Reset sample data</button>
+</div>
+<p class="small">Made-up brand, people and figures. What AI takes over is an assumption until a trial measures it.</p>
+<p class="small" id="error" role="alert"></p>
+</form>
+
+<section id="out" aria-live="polite">
+<p id="headline"></p>
+<div class="figures">
+<div class="figure">Styles ready on March 9<strong id="fReady"></strong><small>before AI, then after</small></div>
+<div class="figure">Hours given back<strong id="fHours"></strong><small>over the season, checking time taken off</small></div>
+<div class="figure">Longest wait for your own people<strong id="fWait"></strong><small id="fWaitAt"></small></div>
+</div>
+<div id="answer"></div>
+</section>
+
+<h2 id="pathTitle">Today, without AI, step by step</h2>
+<p class="small">Hours of work are for all 48 styles together. Days of waiting are working days for one style, repeat rounds included. Both are worked out by playing the season through, from last season's record.</p>
+<ol class="path" id="path"></ol>
+
+<section id="more" style="display:none">
+<p class="small" id="moved"></p>
+<div class="card"><h2 style="margin-top:0">What changes for people</h2><dl id="people"></dl></div>
+<p><a id="playbook" href="/playbook?step=concept">One-page playbook for Monday</a></p>
+</section>
+
+<details id="assumed"><summary>What is assumed about AI</summary>
+<div class="box"><table><thead><tr><th>Step</th><th>AI does this share of drafting</th><th>Who checks</th><th>Hours to check one style</th><th>Extra work for others</th></tr></thead><tbody id="assumeRows"></tbody></table></div>
+<p class="small">These are assumptions, not findings. A trial has to measure them.</p>
+</details>
+<details id="forty"><summary>How often is this right? 40 made-up brands</summary><div id="fortyBody"></div></details>
+<details><summary>How it is worked out</summary>
+<p id="how"></p>
+<p><a href="/last-season.csv">Download last season's record (CSV)</a></p>
+</details>
+</main>
+<div id="tour" role="dialog" aria-label="Tour"><p id="tourText"></p><button id="tourNext" type="button">Next</button><button id="tourClose" type="button">Close</button></div>
+<script>
+const $ = id => document.getElementById(id);
+let start, asked = 0;
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const chosen = () => document.querySelector('input[name=step]:checked').value;
+const days = n => n + (n === 1 ? ' day' : ' days');
+
+function drawPath(path, ai, long, before) {
+  $('path').replaceChildren(...path.map((s, i) => {
+    const li = el('li');
+    li.append(el('b', (i + 1) + '. ' + s.name));
+    li.append(el('div', s.hours ? s.hours + ' hours of work' : "the factory's work"));
+    li.append(el('div', days(s.waiting) + ' of waiting'));
+    if (s.key === ai) {
+      li.classList.add('ai');
+      if (before) li.append(el('div', 'before AI: ' + before[i].hours + ' hours', 'small'));
+      li.append(el('span', 'AI drafts here', 'tag'));
+    }
+    if (s.key === long) { li.classList.add('long'); li.append(el('span', 'longest wait', 'tag w')); }
+    if (s.meaning) li.append(el('div', s.meaning, 'small'));
+    return li;
+  }));
+}
+
+function row(cells, head) {
+  const tr = el('tr');
+  cells.forEach(c => tr.append(el(head ? 'th' : 'td', c)));
+  return tr;
+}
+
+function table(head, rows) {
+  const box = el('div', undefined, 'box'), t = el('table'), h = el('thead'), b = el('tbody');
+  h.append(row(head, true)); rows.forEach(r => b.append(row(r)));
+  t.append(h, b); box.append(t); return box;
+}
+
+function drawForty(f) {
+  const body = $('fortyBody');
+  body.append(el('p', 'Each brand has its own true working times, which this page does not see. It reads only last season\'s record, like above. The true answer comes from playing the coming season with the true times.'));
+  body.append(table(['', 'This page', 'Rule: take the step where AI saves the most hours'], [
+    ['Right first step, of ' + f.brands, String(f.ours_right), String(f.rule_right)],
+    ['Chose a step that left fewer styles ready, of ' + f.brands, String(f.ours_fewer), String(f.rule_fewer)]]));
+  body.append(el('p', 'This page was wrong in ' + f.wrong + ' of ' + f.brands + '. In ' + f.nothing_helps + ' brands no step helps, and the rule cannot say that.'));
+  body.append(el('p', 'Where the step with the most hours really is the best one, the rule was right in ' + f.easy.rule + ' of ' + f.easy.brands + ' and this page in ' + f.easy.ours + ': it calls some of those too close or too small to matter.'));
+  const c = f.case;
+  if (!c) return;
+  const d = el('details');
+  d.append(el('summary', 'Open one case where it was wrong: brand ' + c.number));
+  d.append(el('p', 'True answer: ' + c.truth + '. This page said: ' + c.ours + '. The hours rule said: ' + c.rule + '.'));
+  d.append(table(['Styles ready on March 9', 'With the true times', 'As this page worked it out'],
+    [['No AI', String(c.truth_base), String(c.ours_base)], ...c.rows.map(r => [r.step, String(r.truth), String(r.ours)])]));
+  d.append(el('p', 'The record holds rounded hours and dates, so the pace of each person is estimated, not known.', 'small'));
+  body.append(d);
+}
+
+function showResult(r) {
+  $('headline').textContent = r.headline;
+  $('fReady').textContent = r.ready.before + ' → ' + r.ready.after;
+  $('fHours').textContent = r.hours_back;
+  $('fWait').textContent = days(r.longest.after.days);
+  $('fWaitAt').textContent = 'now at ' + r.longest.after.name.toLowerCase() + '; before: ' + days(r.longest.before.days) + ' at ' + r.longest.before.name.toLowerCase();
+  const a = $('answer');
+  a.replaceChildren(el('p', r.answer));
+  if (r.repair) a.append(el('p', r.repair));
+  $('pathTitle').textContent = 'The path with AI on ' + r.name.toLowerCase();
+  drawPath(r.path, r.step, r.longest.after.key, r.before_path);
+  $('moved').textContent = 'The waiting for your own people was longest at ' + r.longest.before.name.toLowerCase() + ' and is now longest at ' + r.longest.after.name.toLowerCase() + '. Waiting for the factory\'s samples is ' + r.factory_days + ' working days per style either way.';
+  const p = r.people;
+  const list = [
+    ['Who checks the draft', p.checker + ', about ' + p.check_hours + (p.check_hours === 1 ? ' hour a style' : ' hours a style')],
+    ['What they look for', p.checks],
+    ['Who has to be trained', p.training.join(', ')],
+    ['What stays in human hands', p.stays]];
+  if (r.extra) list.push(['More work elsewhere', r.extra]);
+  $('people').replaceChildren(...list.flatMap(([k, v]) => [el('dt', k), el('dd', v)]));
+  $('playbook').href = '/playbook?step=' + r.step;
+  $('out').style.display = 'block';
+  $('more').style.display = 'block';
+}
+
+function first() {
+  $('out').style.display = 'none';
+  $('more').style.display = 'none';
+  $('pathTitle').textContent = 'Today, without AI, step by step';
+  drawPath(start.path);
+}
+
+$('form').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const mine = ++asked;
+  $('go').disabled = true; $('go').textContent = 'Running…'; $('error').textContent = '';
+  try {
+    const res = await fetch('/api/run?step=' + chosen());
+    if (!res.ok) throw new Error();
+    const r = await res.json();
+    if (mine === asked) { showResult(r); $('headline').scrollIntoView({behavior: 'smooth', block: 'center'}); }
+  } catch {
+    $('error').textContent = 'The run did not finish. Press "Run the collection" again.';
+  }
+  if (mine === asked) { $('go').disabled = false; $('go').textContent = 'Run the collection'; }
+});
+
+$('reset').addEventListener('click', () => {
+  asked++;
+  $('go').disabled = false; $('go').textContent = 'Run the collection'; $('error').textContent = '';
+  document.querySelector('input[value=concept]').checked = true;
+  document.querySelectorAll('details').forEach(d => d.open = false);
+  endTour(); first(); scrollTo(0, 0);
+});
+
+const tour = [
+  ['choices', 'Step 1 of 4. Choose the step that AI drafts. Start with "Tech pack".'],
+  ['go', 'Step 2 of 4. Press "Run the collection".'],
+  ['out', 'Step 3 of 4. Read how many styles are ready. Then try "Concept drawings" and run again.'],
+  ['playbook', 'Step 4 of 4. "One-page playbook for Monday" is the page to print for the workshop.']];
+let at = -1;
+function unlight() { document.querySelectorAll('.lit').forEach(e => e.classList.remove('lit')); }
+function endTour() { at = -1; unlight(); $('tour').style.display = 'none'; }
+function showTour(i) {
+  at = i; unlight();
+  const [id, text] = tour[i];
+  const t = $(id);
+  t.classList.add('lit');
+  if (t.offsetParent) t.scrollIntoView({block: id === 'out' ? 'start' : 'center'});
+  $('tourText').textContent = text + (t.offsetParent ? '' : ' It appears after a run.');
+  $('tourNext').textContent = i === tour.length - 1 ? 'Done' : 'Next';
+  $('tour').style.display = 'block';
+}
+$('tourStart').addEventListener('click', () => showTour(0));
+$('tourNext').addEventListener('click', () => at >= tour.length - 1 ? endTour() : showTour(at + 1));
+$('tourClose').addEventListener('click', endTour);
+
+fetch('/api/start').then(r => r.json()).then(s => {
+  start = s;
+  $('assumeRows').replaceChildren(...s.assumptions.map(a => row([a.step, a.share + ' percent', a.checker, String(a.check_hours), a.extra])));
+  $('how').textContent = 'The collection is run ' + s.plays + ' times through the team\'s queues, by working day, before and after, with the same chance in both. Styles arrive in batches, some are sent back, and each person does one thing at a time. ' + s.deadline + ' working days lie between the first idea and March 9, with no holidays counted. The comparison of all four steps is worked out once from the same record.';
+  drawForty(s.forty);
+  first();
+}).catch(() => { $('error').textContent = 'The page could not load its data. Reload the page.'; });
+</script>
+</body>
+</html>
