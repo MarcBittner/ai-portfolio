@@ -1,0 +1,62 @@
+{
+ "first_month": "2027-02",
+ "months": 36,
+ "cash": 1150000,
+ "team_cost_month": 80000,
+ "trial_months": 3,
+ "prices": [120000, 240000, 340000, 480000],
+ "default_price": 240000,
+ "trials_at_once": 2,
+ "trial_cost_month": 10000,
+ "license_support_month": 3000,
+ "quick_purchase_limit": 350000,
+ "longer_way_extra_months": 5,
+ "late_budget_waits_until_month": 1,
+ "office_prototype_competed": true,
+ "office_prototype_finished_successfully": true,
+ "min_buyers": 2,
+ "min_cases": 24,
+ "close_share": 0.10,
+ "kinds": {
+  "range": {
+   "name": "Test ranges", "long": "government test ranges", "government": true, "quick_purchase_rule": true,
+   "sign": [4, 6, 9], "sign_from": [1, 4],
+   "trial": [3, 4, 6], "trial_from": [3],
+   "license": [1, 3, 6], "license_from": [4],
+   "license_year": 300000, "license_from_price": [4],
+   "trial_paid_after": 1, "license_paid": "monthly", "stay_second_year": 1.0,
+   "setup_cost": 150000, "setup_months": 3, "setup": "running on their closed network",
+   "needs": "a report that shows every broken rule and can be run again"
+  },
+  "office": {
+   "name": "Program offices", "long": "government program offices", "government": true, "quick_purchase_rule": false,
+   "sign": [12, 16, 22], "sign_from": [10],
+   "trial": [3, 5, 8], "trial_from": [11],
+   "license": [3, 6, 9], "license_from": [15],
+   "license_year": 600000, "license_from_price": [10],
+   "trial_paid_after": 1, "license_paid": "monthly", "stay_second_year": 1.0,
+   "setup_cost": 90000, "setup_months": 3, "setup": "writing the competed proposal",
+   "needs": "every planted rule break found, as a pass or fail list"
+  },
+  "contractor": {
+   "name": "Large contractors", "long": "large contractors", "government": false, "quick_purchase_rule": false,
+   "sign": [6, 9, 14], "sign_from": [18],
+   "trial": [3, 4, 7], "trial_from": [19],
+   "license": [2, 4, 8], "license_from": [19],
+   "license_year": 250000, "license_from_price": [19],
+   "trial_paid_after": 2, "license_paid": "ahead_60_days", "stay_second_year": 1.0,
+   "setup_cost": 180000, "setup_months": 4, "setup": "fitting it into their own test tools",
+   "needs": "faults their own tools miss, found inside those tools"
+  },
+  "maker": {
+   "name": "Robot makers", "long": "makers of commercial robots", "government": false, "quick_purchase_rule": false,
+   "sign": [2, 3, 5], "sign_from": [26],
+   "trial": [3, 3, 4], "trial_from": [27],
+   "license": [0, 1, 3], "license_from": [28],
+   "license_year": 120000, "license_from_price": [27],
+   "trial_paid_after": null, "license_paid": "ahead", "stay_second_year": 0.5,
+   "setup_cost": 40000, "setup_months": 2, "setup": "a self-serve installer",
+   "needs": "a failure they can replay and fix"
+  }
+ }
+}
