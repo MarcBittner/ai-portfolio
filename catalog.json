@@ -12708,5 +12708,10 @@
     "name": "which-tests-still-count",
     "tag": "A green test result proves something about the code it ran on, and that code may have changed since.",
     "url": "https://which-tests-still-count.demo.tanglement.ai"
+  },
+  {
+    "name": "new-service-price-odds",
+    "tag": "A new research service has no sales history, yet its leader must bring one price to Monday's meeting.",
+    "url": "https://new-service-price-odds.demo.tanglement.ai"
   }
 ]

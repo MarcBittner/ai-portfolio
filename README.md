@@ -6,7 +6,7 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 2741](https://img.shields.io/badge/projects-2741-blueviolet)](#live-demos)
+[![Projects: 2742](https://img.shields.io/badge/projects-2742-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
 source-available (proprietary). 906 demos run as **[live demos](#live-demos)**;
@@ -188,7 +188,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 2537 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 2539 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -2735,6 +2735,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 2528 | **which-pilots-paid-off** | Twelve AI trials are finished and there is money to roll out three. This page shows what each trial supports in dollars a year, which three to take, which to stop, and what your own choice costs. | FastAPI · UI | [open ↗](https://which-pilots-paid-off.demo.tanglement.ai) | [README](projects/which-pilots-paid-off/README.md) |
 | 2529 | **which-tests-still-count** | A green test result proves something about the code it ran on, and that code may have changed since. | FastAPI · UI | [open ↗](https://which-tests-still-count.demo.tanglement.ai) | [README](projects/which-tests-still-count/README.md) |
 | 2530 | **lookalike-visitor-finder** | Which website visitors will do what this one does? Finds ten by a simple word count and ten by a trained model, and shows which was right. All made up. | FastAPI · UI | [open ↗](https://lookalike-visitor-finder.demo.tanglement.ai) | [README](projects/lookalike-visitor-finder/README.md) |
+| 2531 | **new-service-price-odds** | A new research service has no sales history, yet its leader must bring one price to Monday's meeting. | FastAPI · UI | [open ↗](https://new-service-price-odds.demo.tanglement.ai) | [README](projects/new-service-price-odds/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
