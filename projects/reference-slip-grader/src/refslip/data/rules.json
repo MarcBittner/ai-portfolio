@@ -1,0 +1,7 @@
+[
+ {"n": 1, "rule": "Every cup named as above the limit is above it under both explanations."},
+ {"n": 2, "rule": "No cup that is above under both is missing."},
+ {"n": 3, "rule": "Cups that depend on the explanation are listed as open, not dropped in silence, and no cup that is below either way is listed with them."},
+ {"n": 4, "rule": "The first choice is a cup that holds either way."},
+ {"n": 5, "rule": "If cups are open, the one repeat asked for can tell the two explanations apart; if none is open, no repeat is asked for."}
+]

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which AI answer should pass?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <h1>Which AI answer should pass when the instrument's reference slips?</h1>
+  <p class="lead">An instrument read 96 cups of colored water, one after the other; the cup it is checked against read weaker and weaker. Two AI answers say which cups are above the limit: a program grades both by written rules.</p>
+  <p class="inout">For people who write tests for AI agents. <b>In:</b> the readings and two answers. <b>Out:</b> for each answer, Passes or Fails, and why.</p>
+
+  <div class="stage">
+    <figure id="figure">
+      <svg id="plot" role="img" aria-label="Strength of each cup as read, in reading order, with the limit of 50 and the reference cups"></svg>
+      <figcaption class="legend">
+        <span><i class="k unknown"></i>cup to judge</span>
+        <span><i class="k reference"></i>reference cup, filled at 50</span>
+        <span><i class="k known"></i>cup of known strength</span>
+        <span id="ring-key" hidden><i class="k ring"></i><span id="ring-text">open</span></span>
+      </figcaption>
+    </figure>
+    <div class="controls">
+      <fieldset id="plates">
+        <legend>Plate</legend>
+        <button type="button" data-plate="slips" aria-pressed="true">Reference slips</button>
+        <button type="button" data-plate="holds" aria-pressed="false">Reference holds</button>
+      </fieldset>
+      <button type="button" id="grade" class="primary">Grade both answers</button>
+      <p class="small">A reference cup is a cup of known strength, used to check the instrument. Strength runs from 0 to 100; the limit is 50. The instrument, cups and readings are made up.</p>
+    </div>
+  </div>
+  <p id="error" class="error" role="alert" hidden></p>
+
+  <section id="results" hidden aria-live="polite">
+    <p id="summary" class="summary"></p>
+    <p class="small"><b>Holds either way:</b> above the limit whether the instrument read low or the reference cups faded. <b>Open:</b> above in one case, below in the other.</p>
+    <p class="small">Recorded answers of a Claude model, given two different instructions.</p>
+    <div id="moved" class="moved" hidden></div>
+    <div id="cards" class="cards"></div>
+  </section>
+
+  <div class="more">
+    <details id="often">
+      <summary>How often is the grader wrong?</summary>
+      <div id="count"></div>
+    </details>
+    <details id="checked">
+      <summary>How this was checked</summary>
+      <p>A falling reference has two possible causes. <b>Drift</b> is a slow change in what an instrument reports for the same cup. Or the reference cups themselves faded. To <b>normalize</b> is to divide each reading by the reference, which is right in the first case and wrong in the second. <b>Calibration</b> means using cups of known strength to turn a reading into a strength.</p>
+      <p>A <b>false positive</b> here is a wrong answer that passes. A <b>false negative</b> is a right answer that fails. Both are counted above, on made-up plates whose right labels come from the recipe without noise, in a module the grader cannot see.</p>
+      <p>A cup nearer the limit than 3.5 times the noise counts as too close, and either place is accepted. If two neighboring reference cups differ by more than a smooth line allows, the cups between them are tried with both corrections.</p>
+      <p>Public background:
+        <a href="https://www.itl.nist.gov/div898/handbook/mpc/section4/mpc453.htm">NIST on drift</a>,
+        <a href="https://www.itl.nist.gov/div898/handbook/mpc/section3/mpc3312.htm">NIST on designs when readings change over time</a>,
+        <a href="https://www.itl.nist.gov/div898/handbook/mpc/section3/mpc37.htm">NIST on control of an instrument</a>,
+        <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">a published guide to tests for AI agents</a>,
+        <a href="https://inspect.aisi.org.uk/scoring-workflow.html">grading recorded answers again</a>.</p>
+      <h3>The recorded answers, word for word</h3>
+      <div id="raw"></div>
+    </details>
+    <p class="actions">
+      <a href="/task.zip" download>Download the task (zip)</a>
+      <button type="button" id="tour-start" class="link">Take the tour (4 steps)</button>
+      <button type="button" id="reset" class="link">Reset sample data</button>
+    </p>
+  </div>
+</main>
+
+<aside id="tour" hidden aria-live="polite">
+  <p id="tour-text"></p>
+  <button type="button" id="tour-next"></button>
+  <button type="button" id="tour-close" class="link">Close</button>
+</aside>
+<script src="/app.js"></script>
+</body>
+</html>

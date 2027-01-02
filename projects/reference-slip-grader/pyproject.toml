@@ -18,7 +18,7 @@ dev = ["pytest>=8", "ruff>=0.6"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-refslip = ["data/*.json", "data/prompts/*.txt", "data/answers/*.json", "static/*"]
+refslip = ["data/*.json", "data/*.csv", "data/prompts/*.txt", "data/answers/*.json", "static/*"]
 
 [tool.ruff]
 line-length = 120
