@@ -46,3 +46,8 @@ def test_a_press_answers_in_under_a_second(choice):
     begun = time.perf_counter()
     found(choice)
     assert time.perf_counter() - begun < 1
+
+
+def test_the_practice_numbers_in_the_readme_are_the_ones_counted():
+    assert board.practice() == {"days": 30, "late": 167, "usual_late": 207, "no_better": 6, "loads": 180,
+                                "refused": 124}
