@@ -1,0 +1,54 @@
+[
+ {
+  "id": "c1",
+  "at": "7:52",
+  "text": "This year the town has given out fifteen permits for food trucks.",
+  "expect": [
+   "A20",
+   "A24"
+  ]
+ },
+ {
+  "id": "c2",
+  "at": "15:10",
+  "speaker": "Lionel Draycott",
+  "expect": [
+   "A04",
+   "A06"
+  ]
+ },
+ {
+  "id": "c3",
+  "at": "10:12",
+  "text": "On the busiest Saturday of the summer we counted forty trucks, over the whole day.",
+  "expect": [
+   "A17",
+   "A18"
+  ]
+ },
+ {
+  "id": "c4",
+  "at": "12:41",
+  "text": "Food trucks will not empty Main Street inside a year.",
+  "expect": [
+   "A08",
+   "A10"
+  ]
+ },
+ {
+  "id": "c5",
+  "at": "6:13",
+  "text": "Some Saturdays the trucks take a bite out of my lunch sales.",
+  "expect": [
+   "A03"
+  ]
+ },
+ {
+  "id": "c6",
+  "at": "16:42",
+  "text": "The the bakery does about, uh, fifteen thousand loaves a year.",
+  "expect": [
+   "A19"
+  ]
+ }
+]

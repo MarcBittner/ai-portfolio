@@ -1,0 +1,31 @@
+[
+ {
+  "id": "A",
+  "label": "The transcript is right as it stands",
+  "patch": null
+ },
+ {
+  "id": "B",
+  "label": "At 7:52 she said fifteen permits, not fifty",
+  "patch": {
+   "at": "7:52",
+   "text": "This year the town has given out fifteen permits for food trucks."
+  }
+ },
+ {
+  "id": "C",
+  "label": "At 15:10 it was the caller who spoke, not the guest",
+  "patch": {
+   "at": "15:10",
+   "speaker": "Lionel Draycott"
+  }
+ },
+ {
+  "id": "D",
+  "label": "At 18:26 the software lost the word not",
+  "patch": {
+   "at": "18:26",
+   "text": "I would not support a ban on Saturdays."
+  }
+ }
+]

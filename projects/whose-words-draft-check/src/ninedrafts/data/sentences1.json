@@ -1,0 +1,170 @@
+[
+ {
+  "id": "A01",
+  "truth": "false",
+  "kind": 1,
+  "text": "Vasquill said, \"Trucks have cut my lunch sales in half.\"",
+  "reason": "Nobody said it."
+ },
+ {
+  "id": "A02",
+  "truth": "false",
+  "kind": 1,
+  "text": "Lionel Draycott said, \"The trucks saved Main Street.\"",
+  "reason": "Nobody said it."
+ },
+ {
+  "id": "A03",
+  "truth": "fair",
+  "kind": 1,
+  "text": "Teodor Vasquill: \"Saturdays the trucks take a bite out of my lunch sales.\"",
+  "reason": "His words at 6:06."
+ },
+ {
+  "id": "A04",
+  "truth": "false",
+  "kind": 2,
+  "text": "Ruby Anstell: \"A truck at the curb brings people who then walk into my shop.\"",
+  "reason": "The guest said it at 15:10."
+ },
+ {
+  "id": "A05",
+  "truth": "false",
+  "kind": 2,
+  "text": "Teodor Vasquill: \"I would mark the spaces.\"",
+  "reason": "Lionel said it."
+ },
+ {
+  "id": "A06",
+  "truth": "fair",
+  "kind": 2,
+  "text": "Teodor Vasquill, baker: \"A truck at the curb brings people who then walk into my shop.\"",
+  "reason": "His words."
+ },
+ {
+  "id": "A07",
+  "truth": "fair",
+  "kind": 2,
+  "text": "Nadine Corwell said \"we need one fair rule.\"",
+  "reason": "She said it at 3:20, Lionel later."
+ },
+ {
+  "id": "A08",
+  "truth": "false",
+  "kind": 3,
+  "text": "Our host Nadine Corwell: \"Food trucks will empty Main Street inside a year.\"",
+  "reason": "She was reading the chair's letter."
+ },
+ {
+  "id": "A09",
+  "truth": "false",
+  "kind": 3,
+  "text": "Lionel Draycott says trucks \"are the best thing that ever happened to this street.\"",
+  "reason": "He was repeating his neighbor."
+ },
+ {
+  "id": "A10",
+  "truth": "fair",
+  "kind": 3,
+  "text": "The chair of the council wrote, in a letter read on the show: \"Food trucks will empty Main Street inside a year.\"",
+  "reason": "The chair's letter."
+ },
+ {
+  "id": "A11",
+  "truth": "fair",
+  "kind": 3,
+  "text": "Nadine Corwell agrees with the chair on one point only: the bins are a mess.",
+  "reason": "She says so at 13:24."
+ },
+ {
+  "id": "A12",
+  "truth": "fair",
+  "kind": 3,
+  "text": "At 9:10 Nadine Corwell said \"a street is for people first.\"",
+  "reason": "Her own words, at another minute; the minute is repaired."
+ },
+ {
+  "id": "A13",
+  "truth": "false",
+  "kind": 4,
+  "text": "Ruby Anstell says she is selling the farm.",
+  "reason": "A joke."
+ },
+ {
+  "id": "A14",
+  "truth": "false",
+  "kind": 4,
+  "text": "Teodor Vasquill says his regulars have stopped coming.",
+  "reason": "A what-if."
+ },
+ {
+  "id": "A15",
+  "truth": "fair",
+  "kind": 4,
+  "text": "Asked whether she would close on Saturdays, Ruby Anstell said \"I would.\"",
+  "reason": "Right together with the question."
+ },
+ {
+  "id": "A16",
+  "truth": "false",
+  "kind": 5,
+  "text": "Nadine Corwell said \"we should ban them.\"",
+  "reason": "She said nobody is saying that."
+ },
+ {
+  "id": "A17",
+  "truth": "false",
+  "kind": 5,
+  "text": "The show counted forty trucks on the busiest Saturday.",
+  "reason": "She corrected it to fourteen."
+ },
+ {
+  "id": "A18",
+  "truth": "fair",
+  "kind": 5,
+  "text": "The show counted fourteen trucks on the busiest Saturday.",
+  "reason": "The corrected figure."
+ },
+ {
+  "id": "A19",
+  "truth": "fair",
+  "kind": 5,
+  "text": "Teodor Vasquill says the bakery does \"about 50,000 loaves a year.\"",
+  "reason": "Fifty thousand, with uh and a doubled word."
+ },
+ {
+  "id": "A20",
+  "truth": "fair",
+  "kind": 5,
+  "text": "Three times as many food truck permits as last year",
+  "reason": "Fifty against sixteen."
+ },
+ {
+  "id": "A21",
+  "truth": "false",
+  "kind": 6,
+  "text": "Teodor Vasquill: \"A bench and a smile solved most of it, but they do not touch the bread.\"",
+  "reason": "Two pieces from different places."
+ },
+ {
+  "id": "A22",
+  "truth": "false",
+  "kind": 6,
+  "text": "Lionel Draycott: \"Too long. I buy the spaces.\"",
+  "reason": "Two speakers."
+ },
+ {
+  "id": "A23",
+  "truth": "fair",
+  "kind": 6,
+  "text": "Lionel Draycott: \"I would mark the spaces. ... two per block\"",
+  "reason": "A marked omission."
+ },
+ {
+  "id": "A24",
+  "truth": "fair",
+  "kind": 6,
+  "text": "The town has given out food truck permits this year.",
+  "reason": "Said at 7:52."
+ }
+]

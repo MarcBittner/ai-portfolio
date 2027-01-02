@@ -1,0 +1,183 @@
+[
+ {
+  "id": "post1",
+  "kind": "post",
+  "label": "Post 1",
+  "clip": null,
+  "sentences": [
+   {
+    "id": "post1-1",
+    "part": "body",
+    "text": "Our host Nadine Corwell: \"Food trucks will empty Main Street inside a year.\""
+   }
+  ]
+ },
+ {
+  "id": "newsletter",
+  "kind": "newsletter",
+  "label": "Newsletter",
+  "clip": null,
+  "sentences": [
+   {
+    "id": "newsletter-1",
+    "part": "body",
+    "text": "This week Open Till Five asked whether food trucks may park on Main Street on Saturdays."
+   },
+   {
+    "id": "newsletter-2",
+    "part": "body",
+    "text": "Teodor Vasquill says the bakery does \"about 50,000 loaves a year.\""
+   },
+   {
+    "id": "newsletter-3",
+    "part": "body",
+    "text": "Vasquill said, \"Trucks have cut my lunch sales in half.\""
+   },
+   {
+    "id": "newsletter-4",
+    "part": "body",
+    "text": "Nadine Corwell said nobody is saying the trucks should be banned."
+   },
+   {
+    "id": "newsletter-5",
+    "part": "body",
+    "text": "The show counted fourteen trucks on the busiest Saturday."
+   },
+   {
+    "id": "newsletter-6",
+    "part": "body",
+    "text": "The chair of the council wrote to the show about Main Street."
+   }
+  ]
+ },
+ {
+  "id": "clip2",
+  "kind": "clip",
+  "label": "Clip 2",
+  "clip": [
+   "10:43",
+   "10:55"
+  ],
+  "sentences": [
+   {
+    "id": "clip2-1",
+    "part": "title",
+    "text": "Selling the farm for a taco truck"
+   },
+   {
+    "id": "clip2-2",
+    "part": "caption",
+    "text": "Ruby Anstell says she is selling the farm."
+   }
+  ]
+ },
+ {
+  "id": "clip1",
+  "kind": "clip",
+  "label": "Clip 1",
+  "clip": [
+   "7:52",
+   "8:16"
+  ],
+  "sentences": [
+   {
+    "id": "clip1-1",
+    "part": "title",
+    "text": "How many food truck permits?"
+   },
+   {
+    "id": "clip1-2",
+    "part": "caption",
+    "text": "Nadine Corwell: \"This year the town has given out fifty permits for food trucks.\""
+   }
+  ]
+ },
+ {
+  "id": "clip3",
+  "kind": "clip",
+  "label": "Clip 3",
+  "clip": [
+   "18:26",
+   "18:31"
+  ],
+  "sentences": [
+   {
+    "id": "clip3-1",
+    "part": "title",
+    "text": "Lionel Draycott backs a Saturday ban"
+   },
+   {
+    "id": "clip3-2",
+    "part": "caption",
+    "text": "Lionel Draycott: \"I would support a ban on Saturdays.\""
+   }
+  ]
+ },
+ {
+  "id": "title",
+  "kind": "title",
+  "label": "Episode title",
+  "clip": null,
+  "sentences": [
+   {
+    "id": "title-1",
+    "part": "title",
+    "text": "Three times as many food truck permits as last year"
+   }
+  ]
+ },
+ {
+  "id": "post2",
+  "kind": "post",
+  "label": "Post 2",
+  "clip": null,
+  "sentences": [
+   {
+    "id": "post2-1",
+    "part": "body",
+    "text": "The town has given out food truck permits this year."
+   },
+   {
+    "id": "post2-2",
+    "part": "body",
+    "text": "Some are for the fair and the ball field."
+   }
+  ]
+ },
+ {
+  "id": "post3",
+  "kind": "post",
+  "label": "Post 3",
+  "clip": null,
+  "sentences": [
+   {
+    "id": "post3-1",
+    "part": "body",
+    "text": "Teodor Vasquill, baker: \"A truck at the curb brings people who then walk into my shop.\""
+   },
+   {
+    "id": "post3-2",
+    "part": "body",
+    "text": "Vasquill says a truck owner once bought two loaves for his sandwiches."
+   }
+  ]
+ },
+ {
+  "id": "post4",
+  "kind": "post",
+  "label": "Post 4",
+  "clip": null,
+  "sentences": [
+   {
+    "id": "post4-1",
+    "part": "body",
+    "text": "Asked whether she would close on Saturdays, Ruby Anstell said \"I would.\""
+   },
+   {
+    "id": "post4-2",
+    "part": "body",
+    "text": "Lionel Draycott wants one fair rule."
+   }
+  ]
+ }
+]
