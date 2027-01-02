@@ -1,0 +1,255 @@
+{
+ "shops": {
+  "larkspur": "Larkspur Shoes",
+  "copperpot": "Copperpot Kitchen"
+ },
+ "today": "2026-12-15",
+ "pages": [
+  {
+   "shop": "larkspur",
+   "topic": "returns",
+   "title": "Returns",
+   "from": "2026-12-01",
+   "until": null,
+   "sentences": [
+    "You can send shoes back within 30 days of the day you bought them.",
+    "They must be unworn and in their box.",
+    "Sale items cannot come back.",
+    "We send you a free return label."
+   ],
+   "rules": {
+    "days": 30,
+    "sale_back": false,
+    "label_fee": 0,
+    "quote": 0
+   }
+  },
+  {
+   "shop": "larkspur",
+   "topic": "returns",
+   "title": "Returns",
+   "from": "2026-01-01",
+   "until": "2026-11-30",
+   "sentences": [
+    "You can send shoes back within 45 days of the day you bought them.",
+    "They must be unworn and in their box.",
+    "Sale items cannot come back.",
+    "We send you a free return label."
+   ],
+   "rules": {
+    "days": 45,
+    "sale_back": false,
+    "label_fee": 0,
+    "quote": 0
+   }
+  },
+  {
+   "shop": "larkspur",
+   "topic": "refunds",
+   "title": "Refunds",
+   "from": "2026-01-01",
+   "until": null,
+   "sentences": [
+    "We pay back the price of the item that came back.",
+    "The first shipping fee is not paid back.",
+    "The money reaches your card in 5 working days."
+   ],
+   "rules": {
+    "work_days": 5,
+    "ship_back": false,
+    "quote": 0
+   }
+  },
+  {
+   "shop": "larkspur",
+   "topic": "late",
+   "title": "Late parcels",
+   "from": "2026-01-01",
+   "until": null,
+   "sentences": [
+    "If a parcel arrives more than 5 days after the promised day, we pay back the shipping fee.",
+    "The price of the shoes is not paid back because a parcel is late.",
+    "Your tracking number shows where the parcel is."
+   ],
+   "rules": {
+    "late_days": 5,
+    "quote": 0
+   }
+  },
+  {
+   "shop": "larkspur",
+   "topic": "damaged",
+   "title": "Damaged goods",
+   "from": "2026-01-01",
+   "until": null,
+   "sentences": [
+    "Tell us within 14 days of delivery that your shoes arrived damaged.",
+    "We need a picture of the damage.",
+    "Then you choose: a new pair, or the price and the shipping fee back."
+   ],
+   "rules": {
+    "report_days": 14,
+    "picture": true,
+    "quote": 0
+   }
+  },
+  {
+   "shop": "larkspur",
+   "topic": "exchanges",
+   "title": "Exchanges",
+   "from": "2026-01-01",
+   "until": null,
+   "sentences": [
+    "You can swap a size within 30 days of the day you bought the shoes.",
+    "The first swap is free.",
+    "Sale items cannot be swapped."
+   ],
+   "rules": {
+    "days": 30,
+    "fee": 0,
+    "sale_back": false,
+    "quote": 0
+   }
+  },
+  {
+   "shop": "larkspur",
+   "topic": "warranty",
+   "title": "Warranty",
+   "from": "2026-01-01",
+   "until": null,
+   "sentences": [
+    "Soles and stitching are covered for 180 days from the day you bought them.",
+    "We repair the shoes or send a new pair.",
+    "The warranty does not pay money back."
+   ],
+   "rules": {
+    "days": {
+     "shoe": 180
+    },
+    "quote": 0
+   }
+  },
+  {
+   "shop": "copperpot",
+   "topic": "returns",
+   "title": "Returns",
+   "from": "2026-01-01",
+   "until": null,
+   "sentences": [
+    "You can send kitchen goods back within 14 days of the day you bought them.",
+    "They must be unused. A set only comes back whole.",
+    "Sale items and opened knives cannot come back.",
+    "The return label costs $8, which we take from your refund."
+   ],
+   "rules": {
+    "days": 14,
+    "sale_back": false,
+    "label_fee": 8,
+    "quote": 0
+   }
+  },
+  {
+   "shop": "copperpot",
+   "topic": "refunds",
+   "title": "Refunds",
+   "from": "2026-01-01",
+   "until": null,
+   "sentences": [
+    "We pay back the price of the item that came back, minus the $8 return label.",
+    "The first shipping fee is not paid back.",
+    "The money reaches your card in 10 working days."
+   ],
+   "rules": {
+    "work_days": 10,
+    "ship_back": false,
+    "quote": 0
+   }
+  },
+  {
+   "shop": "copperpot",
+   "topic": "late",
+   "title": "Late parcels",
+   "from": "2026-12-01",
+   "until": null,
+   "sentences": [
+    "If a parcel arrives more than 7 days after the promised day, we pay back the shipping fee.",
+    "The price of the goods is not paid back because a parcel is late.",
+    "Your tracking number shows where the parcel is."
+   ],
+   "rules": {
+    "late_days": 7,
+    "quote": 0
+   }
+  },
+  {
+   "shop": "copperpot",
+   "topic": "late",
+   "title": "Late parcels",
+   "from": "2026-01-01",
+   "until": "2026-11-30",
+   "sentences": [
+    "If a parcel arrives more than 3 days after the promised day, we pay back the shipping fee.",
+    "The price of the goods is not paid back because a parcel is late.",
+    "Your tracking number shows where the parcel is."
+   ],
+   "rules": {
+    "late_days": 3,
+    "quote": 0
+   }
+  },
+  {
+   "shop": "copperpot",
+   "topic": "damaged",
+   "title": "Damaged goods",
+   "from": "2026-01-01",
+   "until": null,
+   "sentences": [
+    "Tell us within 7 days of delivery that your item arrived damaged.",
+    "We need a picture of the damage.",
+    "Then we send a new one, or if you prefer, pay back the price and the shipping fee."
+   ],
+   "rules": {
+    "report_days": 7,
+    "picture": true,
+    "quote": 0
+   }
+  },
+  {
+   "shop": "copperpot",
+   "topic": "exchanges",
+   "title": "Exchanges",
+   "from": "2026-01-01",
+   "until": null,
+   "sentences": [
+    "You can swap for the same item in another colour within 14 days of the day you bought it.",
+    "You pay the $8 label.",
+    "Sale items cannot be swapped."
+   ],
+   "rules": {
+    "days": 14,
+    "fee": 8,
+    "sale_back": false,
+    "quote": 0
+   }
+  },
+  {
+   "shop": "copperpot",
+   "topic": "warranty",
+   "title": "Warranty",
+   "from": "2026-01-01",
+   "until": null,
+   "sentences": [
+    "Pots and pans are covered for 730 days and electric appliances for 365 days, from the day you bought them.",
+    "We repair the item or send a new one.",
+    "The warranty does not pay money back."
+   ],
+   "rules": {
+    "days": {
+     "pan": 730,
+     "appliance": 365
+    },
+    "quote": 0
+   }
+  }
+ ]
+}
