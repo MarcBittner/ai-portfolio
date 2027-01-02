@@ -1,0 +1,13 @@
+file,drawn_on,covers_from,covers_to,rows
+hr_employees.csv,2027-01-01,2026-07-01,2026-12-31,1370
+contractors.csv,2027-01-01,2026-07-01,2026-12-31,258
+company_accounts.csv,2027-01-01,2026-07-01,2026-12-31,1622
+payout_accounts.csv,2027-01-01,2026-07-01,2026-12-31,112
+account_history.csv,2027-01-01,2026-07-01,2026-12-31,251
+closing_runs.csv,2027-01-01,2026-07-01,2026-12-31,184
+signin_company.csv,2027-01-04,2026-10-06,2027-01-04,7057
+signin_payout.csv,2027-01-04,2026-12-05,2027-01-04,110
+payouts.csv,2027-01-01,2026-07-01,2026-12-31,6900
+approval_setting.csv,2027-01-01,2026-07-01,2026-12-31,1
+approvers.csv,2027-01-01,2026-07-01,2026-12-31,10
+accounts_today.csv,2027-01-04,2026-07-01,2027-01-04,3
