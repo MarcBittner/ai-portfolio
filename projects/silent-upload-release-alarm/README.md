@@ -6,9 +6,8 @@
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-For the engineer who releases a sports video site on a busy Saturday. PHP, the language of the
-site, can drop an athlete's video and still answer OK. This page shows whether your alarm would
-stop such a release, and who has to send their video again.
+For the engineer who releases a sports video site. PHP can drop an athlete's video and still
+answer OK. This page shows whether your alarm stops such a release.
 
 **Live demo: [silent-upload-release-alarm-demo.tanglement.dev](https://silent-upload-release-alarm-demo.tanglement.dev)**
 
@@ -27,12 +26,12 @@ The site, athletes, releases and traffic are made up. PHP's answers are real, re
 
 | Part | What it does |
 |---|---|
-| Alarm sentence | What to watch, how high, and in how many of the last 5 minutes |
-| Result and picture | Whether it stopped, videos lost, uploads tried and saved each minute |
+| Alarm sentence | What to watch, how high, and for how many minutes |
+| Result | Stopped or not, videos lost, and a minute-by-minute picture |
 | Price line | The same alarm on 60 saved releases |
-| Athlete list | Numbers, times and sizes of lost videos, to copy |
-| Setting | Terraform for the alarm and the ECS service it guards |
-| `python -m alarmcheck alarm.json` | Ends with 1 when an alarm misses more bad releases than agreed |
+| Athlete list | Whose video to ask for again |
+| Setting | Terraform for the alarm and the ECS service |
+| `python -m alarmcheck alarm.json` | Fails when an alarm misses too many bad releases |
 
 ## Why it is built this way
 
@@ -64,10 +63,10 @@ and Amazon's published descriptions of
 [CloudWatch](https://raw.githubusercontent.com/boto/botocore/develop/botocore/data/cloudwatch/2010-08-01/service-2.json).
 PHP rules: [the manual's source on settings](https://raw.githubusercontent.com/php/doc-en/master/appendices/ini.core.xml)
 and [on uploads](https://raw.githubusercontent.com/php/doc-en/master/features/file-upload.xml).
-The official image ships [sample settings files only](https://raw.githubusercontent.com/docker-library/docs/master/php/content.md).
+The [official PHP image](https://raw.githubusercontent.com/docker-library/docs/master/php/content.md) ships sample settings files.
 
 Many sites send large videos straight to storage, past PHP. This page is about short clips sent
-through the site itself. The rule holds for both: count what arrived, not what was answered.
+through the site. For both: count what arrived, not what was answered.
 
 ## Architecture
 
@@ -85,11 +84,10 @@ flowchart LR
 
 | Layer | Choice |
 |---|---|
-| Page | One HTML file with plain JavaScript and SVG |
+| Page | One HTML file, plain JavaScript and SVG |
 | API | Python 3.11, FastAPI, Uvicorn |
 | Data | Two JSON files, no database |
-| Tests | pytest, ruff |
-| Container | Docker |
+| Tests and container | pytest, ruff, Docker |
 
 ## Run it
 
@@ -113,10 +111,10 @@ Then open http://localhost:8080. `python php/record.py` records PHP again and ne
 - **Limits:** PHP ran on its built-in web server, so a web server's own size limit is not covered.
 - **Rule limits:** only the last 5 minutes are judged. The setting fills empty minutes with zero, so none is missing. Amazon's delay in collecting numbers is not counted.
 - **Terraform:** checked with `terraform fmt`. `terraform validate` was not possible here, and it was never applied.
-- **Pipeline:** `bitbucket-pipelines.yml` runs the alarm test. Bitbucket reads it from a repository's root.
+- **Pipeline:** Bitbucket reads `bitbucket-pipelines.yml` from a repository's root.
 - **Data:** invented from a fixed seed. 20 releases were kept aside when defaults and texts were chosen.
 - **Assumptions:** 15 or 40 uploads a minute, 1 minute to put everyone back, targets of 10 and 15 minutes.
-- **Left out:** live AWS, real video, other monitoring tools, uploads straight to storage.
+- **Left out:** live AWS, real video, other monitoring tools.
 - **Main choice:** recorded PHP answers with computed traffic, not a PHP server behind the page.
 - **At ten times the size:** busier minutes give steadier percentages, and the 60 scores would be computed ahead.
 - **Personal data:** the demo holds none. A real site holds videos of minors, with legal duties not assessed here.

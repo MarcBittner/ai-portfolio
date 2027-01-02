@@ -113,6 +113,7 @@
 <div id="tour" role="dialog" aria-label="Tour" hidden>
   <p id="tourText"></p>
   <button id="tourNext">Next</button>
+  <button id="tourEnd">Close tour</button>
 </div>
 
 <script>
@@ -288,6 +289,7 @@ function tour(step) {
   const seen = $(id).offsetParent !== null;
   $("tourText").textContent = `${at + 1} of ${TOUR.length}. ${words}${seen ? "" : " (It appears after Release it.)"}`;
   $("tourNext").textContent = at === TOUR.length - 1 ? "Close" : "Next";
+  $("tourEnd").hidden = at === TOUR.length - 1;
   if (seen) {
     $(id).classList.add("marked");
     $(id).scrollIntoView({ behavior: "smooth", block: "start" });
@@ -297,6 +299,7 @@ function tour(step) {
 $("go").addEventListener("click", release);
 $("tourStart").addEventListener("click", () => tour(0));
 $("tourNext").addEventListener("click", () => tour(at + 1));
+$("tourEnd").addEventListener("click", () => tour(-1));
 $("copyAsk").addEventListener("click", () => copy("askList", "copiedAsk"));
 $("copyTf").addEventListener("click", () => copy("tf", "copiedTf"));
 $("reset").addEventListener("click", () => {
