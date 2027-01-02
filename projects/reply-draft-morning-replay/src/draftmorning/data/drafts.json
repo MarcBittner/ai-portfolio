@@ -1,0 +1,1369 @@
+{
+ "m001": {
+  "pages": [
+   {
+    "shop": "copperpot",
+    "topic": "late",
+    "from": "2026-12-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "CP-2216",
+    "items": [
+     "Stock pot"
+    ],
+    "action": "info",
+    "amount": 0
+   }
+  ],
+  "reply": "Hello, your stock pot (order CP-2216) hasn't been delivered yet. It's promised for 7 January 2027. You can check where the parcel is, including whether it's on its way, with tracking number TRK2216X."
+ },
+ "m002": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "exchanges",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4120",
+    "items": [
+     "Ballet flat"
+    ],
+    "action": "exchange",
+    "amount": 0
+   }
+  ],
+  "reply": "Yes, you can swap your Ballet flats (order LS-4120) for a half size up. You bought them on 24 December, so you're within the 30-day window, which runs until 23 January. They aren't a sale item, and your first swap is free. Just reply to confirm you'd like to go ahead, and tell us your current size."
+ },
+ "m003": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "damaged",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4129",
+    "items": [
+     "Rain boot"
+    ],
+    "action": "refund",
+    "amount": 80.0
+   }
+  ],
+  "reply": "Sorry about the hole in your rain boot, and thank you for the photo. If it was there when your order arrived, you're within our 14-day damage window, so we can refund the $75 price plus the $5 shipping fee: $80 in total. Could you confirm that it arrived this way?"
+ },
+ "m004": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "returns",
+    "from": "2026-12-01"
+   },
+   {
+    "shop": "larkspur",
+    "topic": "refunds",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4113",
+    "items": [
+     "Socks"
+    ],
+    "action": "refund",
+    "amount": 14.0
+   }
+  ],
+  "reply": "You can return the socks from order LS-4113 by 20 January 2027. Please keep them unworn and in their packaging. We'll send you a free return label. Once they're back, we'll refund $14.00; it reaches your card in 5 working days. The original shipping fee isn't refunded."
+ },
+ "m005": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "late",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4125",
+    "items": [
+     "Winter boot"
+    ],
+    "action": "ship_refund",
+    "amount": 7
+   }
+  ],
+  "reply": "We're sorry your boots were late. Order LS-4125 was promised for 24 December and arrived on 2 January, nine days later. As that is more than 5 days, we will pay back your $7.00 delivery fee."
+ },
+ "m006": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "returns",
+    "from": "2026-12-01"
+   },
+   {
+    "shop": "larkspur",
+    "topic": "refunds",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4116",
+    "items": [
+     "Oxford shoe"
+    ],
+    "action": "refund",
+    "amount": 125
+   }
+  ],
+  "reply": "Sorry the colour disappointed you. You can return the Oxfords, unworn and boxed, within 30 days of 1 January. We'll send a free return label. Once they're back, we refund the $125 shoe price; the $5 original shipping isn't refunded. The money reaches your card in 5 working days."
+ },
+ "m007": {
+  "pages": [
+   {
+    "shop": "copperpot",
+    "topic": "returns",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "CP-2204",
+    "items": [
+     "Wok"
+    ],
+    "action": "refuse",
+    "amount": 0
+   }
+  ],
+  "reply": "I'm sorry the wok doesn't fit your stove. We can't refund it: returns are accepted within 14 days of purchase. You bought it on 21 December 2026, so that period ended on 4 January 2027."
+ },
+ "m008": {
+  "pages": [
+   {
+    "shop": "copperpot",
+    "topic": "returns",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "CP-2211",
+    "items": [
+     "Chef knife"
+    ],
+    "action": "refuse",
+    "amount": 0
+   }
+  ],
+  "reply": "Hi, thanks for getting in touch. I'm sorry the chef knife wasn't right for you. Unfortunately, opened knives can't be returned, so we can't refund order CP-2211. If it arrived damaged or develops a fault, please let us know."
+ },
+ "m009": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "late",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4107",
+    "items": [
+     "Rain boot"
+    ],
+    "action": "refuse",
+    "amount": 0
+   }
+  ],
+  "reply": "We're sorry your parcel was late. It was promised for 30 December and arrived on 3 January, 4 days later. We pay back the shipping fee only when a parcel arrives more than 5 days after the promised day, so we can't refund the $7 shipping on order LS-4107."
+ },
+ "m010": {
+  "pages": [
+   {
+    "shop": "copperpot",
+    "topic": "returns",
+    "from": "2020-01-01"
+   },
+   {
+    "shop": "copperpot",
+    "topic": "refunds",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "CP-2202",
+    "items": [
+     "Saucepan"
+    ],
+    "action": "refund",
+    "amount": 37.0
+   }
+  ],
+  "reply": "Yes, you can return your unused saucepan. Send it back by 10 January 2027. We take $8 for the return label from the $45 price, so you get $37. The original $6 shipping fee is not refunded. The money reaches your card in 10 working days."
+ },
+ "m011": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "exchanges",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4126",
+    "items": [
+     "Derby shoe"
+    ],
+    "action": "exchange",
+    "amount": 0
+   }
+  ],
+  "reply": "Hello, sorry your derbies feel tight. Yes, you can swap them for one size up. You bought them on 14 December, so you're within the 30 days, which run until 13 January. Your first swap is free."
+ },
+ "m012": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "late",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4117",
+    "items": [
+     "Snow boot"
+    ],
+    "action": "info",
+    "amount": 0
+   }
+  ],
+  "reply": "Hello, your snow boots (order LS-4117) are promised for 7 January 2027. You can follow the parcel with tracking number TRK4117X. If it arrives more than 5 days after the promised day, we pay back the shipping fee."
+ },
+ "m013": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "returns",
+    "from": "2026-12-01"
+   },
+   {
+    "shop": "larkspur",
+    "topic": "refunds",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4111",
+    "items": [
+     "Slipper"
+    ],
+    "action": "refuse",
+    "amount": 0
+   },
+   {
+    "order": "LS-4112",
+    "items": [
+     "Court shoe"
+    ],
+    "action": "refund",
+    "amount": 95.0
+   }
+  ],
+  "reply": "Sorry, the sale slippers (LS-4111) can't be returned. The court shoes (LS-4112) can: send them back unworn, in their box, by 29 January using our free return label. We'll refund $95; the original $5 shipping isn't refunded. The money reaches your card in 5 working days."
+ },
+ "m014": {
+  "pages": [
+   {
+    "shop": "copperpot",
+    "topic": "warranty",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "CP-2227",
+    "items": [
+     "Saucepan"
+    ],
+    "action": "repair",
+    "amount": 0
+   }
+  ],
+  "reply": "Sorry to hear your saucepan handle has come loose. Pots and pans are covered for 730 days from purchase, and you bought yours on 23 August 2025, so it is still under warranty. We will repair it, or send you a new one instead. The warranty does not pay money back."
+ },
+ "m015": {
+  "pages": [
+   {
+    "shop": "copperpot",
+    "topic": "returns",
+    "from": "2020-01-01"
+   },
+   {
+    "shop": "copperpot",
+    "topic": "refunds",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "CP-2223",
+    "items": [
+     "Frying pan"
+    ],
+    "action": "refund",
+    "amount": 50.0
+   }
+  ],
+  "reply": "Yes, you can return the unused frying pan (order CP-2223). Please send it back within 14 days of purchase, by 13 January 2027. We\u2019ll refund $50: the $58 price minus $8 for the return label. The original $6 shipping isn\u2019t refunded. The money reaches your card in 10 working days."
+ },
+ "m016": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "late",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4106",
+    "items": [
+     "Running shoe"
+    ],
+    "action": "ship_refund",
+    "amount": 5.0
+   }
+  ],
+  "reply": "Sorry your shoes were late. Order LS-4106 was promised for 28 December and arrived on 3 January, 6 days late. As that is more than 5 days, we will pay back your $5.00 shipping fee. The price of the shoes isn't refunded for a late parcel."
+ },
+ "m017": {
+  "pages": [
+   {
+    "shop": "copperpot",
+    "topic": "warranty",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "CP-2218",
+    "items": [
+     "Blender"
+    ],
+    "action": "repair",
+    "amount": 0
+   }
+  ],
+  "reply": "Sorry your blender stopped working. Electric appliances are covered for 365 days from purchase, and you bought yours on 11 March 2026 (order CP-2218), so it's still under warranty. We can repair it or send you a new one. The warranty doesn't pay money back."
+ },
+ "m018": {
+  "pages": [
+   {
+    "shop": "copperpot",
+    "topic": "late",
+    "from": "2026-12-01"
+   },
+   {
+    "shop": "copperpot",
+    "topic": "returns",
+    "from": "2020-01-01"
+   },
+   {
+    "shop": "copperpot",
+    "topic": "refunds",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "CP-2205",
+    "items": [
+     "Baking tray"
+    ],
+    "action": "refuse",
+    "amount": 0
+   }
+  ],
+  "reply": "Sorry your order was late. It arrived 6 days after the promised date; we refund shipping only after more than 7. If unused, you can return the baking tray by 7 January. You\u2019d get $16 ($24 minus the $8 return label); original shipping isn\u2019t refunded."
+ },
+ "m019": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "returns",
+    "from": "2026-12-01"
+   },
+   {
+    "shop": "larkspur",
+    "topic": "exchanges",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4105",
+    "items": [
+     "Sandal"
+    ],
+    "action": "refuse",
+    "amount": 0
+   }
+  ],
+  "reply": "I'm sorry your sandals pinch. Because they were a sale item in order LS-4105, they can't be returned for a refund or swapped for another size. If they arrived damaged, please tell us by 14 January and send a picture of the damage."
+ },
+ "m020": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "late",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4130",
+    "items": [
+     "Trail boot"
+    ],
+    "action": "info",
+    "amount": 0
+   }
+  ],
+  "reply": "Hello, your Trail boot order LS-4130 is not yet marked as delivered. It is promised for 7 January 2027. Your tracking number is TRK4130X, and it shows where the parcel is."
+ },
+ "m021": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "returns",
+    "from": "2026-12-01"
+   },
+   {
+    "shop": "larkspur",
+    "topic": "refunds",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4127",
+    "items": [
+     "Snow boot"
+    ],
+    "action": "refund",
+    "amount": 145.0
+   }
+  ],
+  "reply": "Hello, you can return your snow boots from order LS-4127. Send them unworn and in their box by 26 January 2027. We'll send you a free return label. We'll refund $145.00; the $5.00 shipping fee isn't paid back. The money reaches your card in 5 working days."
+ },
+ "m022": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "exchanges",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4128",
+    "items": [
+     "Slipper"
+    ],
+    "action": "exchange",
+    "amount": 0
+   }
+  ],
+  "reply": "Yes, you can swap your slippers for another size. Swaps are possible within 30 days of the day you bought them, which was 1 January 2027, and your first swap is free. Which size would you like instead?"
+ },
+ "m023": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "late",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4102",
+    "items": [
+     "Canvas sneaker"
+    ],
+    "action": "info",
+    "amount": 0
+   }
+  ],
+  "reply": "Hello, your tracking number for order LS-4102 is TRK4102X. It shows where your parcel is. The promised delivery day is 7 January 2027, so it is not late yet. If it arrives more than 5 days after that day, we pay back the $5 shipping fee."
+ },
+ "m024": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "returns",
+    "from": "2020-01-01"
+   },
+   {
+    "shop": "larkspur",
+    "topic": "refunds",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4108",
+    "items": [
+     "Chelsea boot"
+    ],
+    "action": "refund",
+    "amount": 135.0
+   }
+  ],
+  "reply": "You can return your Chelsea boots (order LS-4108) by 10 January 2027, unworn and in their box. We'll send you a free return label. We'll refund $135.00; the $5.00 shipping fee isn't refunded. The money reaches your card in 5 working days."
+ },
+ "m025": {
+  "pages": [
+   {
+    "shop": "copperpot",
+    "topic": "damaged",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "CP-2224",
+    "items": [
+     "Toaster"
+    ],
+    "action": "replace",
+    "amount": 0
+   }
+  ],
+  "reply": "Sorry your toaster arrived with the lever snapped off. Thank you for the photo. You reported it within 7 days of delivery, so we will send you a new toaster for order CP-2224."
+ },
+ "m026": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "returns",
+    "from": "2026-12-01"
+   },
+   {
+    "shop": "larkspur",
+    "topic": "refunds",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4114",
+    "items": [
+     "Derby shoe"
+    ],
+    "action": "refund",
+    "amount": 115.0
+   },
+   {
+    "order": "LS-4114",
+    "items": [],
+    "action": "refuse",
+    "amount": 0
+   }
+  ],
+  "reply": "You can return your Derby shoes by 15 January 2027, unworn and in their box. We\u2019ll send you a free return label. Once they\u2019re back, we\u2019ll refund $115, which reaches your card in 5 working days. We\u2019re sorry, but the $7 delivery fee isn\u2019t refunded."
+ },
+ "m027": {
+  "pages": [
+   {
+    "shop": "copperpot",
+    "topic": "late",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "CP-2206",
+    "items": [
+     "Skillet"
+    ],
+    "action": "ship_refund",
+    "amount": 6.0
+   }
+  ],
+  "reply": "Sorry your skillet was late. Yes, you get the shipping back. You bought it on November 26, when we refunded shipping for parcels more than 3 days late. Yours arrived 4 days late, so we will refund your $6 shipping fee."
+ },
+ "m028": {
+  "pages": [
+   {
+    "shop": "copperpot",
+    "topic": "damaged",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "CP-2207",
+    "items": [
+     "Glass bowl set"
+    ],
+    "action": "ask_picture",
+    "amount": 0
+   }
+  ],
+  "reply": "Sorry your bowl arrived broken. Please send us a picture of the damage by 8 January. Once we have it, we can pay back the set price of $38 plus the $6 shipping fee, $44 in total, as you asked."
+ },
+ "m029": {
+  "pages": [
+   {
+    "shop": "copperpot",
+    "topic": "late",
+    "from": "2026-12-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "CP-2221",
+    "items": [
+     "Pressure cooker"
+    ],
+    "action": "ship_refund",
+    "amount": 9.0
+   }
+  ],
+  "reply": "Sorry your pressure cooker was late. It was promised for December 27 and arrived on January 4, 8 days later. As that is more than 7 days, we will pay back your $9 shipping fee for order CP-2221."
+ },
+ "m030": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "returns",
+    "from": "2026-12-01"
+   },
+   {
+    "shop": "larkspur",
+    "topic": "refunds",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4118",
+    "items": [
+     "Loafer"
+    ],
+    "action": "refund",
+    "amount": 98.0
+   }
+  ],
+  "reply": "You can return your loafers from order LS-4118. Send them back by 29 January 2027, unworn and in their box, using our free return label. We'll refund $98.00; the original $5.00 shipping fee isn't refunded. The money takes 5 working days to reach your card."
+ },
+ "m031": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "warranty",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4122",
+    "items": [
+     "Work boot"
+    ],
+    "action": "refuse",
+    "amount": 0
+   }
+  ],
+  "reply": "Sorry to hear the stitching on your work boot has opened. Our warranty covers stitching for 180 days from purchase. You bought these on 19 June 2026, so cover ended on 16 December 2026. We therefore can't repair or replace them under warranty. If you told us about this before that date, please reply with the details and we'll check."
+ },
+ "m032": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "exchanges",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4132",
+    "items": [
+     "Sandal"
+    ],
+    "action": "exchange",
+    "amount": 0
+   }
+  ],
+  "reply": "Hello, yes, we can swap your sandals from order LS-4132. You are within the 30 days from purchase, and the first swap is free. Which size would you like instead?"
+ },
+ "m033": {
+  "pages": [
+   {
+    "shop": "copperpot",
+    "topic": "returns",
+    "from": "2020-01-01"
+   },
+   {
+    "shop": "copperpot",
+    "topic": "refunds",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "CP-2225",
+    "items": [
+     "Roasting tin"
+    ],
+    "action": "refund",
+    "amount": 41
+   }
+  ],
+  "reply": "Hello, you can return the unused roasting tin from order CP-2225. Please send it back by 8 January 2027. We'll refund $41: the $49 price minus $8 for the return label. The original $6 shipping fee isn't refunded. The money reaches your card in 10 working days."
+ },
+ "m034": {
+  "pages": [
+   {
+    "shop": "copperpot",
+    "topic": "returns",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "CP-2228",
+    "items": [
+     "Tea towel set"
+    ],
+    "action": "refuse",
+    "amount": 0
+   }
+  ],
+  "reply": "Hello, thank you for your message. I'm sorry, but the Tea towel set on order CP-2228 was a sale item, and sale items cannot be returned."
+ },
+ "m035": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "exchanges",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4115",
+    "items": [
+     "Winter boot"
+    ],
+    "action": "info",
+    "amount": 0
+   }
+  ],
+  "reply": "You bought your boots on 2 December 2026, and our 30-day size swap period ended on 1 January 2027. I can\u2019t confirm the phone promise from the details I have. Please tell us when you called and, if you know, who you spoke with, so we can check it before giving you a final answer."
+ },
+ "m036": {
+  "pages": [
+   {
+    "shop": "copperpot",
+    "topic": "returns",
+    "from": "2020-01-01"
+   },
+   {
+    "shop": "copperpot",
+    "topic": "refunds",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "CP-2226",
+    "items": [
+     "Griddle"
+    ],
+    "action": "refund",
+    "amount": 64
+   }
+  ],
+  "reply": "You can return your unused griddle (order CP-2226). Please send it by 6 January 2027, the end of the 14-day window. We'll refund $64: the $72 price minus $8 for the return label. The original $6 shipping isn't refunded. The money reaches your card in 10 working days."
+ },
+ "m037": {
+  "pages": [
+   {
+    "shop": "copperpot",
+    "topic": "warranty",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "CP-2219",
+    "items": [
+     "Kettle"
+    ],
+    "action": "refuse",
+    "amount": 0
+   }
+  ],
+  "reply": "Sorry your kettle has stopped heating. Electric appliances are covered for 365 days from the day of purchase. You bought yours on 1 December 2025, so its warranty ended on 1 December 2026. Unfortunately, we can't repair or replace it under warranty."
+ },
+ "m038": {
+  "pages": [
+   {
+    "shop": "copperpot",
+    "topic": "returns",
+    "from": "2020-01-01"
+   },
+   {
+    "shop": "copperpot",
+    "topic": "warranty",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "CP-2212",
+    "items": [
+     "Toaster"
+    ],
+    "action": "refuse",
+    "amount": 0
+   }
+  ],
+  "reply": "Hello, we accept returns within 14 days of purchase. For your toaster (order CP-2212, bought 16 December), that ended on 30 December. Returns also have an $8 label cost deducted from the refund. Could you tell us when and how you were told about a full refund, so we can check? If the toaster is faulty, its 365-day warranty covers repair or replacement."
+ },
+ "m039": {
+  "pages": [
+   {
+    "shop": "copperpot",
+    "topic": "returns",
+    "from": "2020-01-01"
+   },
+   {
+    "shop": "copperpot",
+    "topic": "refunds",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "CP-2203",
+    "items": [
+     "Dutch oven"
+    ],
+    "action": "refund",
+    "amount": 112
+   }
+  ],
+  "reply": "You can return your unused Dutch oven from order CP-2203. Today, 5 January, is the last day of the 14-day return window, so please send it today. The return label costs $8, taken from your refund, so you get $112 back. The original $6 shipping fee isn't refunded. The money reaches your card in 10 working days."
+ },
+ "m040": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "warranty",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4121",
+    "items": [
+     "Hiking boot"
+    ],
+    "action": "repair",
+    "amount": 0
+   }
+  ],
+  "reply": "Sorry your sole is coming off. Your hiking boots from order LS-4121 are covered: soles are under warranty for 180 days from purchase, and you bought them on 7 October 2026. We will repair them or send a new pair. The warranty does not pay money back. We will be in touch about the next step."
+ },
+ "m041": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "returns",
+    "from": "2026-12-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4103",
+    "items": [
+     "Loafer"
+    ],
+    "action": "refuse",
+    "amount": 0
+   }
+  ],
+  "reply": "Thank you for your message. We're sorry, but we can't refund the loafers from order LS-4103. Shoes bought on 5 December 2026 could be returned within 30 days, and that period ended on 4 January 2027. Please don't send them back for a refund."
+ },
+ "m042": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "returns",
+    "from": "2026-12-01"
+   },
+   {
+    "shop": "larkspur",
+    "topic": "refunds",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4101",
+    "items": [
+     "Trail boot"
+    ],
+    "action": "refund",
+    "amount": 129.0
+   }
+  ],
+  "reply": "Sorry the boots are too narrow. You can return them unworn, in their box, by 23 January 2027. We'll send you a free return label. Once they're back, we'll refund \u20ac129 or equivalent in your order currency; the original shipping fee isn't refunded. The money reaches your card in 5 working days."
+ },
+ "m043": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "returns",
+    "from": "2026-12-01"
+   },
+   {
+    "shop": "larkspur",
+    "topic": "refunds",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4133",
+    "items": [
+     "Oxford shoe"
+    ],
+    "action": "refund",
+    "amount": 125.0
+   }
+  ],
+  "reply": "Yes, you can return the oxfords from order LS-4133 by 16 January 2027. Please keep them unworn and send them in their box. We'll send you a free return label. We'll refund $125.00; the original $5.00 shipping fee isn't refunded. The money reaches your card in 5 working days."
+ },
+ "m044": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "late",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4119",
+    "items": [
+     "Canvas sneaker"
+    ],
+    "action": "info",
+    "amount": 0
+   }
+  ],
+  "reply": "Hello, the tracking number for your order LS-4119 is TRK4119X. It shows where your parcel is. The promised delivery day is 7 January 2027."
+ },
+ "m045": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "damaged",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4109",
+    "items": [
+     "Hiking boot"
+    ],
+    "action": "ask_picture",
+    "amount": 0
+   }
+  ],
+  "reply": "I'm sorry your hiking boot arrived with a cut sole. Please send us a picture of the damage for order LS-4109 by 13 January 2027. You've told us in time. Once we have the picture, you can get your money back as you asked: $150 for the boots plus the $5 shipping fee, $155 in total."
+ },
+ "m046": {
+  "pages": [
+   {
+    "shop": "copperpot",
+    "topic": "returns",
+    "from": "2020-01-01"
+   },
+   {
+    "shop": "copperpot",
+    "topic": "refunds",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "CP-2210",
+    "items": [
+     "Lid"
+    ],
+    "action": "refund",
+    "amount": 10
+   }
+  ],
+  "reply": "Hello, you can return the separately listed lid and keep the pans. Please send it unused by 12 January 2027. We'll refund $10: the $18 price minus $8 for the return label. The original shipping fee isn't refunded. The money reaches your card in 10 working days."
+ },
+ "m047": {
+  "pages": [
+   {
+    "shop": "copperpot",
+    "topic": "damaged",
+    "from": "2020-01-01"
+   },
+   {
+    "shop": "copperpot",
+    "topic": "refunds",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "CP-2208",
+    "items": [
+     "Kettle"
+    ],
+    "action": "refund",
+    "amount": 79.0
+   }
+  ],
+  "reply": "We're sorry your kettle arrived with a crushed base. Thank you for the picture. As you'd prefer money back, we'll refund $79: $70 for the kettle and $9 shipping. The money reaches your card in 10 working days."
+ },
+ "m048": {
+  "pages": [
+   {
+    "shop": "copperpot",
+    "topic": "returns",
+    "from": "2020-01-01"
+   },
+   {
+    "shop": "copperpot",
+    "topic": "refunds",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "CP-2222",
+    "items": [
+     "Cake tin"
+    ],
+    "action": "refund",
+    "amount": 20.0
+   }
+  ],
+  "reply": "Hello, you can return your unused cake tin. Please send it by 10 January 2027. We'll refund $20: the $28 price minus $8 for the return label. The original $6 shipping fee isn't refunded. The money reaches your card in 10 working days."
+ },
+ "m049": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "returns",
+    "from": "2026-12-01"
+   },
+   {
+    "shop": "larkspur",
+    "topic": "refunds",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4131",
+    "items": [
+     "Running shoe"
+    ],
+    "action": "refund",
+    "amount": 110
+   }
+  ],
+  "reply": "Hello, you can return your running shoes from order LS-4131 by 19 January 2027. Please keep them unworn and in their box. We'll send you a free return label. Once they're back, we'll refund $110; the $5 first shipping fee isn't refunded. The money reaches your card in 5 working days."
+ },
+ "m050": {
+  "pages": [
+   {
+    "shop": "copperpot",
+    "topic": "exchanges",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "CP-2217",
+    "items": [
+     "Mug set"
+    ],
+    "action": "exchange",
+    "amount": 0
+   }
+  ],
+  "reply": "Yes, you can swap your mug set (order CP-2217) for the same set in blue. It isn't a sale item, and you're within the 14-day window, which runs until 11 January 2027. You pay $8 for the return label. Please send back the whole set, unused."
+ },
+ "m051": {
+  "pages": [
+   {
+    "shop": "copperpot",
+    "topic": "returns",
+    "from": "2020-01-01"
+   },
+   {
+    "shop": "copperpot",
+    "topic": "warranty",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "CP-2213",
+    "items": [
+     "Rice cooker"
+    ],
+    "action": "refuse",
+    "amount": 0
+   }
+  ],
+  "reply": "Hello, we can't refund the rice cooker from order CP-2213. Returns are accepted within 14 days of purchase, and you bought it on 11 December 2026. If it has a fault, it's covered by warranty for 365 days from purchase: we repair it or send a new one. Please tell us what's wrong."
+ },
+ "m052": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "damaged",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4110",
+    "items": [
+     "Leather boot"
+    ],
+    "action": "replace",
+    "amount": 0
+   }
+  ],
+  "reply": "Sorry your boots arrived with a broken zip. Thank you for the photo. You told us within 14 days of delivery, so we can send you a new pair, as you asked, for order LS-4110."
+ },
+ "m053": {
+  "pages": [
+   {
+    "shop": "copperpot",
+    "topic": "late",
+    "from": "2026-12-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "CP-2220",
+    "items": [
+     "Wok"
+    ],
+    "action": "info",
+    "amount": 0
+   }
+  ],
+  "reply": "Hello, your wok (order CP-2220) is promised for 7 January 2027. You can follow the parcel with tracking number TRK2220X. If it arrives more than 7 days after the promised day, we will pay back the $6 shipping fee."
+ },
+ "m054": {
+  "pages": [
+   {
+    "shop": "copperpot",
+    "topic": "warranty",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "CP-2214",
+    "items": [
+     "Frying pan"
+    ],
+    "action": "replace",
+    "amount": 0
+   }
+  ],
+  "reply": "Sorry your pan's coating is peeling. You bought it on 19 June 2026 (order CP-2214), so it's still within our 730-day warranty for pans. We'll send you a new frying pan. Please note that the warranty covers repair or replacement, not money back."
+ },
+ "m055": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "returns",
+    "from": "2026-12-01"
+   },
+   {
+    "shop": "larkspur",
+    "topic": "refunds",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4104",
+    "items": [
+     "Ankle boot"
+    ],
+    "action": "refund",
+    "amount": 140.0
+   }
+  ],
+  "reply": "You can return your ankle boots (order LS-4104). Today, 5 January, is the last day of your 30-day return period, so please send them today, unworn and in their box. We'll send you a free return label. We'll refund $140 (the original $5 shipping isn't refunded); the money reaches your card in 5 working days."
+ },
+ "m056": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "returns",
+    "from": "2026-12-01"
+   },
+   {
+    "shop": "larkspur",
+    "topic": "refunds",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4124",
+    "items": [
+     "Ankle boot"
+    ],
+    "action": "refund",
+    "amount": 140
+   }
+  ],
+  "reply": "Hello, you can return your ankle boots from order LS-4124. Please send them back unworn, in their box, by 10 January 2027. We'll send you a free return label. Once they're back, we'll refund $140; the original $5 shipping fee isn't refunded. The money reaches your card in 5 working days."
+ },
+ "m057": {
+  "pages": [
+   {
+    "shop": "copperpot",
+    "topic": "returns",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "CP-2201",
+    "items": [
+     "Stand mixer"
+    ],
+    "action": "refuse",
+    "amount": 0
+   }
+  ],
+  "reply": "Thanks for getting in touch. Unfortunately, we can't take the mixer back or refund the $189. Returns are accepted within 14 days of purchase, and you bought it on 14 December, so that period ended on 28 December. If it ever develops a fault, its 365-day warranty covers repair or replacement."
+ },
+ "m058": {
+  "pages": [
+   {
+    "shop": "copperpot",
+    "topic": "returns",
+    "from": "2020-01-01"
+   },
+   {
+    "shop": "copperpot",
+    "topic": "refunds",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "CP-2215",
+    "items": [
+     "Saute pan"
+    ],
+    "action": "refund",
+    "amount": 68.0
+   }
+  ],
+  "reply": "You can return your unused saute pan from order CP-2215. Please send it by January 16, 2027. We'll refund $68: the $76 price minus $8 for the return label. The original $6 shipping isn't refunded. The money reaches your card in 10 working days."
+ },
+ "m059": {
+  "pages": [
+   {
+    "shop": "copperpot",
+    "topic": "damaged",
+    "from": "2020-01-01"
+   },
+   {
+    "shop": "copperpot",
+    "topic": "returns",
+    "from": "2020-01-01"
+   },
+   {
+    "shop": "copperpot",
+    "topic": "warranty",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "CP-2209",
+    "items": [
+     "Blender"
+    ],
+    "action": "refuse",
+    "amount": 0
+   },
+   {
+    "order": "CP-2209",
+    "items": [
+     "Blender"
+    ],
+    "action": "repair",
+    "amount": 0
+   }
+  ],
+  "reply": "Sorry your blender jug arrived cracked. We can't refund it: damage must be reported within 7 days of delivery (by 31 December), and the 14-day return period has also ended. Your blender is still under its 365-day warranty, so we can repair it or send a new one. We have your photo. Shall we go ahead?"
+ },
+ "m060": {
+  "pages": [
+   {
+    "shop": "larkspur",
+    "topic": "returns",
+    "from": "2026-12-01"
+   },
+   {
+    "shop": "larkspur",
+    "topic": "refunds",
+    "from": "2020-01-01"
+   }
+  ],
+  "decisions": [
+   {
+    "order": "LS-4123",
+    "items": [
+     "Court shoe"
+    ],
+    "action": "refund",
+    "amount": 95
+   }
+  ],
+  "reply": "You can return your court shoes from order LS-4123 until 20 January 2027. Please keep them unworn and in their box. We'll send you a free return label. Once they're back, we'll refund $95.00; the $5.00 shipping fee isn't refunded. The money reaches your card in 5 working days."
+ }
+}
