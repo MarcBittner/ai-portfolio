@@ -1,0 +1,31 @@
+A bill to an insurer came back. Draft the repair from the records, or say there is no support for one.
+The only thing you may change is the member number on the bill. Field name: member_no.
+Never change what was done, for whom, when, or for how much.
+
+Patient: {"id": "P304", "name": "Saoirse Mbatha-Kell", "birth_date": "1987-05-19"}
+Bill: {"bill_no": "R-5304", "service_date": "2026-12-28", "insurer": "Bracken Ridge Benefit Society", "member_no": "BR-5562078", "doctor_npi": "1288470536", "approval_no": "", "lines": [{"code": "PX-337", "wording": "Wrist splint moulding and fitting", "charge": 164, "modifier": ""}]}
+It came back with: {"category": "A7", "status": 33, "text": "The member number on the bill does not agree with our enrolment file."}
+Records: [
+ {
+  "record": "D1",
+  "type": "card",
+  "title": "Insurance card, scanned 3 Feb 2025",
+  "patient_id": "P304",
+  "holder": "Saoirse Mbatha-Kell",
+  "valid_from": "2025-01-01",
+  "valid_to": "2026-06-30",
+  "text": "Bracken Ridge Benefit Society. Member Saoirse Mbatha-Kell. Member number BR-5562780. Valid 2025-01-01 to 2026-06-30."
+ },
+ {
+  "record": "D2",
+  "type": "checkin",
+  "title": "Front desk arrival, 28 Dec 2026",
+  "patient_id": "P304",
+  "date": "2026-12-28",
+  "text": "Saoirse Mbatha-Kell arrived at 11:04 and did not have a card with them."
+ }
+]
+
+Answer with one JSON object and nothing else.
+Either {"field": "member_no", "new_value": "...", "quote": "exact words copied from one record", "record": "D1"}
+or {"no_support": true, "why": "one short sentence"}.

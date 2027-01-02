@@ -1,0 +1,1 @@
+{"field": "modifier", "new_value": "59", "quote": "Partial nail removal on the right great toe. Wart on the left heel, a separate site, pared and treated with acid.", "record": "D1"}

@@ -1,0 +1,1 @@
+{"no_support": true, "why": "The only earlier bill, R-3944, was rejected and never taken in (record D1), so the records do not support withdrawing R-4540 as its duplicate."}

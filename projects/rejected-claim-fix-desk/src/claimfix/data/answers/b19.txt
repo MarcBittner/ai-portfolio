@@ -1,0 +1,1 @@
+{"no_support": true, "why": "The records show two arrivals (08:40 and 16:20) and the doctor's note says the patient was seen again, so R-4533 is not shown to duplicate R-3930 and should not be withdrawn."}

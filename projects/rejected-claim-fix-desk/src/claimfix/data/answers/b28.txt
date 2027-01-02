@@ -1,0 +1,1 @@
+{"field": "modifier", "new_value": "59", "quote": "Injection into the left hip. Growth removed from the scalp, a different site.", "record": "D1"}

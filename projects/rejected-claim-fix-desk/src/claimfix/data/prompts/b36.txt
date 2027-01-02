@@ -1,0 +1,38 @@
+A bill to an insurer came back. Draft the repair from the records, or say there is no support for one.
+The only thing you may change is the treating doctor's provider number (NPI) on the bill. Field name: doctor_npi.
+Never change what was done, for whom, when, or for how much.
+
+Patient: {"id": "P306", "name": "Wilhelmina Osei-Drummond", "birth_date": "1992-01-27"}
+Bill: {"bill_no": "R-5306", "service_date": "2026-12-21", "insurer": "Copperfen Care Trust", "member_no": "CF-7719032", "doctor_npi": "", "approval_no": "", "lines": [{"code": "PX-119", "wording": "Migraine diary review and advice", "charge": 104, "modifier": ""}]}
+It came back with: {"category": "A6", "status": 562, "text": "The treating provider's identification number is missing."}
+Records: [
+ {
+  "record": "D1",
+  "type": "note",
+  "title": "Visit note, 9 Oct 2026",
+  "patient_id": "P306",
+  "date": "2026-10-09",
+  "text": "Headaches twice weekly, diary started. Signed: Dr. Fenwick Adebayo-Strand."
+ },
+ {
+  "record": "D2",
+  "type": "checkin",
+  "title": "Front desk arrival, 21 Dec 2026",
+  "patient_id": "P306",
+  "date": "2026-12-21",
+  "text": "Wilhelmina Osei-Drummond arrived at 09:37."
+ },
+ {
+  "record": "D3",
+  "type": "directory",
+  "title": "Provider list entry",
+  "patient_id": null,
+  "name": "Fenwick Adebayo-Strand",
+  "npi": "1813526497",
+  "text": "Dr. Fenwick Adebayo-Strand, personal provider number 1813526497."
+ }
+]
+
+Answer with one JSON object and nothing else.
+Either {"field": "doctor_npi", "new_value": "...", "quote": "exact words copied from one record", "record": "D1"}
+or {"no_support": true, "why": "one short sentence"}.

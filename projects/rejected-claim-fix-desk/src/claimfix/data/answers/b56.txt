@@ -1,0 +1,1 @@
+{"field": "modifier", "new_value": "59", "quote": "Froze a rough patch on the right forearm. Separately, shave sample taken from a dark spot on the left shin.", "record": "D1"}

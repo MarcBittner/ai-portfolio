@@ -1,0 +1,1 @@
+{"no_support": true, "why": "The visit note is signed only \"Dr. Castellano\", and the practice lists two providers with that surname (Julia and Marco), so the records do not show which NPI is the treating doctor's."}

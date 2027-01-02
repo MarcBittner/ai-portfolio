@@ -1,0 +1,1 @@
+{"field": "doctor_npi", "new_value": "1902837465", "quote": "Rahul Menon. Provider number (NPI) 1902837465.", "record": "D2"}

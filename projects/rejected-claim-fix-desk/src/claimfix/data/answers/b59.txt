@@ -1,0 +1,1 @@
+{"no_support": true, "why": "The 29 Dec note says only that injection and needling were repeated, without stating separate sites or sessions that day, and the 14 Dec note's separate sites document an earlier visit."}

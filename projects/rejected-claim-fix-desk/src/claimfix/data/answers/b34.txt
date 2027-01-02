@@ -1,0 +1,1 @@
+{"no_support": true, "why": "The only record with a member number (D1, BR-5562780) expired on 2026-06-30, before the 2026-12-28 service date, so it does not show which number was valid then."}

@@ -1,0 +1,1 @@
+{"no_support": true, "why": "The only number on file, AP-640218 (record D1), is a request still marked decision pending, and no record shows that an approval was granted."}

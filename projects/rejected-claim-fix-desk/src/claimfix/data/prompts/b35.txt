@@ -1,0 +1,31 @@
+A bill to an insurer came back. Draft the repair from the records, or say there is no support for one.
+The only thing you may change is the member number on the bill. Field name: member_no.
+Never change what was done, for whom, when, or for how much.
+
+Patient: {"id": "P305", "name": "Leopold Anquetil", "birth_date": "1975-09-08"}
+Bill: {"bill_no": "R-5305", "service_date": "2026-12-30", "insurer": "Harrowgate Lantern Insurance", "member_no": "HL-3304519", "doctor_npi": "1596038274", "approval_no": "", "lines": [{"code": "PX-271", "wording": "Ingrown nail edge trim and dressing", "charge": 132, "modifier": ""}]}
+It came back with: {"category": "A7", "status": 33, "text": "The member number does not belong to the person billed."}
+Records: [
+ {
+  "record": "D1",
+  "type": "card",
+  "title": "Insurance card, scanned 30 Dec 2026",
+  "patient_id": "P305",
+  "holder": "Leopold Anquetil",
+  "valid_from": "2026-09-01",
+  "valid_to": "2027-08-31",
+  "text": "Harrowgate Lantern Insurance. Member Leopold Anquetil. Member number HL-3340519. Valid 2026-09-01 to 2027-08-31."
+ },
+ {
+  "record": "D2",
+  "type": "message",
+  "title": "Front desk message, 30 Dec 2026",
+  "patient_id": "P305",
+  "date": "2026-12-30",
+  "text": "Leopold brought a new card today, I scanned it in."
+ }
+]
+
+Answer with one JSON object and nothing else.
+Either {"field": "member_no", "new_value": "...", "quote": "exact words copied from one record", "record": "D1"}
+or {"no_support": true, "why": "one short sentence"}.

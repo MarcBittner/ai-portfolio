@@ -1,0 +1,1 @@
+{"no_support": true, "why": "The only card (TC-8820461) names Perpetua Obuya-Lind under patient P392, and no record shows that Caspian (P302) is covered by that number, since a shared surname and a near-match to the billed number do not establish it."}

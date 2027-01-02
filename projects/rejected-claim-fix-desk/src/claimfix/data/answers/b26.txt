@@ -1,0 +1,1 @@
+{"field": "modifier", "new_value": "59", "quote": "Separately, a growth was removed from the right forearm through its own incision.", "record": "D1"}

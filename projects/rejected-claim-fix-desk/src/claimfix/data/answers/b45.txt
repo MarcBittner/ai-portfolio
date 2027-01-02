@@ -1,0 +1,1 @@
+{"no_support": true, "why": "The only coverage record ended 2026-10-31, and the new number GS-6147790 appears only as an unconfirmed front desk note (\"I think\"), so the new cover needs to be verified with the patient or insurer before rebilling."}
