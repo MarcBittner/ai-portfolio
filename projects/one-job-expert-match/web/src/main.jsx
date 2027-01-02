@@ -285,7 +285,7 @@ function App() {
       <p>The button reads a government request for bids (a solicitation), takes out what each key person must have done, and finds the experts who did it, with the sentence that proves it.</p>
       <p className="soft">Made-up agency, solicitation and people. Nothing is sent.</p>
       <p className="soft">
-        A health agency moves benefit records from a mainframe (a large, old computer) to a government cloud. You lead a bid; today is {start?.today ?? "Monday, January 4, 2027"}, bids are due January 28.{" "}
+        The request: move a health agency’s records off a mainframe (a large, old computer). You lead a bid. Today is {start?.today ?? "Monday, January 4, 2027"}; bids are due January 28.{" "}
         <button className="link" onClick={() => get(`/api/solicitation?amendment=${amendment}`).then(setText, (e) => setError(e.message))}>Read the solicitation</button>
       </p>
       <fieldset className="choices">
