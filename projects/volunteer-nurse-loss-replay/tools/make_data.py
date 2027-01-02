@@ -243,13 +243,14 @@ def random_people(m: Maker) -> None:
         ("waiting", "references", 4), ("waiting", "dates", 1),
     ]
     for fate, step, n in quotas:
-        for _ in range(n):
+        # The seed moves each kind by up to a fifth, so a second set is not the first with other names.
+        for _ in range(n + m.between(-(n // 5), n // 5)):
             office = office_for(m.rng)
             if step == "dates" and office == "nl":
                 office = "uk"
             m.add(office, m.person(office), m.journey(office, fate, step))
     for office, n in (("us", 5), ("uk", 4), ("nl", 2)):
-        for _ in range(n):
+        for _ in range(n + m.between(-1, 1)):
             m.add(office, m.person(office), m.journey(office, "late"))
     for office, n in (("nl", 5), ("uk", 1)):
         for _ in range(n):
@@ -257,7 +258,7 @@ def random_people(m: Maker) -> None:
     m.add("us", m.person("us"), m.journey("us", "late_dates"))
 
     # Applied in two countries, sails with one: the other file is left open at the dates and then closed.
-    for n in range(23):
+    for n in range(23 + m.between(-3, 3)):
         home, other = m.rng.choice([("us", "uk"), ("uk", "us"), ("nl", "uk"), ("nl", "us")])
         who = m.person(home)
         sails = m.journey(home, "ready")
