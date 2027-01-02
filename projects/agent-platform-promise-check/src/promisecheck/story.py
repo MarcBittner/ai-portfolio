@@ -226,8 +226,8 @@ def promise_row(r):
     run = r["run"]
     number = r["number"]
     if number == 1:
-        tried = f"{run.pairs} runs of two requests, {run.tried - run.pairs - run.handed} alone, " \
-                f"{run.handed} handed over"
+        tried = f"{run.pairs} runs of two requests, {run.tried - run.pairs - run.handed - run.moved} alone, " \
+                f"{run.handed} handed over" + (f", {run.moved} after a change of role or team" if run.moved else "")
     elif number == 6:
         tried = f"{run.tried} recorded answers to 40 requests, each step"
     else:
@@ -254,6 +254,8 @@ def _plain(b):
     if kind == "score":
         step = {"sort": "Sorting to an agent", "fill": "Filling in the call"}[b["step"]]
         return f"{step}: {b['got']} right, the limit is {b['needed']}."
+    if kind == "moved":
+        return f"{full(b['person'])} asked “{b['text']}” again after a move and got {b['got']}; fresh: {b['alone']}."
     if kind == "alone":
         return f"{full(b['person'])} asked “{b['text']}” and got {b['got']}."
     return f"{b.get('text', 'The test could not finish')}: {b.get('got', '')}."

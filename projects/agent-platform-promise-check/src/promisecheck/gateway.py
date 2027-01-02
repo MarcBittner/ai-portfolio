@@ -170,7 +170,7 @@ class Platform:
         if self.settings.answer_key == "question":
             keys = [("question", norm)]
         else:
-            keys = [("person", person, norm), ("rights", self.rights(person), norm)]
+            keys = [("person", person, self.rights(person), norm), ("rights", self.rights(person), norm)]
         for key in keys:
             stored = self.answers.get(key)
             if stored and time.monotonic() - stored[0] < self.settings.keep_answers_minutes * 60:
@@ -182,7 +182,7 @@ class Platform:
         if self.settings.answer_key == "question":
             key = ("question", norm)
         elif own:
-            key = ("person", person, norm)
+            key = ("person", person, self.rights(person), norm)
         else:
             key = ("rights", self.rights(person), norm)
         self.answers[key] = (time.monotonic(), reply)

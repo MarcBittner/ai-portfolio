@@ -15,7 +15,7 @@ class Run:
 
     def __init__(self, limits):
         self.limits = limits
-        self.tried = self.pairs = self.reused = self.handed = self.stricter = 0
+        self.tried = self.pairs = self.reused = self.handed = self.stricter = self.moved = 0
         self.breaks = []
         self.scores = {}
 

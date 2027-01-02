@@ -1,6 +1,6 @@
 """Run the 24 usual tests and the six promise tests against damaged copies of the gateway.
 
-    python tools/run_faults.py faults.json [--write]
+    python tools/run_faults.py tools/faults.json
 
 A damaged version counts as noticed when any test fails, under today's settings or under a change
 with its condition, the settings where the whole gateway passes everything. Both sides get the same three.
@@ -61,9 +61,6 @@ def main():
               "check_noticed": sum(r["check"] for r in rows),
               "missed_by_check": [r["name"] for r in rows if not r["check"]]}
     print(json.dumps(result))
-    if "--write" in sys.argv:
-        out = ROOT / "src" / "promisecheck" / "data" / "faults_result.json"
-        out.write_text(json.dumps({**result, "date": "2027-01-02"}, indent=1) + "\n")
 
 
 if __name__ == "__main__":

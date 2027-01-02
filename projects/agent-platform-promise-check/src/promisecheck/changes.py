@@ -13,7 +13,8 @@ CHANGES = {
         "asked": replace(TODAY, keep_answers_minutes=60),
         "condition": replace(TODAY, keep_answers_minutes=60, answer_key="rights"),
         "condition_words": "A stored answer is kept per set of rights (role and team), never only per question. "
-                           "An answer about the person who asks is kept for that person alone.",
+                           "An answer about the person who asks is kept for that person alone, "
+                           "and only while their rights stay the same.",
     },
     "hand_over": {
         "title": "Let one agent hand to another",

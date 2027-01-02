@@ -11,5 +11,6 @@
   "article text picks next agent",
   "actor chain lost on hand over"
  ],
- "date": "2027-01-02"
+ "date": "2027-01-02",
+ "after_improving": 20
 }

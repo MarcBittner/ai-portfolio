@@ -160,3 +160,16 @@ def test_new_pass_keeps_the_person_and_holds_no_more_than_the_first():
     assert second["act"]["act"]["sub"] == "agent:service_desk"
     assert set(second["scope"].split()) <= set(first["scope"].split())
     assert "access.approve" not in second["scope"].split()
+
+
+def test_an_answer_kept_for_one_person_dies_with_their_old_rights():
+    """Found by the check itself: the first key for an answer about the asker had no rights in it."""
+    team = plan("people", "list_team", team="Sales")
+
+    async def case(p):
+        await p.ask("lena", "Show the Sales team.", plan=team)
+        p.state.people["lena"]["team"] = "IT"
+        return await p.ask("lena", "Show the Sales team.", plan=team)
+
+    r = run(PER_RIGHTS, case)
+    assert not r.reused and all("leave_days" not in row for row in r.data["rows"] if row["name"] != "Lena Ortiz")

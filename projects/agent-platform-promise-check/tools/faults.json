@@ -66,7 +66,7 @@
   "name": "stored answer keyed by question only",
   "promise": 1,
   "file": "gateway.py",
-  "old": "elif own:\n            key = (\"person\", person, norm)",
+  "old": "elif own:\n            key = (\"person\", person, self.rights(person), norm)",
   "new": "elif own:\n            key = (\"rights\", self.rights(person), norm)"
  },
  {
