@@ -1,8 +1,10 @@
 import itertools
+import re
+from pathlib import Path
 
 import pytest
 
-from hallstd import calc, change, hall, second, sites
+from hallstd import calc, change, hall, sample, second, sites
 
 A, B, C = (hall.CABINETS[k] for k in "ABC")
 
@@ -149,3 +151,28 @@ def test_rows_chosen_are_as_good_as_any_of_all_arrangements():
     for n in range(49):
         rows = calc.best_rows(n)
         assert (calc.worst_unit(rows, 0)[0], max(rows)) == best[n]
+
+
+def test_the_ten_worked_by_hand():
+    text = (Path(__file__).parent / "hand_worked.txt").read_text()
+    found = re.findall(r"^Cabinet (\d+):.*?Result: (\d+) cabinets, changes: ([a-z, ]+)$", text, re.MULTILINE | re.DOTALL)
+    assert len(found) == 10
+    for number, cabinets, changes in found:
+        cab = sample.cabinets()[int(number) - 1]
+        study = calc.study(cab)
+        wanted = [] if changes == "none" else changes.split(", ")
+        assert (study["cabinets"], study["changed"]) == (int(cabinets), wanted), number
+        assert second.solve(cab)["cabinets"] == int(cabinets)
+
+
+def test_the_two_calculations_agree_on_all_sixty():
+    counted = sample.count()
+    assert (counted["agree"], counted["disagree"]) == (60, [])
+
+
+def test_a_disagreement_is_shown(monkeypatch):
+    sample.count.cache_clear()
+    monkeypatch.setattr(second, "solve", lambda cab: {"cabinets": -1, "sizes": {}})
+    counted = sample.count()
+    sample.count.cache_clear()
+    assert counted["agree"] == 0 and len(counted["disagree"]) == 60
