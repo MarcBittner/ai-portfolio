@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RulePackage xmlns="http://schemas.microsoft.com/office/2011/mce">
+  <RulePack id="2b8e6f54-91c3-4a0d-8f27-5d4a1c9b7e30">
+    <Version major="1" minor="0" build="0" revision="0"/>
+    <Publisher id="9a1d4c62-3e7f-4b25-a8d9-6f0b2c5e1a47"/>
+    <Details defaultLangCode="en-us">
+      <LocalizedDetails langcode="en-us"><PublisherName>Lanternfield Cell Materials (made up)</PublisherName><Name>Process secrets</Name><Description>How the cathode powder is made.</Description></LocalizedDetails>
+    </Details>
+  </RulePack>
+  <Rules>
+    <Entity id="7c9f3a10-4d2b-4f7e-9a51-1b6c8e2d4a01" patternsProximity="300" recommendedConfidence="75">
+      <Pattern confidenceLevel="75"><IdMatch idRef="Regex_any_number"/><Match idRef="Keyword_process_wide"/></Pattern>
+    </Entity>
+    <Entity id="7c9f3a10-4d2b-4f7e-9a51-1b6c8e2d4a02" patternsProximity="300" recommendedConfidence="85">
+      <Pattern confidenceLevel="85"><IdMatch idRef="Regex_value_with_unit"/><Match idRef="Keyword_process"/><Match idRef="Keyword_own_name"/></Pattern>
+    </Entity>
+    <Entity id="7c9f3a10-4d2b-4f7e-9a51-1b6c8e2d4a03" patternsProximity="300" recommendedConfidence="85">
+      <Pattern confidenceLevel="85"><IdMatch idRef="Keyword_secret_tag"/></Pattern>
+    </Entity>
+    <Regex id="Regex_any_number">\b\d{1,6}(?:\.\d{1,3})?</Regex>
+    <Regex id="Regex_value_with_unit">(?:\b\d{1,4}(?:\.\d{1,3})?(?: ?(?:-|–|to|±) ?\d{1,4}(?:\.\d{1,3})?)? ?(?:° ?[CF]|deg ?[CF]|degrees? (?:Celsius|Fahrenheit|[CF])|K/min|Nm3/h|Nm3|normal cubic metres an hour|m/s|m/min|µm|K|C|F|mbar|bar|psig?|kPa|MPa|hours?|Hours?|hrs?|h|minutes?|min|L/min|degrees a minute|slpm|rpm|wt%|%)(?![A-Za-z0-9/])|\bpH ?\d{1,2}(?:\.\d{1,2})?)</Regex>
+    <Keyword id="Keyword_process_wide"><Group matchStyle="word"><Term>fire</Term><Term>fired</Term><Term>fires</Term><Term>firing</Term><Term>calcine</Term><Term>calcined</Term><Term>calcination</Term><Term>sintering</Term><Term>sintered</Term><Term>holding time</Term><Term>hold</Term><Term>held</Term><Term>dwell</Term><Term>ramp</Term><Term>oxygen flow</Term><Term>oxygen</Term><Term>hot zone</Term><Term>soak</Term><Term>peak</Term><Term>heat-up</Term><Term>muffle</Term><Term>mill</Term><Term>milled</Term><Term>milling</Term><Term>mill speed</Term><Term>grinding</Term><Term>rotor</Term><Term>tip speed</Term><Term>beads</Term><Term>coat</Term><Term>coated</Term><Term>coating</Term><Term>coater</Term><Term>dried</Term><Term>dryer</Term><Term>drum</Term><Term>slot die</Term><Term>pump</Term><Term>dry at</Term><Term>precursor</Term><Term>slurry</Term><Term>mixing</Term><Term>mixed</Term><Term>lithium to metal</Term><Term>ratio</Term><Term>feed</Term><Term>blend</Term><Term>dosing</Term><Term>wash</Term><Term>washing</Term><Term>stir</Term><Term>recipe</Term><Term>temperature</Term><Term>temperatures</Term><Term>furnace</Term><Term>furnaces</Term><Term>kiln</Term><Term>kilns</Term><Term>oven</Term><Term>heat</Term><Term>heated</Term><Term>heating</Term><Term>pressure</Term><Term>drying</Term></Group></Keyword>
+    <Keyword id="Keyword_process"><Group matchStyle="word"><Term>fire</Term><Term>fired</Term><Term>fires</Term><Term>firing</Term><Term>calcine</Term><Term>calcined</Term><Term>calcination</Term><Term>sintering</Term><Term>sintered</Term><Term>holding time</Term><Term>hold</Term><Term>held</Term><Term>dwell</Term><Term>ramp</Term><Term>oxygen flow</Term><Term>oxygen</Term><Term>hot zone</Term><Term>soak</Term><Term>peak</Term><Term>heat-up</Term><Term>muffle</Term><Term>mill</Term><Term>milled</Term><Term>milling</Term><Term>mill speed</Term><Term>grinding</Term><Term>rotor</Term><Term>tip speed</Term><Term>beads</Term><Term>coat</Term><Term>coated</Term><Term>coating</Term><Term>coater</Term><Term>dried</Term><Term>dryer</Term><Term>drum</Term><Term>slot die</Term><Term>pump</Term><Term>dry at</Term><Term>precursor</Term><Term>slurry</Term><Term>mixing</Term><Term>mixed</Term><Term>lithium to metal</Term><Term>ratio</Term><Term>feed</Term><Term>blend</Term><Term>dosing</Term><Term>wash</Term><Term>washing</Term><Term>stir</Term><Term>recipe</Term></Group></Keyword>
+    <Keyword id="Keyword_own_name"><Group matchStyle="word"><Term>we</Term><Term>our</Term><Term>Velorite</Term><Term>VR-62</Term><Term>VR-80</Term><Term>Kiln K-3</Term><Term>Mill M-1</Term><Term>Coater C-2</Term><Term>Line P2</Term></Group></Keyword>
+    <Keyword id="Keyword_secret_tag"><Group matchStyle="word"><Term>TT-4102</Term><Term>FT-4110</Term><Term>AT-4121</Term><Term>ST-4130</Term></Group></Keyword>
+    <LocalizedStrings>
+      <Resource idRef="7c9f3a10-4d2b-4f7e-9a51-1b6c8e2d4a01"><Name default="true" langcode="en-us">Lanternfield process word near a number</Name><Description default="true" langcode="en-us">Any number near a process word.</Description></Resource>
+      <Resource idRef="7c9f3a10-4d2b-4f7e-9a51-1b6c8e2d4a02"><Name default="true" langcode="en-us">Lanternfield process value</Name><Description default="true" langcode="en-us">A number with its unit near a process word and our own material name, plant name, we or our.</Description></Resource>
+      <Resource idRef="7c9f3a10-4d2b-4f7e-9a51-1b6c8e2d4a03"><Name default="true" langcode="en-us">Lanternfield secret plant tag</Name><Description default="true" langcode="en-us">A historian tag from the short secret list.</Description></Resource>
+    </LocalizedStrings>
+  </Rules>
+</RulePackage>
