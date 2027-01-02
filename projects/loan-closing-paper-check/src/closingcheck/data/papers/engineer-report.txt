@@ -1,0 +1,13 @@
+INDEPENDENT ENGINEER'S REPORT: FINAL
+Dated December 10, 2026
+
+Prepared by Stellan Engineering for Tern Hollow Infrastructure Credit, LP.
+Project: 50 MW and 200 MWh battery energy storage system of Juniper Flats Storage, LLC.
+=== page ===
+Sizing. The supply agreement guarantees 212 MWh at the battery terminals. The 12 MWh above the 200 MWh contracted capacity is spare capacity for conversion and auxiliary losses to the Point of Interconnection and for early degradation. Augmentation is budgeted from year 3. We consider the sizing appropriate.
+=== page ===
+Documents reviewed: the Generator Interconnection Agreement dated March 9, 2026, the construction contract and the battery supply agreement.
+Conclusion: the design is suitable for financing.
+
+Signature page
+Stellan Engineering: By: /s/ Petra Lindqvist, PE
