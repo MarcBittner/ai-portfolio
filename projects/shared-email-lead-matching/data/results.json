@@ -1,0 +1,1748 @@
+{
+    "run_date": "2027-01-02",
+    "wordpress": "7.2",
+    "php": "8.3.6",
+    "fingerprint": "00ee2a7678d117bd2264b0fb3379c3248051ce7ea9a56ae8d8fdd7fd94d13c60",
+    "requests": 240,
+    "seed": 1221,
+    "mix": {
+        "couple_email": 6,
+        "couple_phone": 6,
+        "couple_both": 3,
+        "child_two_parents": 3,
+        "father_son": 2,
+        "same_again": 15,
+        "nickname": 6,
+        "typo": 5,
+        "new_email": 6,
+        "new_phone": 4,
+        "initial": 2,
+        "namesakes": 4,
+        "relative_too": 2,
+        "new_both": 2
+    },
+    "rules": {
+        "email": {
+            "people": 198,
+            "one": 172,
+            "none": 16,
+            "two": 10,
+            "colleague": 0,
+            "none_list": [
+                {
+                    "title": "Nobody calls Thelma Barlow",
+                    "text": "Thelma Barlow asked on Monday. Delbert Barlow, the husband, used the same email on Monday, so the entry now says Delbert Barlow and nobody calls Thelma Barlow.",
+                    "a": {
+                        "name": "Thelma Barlow",
+                        "day": "Monday",
+                        "email": "thelma.barlow@example.com",
+                        "phone": "+1 964 555 0153",
+                        "street": "16 Harvest Street",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Delbert Barlow",
+                        "day": "Monday",
+                        "email": "thelma.barlow@example.com",
+                        "phone": "223-555-0189",
+                        "street": "16 Harvest Street",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls about Shirley",
+                    "text": "Sandra Ellison asked for a call about Shirley on Monday. On Monday Sandra Ellison asked about Clifford with the same email and phone number, so the first request was written over. Nobody calls about Shirley.",
+                    "a": {
+                        "name": "Sandra Ellison",
+                        "day": "Monday",
+                        "email": "SANDRA.ELLISON@EXAMPLE.NET",
+                        "phone": "6515550160",
+                        "street": "943 Alder Court",
+                        "wearer": "Shirley"
+                    },
+                    "b": {
+                        "name": "Sandra Ellison",
+                        "day": "Monday",
+                        "email": "sandra.ellison@example.net",
+                        "phone": "(651) 555-0160",
+                        "street": "943 Alder Court",
+                        "wearer": "Clifford"
+                    }
+                },
+                {
+                    "title": "Nobody calls Irene Dempsey",
+                    "text": "Irene Dempsey asked on Tuesday. Vincent Dempsey, the husband, used the same email on Tuesday, so the entry now says Vincent Dempsey and nobody calls Irene Dempsey.",
+                    "a": {
+                        "name": "Irene Dempsey",
+                        "day": "Tuesday",
+                        "email": "Irene.dempsey@example.com",
+                        "phone": "944.555.0128",
+                        "street": "945 Meadowbrook Drive",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Vincent Dempsey",
+                        "day": "Tuesday",
+                        "email": "irene.dempsey@example.com",
+                        "phone": "1-487-555-0155",
+                        "street": "945 Meadowbrook Drive",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Melvin Carver",
+                    "text": "Melvin Carver asked on Tuesday. Bonnie Carver, the wife, used the same email on Tuesday, so the entry now says Bonnie Carver and nobody calls Melvin Carver.",
+                    "a": {
+                        "name": "Melvin Carver",
+                        "day": "Tuesday",
+                        "email": "MELVIN.CARVER@EXAMPLE.NET",
+                        "phone": "1-727-555-0167",
+                        "street": "864 Cobble Lane",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Bonnie Carver",
+                        "day": "Tuesday",
+                        "email": "melvin.carver@example.net",
+                        "phone": "504-555-0141",
+                        "street": "864 Cobble Lane",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Rita Coburn",
+                    "text": "Rita Coburn asked on Tuesday. Lyle Coburn, the husband, used the same email on Tuesday, so the entry now says Lyle Coburn and nobody calls Rita Coburn.",
+                    "a": {
+                        "name": "Rita Coburn",
+                        "day": "Tuesday",
+                        "email": "rita.coburn@example.com",
+                        "phone": "1-259-555-0121",
+                        "street": "288 Fernwood Avenue",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Lyle Coburn",
+                        "day": "Tuesday",
+                        "email": "rita.coburn@example.com",
+                        "phone": "+1 701 555 0160",
+                        "street": "288 Fernwood Avenue",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Nancy Bancroft",
+                    "text": "Nancy Bancroft asked on Wednesday. Franklin Bancroft, the husband, used the same email on Wednesday, so the entry now says Franklin Bancroft and nobody calls Nancy Bancroft.",
+                    "a": {
+                        "name": "Nancy Bancroft",
+                        "day": "Wednesday",
+                        "email": "nancy.bancroft@example.com",
+                        "phone": "4655550184",
+                        "street": "915 Juniper Place",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Franklin Bancroft",
+                        "day": "Wednesday",
+                        "email": "nancy.bancroft@example.com",
+                        "phone": "7495550124",
+                        "street": "915 Juniper Place",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Nancy Abbott",
+                    "text": "Nancy Abbott asked on Wednesday. Russell Abbott, the husband, used the same email and phone number on Wednesday, so the entry now says Russell Abbott and nobody calls Nancy Abbott.",
+                    "a": {
+                        "name": "Nancy Abbott",
+                        "day": "Wednesday",
+                        "email": "nancy.abbott@example.org",
+                        "phone": "813-555-0177",
+                        "street": "692 Juniper Place",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Russell Abbott",
+                        "day": "Wednesday",
+                        "email": "nancy.abbott@example.org",
+                        "phone": "+1 813 555 0177",
+                        "street": "692 Juniper Place",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Judith Ingram",
+                    "text": "Judith Ingram asked on Wednesday. Jerome Ingram, the husband, used the same email and phone number on Thursday, so the entry now says Jerome Ingram and nobody calls Judith Ingram.",
+                    "a": {
+                        "name": "Judith Ingram",
+                        "day": "Wednesday",
+                        "email": "Judith.ingram@example.org",
+                        "phone": "7045550187",
+                        "street": "688 Cobble Lane",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Jerome Ingram",
+                        "day": "Thursday",
+                        "email": "JUDITH.INGRAM@EXAMPLE.ORG",
+                        "phone": "1-704-555-0187",
+                        "street": "688 Cobble Lane",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Vernon Vance Sr.",
+                    "text": "Vernon Vance Sr. asked on Thursday. Vernon Vance Jr. used the same email and phone number on Thursday, so the entry now says Vernon Vance Jr and nobody calls Vernon Vance Sr.",
+                    "a": {
+                        "name": "Vernon Vance Sr.",
+                        "day": "Thursday",
+                        "email": "vance.family@example.com",
+                        "phone": "+1 912 555 0185",
+                        "street": "924 Harvest Street",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Vernon Vance Jr.",
+                        "day": "Thursday",
+                        "email": "VANCE.FAMILY@EXAMPLE.COM",
+                        "phone": "(912) 555-0185",
+                        "street": "924 Harvest Street",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Harvey Quigley Sr.",
+                    "text": "Harvey Quigley Sr. asked on Thursday. Harvey Quigley Jr. used the same email and phone number on Thursday, so the entry now says Harvey Quigley Jr and nobody calls Harvey Quigley Sr.",
+                    "a": {
+                        "name": "Harvey Quigley Sr.",
+                        "day": "Thursday",
+                        "email": "quigley.family@example.net",
+                        "phone": "814-555-0114",
+                        "street": "830 Orchard Hill Road",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Harvey Quigley Jr.",
+                        "day": "Thursday",
+                        "email": "quigley.family@example.net",
+                        "phone": "1-814-555-0114",
+                        "street": "830 Orchard Hill Road",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Earl Hobart",
+                    "text": "Earl Hobart asked on Friday. Norma Hobart, the wife, used the same email and phone number on Friday, so the entry now says Norma Hobart and nobody calls Earl Hobart.",
+                    "a": {
+                        "name": "Earl Hobart",
+                        "day": "Friday",
+                        "email": "Earl.hobart@example.org",
+                        "phone": "904-555-0106",
+                        "street": "747 Harvest Street",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Norma Hobart",
+                        "day": "Friday",
+                        "email": "earl.hobart@example.org",
+                        "phone": "9045550106",
+                        "street": "747 Harvest Street",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls about Connie",
+                    "text": "Glenn Hartwell asked for a call about Connie on Friday. On Saturday Glenn Hartwell asked about Homer with the same email and phone number, so the first request was written over. Nobody calls about Connie.",
+                    "a": {
+                        "name": "Glenn Hartwell",
+                        "day": "Friday",
+                        "email": "glenn.hartwell@example.net",
+                        "phone": "745.555.0160",
+                        "street": "20 Fernwood Avenue",
+                        "wearer": "Connie"
+                    },
+                    "b": {
+                        "name": "Glenn Hartwell",
+                        "day": "Saturday",
+                        "email": "glenn.hartwell@example.net",
+                        "phone": "745-555-0160",
+                        "street": "20 Fernwood Avenue",
+                        "wearer": "Homer"
+                    }
+                },
+                {
+                    "title": "Nobody calls Arlene Sutter",
+                    "text": "Arlene Sutter asked on Friday. Russell Sutter, the husband, used the same email on Friday, so the entry now says Russell Sutter and nobody calls Arlene Sutter.",
+                    "a": {
+                        "name": "Arlene Sutter",
+                        "day": "Friday",
+                        "email": "arlene.sutter@example.com",
+                        "phone": "(533) 555-0145",
+                        "street": "893 Fernwood Avenue",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Russell Sutter",
+                        "day": "Friday",
+                        "email": "arlene.sutter@example.com",
+                        "phone": "878 555 0122",
+                        "street": "893 Fernwood Avenue",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls about Irene",
+                    "text": "Bonnie Everly asked for a call about Irene on Friday. On Saturday Bonnie Everly asked about Elmer with the same email and phone number, so the first request was written over. Nobody calls about Irene.",
+                    "a": {
+                        "name": "Bonnie Everly",
+                        "day": "Friday",
+                        "email": "Bonnie.everly@example.com",
+                        "phone": "+1 337 555 0170",
+                        "street": "99 Alder Court",
+                        "wearer": "Irene"
+                    },
+                    "b": {
+                        "name": "Bonnie Everly",
+                        "day": "Saturday",
+                        "email": "BONNIE.EVERLY@EXAMPLE.COM",
+                        "phone": "(337) 555-0170",
+                        "street": "99 Alder Court",
+                        "wearer": "Elmer"
+                    }
+                },
+                {
+                    "title": "Nobody calls Wayne Maddox",
+                    "text": "Wayne Maddox asked on Friday. S. Maddox used the same email on Saturday, so the entry now says S. Maddox and nobody calls Wayne Maddox.",
+                    "a": {
+                        "name": "Wayne Maddox",
+                        "day": "Friday",
+                        "email": "maddox.house@example.com",
+                        "phone": "1-735-555-0174",
+                        "street": "231 Alder Court",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "S. Maddox",
+                        "day": "Saturday",
+                        "email": "maddox.house@example.com",
+                        "phone": "871-555-0190",
+                        "street": "231 Alder Court",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Franklin Holloway",
+                    "text": "Franklin Holloway asked on Friday. V. Holloway used the same email on Saturday, so the entry now says V. Holloway and nobody calls Franklin Holloway.",
+                    "a": {
+                        "name": "Franklin Holloway",
+                        "day": "Friday",
+                        "email": "HOLLOWAY.HOUSE@EXAMPLE.ORG",
+                        "phone": "526.555.0155",
+                        "street": "181 Meadowbrook Drive",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "V. Holloway",
+                        "day": "Saturday",
+                        "email": "Holloway.house@example.org",
+                        "phone": "+1 954 555 0137",
+                        "street": "181 Meadowbrook Drive",
+                        "wearer": ""
+                    }
+                }
+            ],
+            "two_list": [
+                {
+                    "title": "Two calls about Norman Ivers",
+                    "text": "The two emails differ, and this rule does not look at the phone.",
+                    "a": {
+                        "name": "Norman Ivers",
+                        "day": "Monday",
+                        "email": "norman.ivers@example.net",
+                        "phone": "759.555.0129",
+                        "street": "404 Elkhorn Way",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Norman Ivers",
+                        "day": "Monday",
+                        "email": "n.ivers@example.net",
+                        "phone": "+1 759 555 0129",
+                        "street": "404 Elkhorn Way",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Two calls about Colleen Everly",
+                    "text": "Homer Everly asked for Colleen, who had asked already. The two emails differ, and this rule does not look at the phone.",
+                    "a": {
+                        "name": "Colleen Everly",
+                        "day": "Wednesday",
+                        "email": "colleen.everly@example.org",
+                        "phone": "2835550105",
+                        "street": "355 Juniper Place",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Homer Everly",
+                        "day": "Wednesday",
+                        "email": "homer.everly@example.org",
+                        "phone": "283.555.0105",
+                        "street": "355 Juniper Place",
+                        "wearer": "Colleen"
+                    }
+                },
+                {
+                    "title": "Two calls about Alice Ivers",
+                    "text": "The two emails differ, and this rule does not look at the phone.",
+                    "a": {
+                        "name": "Alice Ivers",
+                        "day": "Wednesday",
+                        "email": "Alice.ivers@example.net",
+                        "phone": "+1 411 555 0114",
+                        "street": "754 Orchard Hill Road",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Alice Ivers",
+                        "day": "Thursday",
+                        "email": "A.IVERS@EXAMPLE.COM",
+                        "phone": "+1 411 555 0114",
+                        "street": "754 Orchard Hill Road",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Two calls about Betty Keating",
+                    "text": "The two emails differ, and this rule does not look at the phone.",
+                    "a": {
+                        "name": "Betty Keating",
+                        "day": "Wednesday",
+                        "email": "betty.keating@example.net",
+                        "phone": "1-202-555-0116",
+                        "street": "425 Orchard Hill Road",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Betty Keating",
+                        "day": "Wednesday",
+                        "email": "b.keating@example.net",
+                        "phone": "+1 202 555 0116",
+                        "street": "425 Orchard Hill Road",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Two calls about Melvin Winslow",
+                    "text": "The two emails differ, and this rule does not look at the phone.",
+                    "a": {
+                        "name": "Melvin Winslow",
+                        "day": "Wednesday",
+                        "email": "melvin.winslow@example.net",
+                        "phone": "+1 397 555 0160",
+                        "street": "428 Orchard Hill Road",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Melvin Winslow",
+                        "day": "Thursday",
+                        "email": "M.WINSLOW@EXAMPLE.ORG",
+                        "phone": "+1 397 555 0160",
+                        "street": "428 Orchard Hill Road",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Two calls about Helen Ulrich",
+                    "text": "Vernon Ulrich asked for Helen, who had asked already. The two emails differ, and this rule does not look at the phone.",
+                    "a": {
+                        "name": "Helen Ulrich",
+                        "day": "Thursday",
+                        "email": "helen.ulrich@example.net",
+                        "phone": "811.555.0118",
+                        "street": "950 Elkhorn Way",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Vernon Ulrich",
+                        "day": "Thursday",
+                        "email": "vernon.ulrich@example.com",
+                        "phone": "(811) 555-0118",
+                        "street": "950 Elkhorn Way",
+                        "wearer": "Helen"
+                    }
+                },
+                {
+                    "title": "Two calls about Phyllis Kimball",
+                    "text": "The two emails differ, and this rule does not look at the phone.",
+                    "a": {
+                        "name": "Phyllis Kimball",
+                        "day": "Friday",
+                        "email": "PHYLLIS.KIMBALL@EXAMPLE.ORG",
+                        "phone": "821.555.0114",
+                        "street": "531 Cobble Lane",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Phyllis Kimball",
+                        "day": "Friday",
+                        "email": "p.kimball@example.com",
+                        "phone": "821-555-0114",
+                        "street": "531 Cobble Lane",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Two calls about Sandra Hartwell",
+                    "text": "The two emails differ.",
+                    "a": {
+                        "name": "Sandra Hartwell",
+                        "day": "Friday",
+                        "email": "SANDRA.HARTWELL@EXAMPLE.COM",
+                        "phone": "(822) 555-0177",
+                        "street": "651 Alder Court",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Sandra Hartwell",
+                        "day": "Saturday",
+                        "email": "s.hartwell@example.org",
+                        "phone": "4525550177",
+                        "street": "651 Alder Court",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Two calls about Franklin Brandt",
+                    "text": "The two emails differ, and this rule does not look at the phone.",
+                    "a": {
+                        "name": "Franklin Brandt",
+                        "day": "Saturday",
+                        "email": "FRANKLIN.BRANDT@EXAMPLE.NET",
+                        "phone": "1-775-555-0112",
+                        "street": "593 Birchfield Road",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Franklin Brandt",
+                        "day": "Saturday",
+                        "email": "f.brandt@example.net",
+                        "phone": "7755550112",
+                        "street": "593 Birchfield Road",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Two calls about Diane Carver",
+                    "text": "The two emails differ.",
+                    "a": {
+                        "name": "Diane Carver",
+                        "day": "Saturday",
+                        "email": "diane.carver@example.org",
+                        "phone": "(551) 555-0156",
+                        "street": "305 Fernwood Avenue",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Diane Carver",
+                        "day": "Sunday",
+                        "email": "d.carver@example.com",
+                        "phone": "1-760-555-0107",
+                        "street": "305 Fernwood Avenue",
+                        "wearer": ""
+                    }
+                }
+            ],
+            "colleague_list": [],
+            "delivery": {
+                "presses": 252,
+                "stored": 240,
+                "in_list": 240,
+                "entries": 192,
+                "answers_lost": 59,
+                "busy": 46,
+                "over_limit": 19,
+                "worker_died": 1,
+                "changed_content_refused": 1
+            }
+        },
+        "phone": {
+            "people": 198,
+            "one": 176,
+            "none": 14,
+            "two": 8,
+            "colleague": 0,
+            "none_list": [
+                {
+                    "title": "Nobody calls about Shirley",
+                    "text": "Sandra Ellison asked for a call about Shirley on Monday. On Monday Sandra Ellison asked about Clifford with the same email and phone number, so the first request was written over. Nobody calls about Shirley.",
+                    "a": {
+                        "name": "Sandra Ellison",
+                        "day": "Monday",
+                        "email": "SANDRA.ELLISON@EXAMPLE.NET",
+                        "phone": "6515550160",
+                        "street": "943 Alder Court",
+                        "wearer": "Shirley"
+                    },
+                    "b": {
+                        "name": "Sandra Ellison",
+                        "day": "Monday",
+                        "email": "sandra.ellison@example.net",
+                        "phone": "(651) 555-0160",
+                        "street": "943 Alder Court",
+                        "wearer": "Clifford"
+                    }
+                },
+                {
+                    "title": "Nobody calls Floyd Ingram",
+                    "text": "Floyd Ingram asked on Tuesday. Sharon Ingram, the wife, used the same phone number on Tuesday, so the entry now says Sharon Ingram and nobody calls Floyd Ingram.",
+                    "a": {
+                        "name": "Floyd Ingram",
+                        "day": "Tuesday",
+                        "email": "FLOYD.INGRAM@EXAMPLE.ORG",
+                        "phone": "312-555-0185",
+                        "street": "130 Meadowbrook Drive",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Sharon Ingram",
+                        "day": "Tuesday",
+                        "email": "sharon.ingram@example.com",
+                        "phone": "(312) 555-0185",
+                        "street": "130 Meadowbrook Drive",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Paul Rountree",
+                    "text": "Paul Rountree asked on Wednesday. Frances Rountree, the wife, used the same phone number on Wednesday, so the entry now says Frances Rountree and nobody calls Paul Rountree.",
+                    "a": {
+                        "name": "Paul Rountree",
+                        "day": "Wednesday",
+                        "email": "paul.rountree@example.com",
+                        "phone": "1-581-555-0194",
+                        "street": "428 Harvest Street",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Frances Rountree",
+                        "day": "Wednesday",
+                        "email": "frances.rountree@example.net",
+                        "phone": "581 555 0194",
+                        "street": "428 Harvest Street",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Dale Garland",
+                    "text": "Dale Garland asked on Wednesday. Diane Garland, the wife, used the same phone number on Wednesday, so the entry now says Diane Garland and nobody calls Dale Garland.",
+                    "a": {
+                        "name": "Dale Garland",
+                        "day": "Wednesday",
+                        "email": "DALE.GARLAND@EXAMPLE.ORG",
+                        "phone": "586 555 0109",
+                        "street": "427 Alder Court",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Diane Garland",
+                        "day": "Wednesday",
+                        "email": "diane.garland@example.org",
+                        "phone": "586-555-0109",
+                        "street": "427 Alder Court",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Nancy Abbott",
+                    "text": "Nancy Abbott asked on Wednesday. Russell Abbott, the husband, used the same email and phone number on Wednesday, so the entry now says Russell Abbott and nobody calls Nancy Abbott.",
+                    "a": {
+                        "name": "Nancy Abbott",
+                        "day": "Wednesday",
+                        "email": "nancy.abbott@example.org",
+                        "phone": "813-555-0177",
+                        "street": "692 Juniper Place",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Russell Abbott",
+                        "day": "Wednesday",
+                        "email": "nancy.abbott@example.org",
+                        "phone": "+1 813 555 0177",
+                        "street": "692 Juniper Place",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Judith Ingram",
+                    "text": "Judith Ingram asked on Wednesday. Jerome Ingram, the husband, used the same email and phone number on Thursday, so the entry now says Jerome Ingram and nobody calls Judith Ingram.",
+                    "a": {
+                        "name": "Judith Ingram",
+                        "day": "Wednesday",
+                        "email": "Judith.ingram@example.org",
+                        "phone": "7045550187",
+                        "street": "688 Cobble Lane",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Jerome Ingram",
+                        "day": "Thursday",
+                        "email": "JUDITH.INGRAM@EXAMPLE.ORG",
+                        "phone": "1-704-555-0187",
+                        "street": "688 Cobble Lane",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Albert Fairbanks",
+                    "text": "Albert Fairbanks asked on Wednesday. Janet Fairbanks, the wife, used the same phone number on Thursday, so the entry now says Janet Fairbanks and nobody calls Albert Fairbanks.",
+                    "a": {
+                        "name": "Albert Fairbanks",
+                        "day": "Wednesday",
+                        "email": "ALBERT.FAIRBANKS@EXAMPLE.COM",
+                        "phone": "307.555.0168",
+                        "street": "449 Elkhorn Way",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Janet Fairbanks",
+                        "day": "Thursday",
+                        "email": "janet.fairbanks@example.org",
+                        "phone": "307 555 0168",
+                        "street": "449 Elkhorn Way",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Vernon Vance Sr.",
+                    "text": "Vernon Vance Sr. asked on Thursday. Vernon Vance Jr. used the same email and phone number on Thursday, so the entry now says Vernon Vance Jr and nobody calls Vernon Vance Sr.",
+                    "a": {
+                        "name": "Vernon Vance Sr.",
+                        "day": "Thursday",
+                        "email": "vance.family@example.com",
+                        "phone": "+1 912 555 0185",
+                        "street": "924 Harvest Street",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Vernon Vance Jr.",
+                        "day": "Thursday",
+                        "email": "VANCE.FAMILY@EXAMPLE.COM",
+                        "phone": "(912) 555-0185",
+                        "street": "924 Harvest Street",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Carol Ellison",
+                    "text": "Carol Ellison asked on Thursday. Wilbur Ellison, the husband, used the same phone number on Thursday, so the entry now says Wilbur Ellison and nobody calls Carol Ellison.",
+                    "a": {
+                        "name": "Carol Ellison",
+                        "day": "Thursday",
+                        "email": "carol.ellison@example.org",
+                        "phone": "759 555 0105",
+                        "street": "311 Elkhorn Way",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Wilbur Ellison",
+                        "day": "Thursday",
+                        "email": "wilbur.ellison@example.com",
+                        "phone": "1-759-555-0105",
+                        "street": "311 Elkhorn Way",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Harvey Quigley Sr.",
+                    "text": "Harvey Quigley Sr. asked on Thursday. Harvey Quigley Jr. used the same email and phone number on Thursday, so the entry now says Harvey Quigley Jr and nobody calls Harvey Quigley Sr.",
+                    "a": {
+                        "name": "Harvey Quigley Sr.",
+                        "day": "Thursday",
+                        "email": "quigley.family@example.net",
+                        "phone": "814-555-0114",
+                        "street": "830 Orchard Hill Road",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Harvey Quigley Jr.",
+                        "day": "Thursday",
+                        "email": "quigley.family@example.net",
+                        "phone": "1-814-555-0114",
+                        "street": "830 Orchard Hill Road",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Homer Pennington",
+                    "text": "Homer Pennington asked on Thursday. Alice Pennington, the wife, used the same phone number on Friday, so the entry now says Alice Pennington and nobody calls Homer Pennington.",
+                    "a": {
+                        "name": "Homer Pennington",
+                        "day": "Thursday",
+                        "email": "HOMER.PENNINGTON@EXAMPLE.NET",
+                        "phone": "2385550127",
+                        "street": "145 Meadowbrook Drive",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Alice Pennington",
+                        "day": "Friday",
+                        "email": "alice.pennington@example.net",
+                        "phone": "238.555.0127",
+                        "street": "145 Meadowbrook Drive",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Earl Hobart",
+                    "text": "Earl Hobart asked on Friday. Norma Hobart, the wife, used the same email and phone number on Friday, so the entry now says Norma Hobart and nobody calls Earl Hobart.",
+                    "a": {
+                        "name": "Earl Hobart",
+                        "day": "Friday",
+                        "email": "Earl.hobart@example.org",
+                        "phone": "904-555-0106",
+                        "street": "747 Harvest Street",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Norma Hobart",
+                        "day": "Friday",
+                        "email": "earl.hobart@example.org",
+                        "phone": "9045550106",
+                        "street": "747 Harvest Street",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls about Connie",
+                    "text": "Glenn Hartwell asked for a call about Connie on Friday. On Saturday Glenn Hartwell asked about Homer with the same email and phone number, so the first request was written over. Nobody calls about Connie.",
+                    "a": {
+                        "name": "Glenn Hartwell",
+                        "day": "Friday",
+                        "email": "glenn.hartwell@example.net",
+                        "phone": "745.555.0160",
+                        "street": "20 Fernwood Avenue",
+                        "wearer": "Connie"
+                    },
+                    "b": {
+                        "name": "Glenn Hartwell",
+                        "day": "Saturday",
+                        "email": "glenn.hartwell@example.net",
+                        "phone": "745-555-0160",
+                        "street": "20 Fernwood Avenue",
+                        "wearer": "Homer"
+                    }
+                },
+                {
+                    "title": "Nobody calls about Irene",
+                    "text": "Bonnie Everly asked for a call about Irene on Friday. On Saturday Bonnie Everly asked about Elmer with the same email and phone number, so the first request was written over. Nobody calls about Irene.",
+                    "a": {
+                        "name": "Bonnie Everly",
+                        "day": "Friday",
+                        "email": "Bonnie.everly@example.com",
+                        "phone": "+1 337 555 0170",
+                        "street": "99 Alder Court",
+                        "wearer": "Irene"
+                    },
+                    "b": {
+                        "name": "Bonnie Everly",
+                        "day": "Saturday",
+                        "email": "BONNIE.EVERLY@EXAMPLE.COM",
+                        "phone": "(337) 555-0170",
+                        "street": "99 Alder Court",
+                        "wearer": "Elmer"
+                    }
+                }
+            ],
+            "two_list": [
+                {
+                    "title": "Two calls about Homer Varney",
+                    "text": "The two phone numbers differ, and this rule does not look at the email.",
+                    "a": {
+                        "name": "Homer Varney",
+                        "day": "Tuesday",
+                        "email": "homer.varney@example.org",
+                        "phone": "718.555.0189",
+                        "street": "322 Gristmill Road",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Homer Varney",
+                        "day": "Tuesday",
+                        "email": "homer.varney@example.org",
+                        "phone": "664 555 0184",
+                        "street": "322 Gristmill Road",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Two calls about Lloyd Coburn",
+                    "text": "The two phone numbers differ, and this rule does not look at the email.",
+                    "a": {
+                        "name": "Lloyd Coburn",
+                        "day": "Wednesday",
+                        "email": "lloyd.coburn@example.com",
+                        "phone": "367 555 0159",
+                        "street": "526 Dogwood Drive",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Lloyd Coburn",
+                        "day": "Wednesday",
+                        "email": "lloyd.coburn@example.com",
+                        "phone": "515.555.0171",
+                        "street": "526 Dogwood Drive",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Two calls about Irving Tanner",
+                    "text": "The two phone numbers differ, and this rule does not look at the email.",
+                    "a": {
+                        "name": "Irving Tanner",
+                        "day": "Wednesday",
+                        "email": "irving.tanner@example.org",
+                        "phone": "270-555-0159",
+                        "street": "468 Elkhorn Way",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Irving Tanner",
+                        "day": "Wednesday",
+                        "email": "irving.tanner@example.org",
+                        "phone": "872.555.0165",
+                        "street": "468 Elkhorn Way",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Two calls about Homer Coburn",
+                    "text": "The two phone numbers differ, and this rule does not look at the email.",
+                    "a": {
+                        "name": "Homer Coburn",
+                        "day": "Thursday",
+                        "email": "HOMER.COBURN@EXAMPLE.COM",
+                        "phone": "441 555 0169",
+                        "street": "325 Cobble Lane",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Homer Coburn",
+                        "day": "Friday",
+                        "email": "homer.coburn@example.com",
+                        "phone": "898.555.0151",
+                        "street": "325 Cobble Lane",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Two calls about Sandra Hartwell",
+                    "text": "The two phone numbers differ.",
+                    "a": {
+                        "name": "Sandra Hartwell",
+                        "day": "Friday",
+                        "email": "SANDRA.HARTWELL@EXAMPLE.COM",
+                        "phone": "(822) 555-0177",
+                        "street": "651 Alder Court",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Sandra Hartwell",
+                        "day": "Saturday",
+                        "email": "s.hartwell@example.org",
+                        "phone": "4525550177",
+                        "street": "651 Alder Court",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Two calls about Sylvia Maddox",
+                    "text": "The two phone numbers differ, and this rule does not look at the email.",
+                    "a": {
+                        "name": "Sylvia Maddox",
+                        "day": "Friday",
+                        "email": "maddox.house@example.com",
+                        "phone": "982-555-0178",
+                        "street": "231 Alder Court",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "S. Maddox",
+                        "day": "Saturday",
+                        "email": "maddox.house@example.com",
+                        "phone": "871-555-0190",
+                        "street": "231 Alder Court",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Two calls about Virginia Holloway",
+                    "text": "The two phone numbers differ, and this rule does not look at the email.",
+                    "a": {
+                        "name": "Virginia Holloway",
+                        "day": "Friday",
+                        "email": "holloway.house@example.org",
+                        "phone": "+1 963 555 0118",
+                        "street": "181 Meadowbrook Drive",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "V. Holloway",
+                        "day": "Saturday",
+                        "email": "Holloway.house@example.org",
+                        "phone": "+1 954 555 0137",
+                        "street": "181 Meadowbrook Drive",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Two calls about Diane Carver",
+                    "text": "The two phone numbers differ.",
+                    "a": {
+                        "name": "Diane Carver",
+                        "day": "Saturday",
+                        "email": "diane.carver@example.org",
+                        "phone": "(551) 555-0156",
+                        "street": "305 Fernwood Avenue",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Diane Carver",
+                        "day": "Sunday",
+                        "email": "d.carver@example.com",
+                        "phone": "1-760-555-0107",
+                        "street": "305 Fernwood Avenue",
+                        "wearer": ""
+                    }
+                }
+            ],
+            "colleague_list": [],
+            "delivery": {
+                "presses": 252,
+                "stored": 240,
+                "in_list": 240,
+                "entries": 192,
+                "answers_lost": 59,
+                "busy": 46,
+                "over_limit": 19,
+                "worker_died": 1,
+                "changed_content_refused": 1
+            }
+        },
+        "either": {
+            "people": 198,
+            "one": 174,
+            "none": 22,
+            "two": 2,
+            "colleague": 0,
+            "none_list": [
+                {
+                    "title": "Nobody calls Thelma Barlow",
+                    "text": "Thelma Barlow asked on Monday. Delbert Barlow, the husband, used the same email on Monday, so the entry now says Delbert Barlow and nobody calls Thelma Barlow.",
+                    "a": {
+                        "name": "Thelma Barlow",
+                        "day": "Monday",
+                        "email": "thelma.barlow@example.com",
+                        "phone": "+1 964 555 0153",
+                        "street": "16 Harvest Street",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Delbert Barlow",
+                        "day": "Monday",
+                        "email": "thelma.barlow@example.com",
+                        "phone": "223-555-0189",
+                        "street": "16 Harvest Street",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls about Shirley",
+                    "text": "Sandra Ellison asked for a call about Shirley on Monday. On Monday Sandra Ellison asked about Clifford with the same email and phone number, so the first request was written over. Nobody calls about Shirley.",
+                    "a": {
+                        "name": "Sandra Ellison",
+                        "day": "Monday",
+                        "email": "SANDRA.ELLISON@EXAMPLE.NET",
+                        "phone": "6515550160",
+                        "street": "943 Alder Court",
+                        "wearer": "Shirley"
+                    },
+                    "b": {
+                        "name": "Sandra Ellison",
+                        "day": "Monday",
+                        "email": "sandra.ellison@example.net",
+                        "phone": "(651) 555-0160",
+                        "street": "943 Alder Court",
+                        "wearer": "Clifford"
+                    }
+                },
+                {
+                    "title": "Nobody calls Irene Dempsey",
+                    "text": "Irene Dempsey asked on Tuesday. Vincent Dempsey, the husband, used the same email on Tuesday, so the entry now says Vincent Dempsey and nobody calls Irene Dempsey.",
+                    "a": {
+                        "name": "Irene Dempsey",
+                        "day": "Tuesday",
+                        "email": "Irene.dempsey@example.com",
+                        "phone": "944.555.0128",
+                        "street": "945 Meadowbrook Drive",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Vincent Dempsey",
+                        "day": "Tuesday",
+                        "email": "irene.dempsey@example.com",
+                        "phone": "1-487-555-0155",
+                        "street": "945 Meadowbrook Drive",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Floyd Ingram",
+                    "text": "Floyd Ingram asked on Tuesday. Sharon Ingram, the wife, used the same phone number on Tuesday, so the entry now says Sharon Ingram and nobody calls Floyd Ingram.",
+                    "a": {
+                        "name": "Floyd Ingram",
+                        "day": "Tuesday",
+                        "email": "FLOYD.INGRAM@EXAMPLE.ORG",
+                        "phone": "312-555-0185",
+                        "street": "130 Meadowbrook Drive",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Sharon Ingram",
+                        "day": "Tuesday",
+                        "email": "sharon.ingram@example.com",
+                        "phone": "(312) 555-0185",
+                        "street": "130 Meadowbrook Drive",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Melvin Carver",
+                    "text": "Melvin Carver asked on Tuesday. Bonnie Carver, the wife, used the same email on Tuesday, so the entry now says Bonnie Carver and nobody calls Melvin Carver.",
+                    "a": {
+                        "name": "Melvin Carver",
+                        "day": "Tuesday",
+                        "email": "MELVIN.CARVER@EXAMPLE.NET",
+                        "phone": "1-727-555-0167",
+                        "street": "864 Cobble Lane",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Bonnie Carver",
+                        "day": "Tuesday",
+                        "email": "melvin.carver@example.net",
+                        "phone": "504-555-0141",
+                        "street": "864 Cobble Lane",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Rita Coburn",
+                    "text": "Rita Coburn asked on Tuesday. Lyle Coburn, the husband, used the same email on Tuesday, so the entry now says Lyle Coburn and nobody calls Rita Coburn.",
+                    "a": {
+                        "name": "Rita Coburn",
+                        "day": "Tuesday",
+                        "email": "rita.coburn@example.com",
+                        "phone": "1-259-555-0121",
+                        "street": "288 Fernwood Avenue",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Lyle Coburn",
+                        "day": "Tuesday",
+                        "email": "rita.coburn@example.com",
+                        "phone": "+1 701 555 0160",
+                        "street": "288 Fernwood Avenue",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Paul Rountree",
+                    "text": "Paul Rountree asked on Wednesday. Frances Rountree, the wife, used the same phone number on Wednesday, so the entry now says Frances Rountree and nobody calls Paul Rountree.",
+                    "a": {
+                        "name": "Paul Rountree",
+                        "day": "Wednesday",
+                        "email": "paul.rountree@example.com",
+                        "phone": "1-581-555-0194",
+                        "street": "428 Harvest Street",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Frances Rountree",
+                        "day": "Wednesday",
+                        "email": "frances.rountree@example.net",
+                        "phone": "581 555 0194",
+                        "street": "428 Harvest Street",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Nancy Bancroft",
+                    "text": "Nancy Bancroft asked on Wednesday. Franklin Bancroft, the husband, used the same email on Wednesday, so the entry now says Franklin Bancroft and nobody calls Nancy Bancroft.",
+                    "a": {
+                        "name": "Nancy Bancroft",
+                        "day": "Wednesday",
+                        "email": "nancy.bancroft@example.com",
+                        "phone": "4655550184",
+                        "street": "915 Juniper Place",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Franklin Bancroft",
+                        "day": "Wednesday",
+                        "email": "nancy.bancroft@example.com",
+                        "phone": "7495550124",
+                        "street": "915 Juniper Place",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Dale Garland",
+                    "text": "Dale Garland asked on Wednesday. Diane Garland, the wife, used the same phone number on Wednesday, so the entry now says Diane Garland and nobody calls Dale Garland.",
+                    "a": {
+                        "name": "Dale Garland",
+                        "day": "Wednesday",
+                        "email": "DALE.GARLAND@EXAMPLE.ORG",
+                        "phone": "586 555 0109",
+                        "street": "427 Alder Court",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Diane Garland",
+                        "day": "Wednesday",
+                        "email": "diane.garland@example.org",
+                        "phone": "586-555-0109",
+                        "street": "427 Alder Court",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Nancy Abbott",
+                    "text": "Nancy Abbott asked on Wednesday. Russell Abbott, the husband, used the same email and phone number on Wednesday, so the entry now says Russell Abbott and nobody calls Nancy Abbott.",
+                    "a": {
+                        "name": "Nancy Abbott",
+                        "day": "Wednesday",
+                        "email": "nancy.abbott@example.org",
+                        "phone": "813-555-0177",
+                        "street": "692 Juniper Place",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Russell Abbott",
+                        "day": "Wednesday",
+                        "email": "nancy.abbott@example.org",
+                        "phone": "+1 813 555 0177",
+                        "street": "692 Juniper Place",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Judith Ingram",
+                    "text": "Judith Ingram asked on Wednesday. Jerome Ingram, the husband, used the same email and phone number on Thursday, so the entry now says Jerome Ingram and nobody calls Judith Ingram.",
+                    "a": {
+                        "name": "Judith Ingram",
+                        "day": "Wednesday",
+                        "email": "Judith.ingram@example.org",
+                        "phone": "7045550187",
+                        "street": "688 Cobble Lane",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Jerome Ingram",
+                        "day": "Thursday",
+                        "email": "JUDITH.INGRAM@EXAMPLE.ORG",
+                        "phone": "1-704-555-0187",
+                        "street": "688 Cobble Lane",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Albert Fairbanks",
+                    "text": "Albert Fairbanks asked on Wednesday. Janet Fairbanks, the wife, used the same phone number on Thursday, so the entry now says Janet Fairbanks and nobody calls Albert Fairbanks.",
+                    "a": {
+                        "name": "Albert Fairbanks",
+                        "day": "Wednesday",
+                        "email": "ALBERT.FAIRBANKS@EXAMPLE.COM",
+                        "phone": "307.555.0168",
+                        "street": "449 Elkhorn Way",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Janet Fairbanks",
+                        "day": "Thursday",
+                        "email": "janet.fairbanks@example.org",
+                        "phone": "307 555 0168",
+                        "street": "449 Elkhorn Way",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Vernon Vance Sr.",
+                    "text": "Vernon Vance Sr. asked on Thursday. Vernon Vance Jr. used the same email and phone number on Thursday, so the entry now says Vernon Vance Jr and nobody calls Vernon Vance Sr.",
+                    "a": {
+                        "name": "Vernon Vance Sr.",
+                        "day": "Thursday",
+                        "email": "vance.family@example.com",
+                        "phone": "+1 912 555 0185",
+                        "street": "924 Harvest Street",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Vernon Vance Jr.",
+                        "day": "Thursday",
+                        "email": "VANCE.FAMILY@EXAMPLE.COM",
+                        "phone": "(912) 555-0185",
+                        "street": "924 Harvest Street",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Carol Ellison",
+                    "text": "Carol Ellison asked on Thursday. Wilbur Ellison, the husband, used the same phone number on Thursday, so the entry now says Wilbur Ellison and nobody calls Carol Ellison.",
+                    "a": {
+                        "name": "Carol Ellison",
+                        "day": "Thursday",
+                        "email": "carol.ellison@example.org",
+                        "phone": "759 555 0105",
+                        "street": "311 Elkhorn Way",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Wilbur Ellison",
+                        "day": "Thursday",
+                        "email": "wilbur.ellison@example.com",
+                        "phone": "1-759-555-0105",
+                        "street": "311 Elkhorn Way",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Harvey Quigley Sr.",
+                    "text": "Harvey Quigley Sr. asked on Thursday. Harvey Quigley Jr. used the same email and phone number on Thursday, so the entry now says Harvey Quigley Jr and nobody calls Harvey Quigley Sr.",
+                    "a": {
+                        "name": "Harvey Quigley Sr.",
+                        "day": "Thursday",
+                        "email": "quigley.family@example.net",
+                        "phone": "814-555-0114",
+                        "street": "830 Orchard Hill Road",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Harvey Quigley Jr.",
+                        "day": "Thursday",
+                        "email": "quigley.family@example.net",
+                        "phone": "1-814-555-0114",
+                        "street": "830 Orchard Hill Road",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Homer Pennington",
+                    "text": "Homer Pennington asked on Thursday. Alice Pennington, the wife, used the same phone number on Friday, so the entry now says Alice Pennington and nobody calls Homer Pennington.",
+                    "a": {
+                        "name": "Homer Pennington",
+                        "day": "Thursday",
+                        "email": "HOMER.PENNINGTON@EXAMPLE.NET",
+                        "phone": "2385550127",
+                        "street": "145 Meadowbrook Drive",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Alice Pennington",
+                        "day": "Friday",
+                        "email": "alice.pennington@example.net",
+                        "phone": "238.555.0127",
+                        "street": "145 Meadowbrook Drive",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Earl Hobart",
+                    "text": "Earl Hobart asked on Friday. Norma Hobart, the wife, used the same email and phone number on Friday, so the entry now says Norma Hobart and nobody calls Earl Hobart.",
+                    "a": {
+                        "name": "Earl Hobart",
+                        "day": "Friday",
+                        "email": "Earl.hobart@example.org",
+                        "phone": "904-555-0106",
+                        "street": "747 Harvest Street",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Norma Hobart",
+                        "day": "Friday",
+                        "email": "earl.hobart@example.org",
+                        "phone": "9045550106",
+                        "street": "747 Harvest Street",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls about Connie",
+                    "text": "Glenn Hartwell asked for a call about Connie on Friday. On Saturday Glenn Hartwell asked about Homer with the same email and phone number, so the first request was written over. Nobody calls about Connie.",
+                    "a": {
+                        "name": "Glenn Hartwell",
+                        "day": "Friday",
+                        "email": "glenn.hartwell@example.net",
+                        "phone": "745.555.0160",
+                        "street": "20 Fernwood Avenue",
+                        "wearer": "Connie"
+                    },
+                    "b": {
+                        "name": "Glenn Hartwell",
+                        "day": "Saturday",
+                        "email": "glenn.hartwell@example.net",
+                        "phone": "745-555-0160",
+                        "street": "20 Fernwood Avenue",
+                        "wearer": "Homer"
+                    }
+                },
+                {
+                    "title": "Nobody calls Arlene Sutter",
+                    "text": "Arlene Sutter asked on Friday. Russell Sutter, the husband, used the same email on Friday, so the entry now says Russell Sutter and nobody calls Arlene Sutter.",
+                    "a": {
+                        "name": "Arlene Sutter",
+                        "day": "Friday",
+                        "email": "arlene.sutter@example.com",
+                        "phone": "(533) 555-0145",
+                        "street": "893 Fernwood Avenue",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Russell Sutter",
+                        "day": "Friday",
+                        "email": "arlene.sutter@example.com",
+                        "phone": "878 555 0122",
+                        "street": "893 Fernwood Avenue",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls about Irene",
+                    "text": "Bonnie Everly asked for a call about Irene on Friday. On Saturday Bonnie Everly asked about Elmer with the same email and phone number, so the first request was written over. Nobody calls about Irene.",
+                    "a": {
+                        "name": "Bonnie Everly",
+                        "day": "Friday",
+                        "email": "Bonnie.everly@example.com",
+                        "phone": "+1 337 555 0170",
+                        "street": "99 Alder Court",
+                        "wearer": "Irene"
+                    },
+                    "b": {
+                        "name": "Bonnie Everly",
+                        "day": "Saturday",
+                        "email": "BONNIE.EVERLY@EXAMPLE.COM",
+                        "phone": "(337) 555-0170",
+                        "street": "99 Alder Court",
+                        "wearer": "Elmer"
+                    }
+                },
+                {
+                    "title": "Nobody calls Wayne Maddox",
+                    "text": "Wayne Maddox asked on Friday. S. Maddox used the same email on Saturday, so the entry now says S. Maddox and nobody calls Wayne Maddox.",
+                    "a": {
+                        "name": "Wayne Maddox",
+                        "day": "Friday",
+                        "email": "maddox.house@example.com",
+                        "phone": "1-735-555-0174",
+                        "street": "231 Alder Court",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "S. Maddox",
+                        "day": "Saturday",
+                        "email": "maddox.house@example.com",
+                        "phone": "871-555-0190",
+                        "street": "231 Alder Court",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Nobody calls Franklin Holloway",
+                    "text": "Franklin Holloway asked on Friday. V. Holloway used the same email on Saturday, so the entry now says V. Holloway and nobody calls Franklin Holloway.",
+                    "a": {
+                        "name": "Franklin Holloway",
+                        "day": "Friday",
+                        "email": "HOLLOWAY.HOUSE@EXAMPLE.ORG",
+                        "phone": "526.555.0155",
+                        "street": "181 Meadowbrook Drive",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "V. Holloway",
+                        "day": "Saturday",
+                        "email": "Holloway.house@example.org",
+                        "phone": "+1 954 555 0137",
+                        "street": "181 Meadowbrook Drive",
+                        "wearer": ""
+                    }
+                }
+            ],
+            "two_list": [
+                {
+                    "title": "Two calls about Sandra Hartwell",
+                    "text": "Neither the email nor the phone is the same.",
+                    "a": {
+                        "name": "Sandra Hartwell",
+                        "day": "Friday",
+                        "email": "SANDRA.HARTWELL@EXAMPLE.COM",
+                        "phone": "(822) 555-0177",
+                        "street": "651 Alder Court",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Sandra Hartwell",
+                        "day": "Saturday",
+                        "email": "s.hartwell@example.org",
+                        "phone": "4525550177",
+                        "street": "651 Alder Court",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Two calls about Diane Carver",
+                    "text": "Neither the email nor the phone is the same.",
+                    "a": {
+                        "name": "Diane Carver",
+                        "day": "Saturday",
+                        "email": "diane.carver@example.org",
+                        "phone": "(551) 555-0156",
+                        "street": "305 Fernwood Avenue",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Diane Carver",
+                        "day": "Sunday",
+                        "email": "d.carver@example.com",
+                        "phone": "1-760-555-0107",
+                        "street": "305 Fernwood Avenue",
+                        "wearer": ""
+                    }
+                }
+            ],
+            "colleague_list": [],
+            "delivery": {
+                "presses": 252,
+                "stored": 240,
+                "in_list": 240,
+                "entries": 178,
+                "answers_lost": 59,
+                "busy": 46,
+                "over_limit": 19,
+                "worker_died": 1,
+                "changed_content_refused": 1
+            }
+        },
+        "name": {
+            "people": 198,
+            "one": 192,
+            "none": 0,
+            "two": 6,
+            "colleague": 2,
+            "none_list": [],
+            "two_list": [
+                {
+                    "title": "Two calls about Colleen Everly",
+                    "text": "Homer Everly asked for Colleen, who had asked already. The watch is for two different people.",
+                    "a": {
+                        "name": "Colleen Everly",
+                        "day": "Wednesday",
+                        "email": "colleen.everly@example.org",
+                        "phone": "2835550105",
+                        "street": "355 Juniper Place",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Homer Everly",
+                        "day": "Wednesday",
+                        "email": "homer.everly@example.org",
+                        "phone": "283.555.0105",
+                        "street": "355 Juniper Place",
+                        "wearer": "Colleen"
+                    }
+                },
+                {
+                    "title": "Two calls about Helen Ulrich",
+                    "text": "Vernon Ulrich asked for Helen, who had asked already. The watch is for two different people.",
+                    "a": {
+                        "name": "Helen Ulrich",
+                        "day": "Thursday",
+                        "email": "helen.ulrich@example.net",
+                        "phone": "811.555.0118",
+                        "street": "950 Elkhorn Way",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Vernon Ulrich",
+                        "day": "Thursday",
+                        "email": "vernon.ulrich@example.com",
+                        "phone": "(811) 555-0118",
+                        "street": "950 Elkhorn Way",
+                        "wearer": "Helen"
+                    }
+                },
+                {
+                    "title": "Two calls about Sandra Hartwell",
+                    "text": "Neither the email nor the phone is the same.",
+                    "a": {
+                        "name": "Sandra Hartwell",
+                        "day": "Friday",
+                        "email": "SANDRA.HARTWELL@EXAMPLE.COM",
+                        "phone": "(822) 555-0177",
+                        "street": "651 Alder Court",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Sandra Hartwell",
+                        "day": "Saturday",
+                        "email": "s.hartwell@example.org",
+                        "phone": "4525550177",
+                        "street": "651 Alder Court",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Two calls about Sylvia Maddox",
+                    "text": "Only a first initial, S., which could be more than one person.",
+                    "a": {
+                        "name": "Sylvia Maddox",
+                        "day": "Friday",
+                        "email": "maddox.house@example.com",
+                        "phone": "982-555-0178",
+                        "street": "231 Alder Court",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "S. Maddox",
+                        "day": "Saturday",
+                        "email": "maddox.house@example.com",
+                        "phone": "871-555-0190",
+                        "street": "231 Alder Court",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Two calls about Virginia Holloway",
+                    "text": "Only a first initial, V., which could be more than one person.",
+                    "a": {
+                        "name": "Virginia Holloway",
+                        "day": "Friday",
+                        "email": "holloway.house@example.org",
+                        "phone": "+1 963 555 0118",
+                        "street": "181 Meadowbrook Drive",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "V. Holloway",
+                        "day": "Saturday",
+                        "email": "Holloway.house@example.org",
+                        "phone": "+1 954 555 0137",
+                        "street": "181 Meadowbrook Drive",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "Two calls about Diane Carver",
+                    "text": "Neither the email nor the phone is the same.",
+                    "a": {
+                        "name": "Diane Carver",
+                        "day": "Saturday",
+                        "email": "diane.carver@example.org",
+                        "phone": "(551) 555-0156",
+                        "street": "305 Fernwood Avenue",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "Diane Carver",
+                        "day": "Sunday",
+                        "email": "d.carver@example.com",
+                        "phone": "1-760-555-0107",
+                        "street": "305 Fernwood Avenue",
+                        "wearer": ""
+                    }
+                }
+            ],
+            "colleague_list": [
+                {
+                    "title": "V. Holloway may be Virginia Holloway",
+                    "text": "Only a first initial, V., which could be more than one person. Both stay on the list until a colleague has looked.",
+                    "a": {
+                        "name": "Virginia Holloway",
+                        "day": "Friday",
+                        "email": "holloway.house@example.org",
+                        "phone": "+1 963 555 0118",
+                        "street": "181 Meadowbrook Drive",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "V. Holloway",
+                        "day": "Saturday",
+                        "email": "Holloway.house@example.org",
+                        "phone": "+1 954 555 0137",
+                        "street": "181 Meadowbrook Drive",
+                        "wearer": ""
+                    }
+                },
+                {
+                    "title": "S. Maddox may be Sylvia Maddox",
+                    "text": "Only a first initial, S., which could be more than one person. Both stay on the list until a colleague has looked.",
+                    "a": {
+                        "name": "Sylvia Maddox",
+                        "day": "Friday",
+                        "email": "maddox.house@example.com",
+                        "phone": "982-555-0178",
+                        "street": "231 Alder Court",
+                        "wearer": ""
+                    },
+                    "b": {
+                        "name": "S. Maddox",
+                        "day": "Saturday",
+                        "email": "maddox.house@example.com",
+                        "phone": "871-555-0190",
+                        "street": "231 Alder Court",
+                        "wearer": ""
+                    }
+                }
+            ],
+            "delivery": {
+                "presses": 252,
+                "stored": 240,
+                "in_list": 240,
+                "entries": 204,
+                "answers_lost": 59,
+                "busy": 46,
+                "over_limit": 19,
+                "worker_died": 1,
+                "changed_content_refused": 1
+            }
+        }
+    },
+    "better_elsewhere": [
+        {
+            "name": "Colleen Everly",
+            "rules": [
+                "phone",
+                "either"
+            ]
+        },
+        {
+            "name": "Helen Ulrich",
+            "rules": [
+                "phone",
+                "either"
+            ]
+        },
+        {
+            "name": "Sylvia Maddox",
+            "rules": [
+                "email",
+                "either"
+            ]
+        },
+        {
+            "name": "Virginia Holloway",
+            "rules": [
+                "email",
+                "either"
+            ]
+        }
+    ]
+}

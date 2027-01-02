@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does the sales team call both?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <h1>A couple shares one email. Does the sales team call both?</h1>
+  <p class="lead">People ask for a call on a shop's website; the website passes each request on to the sales team's customer list.</p>
+  <p><b>In:</b> one week of <span id="count">240</span> requests from the form, already loaded.
+     <b>Out:</b> who gets a call, who gets none, and why.</p>
+
+  <form id="ask" class="ask">
+    <label for="rule">Count two requests as one person when</label>
+    <select id="rule">
+      <option value="email">the email is the same</option>
+      <option value="phone">the phone number is the same</option>
+      <option value="either">the email or the phone is the same</option>
+      <option value="name">the name fits, and the email or the phone is the same; unclear ones go to a colleague</option>
+    </select>
+    <button type="submit" id="show">Show who gets a call</button>
+  </form>
+  <p class="made-up">Shop, people, phone numbers and figures are made up. Salesforce is played by a small stand-in; nothing here is connected to it.</p>
+  <noscript><p class="error">This page needs JavaScript to show the results.</p></noscript>
+  <p id="problem" class="error" role="alert" hidden></p>
+
+  <section id="result" hidden aria-labelledby="sentence">
+    <p class="source" id="source"></p>
+    <p class="before" id="before" hidden></p>
+    <div role="status"><p class="sentence" id="sentence"></p><p id="colleague-count"></p></div>
+    <p class="small" id="chosen"></p>
+
+    <h2>Nobody calls them</h2>
+    <div id="none"></div>
+    <h2>Called twice</h2>
+    <div id="two"></div>
+    <h2 id="colleague-head">For a colleague</h2>
+    <div id="colleague"></div>
+    <div id="better-box" hidden><h2>Where a simpler rule does better</h2><ul id="better"></ul></div>
+
+    <p class="week2" id="week2" hidden></p>
+    <p class="small" id="delivery"></p>
+
+    <h2>All four rules on the same week</h2>
+    <div class="table"><table>
+      <thead><tr><th scope="col">Same person when</th><th scope="col">No call</th><th scope="col">Two calls</th><th scope="col">To a colleague</th></tr></thead>
+      <tbody id="rules"></tbody>
+    </table></div>
+
+    <details id="code"><summary>The plugin's code</summary>
+      <h3>Who is who: the matcher</h3><pre tabindex="0" id="matcher">Loading.</pre>
+      <h3>Sending once: the worker</h3><pre tabindex="0" id="sender">Loading.</pre>
+    </details>
+    <p><button type="button" id="reset" class="plain">Reset sample data</button></p>
+  </section>
+
+  <p class="small"><a href="#tour" id="tour-start">Take the 4-step tour</a></p>
+</main>
+<aside id="tour" hidden aria-live="polite">
+  <p id="tour-text"></p>
+  <button type="button" id="tour-next"></button>
+</aside>
+<script src="/app.js"></script>
+</body>
+</html>
