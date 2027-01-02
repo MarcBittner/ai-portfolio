@@ -51,7 +51,7 @@ def test_a_wrong_printed_date_is_held_at_every_setting(setting):
     result = decide.decide(measured(wrong=wrong), RECORD, LIMITS, setting)
     assert result["decision"] == "person"
     assert result["reason"].startswith("The last digit of the expiry date")
-    assert "should be 1" in result["reason"] and "read as 7" in result["reason"]
+    assert result["reason"].endswith("It should be 1.") and "7" not in result["reason"]
 
 
 def test_a_missing_minus_sign_is_named():

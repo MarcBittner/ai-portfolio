@@ -72,7 +72,8 @@ def _wrong_text(record: dict, item: dict) -> str:
     if seen == " ":
         tail = "" if expected in "-." else f" It should be {expected}."
         return f"{where} is missing or too faint to count.{tail}"
-    return f"{where} is not right. It should be {expected} and can be read as {seen}."
+    # The check also records which character fitted best. That guess is often wrong, so it is not shown.
+    return f"{where} does not match the approved label. It should be {expected}."
 
 
 def _readable(identifier: str, value: str | None) -> str:
@@ -121,7 +122,8 @@ def decide(m: dict, record: dict, limits: dict, setting: str) -> dict:
         # Name a digit of a required field before a mark elsewhere.
         worst = max(wrong, key=lambda w: (w["field"] in REQUIRED, w["expected"] != " ", w["gain"]))
         return _result("person", "text", _wrong_text(record, worst), worst["box"], f"{worst['gain']:.3f}",
-                       f"{limits['content_gain']:.3f}", 5.0 + min(worst["gain"], 0.9))
+                       f"{limits['content_gain']:.3f}",
+                       (5.0 if worst["field"] in REQUIRED else 3.5) + min(worst["gain"], 0.9))
 
     # What could not be looked at.
     for field, share in sorted(m["glare"].items()):

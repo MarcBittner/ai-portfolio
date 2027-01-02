@@ -52,7 +52,7 @@ class Handler(BaseHTTPRequestHandler):
         status, kind, content, extra = answer(self.path)
         self.send_response(status)
         headers = {"Content-Type": kind, "Content-Length": str(len(content)), "X-Content-Type-Options": "nosniff",
-                   "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'", **extra}
+                   "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'", **extra}
         for key, value in headers.items():
             self.send_header(key, value)
         self.end_headers()

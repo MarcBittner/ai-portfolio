@@ -41,7 +41,7 @@ function why() {
   if (!passedBad.length) return "No bad label of these 60 got through at this setting.";
   const parts = passedBad.map((k) => k.passed + " of " + k.of + " with " + k.name.toLowerCase());
   return "What got through: " + parts.join("; ") +
-    ". These are the faint cases: the check measured less damage than this setting allows.";
+    ". In each, the check measured less damage than this setting allows.";
 }
 
 function show() {
@@ -49,8 +49,9 @@ function show() {
   $("n-person").textContent = data.person;
   $("cost").textContent = "Bad labels let through: " + data.bad_passed + " of " + data.bad +
     ". Good labels sent to a person: " + data.good_stopped + " of " + data.good + ".";
-  $("bound").textContent = "Even so, up to 1 in " + data.one_in +
-    " bad labels could slip through; more test labels would narrow this.";
+  const ahead = data.bad_passed ? "The true share of bad labels slipping through could be up to 1 in " + data.one_in
+    : "Even so, up to 1 in " + data.one_in + " bad labels could slip through";
+  $("bound").textContent = ahead + "; more test labels would narrow this.";
   $("slipped-why").textContent = why();
   $("record").href = "/record.csv?setting=" + data.setting;
   const rows = data.kinds.map((k) => {
