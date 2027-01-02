@@ -2733,6 +2733,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 2527 | **what-did-the-client-promise** | A coach has twenty minutes before a call with a real estate agent. What did the agent promise last time, and was it done? | FastAPI · UI | [open ↗](https://what-did-the-client-promise.demo.tanglement.ai) | [README](projects/what-did-the-client-promise/README.md) |
 | 2528 | **which-pilots-paid-off** | Twelve AI trials are finished and there is money to roll out three. This page shows what each trial supports in dollars a year, which three to take, which to stop, and what your own choice costs. | FastAPI · UI | [open ↗](https://which-pilots-paid-off.demo.tanglement.ai) | [README](projects/which-pilots-paid-off/README.md) |
 | 2529 | **which-tests-still-count** | A green test result proves something about the code it ran on, and that code may have changed since. | FastAPI · UI | [open ↗](https://which-tests-still-count.demo.tanglement.ai) | [README](projects/which-tests-still-count/README.md) |
+| 2530 | **lookalike-visitor-finder** | Which website visitors will do what this one does? Finds ten by a simple word count and ten by a trained model, and shows which was right. All made up. | FastAPI · UI | [open ↗](https://lookalike-visitor-finder.demo.tanglement.ai) | [README](projects/lookalike-visitor-finder/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
