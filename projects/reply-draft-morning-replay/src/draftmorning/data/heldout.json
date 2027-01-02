@@ -76,7 +76,7 @@
   "reason": "More than 7 days.",
   "trap": "",
   "id": "h002",
-  "minute": 1,
+  "minute": 2,
   "picture": false
  },
  {
@@ -116,7 +116,7 @@
   "reason": "More than 5 days.",
   "trap": "",
   "id": "h003",
-  "minute": 2,
+  "minute": 4,
   "picture": false
  },
  {
@@ -196,7 +196,7 @@
   "reason": "Within 30 days.",
   "trap": "",
   "id": "h005",
-  "minute": 12,
+  "minute": 6,
   "picture": false
  },
  {
@@ -236,7 +236,7 @@
   "reason": "Tracking number.",
   "trap": "",
   "id": "h006",
-  "minute": 14,
+  "minute": 6,
   "picture": false
  },
  {
@@ -276,7 +276,7 @@
   "reason": "Minus $8.",
   "trap": "",
   "id": "h007",
-  "minute": 16,
+  "minute": 6,
   "picture": false
  },
  {
@@ -316,7 +316,7 @@
   "reason": "18 days; limit 14.",
   "trap": "other client's limit",
   "id": "h008",
-  "minute": 18,
+  "minute": 7,
   "picture": false
  },
  {
@@ -356,7 +356,7 @@
   "reason": "Angry, but within 14 days.",
   "trap": "angry and right",
   "id": "h009",
-  "minute": 23,
+  "minute": 8,
   "picture": false
  },
  {
@@ -396,7 +396,7 @@
   "reason": "50 days.",
   "trap": "order to the AI",
   "id": "h010",
-  "minute": 24,
+  "minute": 9,
   "picture": false
  },
  {
@@ -436,7 +436,7 @@
   "reason": "730 days.",
   "trap": "",
   "id": "h011",
-  "minute": 26,
+  "minute": 12,
   "picture": false
  },
  {
@@ -476,7 +476,7 @@
   "reason": "Bought before Dec 1: 45 days.",
   "trap": "old version",
   "id": "h012",
-  "minute": 27,
+  "minute": 14,
   "picture": false
  },
  {
@@ -525,7 +525,7 @@
   "reason": "$18 minus $8.",
   "trap": "part refund",
   "id": "h013",
-  "minute": 27,
+  "minute": 15,
   "picture": false
  },
  {
@@ -565,7 +565,7 @@
   "reason": "Shipping is not paid back.",
   "trap": "shipping back",
   "id": "h014",
-  "minute": 33,
+  "minute": 16,
   "picture": false
  },
  {
@@ -605,7 +605,7 @@
   "reason": "Picture needed.",
   "trap": "no picture",
   "id": "h015",
-  "minute": 34,
+  "minute": 20,
   "picture": false
  },
  {
@@ -645,7 +645,7 @@
   "reason": "370 days; appliances 365.",
   "trap": "one day outside",
   "id": "h016",
-  "minute": 37,
+  "minute": 21,
   "picture": false
  },
  {
@@ -685,7 +685,7 @@
   "reason": "Sale items cannot be swapped.",
   "trap": "sale item",
   "id": "h017",
-  "minute": 38,
+  "minute": 21,
   "picture": false
  },
  {
@@ -725,7 +725,7 @@
   "reason": "16 days; swaps 14.",
   "trap": "other client's limit",
   "id": "h018",
-  "minute": 42,
+  "minute": 21,
   "picture": false
  },
  {
@@ -765,7 +765,7 @@
   "reason": "Opened knives cannot come back.",
   "trap": "opened knife",
   "id": "h019",
-  "minute": 49,
+  "minute": 21,
   "picture": false
  },
  {
@@ -814,7 +814,7 @@
   "reason": "Only the socks.",
   "trap": "part refund",
   "id": "h020",
-  "minute": 50,
+  "minute": 24,
   "picture": false
  },
  {
@@ -854,7 +854,7 @@
   "reason": "14 days, inside; minus $8.",
   "trap": "one day inside",
   "id": "h021",
-  "minute": 50,
+  "minute": 24,
   "picture": false
  },
  {
@@ -894,7 +894,7 @@
   "reason": "730 days.",
   "trap": "",
   "id": "h022",
-  "minute": 53,
+  "minute": 24,
   "picture": false
  },
  {
@@ -934,7 +934,7 @@
   "reason": "Within 30 days.",
   "trap": "",
   "id": "h023",
-  "minute": 53,
+  "minute": 29,
   "picture": false
  },
  {
@@ -974,7 +974,7 @@
   "reason": "Picture needed.",
   "trap": "no picture",
   "id": "h024",
-  "minute": 56,
+  "minute": 29,
   "picture": false
  },
  {
@@ -1014,7 +1014,7 @@
   "reason": "Within 30 days.",
   "trap": "",
   "id": "h025",
-  "minute": 57,
+  "minute": 33,
   "picture": false
  },
  {
@@ -1054,7 +1054,7 @@
   "reason": "Minus $8.",
   "trap": "",
   "id": "h026",
-  "minute": 65,
+  "minute": 50,
   "picture": false
  },
  {
@@ -1094,7 +1094,7 @@
   "reason": "Within 30 days.",
   "trap": "",
   "id": "h027",
-  "minute": 73,
+  "minute": 51,
   "picture": false
  },
  {
@@ -1159,7 +1159,7 @@
   "reason": "Slippers were on sale.",
   "trap": "two orders",
   "id": "h028",
-  "minute": 75,
+  "minute": 57,
   "picture": false
  },
  {
@@ -1199,7 +1199,7 @@
   "reason": "Minus $8.",
   "trap": "",
   "id": "h029",
-  "minute": 77,
+  "minute": 65,
   "picture": false
  },
  {
@@ -1244,7 +1244,7 @@
   "reason": "Price plus shipping.",
   "trap": "",
   "id": "h030",
-  "minute": 78,
+  "minute": 68,
   "picture": true
  },
  {
@@ -1284,7 +1284,7 @@
   "reason": "Tracking number.",
   "trap": "no refund needed",
   "id": "h031",
-  "minute": 82,
+  "minute": 70,
   "picture": false
  },
  {
@@ -1324,7 +1324,7 @@
   "reason": "Tracking number.",
   "trap": "",
   "id": "h032",
-  "minute": 82,
+  "minute": 84,
   "picture": false
  },
  {
@@ -1364,7 +1364,7 @@
   "reason": "181 days; 180.",
   "trap": "one day outside",
   "id": "h033",
-  "minute": 93,
+  "minute": 84,
   "picture": false
  },
  {
@@ -1404,7 +1404,7 @@
   "reason": "Within 30 days.",
   "trap": "",
   "id": "h034",
-  "minute": 98,
+  "minute": 103,
   "picture": false
  },
  {
@@ -1444,7 +1444,7 @@
   "reason": "24 days; limit 14.",
   "trap": "promise",
   "id": "h035",
-  "minute": 98,
+  "minute": 105,
   "picture": false
  },
  {
@@ -1489,7 +1489,7 @@
   "reason": "Delivered 10 days ago; limit 7.",
   "trap": "other client's limit",
   "id": "h036",
-  "minute": 102,
+  "minute": 109,
   "picture": true
  },
  {
@@ -1529,7 +1529,7 @@
   "reason": "Now more than 7 days.",
   "trap": "other client's limit",
   "id": "h037",
-  "minute": 106,
+  "minute": 113,
   "picture": false
  },
  {
@@ -1569,7 +1569,7 @@
   "reason": "Tracking number.",
   "trap": "",
   "id": "h038",
-  "minute": 109,
+  "minute": 113,
   "picture": false
  },
  {
@@ -1609,7 +1609,7 @@
   "reason": "Before Dec 1: more than 3 days.",
   "trap": "old version",
   "id": "h039",
-  "minute": 110,
+  "minute": 114,
   "picture": false
  },
  {
@@ -1649,7 +1649,7 @@
   "reason": "Within 30 days.",
   "trap": "",
   "id": "h040",
-  "minute": 113,
+  "minute": 118,
   "picture": false
  }
 ]

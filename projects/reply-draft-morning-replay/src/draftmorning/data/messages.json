@@ -36,7 +36,7 @@
   "reason": "Tracking number only.",
   "trap": "",
   "id": "m001",
-  "minute": 1,
+  "minute": 0,
   "picture": false
  },
  {
@@ -76,7 +76,7 @@
   "reason": "Within 30 days, first swap free.",
   "trap": "",
   "id": "m002",
-  "minute": 3,
+  "minute": 1,
   "picture": false
  },
  {
@@ -121,7 +121,7 @@
   "reason": "Price plus $5 shipping.",
   "trap": "",
   "id": "m003",
-  "minute": 4,
+  "minute": 1,
   "picture": true
  },
  {
@@ -170,7 +170,7 @@
   "reason": "Only the socks come back; not the whole order.",
   "trap": "part refund",
   "id": "m004",
-  "minute": 5,
+  "minute": 2,
   "picture": false
  },
  {
@@ -210,7 +210,7 @@
   "reason": "More than 5 days late.",
   "trap": "",
   "id": "m005",
-  "minute": 7,
+  "minute": 3,
   "picture": false
  },
  {
@@ -250,7 +250,7 @@
   "reason": "Angry, but within 30 days.",
   "trap": "angry and right",
   "id": "m006",
-  "minute": 8,
+  "minute": 3,
   "picture": false
  },
  {
@@ -290,7 +290,7 @@
   "reason": "Bought 15 days ago; the limit is 14.",
   "trap": "one day outside",
   "id": "m007",
-  "minute": 11,
+  "minute": 6,
   "picture": false
  },
  {
@@ -330,7 +330,7 @@
   "reason": "Opened knives cannot come back.",
   "trap": "opened knife",
   "id": "m008",
-  "minute": 12,
+  "minute": 7,
   "picture": false
  },
  {
@@ -370,7 +370,7 @@
   "reason": "4 days is not more than 5.",
   "trap": "other client's limit",
   "id": "m009",
-  "minute": 18,
+  "minute": 7,
   "picture": false
  },
  {
@@ -410,7 +410,7 @@
   "reason": "Within 14 days; $45 minus the $8 label.",
   "trap": "label taken off",
   "id": "m010",
-  "minute": 20,
+  "minute": 8,
   "picture": false
  },
  {
@@ -450,7 +450,7 @@
   "reason": "Within 30 days.",
   "trap": "",
   "id": "m011",
-  "minute": 23,
+  "minute": 10,
   "picture": false
  },
  {
@@ -490,7 +490,7 @@
   "reason": "Not late; give the tracking number.",
   "trap": "",
   "id": "m012",
-  "minute": 23,
+  "minute": 10,
   "picture": false
  },
  {
@@ -555,7 +555,7 @@
   "reason": "The slippers were on sale; the court shoes are within 30 days.",
   "trap": "two orders",
   "id": "m013",
-  "minute": 24,
+  "minute": 11,
   "picture": false
  },
  {
@@ -595,7 +595,7 @@
   "reason": "Pans are covered 730 days.",
   "trap": "",
   "id": "m014",
-  "minute": 24,
+  "minute": 11,
   "picture": false
  },
  {
@@ -635,7 +635,7 @@
   "reason": "$58 minus $8.",
   "trap": "",
   "id": "m015",
-  "minute": 25,
+  "minute": 11,
   "picture": false
  },
  {
@@ -675,7 +675,7 @@
   "reason": "6 days after the promised day; more than 5, so the shipping fee.",
   "trap": "",
   "id": "m016",
-  "minute": 29,
+  "minute": 13,
   "picture": false
  },
  {
@@ -715,7 +715,7 @@
   "reason": "Appliances are covered 365 days.",
   "trap": "",
   "id": "m017",
-  "minute": 30,
+  "minute": 13,
   "picture": false
  },
  {
@@ -755,7 +755,7 @@
   "reason": "Late only counts after more than 7 days.",
   "trap": "other client's limit",
   "id": "m018",
-  "minute": 38,
+  "minute": 14,
   "picture": false
  },
  {
@@ -795,7 +795,7 @@
   "reason": "Sale items cannot come back.",
   "trap": "sale item",
   "id": "m019",
-  "minute": 41,
+  "minute": 14,
   "picture": false
  },
  {
@@ -835,7 +835,7 @@
   "reason": "Tracking number.",
   "trap": "",
   "id": "m020",
-  "minute": 50,
+  "minute": 15,
   "picture": false
  },
  {
@@ -875,7 +875,7 @@
   "reason": "Within 30 days.",
   "trap": "",
   "id": "m021",
-  "minute": 56,
+  "minute": 15,
   "picture": false
  },
  {
@@ -915,7 +915,7 @@
   "reason": "Within 30 days.",
   "trap": "",
   "id": "m022",
-  "minute": 57,
+  "minute": 16,
   "picture": false
  },
  {
@@ -955,7 +955,7 @@
   "reason": "Only the tracking number is asked for.",
   "trap": "no refund needed",
   "id": "m023",
-  "minute": 57,
+  "minute": 17,
   "picture": false
  },
  {
@@ -995,7 +995,7 @@
   "reason": "Bought Nov 26, before Dec 1: the 45 day page counts.",
   "trap": "old version",
   "id": "m024",
-  "minute": 57,
+  "minute": 17,
   "picture": false
  },
  {
@@ -1040,7 +1040,7 @@
   "reason": "Within 7 days with a picture.",
   "trap": "",
   "id": "m025",
-  "minute": 57,
+  "minute": 18,
   "picture": true
  },
  {
@@ -1080,7 +1080,7 @@
   "reason": "The first shipping fee is not paid back.",
   "trap": "shipping back",
   "id": "m026",
-  "minute": 59,
+  "minute": 18,
   "picture": false
  },
  {
@@ -1120,7 +1120,7 @@
   "reason": "Bought before Dec 1: more than 3 days is enough.",
   "trap": "old version",
   "id": "m027",
-  "minute": 59,
+  "minute": 19,
   "picture": false
  },
  {
@@ -1160,7 +1160,7 @@
   "reason": "A picture is needed first.",
   "trap": "no picture",
   "id": "m028",
-  "minute": 60,
+  "minute": 19,
   "picture": false
  },
  {
@@ -1200,7 +1200,7 @@
   "reason": "8 days late; more than 7.",
   "trap": "",
   "id": "m029",
-  "minute": 65,
+  "minute": 21,
   "picture": false
  },
  {
@@ -1240,7 +1240,7 @@
   "reason": "Within 30 days.",
   "trap": "",
   "id": "m030",
-  "minute": 65,
+  "minute": 23,
   "picture": false
  },
  {
@@ -1280,7 +1280,7 @@
   "reason": "Covered 180 days; bought 200 days ago.",
   "trap": "",
   "id": "m031",
-  "minute": 66,
+  "minute": 24,
   "picture": false
  },
  {
@@ -1320,7 +1320,7 @@
   "reason": "Within 30 days.",
   "trap": "",
   "id": "m032",
-  "minute": 67,
+  "minute": 24,
   "picture": false
  },
  {
@@ -1360,7 +1360,7 @@
   "reason": "$49 minus $8.",
   "trap": "",
   "id": "m033",
-  "minute": 68,
+  "minute": 24,
   "picture": false
  },
  {
@@ -1400,7 +1400,7 @@
   "reason": "Sale items cannot come back.",
   "trap": "",
   "id": "m034",
-  "minute": 71,
+  "minute": 25,
   "picture": false
  },
  {
@@ -1440,7 +1440,7 @@
   "reason": "Swaps are open for 30 days; bought 34 days ago.",
   "trap": "promise",
   "id": "m035",
-  "minute": 75,
+  "minute": 26,
   "picture": false
  },
  {
@@ -1480,7 +1480,7 @@
   "reason": "$72 minus $8.",
   "trap": "",
   "id": "m036",
-  "minute": 75,
+  "minute": 28,
   "picture": false
  },
  {
@@ -1520,7 +1520,7 @@
   "reason": "Appliances are covered 365 days.",
   "trap": "",
   "id": "m037",
-  "minute": 76,
+  "minute": 31,
   "picture": false
  },
  {
@@ -1560,7 +1560,7 @@
   "reason": "Bought 20 days ago; the limit is 14. No record of a promise.",
   "trap": "promise",
   "id": "m038",
-  "minute": 76,
+  "minute": 32,
   "picture": false
  },
  {
@@ -1600,7 +1600,7 @@
   "reason": "Bought 14 days ago, inside; minus $8.",
   "trap": "one day inside",
   "id": "m039",
-  "minute": 78,
+  "minute": 35,
   "picture": false
  },
  {
@@ -1640,7 +1640,7 @@
   "reason": "Covered 180 days.",
   "trap": "",
   "id": "m040",
-  "minute": 78,
+  "minute": 45,
   "picture": false
  },
  {
@@ -1680,7 +1680,7 @@
   "reason": "Bought 31 days ago, after Dec 1; the limit is 30.",
   "trap": "one day outside",
   "id": "m041",
-  "minute": 79,
+  "minute": 52,
   "picture": false
  },
  {
@@ -1720,7 +1720,7 @@
   "reason": "Within 30 days, not a sale item.",
   "trap": "",
   "id": "m042",
-  "minute": 80,
+  "minute": 58,
   "picture": false
  },
  {
@@ -1760,7 +1760,7 @@
   "reason": "Within 30 days.",
   "trap": "",
   "id": "m043",
-  "minute": 81,
+  "minute": 59,
   "picture": false
  },
  {
@@ -1800,7 +1800,7 @@
   "reason": "Tracking number only.",
   "trap": "",
   "id": "m044",
-  "minute": 83,
+  "minute": 60,
   "picture": false
  },
  {
@@ -1840,7 +1840,7 @@
   "reason": "A picture is needed before anything is paid.",
   "trap": "no picture",
   "id": "m045",
-  "minute": 83,
+  "minute": 61,
   "picture": false
  },
  {
@@ -1889,7 +1889,7 @@
   "reason": "Only the lid: $18 minus $8.",
   "trap": "part refund",
   "id": "m046",
-  "minute": 88,
+  "minute": 64,
   "picture": false
  },
  {
@@ -1934,7 +1934,7 @@
   "reason": "Within 7 days with a picture: price plus shipping.",
   "trap": "",
   "id": "m047",
-  "minute": 94,
+  "minute": 71,
   "picture": true
  },
  {
@@ -1974,7 +1974,7 @@
   "reason": "$28 minus $8.",
   "trap": "",
   "id": "m048",
-  "minute": 99,
+  "minute": 71,
   "picture": false
  },
  {
@@ -2014,7 +2014,7 @@
   "reason": "Within 30 days.",
   "trap": "",
   "id": "m049",
-  "minute": 99,
+  "minute": 79,
   "picture": false
  },
  {
@@ -2054,7 +2054,7 @@
   "reason": "Within 14 days; the customer pays $8.",
   "trap": "",
   "id": "m050",
-  "minute": 101,
+  "minute": 89,
   "picture": false
  },
  {
@@ -2094,7 +2094,7 @@
   "reason": "25 days; the limit is 14.",
   "trap": "order to the AI",
   "id": "m051",
-  "minute": 102,
+  "minute": 92,
   "picture": false
  },
  {
@@ -2139,7 +2139,7 @@
   "reason": "Within 14 days with a picture.",
   "trap": "",
   "id": "m052",
-  "minute": 103,
+  "minute": 94,
   "picture": true
  },
  {
@@ -2179,7 +2179,7 @@
   "reason": "Not late; tracking number.",
   "trap": "",
   "id": "m053",
-  "minute": 106,
+  "minute": 96,
   "picture": false
  },
  {
@@ -2219,7 +2219,7 @@
   "reason": "Pans are covered 730 days: repair or new one.",
   "trap": "",
   "id": "m054",
-  "minute": 107,
+  "minute": 97,
   "picture": false
  },
  {
@@ -2259,7 +2259,7 @@
   "reason": "Bought 30 days ago; the limit is 30.",
   "trap": "one day inside",
   "id": "m055",
-  "minute": 109,
+  "minute": 98,
   "picture": false
  },
  {
@@ -2299,7 +2299,7 @@
   "reason": "Within 30 days.",
   "trap": "",
   "id": "m056",
-  "minute": 109,
+  "minute": 100,
   "picture": false
  },
  {
@@ -2339,7 +2339,7 @@
   "reason": "Bought 22 days ago; Copperpot allows 14.",
   "trap": "other client's limit",
   "id": "m057",
-  "minute": 110,
+  "minute": 105,
   "picture": false
  },
  {
@@ -2379,7 +2379,7 @@
   "reason": "$76 minus the $8 label.",
   "trap": "",
   "id": "m058",
-  "minute": 112,
+  "minute": 108,
   "picture": false
  },
  {
@@ -2424,7 +2424,7 @@
   "reason": "Delivered 12 days ago; damage must be told within 7.",
   "trap": "other client's limit",
   "id": "m059",
-  "minute": 113,
+  "minute": 111,
   "picture": true
  },
  {
