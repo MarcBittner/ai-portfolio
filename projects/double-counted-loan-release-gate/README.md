@@ -1,6 +1,6 @@
 # Right loan figures after a change
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://double-counted-loan-release-gate-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://double-counted-loan-release-gate.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -10,7 +10,7 @@
 
 A bank's AI assistant answers questions about its loans. Somebody wants it to answer one more, about one county. One word in a settings file makes it answer, with a wrong figure and no error. This page tests the change and stops it.
 
-**Live demo: [double-counted-loan-release-gate-demo.tanglement.dev](https://double-counted-loan-release-gate-demo.tanglement.dev)**
+**Live demo: [double-counted-loan-release-gate.demo.tanglement.ai](https://double-counted-loan-release-gate.demo.tanglement.ai)**
 
 The bank, its loans, its borrowers and all figures are made up.
 
@@ -34,7 +34,7 @@ The bank, its loans, its borrowers and all figures are made up.
 
 ## How the AI is kept honest
 
-- **The model never writes a query or does a sum.** It only picks from the tool list. Its picks are recorded answers of a Claude model, made before the checker existed.
+- **The model never writes a query or does a sum.** It only picks from the tool list. Its picks are recorded answers of a Claude model, made from the question and the tool list alone.
 - **MetricFlow writes every query.** `scripts/compile_sql.py` saves the SQL for each version of the file with a fingerprint. A test fails when they no longer match. The page runs that SQL at each press; MetricFlow is not installed on the server.
 - **The answer key takes another path.** `src/bankcount/count.py` counts loan by loan in whole cents from the raw rows. It reads neither file nor SQL.
 - **One wrong figure stops the change.** A second check needs no answer key: the counties must add up to the bank's total.
@@ -58,7 +58,7 @@ Sums of single rows in `data/loan_month.csv`, in cents:
 
 ## Who runs it this way
 
-[MetricFlow 0.214.0](https://pypi.org/project/metricflow/0.214.0/), the query builder of the dbt semantic layer, decides joins by the kind of key the file declares. Its file `semantic_model_join_evaluator.py` lists foreign-to-foreign as a join it will not make and foreign-to-unique as one it will. It takes the file's word. The tools use the [MCP Python SDK](https://pypi.org/project/mcp/1.30.0/).
+The [dbt documentation on joins](https://docs.getdbt.com/docs/build/join-logic) says that MetricFlow "avoids fan-out or chasm joins with other tables based on the entity types", and lists foreign-to-foreign as not allowed and foreign-to-unique as a left join. [MetricFlow 0.214.0](https://pypi.org/project/metricflow/0.214.0/), the query builder of the dbt semantic layer, decides joins by the kind of key the file declares. Its file `semantic_model_join_evaluator.py` has the same two rules. It takes the file's word. The tools use the [MCP Python SDK](https://pypi.org/project/mcp/1.30.0/).
 
 ## Architecture
 
