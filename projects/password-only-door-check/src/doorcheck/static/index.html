@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who gets in with only a password?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+<nav><button type="button" id="tour-start" class="quiet">Tour</button><button type="button" id="reset" class="quiet">Reset sample data</button></nav>
+<h1>We bought a company. Who gets in with only a password?</h1>
+<p>A second sign-in step is a phone prompt or a key, asked for after the password.</p>
+<p class="inout"><b>In:</b> four account exports of the bought company, already loaded. <b>Out:</b> who a stolen password lets in, and who cannot sign in on Monday.</p>
+<form id="form">
+<fieldset>
+<legend>From Monday, how does the second step begin?</legend>
+<label><input type="radio" name="choice" value="everyone" checked><span><b>Everyone on Monday</b><small>Costs: an account with no phone yet goes to whoever signs in first.</small></span></label>
+<label><input type="radio" name="choice" value="site"><span><b>Everyone, set-up only at a company site or with a one-time pass</b><small>Costs: people never at a site wait for the help desk.</small></span></label>
+<label><input type="radio" name="choice" value="ready"><span><b>Ready accounts on Monday, others within 30 days</b><small>Costs: the others stay as open as today for a month.</small></span></label>
+</fieldset>
+<button type="submit" id="check">Check Monday</button>
+</form>
+<p class="small">Made-up company and accounts. Nothing is connected to Microsoft.</p>
+
+<section id="result" hidden tabindex="-1">
+<h2 id="chosen"></h2>
+<div class="tiles">
+<div class="tile open"><span class="shape" aria-hidden="true">▲</span><h3>Opened by a stolen password alone</h3><p><strong id="open-today"></strong> accounts today, <strong id="open-monday"></strong> on Monday</p></div>
+<div class="tile out"><span class="shape" aria-hidden="true">■</span><h3>Stand outside on Monday morning</h3><p><strong id="people"></strong> people, <strong id="machines"></strong> machines</p></div>
+</div>
+<p id="unknown"></p>
+<p id="fair"></p>
+<p id="change" role="status"></p>
+<h3 class="listhead">What to do, worst first</h3>
+<div id="rows"></div>
+<p id="assumed" class="small"></p>
+<div class="approve">
+<button type="button" id="approve">Approve Monday's list</button>
+<p id="approve-note" role="status"></p>
+</div>
+<div id="approval" hidden>
+<p id="fingerprint" class="small"></p>
+<pre id="plan"></pre>
+<p><a id="get-plan" download="monday-list.txt">Download the list</a> · <a id="get-rules" download="sign-in-rules-report-only.json">Download the rules (JSON)</a></p>
+<p id="notes" class="small"></p>
+<p class="small">The rules are in the form Microsoft Graph takes, all in report-only. Nothing is sent anywhere. They were not tried on a real tenant.</p>
+</div>
+</section>
+</main>
+<aside id="tour" hidden aria-live="polite"><p id="tour-text"></p><button type="button" id="tour-next">Next</button><button type="button" id="tour-close" class="quiet">Close tour</button></aside>
+<script src="/static/app.js"></script>
+</body>
+</html>
