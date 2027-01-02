@@ -1,0 +1,62 @@
+semantic_models:
+  - name: loans
+    model: ref('loan_month')
+    defaults:
+      agg_time_dimension: month_end
+    entities:
+      - name: loan_month
+        type: primary
+        expr: loan_month_id
+      - name: loan
+        type: foreign
+        expr: loan_id
+    dimensions:
+      - name: month_end
+        type: time
+        type_params:
+          time_granularity: day
+      - name: branch
+        type: categorical
+    measures:
+      - name: balance_cents
+        agg: sum
+        non_additive_dimension:
+          name: month_end
+          window_choice: max
+      - name: late_balance_cents
+        agg: sum
+        expr: case when days_late >= 30 or nonaccrual then balance_cents else 0 end
+        non_additive_dimension:
+          name: month_end
+          window_choice: max
+
+  - name: property
+    model: ref('property')
+    entities:
+      - name: property
+        type: primary
+        expr: property_id
+      - name: loan
+        type: foreign
+        expr: loan_id
+    dimensions:
+      - name: county
+        type: categorical
+
+metrics:
+  - name: balance
+    label: Property loan balance
+    type: simple
+    type_params:
+      measure: balance_cents
+  - name: late_balance
+    label: Late balance
+    type: simple
+    type_params:
+      measure: late_balance_cents
+  - name: late_share
+    label: Late share
+    type: ratio
+    type_params:
+      numerator: late_balance
+      denominator: balance
