@@ -5,7 +5,7 @@ import random
 import re
 import subprocess
 import tempfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from fpdf import FPDF
@@ -57,7 +57,7 @@ def _pdf():
     pdf = FPDF(format="A4", unit="mm")
     pdf.set_auto_page_break(False)
     pdf.set_compression(False)
-    pdf.set_creation_date(datetime(2027, 1, 1, tzinfo=timezone.utc))
+    pdf.set_creation_date(datetime(2027, 1, 1, tzinfo=UTC))
     return pdf
 
 
@@ -233,7 +233,7 @@ def _break_map(data, shift):
     def section(match):
         return re.sub(rb"(<[0-9A-F]{4}> )<([0-9A-F]{4})>", move, match.group(0))
 
-    return re.sub(rb"beginbfchar.*?endbfchar", section, data, flags=re.S)
+    return re.sub(rb"beginbfchar.*?endbfchar", section, data, flags=re.DOTALL)
 
 
 def build(name, pages, path):

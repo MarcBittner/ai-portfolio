@@ -9,7 +9,7 @@ from pathlib import Path
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).parent))
-from engine import build  # noqa: E402
+from engine import build
 
 ROOT = Path(__file__).parent.parent
 

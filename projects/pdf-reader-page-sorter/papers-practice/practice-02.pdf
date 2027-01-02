@@ -1,0 +1,220 @@
+%PDF-1.3
+%יכס¿
+1 0 obj
+<<
+/Count 3
+/Kids [3 0 R
+5 0 R
+7 0 R]
+/MediaBox [0 0 595.28 841.89]
+/Type /Pages
+>>
+endobj
+2 0 obj
+<<
+/OpenAction [3 0 R /FitH null]
+/PageLayout /OneColumn
+/Pages 1 0 R
+/Type /Catalog
+>>
+endobj
+3 0 obj
+<<
+/Contents 4 0 R
+/Parent 1 0 R
+/Resources 11 0 R
+/Type /Page
+>>
+endobj
+4 0 obj
+<<
+/Length 1234
+>>
+stream
+2 J
+0.57 w
+BT /F1 15.00 Tf ET
+BT 70.87 758.02 Td (Fee table with gaps) Tj ET
+68.03 737.01 170.08 -20.98 re S
+BT /F1 10.00 Tf ET
+BT 73.70 723.52 Td (Device) Tj ET
+238.11 737.01 85.04 -20.98 re S
+BT 243.78 723.52 Td (Day) Tj ET
+323.15 737.01 85.04 -20.98 re S
+BT 328.82 723.52 Td (Night) Tj ET
+408.19 737.01 85.04 -20.98 re S
+BT 413.86 723.52 Td (Loan) Tj ET
+68.03 716.03 170.08 -20.98 re S
+BT /F2 10.00 Tf ET
+BT 73.70 702.54 Td (Pump) Tj ET
+238.11 716.03 85.04 -20.98 re S
+BT 243.78 702.54 Td (12) Tj ET
+323.15 716.03 85.04 -20.98 re S
+408.19 716.03 85.04 -20.98 re S
+BT 413.86 702.54 Td (9) Tj ET
+68.03 695.06 170.08 -20.98 re S
+BT 73.70 681.57 Td (Monitor) Tj ET
+238.11 695.06 85.04 -20.98 re S
+323.15 695.06 85.04 -20.98 re S
+BT 328.82 681.57 Td (210) Tj ET
+408.19 695.06 85.04 -20.98 re S
+68.03 674.08 170.08 -20.98 re S
+BT 73.70 660.59 Td (Bed) Tj ET
+238.11 674.08 85.04 -20.98 re S
+BT 243.78 660.59 Td (30) Tj ET
+323.15 674.08 85.04 -20.98 re S
+BT 328.82 660.59 Td (90) Tj ET
+408.19 674.08 85.04 -20.98 re S
+68.03 653.10 170.08 -20.98 re S
+BT 73.70 639.61 Td (Lamp) Tj ET
+238.11 653.10 85.04 -20.98 re S
+323.15 653.10 85.04 -20.98 re S
+BT 328.82 639.61 Td (60) Tj ET
+408.19 653.10 85.04 -20.98 re S
+BT 413.86 639.61 Td (5) Tj ET
+
+endstream
+endobj
+5 0 obj
+<<
+/Contents 6 0 R
+/Parent 1 0 R
+/Resources 12 0 R
+/Type /Page
+>>
+endobj
+6 0 obj
+<<
+/Length 594
+>>
+stream
+2 J
+0.57 w
+BT /F1 15.00 Tf ET
+BT 70.87 758.02 Td (Rates without lines) Tj ET
+BT /F1 10.00 Tf ET
+BT 73.70 723.52 Td (Device) Tj ET
+BT 243.78 723.52 Td (Day) Tj ET
+BT 334.49 723.52 Td (Night) Tj ET
+BT 425.20 723.52 Td (Loan) Tj ET
+BT /F2 10.00 Tf ET
+BT 73.70 702.54 Td (Pump) Tj ET
+BT 243.78 702.54 Td (12) Tj ET
+BT 425.20 702.54 Td (9) Tj ET
+BT 73.70 681.57 Td (Monitor) Tj ET
+BT 334.49 681.57 Td (210) Tj ET
+BT 73.70 660.59 Td (Bed) Tj ET
+BT 243.78 660.59 Td (30) Tj ET
+BT 334.49 660.59 Td (90) Tj ET
+BT 73.70 639.61 Td (Lamp) Tj ET
+BT 334.49 639.61 Td (60) Tj ET
+BT 425.20 639.61 Td (5) Tj ET
+
+endstream
+endobj
+7 0 obj
+<<
+/Contents 8 0 R
+/Parent 1 0 R
+/Resources 13 0 R
+/Type /Page
+>>
+endobj
+8 0 obj
+<<
+/Length 598
+>>
+stream
+2 J
+0.57 w
+BT /F1 15.00 Tf ET
+BT 70.87 758.02 Td (Short rates without lines) Tj ET
+BT /F1 10.00 Tf ET
+BT 73.70 723.52 Td (Role) Tj ET
+BT 243.78 723.52 Td (Early) Tj ET
+BT 357.17 723.52 Td (Late) Tj ET
+BT /F2 10.00 Tf ET
+BT 73.70 702.54 Td (Pump) Tj ET
+BT 243.78 702.54 Td (12) Tj ET
+BT 357.17 702.54 Td (300) Tj ET
+BT 73.70 681.57 Td (Monitor) Tj ET
+BT 243.78 681.57 Td (9) Tj ET
+BT 357.17 681.57 Td (210) Tj ET
+BT 73.70 660.59 Td (Bed) Tj ET
+BT 243.78 660.59 Td (30) Tj ET
+BT 357.17 660.59 Td (90) Tj ET
+BT 73.70 639.61 Td (Lamp) Tj ET
+BT 243.78 639.61 Td (4) Tj ET
+BT 357.17 639.61 Td (60) Tj ET
+
+endstream
+endobj
+9 0 obj
+<<
+/BaseFont /Times-Bold
+/Encoding /WinAnsiEncoding
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+10 0 obj
+<<
+/BaseFont /Times-Roman
+/Encoding /WinAnsiEncoding
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+11 0 obj
+<<
+/Font <</F1 9 0 R
+/F2 10 0 R>>
+/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
+>>
+endobj
+12 0 obj
+<<
+/Font <</F1 9 0 R
+/F2 10 0 R>>
+/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
+>>
+endobj
+13 0 obj
+<<
+/Font <</F1 9 0 R
+/F2 10 0 R>>
+/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
+>>
+endobj
+14 0 obj
+<<
+/CreationDate (D:20270101000000Z)
+>>
+endobj
+xref
+0 15
+0000000000 65535 f 
+0000000015 00000 n 
+0000000114 00000 n 
+0000000217 00000 n 
+0000000298 00000 n 
+0000001584 00000 n 
+0000001665 00000 n 
+0000002310 00000 n 
+0000002391 00000 n 
+0000003040 00000 n 
+0000003138 00000 n 
+0000003238 00000 n 
+0000003337 00000 n 
+0000003436 00000 n 
+0000003535 00000 n 
+trailer
+<<
+/Size 15
+/Root 2 0 R
+/Info 14 0 R
+/ID [<16B751A5F9FC7C93B8957B3816DBE2AF><16B751A5F9FC7C93B8957B3816DBE2AF>]
+>>
+startxref
+3591
+%%EOF
