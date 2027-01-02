@@ -70,7 +70,7 @@ def decide(b: Building, r: Record, bar: int) -> dict:
 
 def _fact(r: Record) -> dict:
     if r.source == "tax":
-        text = f"Owner {r.owner}. Floor area {r.area:,} sq ft. Parcel (county lot number) {r.parcel}."
+        text = f"Owner {r.owner.rstrip('.')}. Floor area {r.area:,} sq ft. Parcel (county lot number) {r.parcel}."
     elif r.source == "listing":
         text = f"Floor area as advertised: {r.area:,} sq ft."
     elif r.status == "open":
