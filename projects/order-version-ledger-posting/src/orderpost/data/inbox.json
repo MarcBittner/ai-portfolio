@@ -1,0 +1,134 @@
+[
+ {
+  "file": "01.xml",
+  "message_id": "MSG-7307",
+  "tenant": "DEMO",
+  "accounting_entity": "100",
+  "location": "NORTH",
+  "document_type": "SalesOrder",
+  "document_id": "SO-1001",
+  "variation_id": "1",
+  "received_at": "2027-01-03T21:04:00Z"
+ },
+ {
+  "file": "02.xml",
+  "message_id": "MSG-7314",
+  "tenant": "DEMO",
+  "accounting_entity": "100",
+  "location": "NORTH",
+  "document_type": "SalesOrder",
+  "document_id": "SO-1002",
+  "variation_id": "9",
+  "received_at": "2027-01-03T21:31:00Z"
+ },
+ {
+  "file": "03.xml",
+  "message_id": "MSG-7321",
+  "tenant": "DEMO",
+  "accounting_entity": "100",
+  "location": "NORTH",
+  "document_type": "SalesOrder",
+  "document_id": "SO-1004",
+  "variation_id": "1",
+  "received_at": "2027-01-03T22:02:00Z"
+ },
+ {
+  "file": "04.xml",
+  "message_id": "MSG-7328",
+  "tenant": "DEMO",
+  "accounting_entity": "100",
+  "location": "NORTH",
+  "document_type": "SalesOrder",
+  "document_id": "SO-1007",
+  "variation_id": "2",
+  "received_at": "2027-01-03T22:40:00Z"
+ },
+ {
+  "file": "05.xml",
+  "message_id": "MSG-7335",
+  "tenant": "DEMO",
+  "accounting_entity": "100",
+  "location": "NORTH",
+  "document_type": "SalesOrder",
+  "document_id": "SO-1003",
+  "variation_id": "2",
+  "received_at": "2027-01-03T23:05:00Z"
+ },
+ {
+  "file": "06.xml",
+  "message_id": "MSG-7342",
+  "tenant": "DEMO",
+  "accounting_entity": "100",
+  "location": "SOUTH",
+  "document_type": "SalesOrder",
+  "document_id": "SO-1004",
+  "variation_id": "1",
+  "received_at": "2027-01-03T23:18:00Z"
+ },
+ {
+  "file": "07.xml",
+  "message_id": "MSG-7349",
+  "tenant": "DEMO",
+  "accounting_entity": "100",
+  "location": "NORTH",
+  "document_type": "SalesOrder",
+  "document_id": "SO-1001",
+  "variation_id": "1",
+  "received_at": "2027-01-03T23:52:00Z"
+ },
+ {
+  "file": "08.xml",
+  "message_id": "MSG-7356",
+  "tenant": "DEMO",
+  "accounting_entity": "100",
+  "location": "SOUTH",
+  "document_type": "SalesOrder",
+  "document_id": "SO-1006",
+  "variation_id": "1",
+  "received_at": "2027-01-04T00:15:00Z"
+ },
+ {
+  "file": "09.xml",
+  "message_id": "MSG-7363",
+  "tenant": "DEMO",
+  "accounting_entity": "100",
+  "location": "NORTH",
+  "document_type": "SalesOrder",
+  "document_id": "SO-1007",
+  "variation_id": "1",
+  "received_at": "2027-01-04T00:47:00Z"
+ },
+ {
+  "file": "10.xml",
+  "message_id": "MSG-7370",
+  "tenant": "DEMO",
+  "accounting_entity": "100",
+  "location": "NORTH",
+  "document_type": "SalesOrder",
+  "document_id": "SO-1002",
+  "variation_id": "10",
+  "received_at": "2027-01-04T01:20:00Z"
+ },
+ {
+  "file": "11.xml",
+  "message_id": "MSG-7377",
+  "tenant": "DEMO",
+  "accounting_entity": "100",
+  "location": "NORTH",
+  "document_type": "SalesOrder",
+  "document_id": "SO-1003",
+  "variation_id": "1",
+  "received_at": "2027-01-04T02:03:00Z"
+ },
+ {
+  "file": "12.xml",
+  "message_id": "MSG-7384",
+  "tenant": "DEMO",
+  "accounting_entity": "100",
+  "location": "SOUTH",
+  "document_type": "SalesOrder",
+  "document_id": "SO-1005",
+  "variation_id": "1",
+  "received_at": "2027-01-04T02:36:00Z"
+ }
+]
