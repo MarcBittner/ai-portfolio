@@ -6,6 +6,7 @@ and the best split of the six trucks is then added up. That keeps a proof of "no
 
 import os
 import time
+from itertools import pairwise
 
 from ortools.sat.python import cp_model
 
@@ -98,12 +99,12 @@ def solve_direction(yard, name, trucks, base):
         weights.append(sum(sized[g]["weight"] * var for (g, _p), var in x.items()))
         xs.append(x)
     if not base:
-        for a, b in zip(weights, weights[1:]):
+        for a, b in pairwise(weights):
             model.add(a >= b)
     missed, on = [], []
     for g, key in enumerate(keys):
         taken = [model.new_bool_var("") for _ in groups[key]]
-        for a, b in zip(taken, taken[1:]):
+        for a, b in pairwise(taken):
             model.add_implication(b, a)
         model.add(sum(taken) == sum(var for x in xs for (group, _p), var in x.items() if group == g))
         on += taken
