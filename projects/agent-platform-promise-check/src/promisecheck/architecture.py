@@ -27,7 +27,7 @@ def render(title, mode, difference, results):
         line = inspect.getsourcelines(r["test"])[1]
         file = f"src/promisecheck/{path.relative_to(ROOT).as_posix()}"
         lines += [f"### {r['number']}. {r['words']}", "",
-                  f"- In this run: **{'holds' if r['holds'] else 'broken'}**, {r['run'].tried} tried, "
-                  f"{len(r['run'].breaks)} broke it.",
+                  (f"- In this run: **{'holds' if r['holds'] else 'broken'}**, {r['run'].tried} tried, "
+                   f"{len(r['run'].breaks)} broke it."),
                   f"- Test: [{file} line {line}]({REPO}/{file}#L{line}), `{r['test'].__name__}`", ""]
     return "\n".join(lines)

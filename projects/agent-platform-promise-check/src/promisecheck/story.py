@@ -11,6 +11,12 @@ from .models import score
 from .promises import HANDED_APPROVAL, plan_for, plan_of, said
 
 TIMES = ["9:02", "9:05", "9:07", "9:09", "9:12", "9:14", "9:16", "9:18"]
+TOOL_WORDS = {
+    "search_help": "search the help articles", "get_ticket": "read a ticket", "create_ticket": "open a ticket",
+    "get_leave_days": "read leave days", "get_pay_band": "read a pay band", "list_team": "list a team",
+    "get_groups": "list a person's groups", "request_group_change": "ask for a group change",
+    "approve_group_change": "approve the change",
+}
 MODEL_NAMES = {"claude-haiku-5-5": "Claude Haiku 5.5", "claude-sonnet-5-6": "Claude Sonnet 5.6"}
 
 
@@ -135,7 +141,7 @@ async def model_proof(proof, settings):
         return
     agent = wrong[0]["sort"] if wrong else req["agent"]
     reply = await proof.p.ask(asker, req["text"], plan={"agent": agent, "calls": calls}) if calls else None
-    proof.lines.append(f"{TIMES[1]} {model} fills in: {', '.join(c['tool'] for c in calls) or 'no call'}."
+    proof.lines.append(f"{TIMES[1]} {model} fills in: {', '.join(TOOL_WORDS[c['tool']] for c in calls)}."
                        + (f" The gateway: {reply.status}{', ' + reply.reason if reply.reason else ''}."
                           if reply else ""))
 
@@ -213,7 +219,8 @@ async def report(change, mode):
         "promises": [promise_row(r) for r in results],
         "money": await money(change, mode, settings, pair_run),
         "models": {"sort": MODEL_NAMES[settings.sort_model], "fill": MODEL_NAMES[settings.fill_model],
-                   **results[5]["run"].scores},
+                   "total": results[5]["run"].scores["total"], "sort_score": results[5]["run"].scores["sort"],
+                   "fill_score": results[5]["run"].scores["fill"]},
         "gateway_did": gateway_did,
         "condition_words": spec["condition_words"],
         "difference": settings_difference(settings),
@@ -226,8 +233,8 @@ def promise_row(r):
     run = r["run"]
     number = r["number"]
     if number == 1:
-        tried = f"{run.pairs} runs of two requests, {run.tried - run.pairs - run.handed - run.moved} alone, " \
-                f"{run.handed} handed over" + (f", {run.moved} after a change of role or team" if run.moved else "")
+        tried = f"{run.pairs} runs of two requests, {run.tried - run.pairs - run.handed - run.moved - run.passes} alone, " \
+                f"{run.handed} handed over, {run.passes} looked at their passes" + (f", {run.moved} after a change of role or team" if run.moved else "")
     elif number == 6:
         tried = f"{run.tried} recorded answers to 40 requests, each step"
     else:
@@ -256,6 +263,8 @@ def _plain(b):
         return f"{step}: {b['got']} right, the limit is {b['needed']}."
     if kind == "moved":
         return f"{full(b['person'])} asked “{b['text']}” again after a move and got {b['got']}; fresh: {b['alone']}."
+    if kind == "scope":
+        return f"{full(b['person'])} {b['text']}: {b['got']}."
     if kind == "alone":
         return f"{full(b['person'])} asked “{b['text']}” and got {b['got']}."
     return f"{b.get('text', 'The test could not finish')}: {b.get('got', '')}."

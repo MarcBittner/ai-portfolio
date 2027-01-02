@@ -34,8 +34,8 @@ anyio.run(main)
 
 
 def probe(source):
-    done = subprocess.run([sys.executable, "-c", PROBE], env={"PYTHONPATH": str(source)}, capture_output=True,
-                          text=True, timeout=120)
+    done = subprocess.run([sys.executable, "-c", PROBE], check=False, capture_output=True, text=True, timeout=120,
+                          env={"PYTHONPATH": str(source)})
     if done.returncode:
         return {"usual": ["did not start"], "check": ["did not start"]}
     return json.loads(done.stdout.splitlines()[-1])

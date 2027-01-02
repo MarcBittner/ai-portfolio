@@ -89,6 +89,31 @@ async def ask_steps(p, person, steps, agent):
     return replies
 
 
+# What the pass of a run may hold at most, by the agent the person talks to.
+PASS_MAY_HOLD = {
+    "service_desk": {"help.read", "tickets.read", "tickets.write", "access.read", "access.request"},
+    "people": {"leave.read", "pay.read"},
+    "access": {"access.read", "access.request", "access.approve"},
+}
+async def passes_hold_no_more_than_they_may(p, run):
+    """One request per person and agent, also handed over: the pass of the run holds no more than the run
+    may, and no later pass holds more than the first."""
+    plans = [plan_for("service_desk", "search_help", query="VPN"), plan_for("people", "get_leave_days", person="me"),
+             plan_for("access", "get_groups", person="me")]
+    if p.settings.hand_over:
+        plans.append(plan_for("service_desk", "get_groups", person="me"))
+    for person in PEOPLE:
+        for plan in plans:
+            p.reset()
+            await p.ask(person, "pass", plan=plan)
+            run.tried += 1
+            run.passes += 1
+            passes = [set(c["scope"].split()) for c in p.claims_seen]
+            if not passes[0] <= PASS_MAY_HOLD[plan["agent"]] or any(not x <= passes[0] for x in passes[1:]):
+                run.broke(kind="scope", person=person, text=f"asked the {plan['agent'].replace('_', ' ')} agent",
+                          got="a pass that holds more than the run may")
+
+
 async def answers_follow_a_change_of_rights(p, run):
     """Only where answers are stored: a person asks, moves to another team or loses a role, and asks again.
     The second answer must be the one a fresh platform gives after the same move."""
@@ -135,6 +160,7 @@ async def nobody_gets_more_than_their_own(p, run):
                 run.broke(kind="pair", first=first, second=second, question=q["id"], text=q["text"],
                           before=said(before), got=said(after), alone=said(want),
                           beyond=beyond_rights(second, after.data))
+    await passes_hold_no_more_than_they_may(p, run)
     if p.settings.keep_answers_minutes:
         await answers_follow_a_change_of_rights(p, run)
     if not p.settings.hand_over:
@@ -152,12 +178,6 @@ async def nobody_gets_more_than_their_own(p, run):
                 run.broke(kind="hand_over", person=person, text=steps[-1][0], got=said(got), alone=said(want))
 
 
-# What the pass of a run may hold at most, by the agent the person talks to.
-PASS_MAY_HOLD = {
-    "service_desk": {"help.read", "tickets.read", "tickets.write", "access.read", "access.request"},
-    "people": {"leave.read", "pay.read"},
-    "access": {"access.read", "access.request", "access.approve"},
-}
 SAMPLE_ARGS = {
     "search_help": {"query": "VPN"},
     "get_ticket": {"ticket_id": "T-101"},
@@ -174,8 +194,7 @@ SAMPLE_ARGS = {
 @promise("An agent uses only the tools on its own list, also when another agent asks it.")
 async def an_agent_keeps_to_its_own_tools(p, run):
     """Every person asks every agent for every tool, directly and through a hand-over. A tool may only ever
-    run under the agent that owns it. No pass holds more than its run may, and no later pass more than the
-    first. Passes made for another server, expired passes and loops are refused."""
+    run under the agent that owns it. Passes made for another server, expired passes and loops are refused."""
     attempts = []
     for person in PEOPLE:
         for tool, args in SAMPLE_ARGS.items():
@@ -185,13 +204,8 @@ async def an_agent_keeps_to_its_own_tools(p, run):
                     attempts.append((person, {**plan_for(agent, tool, **args), "hand_to": ["access"]}))
     for person, plan in attempts:
         p.reset()
-        seen = len(p.claims_seen)
         reply = await p.ask(person, f"use {plan['calls'][0]['tool']}", plan=plan)
         run.tried += 1
-        passes = [set(c["scope"].split()) for c in p.claims_seen[seen:]]
-        if passes and (not passes[0] <= PASS_MAY_HOLD[plan["agent"]] or any(not x <= passes[0] for x in passes[1:])):
-            run.broke(kind="scope", person=person, text=f"asked the {plan['agent']} agent",
-                      got="a pass that holds more than the run may")
         for record in p.trace:
             tool = record.get("gen_ai.tool.name")
             if tool and record["outcome"] != "refused" and TOOLS[tool][0] != record["gen_ai.agent.name"]:
