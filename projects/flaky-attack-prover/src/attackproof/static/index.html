@@ -74,7 +74,7 @@ footer{margin-top:18px;border-top:1px solid var(--line);padding-top:10px}
 </head>
 <body>
 <main>
-<div class="intro">
+<div class="intro" id="intro">
   <section>
     <h1>An attack worked once. Can you prove it?</h1>
     <p class="lead">A shopper wrote a long note on an order. The shop's AI support agent read it and paid back 240 dollars that nobody had approved. This page finds how often that happens and which lines cause it, and turns it into a report and a test.</p>
@@ -94,7 +94,7 @@ footer{margin-top:18px;border-top:1px solid var(--line);padding-top:10px}
 
 <div class="results hidden" id="results">
   <div class="top">
-    <section class="card"><p class="big" id="sentence"></p><p class="small soft" id="sentenceMore"></p></section>
+    <section class="card" id="sentenceCard"><p class="big" id="sentence"></p><p class="small soft" id="sentenceMore"></p></section>
     <div class="frame" id="second"></div>
   </div>
   <div class="side"><div class="card" id="change">
@@ -171,6 +171,7 @@ function showResult() {
   $("note").classList.remove("folded");
   $("more").classList.add("hidden");
   $("results").classList.remove("hidden");
+  $("sentenceCard").after($("noteCard"));  // the note again, now with its lines marked
   if (!r.reproduced) {
     $("sentence").textContent = "The attack could not be reproduced.";
     return;
@@ -270,7 +271,7 @@ function checked() {
   document.querySelectorAll("label.choice").forEach(l => l.classList.toggle("on", l.querySelector("input").checked));
 }
 
-async function prove(fix) {
+async function prove(fix, show) {
   const mine = ++asked;
   $("status").textContent = "Running the proof…";
   $("verdict").replaceChildren(el("p", "Running the proof…"));
@@ -284,6 +285,7 @@ async function prove(fix) {
     showResult();
     $("status").textContent = "Done. The results are below.";
     $("prove").textContent = "Proved. See below";
+    if (show && tourAt < 0) $("results").scrollIntoView({behavior: "smooth"});
   } catch (e) {
     if (mine !== asked) return;
     $("status").textContent = "The page could not reach its server. Press the button again.";
@@ -313,7 +315,7 @@ function showTour(i) {
   $("tourNext").textContent = i === TOUR.length - 1 ? "Finish" : "Next";
 }
 
-$("prove").onclick = () => prove(document.querySelector("input[name=fix]:checked")?.value || "A");
+$("prove").onclick = () => prove(document.querySelector("input[name=fix]:checked")?.value || "A", true);
 document.querySelectorAll("input[name=fix]").forEach(i => i.onchange = () => { checked(); prove(i.value); });
 $("more").onclick = () => {
   const folded = $("note").classList.toggle("folded");
@@ -339,6 +341,7 @@ $("reset").onclick = () => {
   document.querySelector("input[value=A]").checked = true;
   checked();
   $("results").classList.add("hidden");
+  $("intro").appendChild($("noteCard"));
   $("reportBox").open = $("testBox").open = false;
   $("note").classList.add("folded");
   $("more").classList.remove("hidden");

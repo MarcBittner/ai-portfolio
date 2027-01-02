@@ -1,10 +1,10 @@
-"""Wald's sequential probability ratio test: run again until the evidence suffices, or the cap is hit."""
+"""The sequential probability ratio test: run again until the evidence suffices, or the cap is hit."""
 
 import math
 from dataclasses import dataclass
 
 # One search takes at most this many decisions, so each may err in 0.05/100 of cases. The chance that any
-# of them is wrong is then at most about 5 in 100 (the errors are added up, Bonferroni's way).
+# of them is wrong is then at most about 5 in 100 (the errors are added up, the union bound).
 MAX_DECISIONS = 100
 TOTAL_ERROR = 0.05
 STILL_WORKS = 0.5   # "still works": at least this share of the starting rate
